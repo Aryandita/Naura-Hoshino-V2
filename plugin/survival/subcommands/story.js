@@ -41,6 +41,10 @@ const npcBackstoryEngine = require("../../../src/survival/engines/npcBackstoryEn
 const npcScheduleEngine = require("../../../src/survival/engines/npcScheduleEngine");
 const cacheManager = require("../../../src/managers/cacheManager");
 const {
+  isPrologueStagingMode,
+  getSyntheticUserSurvival,
+} = require("../../../src/config/prologueStagingIsolation");
+const {
   createManagedCollector,
 } = require("../../../src/utils/interactionPipeline");
 
@@ -116,6 +120,16 @@ module.exports = {
     const userId = interaction.user.id;
     const lang = interaction.localeLang || "id";
 
+    if (isPrologueStagingMode() && sub !== "start") {
+      return interaction.editReply(
+        buildErrorContainerV2({
+          title: "Mode Staging Prolog",
+          description: "Pada mode staging terisolasi hanya subcommand prolog yang tersedia.",
+          footerText: ui.getFooter("survival"),
+        }),
+      );
+    }
+
     try {
       if (sub === "start") {
         return await handleStoryStart(interaction, userId, lang);
@@ -143,7 +157,9 @@ module.exports = {
  * Handle Story Mode visual novel play
  */
 async function handleStoryStart(interaction, userId, lang) {
-  const survival = await cacheManager.getUserSurvival(userId);
+  const survival = isPrologueStagingMode()
+    ? getSyntheticUserSurvival(userId)
+    : await cacheManager.getUserSurvival(userId);
   if (!survival) {
     return interaction.editReply(
       buildErrorContainerV2({

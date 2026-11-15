@@ -3,6 +3,24 @@
 const { DataTypes } = require("sequelize");
 const chapter = require("../data/storyDrafts/prologueSliceOfLife");
 
+function parseChoices(choices) {
+  if (typeof choices === "string") {
+    try {
+      const parsed = JSON.parse(choices);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+  if (choices && typeof choices === "object" && !Array.isArray(choices)) {
+    return choices;
+  }
+  return null;
+}
+
 // Model prototipe terpisah; tidak didaftarkan ke runtime atau dimigrasikan otomatis.
 function defineStoryIsolatedModel(sequelize) {
   return sequelize.define("SliceOfLifeProgressV1", {
@@ -21,8 +39,9 @@ function createStoryIsolatedStore(Model) {
       const row = await Model.findByPk(userId);
       if (!row) return { ok: true, progress: { scene: chapter.startScene, completed: false, choices: {}, revision: 0 } };
       const value = row.get({ plain: true });
-      if (!Object.hasOwn(chapter.scenes, value.scene) || typeof value.completed !== "boolean" || !value.choices || typeof value.choices !== "object" || Array.isArray(value.choices) || !Number.isSafeInteger(value.revision) || value.revision < 0) return { ok: false, reason: "invalid_state" };
-      return { ok: true, progress: { scene: value.scene, completed: value.completed, choices: value.choices, revision: value.revision } };
+      const rawChoices = parseChoices(value.choices);
+      if (!Object.hasOwn(chapter.scenes, value.scene) || typeof value.completed !== "boolean" || !rawChoices || !Number.isSafeInteger(value.revision) || value.revision < 0) return { ok: false, reason: "invalid_state" };
+      return { ok: true, progress: { scene: value.scene, completed: value.completed, choices: rawChoices, revision: value.revision } };
     } catch (_error) {
       return { ok: false, reason: "unconfirmed" };
     }
@@ -41,8 +60,9 @@ function createStoryIsolatedStore(Model) {
       }
       const current = row.get({ plain: true });
       if (current.completed || current.scene !== expectedScene) return { ok: false, reason: "stale" };
-      if (!current.choices || typeof current.choices !== "object" || Array.isArray(current.choices) || !Number.isSafeInteger(current.revision) || current.revision < 0) return { ok: false, reason: "invalid_state" };
-      const choices = { ...current.choices };
+      const parsedChoices = parseChoices(current.choices);
+      if (!parsedChoices || !Number.isSafeInteger(current.revision) || current.revision < 0) return { ok: false, reason: "invalid_state" };
+      const choices = { ...parsedChoices };
       if (hasChoices) choices[expectedScene] = selection;
       const values = { scene: scene.end ? expectedScene : next, completed: Boolean(scene.end), choices, revision: current.revision + 1 };
       const [affected] = await Model.update(values, { where: { userId, scene: expectedScene, completed: false, revision: current.revision } });
