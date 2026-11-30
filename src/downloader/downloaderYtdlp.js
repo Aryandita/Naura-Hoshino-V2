@@ -105,8 +105,6 @@ const resolveCookiePath = () => {
 const buildYtdlpArgs = (url, tempOutput, cookiePath = resolveCookiePath()) => {
   const args = [
     "--no-playlist",
-    "--",
-    url,
     "-f",
     "b[ext=mp4]/best[ext=mp4]/bestvideo[ext=mp4]+bestaudio[ext=m4a]/best",
     "--merge-output-format",
@@ -123,6 +121,7 @@ const buildYtdlpArgs = (url, tempOutput, cookiePath = resolveCookiePath()) => {
   if (cookiePath) {
     args.push("--cookies", cookiePath);
   }
+  args.push("--", url);
   return args;
 };
 
