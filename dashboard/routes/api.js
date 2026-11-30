@@ -7,8 +7,8 @@
  * - api/telemetry.js: Health, SSE, overview, topology, status, and metrics
  * - api/economy.js: Atomic deposit/withdraw/transfer, leaderboard, stocks, marketplace
  * - api/music.js: Poru state, music control, now-playing, queue, soundboard
- * - api/activity.js: Chat, clan war room, radar, spatial positioning, world POIs, arcade
- * - api/admin.js: Discord token exchange, entitlements webhook, push alerts, system admin
+ * - api/activity.js: Chat, clan war room, spatial positioning, world POIs
+ * - api/admin.js: Discord entitlements webhook, push alerts, system admin
  */
 
 const express = require("express");

@@ -65,7 +65,7 @@ function findHandler(router, method, routePath) {
   return layer.route.stack[layer.route.stack.length - 1].handle;
 }
 
-test("Discord Activity API - Router initialization and endpoints registration", () => {
+test("Naura Wilds API - Router initialization and endpoints registration", () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   assert.ok(router, "createRouter harus mengembalikan express router");
@@ -81,7 +81,7 @@ test("Discord Activity API - Router initialization and endpoints registration", 
   assert.ok(typeof npcHandler === "function", "Handler POST /activity/npc-interact harus terdaftar");
 });
 
-test("Discord Activity API - POST /activity/auth Guest Mode creates and persists session", async () => {
+test("Naura Wilds API - POST /activity/auth Guest Mode creates and persists session", async () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   const authHandler = findHandler(router, "post", "/activity/auth");
@@ -107,7 +107,7 @@ test("Discord Activity API - POST /activity/auth Guest Mode creates and persists
   assert.ok(data.inventory.some((i) => i.id === "wooden_pickaxe"), "Harus memiliki Beliung Kayu pemula");
 });
 
-test("Discord Activity API - POST /activity/auth Authenticated Session returns user DB data", async () => {
+test("Naura Wilds API - POST /activity/auth Authenticated Session returns user DB data", async () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   const authHandler = findHandler(router, "post", "/activity/auth");
@@ -163,7 +163,7 @@ test("Discord Activity API - POST /activity/auth Authenticated Session returns u
   }
 });
 
-test("Discord Activity API - GET /activity/state retrieves state for guest and user", async () => {
+test("Naura Wilds API - GET /activity/state retrieves state for guest and user", async () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   const stateHandler = findHandler(router, "get", "/activity/state");
@@ -184,7 +184,7 @@ test("Discord Activity API - GET /activity/state retrieves state for guest and u
   assert.equal(data.location, "desa_sukamaju");
 });
 
-test("Discord Activity API - POST /activity/gather validates actions and stamina cost", async () => {
+test("Naura Wilds API - POST /activity/gather validates actions and stamina cost", async () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   const gatherHandler = findHandler(router, "post", "/activity/gather");
@@ -236,7 +236,7 @@ test("Discord Activity API - POST /activity/gather validates actions and stamina
   assert.ok(getJsonFail().error.includes("Stamina petualang tamu habis"));
 });
 
-test("Discord Activity API - POST /activity/npc-interact with Village NPCs", async () => {
+test("Naura Wilds API - POST /activity/npc-interact with Village NPCs", async () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   const npcHandler = findHandler(router, "post", "/activity/npc-interact");
@@ -287,11 +287,9 @@ test("Discord Activity API - POST /activity/npc-interact with Village NPCs", asy
   assert.ok(dataMang.reward.items.some((i) => i.id === "bamboo_fishing_rod"));
 });
 
-test("Discord Activity Integration - HTML, Manifest, and Slash Command Parity", () => {
+test("Naura Wilds Dashboard - HTML dan sintaks skrip", () => {
   const ROOT_DIR = path.resolve(__dirname, "../..");
   const activityHtmlPath = path.join(ROOT_DIR, "dashboard/src/pages/activity.html");
-  const manifestPath = path.join(ROOT_DIR, "src/config/discordActivityManifest.json");
-  const pluginActivityPath = path.join(ROOT_DIR, "plugin/utility/activity.js");
 
   // 1. activity.html
   assert.ok(fs.existsSync(activityHtmlPath), "activity.html harus ada di dashboard/src/pages/");
@@ -321,22 +319,9 @@ test("Discord Activity Integration - HTML, Manifest, and Slash Command Parity", 
   }
   assert.ok(scriptCount >= 2, "activity.html harus memuat minimal importmap dan script utama");
 
-  // 2. Manifest check
-  assert.ok(fs.existsSync(manifestPath), "discordActivityManifest.json harus ada");
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  assert.equal(manifest.entrypoint, "/activity", "Entrypoint manifest harus menunjuk ke /activity");
-  assert.ok(manifest.capabilities.includes("voice_state"), "Manifest harus memiliki kapabilitas voice_state");
-
-  // 3. Slash command plugin check
-  assert.ok(fs.existsSync(pluginActivityPath), "plugin/utility/activity.js harus ada");
-  const plugin = require(pluginActivityPath);
-  assert.equal(plugin.data.name, "activity");
-  const subcommands = plugin.data.options.map((o) => o.name);
-  assert.ok(subcommands.includes("launch"), "Command harus memiliki subcommand launch");
-  assert.ok(subcommands.includes("info"), "Command harus memiliki subcommand info");
 });
 
-test("Discord Activity API - Authenticated user blessing clamps stamina to maximum 100", async () => {
+test("Naura Wilds API - Authenticated user blessing clamps stamina to maximum 100", async () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   const npcHandler = findHandler(router, "post", "/activity/npc-interact");
@@ -385,7 +370,7 @@ test("Discord Activity API - Authenticated user blessing clamps stamina to maxim
   }
 });
 
-test("Discord Activity API - Authenticated user resource gathering atomic mutation", async () => {
+test("Naura Wilds API - Authenticated user resource gathering atomic mutation", async () => {
   const mockClient = { users: { cache: new Map() } };
   const router = activityRouteModule.createRouter(mockClient);
   const gatherHandler = findHandler(router, "post", "/activity/gather");

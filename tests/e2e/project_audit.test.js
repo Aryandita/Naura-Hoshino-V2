@@ -68,7 +68,9 @@ describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
     }
   });
 
-  it("TC-T1.ENV.2: env.validateEnv({ fatal: false }) returns true with zero missing keys in active environment", () => {
+  it("TC-T1.ENV.2: env.validateEnv({ fatal: false }) returns true with zero missing keys in active environment", {
+    skip: env.ISOLATED_TESTS && "Requires the active deployment environment",
+  }, () => {
     assert.equal(typeof env.validateEnv, "function", "validateEnv must be a function");
     assert.equal(typeof env.getMissingEnvKeys, "function", "getMissingEnvKeys must be a function");
 
@@ -233,17 +235,6 @@ describe("Tier 1: Feature Coverage - SSOT Version Governance", () => {
       );
     }
 
-    // In-transit progressive check for Android wrapper
-    const gradlePath = path.join(ROOT_DIR, "android/app/build.gradle.kts");
-    if (fs.existsSync(gradlePath)) {
-      const gradleContent = fs.readFileSync(gradlePath, "utf8");
-      const match = gradleContent.match(/versionName\s*=\s*"([^"]+)"/);
-      assert.ok(match, "versionName must be defined in build.gradle.kts");
-      assert.ok(
-        match[1] === "2.5.0" || match[1] === "2.4.0",
-        `Android versionName (${match[1]}) must be 2.5.0 or transitional 2.4.0`,
-      );
-    }
   });
 });
 

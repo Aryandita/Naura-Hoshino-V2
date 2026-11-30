@@ -10,6 +10,8 @@ Roadmap ini disusun dan diurutkan secara ketat mengikuti **4 Kategori Prioritas*
 
 ---
 
+> Cakupan repo saat ini adalah bot Discord dan dashboard web. Discord Activity, aplikasi Android, dan opsi instalasi dashboard telah dipensiunkan. Entri sprint lama mencatat riwayat pengembangan.
+
 ## 📌 Keputusan Arsitektur yang Sudah Ditetapkan
 
 Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya.
@@ -468,7 +470,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 - [x] **[DISCORD ACTIVITY] Social SDK Friends Radar & Co-Op Party Matchmaking (`relationships.read`)**
   - Mengintegrasikan scope Discord Social SDK `relationships.read` via API `getRelationships()` pada Embedded Activity Web Dashboard.
   - Menyediakan fitur Friends Radar dan pembentukan party co-op dungeon instan (The Neo-Abyss) bersama teman satu server dalam 1 klik tanpa input ID manual.
-  - File: [`dashboard/src/pages/activity.html`](dashboard/src/pages/activity.html), [`dashboard/routes/api.js`](dashboard/routes/api.js), [`src/config/discordActivityManifest.json`](src/config/discordActivityManifest.json).
+  - Riwayat eksperimen. Integrasi ini sudah dipensiunkan.
 
 - [x] **[FITUR UTAMA] Global Guild Federation Hub (`/clan federation` & `/federation`)**
   - Mengintegrasikan mesin aliansi klan `src/survival/engines/guildFederationEngine.js` ke antarmuka Discord Components V2 lima lapisan.
@@ -972,41 +974,33 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 
 ## 🌐 5. Tren Terkini Ekosistem Discord (2025 - 2026) & Relevansi Arsitektur Naura
 
-Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 2026), terdapat pergeseran paradigma dari bot berbasis skrip statis menjadi ekosistem aplikasi terintegrasi (*Agentic AI & Embedded Experiences*). Berikut adalah peta tren utama dan arah adopsinya pada Naura Hoshino:
+Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 2026), terdapat pergeseran paradigma dari bot berbasis skrip statis menjadi ekosistem aplikasi terintegrasi (*Agentic AI*). Berikut adalah peta tren utama dan arah adopsinya pada Naura Hoshino:
 
-### 1. Discord Embedded App SDK & Discord Activities
-- **Tren Platform:** Pengguna Discord kini lebih menyukai pengalaman *in-client* yang langsung berjalan di dalam voice channel atau text channel (iframe Discord Activities) tanpa harus membuka browser terpisah (seperti *Watch Together*, *Putt Party*, atau *Gartic Phone*).
-- **Adopsi Naura:** Mengintegrasikan `@discord/embedded-app-sdk` agar Web Dashboard dan 3D Mascot Viewer dapat diluncurkan langsung dari command `/activity` sebagai mini-game atau interactive companion di dalam Discord.
-
-### 2. Native Discord Monetization & Entitlements API
+### 1. Native Discord Monetization & Entitlements API
 - **Tren Platform:** Standar monetisasi bot beralih dari tautan luar (Patreon/PayPal) ke **Discord Premium App Subscriptions (SKUs & Entitlements API)**. Discord menangani checkout lokal via Stripe, mendistribusikan event gateway `ENTITLEMENT_CREATE` / `ENTITLEMENT_UPDATE`, dan mendukung langganan berbasis Server (*Guild Subscription*) maupun Pengguna (*User Subscription*).
 - **Adopsi Naura:** Menghubungkan paket Star Pass, status VIP/VVIP, dan Coupon Pack ke Discord SKUs resmi dengan validasi entitlement real-time.
 
-### 3. Agentic AI & Duplex Voice Companions (Real-Time Audio)
+### 2. Agentic AI & Duplex Voice Companions (Real-Time Audio)
 - **Tren Platform:** Bot beralih dari interaksi tanya-jawab kaku ke agen AI percakapan yang memiliki memori semantik jangka panjang (vector memory RAG), mampu mengobrol suara dua arah secara langsung (*Duplex Voice Chat via WebRTC + VAD*), dan memiliki kepribadian anime yang kohesif.
 - **Adopsi Naura:** Ekspansi AI Ensemble Router dan Fish Audio TTS menuju sesi voice channel interaktif dua arah (`/naura join-voice`).
 
-### 4. Deep Social Gamification & All-in-One Virtual Economy
+### 3. Deep Social Gamification & All-in-One Virtual Economy
 - **Tren Platform:** Komunitas Discord menuntut bot "All-in-One" berkemampuan tinggi (seperti OwO, Dank Memer, Tatsu, VibeBot) yang menggabungkan RPG pet virtual, battle pass musiman, pasar komoditas bebas, dan perang wilayah klan tanpa perlu mengundang belasan bot berbeda.
 - **Adopsi Naura:** Pemantapan ekosistem Naura Wilds, Closed-Loop Currency V2, Battle Pass, Pasar Komoditas Dinamis, dan Guild Federation.
 
-### 5. Komponen UI Modern (Discord Components V2 & Media Attachments)
+### 4. Komponen UI Modern (Discord Components V2 & Media Attachments)
 - **Tren Platform:** Format embed tradisional mulai ditinggalkan dan digantikan oleh Container modern (Discord Components V2), Section terpisah, Accessory thumbnail, dan tata letak responsif bertingkat.
 - **Adopsi Naura:** Standarisasi 5-lapisan `NauraContainerBuilder` yang sudah diadopsi secara penuh di seluruh modul.
 
-### 6. Full-Duplex WebRTC Voice Agent & Sub-300ms Pipelines (2026)
+### 5. Full-Duplex WebRTC Voice Agent & Sub-300ms Pipelines (2026)
 - **Tren Platform:** Transisi dari bot push-to-talk sekuensial menuju agen suara full-duplex berbasis WebRTC dengan latensi ultra-rendah (<300ms) dan kapabilitas *barge-in* (interupsi alami saat user memotong ucapan bot).
 - **Adopsi Naura:** Mengintegrasikan Voice Activity Detection (VAD) Discord Voice Gateway dengan kontrol interupsi instan pada pemutaran Fish Audio TTS di `voiceCompanionService.js`.
 
-### 7. Discord Social SDK & Direct Relationship Access (`relationships.read`)
-- **Tren Platform:** Discord Social SDK membuka akses scope `relationships.read` untuk Embedded Activities tanpa perlu approval individual, memungkinkan aplikasi mengambil koneksi pertemanan pengguna secara langsung via `getRelationships()`.
-- **Adopsi Naura:** Menghubungkan Friends Radar dan pembentukan party co-op dungeon instan (The Neo-Abyss) pada Activity Webview.
-
-### 8. Plafon Ukuran Media 20 MiB & Multiline Slash Command Inputs
+### 6. Plafon Ukuran Media 20 MiB & Multiline Slash Command Inputs
 - **Tren Platform:** Discord menaikkan batas upload file default menjadi 20 MiB serta mendukung input multiline string pada command dan modal.
 - **Adopsi Naura:** Peningkatan resolusi kartu Canvas inventaris dan RPG ke kualitas 2K tajam (WebP lossless) serta pengalaman formulir pembuatan dungeon/cerita yang lebih leluasa.
 
-### 9. Zero-Lag Automated Continuous Git Sync & GitHub Version Control
+### 7. Zero-Lag Automated Continuous Git Sync & GitHub Version Control
 - **Tren Platform:** Siklus rilis micro-updates pada platform bot modern membutuhkan sinkronisasi berkelanjutan ke GitHub tanpa jeda, memastikan integritas repositori remote selalu sejalan dengan status staging lokal.
 - **Adopsi Naura:** Skrip otomasi `scripts/git-sync.js` (`npm run sync:github`) yang memvalidasi QA gate dan mengeksekusi commit semantik serta push ke remote GitHub seketika.
 

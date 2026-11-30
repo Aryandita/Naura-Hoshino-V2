@@ -97,7 +97,7 @@ const createSequelizeInstance = () => {
   if (!isExternalDb) {
     return new Sequelize({
       dialect: "sqlite",
-      storage: "./naura_fallback.sqlite",
+      storage: env.ISOLATED_TESTS ? ":memory:" : "./naura_fallback.sqlite",
       logging: false,
     });
   }

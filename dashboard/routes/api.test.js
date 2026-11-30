@@ -276,13 +276,22 @@ test("Dashboard API Modular Router - All sub-module endpoints are registered on 
   assert.ok(paths.includes("/music/state"), "Harus memuat /music/state");
   assert.ok(paths.includes("/music/control"), "Harus memuat /music/control");
 
-  // Activity routes
+  // Naura Wilds dan Arcade
   assert.ok(paths.includes("/chat"), "Harus memuat /chat");
-  assert.ok(paths.includes("/activity/manifest"), "Harus memuat /activity/manifest");
+  assert.ok(paths.includes("/activity/auth"), "Harus memuat /activity/auth");
   assert.ok(paths.includes("/arcade/claim"), "Harus memuat /arcade/claim");
 
   // Admin routes
-  assert.ok(paths.includes("/discord/token"), "Harus memuat /discord/token");
+  assert.ok(paths.includes("/discord/entitlements/webhook"));
+  for (const path of [
+    "/discord/token",
+    "/activity/manifest",
+    "/activity/social-radar",
+    "/activity/coop-invite",
+    "/activity/party-matchmake",
+  ]) {
+    assert.ok(!paths.includes(path), `${path} sudah dihapus dari dashboard`);
+  }
   assert.ok(paths.includes("/push/subscribe"), "Harus memuat /push/subscribe");
   assert.ok(paths.includes("/admin/flush-cache"), "Harus memuat /admin/flush-cache");
 });

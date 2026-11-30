@@ -7,12 +7,11 @@
  * Validates 100% agreement between canonical package.json version and:
  * 1. package-lock.json root and packages[""] definitions
  * 2. .env.example configuration and SSOT references
- * 3. Native Android wrapper (build.gradle.kts, NauraNativeBridge.kt, MainActivity.kt, README.md)
- * 4. Dashboard Web HTML pages (dashboard/src/pages/*.html and public templates)
- * 5. Dashboard 3D Component badge (NauraViewer) and mobile tokens (tokens.css)
- * 6. Operational scripts (view-logs.js, build_naura_model_new.js)
- * 7. Active documentation and guides (PRD.md, DASHBOARD_AUDIT.md, CHANGELOG.md, LICENSE)
- * 8. Core JSDoc @version annotations in plugin and canvas modules
+ * 3. Dashboard Web HTML pages (dashboard/src/pages/*.html and public templates)
+ * 4. Dashboard 3D Component badge (NauraViewer) and mobile tokens (tokens.css)
+ * 5. Operational scripts (view-logs.js, build_naura_model_new.js)
+ * 6. Active documentation and guides (PRD.md, DASHBOARD_AUDIT.md, CHANGELOG.md, LICENSE)
+ * 7. Core JSDoc @version annotations in plugin and canvas modules
  *
  * Usage:
  *   node scripts/check-version-parity.js
@@ -95,40 +94,7 @@ function checkVersionParity() {
     assert(".env.example", false, err.message);
   }
 
-  // 4. Android Native Project
-  try {
-    const gradleKts = readFileSafe("android/app/build.gradle.kts");
-    assert(
-      "android/app/build.gradle.kts (versionName)",
-      gradleKts.includes(`versionName = "${expectedVer}"`),
-      `Harus memuat: versionName = "${expectedVer}"`,
-    );
-
-    const bridgeKt = readFileSafe("android/app/src/main/java/com/naura/dashboard/NauraNativeBridge.kt");
-    assert(
-      "NauraNativeBridge.kt (getAppVersion)",
-      bridgeKt.includes(`return "${expectedVer}"`),
-      `Harus mengembalikan: "${expectedVer}"`,
-    );
-
-    const mainKt = readFileSafe("android/app/src/main/java/com/naura/dashboard/MainActivity.kt");
-    assert(
-      "MainActivity.kt (userAgentString)",
-      mainKt.includes(`NauraOS-Android/${expectedVer}`),
-      `Harus memuat: NauraOS-Android/${expectedVer}`,
-    );
-
-    const androidReadme = readFileSafe("android/README.md");
-    assert(
-      "android/README.md (version string)",
-      androidReadme.includes(`(${expectedVer})`) || androidReadme.includes(`(\`${expectedVer}\`)`),
-      `Harus memuat: (${expectedVer}) atau (\`${expectedVer}\`)`,
-    );
-  } catch (err) {
-    assert("Android Project Files", false, err.message);
-  }
-
-  // 5. Dashboard Pages (dashboard/src/pages/*.html)
+  // 4. Dashboard Pages (dashboard/src/pages/*.html)
   try {
     const pagesDir = path.join(projectRoot, "dashboard", "src", "pages");
     if (fs.existsSync(pagesDir)) {
@@ -159,7 +125,7 @@ function checkVersionParity() {
     assert("dashboard/src/pages/*.html", false, err.message);
   }
 
-  // 6. Dashboard Components & Tokens
+  // 5. Dashboard Components & Tokens
   try {
     const viewerIdx = readFileSafe("dashboard/src/components/NauraViewer/index.js");
     assert(
@@ -178,7 +144,7 @@ function checkVersionParity() {
     assert("Dashboard Components", false, err.message);
   }
 
-  // 7. Operational Scripts
+  // 6. Operational Scripts
   try {
     const viewLogs = readFileSafe("scripts/view-logs.js");
     assert(
@@ -198,7 +164,7 @@ function checkVersionParity() {
     assert("Operational Scripts", false, err.message);
   }
 
-  // 8. Documentation & Guides
+  // 7. Documentation & Guides
   try {
     const prd = readFileSafe("PRD.md");
     assert(
@@ -246,7 +212,7 @@ function checkVersionParity() {
     assert("Documentation Files", false, err.message);
   }
 
-  // 9. Plugin & Canvas JSDoc @version Annotations
+  // 8. Plugin & Canvas JSDoc @version Annotations
   try {
     const searchCmd = readFileSafe("plugin/utility/search.js");
     assert(

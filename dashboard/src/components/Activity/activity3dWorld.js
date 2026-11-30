@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
- * Activity3DWorld - Authentic 3D Multi-Player Open World Hub for Naura Wilds (Discord Activity)
+ * Activity3DWorld - Naura Wilds multiplayer world
  * 
  * Fitur Utama:
  * 1. Open World Hub Desa Adisha: Satu peta kontinu tanpa portal terpisah:

@@ -21,7 +21,7 @@ const { getSystemMetrics } = require("../utils/systemMetrics");
 const STATS_INTERVAL_MS = 3000;
 const MUSIC_INTERVAL_MS = 2000;
 
-/** Pelacak pemain aktif di ruang Discord Activity per-channel */
+/** Pelacak pemain aktif di ruang Naura Wilds */
 const activityRooms = new Map();
 
 /** Susun potret keadaan pemutar musik satu guild. */
@@ -470,7 +470,7 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       };
     }
 
-    // --- 3D Discord Embedded Activity Sanctuary Events ---
+    // --- Naura Wilds multiplayer events ---
     socket.on("activity:join", ({ channelId = "global_sanctuary", user, position } = {}) => {
       const authUser = resolveSocketUser(user);
       const room = `activity:${channelId}`;

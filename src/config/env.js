@@ -1,7 +1,11 @@
-try {
-  process.loadEnvFile();
-} catch (e) {
-  // Intentional: Lingkungan atau modul opsional dilewati
+const isolatedTests =
+  process.env.NODE_ENV === "test" && process.env.NAURA_ISOLATED_TESTS === "1";
+if (!isolatedTests) {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // .env bersifat opsional bila hosting sudah menyediakan konfigurasi.
+  }
 }
 
 // Helper untuk membersihkan tanda kutip yang tidak sengaja terbawa dari panel Pterodactyl
@@ -52,6 +56,7 @@ const BASE_VERSION = packageJson.version;
 const env = {
   // RUNTIME & DEBUG
   NODE_ENV: cleanEnv(process.env.NODE_ENV) || "development",
+  ISOLATED_TESTS: isolatedTests,
   DEBUG: process.env.DEBUG === "true",
   SKIP_DB_MIGRATE: cleanEnv(process.env.SKIP_DB_MIGRATE) || "",
 
@@ -143,6 +148,7 @@ const env = {
       ? false
       : true,
   USE_SQLITE:
+    isolatedTests ||
     cleanEnv(process.env.USE_SQLITE) === "true" ||
     cleanEnv(process.env.USE_SQLITE) === "1",
   USE_MYSQL:

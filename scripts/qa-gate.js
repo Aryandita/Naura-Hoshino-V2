@@ -141,14 +141,8 @@ async function run() {
   // 9. Automated Unit Tests (100% full coverage across src, dashboard, and plugin)
   results.push(
     await runStep("9/9 Automated Unit Test Suite", "node", [
-      "--test",
-      "--test-timeout=30000",
-      "--test-concurrency=true",
-      "src/**/*.test.js",
-      "dashboard/**/*.test.js",
-      "plugin/**/*.test.js",
-      "test/**/*.test.js",
-      "tests/**/*.test.js",
+      "scripts/run-isolated-tests.js",
+      "--all",
     ]),
   );
 

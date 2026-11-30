@@ -1,66 +1,10 @@
 "use strict";
 
 const express = require("express");
-const env = require("../../../src/config/env");
 const { requireOwner } = require("../../middleware/auth");
 const { pushState } = require("./helpers");
 
 function register(router) {
-  // --- 1. Discord OAuth2 Token Exchange for Activity ---
-  router.post("/discord/token", async (req, res) => {
-    try {
-      const { code } = req.body || {};
-      if (typeof code !== "string" || code.length < 8 || code.length > 512) {
-        return res
-          .status(400)
-          .json({ success: false, error: "Missing authorization code" });
-      }
-
-      if (!env.CLIENT_ID || !env.CLIENT_SECRET) {
-        return res.status(503).json({
-          success: false,
-          error: "Discord OAuth credentials not configured",
-        });
-      }
-
-      const params = new URLSearchParams({
-        client_id: env.CLIENT_ID,
-        client_secret: env.CLIENT_SECRET,
-        grant_type: "authorization_code",
-        code,
-      });
-
-      const tokenResponse = await globalThis.fetch(
-        "https://discord.com/api/v10/oauth2/token",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: params,
-        },
-      );
-
-      const data = await tokenResponse.json();
-      if (!tokenResponse.ok) {
-        return res.status(tokenResponse.status).json({
-          success: false,
-          error: data.error_description || data.error || "Token exchange failed",
-        });
-      }
-
-      res.json({
-        success: true,
-        access_token: data.access_token,
-        token_type: data.token_type,
-        expires_in: data.expires_in,
-        scope: data.scope,
-      });
-      } catch (err) {
-      res.status(502).json({ success: false, error: "Discord OAuth token exchange failed." });
-    }
-  });
-
   // --- 2. Discord Entitlements Webhook ---
   router.post("/discord/entitlements/webhook", async (req, res) => {
     try {

@@ -1,6 +1,6 @@
 /**
  * dashboard/public/sw.js
- * Progressive Web App (PWA) Service Worker untuk Naura Hoshino Dashboard.
+ * Service worker untuk dashboard Naura Hoshino.
  *
  * Fitur:
  *   1. Pre-caching aset penting & Offline Fallback untuk navigasi.
@@ -66,7 +66,7 @@ const OFFLINE_FALLBACK_PAGE = `<!doctype html>
 <body>
   <div class="card">
     <h1>Koneksi Terputus</h1>
-    <p>Aplikasi sedang berada dalam mode offline. Silakan periksa kembali jaringan internet Anda.</p>
+    <p>Dashboard sedang offline. Silakan periksa kembali jaringan internet Anda.</p>
     <button onclick="window.location.reload()">Coba Muat Ulang</button>
   </div>
 </body>
@@ -74,7 +74,6 @@ const OFFLINE_FALLBACK_PAGE = `<!doctype html>
 
 const ASSETS_TO_PRECACHE = [
   "/",
-  "/manifest.json",
   "/naura_3d_closeup.png",
   "/vendor/tailwind-built.css",
   "/vendor/fontawesome.min.css",

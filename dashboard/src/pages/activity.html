@@ -3,13 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Naura Wilds, hub aktivitas dan mini-game Discord dengan kuest harian dan eksplorasi realtime." />
+    <meta name="description" content="Jelajahi Naura Wilds, selesaikan misi harian, dan mainkan mini-game di dashboard Naura." />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Naura Wilds, hub aktivitas dan mini-game Discord dengan kuest harian dan eksplorasi realtime." />
+    <meta property="og:description" content="Jelajahi Naura Wilds, selesaikan misi harian, dan mainkan mini-game di dashboard Naura." />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
-    <link rel="manifest" href="/manifest.json" />
-    <title>Naura Wilds 3D | Discord Activity & Mini-Games Hub</title>
+    <title>Naura Wilds 3D | Dashboard Naura</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -632,7 +631,7 @@
             <button class="hamburger-btn" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
             <div>
               <div class="page-title">Naura Wilds 3D · Activity Hub</div>
-              <div class="breadcrumb"><span>Discord Activity</span><span class="breadcrumb-sep">/</span><span>Desa Adisha 3D Open World</span></div>
+              <div class="breadcrumb"><span>Naura Wilds</span><span class="breadcrumb-sep">/</span><span>Desa Adisha 3D Open World</span></div>
             </div>
           </div>
           <div class="header-right">
@@ -643,7 +642,6 @@
         </header>
 
         <main class="page-content">
-          <!-- 3D NAURA WILDS OPEN WORLD HUB (DISCORD ACTIVITY) -->
           <div class="sanctuary-card animate-in" id="sanctuaryCard">
             <!-- Loading Screen with Rotating Official Naura Mascot -->
             <div class="activity-loading-overlay" id="activityLoadingOverlay">
@@ -655,7 +653,7 @@
                 Menghubungkan ke Desa Adisha 3D...
               </div>
               <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-                Memuat Lanskap Alam, Model 3D, dan Sinkronisasi Voice Channel
+                Memuat lingkungan 3D dan pemain lain
               </div>
               <div class="loading-progress-bar">
                 <div class="loading-progress-fill" id="loadingProgressFill"></div>
@@ -693,7 +691,7 @@
                 <i class="fa-solid fa-users"></i>
                 <span id="hudVoiceCount">1 Online</span>
               </div>
-              <button class="hud-pill" id="btnToggleFullscreen" style="cursor: pointer; background: rgba(255, 255, 255, 0.08);" title="Layar Penuh / Discord Activity Mode">
+              <button class="hud-pill" id="btnToggleFullscreen" style="cursor: pointer; background: rgba(255, 255, 255, 0.08);" title="Layar Penuh">
                 <i class="fa-solid fa-expand" id="fullscreenIcon"></i>
               </button>
             </div>
@@ -865,24 +863,6 @@
       let activeUser = null;
       let activeSurvival = null;
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const isEmbeddedActivity =
-        urlParams.has('activity') ||
-        urlParams.has('embedded') ||
-        urlParams.has('frame_id') ||
-        urlParams.has('instance_id') ||
-        (window.self !== window.top);
-
-      // Auto-maximize jika dibuka dalam Discord Activity Iframe
-      if (isEmbeddedActivity) {
-        document.getElementById('sanctuaryCard')?.classList.add('is-fullscreen');
-        const fsIcon = document.getElementById('fullscreenIcon');
-        if (fsIcon) {
-          fsIcon.classList.remove('fa-expand');
-          fsIcon.classList.add('fa-compress');
-        }
-      }
-
       // Tombol Fullscreen Toggle
       const btnToggleFs = document.getElementById('btnToggleFullscreen');
       if (btnToggleFs) {
@@ -898,7 +878,6 @@
         });
       }
 
-      // Hybrid Authentication Handshake (Discord Embedded App SDK / Dashboard Session / Guest)
       async function authenticateActivitySession() {
         const fill = document.getElementById('loadingProgressFill');
         const statusText = document.getElementById('loadingStatusText');
@@ -918,7 +897,6 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              code: urlParams.get('code') || null,
               guestId,
               username: document.querySelector('.sidebar-user-name')?.textContent || 'Petualang Adisha'
             })
@@ -968,7 +946,7 @@
 
       function init3DWorld() {
         try {
-          const activeChannelId = urlParams.get('channel_id') || urlParams.get('channelId') || 'global_sanctuary';
+          const activeChannelId = 'global_sanctuary';
           activeWorld = new Activity3DWorld('sanctuary3dContainer', {
             socket,
             channelId: activeChannelId,

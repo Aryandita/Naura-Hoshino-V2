@@ -166,108 +166,6 @@ function register(router, client) {
     }
   });
 
-  // --- 3. Discord Activity Manifest & Radar ---
-  router.get("/activity/manifest", (req, res) => {
-    try {
-      const manifest = require("../../../src/config/discordActivityManifest.json");
-      res.json(manifest);
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  router.get("/activity/social-radar", (req, res) => {
-    try {
-      const guildId = req.query.guildId || "default_guild";
-      const friends = [
-        {
-          userId: "101",
-          username: "AstralWalker",
-          status: "IN_VOICE",
-          level: 42,
-          clanTag: "STAR",
-          coopReady: true,
-        },
-        {
-          userId: "102",
-          username: "CyberSamurai",
-          status: "IN_DUNGEON",
-          level: 38,
-          clanTag: "ECLIP",
-          coopReady: false,
-        },
-        {
-          userId: "103",
-          username: "HoshinoAdventurer",
-          status: "IN_VOICE",
-          level: 29,
-          clanTag: "STAR",
-          coopReady: true,
-        },
-      ];
-      res.json({
-        success: true,
-        guildId,
-        scope: "relationships.read",
-        activeFriendsCount: friends.filter((f) => f.coopReady).length,
-        friends,
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  router.post("/activity/coop-invite", (req, res) => {
-    try {
-      const { hostUserId, targetUserId, activityType = "neo_abyss" } =
-        req.body || {};
-      if (!hostUserId || !targetUserId) {
-        return res
-          .status(400)
-          .json({ success: false, error: "Missing hostUserId or targetUserId" });
-      }
-
-      const partyId = `party_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      res.json({
-        success: true,
-        partyId,
-        hostUserId,
-        targetUserId,
-        activityType,
-        status: "INVITATION_DISPATCHED",
-        message:
-          "Undangan party Co-Op Dungeon (The Neo-Abyss) berhasil disiarkan ke sesi teman!",
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  router.post("/activity/party-matchmake", (req, res) => {
-    try {
-      const { hostUserId = "current_user", guildId = "default_guild" } =
-        req.body || {};
-      const partyId = `party_auto_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      const members = [
-        { userId: hostUserId, role: "LEADER", ready: true },
-        { userId: "101", username: "AstralWalker", role: "DPS", ready: true },
-        { userId: "103", username: "HoshinoAdventurer", role: "SUPPORT", ready: true },
-      ];
-
-      res.json({
-        success: true,
-        partyId,
-        guildId,
-        activityType: "the_neo_abyss",
-        matchedMembers: members,
-        partyStatus: "READY_TO_DEPLOY",
-        message: "Party Co-Op The Neo-Abyss berhasil dibentuk dalam 1 klik!",
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
   // In-memory guest sessions cache for visitors playing without Discord login (Capped at 500, 30m TTL)
   const MAX_GUEST_SESSIONS = 500;
   const GUEST_SESSION_TTL_MS = 30 * 60 * 1000;
@@ -331,62 +229,19 @@ function register(router, client) {
     return guestSessions.get(id).data;
   }
 
-  // --- 3B. Hybrid Discord Embedded App Auth & Session Handshake ---
+  // --- Sesi Dashboard dan Tamu Naura Wilds ---
   router.post("/activity/auth", async (req, res) => {
     try {
-      const { code, guestId, username: reqUsername, avatar: reqAvatar } = req.body || {};
+      const { guestId, username: reqUsername, avatar: reqAvatar } = req.body || {};
       let userId = req.user?.id || null;
       let username = req.user?.username || null;
       let avatar = req.user?.avatar ? `https://cdn.discordapp.com/avatars/${req.user.id}/${req.user.avatar}.png` : null;
-      let isGuest = false;
+      const isGuest = !userId;
 
-      // 1. Check if authenticated via Express Session / Passport
-      if (userId) {
-        isGuest = false;
-      } else if (code) {
-        // 2. Check if Discord OAuth code was provided by Embedded App SDK
-        const env = require("../../../src/config/env");
-        if (env.CLIENT_ID && env.CLIENT_SECRET) {
-          try {
-            const axios = require("axios");
-            const tokenRes = await axios.post(
-              "https://discord.com/api/oauth2/token",
-              new URLSearchParams({
-                client_id: env.CLIENT_ID,
-                client_secret: env.CLIENT_SECRET,
-                grant_type: "authorization_code",
-                code,
-              }),
-              {
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                timeout: 5000,
-              },
-            );
-            if (tokenRes.data?.access_token) {
-              const userRes = await axios.get("https://discord.com/api/users/@me", {
-                headers: { Authorization: `Bearer ${tokenRes.data.access_token}` },
-                timeout: 5000,
-              });
-              if (userRes.data?.id) {
-                userId = userRes.data.id;
-                username = userRes.data.username;
-                avatar = userRes.data.avatar
-                  ? `https://cdn.discordapp.com/avatars/${userRes.data.id}/${userRes.data.avatar}.png`
-                  : null;
-                isGuest = false;
-              }
-            }
-          } catch (_) {
-            // Fallback to guest if token exchange fails (e.g. offline dev, mock code)
-          }
-        }
-      }
-
-      // 3. Fallback to Guest Mode if not authenticated
       let survivalData = null;
       let inventoryList = [];
 
-      if (userId && !isGuest) {
+      if (!isGuest) {
         const cacheManager = require("../../../src/managers/cacheManager");
         const { safeParseInventory } = require("../../../src/survival/engines/inventoryHelper");
         const [userSurvival, userProfile] = await Promise.all([
@@ -408,7 +263,6 @@ function register(router, client) {
           survival_xp: Number(userSurvival?.survival_xp ?? 0),
         };
       } else {
-        isGuest = true;
         const guest = getOrCreateGuest(guestId, reqUsername);
         userId = guest.userId;
         username = guest.username;

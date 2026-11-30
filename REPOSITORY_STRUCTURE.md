@@ -56,7 +56,6 @@ Naura-Hoshino-V2/
 ├── 📂 docs/                    # Dokumentasi tambahan
 ├── 📂 tools/                   # Tool development
 ├── 📂 devtools/                # Developer utilities
-├── 📂 android/                 # Android mobile app wrapper
 ├── 📂 docker/                  # Docker configuration files
 ├── 📂 backups/                 # Backup database & config
 ├── 📂 logs/                    # Log runtime aplikasi
@@ -455,7 +454,6 @@ scripts/
 ├── verify-drift.js             # Architectural drift scanner
 │
 ├── build-dashboard.js          # Build dashboard for production
-├── build-apk.js                # Build Android APK
 ├── generate-css-tokens.js      # Generate CSS from design tokens
 ├── generate-default-canvas-assets.js # Generate default canvas assets
 │
