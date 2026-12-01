@@ -160,7 +160,9 @@ test("pesan gagal hero 3D bisa ditindaklanjuti user", () => {
   const source = read(INDEX_HTML);
   const idx = source.indexOf('id="naura3d-error"');
   assert.ok(idx > -1, "harus ada elemen error hero yang bisa ditampilkan");
-  const block = source.slice(idx, idx + 700);
+  const end = source.indexOf("<!-- Animation Controls -->", idx);
+  assert.ok(end > idx, "elemen error harus berada sebelum kontrol animasi");
+  const block = source.slice(idx, end);
 
   assert.ok(
     !/periksa konsol|konsol browser|stack trace/i.test(block),
