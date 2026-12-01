@@ -24,7 +24,9 @@
 const express = require("express");
 const env = require("../../src/config/env");
 const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
-const { buildVoteStreakCelebrationCard } = require("../../src/utils/survivalUIHelper");
+const {
+  buildVoteStreakCelebrationCard,
+} = require("../../src/utils/survivalUIHelper");
 const { logger } = require("../../src/managers/logger");
 const UserProfile = require("../../src/models/UserProfile");
 const ui = require("../../src/config/ui");
@@ -139,15 +141,18 @@ module.exports = (client) => {
       if (isMilestone) {
         // Vote streak milestone: kirim kartu celebration khusus
         payload = buildVoteStreakCelebrationCard({
-          user: userObj || { id: userId, displayName: "kamu", username: "kamu" },
+          user: userObj || {
+            id: userId,
+            displayName: "kamu",
+            username: "kamu",
+          },
           streak,
           isMilestone: true,
         });
       } else {
         payload = buildContainerV2({
           accentColorHex: ui.getColor("economy") || "#FFD700",
-          title:
-            `${ui.getEmoji("naura_cheers") || "\uD83C\uDF89"} Makasih banyak sudah vote Naura!`,
+          title: `${ui.getEmoji("naura_cheers") || "\uD83C\uDF89"} Makasih banyak sudah vote Naura!`,
           description:
             `Hai ${userObj?.username || "kamu"}! Naura seneng banget kamu masih menyempatkan waktu buat vote hari ini.\n\n` +
             `Ini hadiah dari Naura ya:\n` +

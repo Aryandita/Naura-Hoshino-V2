@@ -58,7 +58,11 @@ const REASON_CODE_INSUFFICIENT_BALANCE = "INSUFFICIENT_BALANCE";
 const ZERO_BALANCE = Object.freeze({ wallet: 0, bank: 0, total: 0 });
 
 /** @type {Readonly<{lottery_pool: number, novice_pool: number, merchant_pool: number}>} Pool treasury nol */
-const ZERO_TREASURY_POOLS = Object.freeze({ lottery_pool: 0, novice_pool: 0, merchant_pool: 0 });
+const ZERO_TREASURY_POOLS = Object.freeze({
+  lottery_pool: 0,
+  novice_pool: 0,
+  merchant_pool: 0,
+});
 
 // ============================================================================
 // INTERFACE DEFINITION
@@ -69,7 +73,7 @@ const ZERO_TREASURY_POOLS = Object.freeze({ lottery_pool: 0, novice_pool: 0, mer
  * bank, pajak, dan ServerTreasury secara atomik dan aman.
  */
 class EconomyContract {
-/**
+  /**
    * Mengambil saldo pengguna secara defensif.
    * Mengembalikan saldo nol jika userId kosong atau profil tidak ditemukan.
    *
@@ -83,7 +87,10 @@ class EconomyContract {
     }
 
     const profile = await cacheManager.getUserProfile(userId);
-    const wallet = Math.max(0, Math.floor(Number(profile?.economy_wallet) || 0));
+    const wallet = Math.max(
+      0,
+      Math.floor(Number(profile?.economy_wallet) || 0),
+    );
     const bank = Math.max(0, Math.floor(Number(profile?.economy_bank) || 0));
 
     return Object.freeze({
@@ -93,7 +100,7 @@ class EconomyContract {
     });
   }
 
-/**
+  /**
    * Memotong koin dari dompet pengguna secara atomik.
    * Gagal jika saldo tidak mencukupi atau jumlah tidak valid.
    *
@@ -107,10 +114,18 @@ class EconomyContract {
   async charge(userId, amount, options = {}) {
     const safeAmount = Math.floor(Number(amount) || 0);
     if (!userId || safeAmount <= 0) {
-      return Object.freeze({ ok: false, balance: 0, reason: REASON_INVALID_AMOUNT });
+      return Object.freeze({
+        ok: false,
+        balance: 0,
+        reason: REASON_INVALID_AMOUNT,
+      });
     }
 
-    const result = await cacheManager.debitUserProfile(userId, "economy_wallet", safeAmount);
+    const result = await cacheManager.debitUserProfile(
+      userId,
+      "economy_wallet",
+      safeAmount,
+    );
     if (!result || !result.ok) {
       const current = await this.getBalance(userId);
       return Object.freeze({
@@ -134,7 +149,7 @@ class EconomyContract {
     });
   }
 
-/**
+  /**
    * Menambah koin ke dompet pengguna secara atomik.
    *
    * @param {string} userId - Discord Snowflake ID pengguna
@@ -151,7 +166,9 @@ class EconomyContract {
       return Object.freeze({ ok: false, balance: current.wallet });
     }
 
-    await cacheManager.incrementUserProfile(userId, { economy_wallet: safeAmount });
+    await cacheManager.incrementUserProfile(userId, {
+      economy_wallet: safeAmount,
+    });
     const updated = await this.getBalance(userId);
 
     eventBus.emit("economy:reward", {
@@ -167,7 +184,7 @@ class EconomyContract {
     });
   }
 
-/**
+  /**
    * Mentransfer koin dari wallet ke rekening bank pengguna.
    * Melakukan debit wallet terlebih dahulu, kemudian kredit bank.
    *
@@ -179,16 +196,32 @@ class EconomyContract {
   async deposit(userId, amount) {
     const safeAmount = Math.floor(Number(amount) || 0);
     if (!userId || safeAmount <= 0) {
-      return Object.freeze({ ok: false, wallet: 0, bank: 0, reason: REASON_INVALID_AMOUNT });
+      return Object.freeze({
+        ok: false,
+        wallet: 0,
+        bank: 0,
+        reason: REASON_INVALID_AMOUNT,
+      });
     }
 
-    const debitResult = await cacheManager.debitUserProfile(userId, "economy_wallet", safeAmount);
+    const debitResult = await cacheManager.debitUserProfile(
+      userId,
+      "economy_wallet",
+      safeAmount,
+    );
     if (!debitResult || !debitResult.ok) {
       const cur = await this.getBalance(userId);
-      return Object.freeze({ ok: false, wallet: cur.wallet, bank: cur.bank, reason: REASON_INSUFFICIENT_WALLET });
+      return Object.freeze({
+        ok: false,
+        wallet: cur.wallet,
+        bank: cur.bank,
+        reason: REASON_INSUFFICIENT_WALLET,
+      });
     }
 
-    await cacheManager.incrementUserProfile(userId, { economy_bank: safeAmount });
+    await cacheManager.incrementUserProfile(userId, {
+      economy_bank: safeAmount,
+    });
     const updated = await this.getBalance(userId);
 
     eventBus.emit("economy:deposit", { userId, amount: safeAmount });
@@ -199,7 +232,7 @@ class EconomyContract {
     });
   }
 
-/**
+  /**
    * Menarik koin dari rekening bank ke dompet pengguna.
    * Melakukan debit bank terlebih dahulu, kemudian kredit wallet.
    *
@@ -211,16 +244,32 @@ class EconomyContract {
   async withdraw(userId, amount) {
     const safeAmount = Math.floor(Number(amount) || 0);
     if (!userId || safeAmount <= 0) {
-      return Object.freeze({ ok: false, wallet: 0, bank: 0, reason: REASON_INVALID_AMOUNT });
+      return Object.freeze({
+        ok: false,
+        wallet: 0,
+        bank: 0,
+        reason: REASON_INVALID_AMOUNT,
+      });
     }
 
-    const debitResult = await cacheManager.debitUserProfile(userId, "economy_bank", safeAmount);
+    const debitResult = await cacheManager.debitUserProfile(
+      userId,
+      "economy_bank",
+      safeAmount,
+    );
     if (!debitResult || !debitResult.ok) {
       const cur = await this.getBalance(userId);
-      return Object.freeze({ ok: false, wallet: cur.wallet, bank: cur.bank, reason: REASON_INSUFFICIENT_BANK });
+      return Object.freeze({
+        ok: false,
+        wallet: cur.wallet,
+        bank: cur.bank,
+        reason: REASON_INSUFFICIENT_BANK,
+      });
     }
 
-    await cacheManager.incrementUserProfile(userId, { economy_wallet: safeAmount });
+    await cacheManager.incrementUserProfile(userId, {
+      economy_wallet: safeAmount,
+    });
     const updated = await this.getBalance(userId);
 
     eventBus.emit("economy:withdraw", { userId, amount: safeAmount });
@@ -231,7 +280,7 @@ class EconomyContract {
     });
   }
 
-/**
+  /**
    * Menjalankan transfer koin antar pengguna dengan kalkulasi pajak dan evaluasi deterministik.
    * Alur: evaluasi keputusan -> debit sender (gross) -> credit receiver (net) -> setor pajak ke treasury.
    *
@@ -263,7 +312,11 @@ class EconomyContract {
       });
     }
 
-    const debitRes = await cacheManager.debitUserProfile(senderId, "economy_wallet", decision.grossAmount);
+    const debitRes = await cacheManager.debitUserProfile(
+      senderId,
+      "economy_wallet",
+      decision.grossAmount,
+    );
     if (!debitRes || !debitRes.ok) {
       return Object.freeze({
         ok: false,
@@ -272,13 +325,20 @@ class EconomyContract {
       });
     }
 
-    await cacheManager.incrementUserProfile(receiverId, { economy_wallet: decision.netAmountReceived });
+    await cacheManager.incrementUserProfile(receiverId, {
+      economy_wallet: decision.netAmountReceived,
+    });
 
-    if (decision.taxAmount > 0 && typeof ServerTreasury?.contributeTax === "function") {
+    if (
+      decision.taxAmount > 0 &&
+      typeof ServerTreasury?.contributeTax === "function"
+    ) {
       try {
         await ServerTreasury.contributeTax(decision.taxAmount);
       } catch (err) {
-        logger.warn("[EconomyContract] Gagal menyetor pajak ke treasury: " + err.message);
+        logger.warn(
+          "[EconomyContract] Gagal menyetor pajak ke treasury: " + err.message,
+        );
       }
     }
 
@@ -300,7 +360,7 @@ class EconomyContract {
     });
   }
 
-/**
+  /**
    * Menghitung pajak transfer dinamis murni tanpa side-effect.
    * Fungsi ini adalah wrapper stateless dari economyDecisions.calculateTransferTax.
    *
@@ -312,7 +372,7 @@ class EconomyContract {
     return calculateTransferTax(amount, taxRate);
   }
 
-/**
+  /**
    * Membaca status kolam ServerTreasury (lottery, novice, merchant).
    * Mengembalikan pool nol jika ServerTreasury tidak tersedia.
    *

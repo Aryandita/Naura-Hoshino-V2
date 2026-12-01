@@ -13,7 +13,9 @@ const {
   tryYtdlp,
   _setYtDlpInstanceForTesting,
 } = require("./downloaderYtdlp");
-const { lavalinkClusterManager } = require("../managers/lavalinkClusterManager");
+const {
+  lavalinkClusterManager,
+} = require("../managers/lavalinkClusterManager");
 const { MusicManager } = require("../managers/musicManager");
 
 function useCookieFixture(t) {
@@ -31,7 +33,10 @@ function useCookieFixture(t) {
 }
 
 test("Environment Configuration - YOUTUBE_COOKIE_PATH is configured", () => {
-  assert.ok(env.YOUTUBE_COOKIE_PATH, "env.YOUTUBE_COOKIE_PATH harus terdefinisi");
+  assert.ok(
+    env.YOUTUBE_COOKIE_PATH,
+    "env.YOUTUBE_COOKIE_PATH harus terdefinisi",
+  );
   assert.equal(
     env.YOUTUBE_COOKIE_PATH,
     "cookies.txt",
@@ -50,7 +55,10 @@ test("Downloader CLI Arguments - buildYtdlpArgs attaches --cookies when path pro
   const dummyCookie = path.join(process.cwd(), "cookies.txt");
 
   const argsWithCookies = buildYtdlpArgs(dummyUrl, dummyOutput, dummyCookie);
-  assert.ok(argsWithCookies.includes("--cookies"), "Argumen harus menyertakan flag --cookies");
+  assert.ok(
+    argsWithCookies.includes("--cookies"),
+    "Argumen harus menyertakan flag --cookies",
+  );
   const cookieIndex = argsWithCookies.indexOf("--cookies");
   assert.equal(
     argsWithCookies[cookieIndex + 1],
@@ -58,7 +66,10 @@ test("Downloader CLI Arguments - buildYtdlpArgs attaches --cookies when path pro
     "Flag --cookies harus diikuti oleh path berkas cookie",
   );
   assert.deepEqual(argsWithCookies.slice(-2), ["--", dummyUrl]);
-  assert.ok(argsWithCookies.includes("-f"), "Argumen harus menyertakan pemilih format");
+  assert.ok(
+    argsWithCookies.includes("-f"),
+    "Argumen harus menyertakan pemilih format",
+  );
 });
 
 test("Downloader CLI Arguments - buildYtdlpArgs excludes --cookies when cookiePath is null", () => {
@@ -76,7 +87,9 @@ test("Downloader CLI Arguments - buildYtdlpArgs excludes --cookies when cookiePa
 
 test("Downloader Pipeline - tryYtdlp executes with --cookies flag when cookie file exists", async (t) => {
   const cookieFile = useCookieFixture(t);
-  t.mock.method(require("./downloaderCore"), "assertSsrSafeUrl", async () => ({ ok: true }));
+  t.mock.method(require("./downloaderCore"), "assertSsrSafeUrl", async () => ({
+    ok: true,
+  }));
   let capturedArgs = null;
   const mockYtdlpInstance = {
     execPromise: (args) => {
@@ -110,8 +123,14 @@ test("Audio Pipeline - lavalinkClusterManager.getYoutubeCookieConfig returns val
 
   assert.ok(config, "Config harus berupa objek");
   assert.equal(config.exists, true, "Config exists harus bernilai true");
-  assert.ok(typeof config.path === "string", "Config path harus berupa path string");
-  assert.ok(fs.existsSync(config.path), "Path di config harus benar-benar ada di filesystem");
+  assert.ok(
+    typeof config.path === "string",
+    "Config path harus berupa path string",
+  );
+  assert.ok(
+    fs.existsSync(config.path),
+    "Path di config harus benar-benar ada di filesystem",
+  );
   assert.equal(config.filename, "cookies.txt", "Filename harus cookies.txt");
 });
 
@@ -134,8 +153,19 @@ test("Audio Pipeline - musicManager.buildNodes attaches cookieConfig to all gene
   assert.ok(nodes.length > 0, "Daftar node tidak boleh kosong");
 
   for (const node of nodes) {
-    assert.ok(node.cookieConfig, `Node ${node.name} harus memiliki cookieConfig`);
-    assert.equal(node.cookieConfig.exists, true, `Node ${node.name} cookieConfig.exists harus true`);
-    assert.equal(node.cookieConfig.filename, "cookies.txt", `Node ${node.name} cookieConfig.filename harus cookies.txt`);
+    assert.ok(
+      node.cookieConfig,
+      `Node ${node.name} harus memiliki cookieConfig`,
+    );
+    assert.equal(
+      node.cookieConfig.exists,
+      true,
+      `Node ${node.name} cookieConfig.exists harus true`,
+    );
+    assert.equal(
+      node.cookieConfig.filename,
+      "cookies.txt",
+      `Node ${node.name} cookieConfig.filename harus cookies.txt`,
+    );
   }
 });

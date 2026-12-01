@@ -299,7 +299,16 @@ test.describe("Currency Engine - convert()", () => {
 
 test.describe("Currency Engine - LOCATION_CURRENCY mapping", () => {
   test("should map natural areas to SC", () => {
-    const naturalAreas = ["jalanan", "desa", "hutan", "tambang", "laut", "pantai", "sawah", "gunung"];
+    const naturalAreas = [
+      "jalanan",
+      "desa",
+      "hutan",
+      "tambang",
+      "laut",
+      "pantai",
+      "sawah",
+      "gunung",
+    ];
     for (const area of naturalAreas) {
       assert.equal(LOCATION_CURRENCY[area], FRAGMENT, `${area} should use SC`);
     }
@@ -313,7 +322,12 @@ test.describe("Currency Engine - LOCATION_CURRENCY mapping", () => {
   });
 
   test("should map Draken areas to BA", () => {
-    const drakenAreas = ["istana_draken", "draken", "kastil_draken", "dungeon_draken"];
+    const drakenAreas = [
+      "istana_draken",
+      "draken",
+      "kastil_draken",
+      "dungeon_draken",
+    ];
     for (const area of drakenAreas) {
       assert.equal(LOCATION_CURRENCY[area], DIAMOND, `${area} should use BA`);
     }

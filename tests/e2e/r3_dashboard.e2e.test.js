@@ -1,10 +1,27 @@
 "use strict";
 
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { Sequelize } = require("sequelize");
+const database = require("../../src/config/database");
+database.sequelize = new Sequelize({
+  dialect: "sqlite",
+  storage: ":memory:",
+  logging: false,
+});
 
 const soundboardService = require("../../src/services/soundboardService");
-const { updateGuildSetting, getGuildSetting } = require("../../src/managers/guildSettingsService");
+const {
+  updateGuildSetting,
+  getGuildSetting,
+} = require("../../src/managers/guildSettingsService");
+const GuildSettings = require("../../src/models/GuildSettings");
+before(async () => {
+  await GuildSettings.sync();
+});
+after(async () => {
+  await database.sequelize.close();
+});
 
 describe("R3 Dashboard E2E - Tier 1: Feature Coverage", () => {
   it("TC-M3.1: PRESET_SOUNDS catalogue contains all required SFX presets", () => {
@@ -12,10 +29,21 @@ describe("R3 Dashboard E2E - Tier 1: Feature Coverage", () => {
     assert.ok(Array.isArray(presets));
     assert.ok(presets.length >= 7);
 
-    const expectedIds = ["airhorn", "applause", "bruh", "victory", "cheer", "drumroll", "gameover"];
+    const expectedIds = [
+      "airhorn",
+      "applause",
+      "bruh",
+      "victory",
+      "cheer",
+      "drumroll",
+      "gameover",
+    ];
     for (const expectedId of expectedIds) {
       const sound = presets.find((s) => s.id === expectedId);
-      assert.ok(sound, `Sound preset '${expectedId}' must be present in PRESET_SOUNDS`);
+      assert.ok(
+        sound,
+        `Sound preset '${expectedId}' must be present in PRESET_SOUNDS`,
+      );
       assert.ok(sound.title, "Title must be non-empty");
       assert.ok(sound.category, "Category must be non-empty");
       assert.ok(sound.icon, "Icon must be non-empty");
@@ -26,12 +54,16 @@ describe("R3 Dashboard E2E - Tier 1: Feature Coverage", () => {
 
   it("TC-M3.2: soundboardService.playSound validates required input parameters", async () => {
     // Missing guildId
-    const resNoGuild = await soundboardService.playSound({ soundId: "airhorn" });
+    const resNoGuild = await soundboardService.playSound({
+      soundId: "airhorn",
+    });
     assert.equal(resNoGuild.success, false);
     assert.match(resNoGuild.message, /Guild ID dan Sound ID wajib disertakan/);
 
     // Missing soundId
-    const resNoSound = await soundboardService.playSound({ guildId: "guild-123" });
+    const resNoSound = await soundboardService.playSound({
+      guildId: "guild-123",
+    });
     assert.equal(resNoSound.success, false);
     assert.match(resNoSound.message, /Guild ID dan Sound ID wajib disertakan/);
 
@@ -49,7 +81,11 @@ describe("R3 Dashboard E2E - Tier 1: Feature Coverage", () => {
     let emittedData = null;
 
     const mockSocket = {
-      request: { session: { passport: { user: { id: "user-admin", username: "Admin" } } } },
+      request: {
+        session: {
+          passport: { user: { id: "user-admin", username: "Admin" } },
+        },
+      },
       emit(event, data) {
         emittedEvent = event;
         emittedData = data;
@@ -85,10 +121,26 @@ describe("R3 Dashboard E2E - Tier 1: Feature Coverage", () => {
     const automod = settings.settings?.automod || settings.automod || {};
 
     // Check defaults
-    assert.equal(typeof automod.enabled !== "undefined" ? automod.enabled : true, true);
-    assert.equal(typeof automod.antiSpam !== "undefined" ? automod.antiSpam : true, true);
-    assert.equal(typeof automod.antiInvite !== "undefined" ? Boolean(automod.antiInvite) : false, false);
-    assert.equal(typeof automod.antiCaps !== "undefined" ? Boolean(automod.antiCaps) : false, false);
+    assert.equal(
+      typeof automod.enabled !== "undefined" ? automod.enabled : true,
+      true,
+    );
+    assert.equal(
+      typeof automod.antiSpam !== "undefined" ? automod.antiSpam : true,
+      true,
+    );
+    assert.equal(
+      typeof automod.antiInvite !== "undefined"
+        ? Boolean(automod.antiInvite)
+        : false,
+      false,
+    );
+    assert.equal(
+      typeof automod.antiCaps !== "undefined"
+        ? Boolean(automod.antiCaps)
+        : false,
+      false,
+    );
   });
 
   it("TC-M3.5: Automod config updates mutate state and invalidate cache properly", async () => {
@@ -175,11 +227,7 @@ describe("R3 Dashboard E2E - Tier 2: Boundary & Corner Cases", () => {
 
     // Normalized unique list
     const cleanBadwords = Array.from(
-      new Set(
-        dirtyBadwords
-          .map((w) => w.trim().toLowerCase())
-          .filter(Boolean),
-      ),
+      new Set(dirtyBadwords.map((w) => w.trim().toLowerCase()).filter(Boolean)),
     );
 
     await updateGuildSetting(testGuildId, (s) => {

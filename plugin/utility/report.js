@@ -15,7 +15,9 @@ const ui = require("../../src/config/ui");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("report")
-    .setDescription("📝 Kirim laporan kendala, bug, atau keluhan langsung ke DM pengembang bot")
+    .setDescription(
+      "📝 Kirim laporan kendala, bug, atau keluhan langsung ke DM pengembang bot",
+    )
     .addAttachmentOption((opt) =>
       opt
         .setName("lampiran")
@@ -25,7 +27,9 @@ module.exports = {
     .addStringOption((opt) =>
       opt
         .setName("status_id")
-        .setDescription("Cek status laporan yang pernah kamu kirim (contoh: REP-7K9A)")
+        .setDescription(
+          "Cek status laporan yang pernah kamu kirim (contoh: REP-7K9A)",
+        )
         .setRequired(false),
     ),
 
@@ -95,7 +99,9 @@ module.exports = {
               : "",
             "",
             "-# *Gunakan `/report` jika kamu ingin mengirimkan laporan atau kendala baru.*",
-          ].filter(Boolean).join("\n"),
+          ]
+            .filter(Boolean)
+            .join("\n"),
           footerText: ui.getFooter("utility"),
         }),
         flags: MessageFlags.Ephemeral,
@@ -121,7 +127,8 @@ module.exports = {
       .setRequired(true)
       .setMaxLength(100);
 
-    const defaultUsername = interaction.user.globalName || interaction.user.username;
+    const defaultUsername =
+      interaction.user.globalName || interaction.user.username;
     const usernameInput = new TextInputBuilder()
       .setCustomId("report_username")
       .setLabel("Nama Pengguna Kamu")
@@ -133,7 +140,9 @@ module.exports = {
     const descInput = new TextInputBuilder()
       .setCustomId("report_desc")
       .setLabel("Deskripsi Lengkap Kendala")
-      .setPlaceholder("Jelaskan apa yang terjadi dan langkah-langkah saat masalah muncul...")
+      .setPlaceholder(
+        "Jelaskan apa yang terjadi dan langkah-langkah saat masalah muncul...",
+      )
       .setStyle(TextInputStyle.Paragraph)
       .setRequired(true)
       .setMaxLength(1000);

@@ -202,11 +202,19 @@ describe("Adversarial Suite 1: R1 Music Seek & Sleep Timer", () => {
       // Verify state restoration
       assert.equal(mockPlayer.volume, 100, "Volume must be restored to 100");
       assert.equal(destroyCalled, false, "Player must not be destroyed");
-      assert.equal(manager.sleepTimers.has(guildId), false, "Timer map must be clean");
+      assert.equal(
+        manager.sleepTimers.has(guildId),
+        false,
+        "Timer map must be clean",
+      );
 
       // Ensure no dangling intervals fire later
       await new Promise((r) => setTimeout(r, 200));
-      assert.equal(mockPlayer.volume, 100, "Volume must remain 100 without leaking timer ticks");
+      assert.equal(
+        mockPlayer.volume,
+        100,
+        "Volume must remain 100 without leaking timer ticks",
+      );
     });
   });
 });
@@ -248,9 +256,17 @@ describe("Adversarial Suite 2: R2 Arcade Minigames", () => {
       const results = await Promise.all(debitPromises);
 
       // Exactly 5 debits of 100 must succeed
-      assert.equal(successfulDebits, 5, "Exactly 5 debits of 100 NSF must succeed");
+      assert.equal(
+        successfulDebits,
+        5,
+        "Exactly 5 debits of 100 NSF must succeed",
+      );
       assert.equal(failedDebits, 25, "Exactly 25 debits must be rejected");
-      assert.equal(userBalance, 0, "Final balance must be exactly 0, never negative");
+      assert.equal(
+        userBalance,
+        0,
+        "Final balance must be exactly 0, never negative",
+      );
 
       const successCount = results.filter((r) => r.ok).length;
       const failCount = results.filter((r) => !r.ok).length;
@@ -264,7 +280,12 @@ describe("Adversarial Suite 2: R2 Arcade Minigames", () => {
       // Allowed: pair of equal rank, hand count = 1
       assert.equal(
         blackjackEngine.canSplit(
-          { cards: [{ rank: "8", value: 8 }, { rank: "8", value: 8 }] },
+          {
+            cards: [
+              { rank: "8", value: 8 },
+              { rank: "8", value: 8 },
+            ],
+          },
           1,
         ),
         true,
@@ -273,7 +294,12 @@ describe("Adversarial Suite 2: R2 Arcade Minigames", () => {
       // Allowed: pair of 10-value cards (e.g. Jack and Queen), hand count = 1
       assert.equal(
         blackjackEngine.canSplit(
-          { cards: [{ rank: "J", value: 10 }, { rank: "Q", value: 10 }] },
+          {
+            cards: [
+              { rank: "J", value: 10 },
+              { rank: "Q", value: 10 },
+            ],
+          },
           1,
         ),
         true,
@@ -282,7 +308,12 @@ describe("Adversarial Suite 2: R2 Arcade Minigames", () => {
       // BLOCKED: Hand count >= 2 (No infinite re-splits)
       assert.equal(
         blackjackEngine.canSplit(
-          { cards: [{ rank: "8", value: 8 }, { rank: "8", value: 8 }] },
+          {
+            cards: [
+              { rank: "8", value: 8 },
+              { rank: "8", value: 8 },
+            ],
+          },
           2,
         ),
         false,
@@ -308,7 +339,12 @@ describe("Adversarial Suite 2: R2 Arcade Minigames", () => {
       // BLOCKED: Mismatched ranks
       assert.equal(
         blackjackEngine.canSplit(
-          { cards: [{ rank: "8", value: 8 }, { rank: "9", value: 9 }] },
+          {
+            cards: [
+              { rank: "8", value: 8 },
+              { rank: "9", value: 9 },
+            ],
+          },
           1,
         ),
         false,
@@ -372,7 +408,10 @@ describe("Adversarial Suite 2: R2 Arcade Minigames", () => {
       const elapsed = performance.now() - startTime;
 
       assert.equal(accuracy, 0);
-      assert.ok(elapsed < 100, "5000-character Levenshtein should complete rapidly");
+      assert.ok(
+        elapsed < 100,
+        "5000-character Levenshtein should complete rapidly",
+      );
 
       const wpm = typeRaceEngine.calculateWPM(hugeSpam.length, 30);
       assert.ok(Number.isFinite(wpm));
@@ -632,7 +671,9 @@ describe("Adversarial Suite 4: R4 Proactive Automod & Phishing Evasions", () => 
       ];
 
       for (const url of trustedUrls) {
-        const res = phishingShield.analyzeContent(`Check out this legit link: ${url}`);
+        const res = phishingShield.analyzeContent(
+          `Check out this legit link: ${url}`,
+        );
         assert.equal(
           res.isPhishing,
           false,
@@ -699,7 +740,9 @@ describe("Adversarial Suite 4: R4 Proactive Automod & Phishing Evasions", () => 
         author: { id: "user_spammer", tag: "Troll#0001", bot: false },
         content: "Hey <@111222333> wake up!",
         mentions: {
-          users: new Map([["111222333", { id: "111222333", tag: "Victim#0002", bot: false }]]),
+          users: new Map([
+            ["111222333", { id: "111222333", tag: "Victim#0002", bot: false }],
+          ]),
         },
         createdTimestamp: Date.now() - 5000, // 5s ago
       };
@@ -723,7 +766,11 @@ describe("Adversarial Suite 4: R4 Proactive Automod & Phishing Evasions", () => 
 
       tracker.trackMessage(normalMsg);
       const normalResult = await tracker.handleDelete(normalMsg);
-      assert.equal(normalResult.isGhostPing, false, "Deleted message without mentions must have isGhostPing false");
+      assert.equal(
+        normalResult.isGhostPing,
+        false,
+        "Deleted message without mentions must have isGhostPing false",
+      );
 
       // 3. Bot messages deleted -> Not a ghost ping
       const botMsg = {
@@ -740,7 +787,11 @@ describe("Adversarial Suite 4: R4 Proactive Automod & Phishing Evasions", () => 
 
       tracker.trackMessage(botMsg);
       const botResult = await tracker.handleDelete(botMsg);
-      assert.equal(botResult.isGhostPing, false, "Bot messages must have isGhostPing false");
+      assert.equal(
+        botResult.isGhostPing,
+        false,
+        "Bot messages must have isGhostPing false",
+      );
     });
   });
 });
@@ -757,7 +808,9 @@ describe("Adversarial Suite 5: R5 Smart Utilities", () => {
       // Construct 150 lines of code totaling > 4000 characters
       const lines = [];
       for (let i = 1; i <= 150; i++) {
-        lines.push(`const variable_${i} = "Line ${i} with padding text to reach high length";`);
+        lines.push(
+          `const variable_${i} = "Line ${i} with padding text to reach high length";`,
+        );
       }
       const hugeCode = lines.join("\n");
       assert.ok(hugeCode.length > 4000);

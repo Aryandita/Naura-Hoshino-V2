@@ -4,7 +4,7 @@
 **Tanggal:** 2026-10-25  
 **Target:** 3D Artist / Animator  
 **Engine Target:** Three.js r160+ / @pixiv/three-vrm v1.x  
-**Format Export:** GLB (GLTF 2.0 Binary) & VRM 0.x/1.x  
+**Format Export:** GLB (GLTF 2.0 Binary) & VRM 0.x/1.x
 
 ---
 
@@ -29,6 +29,7 @@
 Model 3D Naura Hoshino akan digunakan di 2 environment:
 
 **A. Web Dashboard (Primary)**
+
 - Renderer: Three.js WebGL
 - FPS Target: 60 FPS desktop, 30 FPS mobile
 - Max draw calls: < 50
@@ -36,6 +37,7 @@ Model 3D Naura Hoshino akan digunakan di 2 environment:
 - Vertex count ideal: < 100k vertices
 
 **B. Discord Bot Canvas (Secondary)**
+
 - Renderer: Node.js Canvas (static/snapshot) atau headless WebGL
 - Usage: Profile card generation, welcome images, achievement badges
 - Format output: PNG/JPEG static image
@@ -44,6 +46,7 @@ Model 3D Naura Hoshino akan digunakan di 2 environment:
 ### 1.2 Style Guide
 
 **Art Style:** Anime Cyberpunk-Nature Hybrid
+
 - Proporsi tubuh: 6-7 head heights (anime style)
 - Wajah: Large expressive eyes, small nose/mouth
 - Rambut: Ponytail dengan physics bones (spring bones)
@@ -51,6 +54,7 @@ Model 3D Naura Hoshino akan digunakan di 2 environment:
 - Warna dominan: White, Cyan (#38bdf8), Pink (#ffb3cb), Dark accents
 
 **Referensi Visual:**
+
 - Lihat folder: `assets/3D Model Naura/previews/`
 - Preview animasi: `preview_anim_*.png`
 - Base model: `naura NEW.glb` dan `naura NEW.vrm`
@@ -61,24 +65,26 @@ Model 3D Naura Hoshino akan digunakan di 2 environment:
 
 ### 2.1 Geometry Requirements
 
-| Aspek | Requirement | Notes |
-|-------|-------------|-------|
-| **Total Vertices** | 80,000 - 100,000 | Current model: 87,307 vertices |
-| **Total Faces** | 150,000 - 200,000 | Triangles only (no quads/n-gons) |
-| **UV Islands** | Clean, non-overlapping | Padding ≥ 4px antara islands |
-| **Texture Resolution** | 2048x2048 max | Power of 2 (POT) required |
-| **Material Count** | ≤ 8 materials | Group by texture set |
-| **Skinned Meshes** | 1 mesh ideal | Max 4 meshes jika diperlukan |
+| Aspek                  | Requirement            | Notes                            |
+| ---------------------- | ---------------------- | -------------------------------- |
+| **Total Vertices**     | 80,000 - 100,000       | Current model: 87,307 vertices   |
+| **Total Faces**        | 150,000 - 200,000      | Triangles only (no quads/n-gons) |
+| **UV Islands**         | Clean, non-overlapping | Padding ≥ 4px antara islands     |
+| **Texture Resolution** | 2048x2048 max          | Power of 2 (POT) required        |
+| **Material Count**     | ≤ 8 materials          | Group by texture set             |
+| **Skinned Meshes**     | 1 mesh ideal           | Max 4 meshes jika diperlukan     |
 
 ### 2.2 Topology Guidelines
 
 ✅ **DO:**
+
 - Edge flow mengikuti muscle deformation zones
 - Support loops di area sendi (shoulder, elbow, knee, hip)
 - Consistent quad-based topology untuk wajah
 - Extra geometry di area yang butuh detail tinggi (mata, mulut)
 
 ❌ **DON'T:**
+
 - N-gons (faces dengan > 4 vertices)
 - Pole vertices (vertex dengan > 5 edges) di area deformasi
 - Overlapping UVs
@@ -153,7 +159,7 @@ Rest Pose: T-Pose atau A-Pose (arms down 45°)
 
 Bone Axis:
 - X: Right/Left
-- Y: Up/Down  
+- Y: Up/Down
 - Z: Forward/Backward
 ```
 
@@ -178,6 +184,7 @@ Skirt/Clothing (optional)
 ```
 
 **Spring Bone Parameters:**
+
 - Stiffness: 0.3 - 0.7 (rambut lebih stiff dari baju)
 - Drag: 0.1 - 0.3
 - Gravity: (0, -0.5, 0) untuk natural hang
@@ -189,6 +196,7 @@ Skirt/Clothing (optional)
 Current issue di model existing: IBM tidak sinkron setelah joint repositioning, menyebabkan skinning artifacts saat animasi.
 
 **Checklist IBM:**
+
 - ✅ Semua joints sudah di-position dengan benar
 - ✅ Skin weights sudah di-assign dan normalized (total weight per vertex = 1.0)
 - ✅ Test deformasi di semua extreme poses sebelum export
@@ -200,49 +208,49 @@ Current issue di model existing: IBM tidak sinkron setelah joint repositioning, 
 
 ### 4.1 Priority HIGH (Core Interactions)
 
-| ID | Nama Animasi | Duration | Loop | Deskripsi | Use Case |
-|----|--------------|----------|------|-----------|----------|
-| A01 | Idle | 3-4s | ✅ | Diam dengan napas halus & micro sway | Default state |
-| A02 | Wave | 2-2.5s | ❌ | Lambaian tangan friendly | Greeting, welcome |
-| A03 | Thinking | 3-4s | ✅ | Kepala miring, tangan di dagu | Processing, loading |
-| A04 | NodYes | 1-1.5s | ❌ | Kepala mengangguk 2-3x | Konfirmasi, agree |
-| A05 | ShakeNo | 1.2-1.8s | ❌ | Kepala geleng 3-4x | Deny, reject, cancel |
-| A06 | WalkForward | 1-1.2s | ✅ | Berjalan maju natural | Navigasi dashboard |
-| A07 | WalkBackward | 1.2-1.5s | ✅ | Berjalan mundur hati-hati | Retreat, back nav |
-| A08 | Sit | 4-5s | ✅ | Duduk santai dengan idle motion | AFK, lounge, rest |
+| ID  | Nama Animasi | Duration | Loop | Deskripsi                            | Use Case             |
+| --- | ------------ | -------- | ---- | ------------------------------------ | -------------------- |
+| A01 | Idle         | 3-4s     | ✅   | Diam dengan napas halus & micro sway | Default state        |
+| A02 | Wave         | 2-2.5s   | ❌   | Lambaian tangan friendly             | Greeting, welcome    |
+| A03 | Thinking     | 3-4s     | ✅   | Kepala miring, tangan di dagu        | Processing, loading  |
+| A04 | NodYes       | 1-1.5s   | ❌   | Kepala mengangguk 2-3x               | Konfirmasi, agree    |
+| A05 | ShakeNo      | 1.2-1.8s | ❌   | Kepala geleng 3-4x                   | Deny, reject, cancel |
+| A06 | WalkForward  | 1-1.2s   | ✅   | Berjalan maju natural                | Navigasi dashboard   |
+| A07 | WalkBackward | 1.2-1.5s | ✅   | Berjalan mundur hati-hati            | Retreat, back nav    |
+| A08 | Sit          | 4-5s     | ✅   | Duduk santai dengan idle motion      | AFK, lounge, rest    |
 
 ### 4.2 Priority MEDIUM (Enhanced UX)
 
-| ID | Nama Animasi | Duration | Loop | Deskripsi | Use Case |
-|----|--------------|----------|------|-----------|----------|
-| A09 | Type | 2.5-3s | ✅ | Mengetik di keyboard virtual | Bot typing response |
-| A10 | DanceLoop1 | 2-2.5s | ✅ | Upbeat energetic dance | Music player (fast) |
-| A11 | DanceLoop2 | 3-3.5s | ✅ | Smooth groovy dance | Music player (slow) |
-| A12 | Cheers | 2-3s | ❌ | Bersorak dengan tangan naik | Achievement, level up |
-| A13 | Shy | 3-4s | ✅ | Malu-malu, tangan menutup wajah | Embarrassed, cute reaction |
-| A14 | Sleepy | 4-5s | ✅ | Mengantuk, kepala turun perlahan | AFK lama, late night |
-| A15 | BlowKiss | 2-2.5s | ❌ | Tiup ciuman dengan tangan | Love, thank you |
+| ID  | Nama Animasi | Duration | Loop | Deskripsi                        | Use Case                   |
+| --- | ------------ | -------- | ---- | -------------------------------- | -------------------------- |
+| A09 | Type         | 2.5-3s   | ✅   | Mengetik di keyboard virtual     | Bot typing response        |
+| A10 | DanceLoop1   | 2-2.5s   | ✅   | Upbeat energetic dance           | Music player (fast)        |
+| A11 | DanceLoop2   | 3-3.5s   | ✅   | Smooth groovy dance              | Music player (slow)        |
+| A12 | Cheers       | 2-3s     | ❌   | Bersorak dengan tangan naik      | Achievement, level up      |
+| A13 | Shy          | 3-4s     | ✅   | Malu-malu, tangan menutup wajah  | Embarrassed, cute reaction |
+| A14 | Sleepy       | 4-5s     | ✅   | Mengantuk, kepala turun perlahan | AFK lama, late night       |
+| A15 | BlowKiss     | 2-2.5s   | ❌   | Tiup ciuman dengan tangan        | Love, thank you            |
 
 ### 4.3 Priority LOW (Nice to Have)
 
-| ID | Nama Animasi | Duration | Loop | Deskripsi | Use Case |
-|----|--------------|----------|------|-----------|----------|
-| A16 | AstralCast | 2.5-3s | ❌ | Sihir magic dengan partikel | Special ability, hoshino mode |
-| A17 | StarPose | 2-3s | ❌ | Pose idol bintang | Photo mode, showcase |
-| A18 | Dizzy | 3-4s | ✅ | Pusing berputar | Error, confused, overload |
-| A19 | Read | 4-5s | ✅ | Membaca buku/tablet | Reading mode, study |
-| A20 | HoldItem | 3-4s | ✅ | Memegang item di tangan kanan | Inventory, gift |
-| A21 | Salute | 2-2.5s | ❌ | Hormat militer formal | VIP greeting, respect |
-| A22 | Bow | 2-3s | ❌ | Membungkuk sopan | Thank you, apology |
-| A23 | Yawn | 2.5-3s | ❌ | Menguap lelah | Transition to Sleepy |
-| A24 | Stretch | 3-3.5s | ❌ | Meregangkan badan | Wake up, break |
-| A25 | CombatStance | 3-4s | ✅ | Siap bertarung | Naura Wilds battle |
-| A26 | Craft | 3-4s | ✅ | Crafting/gathering motion | Survival RPG |
-| A27 | Drink | 2.5-3s | ❌ | Minum dari gelas/cafe | Cafe system |
-| A28 | Eat | 2.5-3s | ❌ | Makan snack | Cafe system |
-| A29 | Point | 1.5-2s | ❌ | Menunjuk ke depan/samping | Tutorial, guide |
-| A30 | TurnLeft | 1-1.2s | ❌ | Berputar 90° kiri | Navigation |
-| A31 | TurnRight | 1-1.2s | ❌ | Berputar 90° kanan | Navigation |
+| ID  | Nama Animasi | Duration | Loop | Deskripsi                     | Use Case                      |
+| --- | ------------ | -------- | ---- | ----------------------------- | ----------------------------- |
+| A16 | AstralCast   | 2.5-3s   | ❌   | Sihir magic dengan partikel   | Special ability, hoshino mode |
+| A17 | StarPose     | 2-3s     | ❌   | Pose idol bintang             | Photo mode, showcase          |
+| A18 | Dizzy        | 3-4s     | ✅   | Pusing berputar               | Error, confused, overload     |
+| A19 | Read         | 4-5s     | ✅   | Membaca buku/tablet           | Reading mode, study           |
+| A20 | HoldItem     | 3-4s     | ✅   | Memegang item di tangan kanan | Inventory, gift               |
+| A21 | Salute       | 2-2.5s   | ❌   | Hormat militer formal         | VIP greeting, respect         |
+| A22 | Bow          | 2-3s     | ❌   | Membungkuk sopan              | Thank you, apology            |
+| A23 | Yawn         | 2.5-3s   | ❌   | Menguap lelah                 | Transition to Sleepy          |
+| A24 | Stretch      | 3-3.5s   | ❌   | Meregangkan badan             | Wake up, break                |
+| A25 | CombatStance | 3-4s     | ✅   | Siap bertarung                | Naura Wilds battle            |
+| A26 | Craft        | 3-4s     | ✅   | Crafting/gathering motion     | Survival RPG                  |
+| A27 | Drink        | 2.5-3s   | ❌   | Minum dari gelas/cafe         | Cafe system                   |
+| A28 | Eat          | 2.5-3s   | ❌   | Makan snack                   | Cafe system                   |
+| A29 | Point        | 1.5-2s   | ❌   | Menunjuk ke depan/samping     | Tutorial, guide               |
+| A30 | TurnLeft     | 1-1.2s   | ❌   | Berputar 90° kiri             | Navigation                    |
+| A31 | TurnRight    | 1-1.2s   | ❌   | Berputar 90° kanan            | Navigation                    |
 
 ---
 
@@ -251,16 +259,19 @@ Current issue di model existing: IBM tidak sinkron setelah joint repositioning, 
 ### 5.1 General Principles
 
 **Ease In/Out:**
+
 - Semua animasi WAJIB menggunakan easing (tidak linear)
 - Recommended: Cubic Bezier atau Quadratic
 - Avoid sudden stops/starts kecuali untuk comedic effect
 
 **Weight & Momentum:**
+
 - Karakter anime tetap punya weight (tidak floaty)
 - Anticipation sebelum aksi besar (wind-up)
 - Follow-through setelah aksi (recovery)
 
 **Personality:**
+
 - Naura = Energetic, cheerful, slightly clumsy but cute
 - Gerakan harus expressif dan readable
 - Exaggerate poses untuk clarity (anime principle)
@@ -268,6 +279,7 @@ Current issue di model existing: IBM tidak sinkron setelah joint repositioning, 
 ### 5.2 Specific Timing Examples
 
 **Walk Cycle (A06):**
+
 ```
 Frame 0:   Contact (kaki kiri depan, tumit touch ground)
 Frame 15:  Down (lowest point, knees bent)
@@ -285,6 +297,7 @@ Arm swing: ±30° dari rest position
 ```
 
 **Wave (A02):**
+
 ```
 Frame 0:   Rest pose
 Frame 8:   Anticipation (badan sedikit turun, tangan prepare)
@@ -299,6 +312,7 @@ Easing: Ease-out saat hand up, ease-in saat return
 ```
 
 **Nod Yes (A04):**
+
 ```
 Frame 0:   Head neutral
 Frame 8:   Head down 25° (cepat)
@@ -315,11 +329,13 @@ Note: Motion blur friendly, snappy tapi smooth
 ### 5.3 Loop vs One-Shot
 
 **Looping Animations:**
+
 - Harus seamless transition (frame terakhir ≈ frame pertama)
 - Test dengan play berulang tanpa visible pop/hitch
 - Untuk walk/run: pastikan footstep timing konsisten
 
 **One-Shot Animations:**
+
 - Start dan end di neutral/idle pose
 - Include 3-5 frame hold di akhir untuk settle
 - Provide "return to idle" transition jika needed
@@ -330,20 +346,20 @@ Note: Motion blur friendly, snappy tapi smooth
 
 ### 6.1 Required Facial Expressions
 
-| Name | Category | Description | Priority |
-|------|----------|-------------|----------|
-| Happy | Emotion | Smile lebar, mata squint sedikit | HIGH |
-| Sad | Emotion | Mulut turun, eyebrows naik tengah | HIGH |
-| Angry | Emotion | Eyebrows turun & mendekat, mulut tegang | HIGH |
-| Thinking | Emotion | Mata lihat atas/samping, mulut slight purse | HIGH |
-| Surprised | Emotion | Mata lebar, mulut open 'O' | MEDIUM |
-| Blink | Eye | Kelopak mata tertutup penuh | HIGH |
-| Wink | Eye | Satu mata tertutup (kanan) | LOW |
-| Talk_A | Viseme | Mulut buka 'A' (seperti "father") | HIGH |
-| Talk_I | Viseme | Mulut smile narrow 'I' (seperti "see") | HIGH |
-| Talk_U | Viseme | Mulut rounded 'U' (seperti "food") | HIGH |
-| Talk_E | Viseme | Mulut wide 'E' (seperti "bed") | HIGH |
-| Talk_O | Viseme | Mulut open round 'O' (seperti "go") | HIGH |
+| Name      | Category | Description                                 | Priority |
+| --------- | -------- | ------------------------------------------- | -------- |
+| Happy     | Emotion  | Smile lebar, mata squint sedikit            | HIGH     |
+| Sad       | Emotion  | Mulut turun, eyebrows naik tengah           | HIGH     |
+| Angry     | Emotion  | Eyebrows turun & mendekat, mulut tegang     | HIGH     |
+| Thinking  | Emotion  | Mata lihat atas/samping, mulut slight purse | HIGH     |
+| Surprised | Emotion  | Mata lebar, mulut open 'O'                  | MEDIUM   |
+| Blink     | Eye      | Kelopak mata tertutup penuh                 | HIGH     |
+| Wink      | Eye      | Satu mata tertutup (kanan)                  | LOW      |
+| Talk_A    | Viseme   | Mulut buka 'A' (seperti "father")           | HIGH     |
+| Talk_I    | Viseme   | Mulut smile narrow 'I' (seperti "see")      | HIGH     |
+| Talk_U    | Viseme   | Mulut rounded 'U' (seperti "food")          | HIGH     |
+| Talk_E    | Viseme   | Mulut wide 'E' (seperti "bed")              | HIGH     |
+| Talk_O    | Viseme   | Mulut open round 'O' (seperti "go")         | HIGH     |
 
 ### 6.2 Morph Target Naming Convention
 
@@ -351,26 +367,28 @@ Gunakan exact names ini untuk compatibility dengan code existing:
 
 ```javascript
 // Emotions (capitalize first letter):
-Happy, Sad, Angry, Thinking, Surprised
+(Happy, Sad, Angry, Thinking, Surprised);
 
 // Eyes:
-Blink, Wink
+(Blink, Wink);
 
 // Visemes (untuk lip-sync):
-Talk_A, Talk_I, Talk_U, Talk_E, Talk_O
+(Talk_A, Talk_I, Talk_U, Talk_E, Talk_O);
 // ATAU alternatif lowercase:
-aa, ih, ou, ee, oh
+(aa, ih, ou, ee, oh);
 ```
 
 ### 6.3 Creating Quality Morph Targets
 
 ✅ **Best Practices:**
+
 - Sculpt di base mesh terlebih dahulu, lalu create morph
 - Maintain vertex count (tidak add/remove vertices)
 - Test interpolation 0% → 100% harus smooth
 - Combine multiple morphs harus work bersama (no conflicts)
 
 ❌ **Common Pitfalls:**
+
 - Morph yang mengubah topology
 - Extreme deformations yang bikin clipping
 - Asymmetric morphs yang seharusnya symmetric
@@ -383,6 +401,7 @@ aa, ih, ou, ee, oh
 ### 7.1 GLB Export (Recommended untuk Web)
 
 **Blender Export Settings:**
+
 ```
 Format: glTF Binary (.glb)
 
@@ -408,6 +427,7 @@ Format: glTF Binary (.glb)
 ```
 
 **File Size Targets:**
+
 - Model only (no anim): < 5 MB
 - Model + 10 animations: < 15 MB
 - Model + 30 animations: < 25 MB
@@ -416,10 +436,12 @@ Format: glTF Binary (.glb)
 ### 7.2 VRM Export (Untuk Advanced Features)
 
 **Required Tools:**
+
 - Blender + VRM Addon (latest version)
 - Atau Unity + UniVRM
 
 **VRM-Specific Settings:**
+
 ```
 ✓ Humanoid Mapping: Auto-detect atau manual assign
 ✓ Spring Bones: Configure di panel VRM
@@ -437,6 +459,7 @@ Metadata:
 ### 7.3 Texture Optimization
 
 **Before Export:**
+
 ```powershell
 # Compress textures sebelum embed:
 # Diffuse/Albedo: JPEG quality 85-90%
@@ -450,6 +473,7 @@ Metadata:
 ```
 
 **Texture Naming Convention:**
+
 ```
 Naura_Diffuse.png      (atau _BaseColor)
 Naura_Normal.png
@@ -533,16 +557,19 @@ Test di actual Naura Hoshino V2 dashboard:
 ### 9.1 Code References
 
 **Animation System:**
+
 - Controller: `dashboard/src/components/NauraViewer/animations/core/controller.js`
 - Sequences: `dashboard/src/components/NauraViewer/animations/sequences/*.js`
 - Runtime Fix: `dashboard/src/components/NauraViewer/animations/core/nauraRuntimeFix.js`
 
 **Viewer Implementation:**
+
 - Main Viewer: `dashboard/src/components/NauraViewer/viewer3d.js`
 - Loader: `dashboard/src/components/NauraViewer/loader.js`
 - Particles: `dashboard/src/components/NauraViewer/particles.js`
 
 **Existing Models:**
+
 - GLB: `assets/3D Model Naura/naura NEW.glb`
 - VRM: `assets/3D Model Naura/naura NEW.vrm`
 - Previews: `assets/3D Model Naura/previews/`
@@ -557,6 +584,7 @@ Test di actual Naura Hoshino V2 dashboard:
 ### 9.3 Contact & Support
 
 Untuk pertanyaan teknis atau clarifications:
+
 - Technical Lead: [Contact via Discord/GitHub]
 - Repository: https://github.com/[org]/naura-hoshino-v2
 - Issues: Create GitHub issue dengan tag `3d-model` atau `animation`
@@ -565,9 +593,9 @@ Untuk pertanyaan teknis atau clarifications:
 
 ## 📝 Change Log
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0.0 | 2026-10-25 | AI Assistant | Initial specification document |
+| Version | Date       | Author       | Changes                        |
+| ------- | ---------- | ------------ | ------------------------------ |
+| 1.0.0   | 2026-10-25 | AI Assistant | Initial specification document |
 
 ---
 
@@ -579,4 +607,4 @@ Model dan animations yang dibuat berdasarkan spec ini adalah proprietary asset m
 
 **END OF DOCUMENT**
 
-*Last updated: 2026-10-25*
+_Last updated: 2026-10-25_

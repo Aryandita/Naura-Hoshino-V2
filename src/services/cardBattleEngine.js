@@ -15,19 +15,97 @@
 const { ValidationError } = require("../errors/DomainError");
 
 const DEFAULT_CATALOG = [
-  { id: "hutao", name: "Hu Tao", series: "Genshin Impact", rarity: "SECRET_MYTHIC", element: "FIRE" },
-  { id: "saber", name: "Saber", series: "Fate/stay night", rarity: "SECRET_MYTHIC", element: "LIGHT" },
-  { id: "gojo", name: "Gojo Satoru", series: "Jujutsu Kaisen", rarity: "SECRET_MYTHIC", element: "DARK" },
-  { id: "rem", name: "Rem", series: "Re:Zero", rarity: "ULTRA_RARE", element: "WATER" },
-  { id: "mikasa", name: "Mikasa Ackerman", series: "Attack on Titan", rarity: "ULTRA_RARE", element: "NATURE" },
-  { id: "megumin", name: "Megumin", series: "KonoSuba", rarity: "ULTRA_RARE", element: "FIRE" },
-  { id: "frieren", name: "Frieren", series: "Sousou no Frieren", rarity: "SECRET_MYTHIC", element: "LIGHT" },
-  { id: "raiden", name: "Raiden Shogun", series: "Genshin Impact", rarity: "SECRET_MYTHIC", element: "LIGHT" },
-  { id: "anya", name: "Anya Forger", series: "Spy x Family", rarity: "RARE", element: "NATURE" },
-  { id: "yor", name: "Yor Forger", series: "Spy x Family", rarity: "ULTRA_RARE", element: "DARK" },
-  { id: "fern", name: "Fern", series: "Sousou no Frieren", rarity: "ULTRA_RARE", element: "LIGHT" },
-  { id: "aqua", name: "Aqua", series: "KonoSuba", rarity: "RARE", element: "WATER" },
-  { id: "emilia", name: "Emilia", series: "Re:Zero", rarity: "ULTRA_RARE", element: "WATER" },
+  {
+    id: "hutao",
+    name: "Hu Tao",
+    series: "Genshin Impact",
+    rarity: "SECRET_MYTHIC",
+    element: "FIRE",
+  },
+  {
+    id: "saber",
+    name: "Saber",
+    series: "Fate/stay night",
+    rarity: "SECRET_MYTHIC",
+    element: "LIGHT",
+  },
+  {
+    id: "gojo",
+    name: "Gojo Satoru",
+    series: "Jujutsu Kaisen",
+    rarity: "SECRET_MYTHIC",
+    element: "DARK",
+  },
+  {
+    id: "rem",
+    name: "Rem",
+    series: "Re:Zero",
+    rarity: "ULTRA_RARE",
+    element: "WATER",
+  },
+  {
+    id: "mikasa",
+    name: "Mikasa Ackerman",
+    series: "Attack on Titan",
+    rarity: "ULTRA_RARE",
+    element: "NATURE",
+  },
+  {
+    id: "megumin",
+    name: "Megumin",
+    series: "KonoSuba",
+    rarity: "ULTRA_RARE",
+    element: "FIRE",
+  },
+  {
+    id: "frieren",
+    name: "Frieren",
+    series: "Sousou no Frieren",
+    rarity: "SECRET_MYTHIC",
+    element: "LIGHT",
+  },
+  {
+    id: "raiden",
+    name: "Raiden Shogun",
+    series: "Genshin Impact",
+    rarity: "SECRET_MYTHIC",
+    element: "LIGHT",
+  },
+  {
+    id: "anya",
+    name: "Anya Forger",
+    series: "Spy x Family",
+    rarity: "RARE",
+    element: "NATURE",
+  },
+  {
+    id: "yor",
+    name: "Yor Forger",
+    series: "Spy x Family",
+    rarity: "ULTRA_RARE",
+    element: "DARK",
+  },
+  {
+    id: "fern",
+    name: "Fern",
+    series: "Sousou no Frieren",
+    rarity: "ULTRA_RARE",
+    element: "LIGHT",
+  },
+  {
+    id: "aqua",
+    name: "Aqua",
+    series: "KonoSuba",
+    rarity: "RARE",
+    element: "WATER",
+  },
+  {
+    id: "emilia",
+    name: "Emilia",
+    series: "Re:Zero",
+    rarity: "ULTRA_RARE",
+    element: "WATER",
+  },
 ];
 
 function getCatalog() {
@@ -206,7 +284,8 @@ class CardBattleEngine {
 
     const rarity = (meta.rarity || card.rarity || "COMMON").toUpperCase();
     const base = RARITY_BASE_STATS[rarity] || RARITY_BASE_STATS.COMMON;
-    const qualityInfo = QUALITY_MULTIPLIERS[card.quality] || QUALITY_MULTIPLIERS.GOOD;
+    const qualityInfo =
+      QUALITY_MULTIPLIERS[card.quality] || QUALITY_MULTIPLIERS.GOOD;
 
     let printBonus = 1.0;
     const printNum = Number(card.printNumber) || 1;
@@ -260,7 +339,9 @@ class CardBattleEngine {
     }
 
     if (cards.length !== 5) {
-      throw new ValidationError(`Deck harus memiliki tepat 5 kartu (diberikan: ${cards.length}).`);
+      throw new ValidationError(
+        `Deck harus memiliki tepat 5 kartu (diberikan: ${cards.length}).`,
+      );
     }
 
     // Periksa keunikan dan batas duplikasi karakter (maksimal 2 kartu dari karakter yang sama)
@@ -292,8 +373,12 @@ class CardBattleEngine {
       synergies,
       deckPower,
       totalHp: computedCards.reduce((sum, c) => sum + c.maxHp, 0),
-      averageAtk: Math.round(computedCards.reduce((sum, c) => sum + c.atk, 0) / 5),
-      averageDef: Math.round(computedCards.reduce((sum, c) => sum + c.def, 0) / 5),
+      averageAtk: Math.round(
+        computedCards.reduce((sum, c) => sum + c.atk, 0) / 5,
+      ),
+      averageDef: Math.round(
+        computedCards.reduce((sum, c) => sum + c.def, 0) / 5,
+      ),
       teamSpd: Math.round(computedCards.reduce((sum, c) => sum + c.spd, 0) / 5),
     };
   }
@@ -362,7 +447,7 @@ class CardBattleEngine {
       synergies.push({
         id: "dark_resonance",
         name: "🌑 Abyssal Lethality",
-        bonusCritPct: 0.10 * Math.floor(counts.DARK / 2),
+        bonusCritPct: 0.1 * Math.floor(counts.DARK / 2),
         desc: `Resonansi Kegelapan (${counts.DARK} kartu): +${10 * Math.floor(counts.DARK / 2)}% Crit Rate tim.`,
       });
     }
@@ -379,11 +464,14 @@ class CardBattleEngine {
   static calculateDeckPower(cards, synergies = []) {
     let rawPower = 0;
     for (const c of cards) {
-      rawPower += Math.round(c.maxHp * 0.4 + c.atk * 1.5 + c.def * 1.0 + c.spd * 0.8);
+      rawPower += Math.round(
+        c.maxHp * 0.4 + c.atk * 1.5 + c.def * 1.0 + c.spd * 0.8,
+      );
     }
     let synergyMultiplier = 1.0;
     for (const s of synergies) {
-      synergyMultiplier += (s.bonusAtkPct || 0) + (s.bonusDefPct || 0) + (s.bonusHpPct || 0);
+      synergyMultiplier +=
+        (s.bonusAtkPct || 0) + (s.bonusDefPct || 0) + (s.bonusHpPct || 0);
     }
     return Math.round(rawPower * synergyMultiplier);
   }
@@ -399,8 +487,16 @@ class CardBattleEngine {
    * @param {boolean} [options.isGuarding] - Status pertahanan defender saat ini
    * @returns {Object}
    */
-  static calculateDamage(attacker, defender, actionType = ACTIONS.ATTACK, options = {}) {
-    const elementMult = this.getElementMultiplier(attacker.element, defender.element);
+  static calculateDamage(
+    attacker,
+    defender,
+    actionType = ACTIONS.ATTACK,
+    options = {},
+  ) {
+    const elementMult = this.getElementMultiplier(
+      attacker.element,
+      defender.element,
+    );
 
     let actionMult = 1.0;
     let energyCost = 0;
@@ -428,17 +524,24 @@ class CardBattleEngine {
     }
 
     // Cek critical hit
-    const isCrit = options.forceCrit !== undefined ? Boolean(options.forceCrit) : (Math.random() < (attacker.critRate || 0.1));
+    const isCrit =
+      options.forceCrit !== undefined
+        ? Boolean(options.forceCrit)
+        : Math.random() < (attacker.critRate || 0.1);
     const critMult = isCrit ? 1.6 : 1.0;
 
     // Efek pertahanan (Guard mengurangi damage yang diterima)
     const isGuarding = Boolean(options.isGuarding || defender.isGuarding);
-    const effectiveDef = defender.def * (1 - ignoresDefPct) * (isGuarding ? 1.8 : 1.0);
+    const effectiveDef =
+      defender.def * (1 - ignoresDefPct) * (isGuarding ? 1.8 : 1.0);
 
     // Formula deterministik: Atk berskala dikurangi porsi Def
     const baseDamage = attacker.atk * actionMult * critMult;
     const mitigation = effectiveDef * 0.45;
-    let netDamage = Math.max(25, Math.round((baseDamage - mitigation) * elementMult));
+    let netDamage = Math.max(
+      25,
+      Math.round((baseDamage - mitigation) * elementMult),
+    );
 
     // Serap kerusakan lewat shield jika ada
     let absorbed = 0;
@@ -469,11 +572,17 @@ class CardBattleEngine {
    */
   static createBattle(p1, p2, options = {}) {
     if (!p1?.userId || !p2?.userId) {
-      throw new ValidationError("Data pemain 1 dan pemain 2 wajib memiliki userId.");
+      throw new ValidationError(
+        "Data pemain 1 dan pemain 2 wajib memiliki userId.",
+      );
     }
 
-    const p1Card = p1.deck ? this.validateDeck5(p1.deck).cards[0] : this.computeCardStats(p1.card);
-    const p2Card = p2.deck ? this.validateDeck5(p2.deck).cards[0] : this.computeCardStats(p2.card);
+    const p1Card = p1.deck
+      ? this.validateDeck5(p1.deck).cards[0]
+      : this.computeCardStats(p1.card);
+    const p2Card = p2.deck
+      ? this.validateDeck5(p2.deck).cards[0]
+      : this.computeCardStats(p2.card);
 
     const firstTurnUserId = p1Card.spd >= p2Card.spd ? p1.userId : p2.userId;
 
@@ -522,12 +631,19 @@ class CardBattleEngine {
    * @param {Object} [options={}]
    * @returns {Object} Updated battleState
    */
-  static processTurn(battleState, userId, actionType = ACTIONS.ATTACK, options = {}) {
+  static processTurn(
+    battleState,
+    userId,
+    actionType = ACTIONS.ATTACK,
+    options = {},
+  ) {
     if (battleState.state === BATTLE_STATES.FINISHED) {
       throw new ValidationError("Pertarungan ini sudah berakhir.");
     }
 
-    const opponentId = Object.keys(battleState.fighters).find((id) => id !== userId);
+    const opponentId = Object.keys(battleState.fighters).find(
+      (id) => id !== userId,
+    );
     const attacker = battleState.fighters[userId];
     const defender = battleState.fighters[opponentId];
 
@@ -567,15 +683,22 @@ class CardBattleEngine {
       if (actionType === ACTIONS.BURST) requiredEnergy = 5;
 
       if (attacker.energy < requiredEnergy) {
-        throw new ValidationError(`Energi tidak mencukupi untuk ${actionType} (Dibutuhkan: ${requiredEnergy}, Tersedia: ${attacker.energy}).`);
+        throw new ValidationError(
+          `Energi tidak mencukupi untuk ${actionType} (Dibutuhkan: ${requiredEnergy}, Tersedia: ${attacker.energy}).`,
+        );
       }
 
       attacker.energy -= requiredEnergy;
 
-      const calc = this.calculateDamage(attacker.card, defender.card, actionType, {
-        isGuarding: defender.isGuarding,
-        forceCrit: options.forceCrit,
-      });
+      const calc = this.calculateDamage(
+        attacker.card,
+        defender.card,
+        actionType,
+        {
+          isGuarding: defender.isGuarding,
+          forceCrit: options.forceCrit,
+        },
+      );
 
       // Kurangi shield terlebih dahulu jika ada
       if (calc.absorbedByShield > 0) {
@@ -593,7 +716,8 @@ class CardBattleEngine {
       if (calc.isCrit) logText += " (💥 CRITICAL HIT!)";
       if (calc.isSuperEffective) logText += " (🔥 Efektif!)";
       if (calc.isResisted) logText += " (🛡️ Lemah/Tertahan)";
-      if (calc.absorbedByShield > 0) logText += ` [${calc.absorbedByShield} terserap perisai]`;
+      if (calc.absorbedByShield > 0)
+        logText += ` [${calc.absorbedByShield} terserap perisai]`;
 
       battleState.combatLogs.push(logText);
     }
@@ -630,7 +754,10 @@ class CardBattleEngine {
 
     // AI Tactical Logic:
     // 1. Jika HP kritis (< 25%) dan punya shield kosong -> Guard
-    if (aiFighter.currentHp < aiFighter.maxHp * 0.25 && aiFighter.shield === 0) {
+    if (
+      aiFighter.currentHp < aiFighter.maxHp * 0.25 &&
+      aiFighter.shield === 0
+    ) {
       chosenAction = ACTIONS.GUARD;
     } else if (aiFighter.energy >= 5) {
       // 2. Jika energi penuh -> Lakukan Burst

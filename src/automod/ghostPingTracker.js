@@ -173,10 +173,20 @@ async function handleDelete(message, client) {
         .fetchAuditLogs({ limit: 1, type: AuditLogEvent.MessageDelete })
         .catch(() => null);
 
-      const entry = logs ? (logs.entries?.first ? logs.entries.first() : (Array.isArray(logs.entries) ? logs.entries[0] : null)) : null;
+      const entry = logs
+        ? logs.entries?.first
+          ? logs.entries.first()
+          : Array.isArray(logs.entries)
+            ? logs.entries[0]
+            : null
+        : null;
       if (entry) {
-        const entryTime = entry.createdTimestamp || (entry.createdAt ? entry.createdAt.getTime() : 0);
-        const isRecent = entryTime ? Math.abs(Date.now() - entryTime) < 10000 : true;
+        const entryTime =
+          entry.createdTimestamp ||
+          (entry.createdAt ? entry.createdAt.getTime() : 0);
+        const isRecent = entryTime
+          ? Math.abs(Date.now() - entryTime) < 10000
+          : true;
         const targetId = entry.target?.id || entry.targetId;
         const executorId = entry.executor?.id || entry.executorId;
         const targetMatch = targetId === record.authorId;
@@ -201,8 +211,12 @@ async function handleDelete(message, client) {
 
   // If deleted within threshold (<= 60s), it is a ghost ping
   if (elapsedSeconds <= 60) {
-    const userTargets = record.mentions.users.map((u) => `<@${u.id}>`).join(", ");
-    const roleTargets = record.mentions.roles.map((r) => `<@&${r.id}>`).join(", ");
+    const userTargets = record.mentions.users
+      .map((u) => `<@${u.id}>`)
+      .join(", ");
+    const roleTargets = record.mentions.roles
+      .map((r) => `<@&${r.id}>`)
+      .join(", ");
     const targetsStr = [
       userTargets,
       roleTargets,
@@ -245,7 +259,9 @@ async function handleDelete(message, client) {
     try {
       const channel =
         message.channel ||
-        (message.guild?.channels?.cache ? message.guild.channels.cache.get(record.channelId) : null);
+        (message.guild?.channels?.cache
+          ? message.guild.channels.cache.get(record.channelId)
+          : null);
 
       if (channel && typeof channel.send === "function") {
         await channel.send(payload).catch(() => {});
@@ -289,7 +305,11 @@ async function handleUpdate(oldMessage, newMessage, client) {
   if (oldMessage.mentions?.users) {
     for (const u of oldMessage.mentions.users.values()) {
       if (u && u.id !== authorId) {
-        oldUsers.push({ id: u.id, tag: u.tag || u.username, username: u.username });
+        oldUsers.push({
+          id: u.id,
+          tag: u.tag || u.username,
+          username: u.username,
+        });
       }
     }
   }

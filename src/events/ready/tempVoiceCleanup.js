@@ -34,9 +34,7 @@ module.exports = {
           }
         }
       });
-      logger.system(
-        "Pembersihan awal ghost temp voice channel berhasil.",
-      );
+      logger.system("Pembersihan awal ghost temp voice channel berhasil.");
     } catch (err) {
       logger.error("[TEMPVOICE BOOT CLEANUP ERROR]", err);
     }
@@ -69,7 +67,10 @@ module.exports = {
               client.trackedTempChannels.delete(channelId);
             }
           } catch (e) {
-            logger.warn("[tempVoiceCleanup:execute] Permintaan API eksternal gagal: " + (e?.message || e));
+            logger.warn(
+              "[tempVoiceCleanup:execute] Permintaan API eksternal gagal: " +
+                (e?.message || e),
+            );
           }
         }
       },

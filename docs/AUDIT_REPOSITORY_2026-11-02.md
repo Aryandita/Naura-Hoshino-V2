@@ -23,30 +23,30 @@ Sisanya adalah kelas menengah: dependency dengan advisory high/critical, `eval` 
 
 ## 2. Baseline dan Hasil QA
 
-| Item | Nilai |
-| --- | --- |
-| File tracked | 2.843 |
-| File JS sumber (`src`, `plugin`, `dashboard`) | 1.137 |
-| File test | 207 |
-| Halaman dashboard (`dashboard/src/pages`) | 33 |
-| Renderer canvas | 54 |
-| File plugin JS | 236 |
-| Subcommand survival | 62 |
-| Aset PNG / SVG / MP3 / GIF | 440 / 336 / 207 / 97 |
+| Item                                          | Nilai                |
+| --------------------------------------------- | -------------------- |
+| File tracked                                  | 2.843                |
+| File JS sumber (`src`, `plugin`, `dashboard`) | 1.137                |
+| File test                                     | 207                  |
+| Halaman dashboard (`dashboard/src/pages`)     | 33                   |
+| Renderer canvas                               | 54                   |
+| File plugin JS                                | 236                  |
+| Subcommand survival                           | 62                   |
+| Aset PNG / SVG / MP3 / GIF                    | 440 / 336 / 207 / 97 |
 
 QA gate (`npm run qa`):
 
-| Tahap | Hasil |
-| --- | --- |
-| 1. ESLint | LOLOS, 0 error, 6 warning |
-| 2. Em dash | LOLOS, bersih |
-| 3. Paritas locale | LOLOS, 508 kunci sinkron |
-| 4. Paritas versi SSOT | LOLOS, 22 pemeriksaan |
-| 5. Resolusi require | LOLOS, 4.713 method tervalidasi |
-| 6. Sintaks script inline | LOLOS, 38 script, 36 halaman |
-| 7. Secret scan | LOLOS, tidak ada kredensial bocor |
-| 8. Verifikasi drift arsitektur | **GAGAL**, 2 error `ENV_LEAK` di `src/managers/voiceManager.js:27` dan `:29` |
-| 9. Test suite | Sedang berjalan saat laporan disusun; 1.347 penanda lulus, tidak ada kegagalan test yang teramati |
+| Tahap                          | Hasil                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1. ESLint                      | LOLOS, 0 error, 6 warning                                                                         |
+| 2. Em dash                     | LOLOS, bersih                                                                                     |
+| 3. Paritas locale              | LOLOS, 508 kunci sinkron                                                                          |
+| 4. Paritas versi SSOT          | LOLOS, 22 pemeriksaan                                                                             |
+| 5. Resolusi require            | LOLOS, 4.713 method tervalidasi                                                                   |
+| 6. Sintaks script inline       | LOLOS, 38 script, 36 halaman                                                                      |
+| 7. Secret scan                 | LOLOS, tidak ada kredensial bocor                                                                 |
+| 8. Verifikasi drift arsitektur | **GAGAL**, 2 error `ENV_LEAK` di `src/managers/voiceManager.js:27` dan `:29`                      |
+| 9. Test suite                  | Sedang berjalan saat laporan disusun; 1.347 penanda lulus, tidak ada kegagalan test yang teramati |
 
 **QA gate tidak hijau.** Tahap 8 gagal karena `voiceManager.js` mengakses `process.env` langsung. Ini bukan regresi dari audit (tidak ada kode yang diubah), melainkan kondisi repo pada commit baseline. Temuan ini tercatat sebagai M-03 dan sekarang punya bukti gate resmi, bukan hanya hasil grep.
 
@@ -193,45 +193,38 @@ Severity mengikuti dampak nyata, bukan kemudahan perbaikan. Status `Verified` be
 
 Ini penting dicatat agar tidak ada kesan audit hanya mencari kesalahan.
 
-| Area | Bukti |
-| --- | --- |
+| Area                            | Bukti                                                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Webhook donasi Saweria/Trakteer | HMAC SHA-256 dengan `timingSafeEqual`, tolak 401 tanpa signature, tolak nominal 0, tolak Discord ID non-snowflake, idempotensi `claimOnce` teruji |
-| Isolasi data pengguna | `requireSelfOrOwner` menolak 403 saat User A mengakses `?userId=` User B; ada test regresi |
-| Transcript tiket | Traversal path ditolak 400, wajib login, tidak disajikan statis |
-| Soundboard | `POST /api/music/control` dijaga `requireGuildManager`; `/api/music/:action` menolak 401 tanpa auth |
-| Arcade claim | Cooldown 20 detik dan daily cap 500 NSF benar-benar diterapkan (`activity.js:1282-1318`) |
-| Rate limit | Tiga lapis `rateLimit` di `server.js:295-330` |
-| CORS | Allowlist `DASHBOARD_ORIGIN`, tolak origin asing di produksi |
-| Session | `SESSION_SECRET` wajib; dashboard menolak start bila kosong di produksi |
-| Secret scan | Bersih |
-| Em dash | Bersih |
-| Paritas locale | 508 kunci sinkron |
-| Batas 25 subcommand | Command `survival` punya 10 opsi top-level setelah `.toJSON()`, payload 7.662 byte, di bawah batas |
-| Command pihak ketiga | `weather`, `movie`, `minecraft` memakai circuit breaker, timeout 5 detik, cache, dan worker pool dengan benar |
-| Canvas worker | 50 dari 54 renderer terhubung benar; 4 jalur tercatat di M-02 |
+| Isolasi data pengguna           | `requireSelfOrOwner` menolak 403 saat User A mengakses `?userId=` User B; ada test regresi                                                        |
+| Transcript tiket                | Traversal path ditolak 400, wajib login, tidak disajikan statis                                                                                   |
+| Soundboard                      | `POST /api/music/control` dijaga `requireGuildManager`; `/api/music/:action` menolak 401 tanpa auth                                               |
+| Arcade claim                    | Cooldown 20 detik dan daily cap 500 NSF benar-benar diterapkan (`activity.js:1282-1318`)                                                          |
+| Rate limit                      | Tiga lapis `rateLimit` di `server.js:295-330`                                                                                                     |
+| CORS                            | Allowlist `DASHBOARD_ORIGIN`, tolak origin asing di produksi                                                                                      |
+| Session                         | `SESSION_SECRET` wajib; dashboard menolak start bila kosong di produksi                                                                           |
+| Secret scan                     | Bersih                                                                                                                                            |
+| Em dash                         | Bersih                                                                                                                                            |
+| Paritas locale                  | 508 kunci sinkron                                                                                                                                 |
+| Batas 25 subcommand             | Command `survival` punya 10 opsi top-level setelah `.toJSON()`, payload 7.662 byte, di bawah batas                                                |
+| Command pihak ketiga            | `weather`, `movie`, `minecraft` memakai circuit breaker, timeout 5 detik, cache, dan worker pool dengan benar                                     |
+| Canvas worker                   | 50 dari 54 renderer terhubung benar; 4 jalur tercatat di M-02                                                                                     |
 
 ---
 
 ## 5. Prioritas Perbaikan
 
 **Minggu ini (risiko uang dan data):**
+
 1. C-01: ganti semua penulisan saldo absolut di `dashboard/routes/survival.js` dengan debit atomik.
 2. C-02: pasang guard pada enam route mutasi survival.
 3. H-01: aktifkan `frameguard`, hapus `/node_modules`, mulai CSP bertahap.
 
-**Minggu ini juga (murah dan berdampak):**
-4. H-04: ganti OMDb ke HTTPS.
-5. H-02: kunci `eval` owner ke non-produksi.
+**Minggu ini juga (murah dan berdampak):** 4. H-04: ganti OMDb ke HTTPS. 5. H-02: kunci `eval` owner ke non-produksi.
 
-**Sprint berikutnya:**
-6. H-03: naikkan dependency berisiko, satu paket per commit.
-7. M-02: pindahkan empat pemanggil canvas ke worker pool.
-8. M-01: audit 28 referensi `attachment://`.
-9. M-03, M-04: rapikan `process.env` dan migrasi embed.
+**Sprint berikutnya:** 6. H-03: naikkan dependency berisiko, satu paket per commit. 7. M-02: pindahkan empat pemanggil canvas ke worker pool. 8. M-01: audit 28 referensi `attachment://`. 9. M-03, M-04: rapikan `process.env` dan migrasi embed.
 
-**Housekeeping:**
-10. H-05: putuskan 272 aset orphan.
-11. M-05, M-06: sinkronkan dokumentasi migrasi dan dashboard.
+**Housekeeping:** 10. H-05: putuskan 272 aset orphan. 11. M-05, M-06: sinkronkan dokumentasi migrasi dan dashboard.
 
 ---
 

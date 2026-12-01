@@ -42,14 +42,18 @@ async function createKey({
     try {
       await DevAccessKey.create(keyData);
     } catch (err) {
-      logger.warn(`[AccessKeyService] Gagal simpan ke Mongo, fallback memory: ${err.message}`);
+      logger.warn(
+        `[AccessKeyService] Gagal simpan ke Mongo, fallback memory: ${err.message}`,
+      );
       inMemoryKeys.set(keyString, keyData);
     }
   } else {
     inMemoryKeys.set(keyString, keyData);
   }
 
-  logger.info(`[AccessKeyService] Kunci baru dibuat: ${keyString} (max: ${parsedMaxUses}, exp: ${expiresAt})`);
+  logger.info(
+    `[AccessKeyService] Kunci baru dibuat: ${keyString} (max: ${parsedMaxUses}, exp: ${expiresAt})`,
+  );
   return keyData;
 }
 
@@ -73,7 +77,8 @@ async function validateKey(keyString, userId = null) {
   if (!keyString) {
     return {
       valid: false,
-      reason: "Kunci akses tidak disertakan. Masukkan kunci akses yang diberikan oleh Owner.",
+      reason:
+        "Kunci akses tidak disertakan. Masukkan kunci akses yang diberikan oleh Owner.",
     };
   }
 
@@ -109,7 +114,11 @@ async function validateKey(keyString, userId = null) {
   }
 
   // Periksa apakah kunci dikunci khusus untuk user tertentu
-  if (keyData.assignedToUserId && userId && keyData.assignedToUserId !== userId) {
+  if (
+    keyData.assignedToUserId &&
+    userId &&
+    keyData.assignedToUserId !== userId
+  ) {
     return {
       valid: false,
       reason: `Kunci akses ini terdaftar khusus untuk pengguna lain (<@${keyData.assignedToUserId}>).`,
@@ -141,7 +150,9 @@ async function consumeKey(keyString) {
         },
       );
     } catch (err) {
-      logger.warn(`[AccessKeyService] Gagal update pemakaian di Mongo: ${err.message}`);
+      logger.warn(
+        `[AccessKeyService] Gagal update pemakaian di Mongo: ${err.message}`,
+      );
     }
   }
 
@@ -178,7 +189,10 @@ async function revokeKey(keyString) {
 async function listKeys(limit = 15) {
   if (mongoManager?.isReady && DevAccessKey?.find) {
     try {
-      return await DevAccessKey.find().sort({ createdAt: -1 }).limit(limit).lean();
+      return await DevAccessKey.find()
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean();
     } catch (err) {
       logger.warn(`[AccessKeyService] Gagal list Mongo: ${err.message}`);
     }

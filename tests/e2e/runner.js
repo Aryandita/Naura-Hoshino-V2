@@ -104,16 +104,26 @@ function main() {
     );
 
     if (selectedSuites.length === 0) {
-      console.error(`[Runner] Error: Tidak ada test suite yang cocok dengan filter "${filter}".`);
+      console.error(
+        `[Runner] Error: Tidak ada test suite yang cocok dengan filter "${filter}".`,
+      );
       console.log("Pilihan yang tersedia: r1, r2, r3, r4, r5, r6, emojis");
       process.exit(1);
     }
   }
 
-  console.log("================================================================================");
-  console.log("        NAURA HOSHINO V2 - COMPREHENSIVE OPAQUE-BOX E2E TEST RUNNER");
-  console.log("================================================================================");
-  console.log(`Menjalankan ${selectedSuites.length} test suite E2E (Tiers 1-4)...\n`);
+  console.log(
+    "================================================================================",
+  );
+  console.log(
+    "        NAURA HOSHINO V2 - COMPREHENSIVE OPAQUE-BOX E2E TEST RUNNER",
+  );
+  console.log(
+    "================================================================================",
+  );
+  console.log(
+    `Menjalankan ${selectedSuites.length} test suite E2E (Tiers 1-4)...\n`,
+  );
 
   const results = [];
   let totalPass = 0;
@@ -130,10 +140,14 @@ function main() {
     totalFail += res.failCount;
 
     if (res.passed) {
-      console.log(`\x1b[32mPASSED\x1b[0m (${res.passCount} tests, ${(res.durationMs / 1000).toFixed(2)}s)`);
+      console.log(
+        `\x1b[32mPASSED\x1b[0m (${res.passCount} tests, ${(res.durationMs / 1000).toFixed(2)}s)`,
+      );
     } else {
       hasFailure = true;
-      console.log(`\x1b[31mFAILED\x1b[0m (exit: ${res.exitCode}, fails: ${res.failCount}, ${(res.durationMs / 1000).toFixed(2)}s)`);
+      console.log(
+        `\x1b[31mFAILED\x1b[0m (exit: ${res.exitCode}, fails: ${res.failCount}, ${(res.durationMs / 1000).toFixed(2)}s)`,
+      );
       if (res.stderr) {
         console.error("\x1b[33m" + res.stderr.trim() + "\x1b[0m");
       }
@@ -145,23 +159,35 @@ function main() {
 
   const overallDuration = ((Date.now() - overallStart) / 1000).toFixed(2);
 
-  console.log("\n================================================================================");
+  console.log(
+    "\n================================================================================",
+  );
   console.log("                           E2E TEST SUITE SUMMARY");
-  console.log("================================================================================");
+  console.log(
+    "================================================================================",
+  );
   console.log(`Total Suites : ${results.length}`);
   console.log(`Suites Passed: ${results.filter((r) => r.passed).length}`);
   console.log(`Suites Failed: ${results.filter((r) => !r.passed).length}`);
   console.log(`Total Tests  : ${totalPass + totalFail}`);
   console.log(`Tests Passed : \x1b[32m${totalPass}\x1b[0m`);
-  console.log(`Tests Failed : ${totalFail > 0 ? `\x1b[31m${totalFail}\x1b[0m` : "0"}`);
+  console.log(
+    `Tests Failed : ${totalFail > 0 ? `\x1b[31m${totalFail}\x1b[0m` : "0"}`,
+  );
   console.log(`Total Waktu  : ${overallDuration}s`);
-  console.log("================================================================================");
+  console.log(
+    "================================================================================",
+  );
 
   if (hasFailure) {
-    console.error("\x1b[31m[FAILED] Satu atau lebih test suite E2E gagal.\x1b[0m\n");
+    console.error(
+      "\x1b[31m[FAILED] Satu atau lebih test suite E2E gagal.\x1b[0m\n",
+    );
     process.exit(1);
   } else {
-    console.log(`\x1b[32m[SUCCESS] Seluruh ${results.length} pilar inovasi E2E lulus 100% tanpa cacat.\x1b[0m\n`);
+    console.log(
+      `\x1b[32m[SUCCESS] Seluruh ${results.length} pilar inovasi E2E lulus 100% tanpa cacat.\x1b[0m\n`,
+    );
     process.exit(0);
   }
 }

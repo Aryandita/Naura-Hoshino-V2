@@ -16,19 +16,19 @@ Roadmap ini disusun dan diurutkan secara ketat mengikuti **4 Kategori Prioritas*
 
 Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya.
 
-| Topik                    | Keputusan                                                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Topik                    | Keputusan                                                                                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Format Versi**         | Standar X.Y.Z: X = Era Keseluruhan (2), Y = Major Update (5), Z = Minor Update (0). Rilis aktif saat ini: **v2.5.0** (SSOT di `package.json`). |
-| **Versi Node**           | `>= 24` di `engines`, README, `AGENTS.md`, dan CI. Seragam, tanpa pengecualian.                                                             |
-| **Penyimpanan Bahasa**   | **Per user**, bukan per guild. `GuildSettings.language` hanya menjadi bahasa default saat user belum punya preferensi.                      |
-| **Strategi Sharding**    | Tetap `ShardingManager` untuk sekarang, tetapi seluruh kode baru wajib siap migrasi ke clustering.                                          |
-| **Polyglot Persistence** | Supabase (PostgreSQL 50 migrasi), Redis untuk cache & Pub/Sub, MongoDB untuk audit log/transkrip, SQLite untuk fallback darurat.            |
-| **Worker Threads**       | Dedicated Canvas Worker Pool (`worker_threads`) untuk rendering grafis agar event loop bot tetap non-blocking.                              |
-| **Sumber Kebenaran**     | `package.json` untuk dependensi dan versi. GitHub Issues untuk pekerjaan. `AGENTS.md` untuk aturan governance.                              |
-| **Alur PR**              | Satu PR per sprint. Sprint berikutnya baru dimulai setelah PR sebelumnya di-review dan di-merge.                                            |
-| **Target Deploy**        | Panel Pterodactyl dengan perintah `npm start`; urutan migrasi dijamin oleh lifecycle `prestart`.                                            |
-| **Mata Uang Langka**     | Voucher Beasiswa (VB) disimpan di kolom `UserSurvival.scholarshipVouchers` (bukan JSON) agar dapat didebit secara atomik.                                        |
-| **Komponen UI Discord**  | Respons command wajib Discord Components V2 (`buildContainerV2()`) dengan struktur 5-lapisan.                                               |
+| **Versi Node**           | `>= 24` di `engines`, README, `AGENTS.md`, dan CI. Seragam, tanpa pengecualian.                                                                |
+| **Penyimpanan Bahasa**   | **Per user**, bukan per guild. `GuildSettings.language` hanya menjadi bahasa default saat user belum punya preferensi.                         |
+| **Strategi Sharding**    | Tetap `ShardingManager` untuk sekarang, tetapi seluruh kode baru wajib siap migrasi ke clustering.                                             |
+| **Polyglot Persistence** | Supabase (PostgreSQL 50 migrasi), Redis untuk cache & Pub/Sub, MongoDB untuk audit log/transkrip, SQLite untuk fallback darurat.               |
+| **Worker Threads**       | Dedicated Canvas Worker Pool (`worker_threads`) untuk rendering grafis agar event loop bot tetap non-blocking.                                 |
+| **Sumber Kebenaran**     | `package.json` untuk dependensi dan versi. GitHub Issues untuk pekerjaan. `AGENTS.md` untuk aturan governance.                                 |
+| **Alur PR**              | Satu PR per sprint. Sprint berikutnya baru dimulai setelah PR sebelumnya di-review dan di-merge.                                               |
+| **Target Deploy**        | Panel Pterodactyl dengan perintah `npm start`; urutan migrasi dijamin oleh lifecycle `prestart`.                                               |
+| **Mata Uang Langka**     | Voucher Beasiswa (VB) disimpan di kolom `UserSurvival.scholarshipVouchers` (bukan JSON) agar dapat didebit secara atomik.                      |
+| **Komponen UI Discord**  | Respons command wajib Discord Components V2 (`buildContainerV2()`) dengan struktur 5-lapisan.                                                  |
 
 ---
 
@@ -79,7 +79,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - **Pilar A (Skema Database & Migrasi v50)**: Pembuatan migrasi `v50_create_story_progress_and_user_npcs` di `src/managers/dbMigrator.js` yang kompatibel dengan PostgreSQL Supabase dan MySQL; pembuatan tabel relasional `story_progress` (kolom JSON: `completedScenes`, `flags`, `choices`, `unlockedBackstories`) dan `user_npcs` (afeksi, level relasi, status kencan); penambahan kolom JSON `storyProgress` dan `roamStats` di model `UserSurvival.js` serta `StoryProgress.js`.
   - **Pilar B (Story Engine & Visual Novel Multi-Branching)**: Implementasi pemuatan chapter dinamis dari `src/survival/data/story/` (`prologue.js`); eksekusi pilihan percabangan `makeChoice` dengan evaluasi efek afeksi NPC real-time (`UserNPC`), tracking status scene selesai (`markSceneCompleted`), conditional flags (`setStoryFlag`), dan rekaman keputusan (`recordChoice`) dengan sinkronisasi ganda `cacheManager` + model database; perbaikan bug deferral ganda pada `/survival story start` dan penanganan in-game hour aman.
   - **Pilar C (Visual Novel Renderer Components V2 & Story Backstory Reader)**: Penyusunan ulang tampilan Visual Novel interaktif di `src/survival/engines/visualNovelRenderer.js` dengan standar 5-lapisan Discord Components V2 (`buildContainerV2`); pemetaan lampiran visual resmi (`topBannerAttachmentName`, `iconURL`); dukungan multi-format dialog (speaker array dan single text); perenderan tombol pilihan interaktif bergaya visual novel dengan button collector terkelola (`createManagedCollector`); antarmuka pembaca lore `/survival story backstory` dengan select menu NPC dan fallback status terkunci.
-  - **Pilar D (Roam Engine & Perbaikan Alur Kencan / Pekerjaan)**: Penyelarasan event pertemuan pertama (`firstMeet`) antara `roamEngine.js` dan `npc.js` (`first_encounter` & `vn_scene`); eliminasi read-modify-write tiket kencan di `npcActions.js` dengan helper atomik `takeItemsAtomic`; integrasi tombol pilihan first encounter dengan transisi langsung ke profil NPC; eliminasi kartu buntu (*zero dead-end cards*) pada `/survival roam` dengan tombol kembali ke dashboard survival (`roam_back_survival`) dan baris tombol aksi kontekstual `survivalUI.buildSurvivalActionRow()`; resolusi bug TDZ `ReferenceError` pada `advanceTime` di `travel.js`.
+  - **Pilar D (Roam Engine & Perbaikan Alur Kencan / Pekerjaan)**: Penyelarasan event pertemuan pertama (`firstMeet`) antara `roamEngine.js` dan `npc.js` (`first_encounter` & `vn_scene`); eliminasi read-modify-write tiket kencan di `npcActions.js` dengan helper atomik `takeItemsAtomic`; integrasi tombol pilihan first encounter dengan transisi langsung ke profil NPC; eliminasi kartu buntu (_zero dead-end cards_) pada `/survival roam` dengan tombol kembali ke dashboard survival (`roam_back_survival`) dan baris tombol aksi kontekstual `survivalUI.buildSurvivalActionRow()`; resolusi bug TDZ `ReferenceError` pada `advanceTime` di `travel.js`.
   - **Pilar E (Zero-Tolerance Linting & 100% QA Gate)**: Pembersihan sisa warning dan error linter pada `roam.js`, `story.js`, `visualNovelRenderer.js`, `setting.js`, dan `generate-roam-assets.js` hingga **0 errors, 0 warnings** pada `npm run lint`; 0 karakter em-dash; 100% paritas kamus bahasa ID/EN (484 kunci sinkron); 100% resolusi internal require (4.465 method calls); 3 unit test suite baru (`test/survivalRoamEngine.test.js`, `test/survivalStoryEngine.test.js`, `test/survivalVisualNovelRenderer.test.js`) 100% hijau; dan seluruh 868 unit tests di repositori lulus hijau (100% pass).
   - File: [`src/managers/dbMigrator.js`](src/managers/dbMigrator.js), [`src/models/UserSurvival.js`](src/models/UserSurvival.js), [`src/models/StoryProgress.js`](src/models/StoryProgress.js), [`src/models/UserNPC.js`](src/models/UserNPC.js), [`src/survival/engines/storyEngine.js`](src/survival/engines/storyEngine.js), [`src/survival/engines/visualNovelRenderer.js`](src/survival/engines/visualNovelRenderer.js), [`src/survival/engines/roamEngine.js`](src/survival/engines/roamEngine.js), [`src/survival/helpers/npcActions.js`](src/survival/helpers/npcActions.js), [`plugin/survival/subcommands/story.js`](plugin/survival/subcommands/story.js), [`plugin/survival/subcommands/roam.js`](plugin/survival/subcommands/roam.js), [`plugin/survival/subcommands/npc.js`](plugin/survival/subcommands/npc.js), [`plugin/survival/subcommands/travel.js`](plugin/survival/subcommands/travel.js), [`test/survivalRoamEngine.test.js`](test/survivalRoamEngine.test.js), [`test/survivalStoryEngine.test.js`](test/survivalStoryEngine.test.js), [`test/survivalVisualNovelRenderer.test.js`](test/survivalVisualNovelRenderer.test.js), [`TODO.md`](TODO.md).
 
@@ -105,8 +105,8 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 - [x] **[TEAMWORK PARALLEL SPRINT: PAKET FITUR PREMIUM & USER ENGAGEMENT] Dual-Rail Ingestion (Saweria/Trakteer QRIS & Discord Subscriptions), Taste of Premium Loop, Living AI Persona & Voice DJ Exclusives, Canvas Social Flex & Guild Patron 24/7**
   - Mengaudit, merekayasa, dan memverifikasi paket fitur Premium dan User Engagement Naura Hoshino V2 secara menyeluruh berbasis `/plan`, `/teamwork-preview`, `/code-simplification`, `/ponytail`, `/antislop-ui`, `/antislop-copywriting`, `/security-and-hardening`, dan `/code-review-and-quality`:
   - **Milestone M1 (Dual-Rail Payment Ingestion & Webhook Adapter)**: Pembangunan endpoint webhook donasi QRIS terverifikasi HMAC SHA-256 constant-time (`crypto.timingSafeEqual`) untuk Saweria dan Trakteer di `dashboard/routes/donationWebhooks.js`; ekstraksi Discord Snowflake 17-20 digit via regex (`\b\d{17,20}\b`); sinkronisasi Discord Native App Subscriptions SKU di `src/services/entitlementService.js`; mutasi penambahan durasi langganan atomik dan penerbitan voucher via transaksi database Sequelize berjaminan idempotency (`claimOnce`); migrasi skema database `v46_add_premium_tier_to_user_profiles` dengan kolom `premium_tier` di `UserProfile.js`.
-  - **Milestone M2 (Taste of Premium & Habituation Loop)**: Pemberian status VIP Starter 12 jam otomatis pada setiap vote Top.gg di `dashboard/utils/voteRewards.js` & `src/services/voteService.js`; logika event akhir pekan *Weekend Astral Surge* (kupon ganda dan peluang drop voucher trial langganan 1-hari ke inventaris); layanan `src/services/premiumReminderService.js` untuk pengingat masa berlaku cerdas melalui pesan DM ramah khas Naura 24 jam sebelum kedaluwarsa dengan tombol interaktif 1-klik perpanjang dan anti-spam idempotensi.
-  - **Milestone M3 (Living AI Persona & Voice DJ Exclusives)**: Kuota turn chat AI tanpa batas (UNLIMITED) untuk Owner dan member VIP Tier 2 ke atas di `src/ai/aiEnsembleRouter.js` dengan suite persona cerdas (`tsundere`, `kuudere`, `gamer`, `butler`, `default`) dan preferensi tersimpan di `src/ai/aiMemory.js`; integrasi fitur *Signature Audio Greeting* berdurasi 3-5 detik via `src/services/fishAudioService.js` dan `src/managers/aiDjManager.js` saat memutar lagu di Voice Channel dengan toggle konfigurasi pengguna.
+  - **Milestone M2 (Taste of Premium & Habituation Loop)**: Pemberian status VIP Starter 12 jam otomatis pada setiap vote Top.gg di `dashboard/utils/voteRewards.js` & `src/services/voteService.js`; logika event akhir pekan _Weekend Astral Surge_ (kupon ganda dan peluang drop voucher trial langganan 1-hari ke inventaris); layanan `src/services/premiumReminderService.js` untuk pengingat masa berlaku cerdas melalui pesan DM ramah khas Naura 24 jam sebelum kedaluwarsa dengan tombol interaktif 1-klik perpanjang dan anti-spam idempotensi.
+  - **Milestone M3 (Living AI Persona & Voice DJ Exclusives)**: Kuota turn chat AI tanpa batas (UNLIMITED) untuk Owner dan member VIP Tier 2 ke atas di `src/ai/aiEnsembleRouter.js` dengan suite persona cerdas (`tsundere`, `kuudere`, `gamer`, `butler`, `default`) dan preferensi tersimpan di `src/ai/aiMemory.js`; integrasi fitur _Signature Audio Greeting_ berdurasi 3-5 detik via `src/services/fishAudioService.js` dan `src/managers/aiDjManager.js` saat memutar lagu di Voice Channel dengan toggle konfigurasi pengguna.
   - **Milestone M4 (Canvas Social Flex & Guild-Wide Patron Perks)**: Peningkatan grafis kartu profil di `src/canvas/profileCanvas.js` dan dedicated worker `src/canvas/workers/profileWorker.js` dengan bingkai neon hologram multi-warna, taburan efek kilau bintang 4-sudut (star sparkles), dan stempel VIP emas ("✦ VIP ELITE ✦"); implementasi mode standby 24/7 (`stay24_7`) di `src/managers/musicManager.js`, `src/managers/lavalinkClusterManager.js`, dan event `src/music/poru_events/queueEnd.js` agar bot tetap siaga di Voice Channel tanpa batas waktu untuk server tier Guild Patron (Tier 3); perluasan slot custom soundboard Web Studio hingga 50 slot di `src/services/soundboardService.js` dan `plugin/music/soundboard.js`.
   - **Milestone M5 (Kualitas & Verifikasi Penuh QA Gate)**: 100% kelulusan Master QA Gate (0 ESLint error/warning, 0 em-dash, 100% paritas kamus dwibahasa ID/EN, require graph integritas penuh, dan 94+ unit tests baru hijau).
   - File: [`dashboard/routes/donationWebhooks.js`](dashboard/routes/donationWebhooks.js), [`dashboard/routes/donationWebhooks.test.js`](dashboard/routes/donationWebhooks.test.js), [`dashboard/routes/webhooks.js`](dashboard/routes/webhooks.js), [`dashboard/server.js`](dashboard/server.js), [`dashboard/utils/voteRewards.js`](dashboard/utils/voteRewards.js), [`src/services/voteService.js`](src/services/voteService.js), [`src/services/voteService.test.js`](src/services/voteService.test.js), [`src/services/premiumReminderService.js`](src/services/premiumReminderService.js), [`src/services/premiumReminderService.test.js`](src/services/premiumReminderService.test.js), [`src/services/entitlementService.js`](src/services/entitlementService.js), [`src/services/entitlementService.test.js`](src/services/entitlementService.test.js), [`tests/adversarial/m1_stress.test.js`](tests/adversarial/m1_stress.test.js), [`src/ai/aiEnsembleRouter.js`](src/ai/aiEnsembleRouter.js), [`src/ai/aiEnsembleRouter.test.js`](src/ai/aiEnsembleRouter.test.js), [`src/ai/aiMemory.js`](src/ai/aiMemory.js), [`src/ai/aiMemory.test.js`](src/ai/aiMemory.test.js), [`src/services/fishAudioService.js`](src/services/fishAudioService.js), [`src/managers/aiDjManager.js`](src/managers/aiDjManager.js), [`src/managers/aiDjManager.test.js`](src/managers/aiDjManager.test.js), [`src/canvas/profileCanvas.js`](src/canvas/profileCanvas.js), [`src/canvas/workers/profileWorker.js`](src/canvas/workers/profileWorker.js), [`src/managers/musicManager.js`](src/managers/musicManager.js), [`src/managers/lavalinkClusterManager.js`](src/managers/lavalinkClusterManager.js), [`src/music/poru_events/queueEnd.js`](src/music/poru_events/queueEnd.js), [`src/services/soundboardService.js`](src/services/soundboardService.js), [`plugin/music/soundboard.js`](plugin/music/soundboard.js), [`tests/m4_canvas_patron.test.js`](tests/m4_canvas_patron.test.js), [`TODO.md`](TODO.md).
@@ -144,9 +144,9 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Mengaudit dan menyempurnakan ekosistem repository berdasarkan skill `/teamwork-preview`, `/i-have-adhd/ponytail`, `/code-simplification`, `/antislop-code`, `/antislop-ui`, `/antislop-copywriting`, `/code-review-and-quality`, dan `/strix-security-audit`:
   - **Fase 1 (Simplifikasi & Fondasi Anti-Bloat)**: Refactor deklaratif `src/managers/cronManager.js` dengan `runGuardedCronJob` untuk memangkas boilerplate mutex dan try-catch di seluruh 25+ cron schedule; perbaikan resiliensi failover model Groq/AI; remediasi catch blocks kosong dengan logging terstruktur (`logger.debug`/`warn`/`error`) di 100+ modul tanpa swallowing error.
   - **Fase 2 (Fitur Baru Fresh)**:
-    - *Astral Tarot Spread 2.0* (`src/services/tarotEngine.js`, `plugin/utility/tarot.js` via `/astral spread`): 22 kartu Arkana Mayor lengkap dengan polaritas tegak/terbalik, tebaran 3 kartu (Past, Present, Future), sintesis bimbingan semesta, dan 24 jam gameplay buff aktif atomik (`rpg_state`).
-    - *Autonomous Farming Drone Engine* (`src/survival/engines/farmingDroneEngine.js`): Drone perkebunan 3-tingkat otomatis merawat petak tanaman greenhouse (auto-water, auto-harvest dengan bonus panen +18%, manajemen baterai, dan perbaikan biaya ServerTreasury).
-    - *Live Server Radar* (`dashboard/routes/api/telemetry.js`): Endpoint `GET /api/radar` untuk telemetri real-time status World Boss, Cuaca Astral, dan pergerakan bursa saham.
+    - _Astral Tarot Spread 2.0_ (`src/services/tarotEngine.js`, `plugin/utility/tarot.js` via `/astral spread`): 22 kartu Arkana Mayor lengkap dengan polaritas tegak/terbalik, tebaran 3 kartu (Past, Present, Future), sintesis bimbingan semesta, dan 24 jam gameplay buff aktif atomik (`rpg_state`).
+    - _Autonomous Farming Drone Engine_ (`src/survival/engines/farmingDroneEngine.js`): Drone perkebunan 3-tingkat otomatis merawat petak tanaman greenhouse (auto-water, auto-harvest dengan bonus panen +18%, manajemen baterai, dan perbaikan biaya ServerTreasury).
+    - _Live Server Radar_ (`dashboard/routes/api/telemetry.js`): Endpoint `GET /api/radar` untuk telemetri real-time status World Boss, Cuaca Astral, dan pergerakan bursa saham.
   - **Fase 3 (Pembersihan Anti-Slop & Paritas UI/Copywriting)**: Eliminasi komentar generik AI slop, naturalisasi suara Naura tanpa klise korporat, 100% paritas kamus dwibahasa (314 kunci sinkron di `id.json` & `en.json`), dan 0 karakter em-dash (`\u2014`) di seluruh kode produksi.
   - **Fase 4 (Strix Security Audit)**: Penutupan auth bypass `?preview=1` pada seluruh endpoint mutasi POST Express, validasi ketat regex Discord Snowflake (`/^\d{17,20}$/`) untuk mencegah IDOR/BOLA, sanitasi injection AI persona prompt, dan pencegahan eksploitasi arbitrase mata uang.
   - **100% Kelulusan Master QA Gate**: 593/593 automated unit tests lolos, 0 ESLint errors/warnings, 0 em-dash, 3.906 require calls terverifikasi, dan 31 inline scripts valid.
@@ -202,7 +202,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 
 - [x] **[INTERACTIONS & BUTTONS RECOVERY] Audit Menyeluruh Interaksi, Zero-Orphaned Components, dan Universal Safe Deferral Engine**
   - Mengaudit 100% komponen interaktif Discord bot (103 customId dan seluruh message collector) guna menuntaskan kendala respons tepat waktu, stale component, dan galat `InteractionAlreadyReplied` / `Unknown interaction`.
-  - Membangun 5 modul penangan tombol dan modal baru yang sebelumnya berstatus yatim (*orphaned components*):
+  - Membangun 5 modul penangan tombol dan modal baru yang sebelumnya berstatus yatim (_orphaned components_):
     - `src/interactions/buttons/reactionRole.js`: Penanganan toggle role interaktif permanen (`role_assign_`) dengan validasi otorisasi dan umpan balik ephemeral.
     - `src/interactions/buttons/globalChatFriend.js`: Tombol tambah teman lintas server (`gchat_add_`) langsung terhubung ke database `UserFriend` dengan sistem streak persahabatan.
     - `src/interactions/buttons/pvpDuel.js`: Penanganan tantangan duel user context menu (`pvp_accept_` dan `pvp_decline_`) dengan resolusi power combat dan reward SC.
@@ -255,7 +255,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 - [x] **[UTILITY & SURVIVAL] Universal Message Cleaner & 3 SC Garbage Collection Reward Engine**
   - Menambahkan tombol interaksi `🧹 Bersihkan (+3 SC)` pada Discord Components V2 sebelum baris footer dengan proteksi anti-farming (Daily Cap 30 SC per hari & Cooldown 10 detik).
   - Mutasi saldo kebersihan 3 SC diproses secara atomik via `cacheManager.incrementUserSurvival`.
-  - Mengimplementasikan sistem timer auto-delete universal dengan visualisasi hitung mundur Discord dinamis `<t:TIMESTAMP:R>` dan pengecualian mutlak pada log owner/admin, pengingat (*reminder*), dan penundaan timer pada pesan interaktif berbasis input pengguna.
+  - Mengimplementasikan sistem timer auto-delete universal dengan visualisasi hitung mundur Discord dinamis `<t:TIMESTAMP:R>` dan pengecualian mutlak pada log owner/admin, pengingat (_reminder_), dan penundaan timer pada pesan interaktif berbasis input pengguna.
   - File: [`src/utils/messageCleaner.js`](src/utils/messageCleaner.js), [`src/utils/messageCleaner.test.js`](src/utils/messageCleaner.test.js), [`src/interactions/buttons/messageCleanup.js`](src/interactions/buttons/messageCleanup.js), [`src/utils/NauraContainerBuilder.js`](src/utils/NauraContainerBuilder.js), [`src/utils/NauraContainerBuilder.test.js`](src/utils/NauraContainerBuilder.test.js).
 
 - [x] **[WEB DASHBOARD & REALTIME] Web Dashboard Dynamic Guild Sync & Tactical War Room Real-Time Engine**
@@ -276,7 +276,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 - [x] **[BUG - SHOP_UNFURLED_MEDIA_REFERENCED_ATTACHMENT_NOT_FOUND] Pencegahan DiscordAPIError 50035 Accessory Attachment Hilang & Shop Buy Payload Guard**
   - Mengatasi galat fatal Discord API saat pemain membeli barang di toko survival:
     `DiscordAPIError[50035]: Invalid Form Body components[0].components[0].accessory.media.url[UNFURLED_MEDIA_ITEM_REFERENCED_ATTACHMENT_NOT_FOUND]: The referenced attachment ("attachment://shopkeeper.jpeg") was not found`.
-  - **Akar Masalah (Root Cause):** Pada [`plugin/survival/subcommands/shop.js`](plugin/survival/subcommands/shop.js) di dalam fungsi `processBuy`, objek balasan `successPayload` mendefinisikan `iconURL: ctx.art.iconURL || user.displayAvatarURL()` yang bernilai `attachment://shopkeeper.jpeg`, namun tidak menyertakan array lampiran file `files: buyArt.files`. Akibatnya, Discord REST API menolak form body karena komponen accessory mereferensikan attachment yang tidak disertakan dalam multipart upload pesan tindak lanjut (*follow-up*).
+  - **Akar Masalah (Root Cause):** Pada [`plugin/survival/subcommands/shop.js`](plugin/survival/subcommands/shop.js) di dalam fungsi `processBuy`, objek balasan `successPayload` mendefinisikan `iconURL: ctx.art.iconURL || user.displayAvatarURL()` yang bernilai `attachment://shopkeeper.jpeg`, namun tidak menyertakan array lampiran file `files: buyArt.files`. Akibatnya, Discord REST API menolak form body karena komponen accessory mereferensikan attachment yang tidak disertakan dalam multipart upload pesan tindak lanjut (_follow-up_).
   - **Solusi & Mitigasi Dua Lapis:**
     1. **Lapisan Fitur Toko ([`plugin/survival/subcommands/shop.js`](plugin/survival/subcommands/shop.js)):** Memastikan `processBuy` selalu mengambil potret NPC via `portraitOf(ctx.person)` dan melampirkan berkasnya secara eksplisit pada `files: buyArt.files` sehingga potret penjual tampil sempurna di pesan konfirmasi pembelian.
     2. **Lapisan Komponen Inti ([`src/utils/NauraContainerBuilder.js`](src/utils/NauraContainerBuilder.js)):** Menambahkan fungsi helper `isAttachmentPresent(ref, filesList)` dan validasi defensif sebelum merakit payload. Jika `headerIconURL`, `topBannerAttachmentName`, `bannerAttachmentName`, `mediaAttachmentNames`, atau `fileAttachmentNames` merujuk ke skema `attachment://` tetapi berkas fisiknya tidak ada di array `files`, builder akan otomatis mengabaikan accessory/banner tersebut dan mencatat peringatan di logger, mengeliminasi risiko crash `DiscordAPIError[50035]` di seluruh interaksi bot.
@@ -313,8 +313,8 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - File: [`plugin/survival/survival.js`](plugin/survival/survival.js), [`plugin/survival/rpg.js`](plugin/survival/rpg.js), [`src/utils/commandOptimizer.js`](src/utils/commandOptimizer.js), [`src/managers/CommandHandler.js`](src/managers/CommandHandler.js).
 - [x] **[BUG - APPLICATION_COMMANDS_LIMIT_REACHED] Arsitektur Hub Menu Interaktif Components V2 & Pemangkasan Batas 100 Command Discord API**
   - Mengatasi galat deploy `DiscordAPIError[30032]: Maximum number of application commands reached (100)` saat bot restart (sebelumnya terdapat 121 commands aktif).
-  - Mentransformasikan 4 kategori perintah besar (`/minigame`, `/fun`, `/tool`, `/ai`) menjadi **Hub Menu Interaktif berbasis Discord Components V2** (`src/utils/hubMenuHelper.js`). Setiap hub menggunakan sistem navigasi *Hybrid* (Quick Action Buttons untuk 2-3 fitur terpopuler + StringSelectMenu dropdown untuk katalog lengkap fitur) serta pop-up Discord Modal untuk penangkapan input teks.
-  - Dilengkapi fitur keamanan *User Ownership Guard* dan pencegahan interupsi: tombol dan dropdown dikunci khusus untuk pengguna pemanggil dengan balasan anti-slop ramah khas Naura (`validateHubOwner`).
+  - Mentransformasikan 4 kategori perintah besar (`/minigame`, `/fun`, `/tool`, `/ai`) menjadi **Hub Menu Interaktif berbasis Discord Components V2** (`src/utils/hubMenuHelper.js`). Setiap hub menggunakan sistem navigasi _Hybrid_ (Quick Action Buttons untuk 2-3 fitur terpopuler + StringSelectMenu dropdown untuk katalog lengkap fitur) serta pop-up Discord Modal untuk penangkapan input teks.
+  - Dilengkapi fitur keamanan _User Ownership Guard_ dan pencegahan interupsi: tombol dan dropdown dikunci khusus untuk pengguna pemanggil dengan balasan anti-slop ramah khas Naura (`validateHubOwner`).
   - Mengonsolidasikan sub-modul AI (`vision`, `voice`, `story-mode`, `persona`, `sensei`, `mystery`) dan utilitas berpasangan (`bug` ke `report`, `userinfo` dan `banner` ke `profile`, `vote` ke `poll`, `lang` ke `language`), berhasil memangkas total command aktif dari 121 menjadi **84 commands** (78 slash commands + 6 context menus), menyisakan 16 slot cadangan yang sangat aman.
   - File: [`src/utils/hubMenuHelper.js`](src/utils/hubMenuHelper.js), [`src/interactions/buttons/hubButtons.js`](src/interactions/buttons/hubButtons.js), [`src/interactions/selects/hubSelects.js`](src/interactions/selects/hubSelects.js), [`src/interactions/modals/hubModals.js`](src/interactions/modals/hubModals.js), [`plugin/minigames/minigame.js`](plugin/minigames/minigame.js), [`plugin/utility/fun.js`](plugin/utility/fun.js), [`plugin/utility/tool.js`](plugin/utility/tool.js), [`plugin/ai/ai.js`](plugin/ai/ai.js).
 - [x] **[BUG - SURVIVAL_PAYLOAD_WARNING] Optimasi Ukuran Payload Command /survival (< 7000 Bytes)**
@@ -323,10 +323,10 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Memangkas ukuran payload JSON `/survival` dari 7.271 bytes menjadi 6.776 bytes (bebas dari warning threshold $\ge 7000$ bytes).
   - File: [`src/survival/helpers/commandOptimizer.js`](src/survival/helpers/commandOptimizer.js), [`src/survival/data/survivalData.js`](src/survival/data/survivalData.js).
 - [x] **[BUG - VITAL_DEAD_END_HOSPITAL_RESCUE] Sistem Penyelamatan Rumah Sakit / Klinik Darurat saat HP 0 & Pembayaran Anti-Minus**
-  - Mengatasi kondisi jalan buntu (*dead end*) saat pemain menyentuh HP 0 atau seluruh status fisik drop ke angka 0.
+  - Mengatasi kondisi jalan buntu (_dead end_) saat pemain menyentuh HP 0 atau seluruh status fisik drop ke angka 0.
   - Mengotomatiskan evakuasi ke Rumah Sakit Umum Pratama jika lokasi berada di Kota, atau ke Klinik Darurat jika berada di Wilayah Pedesaan/Wilds.
   - Memulihkan status vital darurat pemain ke HP 25 (min 25% max HP), Lapar 30, Haus 30, dan Stamina 30.
-  - Menerapkan pemotongan biaya perawatan proporsional dan aman anti-minus (*clamped*): jika di Kota memotong 50 PD dari `UserProfile.pratamaDollars`, sedangkan jika di Desa memotong 500 SC dari `UserSurvival.sukamajuCoins`.
+  - Menerapkan pemotongan biaya perawatan proporsional dan aman anti-minus (_clamped_): jika di Kota memotong 50 PD dari `UserProfile.pratamaDollars`, sedangkan jika di Desa memotong 500 SC dari `UserSurvival.sukamajuCoins`.
   - File: [`src/survival/helpers/survivalVitals.js`](src/survival/helpers/survivalVitals.js), [`src/survival/helpers/survivalTime.js`](src/survival/helpers/survivalTime.js), [`src/survival/helpers/survivalVitals.test.js`](src/survival/helpers/survivalVitals.test.js).
 - [x] **[BUG - MUSIC_INVALID_ARRAY_LENGTH] Pemulihan Batas Subcommand & Separasi Radio Host (`plugin/music/music.js`)**
   - Mengatasi galat fatal `💥 ERROR [COMMANDS] Gagal memuat file command music.js: Invalid Array length`.
@@ -363,7 +363,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 
 - [x] **[VOICE WEBRTC] Full-Duplex Audio Pipeline with Barge-In Capability (`VoiceCompanionService` Phase 2)**
   - Menggantikan alur sekuensial push-and-wait dengan pipeline WebRTC real-time berlatensi rendah (<300ms) pada Discord Voice Gateway.
-  - Mengimplementasikan Voice Activity Detection (VAD) dan *barge-in capability* di mana bot langsung menghentikan pemutaran audio Fish Audio saat pengguna menyela pembicaraan di voice channel.
+  - Mengimplementasikan Voice Activity Detection (VAD) dan _barge-in capability_ di mana bot langsung menghentikan pemutaran audio Fish Audio saat pengguna menyela pembicaraan di voice channel.
   - File: [`src/services/voiceCompanionService.js`](src/services/voiceCompanionService.js), [`src/services/fishAudioService.js`](src/services/fishAudioService.js), [`src/config/env.js`](src/config/env.js).
 
 - [x] **[PERFORMA] Total Canvas Worker Offloading (Zero Event-Loop Blocking)**
@@ -371,16 +371,16 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Mengalihkan eksekusi di plugin terkait ke `canvasWorkerPool.execute()` agar event loop bot 100% non-blocking saat merender visual grafis berat.
   - File: [`src/canvas/canvasWorker.js`](src/canvas/canvasWorker.js), [`src/canvas/canvasWorkerPool.js`](src/canvas/canvasWorkerPool.js), [`plugin/utility/room.js`](plugin/utility/room.js), [`plugin/naura/naura.js`](plugin/naura/naura.js), [`plugin/utility/stock.js`](plugin/utility/stock.js).
 - [x] **[KEAMANAN & INTEGRITAS] Trade Caravan Escort & Ambush Atomic Mutex**
-  - Mengamankan transaksi pendaftaran pengawal (*escort*) dan penyergapan (*ambush*) karavan dagang menggunakan Redis Distributed Mutex (`cacheManager.withLock`) dan Sequelize transaction row locking (`SELECT FOR UPDATE`) untuk mencegah race condition atau double payout.
+  - Mengamankan transaksi pendaftaran pengawal (_escort_) dan penyergapan (_ambush_) karavan dagang menggunakan Redis Distributed Mutex (`cacheManager.withLock`) dan Sequelize transaction row locking (`SELECT FOR UPDATE`) untuk mencegah race condition atau double payout.
   - File: [`src/services/tradeEngine.js`](src/services/tradeEngine.js), [`src/models/TradeCaravan.js`](src/models/TradeCaravan.js), [`src/models/CaravanEscort.js`](src/models/CaravanEscort.js).
 
 - [x] **[BUG] Inkonsistensi Fallback String Versi (`v2.1.0` vs `v2.2.0`)**
   - Standarisasi fallback string `BOT_VERSION` dan `ENGINE_VERSION` di `src/config/env.js`, `src/config/ui.js`, `src/config/ui/palette.js`, `src/utils/bootScreen.js`, `src/managers/errorHandler.js`, dan `src/config/ui.test.js` menjadi `"2.2.0"`.
   - File: [`src/config/env.js`](src/config/env.js), [`src/config/ui.js`](src/config/ui.js), [`src/config/ui/palette.js`](src/config/ui/palette.js).
 - [x] **[KEAMANAN] Pengamanan Endpoint Soundboard API (`POST /api/soundboard/play`)**
-  - Menambahkan validasi autentikasi / keanggotaan guild dan rate limiter pada endpoint API soundboard di `dashboard/routes/api.js` untuk mencegah eksekusi tanpa izin (*soundboard bombing*).
+  - Menambahkan validasi autentikasi / keanggotaan guild dan rate limiter pada endpoint API soundboard di `dashboard/routes/api.js` untuk mencegah eksekusi tanpa izin (_soundboard bombing_).
   - File: [`dashboard/routes/api.js`](dashboard/routes/api.js).
-- [x] **[BUG] Pemulihan Lagu Pasca Soundboard (*Audio Resume Position Lost*)**
+- [x] **[BUG] Pemulihan Lagu Pasca Soundboard (_Audio Resume Position Lost_)**
   - Perbaikan pada `src/music/poru_events/trackStart.js` dan `trackEnd.js` agar `player.seekTo(resumePosition)` dieksekusi dengan benar pada trek lagu utama yang diinterupsi oleh pemutaran efek suara soundboard.
   - File: [`src/music/poru_events/trackStart.js`](src/music/poru_events/trackStart.js), [`src/music/poru_events/trackEnd.js`](src/music/poru_events/trackEnd.js), [`src/services/soundboardService.js`](src/services/soundboardService.js).
 - [x] **Algorithmic Anti-Inflation Circuit Breaker & Economy Guard**
@@ -432,7 +432,6 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - [x] **Batch 5**: Sweep Komentar & Dead Code Seluruh Repo (Pembersihan raw `console.log` yang tersisa di modul inti seperti `musicManager.js`, `rssManager.js`, `voiceManager.js`, standardisasi ke logger resmi).
   - File: [`src/managers/cronManager.js`](src/managers/cronManager.js), [`src/managers/aiManager.js`](src/managers/aiManager.js), [`src/managers/cacheManager.js`](src/managers/cacheManager.js), [`src/managers/musicManager.js`](src/managers/musicManager.js), [`src/managers/rssManager.js`](src/managers/rssManager.js), [`src/managers/voiceManager.js`](src/managers/voiceManager.js), [`plugin/minigames/minigame.js`](plugin/minigames/minigame.js), [`plugin/music/music.js`](plugin/music/music.js), [`plugin/admin/setup.js`](plugin/admin/setup.js).
 
-
 - [x] **[BUG - DUPLICATE_COMMAND_BOUNTY] Proteksi Cross-Platform Folder Subcommands & Duplikasi Command `/bounty`**
   - Mengatasi peringatan `⚠️ WARNING [COMMANDS] Duplikat command "/bounty" pada file bounty.js. File dilewati`.
   - Di lingkungan Linux/container Pterodactyl, pemindaian file sempat memuat file `plugin/survival/subcommands/bounty.js` sebagai root command karena memiliki properti `name: "bounty"` dan `execute()`, sehingga bentrok dengan `plugin/utility/bounty.js`.
@@ -441,10 +440,10 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 
 - [x] **[FITUR BARU] Interactive Family Parenting & Apprentice System (`UserChild.js` & `/survival family`)**
   - Menghubungkan model Sequelize `UserChild.js` pasca Parenthood Event: status vital anak (`happiness`, `hunger`, `level`, `xp`), interaksi harian memberi makan (`feed`), membimbing belajar (`teach`), dan tahapan pertumbuhan (Toddler -> Anak -> Murid Magang).
-  - Menerapkan *Family Trade Apprentice Perks* di mana anak yang beranjak remaja dapat membantu mata pencaharian pemain sesuai bakat sang ibu (panen sayur otomatis bersama Ningsih, bonus mutiara laut bersama Tari, reparasi diskon bersama Bagas, dan racikan jamu bersama Bidan Sari).
+  - Menerapkan _Family Trade Apprentice Perks_ di mana anak yang beranjak remaja dapat membantu mata pencaharian pemain sesuai bakat sang ibu (panen sayur otomatis bersama Ningsih, bonus mutiara laut bersama Tari, reparasi diskon bersama Bagas, dan racikan jamu bersama Bidan Sari).
   - File: [`src/survival/engines/familyEngine.js`](src/survival/engines/familyEngine.js), [`src/models/UserChild.js`](src/models/UserChild.js), [`plugin/survival/subcommands/family.js`](plugin/survival/subcommands/family.js) (NEW).
 - [x] **[FITUR BARU] Ancient Relic Tower Sieges & Dynamic Territory Control (`territoryWarEngine.js` Phase 2 / `/clan siege`)**
-  - Mengembangkan sistem perebutan Menara Relik Kuno (*Ancient Relic Towers*) antar federasi klan menjadi perang wilayah GvG terjadwal mingguan.
+  - Mengembangkan sistem perebutan Menara Relik Kuno (_Ancient Relic Towers_) antar federasi klan menjadi perang wilayah GvG terjadwal mingguan.
   - Aliansi pengontrol menara berhak mengklaim dividen kas aliansi harian dan mengaktifkan status buff regional pasif untuk seluruh anggota klan (Tower of Vitality: +15% HP, Tower of Greed: +10% SC yield). Dilengkapi visual perang di Web Dashboard war room.
   - File: [`src/survival/engines/territoryWarEngine.js`](src/survival/engines/territoryWarEngine.js), [`src/survival/engines/guildFederationEngine.js`](src/survival/engines/guildFederationEngine.js), [`plugin/survival/subcommands/siege.js`](plugin/survival/subcommands/siege.js) (NEW), [`dashboard/src/pages/war-room.html`](dashboard/src/pages/war-room.html).
 - [x] **[PERFORMA] WebP Streaming Compression & Memory Pooling on Canvas Worker (`canvasWorkerPool.js`)**
@@ -478,7 +477,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - File: [`src/survival/engines/guildFederationEngine.js`](src/survival/engines/guildFederationEngine.js), [`plugin/survival/subcommands/federation.js`](plugin/survival/subcommands/federation.js), [`plugin/survival/subcommands/clan.js`](plugin/survival/subcommands/clan.js).
 - [x] **[FITUR UTAMA] Cross-Server Caravan Trade Cartel & PvP Intercept (`/survival caravan`)**
   - Mengintegrasikan tabel PostgreSQL `trade_caravans` dan `caravan_escorts` (migrasi v38).
-  - Mengizinkan petualang merekrut anggota klan sebagai pengawal berbayar untuk meminimalkan risiko perjalanan, serta fitur penyergapan (*PvP caravan ambush*) oleh klan rival di rute antariksa.
+  - Mengizinkan petualang merekrut anggota klan sebagai pengawal berbayar untuk meminimalkan risiko perjalanan, serta fitur penyergapan (_PvP caravan ambush_) oleh klan rival di rute antariksa.
   - File: [`src/services/tradeEngine.js`](src/services/tradeEngine.js), [`plugin/survival/subcommands/caravan.js`](plugin/survival/subcommands/caravan.js).
 - [x] **[GAMEPLAY & AI] Living Town Square NPC Affinity & Friendship Progression (`UserNPC.js`)**
   - Menghubungkan dialog sapaan harian di `src/survival/engines/townEngine.js` dengan model Sequelize `UserNPC`.
@@ -489,7 +488,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Mendaftarkan task `renderInventory` di `src/canvas/canvasWorker.js` dan mengalihkan pemanggilan `generateInventoryBackpackImage` di `plugin/survival/subcommands/inventory.js` ke `canvasWorkerPool.execute()` agar rendering grafis inventaris tidak memblokir event loop Discord Gateway.
   - File: [`src/canvas/canvasWorker.js`](src/canvas/canvasWorker.js), [`plugin/survival/subcommands/inventory.js`](plugin/survival/subcommands/inventory.js).
 - [x] **[LOGIKA & UX] Sinkronisasi State Interaksi Tombol Subsidi Pemula di Dompet**
-  - Memperbarui payload kontainer di `plugin/survival/subcommands/wallet.js` saat tombol `wallet_claim_novice` ditekan agar status tombol langsung dinonaktifkan (*disabled: true*) dan angka saldo diperbarui secara instan tanpa memicu error double claim.
+  - Memperbarui payload kontainer di `plugin/survival/subcommands/wallet.js` saat tombol `wallet_claim_novice` ditekan agar status tombol langsung dinonaktifkan (_disabled: true_) dan angka saldo diperbarui secara instan tanpa memicu error double claim.
   - File: [`plugin/survival/subcommands/wallet.js`](plugin/survival/subcommands/wallet.js).
 - [x] **[ANTI-EXPLOIT] Cooldown Proteksi Sapaan Warga Alun-Alun Kota (`townEngine.js`)**
   - Menerapkan batasan per-user atau cooldown di Redis (`town:greet:${userId}`) pada `talkToTownNpc` di `src/survival/engines/townEngine.js` untuk mencegah eksploitasi perolehan Sukamaju Koin berulang dalam durasi menu aktif.
@@ -575,7 +574,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Menampilkan status cuaca aktif pada kartu profil petualang `/survival status`, visual canvas banner cuaca, dan telemetri Web Dashboard.
   - File: [`src/survival/engines/worldWeatherEngine.js`](src/survival/engines/worldWeatherEngine.js) (NEW), [`src/survival/data/worldMapData.js`](src/survival/data/worldMapData.js), [`plugin/survival/subcommands/info.js`](plugin/survival/subcommands/info.js), [`dashboard/routes/api.js`](dashboard/routes/api.js).
 - [x] **[FITUR BARU] Guild Caravan Raids & Clan Escort Contracts Hub (`/clan caravan` & `/caravan escort`)**
-  - Membuka papan bursa kontrak pengawalan berbayar (*Mercenary Escort Board*) di mana petualang independen dapat disewa oleh klan untuk mengawal konvoi dagang antariksa dengan dana jaminan escrow aman.
+  - Membuka papan bursa kontrak pengawalan berbayar (_Mercenary Escort Board_) di mana petualang independen dapat disewa oleh klan untuk mengawal konvoi dagang antariksa dengan dana jaminan escrow aman.
   - Menambahkan opsi pembentukan konvoi dagang gabungan multi-pemain dengan pooling modal dan pembagian dividen laba bersama.
   - File: [`src/services/tradeEngine.js`](src/services/tradeEngine.js), [`plugin/survival/subcommands/caravan.js`](plugin/survival/subcommands/caravan.js), [`plugin/survival/subcommands/clan.js`](plugin/survival/subcommands/clan.js).
 - [x] **[FITUR BARU] Pet Breeding, Evolution & Cosmic Fusion Engine (`UserPet.js` & `/survival pet breed`)**
@@ -589,7 +588,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Memasang handler fetch terpadu di sisi browser dashboard untuk menangani respons HTTP 401, merefresh token Discord OAuth di latar belakang, dan mencegah hilangnya formulir pengaturan saat sesi login berakhir.
   - File: [`dashboard/public/js/auth-manager.js`](dashboard/public/js/auth-manager.js), [`dashboard/routes/auth.js`](dashboard/routes/auth.js).
 - [x] **[EKONOMI] Dynamic Auction House Buyout & Real-Time Price Recommendation (`auction.js`)**
-  - Menghitung kisaran harga wajar secara otomatis saat petualang menjual barang di `/survival auction create` berdasarkan rerata transaksi sukses 7 hari terakhir, serta mendukung fitur harga beli instan (*buyout price*).
+  - Menghitung kisaran harga wajar secara otomatis saat petualang menjual barang di `/survival auction create` berdasarkan rerata transaksi sukses 7 hari terakhir, serta mendukung fitur harga beli instan (_buyout price_).
   - File: [`src/models/MarketAuction.js`](src/models/MarketAuction.js), [`plugin/survival/subcommands/auction.js`](plugin/survival/subcommands/auction.js), [`src/services/economyGuardEngine.js`](src/services/economyGuardEngine.js).
 - [x] **[PERFORMA] Canvas Worker Memory Leak Guard & Context Recycle Loop (`canvasWorkerPool.js`)**
   - Memasang siklus daur ulang otomatis worker thread setelah menyelesaikan 500 tugas rendering, serta pelepasan referensi konteks kanvas (`ctx = null`) untuk kestabilan memori proses bot pada server 24/7.
@@ -696,7 +695,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - File: [`src/config/ui.js`](src/config/ui.js), [`src/utils/NauraContainerBuilder.js`](src/utils/NauraContainerBuilder.js).
 
 - [x] **[FITUR BARU] AI Dynamic Radio Host & Voice Track Announcements (`aiDjManager.js` / `/music radio`)**
-  - Menghidupkan kepribadian penyiar radio cerdas pada AI Smart DJ: Naura menyapa nama pendengar di voice channel, menceritakan trivia musisi lagu berikutnya, dan meredupkan volume musik (*audio ducking* ke 15%) saat berbicara sebelum menaikkan kembali ke 100%.
+  - Menghidupkan kepribadian penyiar radio cerdas pada AI Smart DJ: Naura menyapa nama pendengar di voice channel, menceritakan trivia musisi lagu berikutnya, dan meredupkan volume musik (_audio ducking_ ke 15%) saat berbicara sebelum menaikkan kembali ke 100%.
   - File: [`src/services/fishAudioService.js`](src/services/fishAudioService.js), [`src/managers/musicManager.js`](src/managers/musicManager.js), [`plugin/music/music.js`](plugin/music/music.js).
 - [x] **[AUDIO] Smart Duplicate Track Detection in Guild Queues (`/music duplicates on/off`)**
   - Menambahkan filter pencegahan duplikasi lagu dalam rentang 5 antrean terakhir pemutaran untuk menjaga variasi musik di channel suara server.
@@ -705,7 +704,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Menerapkan Service Worker Cache-First untuk file 3D avatar berukuran besar (`.glb`/`.vrm`) dan efek audio soundboard agar kecepatan muat halaman Web Dashboard instan (<1 detik).
   - File: [`dashboard/public/sw.js`](dashboard/public/sw.js) (NEW), [`dashboard/src/pages/index.html`](dashboard/src/pages/index.html).
 - [x] **[MONITORING] Automated Staff Security Webhook for Velocity of Money Spikes (`economyGuardEngine.js`)**
-  - Pengiriman notifikasi darurat langsung via webhook Discord ke ruang staf admin saat terdeteksi anomali perputaran mata uang (*Velocity of Money*) yang mengindikasikan eksploitasi transfer alt account.
+  - Pengiriman notifikasi darurat langsung via webhook Discord ke ruang staf admin saat terdeteksi anomali perputaran mata uang (_Velocity of Money_) yang mengindikasikan eksploitasi transfer alt account.
   - File: [`src/services/economyGuardEngine.js`](src/services/economyGuardEngine.js), [`src/services/webhookDispatcher.js`](src/services/webhookDispatcher.js).
 
 - [x] **[AI COMPANION] Expressive 3D Mascot Lip-Sync & Viseme Synchronization**
@@ -715,7 +714,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
   - Notifikasi Web Push API di browser dashboard saat karavan dagang antariksa pemain sedang disergap oleh klan rival di galaksi.
   - File: [`dashboard/server.js`](dashboard/server.js), [`dashboard/routes/api.js`](dashboard/routes/api.js), [`src/services/tradeEngine.js`](src/services/tradeEngine.js).
 - [x] **[DEVOPS & WORKFLOW] Automated Git Commit & Push on Every Task Update (Zero-Lag GitHub Sync)**
-  - Menyusun SOP baku dan script otomasi (`scripts/git-sync.js` / `npm run sync:github`) yang secara instan mengeksekusi `git add`, `git commit` dengan pesan semantik rapi (*Conventional Commits*), dan `git push origin main` setiap kali ada pembaruan kode yang telah lulus seluruh 5 gerbang QA Gate.
+  - Menyusun SOP baku dan script otomasi (`scripts/git-sync.js` / `npm run sync:github`) yang secara instan mengeksekusi `git add`, `git commit` dengan pesan semantik rapi (_Conventional Commits_), dan `git push origin main` setiap kali ada pembaruan kode yang telah lulus seluruh 5 gerbang QA Gate.
   - Memastikan seluruh progress tercatat rapi di repositori GitHub secara seketika tanpa ada pekerjaan yang tertinggal di staging lokal.
   - File: [`scripts/git-sync.js`](scripts/git-sync.js), [`package.json`](package.json), [`AGENTS.md`](AGENTS.md), [`TODO.md`](TODO.md).
 
@@ -913,12 +912,12 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 - [x] **Sistem Partikel Kustom GPU (`particles.js`)**: 3 jenis partikel kustom (Celestial Orb, 4-Point Star Fragment, Cyber Sakura Petal) berbasis custom GLSL shader dengan efek semburan `starShower` dan `burst`.
 - [x] **Perbaikan Bug Switch Mode GLB (`hero3d.js`, `animations.js`)**: Destrukturisasi opsi parameter `playClip` dan auto-mapping skeletal GLTF humanoid, menghilangkan error `loop is not defined` dan kotak status "Model 3D Offline".
 - [x] **Optimalisasi Jendela Mengambang (NAURA OS Floating Widget)**:
-  - Eliminasi bug akumulasi rotasi leher/tulang (*compounding quaternion multiplication*) dengan rest-quaternion caching.
+  - Eliminasi bug akumulasi rotasi leher/tulang (_compounding quaternion multiplication_) dengan rest-quaternion caching.
   - Penghematan daya baterai & GPU: Three.js dan Audio Spectrum Visualizer di-pause saat diminimalkan atau saat membuka tab selain 3D.
   - Floating orb bobbing animation `@keyframes nv-floating-bob` dan kurva transisi fisika pegas `cubic-bezier(0.34, 1.56, 0.64, 1)`.
-  - Header & mini trigger dapat digeser (*draggable*) via Pointer Events dengan pembatasan batas layar (*viewport clamping*).
+  - Header & mini trigger dapat digeser (_draggable_) via Pointer Events dengan pembatasan batas layar (_viewport clamping_).
   - Sinkronisasi energi spektrum audio real-time langsung ke pendaran Astral Halo Three.js.
-  - Siklus interaksi klik avatar 3D interaktif (*Wave, StarPose, BlowKiss, AstralCast, Cheers, Thinking, Shy*) dengan pendaran partikel dan status mood.
+  - Siklus interaksi klik avatar 3D interaktif (_Wave, StarPose, BlowKiss, AstralCast, Cheers, Thinking, Shy_) dengan pendaran partikel dan status mood.
 - [x] **Verifikasi Otomatis & QA Gate 100% Hijau**:
   - Script pengujian mandiri headless Chrome CDP `scripts/verify_floating_widget.js`.
   - Lolos seluruh 5 tahap QA Gate: `npm run lint` (0 error, 0 warning), `node scripts/check-em-dash.js` (bersih), `npm run locales:check:strict` (263 kunci sinkron), `npm run test:requires` (semua lokal resolved), `npm test` (**272 passing tests 100%**).
@@ -932,7 +931,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 - [x] **[FITUR] 3D Wardrobe & Costume Customizer Studio (`dashboard/src/components/NauraViewer/wardrobeStudio.js`)**:
   - Studio kustomisasi tema shader dan material avatar 3D (Cyberpunk Neon, Gothic Maid, Pastel Casual, Adventurer Emerald) dengan persistensi preferensi user.
 - [x] **[FITUR] Mobile Touch Gestures pada 3D Floating Mascot (`viewer3d.js`)**:
-  - Dukungan interaksi sentuh alami: cubit untuk zoom (*pinch-to-zoom*) dan dua jari untuk rotasi (*two-finger rotation*) pada perangkat mobile dan tablet.
+  - Dukungan interaksi sentuh alami: cubit untuk zoom (_pinch-to-zoom_) dan dua jari untuk rotasi (_two-finger rotation_) pada perangkat mobile dan tablet.
 - [x] **[RPG & EKONOMI] Dynamic Seasonal Battle Pass & Star Path Milestones (`src/survival/engines/seasonPassEngine.js`, `/survival pass`)**:
   - Progresi level musiman (Tier 1-50, Jalur Gratis & Jalur Premium) dengan klaim hadiah atomik (SC, VB, Blueprints, Aksesoris) via `cacheManager`.
 - [x] **[RPG & EKONOMI] Automated Dynamic Commodity Market Fluctuations (`src/survival/engines/commodityMarketEngine.js`)**:
@@ -940,6 +939,7 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 - [x] **[LIVING AI] Autonomous Server Chronicle Newspaper Generator (`src/ai/serverChronicleEngine.js`)**:
   - Engine perangkum mingguan peristiwa server (pemenang undian, klan teratas, duel kartu epik) menjadi narasi koran bergambar yang terbit berkala.
 - [x] **[TEST & QA] Automated Test Suite Expansion & QA Gate**:
+
 ### 🚀 Sprint 30: Modular 3D Kinematics Subsystems & Unified Stellar Dashboard V2 (v2.3.0 Milestone)
 
 - [x] **[3D KINEMATICS] Modular Sub-Sistem Direktori Animasi Independen (`dashboard/src/components/NauraViewer/animations/`)**:
@@ -974,33 +974,40 @@ Keputusan berikut adalah sumber kebenaran. Semua dokumen lain harus mengikutinya
 
 ## 🌐 5. Tren Terkini Ekosistem Discord (2025 - 2026) & Relevansi Arsitektur Naura
 
-Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 2026), terdapat pergeseran paradigma dari bot berbasis skrip statis menjadi ekosistem aplikasi terintegrasi (*Agentic AI*). Berikut adalah peta tren utama dan arah adopsinya pada Naura Hoshino:
+Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 2026), terdapat pergeseran paradigma dari bot berbasis skrip statis menjadi ekosistem aplikasi terintegrasi (_Agentic AI_). Berikut adalah peta tren utama dan arah adopsinya pada Naura Hoshino:
 
 ### 1. Native Discord Monetization & Entitlements API
-- **Tren Platform:** Standar monetisasi bot beralih dari tautan luar (Patreon/PayPal) ke **Discord Premium App Subscriptions (SKUs & Entitlements API)**. Discord menangani checkout lokal via Stripe, mendistribusikan event gateway `ENTITLEMENT_CREATE` / `ENTITLEMENT_UPDATE`, dan mendukung langganan berbasis Server (*Guild Subscription*) maupun Pengguna (*User Subscription*).
+
+- **Tren Platform:** Standar monetisasi bot beralih dari tautan luar (Patreon/PayPal) ke **Discord Premium App Subscriptions (SKUs & Entitlements API)**. Discord menangani checkout lokal via Stripe, mendistribusikan event gateway `ENTITLEMENT_CREATE` / `ENTITLEMENT_UPDATE`, dan mendukung langganan berbasis Server (_Guild Subscription_) maupun Pengguna (_User Subscription_).
 - **Adopsi Naura:** Menghubungkan paket Star Pass, status VIP/VVIP, dan Coupon Pack ke Discord SKUs resmi dengan validasi entitlement real-time.
 
 ### 2. Agentic AI & Duplex Voice Companions (Real-Time Audio)
-- **Tren Platform:** Bot beralih dari interaksi tanya-jawab kaku ke agen AI percakapan yang memiliki memori semantik jangka panjang (vector memory RAG), mampu mengobrol suara dua arah secara langsung (*Duplex Voice Chat via WebRTC + VAD*), dan memiliki kepribadian anime yang kohesif.
+
+- **Tren Platform:** Bot beralih dari interaksi tanya-jawab kaku ke agen AI percakapan yang memiliki memori semantik jangka panjang (vector memory RAG), mampu mengobrol suara dua arah secara langsung (_Duplex Voice Chat via WebRTC + VAD_), dan memiliki kepribadian anime yang kohesif.
 - **Adopsi Naura:** Ekspansi AI Ensemble Router dan Fish Audio TTS menuju sesi voice channel interaktif dua arah (`/naura join-voice`).
 
 ### 3. Deep Social Gamification & All-in-One Virtual Economy
+
 - **Tren Platform:** Komunitas Discord menuntut bot "All-in-One" berkemampuan tinggi (seperti OwO, Dank Memer, Tatsu, VibeBot) yang menggabungkan RPG pet virtual, battle pass musiman, pasar komoditas bebas, dan perang wilayah klan tanpa perlu mengundang belasan bot berbeda.
 - **Adopsi Naura:** Pemantapan ekosistem Naura Wilds, Closed-Loop Currency V2, Battle Pass, Pasar Komoditas Dinamis, dan Guild Federation.
 
 ### 4. Komponen UI Modern (Discord Components V2 & Media Attachments)
+
 - **Tren Platform:** Format embed tradisional mulai ditinggalkan dan digantikan oleh Container modern (Discord Components V2), Section terpisah, Accessory thumbnail, dan tata letak responsif bertingkat.
 - **Adopsi Naura:** Standarisasi 5-lapisan `NauraContainerBuilder` yang sudah diadopsi secara penuh di seluruh modul.
 
 ### 5. Full-Duplex WebRTC Voice Agent & Sub-300ms Pipelines (2026)
-- **Tren Platform:** Transisi dari bot push-to-talk sekuensial menuju agen suara full-duplex berbasis WebRTC dengan latensi ultra-rendah (<300ms) dan kapabilitas *barge-in* (interupsi alami saat user memotong ucapan bot).
+
+- **Tren Platform:** Transisi dari bot push-to-talk sekuensial menuju agen suara full-duplex berbasis WebRTC dengan latensi ultra-rendah (<300ms) dan kapabilitas _barge-in_ (interupsi alami saat user memotong ucapan bot).
 - **Adopsi Naura:** Mengintegrasikan Voice Activity Detection (VAD) Discord Voice Gateway dengan kontrol interupsi instan pada pemutaran Fish Audio TTS di `voiceCompanionService.js`.
 
 ### 6. Plafon Ukuran Media 20 MiB & Multiline Slash Command Inputs
+
 - **Tren Platform:** Discord menaikkan batas upload file default menjadi 20 MiB serta mendukung input multiline string pada command dan modal.
 - **Adopsi Naura:** Peningkatan resolusi kartu Canvas inventaris dan RPG ke kualitas 2K tajam (WebP lossless) serta pengalaman formulir pembuatan dungeon/cerita yang lebih leluasa.
 
 ### 7. Zero-Lag Automated Continuous Git Sync & GitHub Version Control
+
 - **Tren Platform:** Siklus rilis micro-updates pada platform bot modern membutuhkan sinkronisasi berkelanjutan ke GitHub tanpa jeda, memastikan integritas repositori remote selalu sejalan dengan status staging lokal.
 - **Adopsi Naura:** Skrip otomasi `scripts/git-sync.js` (`npm run sync:github`) yang memvalidasi QA gate dan mengeksekusi commit semantik serta push ke remote GitHub seketika.
 
@@ -1015,7 +1022,7 @@ Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 20
 - [x] **[LIVING AI] Duplex Voice Channel AI Companion (`/naura join-voice`)**:
   - Integrasi Voice Activity Detection (VAD) Discord Voice Gateway dengan Fish Audio Streaming TTS untuk obrolan suara dua arah langsung bersama Naura di voice channel.
 - [x] **[RPG & CLAN] Cross-Server Federation War & Territory Siege (`GuildFederationEngine` Phase 2)**:
-  - Event mingguan perebutan menara relik kuno (*Ancient Relic Towers*) antar federasi klan lintas-server berbasis kapling tanah `landEngine.js`.
+  - Event mingguan perebutan menara relik kuno (_Ancient Relic Towers_) antar federasi klan lintas-server berbasis kapling tanah `landEngine.js`.
 - [x] **[PERFORMA] Hybrid Clustering Migration Evaluation (`discord-hybrid-sharding`)**:
   - Evaluasi migrasi arsitektur sharding menuju hybrid multi-cluster worker untuk memangkas pemakaian memori RAM hingga 45% di hosting panel Pterodactyl.
 - [x] **[TEST & QA] Automated Test Suite Expansion & Parity Audit**:
@@ -1219,6 +1226,7 @@ Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 20
 - [x] **[EMERGENCY OPS] Incident Response Desk, Key-Gated Code Runner & Anti-Raid Panic (#52)**: Alat mitigasi insiden operasional khusus DM Owner (`/owner doctor`, `/owner maintenance`, `/owner killswitch`, `/owner logs`, `/owner repair`, `/owner keygen`, `/owner keylist`, `/owner keyrevoke`), tombol diagnostik cepat (`incident_flush_cache`, `incident_release_locks`), mode karantina anti-serbuan raid server (`/moderation panic aksi:<enable|restore>`), dan runner kode publik terisolasi sandbox dengan verifikasi kunci akses pengembang (`/run code:<script> key:<key>`). File: [`plugin/admin/ownerOps.js`](plugin/admin/ownerOps.js), [`plugin/utility/runCode.js`](plugin/utility/runCode.js), [`plugin/admin/moderation.js`](plugin/admin/moderation.js), [`src/services/incidentService.js`](src/services/incidentService.js), [`src/services/sandboxService.js`](src/services/sandboxService.js), [`src/services/accessKeyService.js`](src/services/accessKeyService.js), [`src/models/mongo/DevAccessKey.js`](src/models/mongo/DevAccessKey.js), [`src/interactions/buttons/incidentButtons.js`](src/interactions/buttons/incidentButtons.js), [`src/events/interactionCreate.js`](src/events/interactionCreate.js).
 
 ##### 2. Kategori: Web Dashboard V2 (Front End)
+
 - [x] **[MINIGAME] Web-Based Mini Games Arcade Connected to Bot Economy (#13)**: Mini-game HTML5 ringan di browser (fishing arcade, puzzle) yang memberikan hadiah SC/PD ke akun Discord pemain. File: [`dashboard/src/pages/arcade.html`](dashboard/src/pages/arcade.html), [`dashboard/server.js`](dashboard/server.js).
 - [x] **[WEB INVENTORY] Drag-and-Drop Visual Inventory Management (#15)**: Halaman web untuk mengatur tata letak dan menyortir isi ransel inventaris petualang dengan antarmuka seret-lepas. File: [`dashboard/src/pages/inventory.html`](dashboard/src/pages/inventory.html), [`dashboard/server.js`](dashboard/server.js).
 - [x] **[THEME] Dynamic Multi-Theme Switcher on Stellar Glass OS (#17)**: Pilihan tema tampilan dashboard (Stellar Dark, Cyber Neon, Emerald Nature, Light Horizon) berbasis CSS variables. File: [`dashboard/src/css/stellar.css`](dashboard/src/css/stellar.css), [`dashboard/public/js/theme-switcher.js`](dashboard/public/js/theme-switcher.js), [`dashboard/src/pages/index.html`](dashboard/src/pages/index.html).
@@ -1226,10 +1234,12 @@ Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 20
 - [x] **[ADMIN] Hidden Admin God Mode Web Panel (#50)**: Antarmuka terproteksi izin owner untuk inspeksi dan modifikasi saldo/inventaris pemain secara cepat tanpa query database mentah. File: [`dashboard/src/pages/admin.html`](dashboard/src/pages/admin.html), [`dashboard/server.js`](dashboard/server.js).
 
 ##### 3. Kategori: Audio Engine (Lavalink)
+
 - [x] **[AUDIO QUEUE] Redis-Backed Lavalink Queue Persistence & Auto-Resume (#23)**: Penyimpanan state antrean lagu aktif di Redis agar musik dapat dilanjutkan otomatis setelah bot selesai restart/deploy. File: [`src/managers/musicManager.js`](src/managers/musicManager.js), [`src/managers/musicManager.test.js`](src/managers/musicManager.test.js), [`src/music/poru_events/trackStart.js`](src/music/poru_events/trackStart.js), [`src/music/poru_events/queueEnd.js`](src/music/poru_events/queueEnd.js).
 - [x] **[AUDIO LYRICS] Interactive Lyrics Fetcher & Clean Discord Paginator (#26)**: Integrasi API lirik lagu eksternal (Lrclib/Genius) dengan tata letak pembalik halaman yang rapi dan penanda waktu. File: [`src/services/lyricsService.js`](src/services/lyricsService.js), [`plugin/music/music.js`](plugin/music/music.js).
 
 ##### 4. Kategori: Database & Backend Architecture
+
 - [x] **[BACKUP] Automated Cloud Database Backup Cron Scheduler (#30)**: Cron job periodik yang membuat salinan dump basis data Supabase, MySQL, MongoDB, & SQLite lalu membersihkan backup lama secara otomatis. File: [`src/managers/backupManager.js`](src/managers/backupManager.js), [`src/managers/backupManager.test.js`](src/managers/backupManager.test.js), [`src/managers/cronManager.js`](src/managers/cronManager.js).
 - [x] **[MONITORING] Write-Behind Cache Flush Metrics & Latency Monitor (#32)**: Kartu telemetri pemantau ukuran buffer antrean dan durasi flush Redis-ke-Postgres pada halaman admin. File: [`src/managers/cacheManager.js`](src/managers/cacheManager.js), [`dashboard/routes/api.js`](dashboard/routes/api.js).
 - [x] **[MONITORING] Hourly Command Traffic & Rate Limit Spike Visualizer (#33)**: Grafik beban trafik perintah per jam untuk memantau aktivitas server dan potensi abuse. File: [`src/managers/trafficMonitor.js`](src/managers/trafficMonitor.js), [`src/managers/trafficMonitor.test.js`](src/managers/trafficMonitor.test.js), [`dashboard/routes/api.js`](dashboard/routes/api.js).
@@ -1238,12 +1248,14 @@ Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 20
 - [x] **[NOTIFIKASI] User-Defined Webhook Endpoints for Farming Alerts (#36)**: Pengaturan webhook pribadi agar pemain menerima notifikasi instan saat tanaman siap dipanen. File: [`src/services/farmNotificationWebhook.js`](src/services/farmNotificationWebhook.js), [`src/services/farmNotificationWebhook.test.js`](src/services/farmNotificationWebhook.test.js), [`plugin/survival/subcommands/farm.js`](plugin/survival/subcommands/farm.js), [`src/survival/helpers/survivalGroupsLife.js`](src/survival/helpers/survivalGroupsLife.js), [`src/managers/cronManager.js`](src/managers/cronManager.js).
 
 ##### 5. Kategori: Survival RPG (Naura Wilds)
+
 - [x] **[PVP] Bounty Hunter & Wanted Outlaw Board (#44)**: Sistem perburuan buronan pemain berhadiah imbalan besar di Naura Wilds. File: [`src/survival/engines/outlawBountyEngine.js`](src/survival/engines/outlawBountyEngine.js), [`src/survival/engines/outlawBountyEngine.test.js`](src/survival/engines/outlawBountyEngine.test.js), [`plugin/survival/subcommands/bounty.js`](plugin/survival/subcommands/bounty.js).
 - [x] **[RPG TALENTS] Branching Skill Trees & Specialization Talents (#45)**: Pilihan cabang keahlian (Petani Ahli, Pedagang Ulung, Pendekar Tempur) saat mencapai level 10 ke atas. File: [`src/survival/engines/skillTreeEngine.js`](src/survival/engines/skillTreeEngine.js), [`plugin/survival/subcommands/skill.js`](plugin/survival/subcommands/skill.js), [`plugin/survival/subcommands/class.js`](plugin/survival/subcommands/class.js).
 - [x] **[AGRONOMI] Farming Crop Cross-Breeding & Hybrid Seeds (#46)**: Mekanik perkawinan silang benih tanaman berdampingan di greenhouse untuk menghasilkan varietas bibit unggul baru. File: [`src/survival/data/cropSeeds.js`](src/survival/data/cropSeeds.js), [`src/survival/engines/greenhouseEngine.js`](src/survival/engines/greenhouseEngine.js), [`src/survival/engines/greenhouseEngine.test.js`](src/survival/engines/greenhouseEngine.test.js), [`plugin/survival/subcommands/farm.js`](plugin/survival/subcommands/farm.js).
 - [x] **[QOL] In-Discord Interactive Bug Reporter Modal with GitHub Sync (#48)**: Formulir modal Discord yang rapi bagi pemain untuk melaporkan bug, otomatis diformat dan diteruskan ke channel pengembang atau GitHub Issues. File: [`plugin/utility/bug.js`](plugin/utility/bug.js), [`src/interactions/modals/reportBug.js`](src/interactions/modals/reportBug.js).
 
 ##### 6. Kategori: Feature Enhancement Suite (7 Sprint Utilitas & Moderasi Selesai 100%)
+
 - [x] **[SPRINT 1 - MODERASI & PERINGATAN] Konfirmasi Interaktif Bertingkat & Audit Tracking**:
   - Tombol konfirmasi interaktif bertingkat (`[Ya, Lanjutkan]` vs `[Batalkan]`) sebelum eksekusi hukuman destruktif (`/moderation kick`, `/moderation ban`, `/moderation timeout`).
   - Pembersihan pesan bertahap (`/moderation purge`) dengan visual progress dan eliminasi rate limit freeze.
@@ -1285,13 +1297,13 @@ Berdasarkan analisis pasar bot dan platform developer Discord terkini (2025 - 20
 
 ## ⚠️ Risiko yang Harus Terus Dipantau
 
-| Risiko                                            | Dampak                                                    | Mitigasi                                                                                         |
-| ------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **Ekonomi tanpa penulisan atomik**                | Inflasi tak terkendali, duplikasi saldo/barang            | Pola `debit*` / `increment*` bersyarat dan transaksi `SELECT FOR UPDATE` pada kolom JSON.        |
-| **Race condition transaksi multi-node**           | Duplikasi dispatch caravan atau mutasi state paralel      | Redis Distributed Mutex (`cacheManager.withLock` / `redisLockHelper.js`) dengan lease TTL.       |
-| **Race condition WebSocket saat audio buffering** | Bot terputus dari voice channel (error 4006)              | Delay prefetch 1500ms di `trackStart.js` dan proteksi `VoiceManager` terhadap Poru player aktif. |
-| **Beban komputasi Canvas memblokir Event Loop**   | Bot mengalami freeze / chat lag                           | Seluruh render grafis didelegasikan ke `canvasWorkerPool.js` berbasis Worker Threads.            |
-| **Pelanggaran karakter em dash**                  | Gagal validasi CI / inkonsistensi teks                    | Diperiksa otomatis oleh script `scripts/check-em-dash.js`.                                       |
-| **Single-point-of-failure node eksternal**        | Fitur audio/AI mati saat penyedia pihak ketiga down       | Sistem dual failover: Lavalink multi-node fallback dan Gemini auto-failover ke Groq.             |
-| **Ketergantungan aset luar pada dbSeeder**        | Canvas Assets default hilang jika host luar mati          | Menggunakan aset gambar lokal mandiri di `assets/images/canvas/` (100% tuntas).                  |
-| **Versi Node tidak konsisten**                    | CI/CD gagal atau bot mati diam-diam di Node 22            | Selaraskan `package.json engines` dengan keputusan arsitektur Node >= 24.                        |
+| Risiko                                            | Dampak                                               | Mitigasi                                                                                         |
+| ------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Ekonomi tanpa penulisan atomik**                | Inflasi tak terkendali, duplikasi saldo/barang       | Pola `debit*` / `increment*` bersyarat dan transaksi `SELECT FOR UPDATE` pada kolom JSON.        |
+| **Race condition transaksi multi-node**           | Duplikasi dispatch caravan atau mutasi state paralel | Redis Distributed Mutex (`cacheManager.withLock` / `redisLockHelper.js`) dengan lease TTL.       |
+| **Race condition WebSocket saat audio buffering** | Bot terputus dari voice channel (error 4006)         | Delay prefetch 1500ms di `trackStart.js` dan proteksi `VoiceManager` terhadap Poru player aktif. |
+| **Beban komputasi Canvas memblokir Event Loop**   | Bot mengalami freeze / chat lag                      | Seluruh render grafis didelegasikan ke `canvasWorkerPool.js` berbasis Worker Threads.            |
+| **Pelanggaran karakter em dash**                  | Gagal validasi CI / inkonsistensi teks               | Diperiksa otomatis oleh script `scripts/check-em-dash.js`.                                       |
+| **Single-point-of-failure node eksternal**        | Fitur audio/AI mati saat penyedia pihak ketiga down  | Sistem dual failover: Lavalink multi-node fallback dan Gemini auto-failover ke Groq.             |
+| **Ketergantungan aset luar pada dbSeeder**        | Canvas Assets default hilang jika host luar mati     | Menggunakan aset gambar lokal mandiri di `assets/images/canvas/` (100% tuntas).                  |
+| **Versi Node tidak konsisten**                    | CI/CD gagal atau bot mati diam-diam di Node 22       | Selaraskan `package.json engines` dengan keputusan arsitektur Node >= 24.                        |

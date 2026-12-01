@@ -74,7 +74,9 @@ class DuplexVoiceAgent extends EventEmitter {
    */
   startSession(guildId, options = {}) {
     if (!guildId) {
-      throw new ValidationError("Guild ID wajib diisi untuk memulai Duplex Voice Agent.");
+      throw new ValidationError(
+        "Guild ID wajib diisi untuk memulai Duplex Voice Agent.",
+      );
     }
 
     const gId = String(guildId);
@@ -117,7 +119,10 @@ class DuplexVoiceAgent extends EventEmitter {
     );
 
     this.emit("session:started", { guildId: gId, session });
-    eventBus.emit("duplex:started", { guildId: gId, startedAt: session.startedAt });
+    eventBus.emit("duplex:started", {
+      guildId: gId,
+      startedAt: session.startedAt,
+    });
 
     return session;
   }
@@ -146,20 +151,32 @@ class DuplexVoiceAgent extends EventEmitter {
     this.interruptSpeaking(gId, "session_stop");
 
     // Bersihkan receiver
-    if (session.receiver && typeof session.receiver.removeAllListeners === "function") {
+    if (
+      session.receiver &&
+      typeof session.receiver.removeAllListeners === "function"
+    ) {
       try {
         session.receiver.removeAllListeners();
       } catch (e) {
-        logger.debug("[duplexVoiceAgent:stopSession] Gagal membersihkan receiver: " + (e?.message || e));
+        logger.debug(
+          "[duplexVoiceAgent:stopSession] Gagal membersihkan receiver: " +
+            (e?.message || e),
+        );
       }
     }
 
     // Bersihkan koneksi voice jika dimiliki secara mandiri
-    if (session.connection && typeof session.connection.destroy === "function") {
+    if (
+      session.connection &&
+      typeof session.connection.destroy === "function"
+    ) {
       try {
         session.connection.destroy();
       } catch (e) {
-        logger.debug("[duplexVoiceAgent:stopSession] Gagal menutup voice connection: " + (e?.message || e));
+        logger.debug(
+          "[duplexVoiceAgent:stopSession] Gagal menutup voice connection: " +
+            (e?.message || e),
+        );
       }
     }
 
@@ -216,7 +233,8 @@ class DuplexVoiceAgent extends EventEmitter {
             session.speakingDebounceTimer = null;
             this.emit("speaker:finished", { guildId: session.guildId, userId });
           }, this.silenceTimeoutMs);
-          if (session.speakingDebounceTimer.unref) session.speakingDebounceTimer.unref();
+          if (session.speakingDebounceTimer.unref)
+            session.speakingDebounceTimer.unref();
         }
       });
     } catch (err) {
@@ -241,7 +259,10 @@ class DuplexVoiceAgent extends EventEmitter {
       session.speakingDebounceTimer = null;
     }
 
-    if (session.state === VOICE_STATES.SPEAKING || session.state === VOICE_STATES.THINKING) {
+    if (
+      session.state === VOICE_STATES.SPEAKING ||
+      session.state === VOICE_STATES.THINKING
+    ) {
       session.state = VOICE_STATES.INTERRUPTED;
 
       // Hentikan playback audio saat ini jika ada
@@ -253,7 +274,10 @@ class DuplexVoiceAgent extends EventEmitter {
             session.currentPlayback.destroy();
           }
         } catch (e) {
-          logger.debug("[duplexVoiceAgent:interruptSpeaking] Gagal menghentikan playback: " + (e?.message || e));
+          logger.debug(
+            "[duplexVoiceAgent:interruptSpeaking] Gagal menghentikan playback: " +
+              (e?.message || e),
+          );
         }
         session.currentPlayback = null;
       }
@@ -285,7 +309,9 @@ class DuplexVoiceAgent extends EventEmitter {
   async processSpeechInput(guildId, userId, speechText, metadata = {}) {
     const session = this.getSession(guildId);
     if (!session) {
-      throw new Error(`Sesi Duplex Voice tidak ditemukan untuk guild ${guildId}.`);
+      throw new Error(
+        `Sesi Duplex Voice tidak ditemukan untuk guild ${guildId}.`,
+      );
     }
 
     const cleanInput = (speechText || "").trim();
@@ -306,28 +332,47 @@ class DuplexVoiceAgent extends EventEmitter {
           : `[Percakapan Voice Channel]: Pengguna berkata: "${cleanInput}". Berikan balasan suara santai, ramah, dan imut sebagai Naura Hoshino dalam 1 atau maksimal 2 kalimat pendek yang nyaman didengar. Dilarang menggunakan format markdown atau poin-poin.`;
 
       // 2. Kirim ke AI Ensemble Router (Task Type: FAST_RESPONSE via Gemini/Groq)
-      const aiResponse = await aiEnsembleRouter.routeTask(TASK_TYPES.FAST_RESPONSE, {
-        prompt: personaPrompt,
-        history: session.history.map((h) => ({
-          role: h.role === "user" ? "user" : "model",
-          parts: [{ text: h.text }],
-        })),
-        systemInstruction: `Kamu adalah Naura Hoshino, asisten anime pintar dan ceria yang sedang berbincang langsung di Voice Channel Discord. Karakter persona: ${session.persona}. Balasanmu akan disuarakan lewat TTS, jadi bicaralah seringkas dan senatural mungkin.`,
-      });
+      const aiResponse = await aiEnsembleRouter.routeTask(
+        TASK_TYPES.FAST_RESPONSE,
+        {
+          prompt: personaPrompt,
+          history: session.history.map((h) => ({
+            role: h.role === "user" ? "user" : "model",
+            parts: [{ text: h.text }],
+          })),
+          systemInstruction: `Kamu adalah Naura Hoshino, asisten anime pintar dan ceria yang sedang berbincang langsung di Voice Channel Discord. Karakter persona: ${session.persona}. Balasanmu akan disuarakan lewat TTS, jadi bicaralah seringkas dan senatural mungkin.`,
+        },
+      );
 
-      const replyText = (aiResponse?.text || "").replace(/[*_~`#>]/g, "").trim() ||
+      const replyText =
+        (aiResponse?.text || "").replace(/[*_~`#>]/g, "").trim() ||
         (session.language === "en"
           ? "I am listening to you! What are we doing next?"
           : "Naura mendengarmu nih! Ada yang bisa Naura bantu?");
 
       // Cek apakah ada interupsi saat AI berpikir
-      if (session.state === VOICE_STATES.INTERRUPTED || session.state === VOICE_STATES.CLOSED) {
-        return { replyText, audioBuffer: null, latencyMs: Date.now() - startTime };
+      if (
+        session.state === VOICE_STATES.INTERRUPTED ||
+        session.state === VOICE_STATES.CLOSED
+      ) {
+        return {
+          replyText,
+          audioBuffer: null,
+          latencyMs: Date.now() - startTime,
+        };
       }
 
       // Catat riwayat percakapan (maksimal 12 putaran)
-      session.history.push({ role: "user", text: cleanInput, timestamp: Date.now() });
-      session.history.push({ role: "model", text: replyText, timestamp: Date.now() });
+      session.history.push({
+        role: "user",
+        text: cleanInput,
+        timestamp: Date.now(),
+      });
+      session.history.push({
+        role: "model",
+        text: replyText,
+        timestamp: Date.now(),
+      });
       if (session.history.length > 24) {
         session.history.splice(0, session.history.length - 24);
       }
@@ -411,7 +456,10 @@ class DuplexVoiceAgent extends EventEmitter {
       const estimatedDurationMs =
         env.NODE_ENV === "test"
           ? 20
-          : Math.min(15000, Math.max(1200, Math.round((audioBuffer.length / 16000) * 1000)));
+          : Math.min(
+              15000,
+              Math.max(1200, Math.round((audioBuffer.length / 16000) * 1000)),
+            );
 
       return new Promise((resolve) => {
         const timer = setTimeout(() => {

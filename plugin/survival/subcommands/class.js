@@ -3,7 +3,7 @@
 /**
  * @module class
  * @description Subcommand /survival class - Sistem pemilihan dan perpindahan kelas RPG.
- * 
+ *
  * Fitur Utama:
  * - 4 kelas tersedia: Warrior, Mage, Assassin, Ranger
  * - Bonus stat unik per kelas (HP, STR, AGI, INT, LUCK)
@@ -12,7 +12,7 @@
  * - Pencabutan bonus kelas lama saat berpindah (mencegah stacking exploit)
  * - Penyimpanan class_bonus di rpg_state untuk tracking akurat
  * - Validasi input nama kelas case-insensitive
- * 
+ *
  * Kelas Tersedia:
  * - warrior: HP+50, STR+5, Iron Slash 1.8x damage
  * - mage: AGI+3, INT+8, Fireball 2.2x damage

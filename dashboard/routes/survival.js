@@ -22,7 +22,9 @@ let guildFederationEngine = null;
 try {
   guildFederationEngine = require("../../src/survival/engines/guildFederationEngine");
 } catch (e) {
-  logger.warn(`[Survival Route] guildFederationEngine gagal dimuat: ${e.message}`);
+  logger.warn(
+    `[Survival Route] guildFederationEngine gagal dimuat: ${e.message}`,
+  );
 }
 
 let worldBossEngine = null;
@@ -33,12 +35,20 @@ try {
 }
 
 // Simulasi data kapling default 8x8
-const TERRAIN_TYPES = ["Plains", "Forest", "Mountain", "Crystal Mine", "Ruins", "Lake Coast"];
+const TERRAIN_TYPES = [
+  "Plains",
+  "Forest",
+  "Mountain",
+  "Crystal Mine",
+  "Ruins",
+  "Lake Coast",
+];
 const DEFAULT_PLOTS = {};
 
 // Inisialisasi beberapa kapling yang dikuasai klan terkenal untuk demonstrasi
 DEFAULT_PLOTS["3,3"] = {
-  x: 3, y: 3,
+  x: 3,
+  y: 3,
   clanId: "clan_cyber_knights",
   clanName: "Cyber Knights",
   clanTag: "CYBER",
@@ -50,7 +60,8 @@ DEFAULT_PLOTS["3,3"] = {
   claimedAt: Date.now() - 86400000 * 3,
 };
 DEFAULT_PLOTS["4,4"] = {
-  x: 4, y: 4,
+  x: 4,
+  y: 4,
   clanId: "clan_hoshino_vanguard",
   clanName: "Hoshino Vanguard",
   clanTag: "STAR",
@@ -62,7 +73,8 @@ DEFAULT_PLOTS["4,4"] = {
   claimedAt: Date.now() - 86400000 * 5,
 };
 DEFAULT_PLOTS["5,3"] = {
-  x: 5, y: 3,
+  x: 5,
+  y: 3,
   clanId: "clan_abyssal_legion",
   clanName: "Abyssal Legion",
   clanTag: "VOID",
@@ -74,7 +86,8 @@ DEFAULT_PLOTS["5,3"] = {
   claimedAt: Date.now() - 86400000 * 2,
 };
 DEFAULT_PLOTS["6,5"] = {
-  x: 6, y: 5,
+  x: 6,
+  y: 5,
   clanId: "clan_emerald_dawn",
   clanName: "Emerald Dawn",
   clanTag: "MOSS",
@@ -87,10 +100,30 @@ DEFAULT_PLOTS["6,5"] = {
 };
 
 const COMBAT_LOGS = [
-  { id: 1, text: "⚔️ Klan Cyber Knights berhasil memperkuat Menara Pertahanan di Sektor (3,3).", time: "5 menit lalu", type: "defense" },
-  { id: 2, text: "🏰 Hoshino Vanguard membuka riset Astral Observatory di Kapling Pusat (4,4).", time: "18 menit lalu", type: "upgrade" },
-  { id: 3, text: "🚨 Aliansi Starfall melancarkan serangan ke Menara Relik Kuno Barat!", time: "42 menit lalu", type: "war" },
-  { id: 4, text: "🌲 Klan Emerald Dawn berhasil mengklaim kapling subur di Sektor Hutan (6,5).", time: "2 jam lalu", type: "claim" },
+  {
+    id: 1,
+    text: "⚔️ Klan Cyber Knights berhasil memperkuat Menara Pertahanan di Sektor (3,3).",
+    time: "5 menit lalu",
+    type: "defense",
+  },
+  {
+    id: 2,
+    text: "🏰 Hoshino Vanguard membuka riset Astral Observatory di Kapling Pusat (4,4).",
+    time: "18 menit lalu",
+    type: "upgrade",
+  },
+  {
+    id: 3,
+    text: "🚨 Aliansi Starfall melancarkan serangan ke Menara Relik Kuno Barat!",
+    time: "42 menit lalu",
+    type: "war",
+  },
+  {
+    id: 4,
+    text: "🌲 Klan Emerald Dawn berhasil mengklaim kapling subur di Sektor Hutan (6,5).",
+    time: "2 jam lalu",
+    type: "claim",
+  },
 ];
 
 module.exports = () => {
@@ -106,7 +139,11 @@ module.exports = () => {
   // 0. Profil Karakter Survival (Mobile & Web Dashboard)
   // ------------------------------------------------------------------
   router.get("/profile", async (req, res) => {
-    if (typeof req.isAuthenticated !== "function" || !req.isAuthenticated() || !req.user) {
+    if (
+      typeof req.isAuthenticated !== "function" ||
+      !req.isAuthenticated() ||
+      !req.user
+    ) {
       return res.status(401).json({ error: "Unauthorized" });
     }
     try {
@@ -169,16 +206,26 @@ module.exports = () => {
               clanTag: (t.clanName || "TERR").slice(0, 4).toUpperCase(),
               color: "#38bdf8",
               terrain: t.name || "Sektor Strategis",
-              structure: { type: "castle", tier: t.defenseLevel || 1, name: t.name },
+              structure: {
+                type: "castle",
+                tier: t.defenseLevel || 1,
+                name: t.name,
+              },
               defensePower: t.controlPoints || 500,
               buffs: [t.buffEffect || "+10% Sektor Yield"],
-              claimedAt: t.updatedAt ? new Date(t.updatedAt).getTime() : Date.now(),
+              claimedAt: t.updatedAt
+                ? new Date(t.updatedAt).getTime()
+                : Date.now(),
             };
           });
         }
       } catch (_) {}
 
-      const mergedPlots = { ...DEFAULT_PLOTS, ...dbPlots, ...(liveData.plots || {}) };
+      const mergedPlots = {
+        ...DEFAULT_PLOTS,
+        ...dbPlots,
+        ...(liveData.plots || {}),
+      };
       const grid = [];
 
       for (let y = 1; y <= 8; y++) {
@@ -188,14 +235,16 @@ module.exports = () => {
           const existing = mergedPlots[key];
           if (existing) {
             row.push({
-              x, y,
+              x,
+              y,
               isClaimed: true,
               ...existing,
             });
           } else {
             const terrainIdx = (x * 3 + y * 7) % TERRAIN_TYPES.length;
             row.push({
-              x, y,
+              x,
+              y,
               isClaimed: false,
               terrain: TERRAIN_TYPES[terrainIdx],
               claimCost: 1000,
@@ -214,7 +263,9 @@ module.exports = () => {
         grid,
       });
     } catch (err) {
-      logger.warn(`[Survival Route] Gagal memuat territory grid: ${err.message}`);
+      logger.warn(
+        `[Survival Route] Gagal memuat territory grid: ${err.message}`,
+      );
       return res.status(500).json({ success: false, error: err.message });
     }
   });
@@ -224,17 +275,27 @@ module.exports = () => {
   // ------------------------------------------------------------------
   router.get("/territory/towers", (req, res) => {
     try {
-      if (guildFederationEngine && typeof guildFederationEngine.getRelicTowers === "function") {
+      if (
+        guildFederationEngine &&
+        typeof guildFederationEngine.getRelicTowers === "function"
+      ) {
         const rawTowers = guildFederationEngine.getRelicTowers();
         if (Array.isArray(rawTowers) && rawTowers.length > 0) {
           const enrichedTowers = rawTowers.map((t) => {
-            const defensePercent = Math.round(((t.defenseHp || 0) / (t.maxHp || 1)) * 100);
-            const isClaimed = !!t.controllerFedId && t.controllerFedTag !== "UNCLAIMED";
+            const defensePercent = Math.round(
+              ((t.defenseHp || 0) / (t.maxHp || 1)) * 100,
+            );
+            const isClaimed =
+              !!t.controllerFedId && t.controllerFedTag !== "UNCLAIMED";
             return {
               ...t,
               region: t.zone || t.region || "Sukamaju Highlands",
-              controllerFedName: isClaimed ? `Aliansi [${t.controllerFedTag}]` : "Diperebutkan (Netral)",
-              controlPercent: isClaimed ? Math.max(35, defensePercent) : Math.max(15, 100 - defensePercent),
+              controllerFedName: isClaimed
+                ? `Aliansi [${t.controllerFedTag}]`
+                : "Diperebutkan (Netral)",
+              controlPercent: isClaimed
+                ? Math.max(35, defensePercent)
+                : Math.max(15, 100 - defensePercent),
               weeklyDividends: t.weeklyDividends || "15.000 NSF & 50 Kupon",
               buff: t.buffDescription || t.buff || "+20% Territory Bonus",
             };
@@ -306,16 +367,35 @@ module.exports = () => {
   // ------------------------------------------------------------------
   router.get("/world-boss/active", async (req, res) => {
     try {
-      if (worldBossEngine && typeof worldBossEngine.getActiveBoss === "function") {
+      if (
+        worldBossEngine &&
+        typeof worldBossEngine.getActiveBoss === "function"
+      ) {
         const boss = await worldBossEngine.getActiveBoss();
         if (boss) {
-          const hpPercent = Math.max(0, Math.min(100, Math.round(((boss.currentHp || 0) / (boss.maxHp || 1)) * 100)));
-          const maxShieldHp = boss.maxShieldHp || (boss.maxHp ? Math.floor(boss.maxHp * 0.25) : 1);
+          const hpPercent = Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round(((boss.currentHp || 0) / (boss.maxHp || 1)) * 100),
+            ),
+          );
+          const maxShieldHp =
+            boss.maxShieldHp ||
+            (boss.maxHp ? Math.floor(boss.maxHp * 0.25) : 1);
           const shieldHp = boss.shieldHp || 0;
-          const shieldPercent = Math.max(0, Math.min(100, Math.round((shieldHp / maxShieldHp) * 100)));
+          const shieldPercent = Math.max(
+            0,
+            Math.min(100, Math.round((shieldHp / maxShieldHp) * 100)),
+          );
           const expiryTime = boss.endTime || boss.expiresAt;
           const remainingMinutes = expiryTime
-            ? Math.max(0, Math.round((new Date(expiryTime).getTime() - Date.now()) / 60000))
+            ? Math.max(
+                0,
+                Math.round(
+                  (new Date(expiryTime).getTime() - Date.now()) / 60000,
+                ),
+              )
             : 42;
           const elemColors = {
             WATER: "#38bdf8",
@@ -366,11 +446,41 @@ module.exports = () => {
       },
       participantsCount: 38,
       topContributors: [
-        { rank: 1, name: "Sensei_Kivotos", damage: 184500, percent: 18.4, role: "DPS Utama" },
-        { rank: 2, name: "Arona_Tactics", damage: 142300, percent: 14.2, role: "Burst Mage" },
-        { rank: 3, name: "Hoshino_Shield", damage: 105800, percent: 10.5, role: "Tank / Breaker" },
-        { rank: 4, name: "Draken_Ranger", damage: 88400, percent: 8.8, role: "DPS" },
-        { rank: 5, name: "Cyber_Sniper", damage: 71200, percent: 7.1, role: "Support Buff" },
+        {
+          rank: 1,
+          name: "Sensei_Kivotos",
+          damage: 184500,
+          percent: 18.4,
+          role: "DPS Utama",
+        },
+        {
+          rank: 2,
+          name: "Arona_Tactics",
+          damage: 142300,
+          percent: 14.2,
+          role: "Burst Mage",
+        },
+        {
+          rank: 3,
+          name: "Hoshino_Shield",
+          damage: 105800,
+          percent: 10.5,
+          role: "Tank / Breaker",
+        },
+        {
+          rank: 4,
+          name: "Draken_Ranger",
+          damage: 88400,
+          percent: 8.8,
+          role: "DPS",
+        },
+        {
+          rank: 5,
+          name: "Cyber_Sniper",
+          damage: 71200,
+          percent: 7.1,
+          role: "Support Buff",
+        },
       ],
     };
 
@@ -393,8 +503,18 @@ module.exports = () => {
       const parsedX = parseInt(x, 10);
       const parsedY = parseInt(y, 10);
 
-      if (!parsedX || !parsedY || parsedX < 1 || parsedX > 8 || parsedY < 1 || parsedY > 8) {
-        return res.status(400).json({ success: false, error: "Koordinat kapling harus berada dalam rentang 1 s/d 8." });
+      if (
+        !parsedX ||
+        !parsedY ||
+        parsedX < 1 ||
+        parsedX > 8 ||
+        parsedY < 1 ||
+        parsedY > 8
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "Koordinat kapling harus berada dalam rentang 1 s/d 8.",
+        });
       }
 
       const key = `${parsedX},${parsedY}`;
@@ -416,7 +536,9 @@ module.exports = () => {
           try {
             const UserSurvival = require("../../src/models/UserSurvival");
             const GuildClan = require("../../src/models/GuildClan");
-            const userSurv = await UserSurvival.findOne({ where: { userId: req.user.id } });
+            const userSurv = await UserSurvival.findOne({
+              where: { userId: req.user.id },
+            });
             if (userSurv?.clanId) {
               const realClan = await GuildClan.findByPk(userSurv.clanId);
               if (realClan) {
@@ -457,7 +579,9 @@ module.exports = () => {
       );
 
       if (!claimResult.ok) {
-        return res.status(400).json({ success: false, error: claimResult.error });
+        return res
+          .status(400)
+          .json({ success: false, error: claimResult.error });
       }
 
       return res.json({
@@ -511,9 +635,10 @@ module.exports = () => {
   async function freshBalance(userId, currencyType) {
     const config = currencyFieldOf(currencyType);
     if (!config) return 0;
-    const holder = config.owner === "profile"
-      ? await cacheManager.getUserProfile(userId)
-      : await cacheManager.getUserSurvival(userId);
+    const holder =
+      config.owner === "profile"
+        ? await cacheManager.getUserProfile(userId)
+        : await cacheManager.getUserSurvival(userId);
     return Number(holder?.[config.field] ?? 0);
   }
 
@@ -525,7 +650,13 @@ module.exports = () => {
     );
   }
 
-  async function runPaidMutation({ player, currencyType, amount, reason, action }) {
+  async function runPaidMutation({
+    player,
+    currencyType,
+    amount,
+    reason,
+    action,
+  }) {
     const config = currencyFieldOf(currencyType);
     if (!config) return { ok: false, reason: "INVALID_CURRENCY" };
     return executeAtomicPayment({
@@ -539,7 +670,10 @@ module.exports = () => {
 
   // Helper untuk membaca status pemain yang sudah terautentikasi.
   async function resolvePlayerSurvivalState(req) {
-    const isAuth = typeof req.isAuthenticated === "function" && req.isAuthenticated() && req.user;
+    const isAuth =
+      typeof req.isAuthenticated === "function" &&
+      req.isAuthenticated() &&
+      req.user;
     if (isAuth) {
       try {
         const [survival, profile] = await Promise.all([
@@ -564,9 +698,15 @@ module.exports = () => {
           stamina: Number(survival.stamina ?? 85),
           hunger: Number(survival.hunger ?? 80),
           thirst: Number(survival.thirst ?? 80),
-          sukamajuCoins: Number(survival.sukamajuCoins || survival.starFragments || 0),
-          pratamaDollars: Number(profile?.pratamaDollars || profile?.coins || profile?.balance || 0),
-          scholarshipVouchers: Number(survival.scholarshipVouchers || survival.coupons || 0),
+          sukamajuCoins: Number(
+            survival.sukamajuCoins || survival.starFragments || 0,
+          ),
+          pratamaDollars: Number(
+            profile?.pratamaDollars || profile?.coins || profile?.balance || 0,
+          ),
+          scholarshipVouchers: Number(
+            survival.scholarshipVouchers || survival.coupons || 0,
+          ),
           stats: {
             strength: Number(survival.strength || 5),
             intelligence: Number(survival.intelligence || 6),
@@ -576,7 +716,9 @@ module.exports = () => {
           },
         };
       } catch (err) {
-        logger.warn(`[AdishaMap] Gagal mengambil data user live: ${err.message}`);
+        logger.warn(
+          `[AdishaMap] Gagal mengambil data user live: ${err.message}`,
+        );
       }
     }
 
@@ -617,7 +759,9 @@ module.exports = () => {
   router.get("/world/adisha-map", (req, res) => {
     try {
       const now = new Date();
-      const inGameHour = Math.floor((now.getHours() * 60 + now.getMinutes()) / 60);
+      const inGameHour = Math.floor(
+        (now.getHours() * 60 + now.getMinutes()) / 60,
+      );
       const timeState = getTimeState(inGameHour);
 
       return res.json({
@@ -649,27 +793,48 @@ module.exports = () => {
     try {
       const { targetAreaId, targetLocationId } = req.body || {};
       if (!targetAreaId || !targetLocationId) {
-        return res.status(400).json({ success: false, error: "Target wilayah dan sub-lokasi wajib diisi." });
+        return res.status(400).json({
+          success: false,
+          error: "Target wilayah dan sub-lokasi wajib diisi.",
+        });
       }
 
       const area = ADISHA_REGIONS[targetAreaId];
       if (!area) {
-        return res.status(404).json({ success: false, error: `Wilayah ${targetAreaId} tidak ditemukan.` });
+        return res.status(404).json({
+          success: false,
+          error: `Wilayah ${targetAreaId} tidak ditemukan.`,
+        });
       }
 
       const location = area.locations?.[targetLocationId];
       if (!location) {
-        return res.status(404).json({ success: false, error: `Sub-lokasi ${targetLocationId} tidak ditemukan di wilayah ini.` });
+        return res.status(404).json({
+          success: false,
+          error: `Sub-lokasi ${targetLocationId} tidak ditemukan di wilayah ini.`,
+        });
       }
 
       const outcome = await runPlayerMutation(req, async (player) => {
         // Cek izin akses wilayah (Kawasan Tambang Raksasa wajib kendaraan)
         const accessCheck = canAccessArea(targetAreaId, player.vehicle);
         if (!accessCheck.canAccess) {
-          return { status: 403, body: { success: false, error: accessCheck.reason, requiresVehicle: true } };
+          return {
+            status: 403,
+            body: {
+              success: false,
+              error: accessCheck.reason,
+              requiresVehicle: true,
+            },
+          };
         }
 
-        const roamCost = calculateRoamCost(player.currentAreaId, targetAreaId, targetLocationId, player.vehicle);
+        const roamCost = calculateRoamCost(
+          player.currentAreaId,
+          targetAreaId,
+          targetLocationId,
+          player.vehicle,
+        );
 
         if (player.stamina < roamCost) {
           return {
@@ -725,11 +890,17 @@ module.exports = () => {
     try {
       const { areaId, locationId } = req.body || {};
       const area = ADISHA_REGIONS[areaId];
-      if (!area) return res.status(404).json({ success: false, error: "Wilayah tidak ditemukan." });
+      if (!area)
+        return res
+          .status(404)
+          .json({ success: false, error: "Wilayah tidak ditemukan." });
 
       const location = area.locations?.[locationId];
       if (!location || !location.workAvailable) {
-        return res.status(400).json({ success: false, error: "Tidak ada lowongan pekerjaan di tempat ini." });
+        return res.status(400).json({
+          success: false,
+          error: "Tidak ada lowongan pekerjaan di tempat ini.",
+        });
       }
 
       const outcome = await runPlayerMutation(req, async (player) => {
@@ -757,10 +928,16 @@ module.exports = () => {
           };
         }
 
-        const reward = location.workReward || { currency: "SC", amount: 30, exp: 5 };
+        const reward = location.workReward || {
+          currency: "SC",
+          amount: 30,
+          exp: 5,
+        };
         const newStamina = Math.max(0, player.stamina - workStaminaCost);
 
-        await cacheManager.updateUserSurvival(player.userId, { stamina: newStamina });
+        await cacheManager.updateUserSurvival(player.userId, {
+          stamina: newStamina,
+        });
 
         const config = currencyFieldOf(reward.currency);
         if (config) {
@@ -788,7 +965,7 @@ module.exports = () => {
       const { reward, newStamina, newBalance } = outcome.body;
       return res.json({
         success: true,
-        message: `Selesai bekerja sebagai "${location.jobTitle || 'Pekerja'}"! Kamu menerima upah ${reward.amount} ${reward.currency} dan +${reward.exp} EXP.`,
+        message: `Selesai bekerja sebagai "${location.jobTitle || "Pekerja"}"! Kamu menerima upah ${reward.amount} ${reward.currency} dan +${reward.exp} EXP.`,
         reward,
         newStamina,
         newBalance,
@@ -803,16 +980,24 @@ module.exports = () => {
     try {
       const { areaId, locationId, itemId } = req.body || {};
       const area = ADISHA_REGIONS[areaId];
-      if (!area) return res.status(404).json({ success: false, error: "Wilayah tidak ditemukan." });
+      if (!area)
+        return res
+          .status(404)
+          .json({ success: false, error: "Wilayah tidak ditemukan." });
 
       const location = area.locations?.[locationId];
       if (!location || !Array.isArray(location.shopItems)) {
-        return res.status(400).json({ success: false, error: "Bukan tempat berbelanja." });
+        return res
+          .status(400)
+          .json({ success: false, error: "Bukan tempat berbelanja." });
       }
 
       const item = location.shopItems.find((it) => it.itemId === itemId);
       if (!item) {
-        return res.status(404).json({ success: false, error: "Barang tidak tersedia di toko ini." });
+        return res.status(404).json({
+          success: false,
+          error: "Barang tidak tersedia di toko ini.",
+        });
       }
 
       const currencyType = item.currency || "SC";
@@ -829,7 +1014,10 @@ module.exports = () => {
         }
 
         const restores = item.restores || {};
-        const newStamina = Math.min(100, player.stamina + (restores.stamina || 0));
+        const newStamina = Math.min(
+          100,
+          player.stamina + (restores.stamina || 0),
+        );
         const newHunger = Math.min(100, player.hunger + (restores.hunger || 0));
         const newThirst = Math.min(100, player.thirst + (restores.thirst || 0));
         const newHp = Math.min(100, player.hp + (restores.hp || 0));
@@ -848,7 +1036,9 @@ module.exports = () => {
             });
 
             if (item.isTicket) {
-              const { addItemsAtomic } = require("../../src/survival/engines/inventoryHelper");
+              const {
+                addItemsAtomic,
+              } = require("../../src/survival/engines/inventoryHelper");
               const stored = await addItemsAtomic(player.userId, [
                 { id: item.itemId, amount: 1, name: item.name },
               ]);
@@ -874,7 +1064,12 @@ module.exports = () => {
           status: 200,
           body: {
             newBal,
-            vitality: { hp: newHp, stamina: newStamina, hunger: newHunger, thirst: newThirst },
+            vitality: {
+              hp: newHp,
+              stamina: newStamina,
+              hunger: newHunger,
+              thirst: newThirst,
+            },
           },
         };
       });
@@ -903,7 +1098,10 @@ module.exports = () => {
       const { vehicleId } = req.body || {};
       const vehicle = getVehicleInfo(vehicleId);
       if (!vehicle) {
-        return res.status(404).json({ success: false, error: "Kendaraan tidak terdaftar di dealer Adisha." });
+        return res.status(404).json({
+          success: false,
+          error: "Kendaraan tidak terdaftar di dealer Adisha.",
+        });
       }
 
       const currencyType = vehicle.currency || "SC";
@@ -941,7 +1139,9 @@ module.exports = () => {
           amount: vehicle.price,
           reason: `dashboard_vehicle_buy_${vehicle.id}`,
           action: async () => {
-            await cacheManager.updateUserSurvival(player.userId, { vehicle: vehicle.id });
+            await cacheManager.updateUserSurvival(player.userId, {
+              vehicle: vehicle.id,
+            });
           },
         });
 
@@ -980,7 +1180,10 @@ module.exports = () => {
         if (!player.vehicle) {
           return {
             status: 400,
-            body: { success: false, error: "Kamu tidak memiliki kendaraan untuk dijual." },
+            body: {
+              success: false,
+              error: "Kamu tidak memiliki kendaraan untuk dijual.",
+            },
           };
         }
 
@@ -988,7 +1191,10 @@ module.exports = () => {
         if (!resale) {
           return {
             status: 400,
-            body: { success: false, error: "Data kendaraan tidak dapat diverifikasi." },
+            body: {
+              success: false,
+              error: "Data kendaraan tidak dapat diverifikasi.",
+            },
           };
         }
 

@@ -30,7 +30,8 @@ class FarmNotificationWebhook {
     ) {
       return {
         success: false,
-        message: "URL webhook tidak valid. Pastikan diawali http:// atau https://.",
+        message:
+          "URL webhook tidak valid. Pastikan diawali http:// atau https://.",
       };
     }
 
@@ -40,7 +41,9 @@ class FarmNotificationWebhook {
     }
     inMemoryWebhooks.set(userId, webhookUrl);
 
-    logger.info(`[FarmWebhook] Webhook notifikasi disimpan untuk user ${userId}`);
+    logger.info(
+      `[FarmWebhook] Webhook notifikasi disimpan untuk user ${userId}`,
+    );
     return { success: true };
   }
 

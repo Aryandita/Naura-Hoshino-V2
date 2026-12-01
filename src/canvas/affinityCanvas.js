@@ -13,12 +13,48 @@
 const { createCanvas, loadImage } = require("./canvasRuntime");
 
 const AFFINITY_TITLES = [
-  { min: 95, title: "Ikatan Takdir Kosmik", color: "#F43F5E", quote: "Wah, kalian berdua ditakdirkan saling melengkapi! Frekuensi jiwanya selaras sempurna." },
-  { min: 80, title: "Resonansi Jiwa", color: "#EC4899", quote: "Kecocokan kalian tinggi banget! Obrolan mengalir santai tanpa rasa canggung." },
-  { min: 65, title: "Harmoni Hangat", color: "#8B5CF6", quote: "Chemistry yang sangat baik. Selalu ada topik seru tiap kali kalian ngobrol bareng." },
-  { min: 45, title: "Rekan Seirama", color: "#3B82F6", quote: "Hubungan yang seimbang dan saling menghargai. Rekan mabar dan curhat yang solid!" },
-  { min: 25, title: "Kenalan Canggung", color: "#10B981", quote: "Masih butuh sedikit waktu untuk saling memahami, tapi potensi akrabnya tetap ada kok!" },
-  { min: 0, title: "Polar Berlawanan", color: "#F59E0B", quote: "Perbedaan sudut pandang justru bikin obrolan kalian berwarna, jangan sungkan menyapa!" },
+  {
+    min: 95,
+    title: "Ikatan Takdir Kosmik",
+    color: "#F43F5E",
+    quote:
+      "Wah, kalian berdua ditakdirkan saling melengkapi! Frekuensi jiwanya selaras sempurna.",
+  },
+  {
+    min: 80,
+    title: "Resonansi Jiwa",
+    color: "#EC4899",
+    quote:
+      "Kecocokan kalian tinggi banget! Obrolan mengalir santai tanpa rasa canggung.",
+  },
+  {
+    min: 65,
+    title: "Harmoni Hangat",
+    color: "#8B5CF6",
+    quote:
+      "Chemistry yang sangat baik. Selalu ada topik seru tiap kali kalian ngobrol bareng.",
+  },
+  {
+    min: 45,
+    title: "Rekan Seirama",
+    color: "#3B82F6",
+    quote:
+      "Hubungan yang seimbang dan saling menghargai. Rekan mabar dan curhat yang solid!",
+  },
+  {
+    min: 25,
+    title: "Kenalan Canggung",
+    color: "#10B981",
+    quote:
+      "Masih butuh sedikit waktu untuk saling memahami, tapi potensi akrabnya tetap ada kok!",
+  },
+  {
+    min: 0,
+    title: "Polar Berlawanan",
+    color: "#F59E0B",
+    quote:
+      "Perbedaan sudut pandang justru bikin obrolan kalian berwarna, jangan sungkan menyapa!",
+  },
 ];
 
 /**
@@ -54,9 +90,20 @@ async function renderAffinityCard(payload) {
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
 
-  const u1 = payload.user1 || { displayName: "User 1", username: "user1", avatarUrl: "" };
-  const u2 = payload.user2 || { displayName: "User 2", username: "user2", avatarUrl: "" };
-  const score = typeof payload.score === "number" ? payload.score : calculateAffinityScore(u1.id || u1.username, u2.id || u2.username);
+  const u1 = payload.user1 || {
+    displayName: "User 1",
+    username: "user1",
+    avatarUrl: "",
+  };
+  const u2 = payload.user2 || {
+    displayName: "User 2",
+    username: "user2",
+    avatarUrl: "",
+  };
+  const score =
+    typeof payload.score === "number"
+      ? payload.score
+      : calculateAffinityScore(u1.id || u1.username, u2.id || u2.username);
   const tier = getAffinityTier(score);
 
   // 1. Background Gradient Kosmik
@@ -68,7 +115,14 @@ async function renderAffinityCard(payload) {
   ctx.fillRect(0, 0, width, height);
 
   // Background Nebula Glow di tengah
-  const centerGlow = ctx.createRadialGradient(width / 2, height / 2 - 20, 10, width / 2, height / 2 - 20, 320);
+  const centerGlow = ctx.createRadialGradient(
+    width / 2,
+    height / 2 - 20,
+    10,
+    width / 2,
+    height / 2 - 20,
+    320,
+  );
   centerGlow.addColorStop(0, `${tier.color}33`);
   centerGlow.addColorStop(0.6, `${tier.color}0D`);
   centerGlow.addColorStop(1, "transparent");
@@ -131,14 +185,30 @@ async function renderAffinityCard(payload) {
     try {
       if (url) {
         const img = await loadImage(url);
-        ctx.drawImage(img, x - avatarRadius, y - avatarRadius, avatarRadius * 2, avatarRadius * 2);
+        ctx.drawImage(
+          img,
+          x - avatarRadius,
+          y - avatarRadius,
+          avatarRadius * 2,
+          avatarRadius * 2,
+        );
       } else {
         ctx.fillStyle = "#374151";
-        ctx.fillRect(x - avatarRadius, y - avatarRadius, avatarRadius * 2, avatarRadius * 2);
+        ctx.fillRect(
+          x - avatarRadius,
+          y - avatarRadius,
+          avatarRadius * 2,
+          avatarRadius * 2,
+        );
       }
     } catch {
       ctx.fillStyle = "#374151";
-      ctx.fillRect(x - avatarRadius, y - avatarRadius, avatarRadius * 2, avatarRadius * 2);
+      ctx.fillRect(
+        x - avatarRadius,
+        y - avatarRadius,
+        avatarRadius * 2,
+        avatarRadius * 2,
+      );
     }
     ctx.restore();
   }
@@ -150,13 +220,29 @@ async function renderAffinityCard(payload) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#F3F4F6";
   ctx.font = "bold 20px sans-serif";
-  ctx.fillText(u1.displayName.substring(0, 16), avatar1X, avatarY + avatarRadius + 32);
-  ctx.fillText(u2.displayName.substring(0, 16), avatar2X, avatarY + avatarRadius + 32);
+  ctx.fillText(
+    u1.displayName.substring(0, 16),
+    avatar1X,
+    avatarY + avatarRadius + 32,
+  );
+  ctx.fillText(
+    u2.displayName.substring(0, 16),
+    avatar2X,
+    avatarY + avatarRadius + 32,
+  );
 
   ctx.fillStyle = "#9CA3AF";
   ctx.font = "14px sans-serif";
-  ctx.fillText(`@${u1.username.substring(0, 18)}`, avatar1X, avatarY + avatarRadius + 54);
-  ctx.fillText(`@${u2.username.substring(0, 18)}`, avatar2X, avatarY + avatarRadius + 54);
+  ctx.fillText(
+    `@${u1.username.substring(0, 18)}`,
+    avatar1X,
+    avatarY + avatarRadius + 54,
+  );
+  ctx.fillText(
+    `@${u2.username.substring(0, 18)}`,
+    avatar2X,
+    avatarY + avatarRadius + 54,
+  );
 
   // 4. Lingkaran Indikator Skor di Tengah
   const centerX = width / 2;
@@ -172,7 +258,7 @@ async function renderAffinityCard(payload) {
 
   // Progress arc
   const startAngle = -Math.PI / 2;
-  const endAngle = startAngle + (Math.PI * 2 * (score / 100));
+  const endAngle = startAngle + Math.PI * 2 * (score / 100);
 
   ctx.beginPath();
   ctx.arc(centerX, centerY, meterRadius, startAngle, endAngle, false);
@@ -229,7 +315,11 @@ async function renderAffinityCard(payload) {
 
   ctx.fillStyle = "#818CF8";
   ctx.font = "bold 13px sans-serif";
-  ctx.fillText("- Naura Hoshino • Kompatibilitas Sosial Harian", centerX, quoteBoxY + 60);
+  ctx.fillText(
+    "- Naura Hoshino • Kompatibilitas Sosial Harian",
+    centerX,
+    quoteBoxY + 60,
+  );
 
   return canvas.toBuffer("image/png");
 }

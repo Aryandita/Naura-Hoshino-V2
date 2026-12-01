@@ -31,7 +31,9 @@ class WorldEventNarrator {
    */
   async narrateWorldEvent(guildId, eventData = {}, narrativeStyle = "epic") {
     try {
-      logger.info(`[WorldNarrator:${this.narratorId}] Narrating event for guild ${guildId}`);
+      logger.info(
+        `[WorldNarrator:${this.narratorId}] Narrating event for guild ${guildId}`,
+      );
 
       const eventType = eventData.type || "generic";
       const participants = eventData.participants || [];
@@ -39,16 +41,23 @@ class WorldEventNarrator {
       const location = eventData.location || "Naura Wilds";
       const timestamp = eventData.timestamp || Date.now();
 
-      const selectedStyle = this.narrativeStyles[narrativeStyle] || this.narrativeStyles.epic;
+      const selectedStyle =
+        this.narrativeStyles[narrativeStyle] || this.narrativeStyles.epic;
 
       let promptTemplate = `Ubah log peristiwa berikut menjadi narasi sinematik RPG:\n`;
       promptTemplate += `Gaya narasi: ${selectedStyle}.\n`;
       promptTemplate += `Tipe event: ${eventType}. Lokasi: ${location}.\n`;
-      promptTemplate += `Partisipan (${participants.length}): ${participants.slice(0, 5).join(', ')}${participants.length > 5 ? ', dkk.' : ''}.\n`;
+      promptTemplate += `Partisipan (${participants.length}): ${participants.slice(0, 5).join(", ")}${participants.length > 5 ? ", dkk." : ""}.\n`;
       promptTemplate += `Hasil: ${outcome}.\n`;
       promptTemplate += `Buat narasi 2-3 paragraf dalam bahasa Indonesia. Sertakan judul dramatis.`;
 
-      const narration = this._generateSimulatedNarration(eventType, participants, outcome, narrativeStyle, location);
+      const narration = this._generateSimulatedNarration(
+        eventType,
+        participants,
+        outcome,
+        narrativeStyle,
+        location,
+      );
 
       return {
         narratorId: this.narratorId,
@@ -61,7 +70,10 @@ class WorldEventNarrator {
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[WorldNarrator] Galat pada narrator ${this.narratorId}:`, error);
+      logger.error(
+        `[WorldNarrator] Galat pada narrator ${this.narratorId}:`,
+        error,
+      );
       return {
         narratorId: this.narratorId,
         narratorName: this.name,
@@ -81,13 +93,16 @@ class WorldEventNarrator {
    */
   registerEventTemplate(eventType, template) {
     this.eventTemplates.set(eventType, template);
-    logger.info(`[WorldNarrator:${this.narratorId}] Template registered for: ${eventType}`);
+    logger.info(
+      `[WorldNarrator:${this.narratorId}] Template registered for: ${eventType}`,
+    );
   }
 
   _generateSimulatedNarration(type, participants, outcome, style, location) {
-    const participantList = participants.length > 0
-      ? participants.slice(0, 3).join(", ")
-      : "para petualang pemberani";
+    const participantList =
+      participants.length > 0
+        ? participants.slice(0, 3).join(", ")
+        : "para petualang pemberani";
 
     const narratives = {
       boss_defeat: {
@@ -121,12 +136,17 @@ class WorldEventNarrator {
     };
 
     const typeNarratives = narratives[type] || narratives.generic;
-    const styleNarrative = typeNarratives[style] || typeNarratives.epic || Object.values(typeNarratives)[0];
+    const styleNarrative =
+      typeNarratives[style] ||
+      typeNarratives.epic ||
+      Object.values(typeNarratives)[0];
 
-    return styleNarrative || {
-      title: "Peristiwa di " + location,
-      text: `${participantList} mengalami sesuatu yang luar biasa di ${location}.`,
-    };
+    return (
+      styleNarrative || {
+        title: "Peristiwa di " + location,
+        text: `${participantList} mengalami sesuatu yang luar biasa di ${location}.`,
+      }
+    );
   }
 }
 

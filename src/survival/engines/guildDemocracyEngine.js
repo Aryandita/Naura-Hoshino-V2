@@ -9,8 +9,10 @@ const POSITIONS = ["leader", "officer", "treasurer"];
 class GuildDemocracyEngine {
   static async startElection(guildId, position, candidates) {
     try {
-      if (!POSITIONS.includes(position)) return { ok: false, reason: "INVALID_POSITION" };
-      if (candidates.length < 2) return { ok: false, reason: "NEED_MIN_2_CANDIDATES" };
+      if (!POSITIONS.includes(position))
+        return { ok: false, reason: "INVALID_POSITION" };
+      if (candidates.length < 2)
+        return { ok: false, reason: "NEED_MIN_2_CANDIDATES" };
 
       const electionId = `election_${guildId}_${position}_${Date.now()}`;
       const election = {
@@ -24,8 +26,15 @@ class GuildDemocracyEngine {
         status: "active",
       };
 
-      await redisManager.set(`guild_election:${electionId}`, JSON.stringify(election), "EX", Math.ceil(ELECTION_DURATION_MS / 1000));
-      logger.info(`[GuildDemocracy] Election started for ${position} in ${guildId}`);
+      await redisManager.set(
+        `guild_election:${electionId}`,
+        JSON.stringify(election),
+        "EX",
+        Math.ceil(ELECTION_DURATION_MS / 1000),
+      );
+      logger.info(
+        `[GuildDemocracy] Election started for ${position} in ${guildId}`,
+      );
       return { ok: true, electionId };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
@@ -38,9 +47,12 @@ class GuildDemocracyEngine {
       if (!raw) return { ok: false, reason: "ELECTION_NOT_FOUND" };
 
       const election = JSON.parse(raw);
-      if (election.status !== "active") return { ok: false, reason: "ELECTION_CLOSED" };
-      if (election.voters.includes(voterId)) return { ok: false, reason: "ALREADY_VOTED" };
-      if (Date.now() > election.endsAt) return { ok: false, reason: "ELECTION_ENDED" };
+      if (election.status !== "active")
+        return { ok: false, reason: "ELECTION_CLOSED" };
+      if (election.voters.includes(voterId))
+        return { ok: false, reason: "ALREADY_VOTED" };
+      if (Date.now() > election.endsAt)
+        return { ok: false, reason: "ELECTION_ENDED" };
 
       const candidate = election.candidates.find((c) => c.id === candidateId);
       if (!candidate) return { ok: false, reason: "INVALID_CANDIDATE" };
@@ -48,8 +60,16 @@ class GuildDemocracyEngine {
       candidate.votes++;
       election.voters.push(voterId);
 
-      const ttl = Math.max(60, Math.ceil((election.endsAt - Date.now()) / 1000));
-      await redisManager.set(`guild_election:${electionId}`, JSON.stringify(election), "EX", ttl);
+      const ttl = Math.max(
+        60,
+        Math.ceil((election.endsAt - Date.now()) / 1000),
+      );
+      await redisManager.set(
+        `guild_election:${electionId}`,
+        JSON.stringify(election),
+        "EX",
+        ttl,
+      );
 
       return { ok: true, candidateVotes: candidate.votes };
     } catch (error) {
@@ -68,10 +88,22 @@ class GuildDemocracyEngine {
 
       election.status = "completed";
       election.winner = winner.id;
-      await redisManager.set(`guild_election:${electionId}`, JSON.stringify(election), "EX", 86400);
+      await redisManager.set(
+        `guild_election:${electionId}`,
+        JSON.stringify(election),
+        "EX",
+        86400,
+      );
 
-      logger.info(`[GuildDemocracy] ${winner.id} won ${election.position} election`);
-      return { ok: true, winner: winner.id, results: sorted, totalVoters: election.voters.length };
+      logger.info(
+        `[GuildDemocracy] ${winner.id} won ${election.position} election`,
+      );
+      return {
+        ok: true,
+        winner: winner.id,
+        results: sorted,
+        totalVoters: election.voters.length,
+      };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
     }

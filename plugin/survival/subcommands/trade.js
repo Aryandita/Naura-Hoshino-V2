@@ -3,14 +3,13 @@
 /**
  * @module trade
  * @description Subcommand /survival trade - Direct trading system antar pemain dengan item exchange.
- * 
+ *
  * Fitur Utama:
  * - Trade session creation
  * - Item offer/counter-offer
  * - Confirmation handshake
  * - Atomic item swap
  */
-
 
 const {
   ActionRowBuilder,
@@ -195,9 +194,7 @@ module.exports = {
           errorMessage: guardRecheck.reason,
           footerText: ui.getFooter("survival"),
         });
-        return i
-          .update(guardFailPayload)
-          .catch(() => {});
+        return i.update(guardFailPayload).catch(() => {});
       }
 
       const remaining = await currency.charge(

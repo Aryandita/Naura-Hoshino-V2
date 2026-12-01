@@ -66,7 +66,8 @@ const QUOTES_BANK = {
  */
 function getRandomQuote(difficulty = "medium", lang = "id") {
   const selectedLang = QUOTES_BANK[lang] ? lang : "id";
-  const list = QUOTES_BANK[selectedLang][difficulty] || QUOTES_BANK[selectedLang].medium;
+  const list =
+    QUOTES_BANK[selectedLang][difficulty] || QUOTES_BANK[selectedLang].medium;
   const quote = list[Math.floor(Math.random() * list.length)];
   return {
     quote,
@@ -108,7 +109,7 @@ function calculateAccuracy(target, typed) {
   if (targetLength === 0) return 0;
 
   const distance = levenshteinDistance(cleanTarget, cleanTyped);
-  return Math.max(0, Math.round((1 - (distance / targetLength)) * 100));
+  return Math.max(0, Math.round((1 - distance / targetLength) * 100));
 }
 
 /**
@@ -164,7 +165,10 @@ function calculateReward({
     difficulty === "hard" ? 2.0 : difficulty === "medium" ? 1.5 : 1.0;
   const baseSpeedNsf = Math.round(wpm * 1.5);
   const accuracyBonus = Math.round(((accuracy - 85) / 15) * 50);
-  let baseReward = Math.max(25, Math.round((baseSpeedNsf + accuracyBonus) * diffMultiplier));
+  let baseReward = Math.max(
+    25,
+    Math.round((baseSpeedNsf + accuracyBonus) * diffMultiplier),
+  );
 
   if (isPremium) {
     baseReward = Math.round(baseReward * 1.5);
@@ -203,9 +207,12 @@ function saveRaceSession(raceId, data) {
     savedAt: Date.now(),
   });
 
-  const timer = setTimeout(() => {
-    raceSessions.delete(raceId);
-  }, 10 * 60 * 1000);
+  const timer = setTimeout(
+    () => {
+      raceSessions.delete(raceId);
+    },
+    10 * 60 * 1000,
+  );
   if (typeof timer.unref === "function") {
     timer.unref();
   }

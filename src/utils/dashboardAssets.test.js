@@ -26,7 +26,14 @@ const {
 // yang terhapus atau salah nama.
 
 // Indeks nama file model yang tersaji lewat Express pada /models.
-const MODELS_DIR = path.join(__dirname, "..", "..", "dashboard", "public", "models");
+const MODELS_DIR = path.join(
+  __dirname,
+  "..",
+  "..",
+  "dashboard",
+  "public",
+  "models",
+);
 // Indeks nama file aset yang tersaji lewat Express pada /assets.
 const ASSETS_DIR = path.join(__dirname, "..", "..", "assets");
 

@@ -70,7 +70,9 @@ function makeSqliteFixture(dir, tables) {
   const db = new DatabaseSync(file);
   for (const [tableName, rows] of Object.entries(tables)) {
     db.exec(`CREATE TABLE ${tableName} (id TEXT PRIMARY KEY, name TEXT)`);
-    const stmt = db.prepare(`INSERT INTO ${tableName} (id, name) VALUES (?, ?)`);
+    const stmt = db.prepare(
+      `INSERT INTO ${tableName} (id, name) VALUES (?, ?)`,
+    );
     for (const r of rows) stmt.run(r.id, r.name);
   }
   db.close();
@@ -100,11 +102,18 @@ test("sinkronisasi fallback tidak pernah menghapus file SQLite", async () => {
 
     // Data benar-benar diteruskan lewat upsert, bukan findOrCreate.
     assert.strictEqual(model.calls.upserted.length, 2, "dua baris harus masuk");
-    assert.strictEqual(model.calls.findOrCreate, 0, "tidak boleh ada findOrCreate");
+    assert.strictEqual(
+      model.calls.findOrCreate,
+      0,
+      "tidak boleh ada findOrCreate",
+    );
 
     // Penulisannya tidak boleh memakai updateOnDuplicate pada kolom waktu
     // dan primary key.
-    assert.ok(model.lastUpdateOnDuplicate, "upsert harus menyertakan updateOnDuplicate");
+    assert.ok(
+      model.lastUpdateOnDuplicate,
+      "upsert harus menyertakan updateOnDuplicate",
+    );
     assert.ok(
       !model.lastUpdateOnDuplicate.includes("id") &&
         !model.lastUpdateOnDuplicate.includes("createdAt") &&
@@ -150,7 +159,9 @@ test("file fallback dipertahankan saat ada tabel yang gagal", async () => {
       models: {
         UserProfile: makeFakeModel("UserProfiles"),
         // Tabel ini sengaja gagal untuk meniru kondisi nyata.
-        UserSurvivals: makeFakeModel("UserSurvivals", { failOn: "UserSurvivals" }),
+        UserSurvivals: makeFakeModel("UserSurvivals", {
+          failOn: "UserSurvivals",
+        }),
       },
     };
 

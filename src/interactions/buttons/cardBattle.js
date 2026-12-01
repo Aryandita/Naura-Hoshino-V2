@@ -76,7 +76,10 @@ module.exports = [
 
             const currentWinnerElo = wDeck.eloRating || 1000;
             const currentLoserElo = lDeck.eloRating || 1000;
-            const eloCalc = CardBattleV2Engine.calculateElo(currentWinnerElo, currentLoserElo);
+            const eloCalc = CardBattleV2Engine.calculateElo(
+              currentWinnerElo,
+              currentLoserElo,
+            );
 
             wDeck.wins += 1;
             wDeck.eloRating = eloCalc.winnerNewElo;
@@ -87,8 +90,16 @@ module.exports = [
             await lDeck.save({ fields: ["losses", "eloRating"] });
 
             if (redisManager.isReady) {
-              await redisManager.zAdd("card:ranked:ladder", eloCalc.winnerNewElo, winnerId);
-              await redisManager.zAdd("card:ranked:ladder", eloCalc.loserNewElo, loserId);
+              await redisManager.zAdd(
+                "card:ranked:ladder",
+                eloCalc.winnerNewElo,
+                winnerId,
+              );
+              await redisManager.zAdd(
+                "card:ranked:ladder",
+                eloCalc.loserNewElo,
+                loserId,
+              );
             }
 
             if (session.betAmount > 0) {
@@ -172,7 +183,7 @@ module.exports = [
         const afterActionState = CardBattleV2Engine.processAction(
           mockBattleState,
           interaction.user.id,
-          actionType
+          actionType,
         );
 
         // Sinkronisasi kembali ke session
@@ -222,7 +233,10 @@ module.exports = [
           const currentWinnerElo = wDeck.eloRating || 1000;
           const currentLoserElo = lDeck.eloRating || 1000;
 
-          const eloCalc = CardBattleV2Engine.calculateElo(currentWinnerElo, currentLoserElo);
+          const eloCalc = CardBattleV2Engine.calculateElo(
+            currentWinnerElo,
+            currentLoserElo,
+          );
 
           wDeck.wins += 1;
           wDeck.eloRating = eloCalc.winnerNewElo;
@@ -234,8 +248,16 @@ module.exports = [
 
           // Update Redis Ranked Ladder
           if (redisManager.isReady) {
-            await redisManager.zAdd("card:ranked:ladder", eloCalc.winnerNewElo, winnerId);
-            await redisManager.zAdd("card:ranked:ladder", eloCalc.loserNewElo, loserId);
+            await redisManager.zAdd(
+              "card:ranked:ladder",
+              eloCalc.winnerNewElo,
+              winnerId,
+            );
+            await redisManager.zAdd(
+              "card:ranked:ladder",
+              eloCalc.loserNewElo,
+              loserId,
+            );
           }
 
           const rankTier = CardBattleV2Engine.getRankTier(eloCalc.winnerNewElo);
@@ -260,11 +282,7 @@ module.exports = [
 
           // Tower floor reward
           const frags = session.towerFloor * 50;
-          await currency.reward(
-            "sukamajuCoins",
-            { userId: winnerId },
-            frags,
-          );
+          await currency.reward("sukamajuCoins", { userId: winnerId }, frags);
         }
 
         const endBuffer = await canvasWorkerPool.runTask("renderCardBattle", {
@@ -344,7 +362,7 @@ module.exports = [
         const aiStateResult = CardBattleV2Engine.processAction(
           mockAiState,
           session.p2UserId,
-          aiAction
+          aiAction,
         );
 
         const fAi = aiStateResult.fighters[session.p2UserId];
@@ -427,7 +445,10 @@ module.exports = [
           .setLabel(`Skill (${nextCard.skill ? nextCard.skill.name : "Skill"})`)
           .setEmoji(ui.parseEmoji(ui.getEmoji("sparkles")) || { name: "✨" })
           .setStyle(ButtonStyle.Success)
-          .setDisabled(nextCard.energy < (nextCard.skill ? nextCard.skill.energyCost || 3 : 3)),
+          .setDisabled(
+            nextCard.energy <
+              (nextCard.skill ? nextCard.skill.energyCost || 3 : 3),
+          ),
         new ButtonBuilder()
           .setCustomId(`card_battle_def_${sessionId}`)
           .setLabel("Guard")

@@ -21,8 +21,26 @@ test.describe("Transaction Flow", () => {
   test("should load inventory page with items", async ({ page }) => {
     await inventoryPage.mockUserProfile(1500);
     await inventoryPage.mockInventoryAPI([
-      { id: "wood", slotIndex: 0, name: "Kayu", icon: "??", type: "Material", rarity: "Common", value: "50 NSF", count: 10 },
-      { id: "iron_ore", slotIndex: 1, name: "Bijih Besi", icon: "??", type: "Material", rarity: "Uncommon", value: "150 NSF", count: 5 },
+      {
+        id: "wood",
+        slotIndex: 0,
+        name: "Kayu",
+        icon: "??",
+        type: "Material",
+        rarity: "Common",
+        value: "50 NSF",
+        count: 10,
+      },
+      {
+        id: "iron_ore",
+        slotIndex: 1,
+        name: "Bijih Besi",
+        icon: "??",
+        type: "Material",
+        rarity: "Uncommon",
+        value: "150 NSF",
+        count: 5,
+      },
     ]);
 
     await inventoryPage.goto();
@@ -38,7 +56,18 @@ test.describe("Transaction Flow", () => {
   test("should display item details correctly", async ({ page }) => {
     await inventoryPage.mockUserProfile(2000);
     await inventoryPage.mockInventoryAPI([
-      { id: "sword_basic", slotIndex: 0, name: "Pedang Dasar", icon: "???", type: "Weapon", rarity: "Common", durability: "100/100", value: "500 NSF", count: 1, desc: "Senjata pemula." },
+      {
+        id: "sword_basic",
+        slotIndex: 0,
+        name: "Pedang Dasar",
+        icon: "???",
+        type: "Weapon",
+        rarity: "Common",
+        durability: "100/100",
+        value: "500 NSF",
+        count: 1,
+        desc: "Senjata pemula.",
+      },
     ]);
 
     await inventoryPage.goto();
@@ -52,7 +81,16 @@ test.describe("Transaction Flow", () => {
   test("should sell item successfully", async ({ page }) => {
     await inventoryPage.mockUserProfile(1000);
     await inventoryPage.mockInventoryAPI([
-      { id: "wood", slotIndex: 0, name: "Kayu", icon: "??", type: "Material", rarity: "Common", value: "50 NSF", count: 5 },
+      {
+        id: "wood",
+        slotIndex: 0,
+        name: "Kayu",
+        icon: "??",
+        type: "Material",
+        rarity: "Common",
+        value: "50 NSF",
+        count: 5,
+      },
     ]);
 
     let actionCalled = false;
@@ -241,7 +279,9 @@ test.describe("Transaction Flow", () => {
     expect(meRes.db.economy_wallet).toBe(initialBalance);
   });
 
-  test("should validate item ownership before transaction", async ({ page }) => {
+  test("should validate item ownership before transaction", async ({
+    page,
+  }) => {
     await page.route("**/api/inventory/action", (route) => {
       route.fulfill({
         status: 400,

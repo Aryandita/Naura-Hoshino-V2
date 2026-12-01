@@ -1,6 +1,6 @@
 /**
  * Vitest Setup File
- * 
+ *
  * Global setup for unit and integration tests.
  */
 
@@ -17,18 +17,18 @@ const localStorageMock = (() => {
     },
     clear: () => {
       store = {};
-    }
+    },
   };
 })();
 
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock
+Object.defineProperty(window, "localStorage", {
+  value: localStorageMock,
 });
 
 // Mock matchMedia
-Object.defineProperty(window, 'matchMedia', {
+Object.defineProperty(window, "matchMedia", {
   writable: true,
-  value: vi.fn().mockImplementation(query => ({
+  value: vi.fn().mockImplementation((query) => ({
     matches: false,
     media: query,
     onchange: null,
@@ -37,7 +37,7 @@ Object.defineProperty(window, 'matchMedia', {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
-  }))
+  })),
 });
 
 // Mock IntersectionObserver
@@ -60,7 +60,10 @@ global.ResizeObserver = class ResizeObserver {
 const originalWarn = console.warn;
 console.warn = (...args) => {
   // Filter out known warnings
-  if (args[0]?.includes?.('Unknown theme') || args[0]?.includes?.('Unknown density')) {
+  if (
+    args[0]?.includes?.("Unknown theme") ||
+    args[0]?.includes?.("Unknown density")
+  ) {
     return;
   }
   originalWarn.apply(console, args);

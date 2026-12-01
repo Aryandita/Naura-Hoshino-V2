@@ -21,12 +21,19 @@ class LootTableEngine {
     let counter = this.pityCounter.get(pityKey) || 0;
     counter++;
 
-    const rareEntries = this.entries.filter((e) => (e.rarity === "legendary" || e.rarity === "epic"));
+    const rareEntries = this.entries.filter(
+      (e) => e.rarity === "legendary" || e.rarity === "epic",
+    );
     if (rareEntries.length > 0 && counter >= this.pityThreshold) {
-      const rareTotalWeight = rareEntries.reduce((sum, e) => sum + (e.weight || 1), 0);
+      const rareTotalWeight = rareEntries.reduce(
+        (sum, e) => sum + (e.weight || 1),
+        0,
+      );
       const pick = this._weightedPick(rareEntries, rareTotalWeight);
       this.pityCounter.set(pityKey, 0);
-      logger.info(`[LootTable:${this.tableId}] Pity triggered for ${userId}: ${pick.id}`);
+      logger.info(
+        `[LootTable:${this.tableId}] Pity triggered for ${userId}: ${pick.id}`,
+      );
       return { item: pick, rolledFromPity: true };
     }
 
@@ -65,7 +72,7 @@ class LootTableEngine {
   _weightedPick(entries, totalWeight) {
     let random = Math.random() * totalWeight;
     for (const entry of entries) {
-      random -= (entry.weight || 1);
+      random -= entry.weight || 1;
       if (random <= 0) return entry;
     }
     return entries[entries.length - 1];

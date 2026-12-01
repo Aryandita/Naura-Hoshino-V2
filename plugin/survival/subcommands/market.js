@@ -3,14 +3,13 @@
 /**
  * @module market
  * @description Subcommand /survival market - Player marketplace untuk jual-beli item antar pemain.
- * 
+ *
  * Fitur Utama:
  * - Listing creation dengan price setting
  * - Browse listings dengan filter
  * - Purchase dengan atomic transaction
  * - Cancel listing refund
  */
-
 
 // Pasar Tradisional Desa. Stok dan transaksinya ada di plugin/survival/marketStock.js,
 // berkas ini hanya mengatur percakapan dan tampilannya.
@@ -141,7 +140,10 @@ module.exports = {
       survival.rpg_state?.difficulty || "Normal",
     );
 
-    const bgInfo = survivalUI.getSurvivalBackground("desa", survival.inGameHour || 12);
+    const bgInfo = survivalUI.getSurvivalBackground(
+      "desa",
+      survival.inGameHour || 12,
+    );
     const bannerFiles = bgInfo ? [bgInfo.attachment] : [];
     const bannerName = bgInfo ? bgInfo.attachmentName : undefined;
 
@@ -213,7 +215,8 @@ module.exports = {
         iconURL: user.displayAvatarURL(),
         expression,
         description,
-        topBannerAttachmentName: withBanner && bannerName ? bannerName : undefined,
+        topBannerAttachmentName:
+          withBanner && bannerName ? bannerName : undefined,
         files: withBanner ? bannerFiles : [],
         buttonsRow: rows,
         footerText: ui.getFooter("survival"),
@@ -502,7 +505,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (activeCard) {
-        await interaction.editReply(disableContainerV2(activeCard)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(activeCard))
+          .catch(() => {});
       }
     });
   },

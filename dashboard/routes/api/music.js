@@ -1,7 +1,11 @@
 "use strict";
 
 const express = require("express");
-const { requireGuildManager, requireApiLogin, isOwner } = require("../../middleware/auth");
+const {
+  requireGuildManager,
+  requireApiLogin,
+  isOwner,
+} = require("../../middleware/auth");
 
 function register(router, client) {
   const getMusicPlaybackState = () => {
@@ -137,7 +141,9 @@ function register(router, client) {
     try {
       const { action, value } = req.body || {};
       if (!action) {
-        return res.status(400).json({ success: false, error: "Missing action" });
+        return res
+          .status(400)
+          .json({ success: false, error: "Missing action" });
       }
 
       const targetGuildId = req.guildId;

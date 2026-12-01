@@ -13,6 +13,7 @@ Story system sekarang terintegrasi langsung ke dalam survival commands, bukan se
 **File:** `plugin/survival/subcommands/npc.js`
 
 **Integrations:**
+
 - **First Encounter VN Scene** - Saat user memilih NPC untuk pertama kali, jika ada first encounter scene, akan ditampilkan sebagai VN scene
 - **Dynamic Portrait** - Portrait NPC berubah berdasarkan schedule (working, casual, evening, dll)
 - **Contextual Dialog** - Dialog NPC menyesuaikan dengan aktivitasnya saat ini
@@ -20,6 +21,7 @@ Story system sekarang terintegrasi langsung ke dalam survival commands, bukan se
 - **Backstory Unlock Notification** - Notifikasi saat backstory baru terbuka setelah relationship level naik
 
 **Flow:**
+
 ```
 User pilih NPC dari dropdown
   ↓
@@ -41,11 +43,13 @@ Jika backstory unlocked → Tampilkan notifikasi
 **File:** `plugin/survival/subcommands/travel.js`
 
 **Integrations:**
+
 - **Location Story Events** - Event khusus yang triggered di lokasi tertentu pada waktu tertentu
 - **First Visit Trigger** - Cerita/exploration note saat mengunjungi lokasi baru pertama kali
 - **Time-based Events** - Event yang hanya muncul di jam in-game tertentu
 
 **Example Triggers:**
+
 ```javascript
 // Town square night event
 if (location === "town_square" && hour >= 20 && hour < 23) {
@@ -61,11 +65,13 @@ if (!flags[`visited_${location}`]) {
 ### 3. NPC Actions (`src/survival/helpers/npcActions.js`)
 
 **Integrations:**
+
 - **Greet Action** - Check backstory unlock setelah relationship level naik
 - **Gift Action** - Bisa ditambahkan trigger untuk special gift story scenes
 - **Marry Action** - Marriage proposal VN scene
 
 **Backstory Unlock Flow:**
+
 ```
 User greet NPC
   ↓
@@ -85,19 +91,21 @@ Jika backstory tersedia → Tampilkan notifikasi dengan command hint
 1. User ketik `/survival npc`
 2. Pilih "Ningsih" dari dropdown
 3. **VN Scene muncul:**
+
    ```
    [Background: Farm Morning]
    [Character: Ningsih - Surprised]
-   
-   Ningsih: "Oh! Maaf, aku tidak melihatmu datang. 
+
+   Ningsih: "Oh! Maaf, aku tidak melihatmu datang.
    Kamu... pendatang baru ya?
-   
+
    Aku Ningsih. Selamat datang di kebun kami!"
-   
+
    [Choice Buttons]
    • "Senang berkenalan denganmu, Ningsih."
    • "Kebunmu indah sekali!"
    ```
+
 4. User pilih response
 5. Story flag tercatat, lanjut ke NPC interaction normal
 
@@ -106,14 +114,15 @@ Jika backstory tersedia → Tampilkan notifikasi dengan command hint
 1. User greet Ningsih berulang kali hingga affection 30+
 2. Relationship level naik dari 0 ke 1
 3. **Notifikasi muncul:**
+
    ```
    💬 Ngobrol Santai
-   
+
    Kamu mengobrol santai dengan Ningsih. Suasananya hangat sekali~
    > Afeksi +2
-   
+
    📖 Backstory Terbuka!
-   Hubunganmu dengan Ningsih meningkat! Kamu sekarang bisa 
+   Hubunganmu dengan Ningsih meningkat! Kamu sekarang bisa
    membaca cerita latar belakangnya dengan `/story backstory ningsih`.
    ```
 
@@ -121,16 +130,17 @@ Jika backstory tersedia → Tampilkan notifikasi dengan command hint
 
 1. User travel ke town_square pada jam 21:00
 2. **Story event triggered:**
+
    ```
    📍 Kamu sudah sampai di Alun-Alun Kota!
-   
+
    ... (travel info) ...
-   
+
    📖 Narrator
-   Alun-alun kota terasa berbeda di malam hari. Lentera-lentera 
+   Alun-alun kota terasa berbeda di malam hari. Lentera-lentera
    temaram menciptakan suasana magis...
-   
-   Kamu mendengar alunan musik sayup-sayup dari panggung kecil 
+
+   Kamu mendengar alunan musik sayup-sayup dari panggung kecil
    di sudut alun-alun.
    ```
 
@@ -139,18 +149,19 @@ Jika backstory tersedia → Tampilkan notifikasi dengan command hint
 1. User buka `/survival npc` pada jam 08:00
 2. Pilih Ningsih
 3. **NPC Card menampilkan:**
+
    ```
    Ningsih (Ahli Botani & Petani)
    *Polos, pekerja keras, sangat menyukai tanaman*
-   
+
    📍 Sedang menjual hasil panen di market
    👔 Memakai celemek berkebun
-   
+
    Status: Teman
    Affection: 25/100
    ████████░░ 25%
-   
-   💬 Ningsih: "Pagi! Mau beli sayur segar? 
+
+   💬 Ningsih: "Pagi! Mau beli sayur segar?
    Baru dipanen tadi subuh loh!"
    ```
 
@@ -260,6 +271,7 @@ async checkActivityStoryTrigger(userId, activityType, context = {}) {
 Untuk integrasi penuh, siapkan asset berikut:
 
 ### Character Portraits (dengan emotions & variants)
+
 ```
 assets/survival/vn/characters/
 ├── ningsih/
@@ -270,6 +282,7 @@ assets/survival/vn/characters/
 ```
 
 ### Backgrounds (dengan time variants)
+
 ```
 assets/survival/vn/backgrounds/
 ├── farm_morning.png, farm_afternoon.png, farm_evening.png

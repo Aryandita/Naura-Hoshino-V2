@@ -46,9 +46,14 @@ class InsuranceAndLoanEngine {
       }
 
       if (!found) return { ok: false, reason: "POLICY_NOT_FOUND" };
-      if (found.expiresAt < Date.now()) return { ok: false, reason: "POLICY_EXPIRED" };
+      if (found.expiresAt < Date.now())
+        return { ok: false, reason: "POLICY_EXPIRED" };
 
-      return { ok: true, itemId: found.itemId, refundAmount: Math.floor(found.premium * 2) };
+      return {
+        ok: true,
+        itemId: found.itemId,
+        refundAmount: Math.floor(found.premium * 2),
+      };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
     }
@@ -56,7 +61,8 @@ class InsuranceAndLoanEngine {
 
   static async requestLoan(borrowerId, lenderId, amount, collateral) {
     try {
-      if (amount > MAX_LOAN_AMOUNT) return { ok: false, reason: "AMOUNT_EXCEEDS_LIMIT" };
+      if (amount > MAX_LOAN_AMOUNT)
+        return { ok: false, reason: "AMOUNT_EXCEEDS_LIMIT" };
       if (borrowerId === lenderId) return { ok: false, reason: "SELF_LOAN" };
 
       const loanId = `loan_${Date.now()}`;
@@ -76,7 +82,12 @@ class InsuranceAndLoanEngine {
         status: "pending",
       };
 
-      await redisManager.set(`loan:${loanId}`, JSON.stringify(loan), "EX", Math.ceil(LOAN_DURATION_MS / 1000));
+      await redisManager.set(
+        `loan:${loanId}`,
+        JSON.stringify(loan),
+        "EX",
+        Math.ceil(LOAN_DURATION_MS / 1000),
+      );
       logger.info(`[Loan] ${borrowerId} requested ${amount} from ${lenderId}`);
       return { ok: true, loanId, totalRepayment };
     } catch (error) {
@@ -90,11 +101,18 @@ class InsuranceAndLoanEngine {
       if (!raw) return { ok: false, reason: "LOAN_NOT_FOUND" };
 
       const loan = JSON.parse(raw);
-      if (loan.borrowerId !== payerId) return { ok: false, reason: "NOT_BORROWER" };
-      if (loan.status !== "active") return { ok: false, reason: "LOAN_NOT_ACTIVE" };
+      if (loan.borrowerId !== payerId)
+        return { ok: false, reason: "NOT_BORROWER" };
+      if (loan.status !== "active")
+        return { ok: false, reason: "LOAN_NOT_ACTIVE" };
 
       loan.status = "repaid";
-      await redisManager.set(`loan:${loanId}`, JSON.stringify(loan), "EX", 86400);
+      await redisManager.set(
+        `loan:${loanId}`,
+        JSON.stringify(loan),
+        "EX",
+        86400,
+      );
 
       logger.info(`[Loan] ${payerId} repaid loan ${loanId}`);
       return { ok: true, amount: loan.totalRepayment };

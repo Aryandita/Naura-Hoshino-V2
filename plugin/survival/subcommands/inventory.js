@@ -7,7 +7,7 @@
 /**
  * @module inventory
  * @description Subcommand /survival inventory - Ransel pemain dengan sorting, filtering, dan item management.
- * 
+ *
  * Fitur Utama:
  * - Item list pagination
  * - Sort by type/name/amount
@@ -15,7 +15,6 @@
  * - Item detail view
  * - Quick use/discard buttons
  */
-
 
 const {
   ActionRowBuilder,
@@ -177,14 +176,38 @@ module.exports = {
         .setPlaceholder("🔍 Filter Kategori atau Urutkan Barang...")
         .addOptions(
           { label: "Semua Kategori (Bawaan)", value: "all", emoji: "🎒" },
-          { label: "Senjata (Weapon)", value: "weapon", emoji: e("arcade_duel", "⚔️") },
-          { label: "Zirah (Armor)", value: "armor", emoji: e("mod_shield", "🛡️") },
-          { label: "Alat Kerja (Tool)", value: "tool", emoji: e("mc_pickaxe", "⛏️") },
+          {
+            label: "Senjata (Weapon)",
+            value: "weapon",
+            emoji: e("arcade_duel", "⚔️"),
+          },
+          {
+            label: "Zirah (Armor)",
+            value: "armor",
+            emoji: e("mod_shield", "🛡️"),
+          },
+          {
+            label: "Alat Kerja (Tool)",
+            value: "tool",
+            emoji: e("mc_pickaxe", "⛏️"),
+          },
           { label: "Konsumsi (Consumable)", value: "consumable", emoji: "🧪" },
-          { label: "Material & Bahan Mentah", value: "material", emoji: e("naura_shard", "💎") },
+          {
+            label: "Material & Bahan Mentah",
+            value: "material",
+            emoji: e("naura_shard", "💎"),
+          },
           { label: "Urutkan: Tier Tertinggi", value: "sort_tier", emoji: "⭐" },
-          { label: "Urutkan: Jumlah Terbanyak", value: "sort_amount", emoji: "📊" },
-          { label: "Urutkan: Nilai Jual Tertinggi", value: "sort_price", emoji: e("eco_cash", "🪙") },
+          {
+            label: "Urutkan: Jumlah Terbanyak",
+            value: "sort_amount",
+            emoji: "📊",
+          },
+          {
+            label: "Urutkan: Nilai Jual Tertinggi",
+            value: "sort_price",
+            emoji: e("eco_cash", "🪙"),
+          },
         );
       const selectRow = new ActionRowBuilder().addComponents(filterSelect);
 
@@ -267,7 +290,8 @@ module.exports = {
       const collector = replyMsg.createMessageComponentCollector({
         filter: (i) =>
           i.user.id === user.id &&
-          (i.customId.startsWith("inv_cta_") || i.customId === "inv_filter_select"),
+          (i.customId.startsWith("inv_cta_") ||
+            i.customId === "inv_filter_select"),
         time: 90000,
       });
 
@@ -291,7 +315,8 @@ module.exports = {
               }
             } else if (selectedVal !== "all") {
               filteredItems = filteredItems.filter((item) => {
-                const cat = CATALOG_BY_ID.get(item.id)?.category || item.category;
+                const cat =
+                  CATALOG_BY_ID.get(item.id)?.category || item.category;
                 return cat === selectedVal;
               });
             }
@@ -328,7 +353,9 @@ module.exports = {
           if (i.customId === "inv_cta_consume") {
             await i.deferUpdate().catch(() => {});
             collector.stop("navigated");
-            const { adaptSurvivalInteraction } = require("../../../src/survival/helpers/survivalContext");
+            const {
+              adaptSurvivalInteraction,
+            } = require("../../../src/survival/helpers/survivalContext");
             adaptSurvivalInteraction(i, "consume");
             const consumeSub = require("./consume.js");
             return consumeSub.execute(i);
@@ -336,7 +363,9 @@ module.exports = {
           if (i.customId === "inv_cta_craft") {
             await i.deferUpdate().catch(() => {});
             collector.stop("navigated");
-            const { adaptSurvivalInteraction } = require("../../../src/survival/helpers/survivalContext");
+            const {
+              adaptSurvivalInteraction,
+            } = require("../../../src/survival/helpers/survivalContext");
             adaptSurvivalInteraction(i, "craft");
             const craftSub = require("./craft.js");
             return craftSub.execute(i);
@@ -344,7 +373,9 @@ module.exports = {
           if (i.customId === "inv_cta_shop") {
             await i.deferUpdate().catch(() => {});
             collector.stop("navigated");
-            const { adaptSurvivalInteraction } = require("../../../src/survival/helpers/survivalContext");
+            const {
+              adaptSurvivalInteraction,
+            } = require("../../../src/survival/helpers/survivalContext");
             adaptSurvivalInteraction(i, "shop");
             const shopSub = require("./shop.js");
             return shopSub.execute(i);
@@ -352,7 +383,9 @@ module.exports = {
           if (i.customId === "inv_cta_info") {
             await i.deferUpdate().catch(() => {});
             collector.stop("navigated");
-            const { adaptSurvivalInteraction } = require("../../../src/survival/helpers/survivalContext");
+            const {
+              adaptSurvivalInteraction,
+            } = require("../../../src/survival/helpers/survivalContext");
             adaptSurvivalInteraction(i, "info");
             const infoSub = require("./info.js");
             return infoSub.execute(i);

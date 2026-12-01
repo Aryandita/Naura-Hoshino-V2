@@ -37,7 +37,7 @@ const disasterSnapshotSchema = new mongoose.Schema(
   {
     timestamps: false,
     collection: "disaster_snapshots",
-  }
+  },
 );
 
 disasterSnapshotSchema.index({ guildId: 1, type: 1, createdAt: -1 });

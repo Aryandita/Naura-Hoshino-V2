@@ -15,7 +15,11 @@
 
 const env = require("../config/env");
 const { logger } = require("../managers/logger");
-const { SystemError, ExternalAPIError, ValidationError } = require("../errors/DomainError");
+const {
+  SystemError,
+  ExternalAPIError,
+  ValidationError,
+} = require("../errors/DomainError");
 
 const DEFAULT_MODEL = env.GEMINI_MODEL || "gemini-2.5-flash";
 
@@ -79,7 +83,10 @@ function extractText(response) {
     try {
       return String(value.call(response) || "");
     } catch (err) {
-      logger.debug("[geminiClient:extractText] Galat pada rutinitas aplikasi: " + (err?.message || err));
+      logger.debug(
+        "[geminiClient:extractText] Galat pada rutinitas aplikasi: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -176,7 +183,9 @@ async function generate({
     if (env.GROQ_API_KEY) {
       return await generateGroqFallback({ parts, history, config });
     }
-    throw new ExternalAPIError("Respons Gemini kosong atau formatnya tidak dikenali.");
+    throw new ExternalAPIError(
+      "Respons Gemini kosong atau formatnya tidak dikenali.",
+    );
   }
 
   return text;
@@ -186,7 +195,8 @@ async function generate({
  * Fallback generator menggunakan Groq Cloud OpenAI-compatible endpoint.
  */
 async function generateGroqFallback({ parts, history = [], config }) {
-  if (!env.GROQ_API_KEY) throw new SystemError("GROQ_API_KEY tidak dikonfigurasi.");
+  if (!env.GROQ_API_KEY)
+    throw new SystemError("GROQ_API_KEY tidak dikonfigurasi.");
 
   const messages = [];
 

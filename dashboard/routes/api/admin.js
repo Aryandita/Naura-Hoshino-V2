@@ -39,7 +39,10 @@ function register(router) {
 
       res.json({ success: true, received: true });
     } catch (err) {
-      res.status(500).json({ success: false, error: "Failed to register push subscription." });
+      res.status(500).json({
+        success: false,
+        error: "Failed to register push subscription.",
+      });
     }
   });
 
@@ -49,7 +52,9 @@ function register(router) {
       const targetUserId =
         req.user?.id ||
         (req.body?.userId
-          ? `guest_${String(req.body.userId).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32)}`
+          ? `guest_${String(req.body.userId)
+              .replace(/[^a-zA-Z0-9_-]/g, "")
+              .slice(0, 32)}`
           : "guest");
       const { subscription } = req.body || {};
       if (
@@ -75,7 +80,9 @@ function register(router) {
         totalSubscribers: count,
       });
     } catch (err) {
-      res.status(500).json({ success: false, error: "Failed to read VAPID configuration." });
+      res
+        .status(500)
+        .json({ success: false, error: "Failed to read VAPID configuration." });
     }
   });
 
@@ -114,7 +121,11 @@ function register(router) {
     try {
       const webPushService = require("../../../src/services/webPushService");
       const result = await webPushService.notifyWorldBossSpawn(req.body || {});
-      res.json({ success: true, message: "World Boss push notification triggered", result });
+      res.json({
+        success: true,
+        message: "World Boss push notification triggered",
+        result,
+      });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }
@@ -124,7 +135,11 @@ function register(router) {
     try {
       const webPushService = require("../../../src/services/webPushService");
       const result = await webPushService.notifyDailyReset(req.body || {});
-      res.json({ success: true, message: "Daily reset push notification triggered", result });
+      res.json({
+        success: true,
+        message: "Daily reset push notification triggered",
+        result,
+      });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }

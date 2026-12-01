@@ -186,7 +186,10 @@ if (!needsRebuild) {
   try {
     const distStat = fs.statSync(distIndexFile);
     for (const watched of watchFilesForRebuild) {
-      if (fs.existsSync(watched) && fs.statSync(watched).mtimeMs > distStat.mtimeMs) {
+      if (
+        fs.existsSync(watched) &&
+        fs.statSync(watched).mtimeMs > distStat.mtimeMs
+      ) {
         needsRebuild = true;
         console.log(
           `[STARTUP] ${path.basename(watched)} lebih baru daripada dashboard/dist. Membangun ulang frontend...`,

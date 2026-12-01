@@ -36,7 +36,10 @@ describe("Astral Tarot Spread Engine", () => {
     assert.equal(deck.length, 22);
 
     const numbers = deck.map((c) => c.number).sort((a, b) => a - b);
-    assert.deepEqual(numbers, Array.from({ length: 22 }, (_, i) => i));
+    assert.deepEqual(
+      numbers,
+      Array.from({ length: 22 }, (_, i) => i),
+    );
 
     // Setiap kartu harus memiliki field wajib termasuk arketipe dan elemen
     for (const card of deck) {
@@ -84,10 +87,13 @@ describe("Astral Tarot Spread Engine", () => {
 
   it("harus mendukung kartu terbalik (~35% chance) dengan deterministik RNG", async () => {
     // RNG < 0.35 menghasilkan kartu terbalik
-    const reversedResult = await tarotEngine.drawThreeCardSpread("test_user_123", {
-      bypassCooldown: true,
-      rng: () => 0.2, // 0.2 < 0.35 -> terbalik
-    });
+    const reversedResult = await tarotEngine.drawThreeCardSpread(
+      "test_user_123",
+      {
+        bypassCooldown: true,
+        rng: () => 0.2, // 0.2 < 0.35 -> terbalik
+      },
+    );
 
     assert.equal(reversedResult.canDraw, true);
     for (const card of reversedResult.cards) {
@@ -96,10 +102,13 @@ describe("Astral Tarot Spread Engine", () => {
     }
 
     // RNG >= 0.35 menghasilkan kartu tegak
-    const uprightResult = await tarotEngine.drawThreeCardSpread("test_user_123", {
-      bypassCooldown: true,
-      rng: () => 0.5, // 0.5 >= 0.35 -> tegak
-    });
+    const uprightResult = await tarotEngine.drawThreeCardSpread(
+      "test_user_123",
+      {
+        bypassCooldown: true,
+        rng: () => 0.5, // 0.5 >= 0.35 -> tegak
+      },
+    );
 
     assert.equal(uprightResult.canDraw, true);
     for (const card of uprightResult.cards) {
@@ -118,11 +127,17 @@ describe("Astral Tarot Spread Engine", () => {
     assert.match(advice, /The Fool/);
     assert.match(advice, /The Magician/);
     assert.match(advice, /The Star/);
-    assert.equal(advice.includes("\u2014"), false, "Nasehat tidak boleh mengandung em-dash");
+    assert.equal(
+      advice.includes("\u2014"),
+      false,
+      "Nasehat tidak boleh mengandung em-dash",
+    );
   });
 
   it("getActiveTarotBuff harus membaca buff aktif yang tersimpan", async () => {
-    await tarotEngine.drawThreeCardSpread("test_user_123", { bypassCooldown: true });
+    await tarotEngine.drawThreeCardSpread("test_user_123", {
+      bypassCooldown: true,
+    });
     const active = await tarotEngine.getActiveTarotBuff("test_user_123");
     assert.ok(active);
     assert.ok(active.type);

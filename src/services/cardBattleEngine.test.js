@@ -21,13 +21,34 @@ test("CardBattleEngine - Constants and Multipliers Integrity", () => {
   assert.equal(ELEMENTS.DARK, "DARK");
 
   // Element Matchup Matrix
-  assert.equal(CardBattleEngine.getElementMultiplier(ELEMENTS.FIRE, ELEMENTS.NATURE), 1.5);
-  assert.equal(CardBattleEngine.getElementMultiplier(ELEMENTS.FIRE, ELEMENTS.WATER), 0.75);
-  assert.equal(CardBattleEngine.getElementMultiplier(ELEMENTS.WATER, ELEMENTS.FIRE), 1.5);
-  assert.equal(CardBattleEngine.getElementMultiplier(ELEMENTS.NATURE, ELEMENTS.WATER), 1.5);
-  assert.equal(CardBattleEngine.getElementMultiplier(ELEMENTS.LIGHT, ELEMENTS.DARK), 1.5);
-  assert.equal(CardBattleEngine.getElementMultiplier(ELEMENTS.DARK, ELEMENTS.LIGHT), 1.5);
-  assert.equal(CardBattleEngine.getElementMultiplier(ELEMENTS.FIRE, ELEMENTS.FIRE), 1.0);
+  assert.equal(
+    CardBattleEngine.getElementMultiplier(ELEMENTS.FIRE, ELEMENTS.NATURE),
+    1.5,
+  );
+  assert.equal(
+    CardBattleEngine.getElementMultiplier(ELEMENTS.FIRE, ELEMENTS.WATER),
+    0.75,
+  );
+  assert.equal(
+    CardBattleEngine.getElementMultiplier(ELEMENTS.WATER, ELEMENTS.FIRE),
+    1.5,
+  );
+  assert.equal(
+    CardBattleEngine.getElementMultiplier(ELEMENTS.NATURE, ELEMENTS.WATER),
+    1.5,
+  );
+  assert.equal(
+    CardBattleEngine.getElementMultiplier(ELEMENTS.LIGHT, ELEMENTS.DARK),
+    1.5,
+  );
+  assert.equal(
+    CardBattleEngine.getElementMultiplier(ELEMENTS.DARK, ELEMENTS.LIGHT),
+    1.5,
+  );
+  assert.equal(
+    CardBattleEngine.getElementMultiplier(ELEMENTS.FIRE, ELEMENTS.FIRE),
+    1.0,
+  );
 });
 
 test("CardBattleEngine - computeCardStats calculates rarity, quality and serial print", () => {
@@ -63,7 +84,10 @@ test("CardBattleEngine - computeCardStats calculates rarity, quality and serial 
 test("CardBattleEngine - 5-Card Deck Validation and Synergies", () => {
   // Reject non-array or length !== 5
   assert.throws(() => CardBattleEngine.validateDeck5([]), /tepat 5 kartu/);
-  assert.throws(() => CardBattleEngine.validateDeck5([{}, {}, {}, {}]), /tepat 5 kartu/);
+  assert.throws(
+    () => CardBattleEngine.validateDeck5([{}, {}, {}, {}]),
+    /tepat 5 kartu/,
+  );
 
   // Reject more than 2 duplicates of same character
   const tripleCard = [
@@ -73,7 +97,10 @@ test("CardBattleEngine - 5-Card Deck Validation and Synergies", () => {
     { cardCode: "c4", characterName: "Saber", element: "LIGHT" },
     { cardCode: "c5", characterName: "Gojo", element: "DARK" },
   ];
-  assert.throws(() => CardBattleEngine.validateDeck5(tripleCard), /tidak boleh digunakan lebih dari 2 kali/);
+  assert.throws(
+    () => CardBattleEngine.validateDeck5(tripleCard),
+    /tidak boleh digunakan lebih dari 2 kali/,
+  );
 
   // Valid 5 unique elements deck (Cosmic Quintet)
   const cosmicDeck = [
@@ -117,25 +144,40 @@ test("CardBattleEngine - Deterministic Damage Formula", () => {
   };
 
   // Base: (500 * 1.0 - 200 * 0.45) * 1.5 (Fire vs Nature) = (500 - 90) * 1.5 = 410 * 1.5 = 615
-  const attackRes = CardBattleEngine.calculateDamage(attacker, defender, ACTIONS.ATTACK, {
-    forceCrit: false,
-  });
+  const attackRes = CardBattleEngine.calculateDamage(
+    attacker,
+    defender,
+    ACTIONS.ATTACK,
+    {
+      forceCrit: false,
+    },
+  );
   assert.equal(attackRes.damage, 615);
   assert.equal(attackRes.isSuperEffective, true);
   assert.equal(attackRes.isResisted, false);
 
   // Skill: 2.2x action mult
-  const skillRes = CardBattleEngine.calculateDamage(attacker, defender, ACTIONS.SKILL, {
-    forceCrit: false,
-  });
+  const skillRes = CardBattleEngine.calculateDamage(
+    attacker,
+    defender,
+    ACTIONS.SKILL,
+    {
+      forceCrit: false,
+    },
+  );
   // (500 * 2.2 - 90) * 1.5 = (1100 - 90) * 1.5 = 1010 * 1.5 = 1515
   assert.equal(skillRes.damage, 1515);
 
   // Shield Absorption Test
   defender.shield = 200;
-  const shieldRes = CardBattleEngine.calculateDamage(attacker, defender, ACTIONS.ATTACK, {
-    forceCrit: false,
-  });
+  const shieldRes = CardBattleEngine.calculateDamage(
+    attacker,
+    defender,
+    ACTIONS.ATTACK,
+    {
+      forceCrit: false,
+    },
+  );
   assert.equal(shieldRes.absorbedByShield, 200);
   assert.equal(shieldRes.damage, 415); // 615 - 200 = 415
 });
@@ -167,7 +209,9 @@ test("CardBattleEngine - Turn-based PvP Battle Lifecycle & Victory State", () =>
   const battle = CardBattleEngine.createBattle(p1, p2, { bet: 100 });
   assert.equal(battle.state, BATTLE_STATES.IN_PROGRESS);
   assert.equal(battle.bet, 100);
-  assert.ok(battle.activeUserId === p1.userId || battle.activeUserId === p2.userId);
+  assert.ok(
+    battle.activeUserId === p1.userId || battle.activeUserId === p2.userId,
+  );
 
   // Simulasikan Forfeit
   const forfeitBattle = JSON.parse(JSON.stringify(battle));
@@ -200,8 +244,15 @@ test("CardBattleEngine - AI Turn Tactical Decision Execution", () => {
 
   // AI Turn
   CardBattleEngine.resolveAiTurn(battle, "ai_bot");
-  assert.ok(battle.fighters.human_user.currentHp < initialHp, "AI harus menyerang pemain");
-  assert.equal(battle.activeUserId, "human_user", "Giliran harus berpindah ke pemain manusia");
+  assert.ok(
+    battle.fighters.human_user.currentHp < initialHp,
+    "AI harus menyerang pemain",
+  );
+  assert.equal(
+    battle.activeUserId,
+    "human_user",
+    "Giliran harus berpindah ke pemain manusia",
+  );
 });
 
 test("CardBattleEngine - Character Skill Mapping and Tower Monster", () => {
@@ -230,5 +281,8 @@ test("CardBattleEngine - Character Skill Mapping and Tower Monster", () => {
   assert.ok(floor1Monster.atk > 0);
 
   const floor10Monster = CardBattleEngine.getTowerMonster(10);
-  assert.ok(floor10Monster.maxHp > floor1Monster.maxHp, "Monster lantai lebih tinggi harus lebih kuat");
+  assert.ok(
+    floor10Monster.maxHp > floor1Monster.maxHp,
+    "Monster lantai lebih tinggi harus lebih kuat",
+  );
 });

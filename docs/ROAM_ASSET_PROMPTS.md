@@ -3,6 +3,7 @@
 ## NPC Portraits (Transparent Background)
 
 ### Style Guidelines
+
 - **Format:** PNG dengan transparent background
 - **Resolution:** 1024x1024px (square, character-focused)
 - **Style:** Anime/VN aesthetic, consistent dengan existing Naura Wilds art
@@ -11,8 +12,9 @@
 ### Character-Specific Prompts
 
 #### Ningsih (Gadis Desa Petani)
+
 ```
-Base appearance: Young Indonesian village girl, long dark hair in loose braid, 
+Base appearance: Young Indonesian village girl, long dark hair in loose braid,
 simple floral dress or kebaya, gentle smile, soft brown eyes.
 
 Emotions:
@@ -25,8 +27,9 @@ Emotions:
 ```
 
 #### Tari (Anak Nelayan Tomboy)
+
 ```
-Base appearance: Athletic Indonesian girl, short messy black hair, 
+Base appearance: Athletic Indonesian girl, short messy black hair,
 tanned skin, confident grin, wearing practical fishing outfit.
 
 Emotions:
@@ -39,8 +42,9 @@ Emotions:
 ```
 
 #### Bidan Sari (Perawat Keibuan)
+
 ```
-Base appearance: Mature Indonesian woman, neat bun hairstyle, 
+Base appearance: Mature Indonesian woman, neat bun hairstyle,
 nurse uniform or modest dress, warm motherly smile, glasses.
 
 Emotions:
@@ -53,8 +57,9 @@ Emotions:
 ```
 
 #### Bu Ratna (Guru Cerdas)
+
 ```
-Base appearance: Elegant Indonesian woman, shoulder-length hair, 
+Base appearance: Elegant Indonesian woman, shoulder-length hair,
 glasses, modest blouse and skirt, intelligent gaze.
 
 Emotions:
@@ -71,6 +76,7 @@ Emotions:
 ## Location Backgrounds (With NPCs)
 
 ### Format
+
 - **Resolution:** 1920x1080px (16:9 landscape)
 - **Include:** 1-2 NPCs dalam scene sesuai konteks
 - **Time variants:** morning, afternoon, evening, night
@@ -78,63 +84,69 @@ Emotions:
 ### Location Prompts
 
 #### Warung Bu Yati (Desa Sukamaju)
+
 ```
-Morning: Traditional Indonesian warung with wooden tables, steam rising from 
-kitchen, warm sunlight through windows. Bu Yati (middle-aged woman in apron) 
+Morning: Traditional Indonesian warung with wooden tables, steam rising from
+kitchen, warm sunlight through windows. Bu Yati (middle-aged woman in apron)
 serving food. Mang Ujang sitting at table eating. Cozy village atmosphere.
 
-Evening: Same warung but with warm lamp lighting, fewer customers, 
+Evening: Same warung but with warm lamp lighting, fewer customers,
 more intimate atmosphere. Outside view shows sunset.
 ```
 
 #### Sekolah SD (Desa Sukamaju)
+
 ```
-Morning: Simple village school building with open windows, children's drawings 
-on walls. Bu Ratna at blackboard teaching. Budi and Siti sitting at desks. 
+Morning: Simple village school building with open windows, children's drawings
+on walls. Bu Ratna at blackboard teaching. Budi and Siti sitting at desks.
 Bright morning light, cheerful colors.
 
-Afternoon: Same classroom but emptier, some children playing outside. 
+Afternoon: Same classroom but emptier, some children playing outside.
 Bu Ratna grading papers at desk. Warm afternoon sun.
 ```
 
 #### Kebun Warga (Desa Sukamaju)
+
 ```
-Morning: Lush vegetable garden with neat rows, morning dew on leaves. 
-Ningsih watering plants with watering can. Ki Prawiro inspecting herbs nearby. 
+Morning: Lush vegetable garden with neat rows, morning dew on leaves.
+Ningsih watering plants with watering can. Ki Prawiro inspecting herbs nearby.
 Misty morning atmosphere, golden hour lighting.
 
-Afternoon: Same garden under bright sun, Ningsih harvesting vegetables, 
+Afternoon: Same garden under bright sun, Ningsih harvesting vegetables,
 wiping sweat from forehead. Vibrant green colors.
 ```
 
 #### Sungai Jernih (Desa Sukamaju)
+
 ```
-Morning: Clear river with smooth rocks, tall trees on banks, mist over water. 
-Tari standing on rock casting fishing line. Mang Ujang sitting on bank with 
+Morning: Clear river with smooth rocks, tall trees on banks, mist over water.
+Tari standing on rock casting fishing line. Mang Ujang sitting on bank with
 bamboo rod. Peaceful nature sounds implied.
 
-Evening: Same river at golden hour, orange sky reflection on water. 
+Evening: Same river at golden hour, orange sky reflection on water.
 Tari and player character sitting on bank watching sunset. Romantic atmosphere.
 ```
 
 #### Cafe Naura (Kota Pratama)
+
 ```
-Afternoon: Modern cozy cafe interior, wooden furniture, hanging plants, 
-large windows. Bidan Sari sipping latte at corner table. Luna Gacha browsing 
+Afternoon: Modern cozy cafe interior, wooden furniture, hanging plants,
+large windows. Bidan Sari sipping latte at corner table. Luna Gacha browsing
 menu at counter. Soft jazz atmosphere implied.
 
-Night: Same cafe with warm ambient lighting, candles on tables, more intimate. 
+Night: Same cafe with warm ambient lighting, candles on tables, more intimate.
 Bidan Sari and player character having dinner date. Romantic mood.
 ```
 
 #### Perpustakaan Kota (Kota Pratama)
+
 ```
-Afternoon: Tall bookshelves, reading lamps, quiet study area. 
-Bu Ratna browsing books in philosophy section. Sunlight through high windows. 
+Afternoon: Tall bookshelves, reading lamps, quiet study area.
+Bu Ratna browsing books in philosophy section. Sunlight through high windows.
 Scholarly atmosphere.
 
-Evening: Same library with softer lighting, fewer people. 
-Bu Ratna and player character reading together at same table. 
+Evening: Same library with softer lighting, fewer people.
+Bu Ratna and player character reading together at same table.
 Intimate intellectual atmosphere.
 ```
 
@@ -143,8 +155,9 @@ Intimate intellectual atmosphere.
 ## Event Scene Compositions
 
 ### First Meet Event Template
+
 ```
-Composition: Character portrait (right side, 60% frame), 
+Composition: Character portrait (right side, 60% frame),
 background location (full frame behind), dialog box overlay (bottom).
 
 Example - First Meet Ningsih at Kebun:
@@ -156,13 +169,14 @@ Example - First Meet Ningsih at Kebun:
 ```
 
 ### Relationship Event Template
+
 ```
-Composition: Two characters in scene (NPC + silhouette/backsight of player), 
+Composition: Two characters in scene (NPC + silhouette/backsight of player),
 intimate framing, emotional lighting.
 
 Example - Level 2 Ningsih at Kebun Sore:
 - Background: Kebun saat sunset, golden hour
-- Characters: Ningsih (shy emotion) berdiri dekat bunga, 
+- Characters: Ningsih (shy emotion) berdiri dekat bunga,
   player silhouette di sampingnya
 - Lighting: Warm orange glow dari matahari terbenam
 - Mood: Tender moment, growing closeness
@@ -170,14 +184,15 @@ Example - Level 2 Ningsih at Kebun Sore:
 ```
 
 ### Date Scene Template
+
 ```
-Composition: Romantic framing, both characters visible, 
+Composition: Romantic framing, both characters visible,
 special lighting effects, detailed background.
 
 Example - Date with Ningsih at Kebun:
-- Background: Kebun dengan picnic blanket, basket makanan, 
+- Background: Kebun dengan picnic blanket, basket makanan,
   fairy lights di pohon (malam hari)
-- Characters: Ningsih (happy/blushing) duduk di blanket, 
+- Characters: Ningsih (happy/blushing) duduk di blanket,
   player character beside her
 - Lighting: Moonlight + warm fairy lights
 - Mood: Intimate, romantic, special occasion

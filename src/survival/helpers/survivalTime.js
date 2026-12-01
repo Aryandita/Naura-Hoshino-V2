@@ -147,14 +147,22 @@ async function advanceTime(userId, hoursAdded) {
       }
       penaltyAmt = Math.min(50, walletNc);
       if (penaltyAmt > 0) {
-        await cacheManager.debitUserProfile(userId, "pratamaDollars", penaltyAmt);
+        await cacheManager.debitUserProfile(
+          userId,
+          "pratamaDollars",
+          penaltyAmt,
+        );
       }
     } else {
       currencyType = "SC";
       const walletNsf = survival.sukamajuCoins || 0;
       penaltyAmt = Math.min(500, walletNsf);
       if (penaltyAmt > 0) {
-        await cacheManager.debitUserSurvival(userId, "sukamajuCoins", penaltyAmt);
+        await cacheManager.debitUserSurvival(
+          userId,
+          "sukamajuCoins",
+          penaltyAmt,
+        );
       }
     }
 

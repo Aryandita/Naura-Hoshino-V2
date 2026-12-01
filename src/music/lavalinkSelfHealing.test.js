@@ -2,7 +2,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { LavalinkClusterManager } = require("../managers/lavalinkClusterManager");
+const {
+  LavalinkClusterManager,
+} = require("../managers/lavalinkClusterManager");
 
 test("LavalinkClusterManager - calculatePacketDropRate Math", () => {
   const manager = new LavalinkClusterManager();
@@ -129,7 +131,10 @@ test("LavalinkClusterManager - evaluateShardHealth Predictive Autoscaler", () =>
   const laggyRes = manager.evaluateShardHealth(laggyShards);
   assert.equal(laggyRes.bottleneckDetected, true);
   assert.equal(laggyRes.highPingShards, 1);
-  assert.ok(laggyRes.recommendedShards >= 3, "Harus merekomendasikan penambahan shard saat bottleneck");
+  assert.ok(
+    laggyRes.recommendedShards >= 3,
+    "Harus merekomendasikan penambahan shard saat bottleneck",
+  );
 
   // 4. Disconnected shard
   const downShards = [

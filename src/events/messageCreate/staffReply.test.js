@@ -46,7 +46,10 @@ test("handleStaffReply - replies with localized error container when userId is i
     const serialized = JSON.stringify(repliedPayload);
     // Verifikasi pesan bahasa Indonesia
     assert.match(serialized, /ID Pengguna Tidak Valid/);
-    assert.match(serialized, /Tiket ini tidak memiliki ID pengguna Discord yang valid/);
+    assert.match(
+      serialized,
+      /Tiket ini tidak memiliki ID pengguna Discord yang valid/,
+    );
   } finally {
     ModMail.findOne = origFindOne;
   }
@@ -80,7 +83,10 @@ test("handleStaffReply - replies with localized error container when userId is i
     const serialized = JSON.stringify(repliedPayload);
     // Verifikasi pesan bahasa Inggris
     assert.match(serialized, /Invalid User ID/);
-    assert.match(serialized, /This ticket does not have a valid Discord user ID/);
+    assert.match(
+      serialized,
+      /This ticket does not have a valid Discord user ID/,
+    );
   } finally {
     ModMail.findOne = origFindOne;
   }

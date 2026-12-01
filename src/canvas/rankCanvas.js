@@ -1,7 +1,13 @@
 "use strict";
 
-const { createCanvas, loadImage, logger, drawAvatar, drawRoundedRect, truncateText } = require("./helpers/canvasPrimitives");
-
+const {
+  createCanvas,
+  loadImage,
+  logger,
+  drawAvatar,
+  drawRoundedRect,
+  truncateText,
+} = require("./helpers/canvasPrimitives");
 
 async function generateRankCard(
   user,
@@ -30,7 +36,10 @@ async function generateRankCard(
     try {
       bgImg = await loadImage(customBg);
     } catch (err) {
-      logger.warn("[CanvasUtils:generateRankCard] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[CanvasUtils:generateRankCard] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -163,7 +172,10 @@ async function generateRankCard(
         );
       }
     } catch (err) {
-      logger.warn("[CanvasUtils:generateRankCard] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[CanvasUtils:generateRankCard] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 

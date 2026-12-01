@@ -122,7 +122,10 @@ async function analyzeMessageWithAI(reportedMessage, aiAutomodSettings) {
       return cached;
     }
   } catch (e) {
-    logger.warn("[aiAutomodHelper:analyzeMessageWithAI] Operasi cache Redis gagal: " + (e?.message || e));
+    logger.warn(
+      "[aiAutomodHelper:analyzeMessageWithAI] Operasi cache Redis gagal: " +
+        (e?.message || e),
+    );
   }
 
   try {
@@ -166,7 +169,10 @@ async function analyzeMessageWithAI(reportedMessage, aiAutomodSettings) {
     try {
       await redisManager.setCache(cacheKey, result, 300);
     } catch (e) {
-      logger.warn("[aiAutomodHelper:analyzeMessageWithAI] Operasi cache Redis gagal: " + (e?.message || e));
+      logger.warn(
+        "[aiAutomodHelper:analyzeMessageWithAI] Operasi cache Redis gagal: " +
+          (e?.message || e),
+      );
     }
 
     return result;
@@ -263,7 +269,11 @@ async function handleAIReport(interaction, guildSettings) {
       const scoreEmoji = score >= 70 ? eRed : score >= 30 ? eYellow : eGreen;
       const auditPayload = buildContainerV2({
         accentColorHex:
-          score >= 70 ? ui.colors.error : score >= 30 ? designTokens.SYSTEMS.economy.hex : ui.colors.success,
+          score >= 70
+            ? ui.colors.error
+            : score >= 30
+              ? designTokens.SYSTEMS.economy.hex
+              : ui.colors.success,
         authorName: "Naura AI Automod Report",
         title: `${scoreEmoji} Laporan Pesan: Skor ${score}/100`,
         description: [
@@ -371,23 +381,53 @@ function analyzeCulturalContext(messageContent, contextData = {}) {
   const toxicPatterns = [/\bbego\b/i, /\bbodoh\b/i, /\bkontol/i, /\bgoblok\b/i];
   const spamPatterns = [/(.)\1{5,}/, /https?:\/\/\S+\.(xyz|tk|ml)/i];
 
-  const isLocalJoke = localJokes.some((j) => messageContent?.toLowerCase().includes(j));
+  const isLocalJoke = localJokes.some((j) =>
+    messageContent?.toLowerCase().includes(j),
+  );
   const hasToxic = toxicPatterns.some((p) => p.test(messageContent || ""));
   const hasSpam = spamPatterns.some((p) => p.test(messageContent || ""));
 
   if (hasSpam) {
-    return { isViolation: true, violationType: "spam", confidence: 0.85, suggestedAction: "warn", promptPrepared: promptTemplate, readyForAiActivation: true };
+    return {
+      isViolation: true,
+      violationType: "spam",
+      confidence: 0.85,
+      suggestedAction: "warn",
+      promptPrepared: promptTemplate,
+      readyForAiActivation: true,
+    };
   }
 
   if (hasToxic && !isLocalJoke && violationCount >= 3) {
-    return { isViolation: true, violationType: "toxicity", confidence: 0.75, suggestedAction: "mute_temporary", promptPrepared: promptTemplate, readyForAiActivation: true };
+    return {
+      isViolation: true,
+      violationType: "toxicity",
+      confidence: 0.75,
+      suggestedAction: "mute_temporary",
+      promptPrepared: promptTemplate,
+      readyForAiActivation: true,
+    };
   }
 
   if (hasToxic && isLocalJoke) {
-    return { isViolation: false, violationType: null, confidence: 0.8, suggestedAction: "allow_casual_banter", promptPrepared: promptTemplate, readyForAiActivation: true };
+    return {
+      isViolation: false,
+      violationType: null,
+      confidence: 0.8,
+      suggestedAction: "allow_casual_banter",
+      promptPrepared: promptTemplate,
+      readyForAiActivation: true,
+    };
   }
 
-  return { isViolation: false, violationType: null, confidence: 0.9, suggestedAction: "allow", promptPrepared: promptTemplate, readyForAiActivation: true };
+  return {
+    isViolation: false,
+    violationType: null,
+    confidence: 0.9,
+    suggestedAction: "allow",
+    promptPrepared: promptTemplate,
+    readyForAiActivation: true,
+  };
 }
 
 module.exports = {

@@ -31,7 +31,9 @@ class DreamWeaverStoryteller {
    * @returns {object} Struktur skenario cerita
    */
   generateStoryEncounter(theme = "reruntuhan_kuno") {
-    logger.info(`[DreamWeaver] Mempersiapkan template event cerita dengan tema: ${theme}`);
+    logger.info(
+      `[DreamWeaver] Mempersiapkan template event cerita dengan tema: ${theme}`,
+    );
 
     return {
       title: "🌌 Anomali Malam: Bisikan dari Reruntuhan",
@@ -42,12 +44,25 @@ class DreamWeaverStoryteller {
         "Siapakah petualang pemberani yang akan memeriksa anomali ini terlebih dahulu?",
       ].join("\n"),
       choices: [
-        { id: "choice_investigate", label: "🔍 Masuki Portal", outcome: "reward_exploration" },
-        { id: "choice_seal", label: "🛡️ Segel Portal", outcome: "reward_defense" },
-        { id: "choice_ignore", label: "🏃 Menjauh Perlahan", outcome: "no_effect" },
+        {
+          id: "choice_investigate",
+          label: "🔍 Masuki Portal",
+          outcome: "reward_exploration",
+        },
+        {
+          id: "choice_seal",
+          label: "🛡️ Segel Portal",
+          outcome: "reward_defense",
+        },
+        {
+          id: "choice_ignore",
+          label: "🏃 Menjauh Perlahan",
+          outcome: "no_effect",
+        },
       ],
       state: "STANDBY_BLUEPRINT",
-      instructionForAi: "Saat diaktifkan, hasilkan konsekuensi naratif berdasarkan pilihan user dengan Groq LLaMA 3.3.",
+      instructionForAi:
+        "Saat diaktifkan, hasilkan konsekuensi naratif berdasarkan pilihan user dengan Groq LLaMA 3.3.",
     };
   }
 }

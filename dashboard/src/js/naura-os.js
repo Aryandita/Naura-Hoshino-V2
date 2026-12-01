@@ -642,7 +642,8 @@
     if (els.sidebar) {
       $$(".nav-item", els.sidebar).forEach((item) => {
         item.addEventListener("click", () => {
-          if (!state.legacySidebar && window.innerWidth <= 768) applySidebarOpen(false);
+          if (!state.legacySidebar && window.innerWidth <= 768)
+            applySidebarOpen(false);
           // Update active state
           $$(".nav-item", els.sidebar).forEach((i) =>
             i.classList.remove("active"),
@@ -698,7 +699,11 @@
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        if (!state.legacySidebar && window.innerWidth > 768 && state.sidebarOpen) {
+        if (
+          !state.legacySidebar &&
+          window.innerWidth > 768 &&
+          state.sidebarOpen
+        ) {
           applySidebarOpen(false);
         }
       }, 100);

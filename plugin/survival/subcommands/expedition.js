@@ -3,14 +3,13 @@
 /**
  * @module expedition
  * @description Subcommand /survival expedition - Ekspedisi jarak jauh dengan risiko tinggi dan reward eksklusif.
- * 
+ *
  * Fitur Utama:
  * - Expedition tier selection
  * - Risk/reward calculation
  * - Time-based completion
  * - Exclusive loot pool
  */
-
 
 const { MessageFlags } = require("discord.js");
 // ============================================================================

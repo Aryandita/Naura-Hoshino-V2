@@ -94,7 +94,6 @@ const customEmojis = {
   naura_hmph: "<:naura_hmph:ID_PLACEHOLDER>",
   naura_impressed: "<:naura_impressed:ID_PLACEHOLDER>",
   naura_read: "<:naura_read:ID_PLACEHOLDER>",
-
 };
 
 /**
@@ -184,7 +183,6 @@ const fallbackEmojis = {
   naura_hmph: "😤",
   naura_impressed: "🤩",
   naura_read: "📚",
-
 };
 
 /**

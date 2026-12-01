@@ -28,7 +28,9 @@ class NicknameHistoryService {
       await redisManager.lpush(key, JSON.stringify(entry));
       await redisManager.ltrim(key, 0, MAX_HISTORY - 1);
 
-      logger.info(`[NicknameHistory] ${userId} in ${guildId}: "${oldName}" -> "${newName}"`);
+      logger.info(
+        `[NicknameHistory] ${userId} in ${guildId}: "${oldName}" -> "${newName}"`,
+      );
       return { ok: true };
     } catch (error) {
       logger.error(`[NicknameHistory] Record error:`, error);
@@ -46,7 +48,11 @@ class NicknameHistoryService {
   static async getHistory(userId, guildId, limit = 10) {
     try {
       const key = `nickname_history:${guildId}:${userId}`;
-      const rawList = await redisManager.lrange(key, 0, Math.min(limit, MAX_HISTORY) - 1);
+      const rawList = await redisManager.lrange(
+        key,
+        0,
+        Math.min(limit, MAX_HISTORY) - 1,
+      );
       return rawList.map((raw) => JSON.parse(raw)).filter(Boolean);
     } catch (error) {
       logger.error(`[NicknameHistory] Get error:`, error);
@@ -60,12 +66,15 @@ class NicknameHistoryService {
    * @returns {string}
    */
   static formatHistory(history) {
-    if (!history || history.length === 0) return "Tidak ada riwayat perubahan nickname.";
+    if (!history || history.length === 0)
+      return "Tidak ada riwayat perubahan nickname.";
 
-    return history.map((entry, i) => {
-      const date = new Date(entry.changedAt).toLocaleDateString("id-ID");
-      return `${i + 1}. **${entry.oldName}** → **${entry.newName}** (${date})`;
-    }).join("\n");
+    return history
+      .map((entry, i) => {
+        const date = new Date(entry.changedAt).toLocaleDateString("id-ID");
+        return `${i + 1}. **${entry.oldName}** → **${entry.newName}** (${date})`;
+      })
+      .join("\n");
   }
 }
 

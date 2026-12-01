@@ -3,7 +3,7 @@
 /**
  * @module arena
  * @description Subcommand /survival arena - PvP Arena, Coliseum 3v3, dan Pet Battle
- * 
+ *
  * Fitur Utama:
  * - Leaderboard Arena PvP (MMR ranking)
  * - Statistik pribadi pemain (MMR, Win Rate, K/D Ratio)
@@ -12,7 +12,7 @@
  * - Coliseum Leaderboard (Top 10 Global)
  * - Pet Battle Arena (PvP MMR dengan pet)
  * - Pet Arena Leaderboard dengan divisi tier
- * 
+ *
  * @requires discord.js
  * @requires ../../../src/managers/logger
  * @requires ../../../src/utils/NauraContainerBuilder
@@ -142,26 +142,26 @@ module.exports = {
     switch (menu) {
       case MENU_ACTIONS.LEADERBOARD:
         return handleLeaderboard(interaction);
-      
+
       case MENU_ACTIONS.STATS:
         return handleStats(interaction);
-      
+
       case MENU_ACTIONS.COLISEUM_MATCH:
         return handleColiseumMatch(interaction);
-      
+
       case MENU_ACTIONS.COLISEUM_TEAM:
         return handleColiseumTeam(interaction);
-      
+
       case MENU_ACTIONS.COLISEUM_LEADERBOARD:
         return handleColiseumLeaderboard(interaction);
-      
+
       case MENU_ACTIONS.PET_BATTLE:
       case MENU_ACTIONS.PET:
         return handlePetBattle(interaction);
-      
+
       case MENU_ACTIONS.PET_LEADERBOARD:
         return handlePetLeaderboard(interaction);
-      
+
       default:
         return handleLeaderboard(interaction);
     }
@@ -195,7 +195,9 @@ async function handleLeaderboard(interaction) {
         title: `${getEmoji("trophy")} Papan Peringkat Arena • ${seasonName}`,
         description: "Belum ada petarung yang tercatat di Arena musim ini.",
         expression: "Sleepy",
-        buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("combat", interaction.user.id),
+        ],
         footerText: ui.getFooter("survival"),
       }),
     );
@@ -215,7 +217,9 @@ async function handleLeaderboard(interaction) {
       title: `${getEmoji("trophy")} Papan Peringkat Arena • ${seasonName}`,
       description: `Musim kompetisi aktif: **${seasonName}**\n\n${leaderboardText}`,
       expression: "Impressed",
-      buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
+      buttonsRow: [
+        survivalUI.buildSurvivalActionRow("combat", interaction.user.id),
+      ],
       footerText: ui.getFooter("survival"),
     }),
   );
@@ -272,7 +276,7 @@ async function handleColiseumMatch(interaction) {
     user.id,
     user.displayName || user.username,
   );
-  
+
   const files = [];
 
   // Render match result card
@@ -293,7 +297,10 @@ async function handleColiseumMatch(interaction) {
     });
     files.push(new AttachmentBuilder(matchBuf, { name: COLISEUM_IMAGE_NAME }));
   } catch (err) {
-    logger.warn("[arena:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+    logger.warn(
+      "[arena:execute] Render visual canvas atau pemuatan aset gagal: " +
+        (err?.message || err),
+    );
   }
 
   const payload = buildContainerV2({
@@ -331,7 +338,7 @@ async function handleColiseumMatch(interaction) {
 async function handleColiseumTeam(interaction) {
   const coliseumEngine = require("../../../src/survival/engines/coliseumEngine");
   const user = interaction.user;
-  
+
   const team = await coliseumEngine.registerOrGetTeam(
     user.id,
     `${user.username}'s Vanguard`,
@@ -340,7 +347,7 @@ async function handleColiseumTeam(interaction) {
   const fighters = Array.isArray(team.formation)
     ? team.formation
     : JSON.parse(team.formation);
-  
+
   const fighterList = fighters
     .map(
       (f, idx) =>
@@ -387,7 +394,8 @@ async function handleColiseumLeaderboard(interaction) {
     accentColorHex: survivalUI.getRarityColor("legendary"),
     authorName: "👑 Papan Peringkat Divisi Master Galactic Coliseum",
     title: "🏆 Top 10 Juara Global",
-    description: lbList || "*Belum ada tim yang bertanding di Coliseum musim ini.*",
+    description:
+      lbList || "*Belum ada tim yang bertanding di Coliseum musim ini.*",
     footerText: ui.getFooter("survival"),
   });
 
@@ -431,7 +439,9 @@ async function handlePetBattle(interaction) {
           "• Tangkap dan jinakkan hewan peliharaanmu melalui **/survival pet**.",
           "• Pastikan pet sudah disetel aktif dan dalam kondisi sehat/kenyang sebelum masuk arena.",
         ].join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("combat", interaction.user.id),
+        ],
         footerText: ui.getFooter("survival"),
       }),
     );
@@ -465,8 +475,12 @@ async function handlePetBattle(interaction) {
 
   // Generate wild AI challenger if no player opponent
   if (!opponentData) {
-    const userArena = await petBattleEngine.getPetArenaProfile(interaction.user.id);
-    opponentData = petBattleEngine.generateWildChallenger(userArena.mmr || 1000);
+    const userArena = await petBattleEngine.getPetArenaProfile(
+      interaction.user.id,
+    );
+    opponentData = petBattleEngine.generateWildChallenger(
+      userArena.mmr || 1000,
+    );
   }
 
   const battleResult = await petBattleEngine.processPetBattle(
@@ -475,7 +489,10 @@ async function handlePetBattle(interaction) {
     opponentData,
   );
 
-  const payload = petBattleEngine.renderPetBattleCard(battleResult, interaction.user);
+  const payload = petBattleEngine.renderPetBattleCard(
+    battleResult,
+    interaction.user,
+  );
   return interaction.editReply(payload);
 }
 
@@ -485,10 +502,16 @@ async function handlePetBattle(interaction) {
  * @returns {Promise<void>}
  */
 async function handlePetLeaderboard(interaction) {
-  const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+  const {
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+  } = require("discord.js");
   const petBattleEngine = require("../../../src/survival/engines/petBattleEngine");
-  
-  const userArena = await petBattleEngine.getPetArenaProfile(interaction.user.id);
+
+  const userArena = await petBattleEngine.getPetArenaProfile(
+    interaction.user.id,
+  );
   const division = petBattleEngine.getDivisionTier(userArena.mmr || 1000);
 
   const payload = buildContainerV2({

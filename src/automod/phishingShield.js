@@ -61,16 +61,42 @@ const TRUSTED_COMMUNITY_DOMAINS = new Set([
  * Suspicious top-level domains commonly abused for throwaway Nitro scams.
  */
 const SUSPICIOUS_TLDS = new Set([
-  "xyz", "top", "ru", "click", "site", "fun", "club", "link",
-  "info", "work", "rest", "buzz", "online", "cfd", "sbs", "icu", "shop", "pw",
+  "xyz",
+  "top",
+  "ru",
+  "click",
+  "site",
+  "fun",
+  "club",
+  "link",
+  "info",
+  "work",
+  "rest",
+  "buzz",
+  "online",
+  "cfd",
+  "sbs",
+  "icu",
+  "shop",
+  "pw",
 ]);
 
 /**
  * Common scam trigger keywords associated with Discord Nitro baiting.
  */
 const SCAM_TRIGGERS = [
-  "gift", "free", "claim", "airdrop", "steam", "boost",
-  "drop", "promo", "generator", "giveaway", "billing", "login",
+  "gift",
+  "free",
+  "claim",
+  "airdrop",
+  "steam",
+  "boost",
+  "drop",
+  "promo",
+  "generator",
+  "giveaway",
+  "billing",
+  "login",
 ];
 
 /**
@@ -78,37 +104,61 @@ const SCAM_TRIGGERS = [
  */
 const HOMOGLYPH_MAP = {
   // Cyrillic
-  "\u0430": "a", "\u0410": "a",
-  "\u0441": "c", "\u0421": "c",
-  "\u0435": "e", "\u0425": "x",
-  "\u043E": "o", "\u041E": "o",
-  "\u0440": "p", "\u0420": "p",
-  "\u0445": "x", "\u0443": "y",
-  "\u0456": "i", "\u0406": "i",
-  "\u0457": "i", "\u0407": "i",
-  "\u0458": "j", "\u0408": "j",
-  "\u0455": "s", "\u0405": "s",
-  "\u0501": "d", "\u0503": "d",
-  "\u051B": "q", "\u050D": "g",
-  "\u0432": "b", "\u043F": "n",
+  "\u0430": "a",
+  "\u0410": "a",
+  "\u0441": "c",
+  "\u0421": "c",
+  "\u0435": "e",
+  "\u0425": "x",
+  "\u043E": "o",
+  "\u041E": "o",
+  "\u0440": "p",
+  "\u0420": "p",
+  "\u0445": "x",
+  "\u0443": "y",
+  "\u0456": "i",
+  "\u0406": "i",
+  "\u0457": "i",
+  "\u0407": "i",
+  "\u0458": "j",
+  "\u0408": "j",
+  "\u0455": "s",
+  "\u0405": "s",
+  "\u0501": "d",
+  "\u0503": "d",
+  "\u051B": "q",
+  "\u050D": "g",
+  "\u0432": "b",
+  "\u043F": "n",
   "\u0442": "t",
   // Greek
-  "\u03B1": "a", "\u0391": "a",
-  "\u03BF": "o", "\u039F": "o",
-  "\u03B5": "e", "\u0395": "e",
-  "\u03B9": "i", "\u0399": "i",
-  "\u03BA": "k", "\u039A": "k",
-  "\u03BD": "v", "\u039D": "v",
-  "\u03C1": "p", "\u03A1": "p",
-  "\u03C4": "t", "\u03A4": "t",
-  "\u03C7": "x", "\u03A7": "x",
-  "\u03C5": "u", "\u03A5": "u",
+  "\u03B1": "a",
+  "\u0391": "a",
+  "\u03BF": "o",
+  "\u039F": "o",
+  "\u03B5": "e",
+  "\u0395": "e",
+  "\u03B9": "i",
+  "\u0399": "i",
+  "\u03BA": "k",
+  "\u039A": "k",
+  "\u03BD": "v",
+  "\u039D": "v",
+  "\u03C1": "p",
+  "\u03A1": "p",
+  "\u03C4": "t",
+  "\u03A4": "t",
+  "\u03C7": "x",
+  "\u03A7": "x",
+  "\u03C5": "u",
+  "\u03A5": "u",
 };
 
 /**
  * Fast URL extraction regex.
  */
-const URL_REGEX = /(?:https?:\/\/)?((?:[a-zA-Z0-9_\u00a1-\uffff-]+\.)+[a-zA-Z\u00a1-\uffff]{2,})(?::\d+)?(?:\/[^\s]*)?/gi;
+const URL_REGEX =
+  /(?:https?:\/\/)?((?:[a-zA-Z0-9_\u00a1-\uffff-]+\.)+[a-zA-Z\u00a1-\uffff]{2,})(?::\d+)?(?:\/[^\s]*)?/gi;
 
 /**
  * Strips zero-width characters, homoglyphs, accents, and leetspeak substitutions.
@@ -119,10 +169,16 @@ function stripHomoglyphs(text) {
   if (!text) return "";
 
   // 1. Remove zero-width & invisible characters
-  let clean = text.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060\u200E\u200F]/g, "");
+  let clean = text.replace(
+    /[\u200B-\u200D\uFEFF\u00AD\u2060\u200E\u200F]/g,
+    "",
+  );
 
   // 2. Normalize unicode diacritics (NFKD)
-  clean = clean.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  clean = clean
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
   // 3. Map Cyrillic / Greek homoglyphs
   let replaced = "";
@@ -157,7 +213,11 @@ function stripHomoglyphs(text) {
  */
 function isAllowedDomain(hostname) {
   if (!hostname) return false;
-  const cleanHost = hostname.toLowerCase().trim().replace(/^\.+|\.+$/g, "").split(":")[0];
+  const cleanHost = hostname
+    .toLowerCase()
+    .trim()
+    .replace(/^\.+|\.+$/g, "")
+    .split(":")[0];
 
   for (const domain of OFFICIAL_DISCORD_DOMAINS) {
     if (cleanHost === domain || cleanHost.endsWith("." + domain)) {
@@ -187,12 +247,24 @@ function isAllowedDomain(hostname) {
  */
 function extractSld(hostname) {
   if (!hostname || typeof hostname !== "string") return "";
-  const clean = hostname.toLowerCase().trim().replace(/^\.+|\.+$/g, "").split(":")[0];
+  const clean = hostname
+    .toLowerCase()
+    .trim()
+    .replace(/^\.+|\.+$/g, "")
+    .split(":")[0];
   const parts = clean.split(".").filter(Boolean);
   if (parts.length <= 1) return parts[0] || "";
 
   // Common multi-part TLD suffixes (e.g. .co.uk, .com.au, .net.id)
-  const multiPartTlds = new Set(["co", "com", "net", "org", "edu", "gov", "ac"]);
+  const multiPartTlds = new Set([
+    "co",
+    "com",
+    "net",
+    "org",
+    "edu",
+    "gov",
+    "ac",
+  ]);
   if (parts.length >= 3 && multiPartTlds.has(parts[parts.length - 2])) {
     return parts[parts.length - 3];
   }
@@ -216,7 +288,10 @@ function extractUrls(content) {
     if (rawHost) {
       urls.push({
         rawUrl: fullMatched,
-        hostname: rawHost.toLowerCase().trim().replace(/^\.+|\.+$/g, ""),
+        hostname: rawHost
+          .toLowerCase()
+          .trim()
+          .replace(/^\.+|\.+$/g, ""),
       });
     }
   }
@@ -267,7 +342,8 @@ function analyzeContent(content) {
     // Extract domain parts and labels
     const hostParts = host.split(".").filter(Boolean);
     const normalizedParts = normalizedHost.split(".").filter(Boolean);
-    const tld = hostParts.length > 1 ? hostParts[hostParts.length - 1].toLowerCase() : "";
+    const tld =
+      hostParts.length > 1 ? hostParts[hostParts.length - 1].toLowerCase() : "";
     const isSuspiciousTld = SUSPICIOUS_TLDS.has(tld);
 
     // Extract Second-Level Domain (SLD)
@@ -301,8 +377,16 @@ function analyzeContent(content) {
     // Levenshtein distance on SLD for Nitro / Airdrop scam
     const sldNitroDist = levenshteinDistance(sld, "nitro");
     const normSldNitroDist = levenshteinDistance(normalizedSld, "nitro");
-    if (sldNitroDist <= 1 || normSldNitroDist <= 1 || sld.includes("nitro") || normalizedSld.includes("nitro")) {
-      const isScamSld = SCAM_TRIGGERS.some((t) => sld.includes(t) || normalizedSld.includes(t)) || isSuspiciousTld;
+    if (
+      sldNitroDist <= 1 ||
+      normSldNitroDist <= 1 ||
+      sld.includes("nitro") ||
+      normalizedSld.includes("nitro")
+    ) {
+      const isScamSld =
+        SCAM_TRIGGERS.some(
+          (t) => sld.includes(t) || normalizedSld.includes(t),
+        ) || isSuspiciousTld;
       if (isScamSld) {
         return {
           isPhishing: true,
@@ -348,11 +432,14 @@ function analyzeContent(content) {
 
     // 3. Nitro scam combinations
     // Checks if domain combines nitro with scam baits like gift, free, claim, airdrop, steam
-    const hasNitro = subTokens.some((t) => t === "nitro" || levenshteinDistance(t, "nitro") <= 1);
-    const hasScamTrigger = subTokens.some((t) =>
-      SCAM_TRIGGERS.includes(t) ||
-      levenshteinDistance(t, "airdrop") <= 1 ||
-      levenshteinDistance(t, "gift") <= 1
+    const hasNitro = subTokens.some(
+      (t) => t === "nitro" || levenshteinDistance(t, "nitro") <= 1,
+    );
+    const hasScamTrigger = subTokens.some(
+      (t) =>
+        SCAM_TRIGGERS.includes(t) ||
+        levenshteinDistance(t, "airdrop") <= 1 ||
+        levenshteinDistance(t, "gift") <= 1,
     );
 
     if (hasNitro && (hasScamTrigger || isSuspiciousTld)) {
@@ -400,7 +487,8 @@ function analyzeContent(content) {
 
     // 5. Suspicious TLD combined with Discord/Nitro keywords
     if (isSuspiciousTld) {
-      const containsDiscordKeyword = normalizedHost.includes("discord") || normalizedHost.includes("nitro");
+      const containsDiscordKeyword =
+        normalizedHost.includes("discord") || normalizedHost.includes("nitro");
       if (containsDiscordKeyword) {
         return {
           isPhishing: true,
@@ -429,12 +517,22 @@ function analyzeContent(content) {
  */
 async function scanMessage(message, client) {
   if (!message || !message.content || typeof message.content !== "string") {
-    return { isPhishing: false, detectedDomain: null, reason: null, elapsedMs: 0 };
+    return {
+      isPhishing: false,
+      detectedDomain: null,
+      reason: null,
+      elapsedMs: 0,
+    };
   }
 
   // Bypass for bot messages
   if (message.author?.bot) {
-    return { isPhishing: false, detectedDomain: null, reason: null, elapsedMs: 0 };
+    return {
+      isPhishing: false,
+      detectedDomain: null,
+      reason: null,
+      elapsedMs: 0,
+    };
   }
 
   const result = analyzeContent(message.content);
@@ -450,14 +548,23 @@ async function scanMessage(message, client) {
     // 2. Send short self-destructing warning in channel (5 seconds)
     if (message.channel && typeof message.channel.send === "function") {
       const lang = message.localeLang || "id";
-      const warningText = languageManager && typeof languageManager.has === "function" && languageManager.has(lang, "automod.phishing.channel_alert")
-        ? languageManager.translateSync(lang, "automod.phishing.channel_alert", {
-            author: `<@${message.author.id}>`,
-            domain: result.detectedDomain,
-          })
-        : `⚠️ <@${message.author.id}>, pesanmu otomatis dihapus karena memuat tautan berbahaya/phishing (${result.detectedDomain}).`;
+      const warningText =
+        languageManager &&
+        typeof languageManager.has === "function" &&
+        languageManager.has(lang, "automod.phishing.channel_alert")
+          ? languageManager.translateSync(
+              lang,
+              "automod.phishing.channel_alert",
+              {
+                author: `<@${message.author.id}>`,
+                domain: result.detectedDomain,
+              },
+            )
+          : `⚠️ <@${message.author.id}>, pesanmu otomatis dihapus karena memuat tautan berbahaya/phishing (${result.detectedDomain}).`;
 
-      const warnMsg = await message.channel.send({ content: warningText }).catch(() => {});
+      const warnMsg = await message.channel
+        .send({ content: warningText })
+        .catch(() => {});
       if (warnMsg) {
         const timer = setTimeout(() => {
           warnMsg.delete().catch(() => {});
@@ -468,7 +575,8 @@ async function scanMessage(message, client) {
 
     // 3. Log to moderation channel via sendModLog
     if (message.guild) {
-      const rawAuthorTag = message.author.tag || message.author.username || "Unknown";
+      const rawAuthorTag =
+        message.author.tag || message.author.username || "Unknown";
       const safeAuthorName = ui.stripCustomEmojis
         ? ui.stripCustomEmojis(`${rawAuthorTag} (${message.author.id})`)
         : `${rawAuthorTag} (${message.author.id})`;

@@ -3,13 +3,12 @@
 /**
  * @module chronicle
  * @description Subcommand /survival chronicle - Lore dan catatan dunia Naura Wilds.
- * 
+ *
  * Fitur Utama:
  * - Lore entry pagination
  * - Category-based filtering
  * - Unlock condition tracking
  */
-
 
 const {
   buildContainerV2,
@@ -23,7 +22,9 @@ const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const { logger } = require("../../../src/managers/logger");
 
-const { defaultEventNarrator: narrator } = require("../../../src/services/worldEventNarrator");
+const {
+  defaultEventNarrator: narrator,
+} = require("../../../src/services/worldEventNarrator");
 
 // ============================================================================
 // HANDLER
@@ -44,7 +45,9 @@ module.exports = {
     const location = interaction.options.getString("location") || "Naura Wilds";
 
     try {
-      const participants = [interaction.user.displayName || interaction.user.username];
+      const participants = [
+        interaction.user.displayName || interaction.user.username,
+      ];
 
       const narration = await narrator.narrateWorldEvent(
         {

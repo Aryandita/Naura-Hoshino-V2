@@ -113,7 +113,11 @@ test("helpView - buildHelpPayload handles utility pagination subpages correctly"
       name: `util_${i}`,
       category: "utility",
       description: `Utility command ${i}`,
-      data: { name: `util_${i}`, description: `Utility command ${i}`, options: [] },
+      data: {
+        name: `util_${i}`,
+        description: `Utility command ${i}`,
+        options: [],
+      },
     });
   }
   commandRegistry.buildRegistry({ commands: mockCommands });

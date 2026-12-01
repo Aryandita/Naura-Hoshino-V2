@@ -18,9 +18,15 @@ test("StoryEngine - getScene() retrieves valid scene data", () => {
   const startScene = storyEngine.getScene("prologue", "start");
   assert.ok(startScene, "Scene start harus ditemukan");
   assert.ok(startScene.background, "Scene harus mendefinisikan background");
-  assert.ok(Array.isArray(startScene.dialog), "Scene start harus memiliki array dialog");
+  assert.ok(
+    Array.isArray(startScene.dialog),
+    "Scene start harus memiliki array dialog",
+  );
   assert.ok(startScene.dialog.length > 0, "Dialog tidak boleh kosong");
-  assert.ok(Array.isArray(startScene.choices), "Scene start harus memiliki choices");
+  assert.ok(
+    Array.isArray(startScene.choices),
+    "Scene start harus memiliki choices",
+  );
   assert.ok(startScene.choices.length > 0, "Choices tidak boleh kosong");
 
   const invalid = storyEngine.getScene("prologue", "non_existent_scene");

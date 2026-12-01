@@ -10,7 +10,9 @@ if (parentPort) {
     } catch (err) {
       return {
         ok: false,
-        error: err ? err.message || String(err) : "Renderer " + taskName + " gagal",
+        error: err
+          ? err.message || String(err)
+          : "Renderer " + taskName + " gagal",
       };
     }
   }
@@ -24,12 +26,9 @@ if (parentPort) {
       switch (task) {
         case "renderProfile": {
           const profileCanvas = require("./profileCanvas");
-          const rendered = await safeRender(
-            "renderProfile",
-            function () {
-              return profileCanvas.generateProfileCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderProfile", function () {
+            return profileCanvas.generateProfileCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -72,12 +71,9 @@ if (parentPort) {
         }
         case "renderMinecraftPing": {
           const minecraftCanvas = require("./minecraftCanvas");
-          const rendered = await safeRender(
-            "renderMinecraftPing",
-            function () {
-              return minecraftCanvas.renderMinecraftPing(payload);
-            },
-          );
+          const rendered = await safeRender("renderMinecraftPing", function () {
+            return minecraftCanvas.renderMinecraftPing(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -104,12 +100,9 @@ if (parentPort) {
         }
         case "renderBusinessCard": {
           const profileCanvas = require("./profileCanvas");
-          const rendered = await safeRender(
-            "renderBusinessCard",
-            function () {
-              return profileCanvas.generateBusinessCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderBusinessCard", function () {
+            return profileCanvas.generateBusinessCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -120,16 +113,13 @@ if (parentPort) {
         }
         case "renderBattle": {
           const battleCanvas = require("./battleCanvas");
-          const rendered = await safeRender(
-            "renderBattle",
-            function () {
-              return battleCanvas.renderBattle(
-                payload.playerInfo,
-                payload.enemyInfo,
-                payload.roundLog,
-              );
-            },
-          );
+          const rendered = await safeRender("renderBattle", function () {
+            return battleCanvas.renderBattle(
+              payload.playerInfo,
+              payload.enemyInfo,
+              payload.roundLog,
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -140,12 +130,9 @@ if (parentPort) {
         }
         case "renderNowPlaying": {
           const nowplayingCanvas = require("./nowplayingCanvas");
-          const rendered = await safeRender(
-            "renderNowPlaying",
-            function () {
-              return nowplayingCanvas.renderNowPlayingCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderNowPlaying", function () {
+            return nowplayingCanvas.renderNowPlayingCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -156,12 +143,9 @@ if (parentPort) {
         }
         case "renderCard": {
           const cardCanvas = require("./cardCanvas");
-          const rendered = await safeRender(
-            "renderCard",
-            function () {
-              return cardCanvas.renderCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderCard", function () {
+            return cardCanvas.renderCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -172,12 +156,9 @@ if (parentPort) {
         }
         case "renderBoss": {
           const bossCanvas = require("./bossCanvas");
-          const rendered = await safeRender(
-            "renderBoss",
-            function () {
-              return bossCanvas.renderBossCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderBoss", function () {
+            return bossCanvas.renderBossCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -188,12 +169,9 @@ if (parentPort) {
         }
         case "renderCafe": {
           const cafeCanvas = require("./cafeCanvas");
-          const rendered = await safeRender(
-            "renderCafe",
-            function () {
-              return cafeCanvas.renderCafeCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderCafe", function () {
+            return cafeCanvas.renderCafeCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -204,12 +182,9 @@ if (parentPort) {
         }
         case "renderPetHabitat": {
           const petHabitatCanvas = require("./petHabitatCanvas");
-          const rendered = await safeRender(
-            "renderPetHabitat",
-            function () {
-              return petHabitatCanvas.renderPetHabitat(payload);
-            },
-          );
+          const rendered = await safeRender("renderPetHabitat", function () {
+            return petHabitatCanvas.renderPetHabitat(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -220,12 +195,9 @@ if (parentPort) {
         }
         case "renderTerritoryMap": {
           const territoryCanvas = require("./territoryCanvas");
-          const rendered = await safeRender(
-            "renderTerritoryMap",
-            function () {
-              return territoryCanvas.renderTerritoryMap(payload);
-            },
-          );
+          const rendered = await safeRender("renderTerritoryMap", function () {
+            return territoryCanvas.renderTerritoryMap(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -236,12 +208,9 @@ if (parentPort) {
         }
         case "renderGuildHall": {
           const guildHallCanvas = require("./guildHallCanvas");
-          const rendered = await safeRender(
-            "renderGuildHall",
-            function () {
-              return guildHallCanvas.renderGuildHall(payload);
-            },
-          );
+          const rendered = await safeRender("renderGuildHall", function () {
+            return guildHallCanvas.renderGuildHall(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -252,12 +221,9 @@ if (parentPort) {
         }
         case "renderColiseumMatch": {
           const coliseumCanvas = require("./coliseumCanvas");
-          const rendered = await safeRender(
-            "renderColiseumMatch",
-            function () {
-              return coliseumCanvas.renderColiseumMatch(payload);
-            },
-          );
+          const rendered = await safeRender("renderColiseumMatch", function () {
+            return coliseumCanvas.renderColiseumMatch(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -268,12 +234,9 @@ if (parentPort) {
         }
         case "renderVivarium": {
           const vivariumCanvas = require("./vivariumCanvas");
-          const rendered = await safeRender(
-            "renderVivarium",
-            function () {
-              return vivariumCanvas.renderVivarium(payload);
-            },
-          );
+          const rendered = await safeRender("renderVivarium", function () {
+            return vivariumCanvas.renderVivarium(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -284,12 +247,9 @@ if (parentPort) {
         }
         case "renderStockMarket": {
           const stockCanvas = require("./stockCanvas");
-          const rendered = await safeRender(
-            "renderStockMarket",
-            function () {
-              return stockCanvas.renderStockMarket(payload);
-            },
-          );
+          const rendered = await safeRender("renderStockMarket", function () {
+            return stockCanvas.renderStockMarket(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -300,12 +260,9 @@ if (parentPort) {
         }
         case "renderGreenhouse": {
           const greenhouseCanvas = require("./greenhouseCanvas");
-          const rendered = await safeRender(
-            "renderGreenhouse",
-            function () {
-              return greenhouseCanvas.renderGreenhouseCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderGreenhouse", function () {
+            return greenhouseCanvas.renderGreenhouseCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -316,12 +273,9 @@ if (parentPort) {
         }
         case "renderItemCard": {
           const itemCardCanvas = require("./itemCardCanvas");
-          const rendered = await safeRender(
-            "renderItemCard",
-            function () {
-              return itemCardCanvas.renderItemCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderItemCard", function () {
+            return itemCardCanvas.renderItemCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -332,12 +286,9 @@ if (parentPort) {
         }
         case "renderBirthdayCard": {
           const birthdayCanvas = require("./birthdayCanvas");
-          const rendered = await safeRender(
-            "renderBirthdayCard",
-            function () {
-              return birthdayCanvas.renderBirthdayCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderBirthdayCard", function () {
+            return birthdayCanvas.renderBirthdayCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -348,12 +299,9 @@ if (parentPort) {
         }
         case "renderMusicAura": {
           const musicAuraCanvas = require("./musicAuraCanvas");
-          const rendered = await safeRender(
-            "renderMusicAura",
-            function () {
-              return musicAuraCanvas.renderMusicAura(payload);
-            },
-          );
+          const rendered = await safeRender("renderMusicAura", function () {
+            return musicAuraCanvas.renderMusicAura(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -364,17 +312,14 @@ if (parentPort) {
         }
         case "renderInventory": {
           const inventoryCanvas = require("./inventoryCanvas");
-          const rendered = await safeRender(
-            "renderInventory",
-            function () {
-              return inventoryCanvas.generateInventoryBackpackImage(
-                payload.user,
-                payload.inventory,
-                payload.profile,
-                payload.options || {},
-              );
-            },
-          );
+          const rendered = await safeRender("renderInventory", function () {
+            return inventoryCanvas.generateInventoryBackpackImage(
+              payload.user,
+              payload.inventory,
+              payload.profile,
+              payload.options || {},
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -385,12 +330,9 @@ if (parentPort) {
         }
         case "renderStoryScene": {
           const storySceneCanvas = require("./storySceneCanvas");
-          const rendered = await safeRender(
-            "renderStoryScene",
-            function () {
-              return storySceneCanvas.renderStoryScene(payload);
-            },
-          );
+          const rendered = await safeRender("renderStoryScene", function () {
+            return storySceneCanvas.renderStoryScene(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -401,12 +343,9 @@ if (parentPort) {
         }
         case "renderDynamicBanner": {
           const dynamicBannerEngine = require("./dynamicBannerEngine");
-          const rendered = await safeRender(
-            "renderDynamicBanner",
-            function () {
-              return dynamicBannerEngine.generateDynamicMotionBanner(payload);
-            },
-          );
+          const rendered = await safeRender("renderDynamicBanner", function () {
+            return dynamicBannerEngine.generateDynamicMotionBanner(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -417,17 +356,14 @@ if (parentPort) {
         }
         case "renderRoom": {
           const roomCanvas = require("./roomCanvas");
-          const rendered = await safeRender(
-            "renderRoom",
-            function () {
-              return roomCanvas.renderRoomCanvas(
-                payload.roomData,
-                payload.user,
-                payload.pet,
-                payload.options || {},
-              );
-            },
-          );
+          const rendered = await safeRender("renderRoom", function () {
+            return roomCanvas.renderRoomCanvas(
+              payload.roomData,
+              payload.user,
+              payload.pet,
+              payload.options || {},
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -438,12 +374,9 @@ if (parentPort) {
         }
         case "renderChronicle": {
           const chronicleCanvas = require("./chronicleCanvas");
-          const rendered = await safeRender(
-            "renderChronicle",
-            function () {
-              return chronicleCanvas.drawChronicleNewspaper(payload);
-            },
-          );
+          const rendered = await safeRender("renderChronicle", function () {
+            return chronicleCanvas.drawChronicleNewspaper(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -454,15 +387,12 @@ if (parentPort) {
         }
         case "renderAstralOmikuji": {
           const astralCanvas = require("./astralCanvas");
-          const rendered = await safeRender(
-            "renderAstralOmikuji",
-            function () {
-              return astralCanvas.renderOmikujiCard(
-                payload.omikuji,
-                payload.user,
-              );
-            },
-          );
+          const rendered = await safeRender("renderAstralOmikuji", function () {
+            return astralCanvas.renderOmikujiCard(
+              payload.omikuji,
+              payload.user,
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -473,12 +403,9 @@ if (parentPort) {
         }
         case "renderAstralWeather": {
           const astralCanvas = require("./astralCanvas");
-          const rendered = await safeRender(
-            "renderAstralWeather",
-            function () {
-              return astralCanvas.renderAstralWeatherBanner(payload.weather);
-            },
-          );
+          const rendered = await safeRender("renderAstralWeather", function () {
+            return astralCanvas.renderAstralWeatherBanner(payload.weather);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -489,17 +416,14 @@ if (parentPort) {
         }
         case "renderDuel": {
           const duelCanvas = require("./duelCanvas");
-          const rendered = await safeRender(
-            "renderDuel",
-            function () {
-              return duelCanvas.drawDuel(
-                payload.p1,
-                payload.p2,
-                payload.roundLog,
-                payload.round,
-              );
-            },
-          );
+          const rendered = await safeRender("renderDuel", function () {
+            return duelCanvas.drawDuel(
+              payload.p1,
+              payload.p2,
+              payload.roundLog,
+              payload.round,
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -510,17 +434,14 @@ if (parentPort) {
         }
         case "renderAchievement": {
           const achievementCanvas = require("./achievementCanvas");
-          const rendered = await safeRender(
-            "renderAchievement",
-            function () {
-              return achievementCanvas.generateAchievementImage(
-                payload.user,
-                payload.title,
-                payload.subtitle,
-                payload.badgeColor,
-              );
-            },
-          );
+          const rendered = await safeRender("renderAchievement", function () {
+            return achievementCanvas.generateAchievementImage(
+              payload.user,
+              payload.title,
+              payload.subtitle,
+              payload.badgeColor,
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -531,15 +452,12 @@ if (parentPort) {
         }
         case "renderWrapped": {
           const wrappedCanvas = require("./wrappedCanvas");
-          const rendered = await safeRender(
-            "renderWrapped",
-            function () {
-              return wrappedCanvas.generateWrappedCard(
-                payload.user,
-                payload.stats,
-              );
-            },
-          );
+          const rendered = await safeRender("renderWrapped", function () {
+            return wrappedCanvas.generateWrappedCard(
+              payload.user,
+              payload.stats,
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -550,12 +468,9 @@ if (parentPort) {
         }
         case "renderCardBattle": {
           const cardBattleCanvas = require("./cardBattleCanvas");
-          const rendered = await safeRender(
-            "renderCardBattle",
-            function () {
-              return cardBattleCanvas.drawCardBattleArena(payload);
-            },
-          );
+          const rendered = await safeRender("renderCardBattle", function () {
+            return cardBattleCanvas.drawCardBattleArena(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -567,12 +482,9 @@ if (parentPort) {
         case "renderCarbon":
         case "renderCodeSnippet": {
           const codeCanvas = require("./codeCanvas");
-          const rendered = await safeRender(
-            task,
-            function () {
-              return codeCanvas.renderCarbonCard(payload);
-            },
-          );
+          const rendered = await safeRender(task, function () {
+            return codeCanvas.renderCarbonCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -583,12 +495,9 @@ if (parentPort) {
         }
         case "renderPollChart": {
           const pollCanvas = require("./pollCanvas");
-          const rendered = await safeRender(
-            "renderPollChart",
-            function () {
-              return pollCanvas.renderPollChart(payload);
-            },
-          );
+          const rendered = await safeRender("renderPollChart", function () {
+            return pollCanvas.renderPollChart(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -599,12 +508,9 @@ if (parentPort) {
         }
         case "renderAffinity": {
           const affinityCanvas = require("./affinityCanvas");
-          const rendered = await safeRender(
-            "renderAffinity",
-            function () {
-              return affinityCanvas.renderAffinityCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderAffinity", function () {
+            return affinityCanvas.renderAffinityCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -615,12 +521,9 @@ if (parentPort) {
         }
         case "renderFishCatch": {
           const fishCanvas = require("./fishCanvas");
-          const rendered = await safeRender(
-            "renderFishCatch",
-            function () {
-              return fishCanvas.renderFishCatch(payload);
-            },
-          );
+          const rendered = await safeRender("renderFishCatch", function () {
+            return fishCanvas.renderFishCatch(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -631,12 +534,9 @@ if (parentPort) {
         }
         case "renderWeatherCard": {
           const weatherCanvas = require("./weatherCanvas");
-          const rendered = await safeRender(
-            "renderWeatherCard",
-            function () {
-              return weatherCanvas.renderWeatherCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderWeatherCard", function () {
+            return weatherCanvas.renderWeatherCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -647,12 +547,9 @@ if (parentPort) {
         }
         case "renderAnimeCard": {
           const animeCanvas = require("./animeCanvas");
-          const rendered = await safeRender(
-            "renderAnimeCard",
-            function () {
-              return animeCanvas.renderAnimeCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderAnimeCard", function () {
+            return animeCanvas.renderAnimeCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -663,12 +560,9 @@ if (parentPort) {
         }
         case "renderMovieCard": {
           const movieCanvas = require("./movieCanvas");
-          const rendered = await safeRender(
-            "renderMovieCard",
-            function () {
-              return movieCanvas.renderMovieCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderMovieCard", function () {
+            return movieCanvas.renderMovieCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -679,12 +573,9 @@ if (parentPort) {
         }
         case "renderDailyCard": {
           const dailyCanvas = require("./dailyCanvas");
-          const rendered = await safeRender(
-            "renderDailyCard",
-            function () {
-              return dailyCanvas.renderDailyCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderDailyCard", function () {
+            return dailyCanvas.renderDailyCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -695,12 +586,9 @@ if (parentPort) {
         }
         case "renderLeaderboard": {
           const leaderboardCanvas = require("./leaderboardCanvas");
-          const rendered = await safeRender(
-            "renderLeaderboard",
-            function () {
-              return leaderboardCanvas.renderLeaderboard(payload);
-            },
-          );
+          const rendered = await safeRender("renderLeaderboard", function () {
+            return leaderboardCanvas.renderLeaderboard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -711,12 +599,9 @@ if (parentPort) {
         }
         case "renderGithubCard": {
           const githubCanvas = require("./githubCanvas");
-          const rendered = await safeRender(
-            "renderGithubCard",
-            function () {
-              return githubCanvas.renderGithubCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderGithubCard", function () {
+            return githubCanvas.renderGithubCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -727,12 +612,9 @@ if (parentPort) {
         }
         case "renderServerInfo": {
           const serverinfoCanvas = require("./serverinfoCanvas");
-          const rendered = await safeRender(
-            "renderServerInfo",
-            function () {
-              return serverinfoCanvas.renderServerInfo(payload);
-            },
-          );
+          const rendered = await safeRender("renderServerInfo", function () {
+            return serverinfoCanvas.renderServerInfo(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -743,12 +625,9 @@ if (parentPort) {
         }
         case "renderShipCard": {
           const shipCanvas = require("./shipCanvas");
-          const rendered = await safeRender(
-            "renderShipCard",
-            function () {
-              return shipCanvas.renderShipCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderShipCard", function () {
+            return shipCanvas.renderShipCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -759,12 +638,9 @@ if (parentPort) {
         }
         case "renderTarotCard": {
           const tarotCanvas = require("./tarotCanvas");
-          const rendered = await safeRender(
-            "renderTarotCard",
-            function () {
-              return tarotCanvas.renderTarotCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderTarotCard", function () {
+            return tarotCanvas.renderTarotCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -775,12 +651,9 @@ if (parentPort) {
         }
         case "renderFortuneCard": {
           const fortuneCanvas = require("./fortuneCanvas");
-          const rendered = await safeRender(
-            "renderFortuneCard",
-            function () {
-              return fortuneCanvas.renderFortuneCard(payload);
-            },
-          );
+          const rendered = await safeRender("renderFortuneCard", function () {
+            return fortuneCanvas.renderFortuneCard(payload);
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -791,22 +664,19 @@ if (parentPort) {
         }
         case "renderRankCard": {
           const { CanvasUtils } = require("./CanvasUtils");
-          const rendered = await safeRender(
-            "renderRankCard",
-            function () {
-              return CanvasUtils.generateRankCard(
-                payload.targetUser || payload.user,
-                payload.level,
-                payload.xp,
-                payload.targetXp,
-                payload.localRank || payload.rankNumber || 1,
-                payload.roleBadge || payload.manners || 100,
-                payload.isPremium || payload.isVip || false,
-                payload.customBg,
-                payload.customBorder,
-              );
-            },
-          );
+          const rendered = await safeRender("renderRankCard", function () {
+            return CanvasUtils.generateRankCard(
+              payload.targetUser || payload.user,
+              payload.level,
+              payload.xp,
+              payload.targetXp,
+              payload.localRank || payload.rankNumber || 1,
+              payload.roleBadge || payload.manners || 100,
+              payload.isPremium || payload.isVip || false,
+              payload.customBg,
+              payload.customBorder,
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;
@@ -817,16 +687,13 @@ if (parentPort) {
         }
         case "renderMusicProfile": {
           const { generateMusicProfileImage } = require("./canvasHelper");
-          const rendered = await safeRender(
-            "renderMusicProfile",
-            function () {
-              return generateMusicProfileImage(
-                payload.user,
-                payload.stats,
-                payload.clientAvatar,
-              );
-            },
-          );
+          const rendered = await safeRender("renderMusicProfile", function () {
+            return generateMusicProfileImage(
+              payload.user,
+              payload.stats,
+              payload.clientAvatar,
+            );
+          });
           if (!rendered.ok) {
             failed = true;
             errorMessage = rendered.error;

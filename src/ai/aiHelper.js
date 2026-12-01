@@ -85,7 +85,10 @@ async function checkRateLimit(userId, isOwner, isPremium) {
 }
 
 async function simulateTypingDelay(replyText) {
-  const delayMs = Math.min(5000, Math.max(1000, Math.floor(replyText.length * 25)));
+  const delayMs = Math.min(
+    5000,
+    Math.max(1000, Math.floor(replyText.length * 25)),
+  );
   return new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 

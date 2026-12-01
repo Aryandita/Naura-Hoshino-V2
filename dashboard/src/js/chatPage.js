@@ -5,19 +5,19 @@
  * communication with the Naura Hoshino AI Ensemble via /api/ai/companion/chat.
  */
 
-import { syncAiTierBadge } from './aiTierBadge.js';
+import { syncAiTierBadge } from "./aiTierBadge.js";
 
 (function () {
-  'use strict';
+  "use strict";
 
-  const chatStreamBox = document.getElementById('chatStreamBox');
-  const chatInput = document.getElementById('chatInput');
-  const btnSendChat = document.getElementById('btnSendChat');
-  const chatChipsBar = document.getElementById('chatChipsBar');
-  const chatEngineStatus = document.getElementById('chatEngineStatus');
-  const chatMascotAvatar = document.getElementById('chatMascotAvatar');
-  const aiTierBadge = document.getElementById('aiTierBadge');
-  const chatHeaderTierSlot = document.getElementById('chatHeaderTierSlot');
+  const chatStreamBox = document.getElementById("chatStreamBox");
+  const chatInput = document.getElementById("chatInput");
+  const btnSendChat = document.getElementById("btnSendChat");
+  const chatChipsBar = document.getElementById("chatChipsBar");
+  const chatEngineStatus = document.getElementById("chatEngineStatus");
+  const chatMascotAvatar = document.getElementById("chatMascotAvatar");
+  const aiTierBadge = document.getElementById("aiTierBadge");
+  const chatHeaderTierSlot = document.getElementById("chatHeaderTierSlot");
 
   const chatHistory = [];
   let isSending = false;
@@ -40,8 +40,16 @@ import { syncAiTierBadge } from './aiTierBadge.js';
    * @param {string} [statusText]
    */
   function setMascotMood(mood, statusText) {
-    const validMoods = ['Happy', 'Cheers', 'Thinking', 'Shy', 'Sleepy', 'Angry', 'Blow kiss'];
-    const selected = validMoods.includes(mood) ? mood : 'Happy';
+    const validMoods = [
+      "Happy",
+      "Cheers",
+      "Thinking",
+      "Shy",
+      "Sleepy",
+      "Angry",
+      "Blow kiss",
+    ];
+    const selected = validMoods.includes(mood) ? mood : "Happy";
     const src = `/assets/Naura_Expression/${selected}.png`;
 
     if (chatMascotAvatar) {
@@ -58,20 +66,20 @@ import { syncAiTierBadge } from './aiTierBadge.js';
    * @param {string} text
    * @param {string} [metaInfo]
    */
-  function appendMessage(sender, text, metaInfo = '') {
+  function appendMessage(sender, text, metaInfo = "") {
     if (!chatStreamBox) return;
 
-    const row = document.createElement('div');
+    const row = document.createElement("div");
     row.className = `chat-message-row is-${sender}`;
 
-    const bubble = document.createElement('div');
-    bubble.className = 'chat-message-bubble';
+    const bubble = document.createElement("div");
+    bubble.className = "chat-message-bubble";
     bubble.textContent = text;
 
-    const meta = document.createElement('div');
-    meta.className = 'chat-message-meta';
-    if (sender === 'bot') {
-      meta.innerHTML = `<i class="fa-solid fa-robot"></i> ${metaInfo || 'Naura AI · Sekarang'}`;
+    const meta = document.createElement("div");
+    meta.className = "chat-message-meta";
+    if (sender === "bot") {
+      meta.innerHTML = `<i class="fa-solid fa-robot"></i> ${metaInfo || "Naura AI · Sekarang"}`;
     } else {
       meta.innerHTML = `<i class="fa-solid fa-user"></i> Kamu · Sekarang`;
     }
@@ -87,15 +95,15 @@ import { syncAiTierBadge } from './aiTierBadge.js';
    * @returns {HTMLElement}
    */
   function showTypingIndicator() {
-    const row = document.createElement('div');
-    row.className = 'chat-message-row is-bot';
-    row.id = 'chatTypingIndicator';
+    const row = document.createElement("div");
+    row.className = "chat-message-row is-bot";
+    row.id = "chatTypingIndicator";
 
-    const bubble = document.createElement('div');
-    bubble.className = 'chat-message-bubble';
-    bubble.style.display = 'inline-flex';
-    bubble.style.alignItems = 'center';
-    bubble.style.gap = '6px';
+    const bubble = document.createElement("div");
+    bubble.className = "chat-message-bubble";
+    bubble.style.display = "inline-flex";
+    bubble.style.alignItems = "center";
+    bubble.style.gap = "6px";
     bubble.innerHTML = `
       <i class="fa-solid fa-circle-notch fa-spin" style="color:var(--primary);"></i>
       <span style="font-size:12px;color:var(--text-muted);">Naura sedang berpikir...</span>
@@ -111,7 +119,7 @@ import { syncAiTierBadge } from './aiTierBadge.js';
    * Remove typing indicator
    */
   function removeTypingIndicator() {
-    const indicator = document.getElementById('chatTypingIndicator');
+    const indicator = document.getElementById("chatTypingIndicator");
     if (indicator) {
       indicator.remove();
     }
@@ -124,30 +132,30 @@ import { syncAiTierBadge } from './aiTierBadge.js';
   async function sendMessage(customText) {
     if (isSending) return;
 
-    const text = customText || (chatInput ? chatInput.value.trim() : '');
+    const text = customText || (chatInput ? chatInput.value.trim() : "");
     if (!text) return;
 
     if (chatInput && !customText) {
-      chatInput.value = '';
+      chatInput.value = "";
     }
 
-    appendMessage('user', text);
-    chatHistory.push({ role: 'user', content: text });
+    appendMessage("user", text);
+    chatHistory.push({ role: "user", content: text });
 
     isSending = true;
     if (btnSendChat) btnSendChat.disabled = true;
 
-    setMascotMood('Thinking', 'Sedang memproses jawaban lewat AI Ensemble...');
+    setMascotMood("Thinking", "Sedang memproses jawaban lewat AI Ensemble...");
     const typingIndicator = showTypingIndicator();
 
     try {
-      const res = await fetch('/api/ai/companion/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/ai/companion/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
           history: chatHistory.slice(-8),
-          context: { path: '/chat', surface: 'chat_terminal' },
+          context: { path: "/chat", surface: "chat_terminal" },
         }),
       });
 
@@ -159,37 +167,40 @@ import { syncAiTierBadge } from './aiTierBadge.js';
 
       const data = await res.json();
       if (data && data.success) {
-        const replyText = data.reply || 'Halo! Naura siap mendampingimu.';
+        const replyText = data.reply || "Halo! Naura siap mendampingimu.";
         const providerMeta = data.provider
-          ? `Engine: ${data.provider.toUpperCase()} (${data.tier || 'Standard'})`
-          : 'Naura AI Ensemble';
+          ? `Engine: ${data.provider.toUpperCase()} (${data.tier || "Standard"})`
+          : "Naura AI Ensemble";
 
-        setMascotMood(data.mood || 'Happy', data.status || 'Aktif Menemani 🌸✨');
-        appendMessage('bot', replyText, providerMeta);
-        chatHistory.push({ role: 'model', content: replyText });
+        setMascotMood(
+          data.mood || "Happy",
+          data.status || "Aktif Menemani 🌸✨",
+        );
+        appendMessage("bot", replyText, providerMeta);
+        chatHistory.push({ role: "model", content: replyText });
 
         // If backend returned tier info, refresh badge
         if (data.tier) {
           refreshTierBadges({
             premiumTier: data.tier,
-            isPremium: data.tier === 'vip' || data.tier === 'premium',
+            isPremium: data.tier === "vip" || data.tier === "premium",
           });
         }
       } else {
-        setMascotMood('Shy', 'Sedikit kendala jaringan');
+        setMascotMood("Shy", "Sedikit kendala jaringan");
         appendMessage(
-          'bot',
-          'Wah, sepertinya Naura tersendat saat memproses jawaban. Boleh coba tanyakan sekali lagi ya Sensei? 🌸',
-          'Sistem AI'
+          "bot",
+          "Wah, sepertinya Naura tersendat saat memproses jawaban. Boleh coba tanyakan sekali lagi ya Sensei? 🌸",
+          "Sistem AI",
         );
       }
     } catch (err) {
       removeTypingIndicator();
-      setMascotMood('Sleepy', 'Koneksi sementara offline');
+      setMascotMood("Sleepy", "Koneksi sementara offline");
       appendMessage(
-        'bot',
-        'Koneksi ke AI gateway sedang beristirahat. Tenang, kamu bisa mengulang beberapa saat lagi! ⚡',
-        'Offline Fallback'
+        "bot",
+        "Koneksi ke AI gateway sedang beristirahat. Tenang, kamu bisa mengulang beberapa saat lagi! ⚡",
+        "Offline Fallback",
       );
     } finally {
       isSending = false;
@@ -200,12 +211,12 @@ import { syncAiTierBadge } from './aiTierBadge.js';
 
   // Event Listeners
   if (btnSendChat) {
-    btnSendChat.addEventListener('click', () => sendMessage());
+    btnSendChat.addEventListener("click", () => sendMessage());
   }
 
   if (chatInput) {
-    chatInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
       }
@@ -214,20 +225,22 @@ import { syncAiTierBadge } from './aiTierBadge.js';
 
   // Quick Chips Click Handling
   if (chatChipsBar) {
-    chatChipsBar.querySelectorAll('.chat-prompt-chip[data-prompt]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const prompt = chip.getAttribute('data-prompt');
-        if (prompt) {
-          sendMessage(prompt);
-        }
+    chatChipsBar
+      .querySelectorAll(".chat-prompt-chip[data-prompt]")
+      .forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const prompt = chip.getAttribute("data-prompt");
+          if (prompt) {
+            sendMessage(prompt);
+          }
+        });
       });
-    });
   }
 
   // Synchronize on load and on auth updates
-  window.addEventListener('DOMContentLoaded', () => refreshTierBadges());
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'naura_auth_session') {
+  window.addEventListener("DOMContentLoaded", () => refreshTierBadges());
+  window.addEventListener("storage", (e) => {
+    if (e.key === "naura_auth_session") {
       refreshTierBadges();
     }
   });

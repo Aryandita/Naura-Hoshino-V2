@@ -20,7 +20,12 @@ class TournamentBracketEngine {
         createdAt: Date.now(),
       };
 
-      await redisManager.set(`tournament:${tournamentId}`, JSON.stringify(tournament), "EX", 604800);
+      await redisManager.set(
+        `tournament:${tournamentId}`,
+        JSON.stringify(tournament),
+        "EX",
+        604800,
+      );
       logger.info(`[Tournament] Created ${tournamentId} in ${guildId}`);
       return { ok: true, tournamentId };
     } catch (error) {
@@ -34,11 +39,18 @@ class TournamentBracketEngine {
       if (!raw) return { ok: false, reason: "TOURNAMENT_NOT_FOUND" };
 
       const tournament = JSON.parse(raw);
-      if (tournament.status !== "registration") return { ok: false, reason: "REGISTRATION_CLOSED" };
-      if (tournament.participants.includes(userId)) return { ok: false, reason: "ALREADY_REGISTERED" };
+      if (tournament.status !== "registration")
+        return { ok: false, reason: "REGISTRATION_CLOSED" };
+      if (tournament.participants.includes(userId))
+        return { ok: false, reason: "ALREADY_REGISTERED" };
 
       tournament.participants.push(userId);
-      await redisManager.set(`tournament:${tournamentId}`, JSON.stringify(tournament), "EX", 604800);
+      await redisManager.set(
+        `tournament:${tournamentId}`,
+        JSON.stringify(tournament),
+        "EX",
+        604800,
+      );
 
       return { ok: true, participantCount: tournament.participants.length };
     } catch (error) {
@@ -82,7 +94,12 @@ class TournamentBracketEngine {
 
       if (!matchFound) return { ok: false, reason: "MATCH_NOT_FOUND" };
 
-      await redisManager.set(`tournament:${tournamentId}`, JSON.stringify(tournament), "EX", 604800);
+      await redisManager.set(
+        `tournament:${tournamentId}`,
+        JSON.stringify(tournament),
+        "EX",
+        604800,
+      );
       return { ok: true, winner: winnerId };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };

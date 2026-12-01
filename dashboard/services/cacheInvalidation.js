@@ -39,7 +39,6 @@ class CacheInvalidationService {
   }
 
   async _handleInvalidation(eventName, patterns, data) {
-
     for (const pattern of patterns) {
       try {
         if (pattern === "*") {
@@ -56,9 +55,13 @@ class CacheInvalidationService {
           await this._invalidateKey(pattern);
         }
 
-        logger.debug(`[CacheInvalidation] ${eventName} -> invalidated ${pattern}`);
+        logger.debug(
+          `[CacheInvalidation] ${eventName} -> invalidated ${pattern}`,
+        );
       } catch (err) {
-        logger.error(`[CacheInvalidation] Failed to invalidate ${pattern}: ${err.message}`);
+        logger.error(
+          `[CacheInvalidation] Failed to invalidate ${pattern}: ${err.message}`,
+        );
       }
     }
 
@@ -92,10 +95,14 @@ class CacheInvalidationService {
       const keys = await redisManager.getKeysByPattern(`${prefix}*`);
       if (keys && keys.length > 0) {
         await redisManager.deleteMultiple(keys);
-        logger.debug(`[CacheInvalidation] Deleted ${keys.length} keys matching ${prefix}*`);
+        logger.debug(
+          `[CacheInvalidation] Deleted ${keys.length} keys matching ${prefix}*`,
+        );
       }
     } catch (err) {
-      logger.warn(`[CacheInvalidation] Pattern delete failed for ${prefix}: ${err.message}`);
+      logger.warn(
+        `[CacheInvalidation] Pattern delete failed for ${prefix}: ${err.message}`,
+      );
     }
   }
 
@@ -114,11 +121,16 @@ class CacheInvalidationService {
     setInterval(async () => {
       try {
         const timeBasedPatterns = Object.entries(CACHE_TTL_POLICIES)
-          .filter(([, policy]) => policy.strategy === "time-based" || policy.strategy === "hybrid")
+          .filter(
+            ([, policy]) =>
+              policy.strategy === "time-based" || policy.strategy === "hybrid",
+          )
           .map(([pattern]) => pattern);
 
         for (const pattern of timeBasedPatterns) {
-          const prefix = pattern.endsWith(":*") ? pattern.slice(0, -1) : pattern;
+          const prefix = pattern.endsWith(":*")
+            ? pattern.slice(0, -1)
+            : pattern;
           const keys = await redisManager.getKeysByPattern(`${prefix}*`);
 
           if (keys && keys.length > 0) {
@@ -138,7 +150,10 @@ class CacheInvalidationService {
 
   getPolicyForPattern(pattern) {
     for (const [key, policy] of Object.entries(CACHE_TTL_POLICIES)) {
-      if (key === pattern || (key.endsWith(":*") && pattern.startsWith(key.slice(0, -1)))) {
+      if (
+        key === pattern ||
+        (key.endsWith(":*") && pattern.startsWith(key.slice(0, -1)))
+      ) {
         return policy;
       }
     }
@@ -146,7 +161,11 @@ class CacheInvalidationService {
   }
 
   async forceInvalidate(pattern) {
-    eventBus.emit("cache:force:invalidate", { pattern, timestamp: Date.now() }, { broadcast: true });
+    eventBus.emit(
+      "cache:force:invalidate",
+      { pattern, timestamp: Date.now() },
+      { broadcast: true },
+    );
   }
 }
 

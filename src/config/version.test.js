@@ -56,9 +56,19 @@ test("SSOT Version - env configuration inherits BOT_VERSION and ENGINE_VERSION",
 });
 
 test("SSOT Version - Metadata constants are valid", () => {
-  assert.ok(typeof version.CODENAME === "string" && version.CODENAME.length > 0, "CODENAME harus berupa string");
-  assert.ok(typeof version.AUTHOR === "string" && version.AUTHOR.length > 0, "AUTHOR harus berupa string");
-  assert.equal(version.getCodename(), version.CODENAME, "getCodename() harus mengembalikan CODENAME");
+  assert.ok(
+    typeof version.CODENAME === "string" && version.CODENAME.length > 0,
+    "CODENAME harus berupa string",
+  );
+  assert.ok(
+    typeof version.AUTHOR === "string" && version.AUTHOR.length > 0,
+    "AUTHOR harus berupa string",
+  );
+  assert.equal(
+    version.getCodename(),
+    version.CODENAME,
+    "getCodename() harus mengembalikan CODENAME",
+  );
 });
 
 test("SSOT Version - FOOTERS parity across all categories", () => {

@@ -34,7 +34,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("convert")
-        .setDescription("Konversi jam tertentu dari satu zona waktu ke zona lain")
+        .setDescription(
+          "Konversi jam tertentu dari satu zona waktu ke zona lain",
+        )
         .addStringOption((opt) =>
           opt
             .setName("jam")
@@ -139,7 +141,10 @@ module.exports = {
             ...donePayload,
           });
         } catch (error) {
-          logger.debug("[time:execute] Galat pada rutinitas aplikasi: " + (error?.message || error));
+          logger.debug(
+            "[time:execute] Galat pada rutinitas aplikasi: " +
+              (error?.message || error),
+          );
         }
       }, durationMs).unref?.();
     }

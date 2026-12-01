@@ -87,7 +87,12 @@ function renderLoading(t) {
   const segments = [];
   for (let i = 0; i < 8; i++) {
     const angle = i * 45;
-    const color = i === 0 ? BRAND_PALETTE.white : i < 3 ? BRAND_PALETTE.cyberCyan : BRAND_PALETTE.dreamPurple;
+    const color =
+      i === 0
+        ? BRAND_PALETTE.white
+        : i < 3
+          ? BRAND_PALETTE.cyberCyan
+          : BRAND_PALETTE.dreamPurple;
     const height = 14 + (8 - i) * 1.5;
     segments.push(`
       <rect x="61" y="18" width="6" height="${height}" rx="3" fill="${color}" transform="rotate(${angle} 64 64)" filter="url(#glow-cyan)" />
@@ -132,7 +137,7 @@ function renderUnlock(t) {
 }
 
 function renderSearch(t) {
-  const glint = (t * 24);
+  const glint = t * 24;
   return wrapSvg(`
     <!-- 45-degree Tilted Magnifying Glass -->
     <g transform="rotate(-45 64 64)">

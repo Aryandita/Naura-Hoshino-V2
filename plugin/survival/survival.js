@@ -96,12 +96,17 @@ module.exports = {
     if (!subCommandName) return interaction.respond([]).catch(() => {});
 
     // Special handling for roam autocomplete
-    if (subCommandName === "roam" && typeof data.handleRoamAutocomplete === "function") {
+    if (
+      subCommandName === "roam" &&
+      typeof data.handleRoamAutocomplete === "function"
+    ) {
       try {
         const choices = await data.handleRoamAutocomplete(interaction);
         return interaction.respond(choices).catch(() => {});
       } catch (error) {
-        logger.debug(`[survival:roam-autocomplete] Error: ${error?.message || error}`);
+        logger.debug(
+          `[survival:roam-autocomplete] Error: ${error?.message || error}`,
+        );
       }
     }
 
@@ -111,7 +116,9 @@ module.exports = {
       try {
         return await cmd.autocomplete(interaction, client);
       } catch (error) {
-        logger.debug(`[survival:autocomplete] Error in autocomplete routine: ${error?.message || error}`);
+        logger.debug(
+          `[survival:autocomplete] Error in autocomplete routine: ${error?.message || error}`,
+        );
       }
     }
 
@@ -134,11 +141,10 @@ module.exports = {
    * @returns {Promise<void>}
    */
   async execute(interaction) {
-    const subCommandName = (
-      typeof interaction.options.getSubcommand === "function"
+    const subCommandName =
+      (typeof interaction.options.getSubcommand === "function"
         ? interaction.options.getSubcommand(false)
-        : null
-    ) || "hub";
+        : null) || "hub";
     const cmd = subcommands.get(subCommandName);
 
     // Attach auto-delete handler
@@ -162,8 +168,13 @@ module.exports = {
       );
 
       if (!hasStarted) {
-        const { renderOnboardingPrompt } = require("../../src/survival/engines/playerOnboardingEngine");
-        const onboardingPayload = renderOnboardingPrompt(interaction.user, lang);
+        const {
+          renderOnboardingPrompt,
+        } = require("../../src/survival/engines/playerOnboardingEngine");
+        const onboardingPayload = renderOnboardingPrompt(
+          interaction.user,
+          lang,
+        );
         return interaction.editReply(onboardingPayload);
       }
     }

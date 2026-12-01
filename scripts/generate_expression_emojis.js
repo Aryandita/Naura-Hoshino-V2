@@ -182,8 +182,24 @@ function drawMusicNote(ctx, x, y, size, isDouble, color) {
     ctx.stroke();
   } else {
     ctx.beginPath();
-    ctx.ellipse(-size * 0.3, size * 0.35, size * 0.24, size * 0.18, -0.4, 0, 2 * Math.PI);
-    ctx.ellipse(size * 0.3, size * 0.25, size * 0.24, size * 0.18, -0.4, 0, 2 * Math.PI);
+    ctx.ellipse(
+      -size * 0.3,
+      size * 0.35,
+      size * 0.24,
+      size * 0.18,
+      -0.4,
+      0,
+      2 * Math.PI,
+    );
+    ctx.ellipse(
+      size * 0.3,
+      size * 0.25,
+      size * 0.24,
+      size * 0.18,
+      -0.4,
+      0,
+      2 * Math.PI,
+    );
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(-size * 0.12, size * 0.35);
@@ -307,7 +323,7 @@ async function generateStaticEmoji(img, bound, layout, outputPath) {
     layout.destX,
     layout.destY,
     layout.scaledW,
-    layout.scaledH
+    layout.scaledH,
   );
 
   const buffer = await canvas.encode("png");
@@ -344,7 +360,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX,
         layout.destY + bobY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
 
       // 3 sparkling stars
@@ -370,7 +386,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX,
         layout.destY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
       ctx.restore();
 
@@ -398,7 +414,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX + trembleX,
         layout.destY + trembleY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
 
       // Tear streams from eyes
@@ -437,7 +453,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX + twitchX,
         layout.destY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
 
       // Popping red temple vein
@@ -472,7 +488,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX,
         layout.destY + bobY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
 
       const zDefs = [
@@ -499,7 +515,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX,
         layout.destY + jumpY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
 
       // Star sparkles around raised hands
@@ -510,8 +526,16 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
 
       // Confetti dots
       const confetti = [
-        { x: 18, y: 38 + jumpY + Math.sin(progress * twoPi) * 2, col: "#F472B6" },
-        { x: 110, y: 38 + jumpY + Math.cos(progress * twoPi) * 2, col: "#4ADE80" },
+        {
+          x: 18,
+          y: 38 + jumpY + Math.sin(progress * twoPi) * 2,
+          col: "#F472B6",
+        },
+        {
+          x: 110,
+          y: 38 + jumpY + Math.cos(progress * twoPi) * 2,
+          col: "#4ADE80",
+        },
         { x: 64, y: 14 + jumpY, col: "#FDE047" },
       ];
       for (const cf of confetti) {
@@ -538,7 +562,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX,
         layout.destY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
       ctx.restore();
 
@@ -565,13 +589,13 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
         layout.destX,
         layout.destY + leanY,
         layout.scaledW,
-        layout.scaledH
+        layout.scaledH,
       );
 
       // Main heart floating out from palm
       const t = progress % 1;
       const hx = 88 + t * 20 + Math.sin(t * Math.PI) * 3;
-      const hy = (62 + leanY) - t * 38;
+      const hy = 62 + leanY - t * 38;
       const hScale = 0.8 + 0.35 * Math.sin(t * Math.PI);
       drawHeart(ctx, hx, hy, 9.5 * hScale, "#F43F5E");
 
@@ -579,13 +603,13 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
       if (t > 0.25) {
         const tr1 = t - 0.2;
         const tx1 = 88 + tr1 * 20 - 4;
-        const ty1 = (62 + leanY) - tr1 * 38 + 5;
+        const ty1 = 62 + leanY - tr1 * 38 + 5;
         drawStar(ctx, tx1, ty1, 3, "#FDE047");
       }
       if (t > 0.45) {
         const tr2 = t - 0.4;
         const tx2 = 88 + tr2 * 20 - 7;
-        const ty2 = (62 + leanY) - tr2 * 38 + 10;
+        const ty2 = 62 + leanY - tr2 * 38 + 10;
         drawHeart(ctx, tx2, ty2, 4.5, "#FFB6C1");
       }
     }
@@ -594,7 +618,7 @@ async function generateAnimatedEmoji(key, img, bound, outputPath) {
     const u8 = new Uint8Array(
       frameData.data.buffer,
       frameData.data.byteOffset,
-      frameData.data.byteLength
+      frameData.data.byteLength,
     );
     encoder.addFrame(u8, CANVAS_SIZE, CANVAS_SIZE, {
       delay: FRAME_DELAY_MS,
@@ -622,7 +646,9 @@ function validateAsset(filePath, isGif = false) {
   if (!isGif) {
     // Validasi PNG header
     const sig = buf.subarray(0, 8);
-    const expectedSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const expectedSig = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
     if (!sig.equals(expectedSig)) {
       throw new Error(`Invalid PNG signature: ${filePath}`);
     }
@@ -632,10 +658,14 @@ function validateAsset(filePath, isGif = false) {
     const colorType = buf.readUInt8(25);
 
     if (width !== 128 || height !== 128) {
-      throw new Error(`Invalid PNG dimensions: ${width}x${height} (${filePath})`);
+      throw new Error(
+        `Invalid PNG dimensions: ${width}x${height} (${filePath})`,
+      );
     }
     if (colorType !== 6) {
-      throw new Error(`PNG must have RGBA alpha channel (colorType 6): got ${colorType}`);
+      throw new Error(
+        `PNG must have RGBA alpha channel (colorType 6): got ${colorType}`,
+      );
     }
     return { width, height, bitDepth, colorType, sizeKB, valid: true };
   } else {
@@ -647,7 +677,9 @@ function validateAsset(filePath, isGif = false) {
     const width = buf.readUInt16LE(6);
     const height = buf.readUInt1LE ? buf.readUInt16LE(8) : buf.readUInt16LE(8);
     if (width !== 128 || height !== 128) {
-      throw new Error(`Invalid GIF dimensions: ${width}x${height} (${filePath})`);
+      throw new Error(
+        `Invalid GIF dimensions: ${width}x${height} (${filePath})`,
+      );
     }
     return { width, height, sig, sizeKB, valid: true };
   }
@@ -694,10 +726,14 @@ async function main() {
       size: `${meta.sizeKB} KB`,
       status: "PASS",
     });
-    console.log(`  [${i + 1}/17] Generated: ${item.key}.png (${meta.sizeKB} KB)`);
+    console.log(
+      `  [${i + 1}/17] Generated: ${item.key}.png (${meta.sizeKB} KB)`,
+    );
   }
 
-  console.log("\n[2/2] Generating 8 Expressive Animated GIFs (128x128 Transparent)...");
+  console.log(
+    "\n[2/2] Generating 8 Expressive Animated GIFs (128x128 Transparent)...",
+  );
   const animatedList = EXPRESSIONS.filter((e) => e.animated);
   for (let i = 0; i < animatedList.length; i++) {
     const item = animatedList[i];
@@ -718,7 +754,9 @@ async function main() {
       size: `${meta.sizeKB} KB`,
       status: "PASS",
     });
-    console.log(`  [${i + 1}/${animatedList.length}] Generated: ${item.key}.gif (${meta.sizeKB} KB)`);
+    console.log(
+      `  [${i + 1}/${animatedList.length}] Generated: ${item.key}.gif (${meta.sizeKB} KB)`,
+    );
   }
 
   const durationSec = ((Date.now() - startTime) / 1000).toFixed(2);

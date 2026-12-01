@@ -22,15 +22,15 @@ class WorldPage {
   }
 
   setupMapCanvas() {
-    this.mapCanvas = document.getElementById('worldMapCanvas');
+    this.mapCanvas = document.getElementById("worldMapCanvas");
     if (!this.mapCanvas) return;
 
-    this.mapCtx = this.mapCanvas.getContext('2d');
+    this.mapCtx = this.mapCanvas.getContext("2d");
     this.resizeCanvas();
-    window.addEventListener('resize', () => this.resizeCanvas());
+    window.addEventListener("resize", () => this.resizeCanvas());
 
-    this.mapCanvas.addEventListener('click', (e) => this.onMapClick(e));
-    this.mapCanvas.addEventListener('mousemove', (e) => this.onMapHover(e));
+    this.mapCanvas.addEventListener("click", (e) => this.onMapClick(e));
+    this.mapCanvas.addEventListener("mousemove", (e) => this.onMapHover(e));
 
     this.renderMap();
   }
@@ -44,33 +44,33 @@ class WorldPage {
   }
 
   loadRegions() {
-    fetch('/api/survival/world/regions')
-      .then(r => r.json())
-      .then(data => {
+    fetch("/api/survival/world/regions")
+      .then((r) => r.json())
+      .then((data) => {
         this.regions = data.regions || {};
         this.renderMap();
       })
-      .catch(err => console.warn('[World] Failed to load regions:', err));
+      .catch((err) => console.warn("[World] Failed to load regions:", err));
   }
 
   loadPlayerData() {
-    fetch('/api/survival/player')
-      .then(r => r.json())
-      .then(data => {
+    fetch("/api/survival/player")
+      .then((r) => r.json())
+      .then((data) => {
         if (data.vitals) this.updateVitals(data.vitals);
         if (data.position) this.playerPos = data.position;
         if (data.resources) this.updateResources(data.resources);
         this.renderMap();
       })
-      .catch(err => console.warn('[World] Failed to load player data:', err));
+      .catch((err) => console.warn("[World] Failed to load player data:", err));
   }
 
   updateVitals(vitals) {
     const map = {
-      hp: ['worldVitalHp', 'worldVitalHpVal'],
-      hydration: ['worldVitalHydration', 'worldVitalHydrationVal'],
-      satiation: ['worldVitalSatiation', 'worldVitalSatiationVal'],
-      energy: ['worldVitalEnergy', 'worldVitalEnergyVal'],
+      hp: ["worldVitalHp", "worldVitalHpVal"],
+      hydration: ["worldVitalHydration", "worldVitalHydrationVal"],
+      satiation: ["worldVitalSatiation", "worldVitalSatiationVal"],
+      energy: ["worldVitalEnergy", "worldVitalEnergyVal"],
     };
 
     Object.entries(vitals).forEach(([key, value]) => {
@@ -86,10 +86,12 @@ class WorldPage {
   }
 
   updateResources(resources) {
-    const grid = document.getElementById('worldResourcesGrid');
+    const grid = document.getElementById("worldResourcesGrid");
     if (!grid || !resources) return;
 
-    grid.innerHTML = Object.entries(resources).map(([key, data]) => `
+    grid.innerHTML = Object.entries(resources)
+      .map(
+        ([key, data]) => `
       <article class="stat-card">
         <div class="stat-top">
           <div class="stat-meta">
@@ -103,35 +105,37 @@ class WorldPage {
         <div class="stat-value">${data.amount?.toLocaleString() || 0}</div>
         <div class="stat-delta">Rate: ${data.rate || 0}/jam</div>
       </article>
-    `).join('');
+    `,
+      )
+      .join("");
   }
 
   formatResourceName(key) {
     const names = {
-      wood: 'Kayu',
-      stone: 'Batu',
-      iron: 'Besi',
-      gold: 'Emas',
-      diamond: 'Diamon',
-      herb: 'Ramuan',
-      fish: 'Ikan',
-      meat: 'Daging',
+      wood: "Kayu",
+      stone: "Batu",
+      iron: "Besi",
+      gold: "Emas",
+      diamond: "Diamon",
+      herb: "Ramuan",
+      fish: "Ikan",
+      meat: "Daging",
     };
     return names[key] || key;
   }
 
   getResourceIcon(key) {
     const icons = {
-      wood: 'fa-tree',
-      stone: 'fa-rock',
-      iron: 'fa-anvil',
-      gold: 'fa-coins',
-      diamond: 'fa-gem',
-      herb: 'fa-leaf',
-      fish: 'fa-fish',
-      meat: 'fa-drumstick-bite',
+      wood: "fa-tree",
+      stone: "fa-rock",
+      iron: "fa-anvil",
+      gold: "fa-coins",
+      diamond: "fa-gem",
+      herb: "fa-leaf",
+      fish: "fa-fish",
+      meat: "fa-drumstick-bite",
     };
-    return icons[key] || 'fa-box';
+    return icons[key] || "fa-box";
   }
 
   renderMap() {
@@ -146,13 +150,13 @@ class WorldPage {
 
     // Background
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#061209');
-    bgGrad.addColorStop(1, '#0b1c11');
+    bgGrad.addColorStop(0, "#061209");
+    bgGrad.addColorStop(1, "#0b1c11");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
     // Grid
-    ctx.strokeStyle = 'rgba(134,239,172,0.05)';
+    ctx.strokeStyle = "rgba(134,239,172,0.05)";
     ctx.lineWidth = 1;
     const gridSize = 40;
     for (let x = 0; x < width; x += gridSize) {
@@ -186,16 +190,16 @@ class WorldPage {
 
       // Region color based on type
       const colors = {
-        starter: '#86efac',
-        forest: '#34d399',
-        mountain: '#fbbf24',
-        ocean: '#7dd3fc',
-        city: '#f472b6',
-        snow: '#bfdbfe',
-        dungeon: '#a78bfa',
+        starter: "#86efac",
+        forest: "#34d399",
+        mountain: "#fbbf24",
+        ocean: "#7dd3fc",
+        city: "#f472b6",
+        snow: "#bfdbfe",
+        dungeon: "#a78bfa",
       };
 
-      const color = colors[region.type] || '#86efac';
+      const color = colors[region.type] || "#86efac";
       const alpha = isSelected ? 0.4 : isHovered ? 0.3 : 0.15;
 
       ctx.fillStyle = this.hexToRgba(color, alpha);
@@ -209,8 +213,8 @@ class WorldPage {
 
       // Label
       ctx.fillStyle = this.hexToRgba(color, 1);
-      ctx.font = 'bold 12px Outfit, sans-serif';
-      ctx.textAlign = 'center';
+      ctx.font = "bold 12px Outfit, sans-serif";
+      ctx.textAlign = "center";
       ctx.fillText(region.name, rx + rw / 2, ry - 4);
     });
 
@@ -225,8 +229,8 @@ class WorldPage {
       const time = Date.now() / 500;
       const pulseSize = 8 + Math.sin(time) * 3;
 
-      ctx.fillStyle = '#ffc0cb';
-      ctx.shadowColor = '#ffc0cb';
+      ctx.fillStyle = "#ffc0cb";
+      ctx.shadowColor = "#ffc0cb";
       ctx.shadowBlur = 15;
       ctx.beginPath();
       ctx.arc(px, py, pulseSize, 0, Math.PI * 2);
@@ -234,10 +238,10 @@ class WorldPage {
       ctx.shadowBlur = 0;
 
       // Player label
-      ctx.fillStyle = '#ffc0cb';
-      ctx.font = '11px Outfit, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Kamu', px, py - pulseSize - 4);
+      ctx.fillStyle = "#ffc0cb";
+      ctx.font = "11px Outfit, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Kamu", px, py - pulseSize - 4);
     }
   }
 
@@ -262,11 +266,13 @@ class WorldPage {
     // Find clicked region
     let clicked = null;
     Object.entries(this.regions).forEach(([key, region]) => {
-      if (region.bounds &&
-          worldX >= region.bounds.x &&
-          worldX <= region.bounds.x + region.bounds.w &&
-          worldY >= region.bounds.y &&
-          worldY <= region.bounds.y + region.bounds.h) {
+      if (
+        region.bounds &&
+        worldX >= region.bounds.x &&
+        worldX <= region.bounds.x + region.bounds.w &&
+        worldY >= region.bounds.y &&
+        worldY <= region.bounds.y + region.bounds.h
+      ) {
         clicked = key;
       }
     });
@@ -289,11 +295,13 @@ class WorldPage {
 
     let hovered = null;
     Object.entries(this.regions).forEach(([key, region]) => {
-      if (region.bounds &&
-          worldX >= region.bounds.x &&
-          worldX <= region.bounds.x + region.bounds.w &&
-          worldY >= region.bounds.y &&
-          worldY <= region.bounds.y + region.bounds.h) {
+      if (
+        region.bounds &&
+        worldX >= region.bounds.x &&
+        worldX <= region.bounds.x + region.bounds.w &&
+        worldY >= region.bounds.y &&
+        worldY <= region.bounds.y + region.bounds.h
+      ) {
         hovered = key;
       }
     });
@@ -302,19 +310,19 @@ class WorldPage {
     this.renderMap();
 
     // Show tooltip
-    const tooltip = document.getElementById('worldMapTooltip');
+    const tooltip = document.getElementById("worldMapTooltip");
     if (tooltip && hovered && this.regions[hovered]) {
       const region = this.regions[hovered];
-      tooltip.style.display = 'block';
+      tooltip.style.display = "block";
       tooltip.style.left = `${e.clientX - rect.left + 16}px`;
       tooltip.style.top = `${e.clientY - rect.top - 16}px`;
       tooltip.innerHTML = `
         <strong>${region.name}</strong><br>
         <small>Tipe: ${region.type} · Level: ${region.minLevel || 1}-${region.maxLevel || 50}</small><br>
-        <small>Monster: ${region.monsters?.join(', ') || 'Tidak ada'}</small>
+        <small>Monster: ${region.monsters?.join(", ") || "Tidak ada"}</small>
       `;
     } else if (tooltip) {
-      tooltip.style.display = 'none';
+      tooltip.style.display = "none";
     }
   }
 
@@ -323,11 +331,12 @@ class WorldPage {
     const region = this.regions[key];
     if (!region) return;
 
-    document.getElementById('regionName').textContent = region.name;
-    document.getElementById('regionBadge').textContent = region.type;
-    document.getElementById('regionBadge').className = `badge badge-${this.getRegionBadgeClass(region.type)}`;
+    document.getElementById("regionName").textContent = region.name;
+    document.getElementById("regionBadge").textContent = region.type;
+    document.getElementById("regionBadge").className =
+      `badge badge-${this.getRegionBadgeClass(region.type)}`;
 
-    document.getElementById('worldRegionInfo').innerHTML = `
+    document.getElementById("worldRegionInfo").innerHTML = `
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:var(--space-4);">
         <div class="stat-card">
           <div class="stat-label">Level Range</div>
@@ -339,19 +348,19 @@ class WorldPage {
         </div>
         <div class="stat-card">
           <div class="stat-label">Monster</div>
-          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.monsters?.join(', ') || 'Tidak ada'}</div>
+          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.monsters?.join(", ") || "Tidak ada"}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">NPC</div>
-          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.npcs?.join(', ') || 'Tidak ada'}</div>
+          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.npcs?.join(", ") || "Tidak ada"}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Sumber Daya</div>
-          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.resources?.join(', ') || 'Tidak ada'}</div>
+          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.resources?.join(", ") || "Tidak ada"}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Dungeon</div>
-          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.dungeons?.join(', ') || 'Tidak ada'}</div>
+          <div class="stat-value" style="font-size:var(--text-sm); font-family:var(--font-body);">${region.dungeons?.join(", ") || "Tidak ada"}</div>
         </div>
       </div>
       <div style="margin-top:var(--space-4); display:flex; gap:var(--space-2); flex-wrap:wrap;">
@@ -363,17 +372,19 @@ class WorldPage {
     `;
 
     // Enable action buttons
-    document.getElementById('worldBtnExplore')?.removeAttribute('disabled');
-    document.getElementById('worldBtnGather')?.removeAttribute('disabled');
-    document.getElementById('worldBtnCraft')?.removeAttribute('disabled');
-    document.getElementById('worldBtnDungeon')?.removeAttribute('disabled');
-    document.getElementById('worldBtnClan')?.removeAttribute('disabled');
-    document.getElementById('worldBtnMarket')?.removeAttribute('disabled');
+    document.getElementById("worldBtnExplore")?.removeAttribute("disabled");
+    document.getElementById("worldBtnGather")?.removeAttribute("disabled");
+    document.getElementById("worldBtnCraft")?.removeAttribute("disabled");
+    document.getElementById("worldBtnDungeon")?.removeAttribute("disabled");
+    document.getElementById("worldBtnClan")?.removeAttribute("disabled");
+    document.getElementById("worldBtnMarket")?.removeAttribute("disabled");
 
     // Add click handlers
-    ['Explore', 'Gather', 'Craft', 'Dungeon'].forEach(action => {
+    ["Explore", "Gather", "Craft", "Dungeon"].forEach((action) => {
       const btn = document.getElementById(`worldBtn${action}`);
-      btn?.addEventListener('click', () => this.regionAction(action.toLowerCase(), key));
+      btn?.addEventListener("click", () =>
+        this.regionAction(action.toLowerCase(), key),
+      );
     });
 
     this.renderMap();
@@ -381,41 +392,53 @@ class WorldPage {
 
   getRegionBadgeClass(type) {
     const classes = {
-      starter: 'success',
-      forest: 'success',
-      mountain: 'warning',
-      ocean: 'info',
-      city: 'primary',
-      snow: 'info',
-      dungeon: 'neutral',
+      starter: "success",
+      forest: "success",
+      mountain: "warning",
+      ocean: "info",
+      city: "primary",
+      snow: "info",
+      dungeon: "neutral",
     };
-    return classes[type] || 'info';
+    return classes[type] || "info";
   }
 
   regionAction(action, regionKey) {
     NauraOS.showToast({
       title: `Aksi: ${action}`,
       message: `Memulai ${action} di ${this.regions[regionKey]?.name || regionKey}...`,
-      type: 'info',
+      type: "info",
     });
     // Would emit socket event here
   }
 
   setupEventListeners() {
-    document.getElementById('worldBtnRefresh')?.addEventListener('click', () => this.loadRegions());
-    document.getElementById('worldBtnFullscreen')?.addEventListener('click', () => this.toggleFullscreen());
-    document.getElementById('worldRegionSelect')?.addEventListener('change', (e) => {
-      if (e.target.value && e.target.value !== 'overview') {
-        this.selectRegion(e.target.value);
-      }
-    });
-    document.getElementById('worldBtnLegend')?.addEventListener('click', () => this.showLegend());
-    document.getElementById('worldBtnTravel')?.addEventListener('click', () => this.openTravelMenu());
-    document.getElementById('worldMapRetry')?.addEventListener('click', () => this.loadRegions());
+    document
+      .getElementById("worldBtnRefresh")
+      ?.addEventListener("click", () => this.loadRegions());
+    document
+      .getElementById("worldBtnFullscreen")
+      ?.addEventListener("click", () => this.toggleFullscreen());
+    document
+      .getElementById("worldRegionSelect")
+      ?.addEventListener("change", (e) => {
+        if (e.target.value && e.target.value !== "overview") {
+          this.selectRegion(e.target.value);
+        }
+      });
+    document
+      .getElementById("worldBtnLegend")
+      ?.addEventListener("click", () => this.showLegend());
+    document
+      .getElementById("worldBtnTravel")
+      ?.addEventListener("click", () => this.openTravelMenu());
+    document
+      .getElementById("worldMapRetry")
+      ?.addEventListener("click", () => this.loadRegions());
   }
 
   toggleFullscreen() {
-    const card = document.querySelector('.stage-card');
+    const card = document.querySelector(".stage-card");
     if (card) {
       if (!document.fullscreenElement) {
         card.requestFullscreen().catch(() => {});
@@ -427,7 +450,7 @@ class WorldPage {
 
   showLegend() {
     NauraOS.showModal({
-      title: 'Legenda Peta',
+      title: "Legenda Peta",
       content: `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:var(--space-3);">
           <div class="card" style="padding:var(--space-3); border-left:4px solid #86efac;">
@@ -460,24 +483,28 @@ class WorldPage {
           </div>
         </div>
       `,
-      actions: [{ label: 'Tutup', variant: 'btn-primary', onClick: () => {} }],
+      actions: [{ label: "Tutup", variant: "btn-primary", onClick: () => {} }],
     });
   }
 
   openTravelMenu() {
     NauraOS.showModal({
-      title: 'Travel Menu',
+      title: "Travel Menu",
       content: `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:var(--space-3);">
-          ${Object.entries(this.regions).map(([key, r]) => `
+          ${Object.entries(this.regions)
+            .map(
+              ([key, r]) => `
             <button type="button" class="btn btn-ghost" style="padding:var(--space-3); text-align:left;" onclick="window.worldPage.selectRegion('${key}'); NauraOS.modal?.close();">
               <div style="font-weight:600; color:var(--ink);">${r.name}</div>
               <div style="font-size:var(--text-xs); color:var(--text-muted);">${r.type} · Lv ${r.minLevel}-${r.maxLevel}</div>
             </button>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </div>
       `,
-      actions: [{ label: 'Batal', variant: 'btn-ghost', onClick: () => {} }],
+      actions: [{ label: "Batal", variant: "btn-ghost", onClick: () => {} }],
     });
   }
 
@@ -488,12 +515,12 @@ class WorldPage {
   }
 
   escapeHtml(text) {
-    const div = document.createElement('div');
+    const div = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   window.worldPage = new WorldPage();
 });

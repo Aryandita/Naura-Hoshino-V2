@@ -25,7 +25,11 @@ const activePanicLockdowns = new Map();
 // 1. GLOBAL EMERGENCY MAINTENANCE
 // ==========================================
 
-async function setGlobalMaintenance(active, reason = "Pemeliharaan sistem berkala", toggledBy = "Owner") {
+async function setGlobalMaintenance(
+  active,
+  reason = "Pemeliharaan sistem berkala",
+  toggledBy = "Owner",
+) {
   const isSettingActive = Boolean(active);
   inMemoryMaintenance.active = isSettingActive;
   inMemoryMaintenance.reason = String(reason).trim();
@@ -39,7 +43,9 @@ async function setGlobalMaintenance(active, reason = "Pemeliharaan sistem berkal
         JSON.stringify(inMemoryMaintenance),
       );
     } catch (err) {
-      logger.warn(`[IncidentService] Gagal simpan status maintenance di Redis: ${err.message}`);
+      logger.warn(
+        `[IncidentService] Gagal simpan status maintenance di Redis: ${err.message}`,
+      );
     }
   }
 
@@ -61,7 +67,9 @@ async function getGlobalMaintenance() {
         inMemoryMaintenance.timestamp = parsed.timestamp;
       }
     } catch (err) {
-      logger.warn(`[IncidentService] Gagal membaca status maintenance di Redis: ${err.message}`);
+      logger.warn(
+        `[IncidentService] Gagal membaca status maintenance di Redis: ${err.message}`,
+      );
     }
   }
 
@@ -91,10 +99,16 @@ async function setModuleKillSwitch(moduleName, disabled, toggledBy = "Owner") {
     try {
       await redisManager.client.set(
         `system:killswitch:${key}`,
-        JSON.stringify({ disabled: isDisabled, toggledBy, timestamp: new Date() }),
+        JSON.stringify({
+          disabled: isDisabled,
+          toggledBy,
+          timestamp: new Date(),
+        }),
       );
     } catch (err) {
-      logger.warn(`[IncidentService] Gagal simpan killswitch di Redis: ${err.message}`);
+      logger.warn(
+        `[IncidentService] Gagal simpan killswitch di Redis: ${err.message}`,
+      );
     }
   }
 
@@ -115,7 +129,11 @@ function listKilledModules() {
   const result = [];
   for (const [mod, val] of inMemoryKillSwitches.entries()) {
     if (val.disabled) {
-      result.push({ module: mod, toggledBy: val.toggledBy, timestamp: val.timestamp });
+      result.push({
+        module: mod,
+        toggledBy: val.toggledBy,
+        timestamp: val.timestamp,
+      });
     }
   }
   return result;
@@ -193,14 +211,18 @@ async function runDoctorDiagnostic(client = null) {
         name: "Redis Distributed Mutex",
         status: "UP",
         latencyMs: redisLatency,
-        lockStats: redisLockHelper.getLockStats ? redisLockHelper.getLockStats() : null,
+        lockStats: redisLockHelper.getLockStats
+          ? redisLockHelper.getLockStats()
+          : null,
       };
     } else {
       report.pillars.redis = {
         name: "Redis Cache System",
         status: "DEGRADED",
         note: "Offline, menggunakan fallback memory mutex",
-        lockStats: redisLockHelper.getLockStats ? redisLockHelper.getLockStats() : null,
+        lockStats: redisLockHelper.getLockStats
+          ? redisLockHelper.getLockStats()
+          : null,
       };
       if (report.overallStatus === "ALL_SYSTEMS_OPERATIONAL") {
         report.overallStatus = "DEGRADED_PERFORMANCE";
@@ -217,7 +239,9 @@ async function runDoctorDiagnostic(client = null) {
   // 4. Lavalink Audio Cluster
   try {
     const lavalinkClusterManager = require("../managers/lavalinkClusterManager");
-    const nodeStatus = lavalinkClusterManager?.getStatus ? lavalinkClusterManager.getStatus() : null;
+    const nodeStatus = lavalinkClusterManager?.getStatus
+      ? lavalinkClusterManager.getStatus()
+      : null;
     report.pillars.audio = {
       name: "Lavalink Audio Cluster",
       status: "UP",
@@ -331,8 +355,11 @@ async function activatePanicLockdown(guild, activatedBy = "Admin") {
   for (const [, channel] of guild.channels.cache) {
     if (channel.isTextBased() && !channel.isThread()) {
       try {
-        const everyoneOverwrites = channel.permissionOverwrites?.cache?.get(guild.id);
-        const prevAllow = everyoneOverwrites?.allow?.bitfield?.toString() || "0";
+        const everyoneOverwrites = channel.permissionOverwrites?.cache?.get(
+          guild.id,
+        );
+        const prevAllow =
+          everyoneOverwrites?.allow?.bitfield?.toString() || "0";
         const prevDeny = everyoneOverwrites?.deny?.bitfield?.toString() || "0";
         const prevSlowmode = channel.rateLimitPerUser || 0;
 
@@ -357,7 +384,9 @@ async function activatePanicLockdown(guild, activatedBy = "Admin") {
 
         affectedChannels++;
       } catch (err) {
-        logger.warn(`[PanicLockdown] Gagal mengunci channel ${channel.name}: ${err.message}`);
+        logger.warn(
+          `[PanicLockdown] Gagal mengunci channel ${channel.name}: ${err.message}`,
+        );
       }
     }
   }
@@ -405,7 +434,9 @@ async function restorePanicLockdown(guild, restoredBy = "Admin") {
           restoredChannels++;
         }
       } catch (err) {
-        logger.warn(`[PanicLockdown] Gagal memulihkan channel ${item.channelId}: ${err.message}`);
+        logger.warn(
+          `[PanicLockdown] Gagal memulihkan channel ${item.channelId}: ${err.message}`,
+        );
       }
     }
     activePanicLockdowns.delete(guild.id);

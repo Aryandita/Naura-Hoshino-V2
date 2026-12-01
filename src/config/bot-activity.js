@@ -44,10 +44,10 @@ module.exports = {
   // ═══════════════════════════════════════════════════════════════════
   // 🎵 SPOTIFY INTEGRATION CONFIGURATION
   // ═══════════════════════════════════════════════════════════════════
-  
+
   spotify: {
     enabled: true,
-    
+
     // Preset playlists untuk fallback saat tidak ada musik diputar
     playlists: {
       chill: "https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn", // Lofi Beats
@@ -56,7 +56,7 @@ module.exports = {
       gaming: "https://open.spotify.com/playlist/37i9dQZF1DX6J5NfMJS675", // Gaming Mix
       indonesian: "https://open.spotify.com/playlist/37i9dQZF1DXa2EiRgXGjBp", // Indo Hits
     },
-    
+
     // Playlist default berdasarkan time period
     timeBasedPlaylists: {
       morning: "chill",
@@ -64,7 +64,7 @@ module.exports = {
       evening: "gaming",
       night: "chill",
     },
-    
+
     // Template pesan Spotify activity
     templates: {
       nowPlaying: "🎵 Sedang memutar: {track_name}",

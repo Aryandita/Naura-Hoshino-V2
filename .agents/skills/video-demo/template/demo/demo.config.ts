@@ -1,5 +1,5 @@
-import { defineDemo } from 'video-demo/define';
-import { all, attribute, visible } from 'video-demo/ready';
+import { defineDemo } from "video-demo/define";
+import { all, attribute, visible } from "video-demo/ready";
 
 /**
  * The one file that knows this app exists.
@@ -19,7 +19,7 @@ import { all, attribute, visible } from 'video-demo/ready';
 export default defineDemo({
   // TODO: your app's own name. Shows up in the manifest and in the run's own
   // output, and is how a corpus says which app it is of.
-  name: 'TODO',
+  name: "TODO",
 
   // Filming a URL that is already live instead? Replace this whole `build`
   // block with one line — `site: 'https://example.com'` — and then delete
@@ -30,12 +30,12 @@ export default defineDemo({
     // out of package.json rather than paraphrasing it. In a workspace with
     // more than one app, name yours: 'pnpm --filter your-app build', not
     // 'pnpm build'.
-    command: 'TODO: pnpm build',
+    command: "TODO: pnpm build",
     // TODO: the directory the build writes into, relative to this app's own
     // root (one level up from wherever this demo/ folder sits in it). Usually
     // 'build/client' for a Vite/React-Router SPA, 'dist' for a plain Vite app
     // — run the build once by hand and see where it lands.
-    output: 'TODO: build/client',
+    output: "TODO: build/client",
     // TODO: strings or RegExps that must never appear in the built bundle —
     // your production API's real hostname, above all. Find it by grepping
     // the built output for it once, by hand, to confirm it isn't already
@@ -55,15 +55,15 @@ export default defineDemo({
     // and days still ahead in your seeded data — a Wednesday if you're
     // seeding a week. Never the start of an empty week; that reads as an
     // unused account rather than a lived-in one.
-    anchor: 'TODO: 2026-09-16T09:00:00.000Z',
+    anchor: "TODO: 2026-09-16T09:00:00.000Z",
     // TODO: the IANA zone your seeded data is written in, e.g. 'Europe/London'.
-    timezone: 'TODO',
-    locale: 'en-US',
+    timezone: "TODO",
+    locale: "en-US",
   },
 
   // Each scene films once per theme, so start with the one you actually
   // ship and widen it only once scenes are stable.
-  themes: ['dark'],
+  themes: ["dark"],
 
   // TODO: every localStorage entry your app's own boot script reads
   // synchronously, before the framework mounts — so a themed scene never
@@ -82,13 +82,13 @@ export default defineDemo({
     // Required, and conventionally the signed-in shell.
     app: {
       // TODO: where the app boots for a signed-in viewer.
-      path: '/',
+      path: "/",
       // TODO: replace with real readiness checks — see studio/ready.ts.
       // "Visible" alone is rarely enough: prefer an attribute the app sets
       // itself once its data has actually landed.
       ready: all(
-        visible('TODO: some-test-id'),
-        attribute('TODO: some-test-id', 'data-loaded', 'true')
+        visible("TODO: some-test-id"),
+        attribute("TODO: some-test-id", "data-loaded", "true"),
       ),
     },
     // TODO: one more entry per surface a scene opens that isn't `app` — a
@@ -115,7 +115,7 @@ export default defineDemo({
    * only the runner ever evaluates it, so `mock.ts` may import anything
    * Playwright can load.
    */
-  mock: (page, ctx) => import('./mock.ts').then((made) => made.mock(page, ctx)),
+  mock: (page, ctx) => import("./mock.ts").then((made) => made.mock(page, ctx)),
 
   // Optional. Uncomment once a line is actually mispronounced; never
   // speculatively.
@@ -127,5 +127,5 @@ export default defineDemo({
   // scene not listed here falls to the end, so adding one costs nothing.
   // Whether to build the tour file at all is DEMO_TOUR=0, not this.
   // TODO: list your scenes in the order a newcomer should meet them.
-  tour: ['smoke'],
+  tour: ["smoke"],
 });

@@ -13,19 +13,62 @@ const MAX_DISCORD_BYTES = 256 * 1024; // 256 KB (262,144 bytes)
 
 const EXPECTED_PNG_KEYS = [
   // A. Core & System (8)
-  "naura_core", "naura_ping", "naura_uptime", "naura_cpu", "naura_ram", "naura_shard", "naura_lang", "naura_donate",
+  "naura_core",
+  "naura_ping",
+  "naura_uptime",
+  "naura_cpu",
+  "naura_ram",
+  "naura_shard",
+  "naura_lang",
+  "naura_donate",
   // B. AI & ML (6)
-  "ai_sparkle", "ai_thinking", "ai_vision", "ai_voice", "ai_openrouter", "ai_vip_fast",
+  "ai_sparkle",
+  "ai_thinking",
+  "ai_vision",
+  "ai_voice",
+  "ai_openrouter",
+  "ai_vip_fast",
   // C. Arcade & Education (9)
-  "arcade_hub", "arcade_dice", "arcade_card", "arcade_duel", "arcade_target", "edu_math", "edu_map", "edu_flag", "edu_word",
+  "arcade_hub",
+  "arcade_dice",
+  "arcade_card",
+  "arcade_duel",
+  "arcade_target",
+  "edu_math",
+  "edu_map",
+  "edu_flag",
+  "edu_word",
   // D. Economy & Business (6)
-  "eco_cash", "eco_bank", "eco_shop", "eco_work", "eco_heist", "eco_trade",
+  "eco_cash",
+  "eco_bank",
+  "eco_shop",
+  "eco_work",
+  "eco_heist",
+  "eco_trade",
   // E. Moderation & Admin (7)
-  "mod_shield", "mod_warn", "mod_mute", "mod_kick", "mod_ban", "mod_lock", "mod_ticket",
+  "mod_shield",
+  "mod_warn",
+  "mod_mute",
+  "mod_kick",
+  "mod_ban",
+  "mod_lock",
+  "mod_ticket",
   // F. Music & Media (6)
-  "music_play", "music_pause", "music_skip", "music_queue", "music_bass", "music_disc",
+  "music_play",
+  "music_pause",
+  "music_skip",
+  "music_queue",
+  "music_bass",
+  "music_disc",
   // G. Utility & 3rd Party (8)
-  "mc_pickaxe", "mc_steve", "mc_ping", "weather_sun", "weather_rain", "media_anime", "media_movie", "dl_cobalt",
+  "mc_pickaxe",
+  "mc_steve",
+  "mc_ping",
+  "weather_sun",
+  "weather_rain",
+  "media_anime",
+  "media_movie",
+  "dl_cobalt",
 ];
 
 const EXPECTED_GIF_KEYS = [
@@ -45,7 +88,11 @@ const EXPECTED_GIF_KEYS = [
 ];
 
 test("M2: All 50 Category Static PNG Emojis exist and meet constraints", async (t) => {
-  assert.equal(EXPECTED_PNG_KEYS.length, 50, "Total category emojis must be exactly 50");
+  assert.equal(
+    EXPECTED_PNG_KEYS.length,
+    50,
+    "Total category emojis must be exactly 50",
+  );
 
   for (const key of EXPECTED_PNG_KEYS) {
     await t.test(`Verify category PNG: ${key}.png`, () => {
@@ -59,7 +106,7 @@ test("M2: All 50 Category Static PNG Emojis exist and meet constraints", async (
       assert.ok(sizeBytes > 0, `File ${key}.png must not be empty`);
       assert.ok(
         sizeBytes < MAX_DISCORD_BYTES,
-        `File ${key}.png size (${(sizeBytes / 1024).toFixed(1)} KB) must be < 256 KB`
+        `File ${key}.png size (${(sizeBytes / 1024).toFixed(1)} KB) must be < 256 KB`,
       );
 
       // PNG Header Verification
@@ -67,7 +114,7 @@ test("M2: All 50 Category Static PNG Emojis exist and meet constraints", async (
       assert.deepEqual(
         pngSignature,
         Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-        `File ${key}.png must have valid PNG magic signature`
+        `File ${key}.png must have valid PNG magic signature`,
       );
 
       const width = buffer.readUInt32BE(16);
@@ -78,13 +125,21 @@ test("M2: All 50 Category Static PNG Emojis exist and meet constraints", async (
       assert.equal(width, 128, `Width of ${key}.png must be exactly 128 px`);
       assert.equal(height, 128, `Height of ${key}.png must be exactly 128 px`);
       assert.equal(bitDepth, 8, `Bit depth of ${key}.png must be 8-bit`);
-      assert.equal(colorType, 6, `Color type of ${key}.png must be 6 (RGBA with alpha channel)`);
+      assert.equal(
+        colorType,
+        6,
+        `Color type of ${key}.png must be 6 (RGBA with alpha channel)`,
+      );
     });
   }
 });
 
 test("M2: All 13 Action Animated GIF Emojis exist and meet constraints", async (t) => {
-  assert.equal(EXPECTED_GIF_KEYS.length, 13, "Total action animated GIFs must be exactly 13");
+  assert.equal(
+    EXPECTED_GIF_KEYS.length,
+    13,
+    "Total action animated GIFs must be exactly 13",
+  );
 
   for (const key of EXPECTED_GIF_KEYS) {
     await t.test(`Verify action GIF: ${key}.gif`, () => {
@@ -97,14 +152,14 @@ test("M2: All 13 Action Animated GIF Emojis exist and meet constraints", async (
       assert.ok(sizeBytes > 0, `File ${key}.gif must not be empty`);
       assert.ok(
         sizeBytes < MAX_DISCORD_BYTES,
-        `File ${key}.gif size (${(sizeBytes / 1024).toFixed(1)} KB) must be < 256 KB`
+        `File ${key}.gif size (${(sizeBytes / 1024).toFixed(1)} KB) must be < 256 KB`,
       );
 
       // GIF Header Verification (GIF89a)
       const gifHeader = buffer.subarray(0, 6).toString("ascii");
       assert.ok(
         gifHeader === "GIF89a" || gifHeader === "GIF87a",
-        `File ${key}.gif must have valid GIF header (found ${gifHeader})`
+        `File ${key}.gif must have valid GIF header (found ${gifHeader})`,
       );
 
       const width = buffer.readUInt16LE(6);
@@ -117,16 +172,32 @@ test("M2: All 13 Action Animated GIF Emojis exist and meet constraints", async (
 });
 
 test("M2: Generator Definition Parity and Completeness", () => {
-  assert.equal(CATEGORY_EMOJIS.length, 50, "CATEGORY_EMOJIS definition array must have 50 items");
+  assert.equal(
+    CATEGORY_EMOJIS.length,
+    50,
+    "CATEGORY_EMOJIS definition array must have 50 items",
+  );
 
   const definedKeys = new Set(CATEGORY_EMOJIS.map((e) => e.key));
   for (const key of EXPECTED_PNG_KEYS) {
-    assert.ok(definedKeys.has(key), `Key ${key} must be defined in generator array`);
+    assert.ok(
+      definedKeys.has(key),
+      `Key ${key} must be defined in generator array`,
+    );
   }
 
-  const animatedKeys = CATEGORY_EMOJIS.filter((e) => e.animated).map((e) => e.key);
-  assert.equal(animatedKeys.length, 13, "Animated category emojis count must be 13");
+  const animatedKeys = CATEGORY_EMOJIS.filter((e) => e.animated).map(
+    (e) => e.key,
+  );
+  assert.equal(
+    animatedKeys.length,
+    13,
+    "Animated category emojis count must be 13",
+  );
   for (const key of EXPECTED_GIF_KEYS) {
-    assert.ok(animatedKeys.includes(key), `Animated key ${key} must be marked animated in generator`);
+    assert.ok(
+      animatedKeys.includes(key),
+      `Animated key ${key} must be marked animated in generator`,
+    );
   }
 });

@@ -66,7 +66,8 @@ const C = {
  */
 function displayAsciiArtBanner() {
   const botVer = env.BOT_VERSION || "2.5.0";
-  const shardTxt = env.SHARD_ID != null ? `Shard #${env.SHARD_ID}` : "Standalone";
+  const shardTxt =
+    env.SHARD_ID != null ? `Shard #${env.SHARD_ID}` : "Standalone";
 
   const lines = [
     `${C.brightCyan}╔══════════════════════════════════════════════════════════════════════════════╗${C.reset}`,
@@ -110,7 +111,11 @@ function colorizeLogLine(rawLine) {
   if (!rawLine) return "";
 
   // Garis separator pembuka sesi / ASCII Banner
-  if (rawLine.startsWith("==") || rawLine.startsWith("╔═") || rawLine.startsWith("╚═")) {
+  if (
+    rawLine.startsWith("==") ||
+    rawLine.startsWith("╔═") ||
+    rawLine.startsWith("╚═")
+  ) {
     return `${C.brightCyan}${rawLine}${C.reset}`;
   }
   if (rawLine.includes("██╗") || rawLine.includes("NAURA HOSHINO")) {
@@ -118,7 +123,9 @@ function colorizeLogLine(rawLine) {
   }
 
   // Baris log terstruktur: [YYYY-MM-DD HH:mm:ss.SSS] [LEVEL   ] [Origin: ...] Message
-  const match = rawLine.match(/^\[(.*?)\]\s+\[([A-Z]+)\s*\](?:\s+\[Origin:\s*(.*?)\])?\s*(.*)$/);
+  const match = rawLine.match(
+    /^\[(.*?)\]\s+\[([A-Z]+)\s*\](?:\s+\[Origin:\s*(.*?)\])?\s*(.*)$/,
+  );
   if (match) {
     const timestamp = match[1];
     const level = match[2];
@@ -191,8 +198,12 @@ function colorizeLogLine(rawLine) {
  * @param {object} filterOptions
  */
 function startFollowMode(filePath, filterOptions) {
-  console.log(`${C.green}⚡ Memulai mode pantau real-time (Live Tail)...${C.reset}`);
-  console.log(`${C.dim}Menunggu baris log baru di ${filePath} (Tekan Ctrl+C untuk berhenti)${C.reset}\n`);
+  console.log(
+    `${C.green}⚡ Memulai mode pantau real-time (Live Tail)...${C.reset}`,
+  );
+  console.log(
+    `${C.dim}Menunggu baris log baru di ${filePath} (Tekan Ctrl+C untuk berhenti)${C.reset}\n`,
+  );
 
   let currentSize = 0;
   if (fs.existsSync(filePath)) {
@@ -252,20 +263,34 @@ function startFollowMode(filePath, filterOptions) {
  * Menampilkan panduan bantuan CLI.
  */
 function printHelp() {
-  console.log(`${C.bold}${C.brightCyan}Naura Hoshino V2 - Centralized Log Monitor${C.reset}`);
+  console.log(
+    `${C.bold}${C.brightCyan}Naura Hoshino V2 - Centralized Log Monitor${C.reset}`,
+  );
   console.log(`\n${C.white}Perintah & Penggunaan:${C.reset}`);
   console.log(`  node scripts/view-logs.js [opsi]`);
   console.log(`  npm run logs                 Tampilkan 50 log terakhir`);
-  console.log(`  npm run logs:tail            Pantau log langsung (streaming tail)`);
+  console.log(
+    `  npm run logs:tail            Pantau log langsung (streaming tail)`,
+  );
   console.log(`  npm run logs:errors          Tampilkan hanya daftar galat`);
   console.log(`\n${C.white}Opsi Argumen:${C.reset}`);
   console.log(`  --tail, -n <angka>   Jumlah baris yang diambil (default: 50)`);
-  console.log(`  --level, -l <level>  Filter level: error, warn, info, system, audio, db, debug`);
+  console.log(
+    `  --level, -l <level>  Filter level: error, warn, info, system, audio, db, debug`,
+  );
   console.log(`  --errors             Shortcut cepat untuk --level error`);
-  console.log(`  --search, -s <teks>  Cari pesan yang memuat kata kunci tertentu`);
-  console.log(`  --follow, -f         Pantau penambahan baris secara langsung (live tail)`);
-  console.log(`  --stats              Tampilkan hanya kartu statistik file log`);
-  console.log(`  --clear              Arsipkan dan buat file log terpusat baru`);
+  console.log(
+    `  --search, -s <teks>  Cari pesan yang memuat kata kunci tertentu`,
+  );
+  console.log(
+    `  --follow, -f         Pantau penambahan baris secara langsung (live tail)`,
+  );
+  console.log(
+    `  --stats              Tampilkan hanya kartu statistik file log`,
+  );
+  console.log(
+    `  --clear              Arsipkan dan buat file log terpusat baru`,
+  );
   console.log(`  --all, -a            Tampilkan seluruh entri dari awal`);
   console.log(`  --help, -h           Tampilkan informasi bantuan ini\n`);
 }
@@ -326,7 +351,9 @@ function main() {
 
   if (isClear) {
     clearLogs();
-    console.log(`${C.green}✔ File log terpusat berhasil diarsipkan dan dibersihkan.${C.reset}\n`);
+    console.log(
+      `${C.green}✔ File log terpusat berhasil diarsipkan dan dibersihkan.${C.reset}\n`,
+    );
     return;
   }
 
@@ -338,7 +365,9 @@ function main() {
   const logFile = getLogFilePath();
   if (!fs.existsSync(logFile)) {
     console.log(`${C.yellow}ℹ️ File logs/naura.log belum terbentuk.${C.reset}`);
-    console.log(`${C.dim}Menjalankan logger uji coba untuk inisialisasi awal...${C.reset}`);
+    console.log(
+      `${C.dim}Menjalankan logger uji coba untuk inisialisasi awal...${C.reset}`,
+    );
     logger.system("Inisialisasi monitor log terpusat via scripts/view-logs.js");
   }
 
@@ -367,17 +396,25 @@ function main() {
     }
 
     if (lines.length === 0) {
-      console.log(`${C.dim}(Tidak ada entri log yang cocok dengan kriteria filter)${C.reset}\n`);
+      console.log(
+        `${C.dim}(Tidak ada entri log yang cocok dengan kriteria filter)${C.reset}\n`,
+      );
       return;
     }
 
-    console.log(`${C.dim}── Menampilkan ${lines.length} baris log terbaru ──${C.reset}\n`);
+    console.log(
+      `${C.dim}── Menampilkan ${lines.length} baris log terbaru ──${C.reset}\n`,
+    );
     for (const line of lines) {
       console.log(colorizeLogLine(line));
     }
-    console.log(`\n${C.dim}── Akhir dari log terpusat (Gunakan --follow atau -f untuk live monitoring) ──${C.reset}\n`);
+    console.log(
+      `\n${C.dim}── Akhir dari log terpusat (Gunakan --follow atau -f untuk live monitoring) ──${C.reset}\n`,
+    );
   } catch (readErr) {
-    console.error(`${C.red}✖ Gagal membaca file log: ${readErr.message}${C.reset}\n`);
+    console.error(
+      `${C.red}✖ Gagal membaca file log: ${readErr.message}${C.reset}\n`,
+    );
   }
 }
 

@@ -25,7 +25,10 @@ const { getColorInt } = require("../config/tokens/designTokens");
 const languageManager = require("../managers/languageManager");
 const commandRegistry = require("../services/commandRegistry");
 const { findClosestCommand } = require("../utils/levenshteinSuggest");
-const { buildContainerV2, buildErrorContainerV2 } = require("../utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../utils/NauraContainerBuilder");
 
 // ============================================================================
 // CONSTANTS - Named values for clarity and maintainability
@@ -33,8 +36,19 @@ const { buildContainerV2, buildErrorContainerV2 } = require("../utils/NauraConta
 
 /** Default category keys if registry unavailable */
 const HELP_CATEGORY_KEYS = [
-  "core", "music", "survival", "card", "ai", "leveling",
-  "arcade", "fun", "utility", "premium", "naura", "admin", "modmail",
+  "core",
+  "music",
+  "survival",
+  "card",
+  "ai",
+  "leveling",
+  "arcade",
+  "fun",
+  "utility",
+  "premium",
+  "naura",
+  "admin",
+  "modmail",
 ];
 
 /** Pagination settings */
@@ -74,7 +88,9 @@ function getEmojiWithFallback(name, fallback) {
  */
 function isEnglishLanguage(langInput) {
   const lang = resolveLanguage(langInput);
-  return Boolean(lang && (lang.LANG_CODE === "en" || lang.HELP_TITLE?.includes("Help")));
+  return Boolean(
+    lang && (lang.LANG_CODE === "en" || lang.HELP_TITLE?.includes("Help")),
+  );
 }
 
 /**
@@ -160,9 +176,10 @@ function formatCommandLine(cmd) {
       .map((s) => s.name)
       .slice(0, MAX_SUBCOMMANDS_DISPLAYED)
       .join(", ");
-    const more = cmd.subcommands.length > MAX_SUBCOMMANDS_DISPLAYED
-      ? ` +${cmd.subcommands.length - MAX_SUBCOMMANDS_DISPLAYED}`
-      : "";
+    const more =
+      cmd.subcommands.length > MAX_SUBCOMMANDS_DISPLAYED
+        ? ` +${cmd.subcommands.length - MAX_SUBCOMMANDS_DISPLAYED}`
+        : "";
     line += ` *(${cmd.subcommands.length} aksi: ${subNames}${more})* : ${cmd.description}`;
   } else if (Array.isArray(cmd.options) && cmd.options.length > 0) {
     line = `• **\`${cmd.syntax}\`** : ${cmd.description}`;
@@ -207,7 +224,8 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_MUSIC_LABEL",
     descKey: "HELP_CAT_MUSIC_DESC",
     contentKey: "HELP_CONTENT_MUSIC",
-    labelFn: (isEn) => isEn ? "⭐ Music & Audio (Popular)" : "⭐ Musik & Audio (Populer)",
+    labelFn: (isEn) =>
+      isEn ? "⭐ Music & Audio (Popular)" : "⭐ Musik & Audio (Populer)",
   },
   {
     id: "survival",
@@ -216,9 +234,10 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_SURVIVAL_LABEL",
     descKey: "HELP_CAT_SURVIVAL_DESC",
     contentKey: "HELP_CONTENT_SURVIVAL",
-    labelFn: (isEn) => isEn
-      ? "⭐ RPG Survival & Economy (Featured)"
-      : "⭐ RPG Survival & Ekonomi (Rekomendasi)",
+    labelFn: (isEn) =>
+      isEn
+        ? "⭐ RPG Survival & Economy (Featured)"
+        : "⭐ RPG Survival & Ekonomi (Rekomendasi)",
   },
   {
     id: "card",
@@ -227,10 +246,11 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_CARD_LABEL",
     descKey: "HELP_CAT_CARD_DESC",
     contentKey: "HELP_CONTENT_CARD",
-    labelFn: (isEn) => isEn ? "Card Collection" : "Koleksi Kartu",
-    descFn: (isEn) => isEn
-      ? "Card collection, anime decks, and battles."
-      : "Koleksi kartu anime, fusion, gacha, dan duel kartu.",
+    labelFn: (isEn) => (isEn ? "Card Collection" : "Koleksi Kartu"),
+    descFn: (isEn) =>
+      isEn
+        ? "Card collection, anime decks, and battles."
+        : "Koleksi kartu anime, fusion, gacha, dan duel kartu.",
   },
   {
     id: "ai",
@@ -239,7 +259,7 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_AI_LABEL",
     descKey: "HELP_CAT_AI_DESC",
     contentKey: "HELP_CONTENT_AI",
-    labelFn: (isEn) => isEn ? "🤖 AI Intelligence" : "🤖 Kecerdasan AI",
+    labelFn: (isEn) => (isEn ? "🤖 AI Intelligence" : "🤖 Kecerdasan AI"),
   },
   {
     id: "leveling",
@@ -248,9 +268,10 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_LEVELING_LABEL",
     descKey: "HELP_CAT_LEVELING_DESC",
     contentKey: "HELP_CONTENT_LEVELING",
-    descFn: (isEn) => isEn
-      ? "Server rankings, leaderboard, and rank cards."
-      : "Peringkat server, leaderboard, dan kartu level.",
+    descFn: (isEn) =>
+      isEn
+        ? "Server rankings, leaderboard, and rank cards."
+        : "Peringkat server, leaderboard, dan kartu level.",
   },
   {
     id: "arcade",
@@ -267,10 +288,11 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_FUN_LABEL",
     descKey: "HELP_CAT_FUN_DESC",
     contentKey: "HELP_CONTENT_FUN",
-    labelFn: (isEn) => isEn ? "🎉 Fun & Social" : "🎉 Hiburan & Sosial",
-    descFn: (isEn) => isEn
-      ? "Casual social entertainment without betting or monetary risks."
-      : "Perintah seru-seruan tanpa risiko saldo.",
+    labelFn: (isEn) => (isEn ? "🎉 Fun & Social" : "🎉 Hiburan & Sosial"),
+    descFn: (isEn) =>
+      isEn
+        ? "Casual social entertainment without betting or monetary risks."
+        : "Perintah seru-seruan tanpa risiko saldo.",
   },
   {
     id: "utility",
@@ -279,7 +301,7 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_UTILITY_LABEL",
     descKey: "HELP_CAT_UTILITY_DESC",
     contentKey: "HELP_CONTENT_UTILITY",
-    labelFn: (isEn) => isEn ? "🧰 Utility & Tools" : "🧰 Utilitas & Alat",
+    labelFn: (isEn) => (isEn ? "🧰 Utility & Tools" : "🧰 Utilitas & Alat"),
   },
   {
     id: "premium",
@@ -288,9 +310,10 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_PREMIUM_LABEL",
     descKey: "HELP_CAT_PREMIUM_DESC",
     contentKey: "HELP_CONTENT_PREMIUM",
-    descFn: (isEn) => isEn
-      ? "Subscription benefits, voucher redemption, and perks."
-      : "Informasi langganan, aktivasi voucher, dan benefit khusus.",
+    descFn: (isEn) =>
+      isEn
+        ? "Subscription benefits, voucher redemption, and perks."
+        : "Informasi langganan, aktivasi voucher, dan benefit khusus.",
   },
   {
     id: "naura",
@@ -299,7 +322,7 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_NAURA_LABEL",
     descKey: "HELP_CAT_NAURA_DESC",
     contentKey: "HELP_CONTENT_NAURA",
-    labelFn: (isEn) => isEn ? "🌸 Naura Companion" : "🌸 Companion Naura",
+    labelFn: (isEn) => (isEn ? "🌸 Naura Companion" : "🌸 Companion Naura"),
   },
   {
     id: "admin",
@@ -316,10 +339,11 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_RECOVERY_LABEL",
     descKey: "HELP_CAT_RECOVERY_DESC",
     contentKey: "HELP_CONTENT_RECOVERY",
-    labelFn: (isEn) => isEn ? "Disaster Recovery" : "Pemulihan Bencana",
-    descFn: (isEn) => isEn
-      ? "Emergency recovery tools for mass ban, role restore, and channel backup."
-      : "Alat pemulihan darurat untuk unban massal, restore role, dan backup channel.",
+    labelFn: (isEn) => (isEn ? "Disaster Recovery" : "Pemulihan Bencana"),
+    descFn: (isEn) =>
+      isEn
+        ? "Emergency recovery tools for mass ban, role restore, and channel backup."
+        : "Alat pemulihan darurat untuk unban massal, restore role, dan backup channel.",
   },
   {
     id: "modmail",
@@ -328,10 +352,11 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_MODMAIL_LABEL",
     descKey: "HELP_CAT_MODMAIL_DESC",
     contentKey: "HELP_CONTENT_MODMAIL",
-    labelFn: (isEn) => isEn ? "Modmail & Tickets" : "Modmail & Tiket",
-    descFn: (isEn) => isEn
-      ? "Staff support message system and ticket reporting."
-      : "Layanan bantuan staf dan pelaporan tiket server.",
+    labelFn: (isEn) => (isEn ? "Modmail & Tickets" : "Modmail & Tiket"),
+    descFn: (isEn) =>
+      isEn
+        ? "Staff support message system and ticket reporting."
+        : "Layanan bantuan staf dan pelaporan tiket server.",
   },
 ];
 
@@ -349,7 +374,8 @@ function buildCategoriesFromDefinitions(lang, isEn) {
       ? getEmojiWithFallback(def.emojiKey, def.fallback)
       : def.fallback;
 
-    const label = lang[def.labelKey] || (def.labelFn ? def.labelFn(isEn) : def.id);
+    const label =
+      lang[def.labelKey] || (def.labelFn ? def.labelFn(isEn) : def.id);
     const desc = lang[def.descKey] || (def.descFn ? def.descFn(isEn) : "");
     const content = formatHelpContent(lang[def.contentKey]);
 
@@ -364,7 +390,10 @@ function buildCategoriesFromDefinitions(lang, isEn) {
  * @returns {string[]} Array of category keys
  */
 function getHelpCategoryKeys() {
-  if (commandRegistry && typeof commandRegistry.getCategoryKeys === "function") {
+  if (
+    commandRegistry &&
+    typeof commandRegistry.getCategoryKeys === "function"
+  ) {
     return commandRegistry.getCategoryKeys();
   }
   return HELP_CATEGORY_KEYS;
@@ -389,8 +418,13 @@ function buildHelpCategories(langInput) {
         if (!categories[cat.id]) {
           categories[cat.id] = {
             emoji: cat.emoji || "📁",
-            label: cat.label || (cat.id.charAt(0).toUpperCase() + cat.id.slice(1)),
-            desc: cat.description || (isEn ? `Commands for ${cat.id} module.` : `Kumpulan perintah modul ${cat.id}.`),
+            label:
+              cat.label || cat.id.charAt(0).toUpperCase() + cat.id.slice(1),
+            desc:
+              cat.description ||
+              (isEn
+                ? `Commands for ${cat.id} module.`
+                : `Kumpulan perintah modul ${cat.id}.`),
             content: cat.description || "",
           };
         }
@@ -409,20 +443,35 @@ function buildHelpCategories(langInput) {
  */
 function buildCategoryBanners() {
   return {
-    overview: ui.getBanner("help") || "./assets/general/Utility & Tools Banner.jpeg",
+    overview:
+      ui.getBanner("help") || "./assets/general/Utility & Tools Banner.jpeg",
     core: ui.getBanner("about") || "./assets/core/banner_about.png",
     music: ui.getBanner("music") || "./assets/general/Music Banner.jpeg",
-    survival: ui.getBanner("economy") || "./assets/general/Economy & Market Banner.jpeg",
-    card: ui.getBanner("minigame") || "./assets/general/Minigame & Arcade Banner.jpeg",
+    survival:
+      ui.getBanner("economy") ||
+      "./assets/general/Economy & Market Banner.jpeg",
+    card:
+      ui.getBanner("minigame") ||
+      "./assets/general/Minigame & Arcade Banner.jpeg",
     ai: ui.getBanner("about") || "./assets/core/banner_about.png",
     leveling: ui.getBanner("levelUp") || "./assets/core/levelbg.png",
-    arcade: ui.getBanner("arcade") || ui.getBanner("minigame") || "./assets/general/Minigame & Arcade Banner.jpeg",
-    fun: ui.getBanner("giveaway") || "./assets/general/Giveaway & Event Banner.jpeg",
-    utility: ui.getBanner("utility") || "./assets/general/Utility & Tools Banner.jpeg",
-    premium: ui.getBanner("economy") || "./assets/general/Economy & Market Banner.jpeg",
+    arcade:
+      ui.getBanner("arcade") ||
+      ui.getBanner("minigame") ||
+      "./assets/general/Minigame & Arcade Banner.jpeg",
+    fun:
+      ui.getBanner("giveaway") ||
+      "./assets/general/Giveaway & Event Banner.jpeg",
+    utility:
+      ui.getBanner("utility") || "./assets/general/Utility & Tools Banner.jpeg",
+    premium:
+      ui.getBanner("economy") ||
+      "./assets/general/Economy & Market Banner.jpeg",
     naura: ui.getBanner("about") || "./assets/core/avatar.png",
-    admin: ui.getBanner("admin") || "./assets/general/Admin & Security Banner.jpeg",
-    modmail: ui.getBanner("ticket") || "./assets/general/Support & Ticket Banner.jpeg",
+    admin:
+      ui.getBanner("admin") || "./assets/general/Admin & Security Banner.jpeg",
+    modmail:
+      ui.getBanner("ticket") || "./assets/general/Support & Ticket Banner.jpeg",
   };
 }
 
@@ -467,12 +516,14 @@ function buildHelpPayload(options = {}) {
   // Determine active category
   const activeKey = categoryIndex >= 0 ? categoryKeys[categoryIndex] : null;
   const activeCat = activeKey
-    ? (categories[activeKey] || {
+    ? categories[activeKey] || {
         emoji: "📁",
         label: activeKey.charAt(0).toUpperCase() + activeKey.slice(1),
-        desc: isEn ? `Commands for ${activeKey} module.` : `Kumpulan perintah modul ${activeKey}.`,
+        desc: isEn
+          ? `Commands for ${activeKey} module.`
+          : `Kumpulan perintah modul ${activeKey}.`,
         content: "",
-      })
+      }
     : null;
 
   // Build body content based on context
@@ -509,7 +560,9 @@ function buildHelpPayload(options = {}) {
         isEn
           ? "-# *Tip: Use `/core help command:<name>` for instant syntax lookup.*"
           : "-# *Tips: Gunakan `/core help command:<nama>` untuk melihat detail sintaks perintah.*",
-      ].filter((x) => x != null).join("\n");
+      ]
+        .filter((x) => x != null)
+        .join("\n");
     } else {
       bodyContent = `${activeCat.emoji} **${activeCat.label}**\n\n${activeCat.content}`;
     }
@@ -519,14 +572,19 @@ function buildHelpPayload(options = {}) {
   }
 
   // Build accent color
-  const accentColor = getColorInt("primary", ui.getColor("primary") || "#FFB6C1");
+  const accentColor = getColorInt(
+    "primary",
+    ui.getColor("primary") || "#FFB6C1",
+  );
 
   // Build select menu options
   const selectOptions = [];
   if (activeKey) {
     selectOptions.push({
       label: isEn ? "🏠 Main Overview" : "🏠 Ringkasan Utama",
-      description: isEn ? "Return to the main help home page" : "Kembali ke beranda utama menu bantuan",
+      description: isEn
+        ? "Return to the main help home page"
+        : "Kembali ke beranda utama menu bantuan",
       value: "overview",
       emoji: { name: "🏠" },
     });
@@ -536,7 +594,9 @@ function buildHelpPayload(options = {}) {
     if (key === activeKey) continue;
     const cat = categories[key] || {
       label: key.charAt(0).toUpperCase() + key.slice(1),
-      desc: isEn ? `Commands for ${key} module.` : `Kumpulan perintah modul ${key}.`,
+      desc: isEn
+        ? `Commands for ${key} module.`
+        : `Kumpulan perintah modul ${key}.`,
       emoji: "📁",
     };
     const option = { label: cat.label, description: cat.desc, value: key };
@@ -546,8 +606,12 @@ function buildHelpPayload(options = {}) {
   }
 
   const selectPlaceholder = activeCat
-    ? (isEn ? "Select another category..." : "Pilih menu bantuan lain...")
-    : (isEn ? "Select a help category..." : "Pilih kategori bantuan...");
+    ? isEn
+      ? "Select another category..."
+      : "Pilih menu bantuan lain..."
+    : isEn
+      ? "Select a help category..."
+      : "Pilih kategori bantuan...";
 
   const selectMenu = new StringSelectMenuBuilder()
     .setCustomId("help_category_select")
@@ -559,14 +623,17 @@ function buildHelpPayload(options = {}) {
 
   // Build navigation buttons
   const isFirst = categoryIndex <= 0 && currentSubPage <= 0;
-  const isLast = categoryIndex >= categoryKeys.length - 1 && currentSubPage >= totalSubPages - 1;
+  const isLast =
+    categoryIndex >= categoryKeys.length - 1 &&
+    currentSubPage >= totalSubPages - 1;
   const isOverview = categoryIndex === -1;
 
   let indicatorLabel = "";
   if (isOverview) {
     indicatorLabel = isEn ? "🏠 Overview" : "🏠 Beranda";
   } else if (totalSubPages > 1) {
-    const catLabel = activeKey === "utility" ? (isEn ? "Utility" : "Utilitas") : activeKey;
+    const catLabel =
+      activeKey === "utility" ? (isEn ? "Utility" : "Utilitas") : activeKey;
     indicatorLabel = `📄 ${currentSubPage + 1}/${totalSubPages} (${catLabel})`;
   } else {
     indicatorLabel = `📄 ${categoryIndex + 1} / ${categoryKeys.length}`;
@@ -602,31 +669,46 @@ function buildHelpPayload(options = {}) {
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(disabled || isLast);
 
-  const navRow = new ActionRowBuilder().addComponents(firstBtn, prevBtn, pageIndicator, nextBtn, lastBtn);
+  const navRow = new ActionRowBuilder().addComponents(
+    firstBtn,
+    prevBtn,
+    pageIndicator,
+    nextBtn,
+    lastBtn,
+  );
 
   // Build footer and banner
   const footerText = ui.stripCustomEmojis(ui.getFooter("core"));
   const eHelp = getEmojiWithFallback("help", "📚");
   const categoryBanners = buildCategoryBanners();
   const activeBannerPath = activeKey
-    ? (categoryBanners[activeKey] || categoryBanners.overview)
+    ? categoryBanners[activeKey] || categoryBanners.overview
     : categoryBanners.overview;
   const bannerFilename = `help-banner-${activeKey || "main"}.jpeg`;
   const files = [];
 
   if (activeBannerPath && fs.existsSync(activeBannerPath)) {
-    files.push(new AttachmentBuilder(activeBannerPath, { name: bannerFilename }));
+    files.push(
+      new AttachmentBuilder(activeBannerPath, { name: bannerFilename }),
+    );
   }
 
   // Build container components
   const containerComponents = [
-    { type: COMPONENT_TYPE.TEXT, content: `## ${eHelp} ${lang.HELP_TITLE || "Naura Help System"}` },
+    {
+      type: COMPONENT_TYPE.TEXT,
+      content: `## ${eHelp} ${lang.HELP_TITLE || "Naura Help System"}`,
+    },
     { type: COMPONENT_TYPE.SEPARATOR, divider: true, spacing: 1 },
     { type: COMPONENT_TYPE.TEXT, content: bodyContent },
   ];
 
   if (files.length > 0) {
-    containerComponents.push({ type: COMPONENT_TYPE.SEPARATOR, divider: true, spacing: 1 });
+    containerComponents.push({
+      type: COMPONENT_TYPE.SEPARATOR,
+      divider: true,
+      spacing: 1,
+    });
     containerComponents.push({
       type: COMPONENT_TYPE.MEDIA_GALLERY,
       items: [{ media: { url: `attachment://${bannerFilename}` } }],
@@ -680,8 +762,12 @@ function handleCommandDetailHelp(query, langInput) {
     const allCmds = commandRegistry.getAllCommands().map((c) => c.name);
     const closest = findClosestCommand(query, allCmds, 3);
     const hint = closest
-      ? (isEn ? `Did you mean **\`/${closest.name}\`**?` : `Mungkin maksudmu **\`/${closest.name}\`**?`)
-      : (isEn ? "Type `/core help` to browse all available commands." : "Ketik `/core help` untuk melihat seluruh kategori perintah.");
+      ? isEn
+        ? `Did you mean **\`/${closest.name}\`**?`
+        : `Mungkin maksudmu **\`/${closest.name}\`**?`
+      : isEn
+        ? "Type `/core help` to browse all available commands."
+        : "Ketik `/core help` untuk melihat seluruh kategori perintah.";
 
     return buildErrorContainerV2({
       title: isEn ? "Command Not Found" : "Perintah Tidak Ditemukan",
@@ -694,7 +780,9 @@ function handleCommandDetailHelp(query, langInput) {
 
   // Build command detail lines
   const categoryName = (detail.category || "utility").toUpperCase();
-  const desc = detail.description || (isEn ? "No description provided." : "Tidak ada deskripsi.");
+  const desc =
+    detail.description ||
+    (isEn ? "No description provided." : "Tidak ada deskripsi.");
 
   const lines = [
     `**${isEn ? "Description" : "Deskripsi"}:**\n> ${desc}`,
@@ -708,27 +796,42 @@ function handleCommandDetailHelp(query, langInput) {
     lines.push(`**${isEn ? "Parameters" : "Parameter / Opsi"}:**`);
     for (const opt of detail.options) {
       const req = opt.required
-        ? (isEn ? "Required" : "Wajib")
-        : (isEn ? "Optional" : "Opsional");
-      const choices = Array.isArray(opt.choices) && opt.choices.length > 0
-        ? ` *[${opt.choices.join(", ")}]*`
-        : "";
-      lines.push(`• \`${opt.name}\` (${req}): ${opt.description || "-"}${choices}`);
+        ? isEn
+          ? "Required"
+          : "Wajib"
+        : isEn
+          ? "Optional"
+          : "Opsional";
+      const choices =
+        Array.isArray(opt.choices) && opt.choices.length > 0
+          ? ` *[${opt.choices.join(", ")}]*`
+          : "";
+      lines.push(
+        `• \`${opt.name}\` (${req}): ${opt.description || "-"}${choices}`,
+      );
     }
     lines.push("");
   }
 
   // Add subcommands section
   if (Array.isArray(detail.subcommands) && detail.subcommands.length > 0) {
-    lines.push(`**${isEn ? "Available Subcommands" : "Subcommand Tersedia"} (${detail.subcommands.length}):**`);
+    lines.push(
+      `**${isEn ? "Available Subcommands" : "Subcommand Tersedia"} (${detail.subcommands.length}):**`,
+    );
     for (const sub of detail.subcommands.slice(0, MAX_SUBCOMMANDS_DETAIL)) {
-      const fullCmd = sub.fullName || (sub.group ? `${detail.name} ${sub.group} ${sub.name}` : `${detail.name} ${sub.name}`);
+      const fullCmd =
+        sub.fullName ||
+        (sub.group
+          ? `${detail.name} ${sub.group} ${sub.name}`
+          : `${detail.name} ${sub.name}`);
       lines.push(`• \`/${fullCmd}\` : ${sub.description || "-"}`);
     }
     if (detail.subcommands.length > MAX_SUBCOMMANDS_DETAIL) {
-      lines.push(isEn
-        ? `*...and ${detail.subcommands.length - MAX_SUBCOMMANDS_DETAIL} more subcommands.*`
-        : `*...dan ${detail.subcommands.length - MAX_SUBCOMMANDS_DETAIL} subcommand lainnya.*`);
+      lines.push(
+        isEn
+          ? `*...and ${detail.subcommands.length - MAX_SUBCOMMANDS_DETAIL} more subcommands.*`
+          : `*...dan ${detail.subcommands.length - MAX_SUBCOMMANDS_DETAIL} subcommand lainnya.*`,
+      );
     }
     lines.push("");
   }
@@ -736,15 +839,25 @@ function handleCommandDetailHelp(query, langInput) {
   // Add aliases section
   if (Array.isArray(detail.aliases) && detail.aliases.length > 0) {
     const aliasSlash = detail.aliases.map((a) => `\`/${a}\``).join(", ");
-    const aliasPrefix = detail.aliases.map((a) => `\`${prefix}${a}\``).join(", ");
-    lines.push(`**${isEn ? "Aliases" : "Alias Singkat"}:** ${aliasSlash} · (Prefix: ${aliasPrefix})`);
+    const aliasPrefix = detail.aliases
+      .map((a) => `\`${prefix}${a}\``)
+      .join(", ");
+    lines.push(
+      `**${isEn ? "Aliases" : "Alias Singkat"}:** ${aliasSlash} · (Prefix: ${aliasPrefix})`,
+    );
     lines.push("");
   }
 
   // Add tip footer
-  lines.push(isEn
-    ? "-# *Tip: Use `/core help` or `" + prefix + "help` to return to the interactive guide.*"
-    : "-# *Tips: Gunakan `/core help` atau `" + prefix + "help` untuk kembali ke panduan interaktif.*");
+  lines.push(
+    isEn
+      ? "-# *Tip: Use `/core help` or `" +
+          prefix +
+          "help` to return to the interactive guide.*"
+      : "-# *Tips: Gunakan `/core help` atau `" +
+          prefix +
+          "help` untuk kembali ke panduan interaktif.*",
+  );
 
   return buildContainerV2({
     title: `📌 ${isEn ? "Command Guide" : "Panduan Perintah"}: /${detail.name}`,

@@ -61,7 +61,10 @@ describe("GhostPingTracker Automod Module", () => {
         content: "Menyebut diri sendiri <@user_author>",
         mentions: {
           users: new Map([
-            ["user_author", { id: "user_author", tag: "author#0001", username: "author" }],
+            [
+              "user_author",
+              { id: "user_author", tag: "author#0001", username: "author" },
+            ],
           ]),
           roles: new Map(),
           everyone: false,
@@ -81,7 +84,10 @@ describe("GhostPingTracker Automod Module", () => {
         content: "Halo <@user_target>",
         mentions: {
           users: new Map([
-            ["user_target", { id: "user_target", tag: "target#0002", username: "target" }],
+            [
+              "user_target",
+              { id: "user_target", tag: "target#0002", username: "target" },
+            ],
           ]),
           roles: new Map(),
           everyone: false,
@@ -97,12 +103,20 @@ describe("GhostPingTracker Automod Module", () => {
       const mockMessage = {
         id: "msg_valid_user",
         guild: { id: "guild_1" },
-        author: { id: "user_author", tag: "author#0001", username: "author", bot: false },
+        author: {
+          id: "user_author",
+          tag: "author#0001",
+          username: "author",
+          bot: false,
+        },
         content: "Halo <@user_target>, cek ini!",
         createdTimestamp: Date.now(),
         mentions: {
           users: new Map([
-            ["user_target", { id: "user_target", tag: "target#0002", username: "target" }],
+            [
+              "user_target",
+              { id: "user_target", tag: "target#0002", username: "target" },
+            ],
           ]),
           roles: new Map(),
           everyone: false,
@@ -124,7 +138,12 @@ describe("GhostPingTracker Automod Module", () => {
       const mockMessage = {
         id: "msg_valid_role",
         guild: { id: "guild_1" },
-        author: { id: "user_author", tag: "author#0001", username: "author", bot: false },
+        author: {
+          id: "user_author",
+          tag: "author#0001",
+          username: "author",
+          bot: false,
+        },
         content: "Perhatian untuk <@&role_vip>",
         createdTimestamp: Date.now(),
         mentions: {
@@ -148,7 +167,12 @@ describe("GhostPingTracker Automod Module", () => {
       const mockMessage = {
         id: "msg_everyone",
         guild: { id: "guild_1" },
-        author: { id: "user_author", tag: "author#0001", username: "author", bot: false },
+        author: {
+          id: "user_author",
+          tag: "author#0001",
+          username: "author",
+          bot: false,
+        },
         content: "@everyone bangun semuanya!",
         createdTimestamp: Date.now(),
         mentions: {
@@ -205,12 +229,20 @@ describe("GhostPingTracker Automod Module", () => {
           fetchAuditLogs: async () => null,
         },
         channel: channelMock,
-        author: { id: "spammer_id", tag: "spammer#0001", username: "spammer", bot: false },
+        author: {
+          id: "spammer_id",
+          tag: "spammer#0001",
+          username: "spammer",
+          bot: false,
+        },
         content: "Woi <@target_id> liat sini cepetan!",
         createdTimestamp: createTime,
         mentions: {
           users: new Map([
-            ["target_id", { id: "target_id", tag: "target#0002", username: "target" }],
+            [
+              "target_id",
+              { id: "target_id", tag: "target#0002", username: "target" },
+            ],
           ]),
           roles: new Map(),
           everyone: false,
@@ -231,7 +263,11 @@ describe("GhostPingTracker Automod Module", () => {
       assert.strictEqual(result.isGhostPing, true);
       assert.ok(result.elapsedSeconds <= 60);
       assert.ok(sentPayload);
-      assert.strictEqual(getTrackedMessage("msg_ghost_1"), null, "Pesan harus dihapus dari cache setelah diproses");
+      assert.strictEqual(
+        getTrackedMessage("msg_ghost_1"),
+        null,
+        "Pesan harus dihapus dari cache setelah diproses",
+      );
     });
 
     it("Mengabaikan pesan yang dihapus setelah melewati ambang batas waktu (> 60s)", async () => {
@@ -326,11 +362,19 @@ describe("GhostPingTracker Automod Module", () => {
           channels: { cache: new Map([["123", { send: async () => {} }]]) },
         },
         channel: channelMock,
-        author: { id: "sneak_user", tag: "sneak#0001", username: "sneak", bot: false },
+        author: {
+          id: "sneak_user",
+          tag: "sneak#0001",
+          username: "sneak",
+          bot: false,
+        },
         content: "Halo <@victim_user>, kamu jelek!",
         mentions: {
           users: new Map([
-            ["victim_user", { id: "victim_user", tag: "victim#0002", username: "victim" }],
+            [
+              "victim_user",
+              { id: "victim_user", tag: "victim#0002", username: "victim" },
+            ],
           ]),
           roles: new Map(),
         },
@@ -343,7 +387,12 @@ describe("GhostPingTracker Automod Module", () => {
           channels: { cache: new Map([["123", { send: async () => {} }]]) },
         },
         channel: channelMock,
-        author: { id: "sneak_user", tag: "sneak#0001", username: "sneak", bot: false },
+        author: {
+          id: "sneak_user",
+          tag: "sneak#0001",
+          username: "sneak",
+          bot: false,
+        },
         content: "Halo, kamu jelek!", // Sebutan victim dihapus secara diam-diam
         mentions: {
           users: new Map(), // Mention kosong

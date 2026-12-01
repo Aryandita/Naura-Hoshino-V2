@@ -9,8 +9,10 @@ const DISCOVERY_TYPES = ["potion", "elixir", "bomb", "buff_food"];
 class AlchemyEngine {
   static async experiment(userId, ingredients) {
     try {
-      if (!ingredients || ingredients.length < 2) return { ok: false, reason: "NEED_MIN_2_INGREDIENTS" };
-      if (ingredients.length > 4) return { ok: false, reason: "MAX_4_INGREDIENTS" };
+      if (!ingredients || ingredients.length < 2)
+        return { ok: false, reason: "NEED_MIN_2_INGREDIENTS" };
+      if (ingredients.length > 4)
+        return { ok: false, reason: "MAX_4_INGREDIENTS" };
 
       const sortedIngredients = [...ingredients].sort();
       const recipeKey = sortedIngredients.join("+");
@@ -19,7 +21,12 @@ class AlchemyEngine {
       const alreadyKnown = knownRecipes[recipeKey];
 
       if (alreadyKnown) {
-        return { ok: true, discovered: false, result: alreadyKnown, fromMemory: true };
+        return {
+          ok: true,
+          discovered: false,
+          result: alreadyKnown,
+          fromMemory: true,
+        };
       }
 
       const success = Math.random() < 0.4;
@@ -79,7 +86,12 @@ class AlchemyEngine {
     try {
       const recipes = await this._getKnownRecipes(userId);
       recipes[recipeKey] = discovery;
-      await redisManager.set(`alchemy_recipes:${userId}`, JSON.stringify(recipes), "EX", 2592000);
+      await redisManager.set(
+        `alchemy_recipes:${userId}`,
+        JSON.stringify(recipes),
+        "EX",
+        2592000,
+      );
     } catch (error) {
       logger.error(`[Alchemy] Record error:`, error);
     }

@@ -5,12 +5,42 @@ const redisManager = require("../managers/redisManager");
 
 const ROTATION_SCHEDULES = [
   { id: "top_earner", label: "Top Earner", category: "wallet", rotationDay: 1 },
-  { id: "top_crafter", label: "Top Crafter", category: "crafting", rotationDay: 2 },
-  { id: "top_explorer", label: "Top Explorer", category: "exploration", rotationDay: 3 },
-  { id: "top_combat", label: "Top Combatant", category: "combat", rotationDay: 4 },
-  { id: "top_collector", label: "Top Collector", category: "collection", rotationDay: 5 },
-  { id: "top_social", label: "Most Social", category: "social", rotationDay: 6 },
-  { id: "top_level", label: "Highest Level", category: "level", rotationDay: 0 },
+  {
+    id: "top_crafter",
+    label: "Top Crafter",
+    category: "crafting",
+    rotationDay: 2,
+  },
+  {
+    id: "top_explorer",
+    label: "Top Explorer",
+    category: "exploration",
+    rotationDay: 3,
+  },
+  {
+    id: "top_combat",
+    label: "Top Combatant",
+    category: "combat",
+    rotationDay: 4,
+  },
+  {
+    id: "top_collector",
+    label: "Top Collector",
+    category: "collection",
+    rotationDay: 5,
+  },
+  {
+    id: "top_social",
+    label: "Most Social",
+    category: "social",
+    rotationDay: 6,
+  },
+  {
+    id: "top_level",
+    label: "Highest Level",
+    category: "level",
+    rotationDay: 0,
+  },
 ];
 
 const WEEK_MS = 604800000;
@@ -23,9 +53,13 @@ class LeaderboardRotationService {
   static getCurrentRotation() {
     const now = new Date();
     const dayOfWeek = now.getDay();
-    const current = ROTATION_SCHEDULES.find((s) => s.rotationDay === dayOfWeek) || ROTATION_SCHEDULES[0];
+    const current =
+      ROTATION_SCHEDULES.find((s) => s.rotationDay === dayOfWeek) ||
+      ROTATION_SCHEDULES[0];
     const nextDay = (dayOfWeek + 1) % 7;
-    const next = ROTATION_SCHEDULES.find((s) => s.rotationDay === nextDay) || ROTATION_SCHEDULES[0];
+    const next =
+      ROTATION_SCHEDULES.find((s) => s.rotationDay === nextDay) ||
+      ROTATION_SCHEDULES[0];
 
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -51,11 +85,18 @@ class LeaderboardRotationService {
 
       const cached = await redisManager.get(cacheKey);
       if (cached) {
-        return { ...JSON.parse(cached), fromCache: true, rotation: rotation.current };
+        return {
+          ...JSON.parse(cached),
+          fromCache: true,
+          rotation: rotation.current,
+        };
       }
 
       const leaderboardService = require("./leaderboardService");
-      const result = await leaderboardService.getLeaderboard(rotation.current.category, { guildId, limit });
+      const result = await leaderboardService.getLeaderboard(
+        rotation.current.category,
+        { guildId, limit },
+      );
 
       const payload = {
         entries: result.entries || [],
@@ -83,11 +124,21 @@ class LeaderboardRotationService {
     try {
       const weekId = Math.floor(Date.now() / WEEK_MS);
       const archiveKey = `leaderboard_archive:${guildId}:${weekId}`;
-      await redisManager.set(archiveKey, JSON.stringify(archiveData), "EX", WEEK_MS * 4 / 1000);
-      logger.info(`[LeaderboardRotation] Archived week ${weekId} for guild ${guildId}`);
+      await redisManager.set(
+        archiveKey,
+        JSON.stringify(archiveData),
+        "EX",
+        (WEEK_MS * 4) / 1000,
+      );
+      logger.info(
+        `[LeaderboardRotation] Archived week ${weekId} for guild ${guildId}`,
+      );
       return { ok: true, weekId };
     } catch (error) {
-      logger.error(`[LeaderboardRotation] Archive error for guild ${guildId}:`, error);
+      logger.error(
+        `[LeaderboardRotation] Archive error for guild ${guildId}:`,
+        error,
+      );
       return { ok: false };
     }
   }

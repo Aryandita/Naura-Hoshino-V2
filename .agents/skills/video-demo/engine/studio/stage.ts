@@ -1,10 +1,10 @@
-import type { Page } from '@playwright/test';
+import type { Page } from "@playwright/test";
 
-import { Actor } from './actor.ts';
-import type { ConfigServer } from './config.ts';
-import { ANCHOR, PINNED, STAGE, TRACE_NAV, demo } from './config.ts';
-import type { Theme } from './define.ts';
-import { installOverlay } from './overlay.ts';
+import { Actor } from "./actor.ts";
+import type { ConfigServer } from "./config.ts";
+import { ANCHOR, PINNED, STAGE, TRACE_NAV, demo } from "./config.ts";
+import type { Theme } from "./define.ts";
+import { installOverlay } from "./overlay.ts";
 
 /**
  * Getting a page into the state a demo is filmed from.
@@ -55,10 +55,10 @@ export type Stage = {
 
 export async function openStage(
   page: Page,
-  options: StageOptions
+  options: StageOptions,
 ): Promise<Stage> {
   const reference = options.reference ?? ANCHOR;
-  const entryName = options.entry ?? 'app';
+  const entryName = options.entry ?? "app";
   const entry = demo.entries[entryName];
   if (!entry) {
     throw new Error(`demo: no entry "${entryName}" in demo.config.ts`);
@@ -67,14 +67,14 @@ export async function openStage(
 
   await page.emulateMedia({
     colorScheme: options.theme,
-    reducedMotion: 'no-preference',
+    reducedMotion: "no-preference",
   });
 
   if (options.preferences && !demo.storage) {
     throw new Error(
-      'demo: a scene passed `preferences`, but demo.config.ts has no `storage`. ' +
-        'Scene preferences are folded in by that function, so without it they ' +
-        'would be silently dropped.'
+      "demo: a scene passed `preferences`, but demo.config.ts has no `storage`. " +
+        "Scene preferences are folded in by that function, so without it they " +
+        "would be silently dropped.",
     );
   }
 
@@ -98,12 +98,12 @@ export async function openStage(
    * into one line.
    */
   if (TRACE_NAV) {
-    page.on('framenavigated', (frame) => {
+    page.on("framenavigated", (frame) => {
       if (frame === page.mainFrame()) {
         process.stdout.write(`    nav  ${frame.url()}\n`);
       }
     });
-    page.on('pageerror', (error) => {
+    page.on("pageerror", (error) => {
       process.stdout.write(`    err  ${error.message.slice(0, 160)}\n`);
     });
   }

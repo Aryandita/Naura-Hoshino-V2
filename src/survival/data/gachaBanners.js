@@ -20,8 +20,7 @@ const BANNERS = {
   gold: {
     id: "gold",
     name: "Gold Mystic Crate",
-    description:
-      "Peti perlengkapan berkelas. Memerlukan Sukamaju Koin (SC).",
+    description: "Peti perlengkapan berkelas. Memerlukan Sukamaju Koin (SC).",
     currency: "starFragments",
     cost: 150,
     pityMax: 40, // Pity di 40 roll = Guarantee Legendary (Higher Rate)
@@ -35,7 +34,8 @@ const BANNERS = {
   premium: {
     id: "premium",
     name: "Diamond Mythic Crate",
-    description: "Peti harta magis misterius. Memerlukan Voucher Beasiswa (VB).",
+    description:
+      "Peti harta magis misterius. Memerlukan Voucher Beasiswa (VB).",
     currency: "coupon",
     cost: 5,
     pityMax: 30, // Pity di 30 roll = Guarantee Mythic

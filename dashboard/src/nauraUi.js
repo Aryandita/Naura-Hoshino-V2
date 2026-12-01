@@ -82,8 +82,7 @@ const DICT = {
     "state.maintenance.body":
       "This module is undergoing maintenance for optimal performance.",
     "state.search.title": "No Results Found",
-    "state.search.body":
-      "No data matched your search query at the moment.",
+    "state.search.body": "No data matched your search query at the moment.",
     "nav.home": "Home",
     "lb.title": "Leaderboard",
     "lb.wealth": "Richest",
@@ -243,7 +242,9 @@ class NauraUIClass {
     if (opts.actionsHtml) {
       actionsHtml = `<div class="naura-state__actions">${opts.actionsHtml}</div>`;
     } else if (opts.retry || kind === "error") {
-      const retryLabel = this.escapeHtml(opts.retryLabel || this.t("common.retry"));
+      const retryLabel = this.escapeHtml(
+        opts.retryLabel || this.t("common.retry"),
+      );
       const retryHandler =
         typeof opts.retry === "string"
           ? this.escapeHtml(opts.retry)
@@ -263,7 +264,9 @@ class NauraUIClass {
         ? "naura-state__btn--primary"
         : "naura-state__btn--ghost";
       const tag = act.href ? "a" : "button";
-      const hrefAttr = act.href ? ` href="${this.escapeHtml(act.href)}"` : ' type="button"';
+      const hrefAttr = act.href
+        ? ` href="${this.escapeHtml(act.href)}"`
+        : ' type="button"';
       const clickAttr = act.onclick ? ` onclick="${act.onclick}"` : "";
       const text = this.escapeHtml(act.text);
       actionsHtml = `

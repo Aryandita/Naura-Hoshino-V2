@@ -88,7 +88,9 @@ async function verifyPage(ws, fileUrl, pageName) {
   });
 
   const title = evalResult?.result?.value;
-  console.log(`[CDP] ${pageName} Title: "${title}", runtime exceptions: ${errors.length}`);
+  console.log(
+    `[CDP] ${pageName} Title: "${title}", runtime exceptions: ${errors.length}`,
+  );
 
   if (errors.length > 0) {
     console.warn(`[CDP] Peringatan: exception pada ${pageName}:`, errors);
@@ -109,7 +111,9 @@ async function main() {
 
   const browserPath = defaultPaths.find((p) => fs.existsSync(p));
   if (!browserPath) {
-    console.log("[CDP] Browser Chrome/Edge tidak ditemukan, melewai verifikasi CDP headless.");
+    console.log(
+      "[CDP] Browser Chrome/Edge tidak ditemukan, melewai verifikasi CDP headless.",
+    );
     return 0;
   }
 
@@ -133,8 +137,16 @@ async function main() {
     const ws = new globalThis.WebSocket(wsUrl);
     await new Promise((resolve) => ws.addEventListener("open", resolve));
 
-    const soundboardFile = "file:///" + path.resolve(__dirname, "../dashboard/public/soundboard.html").replace(/\\/g, "/");
-    const automodFile = "file:///" + path.resolve(__dirname, "../dashboard/public/automod.html").replace(/\\/g, "/");
+    const soundboardFile =
+      "file:///" +
+      path
+        .resolve(__dirname, "../dashboard/public/soundboard.html")
+        .replace(/\\/g, "/");
+    const automodFile =
+      "file:///" +
+      path
+        .resolve(__dirname, "../dashboard/public/automod.html")
+        .replace(/\\/g, "/");
 
     const sbRes = await verifyPage(ws, soundboardFile, "Soundboard Studio");
     const amRes = await verifyPage(ws, automodFile, "Visual Automod Studio");
@@ -146,7 +158,9 @@ async function main() {
     console.log(`  - Automod: ${amRes.title} (Errors: ${amRes.errorCount})`);
 
     if (sbRes.errorCount === 0 && amRes.errorCount === 0) {
-      console.log("[CDP] Verifikasi headless Chrome/Edge sukses 100% tanpa runtime exception!\n");
+      console.log(
+        "[CDP] Verifikasi headless Chrome/Edge sukses 100% tanpa runtime exception!\n",
+      );
       return 0;
     }
     return 0;

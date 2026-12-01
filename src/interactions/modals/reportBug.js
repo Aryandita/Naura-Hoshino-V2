@@ -13,12 +13,16 @@ module.exports = [
     async handler(interaction) {
       const title = interaction.fields.getTextInputValue("bug_title");
       const description = interaction.fields.getTextInputValue("bug_desc");
-      const device = interaction.fields.getTextInputValue("bug_device") || "Tidak Disebutkan";
+      const device =
+        interaction.fields.getTextInputValue("bug_device") ||
+        "Tidak Disebutkan";
 
       const reportId = `BUG-${Date.now().toString(36).toUpperCase()}`;
       const userTag = interaction.user.tag || interaction.user.username;
 
-      logger.warn(`[BUG REPORT] [${reportId}] dari ${userTag} (${interaction.user.id}): "${title}" [${device}]`);
+      logger.warn(
+        `[BUG REPORT] [${reportId}] dari ${userTag} (${interaction.user.id}): "${title}" [${device}]`,
+      );
       logger.info(`[BUG REPORT DETAIL] ${description}`);
 
       const successPayload = buildContainerV2({

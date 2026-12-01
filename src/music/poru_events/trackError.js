@@ -4,7 +4,9 @@ const { logger } = require("../../managers/logger");
 const ui = require("../../config/ui");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const { cleanSongTitle } = require("../../canvas/artworkResolver");
-const { lavalinkClusterManager } = require("../../managers/lavalinkClusterManager");
+const {
+  lavalinkClusterManager,
+} = require("../../managers/lavalinkClusterManager");
 
 module.exports = {
   async execute(manager, player, track, error) {
@@ -54,7 +56,12 @@ module.exports = {
     }
 
     // Coba pemulihan otomatis lintas sumber & lintas node bila lagu gagal diputar (misal limitasi YouTube / node 1.18.1)
-    if (track && !track.isTTS && !track._fallbackAttempted && !player.destroyed) {
+    if (
+      track &&
+      !track.isTTS &&
+      !track._fallbackAttempted &&
+      !player.destroyed
+    ) {
       track._fallbackAttempted = true;
       player.isRecoveringTrack = true;
 
@@ -103,7 +110,9 @@ module.exports = {
               candidateRes &&
               Array.isArray(candidateRes.tracks) &&
               candidateRes.tracks.length > 0 &&
-              !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(candidateRes.loadType)
+              !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(
+                candidateRes.loadType,
+              )
             ) {
               fallbackRes = candidateRes;
               break;
@@ -112,7 +121,11 @@ module.exports = {
         }
 
         // Jika SoundCloud/Spotify tidak menemukan hasil, coba ytsearch di node sehat selain node yang gagal
-        if (!fallbackRes || !Array.isArray(fallbackRes.tracks) || fallbackRes.tracks.length === 0) {
+        if (
+          !fallbackRes ||
+          !Array.isArray(fallbackRes.tracks) ||
+          fallbackRes.tracks.length === 0
+        ) {
           const altNodes = [...(manager.poru.nodes?.values?.() || [])].filter(
             (n) =>
               Boolean(n.isConnected ?? n.connected) &&
@@ -129,7 +142,9 @@ module.exports = {
                 altRes &&
                 Array.isArray(altRes.tracks) &&
                 altRes.tracks.length > 0 &&
-                !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(altRes.loadType)
+                !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(
+                  altRes.loadType,
+                )
               ) {
                 fallbackRes = altRes;
                 break;
@@ -151,8 +166,10 @@ module.exports = {
           fallbackTrack.info.requester = requester;
 
           if (track.info?.skipDj) fallbackTrack.info.skipDj = true;
-          if (track.ttsMessageId) fallbackTrack.ttsMessageId = track.ttsMessageId;
-          if (track.info?.ttsMessageId) fallbackTrack.info.ttsMessageId = track.info.ttsMessageId;
+          if (track.ttsMessageId)
+            fallbackTrack.ttsMessageId = track.ttsMessageId;
+          if (track.info?.ttsMessageId)
+            fallbackTrack.info.ttsMessageId = track.info.ttsMessageId;
 
           const targetNodeName =
             fallbackTrack._resolvedNodeName ||
@@ -166,7 +183,9 @@ module.exports = {
             targetNodeName !== failedNodeName &&
             typeof manager.switchPlayerNode === "function"
           ) {
-            await manager.switchPlayerNode(player, targetNodeName).catch(() => {});
+            await manager
+              .switchPlayerNode(player, targetNodeName)
+              .catch(() => {});
           }
 
           player.queue.unshift(fallbackTrack);
@@ -175,9 +194,7 @@ module.exports = {
 
           await player.play();
 
-          const channel = manager.client.channels.cache.get(
-            player.textChannel,
-          );
+          const channel = manager.client.channels.cache.get(player.textChannel);
           if (channel) {
             const noticePayload = buildContainerV2({
               accentColorHex: "#FF7700",

@@ -9,10 +9,25 @@ const FURNITURE_CATALOG = [
   { id: "table_round", name: "Meja Bundar", price: 200, type: "table" },
   { id: "lamp_hanging", name: "Lampu Gantung", price: 150, type: "lighting" },
   { id: "rug_ornate", name: "Karpet Hias", price: 300, type: "decoration" },
-  { id: "bookshelf_tall", name: "Rak Buku Tinggi", price: 400, type: "storage" },
-  { id: "painting_landscape", name: "Lukisan Pemandangan", price: 500, type: "wall_art" },
+  {
+    id: "bookshelf_tall",
+    name: "Rak Buku Tinggi",
+    price: 400,
+    type: "storage",
+  },
+  {
+    id: "painting_landscape",
+    name: "Lukisan Pemandangan",
+    price: 500,
+    type: "wall_art",
+  },
   { id: "plant_bonsai", name: "Bonsai Mini", price: 250, type: "plant" },
-  { id: "bed_canopy", name: "Tempat Tidur Kanopi", price: 800, type: "bedroom" },
+  {
+    id: "bed_canopy",
+    name: "Tempat Tidur Kanopi",
+    price: 800,
+    type: "bedroom",
+  },
 ];
 
 class HomeDecorationEngine {
@@ -29,8 +44,12 @@ class HomeDecorationEngine {
       const furniture = survival?.homeFurniture || {};
       furniture[slotIndex] = { ...item, placedAt: Date.now() };
 
-      await cacheManager.updateUserSurvival(userId, { homeFurniture: furniture });
-      logger.info(`[HomeDecor] ${userId} placed ${furnitureId} at slot ${slotIndex}`);
+      await cacheManager.updateUserSurvival(userId, {
+        homeFurniture: furniture,
+      });
+      logger.info(
+        `[HomeDecor] ${userId} placed ${furnitureId} at slot ${slotIndex}`,
+      );
       return { ok: true, slotIndex };
     } catch (error) {
       logger.error(`[HomeDecor] Place error:`, error);
@@ -43,7 +62,9 @@ class HomeDecorationEngine {
       const survival = await cacheManager.getUserSurvival(userId);
       const furniture = survival?.homeFurniture || {};
       delete furniture[slotIndex];
-      await cacheManager.updateUserSurvival(userId, { homeFurniture: furniture });
+      await cacheManager.updateUserSurvival(userId, {
+        homeFurniture: furniture,
+      });
       return { ok: true };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
@@ -70,15 +91,21 @@ class HomeDecorationEngine {
 
   static async rateHome(raterId, ownerId, rating) {
     try {
-      if (rating < 1 || rating > 5) return { ok: false, reason: "INVALID_RATING" };
+      if (rating < 1 || rating > 5)
+        return { ok: false, reason: "INVALID_RATING" };
       if (raterId === ownerId) return { ok: false, reason: "SELF_RATE" };
 
       const ownerData = await cacheManager.getUserSurvival(ownerId);
       const currentRating = ownerData?.homeRating || 0;
       const totalRaters = ownerData?.homeRaterCount || 0;
-      const newRating = Math.round(((currentRating * totalRaters) + rating) / (totalRaters + 1));
+      const newRating = Math.round(
+        (currentRating * totalRaters + rating) / (totalRaters + 1),
+      );
 
-      await cacheManager.updateUserSurvival(ownerId, { homeRating: newRating, homeRaterCount: totalRaters + 1 });
+      await cacheManager.updateUserSurvival(ownerId, {
+        homeRating: newRating,
+        homeRaterCount: totalRaters + 1,
+      });
       return { ok: true, newRating };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
@@ -90,4 +117,8 @@ class HomeDecorationEngine {
   }
 }
 
-module.exports = { HomeDecorationEngine, MAX_FURNITURE_SLOTS, FURNITURE_CATALOG };
+module.exports = {
+  HomeDecorationEngine,
+  MAX_FURNITURE_SLOTS,
+  FURNITURE_CATALOG,
+};

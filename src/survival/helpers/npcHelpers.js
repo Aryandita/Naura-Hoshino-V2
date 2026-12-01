@@ -58,7 +58,10 @@ function findPortrait(npc) {
     try {
       if (fs.existsSync(candidate)) return candidate;
     } catch (error) {
-      logger.debug("[npcHelpers:findPortrait] Galat pada rutinitas aplikasi: " + (error?.message || error));
+      logger.debug(
+        "[npcHelpers:findPortrait] Galat pada rutinitas aplikasi: " +
+          (error?.message || error),
+      );
     }
   }
   return null;

@@ -3,7 +3,7 @@
 /**
  * @module work
  * @description Subcommand /survival work - Pekerjaan part-time untuk mendapatkan SC/PD dengan stamina cost.
- * 
+ *
  * Fitur Utama:
  * - Job type selection
  * - Wage calculation berdasarkan INT/stat
@@ -11,7 +11,6 @@
  * - Time advancement
  * - Quest progress increment
  */
-
 
 // ============================================================================
 // CONSTANTS

@@ -48,7 +48,11 @@ module.exports = {
         topTracks: calculateTop5(profile.music_topTrack),
         topServers: calculateTop5(profile.music_topServer),
         topFriends: calculateTop5(profile.music_topFriend),
-        isPremium: Boolean(profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date()),
+        isPremium: Boolean(
+          profile?.isPremium &&
+          profile?.premiumUntil &&
+          new Date(profile.premiumUntil) > new Date(),
+        ),
       };
       const imageBuffer = await canvasWorkerPool.execute("renderMusicProfile", {
         user: target,
@@ -103,7 +107,10 @@ module.exports = {
             tracks = Object.keys(hist.history).slice(0, 10);
           }
         } catch (err) {
-          logger.debug("[profileStats:aura] Operasi audio/voice gagal: " + (err?.message || err));
+          logger.debug(
+            "[profileStats:aura] Operasi audio/voice gagal: " +
+              (err?.message || err),
+          );
         }
       }
 
@@ -114,13 +121,18 @@ module.exports = {
         }
       }
 
-      const avatarUrl = target.displayAvatarURL({ extension: "png", size: 256 });
-      const { auraData, cardBuffer } = await musicAuraService.generateMusicAura({
-        username: target.username,
-        avatarUrl,
-        tracks,
-        guildName: guild?.name || "Server Naura",
+      const avatarUrl = target.displayAvatarURL({
+        extension: "png",
+        size: 256,
       });
+      const { auraData, cardBuffer } = await musicAuraService.generateMusicAura(
+        {
+          username: target.username,
+          avatarUrl,
+          tracks,
+          guildName: guild?.name || "Server Naura",
+        },
+      );
 
       const file = new AttachmentBuilder(cardBuffer, {
         name: "music_aura.png",
@@ -190,7 +202,11 @@ module.exports = {
         topTracks: calculateTop5(profile?.music_topTrack),
         topServers: calculateTop5(profile?.music_topServer),
         topFriends: calculateTop5(profile?.music_topFriend),
-        isPremium: Boolean(profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date()),
+        isPremium: Boolean(
+          profile?.isPremium &&
+          profile?.premiumUntil &&
+          new Date(profile.premiumUntil) > new Date(),
+        ),
       };
 
       const imageBuffer = await canvasWorkerPool.execute({

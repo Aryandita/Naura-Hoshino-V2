@@ -10,7 +10,10 @@ test("VisualNovelRenderer - renderScene() builds valid Components V2 payload wit
     title: "Chapter 1: Awal Mula",
     speakerName: "Ningsih",
     dialog: [
-      { speaker: "Ningsih", text: "Selamat pagi! Cuaca hari ini cerah sekali ya." },
+      {
+        speaker: "Ningsih",
+        text: "Selamat pagi! Cuaca hari ini cerah sekali ya.",
+      },
       { speaker: "Player", text: "Iya, cocok untuk bertani." },
     ],
     choices: [

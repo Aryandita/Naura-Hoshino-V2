@@ -1,8 +1,18 @@
 "use strict";
 
-const { MessageFlags, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
-const { FILTER_PRESETS, applyAudioFilter } = require("../../music/audioFilters");
+const {
+  MessageFlags,
+  ActionRowBuilder,
+  StringSelectMenuBuilder,
+} = require("discord.js");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../utils/NauraContainerBuilder");
+const {
+  FILTER_PRESETS,
+  applyAudioFilter,
+} = require("../../music/audioFilters");
 const ui = require("../../config/ui");
 
 module.exports = [
@@ -30,7 +40,9 @@ module.exports = [
       applyAudioFilter(player, selectedFilter);
       client.musicManager?.updatePanelEmbed?.(player);
 
-      const activePreset = FILTER_PRESETS.find((p) => p.value === selectedFilter) || {
+      const activePreset = FILTER_PRESETS.find(
+        (p) => p.value === selectedFilter,
+      ) || {
         label: selectedFilter.toUpperCase(),
         emoji: "🎛️",
       };

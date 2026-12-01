@@ -3,13 +3,12 @@
 /**
  * @module raidplan
  * @description Subcommand /survival raidplan - Raid planning tool dengan strategy discussion dan role assignment.
- * 
+ *
  * Fitur Utama:
  * - Raid schedule coordination
  * - Role assignment (tank, dps, support)
  * - Strategy notes sharing
  */
-
 
 const {
   buildContainerV2,
@@ -75,7 +74,10 @@ class RaidStrategyPlanner {
       }
     }
 
-    const balanceScore = this._calculateBalanceScore(roleCounts, members.length);
+    const balanceScore = this._calculateBalanceScore(
+      roleCounts,
+      members.length,
+    );
 
     return {
       roleCounts,
@@ -83,7 +85,10 @@ class RaidStrategyPlanner {
       balanceScore,
       hasTank: (roleCounts.tank || 0) > 0,
       hasHealer: (roleCounts.healer || 0) > 0,
-      recommendedAdjustments: this._suggestAdjustments(roleCounts, members.length),
+      recommendedAdjustments: this._suggestAdjustments(
+        roleCounts,
+        members.length,
+      ),
     };
   }
 
@@ -245,7 +250,9 @@ module.exports = {
         bossData,
       );
 
-      const roleBreakdown = Object.entries(result.compositionAnalysis.roleCounts)
+      const roleBreakdown = Object.entries(
+        result.compositionAnalysis.roleCounts,
+      )
         .map(([role, count]) => `• **${role.toUpperCase()}**: ${count}`)
         .join("\n");
 
@@ -257,10 +264,7 @@ module.exports = {
           : "✅ Komposisi party sudah optimal!";
 
       const calloutList = result.callouts
-        .map(
-          (c) =>
-            `[${c.priority.toUpperCase()}] ${c.trigger}: ${c.action}`,
-        )
+        .map((c) => `[${c.priority.toUpperCase()}] ${c.trigger}: ${c.action}`)
         .join("\n");
 
       const payload = buildContainerV2({
@@ -278,7 +282,9 @@ module.exports = {
           `**${ui.getEmoji("mod_warn") || "⚠️"} Risk Level:** ${result.strategy.riskLevel.toUpperCase()}`,
           "",
           `**📋 Battle Phases:**`,
-          result.strategy.phases.map((p, i) => `${i + 1}. ${p.replace(/_/g, " ")}`).join("\n"),
+          result.strategy.phases
+            .map((p, i) => `${i + 1}. ${p.replace(/_/g, " ")}`)
+            .join("\n"),
           "",
           `**🔔 Callouts:**`,
           calloutList,

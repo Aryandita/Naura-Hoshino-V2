@@ -32,15 +32,20 @@ const SUPPORTED_THEMES = [
 module.exports = {
   name: "carbon",
   aliases: ["codeview"],
-  description: "Render potongan kode program menjadi kartu visual editor macOS yang elegan.",
+  description:
+    "Render potongan kode program menjadi kartu visual editor macOS yang elegan.",
 
   data: new SlashCommandBuilder()
     .setName("carbon")
-    .setDescription("📸 Render potongan kode program menjadi kartu visual editor macOS")
+    .setDescription(
+      "📸 Render potongan kode program menjadi kartu visual editor macOS",
+    )
     .addStringOption((opt) =>
       opt
         .setName("code")
-        .setDescription("Potongan kode program yang ingin dirender (maks 2000 karakter)")
+        .setDescription(
+          "Potongan kode program yang ingin dirender (maks 2000 karakter)",
+        )
         .setRequired(true),
     )
     .addStringOption((opt) =>
@@ -83,7 +88,8 @@ module.exports = {
         accentColorHex: ui.getColor("error") || "#EF4444",
         authorName: "Naura Carbon Studio",
         title: "Kode Tidak Boleh Kosong",
-        description: "Silakan masukkan potongan kode sumber yang ingin dirender menjadi kartu visual.",
+        description:
+          "Silakan masukkan potongan kode sumber yang ingin dirender menjadi kartu visual.",
         footerText: ui.getFooter("core"),
       });
       return interaction.reply({
@@ -93,7 +99,9 @@ module.exports = {
     }
 
     // Bersihkan karakter markdown wrapper codeblock jika user memasukkan ```lang ... ```
-    const codeBlockMatch = code.match(/^```(?:[a-zA-Z0-9_-]+)?\r?\n([\s\S]*?)\r?\n?```$/);
+    const codeBlockMatch = code.match(
+      /^```(?:[a-zA-Z0-9_-]+)?\r?\n([\s\S]*?)\r?\n?```$/,
+    );
     if (codeBlockMatch) {
       code = codeBlockMatch[1];
     }
@@ -149,17 +157,20 @@ module.exports = {
         accentColorHex: ui.getColor("error") || "#EF4444",
         authorName: "Naura Carbon Studio",
         title: "Gagal Merender Kode",
-        description: "Terjadi kendala saat memproses rendering gambar kode program. Silakan coba kembali beberapa saat lagi.",
+        description:
+          "Terjadi kendala saat memproses rendering gambar kode program. Silakan coba kembali beberapa saat lagi.",
         footerText: ui.getFooter("core"),
       });
 
       if (interaction.deferred || interaction.replied) {
         await interaction.editReply({ ...errContainer }).catch(() => {});
       } else {
-        await interaction.reply({
-          ...errContainer,
-          flags: MessageFlags.Ephemeral,
-        }).catch(() => {});
+        await interaction
+          .reply({
+            ...errContainer,
+            flags: MessageFlags.Ephemeral,
+          })
+          .catch(() => {});
       }
     }
   },

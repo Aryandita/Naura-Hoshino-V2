@@ -3,22 +3,79 @@
 const PREMIUM_FILTERS = ["nightcore", "vaporwave", "8d", "karaoke"];
 
 const FILTER_PRESETS = [
-  { label: "Normal (Reset)", value: "off", description: "Matikan semua filter DSP", emoji: "📴" },
-  { label: "Bass Boost", value: "bassboost", description: "Dentuman bass bertenaga tinggi", emoji: "🔊" },
-  { label: "Nightcore", value: "nightcore", description: "Kecepatan dan nada lebih tinggi", emoji: "🌙" },
-  { label: "Vaporwave", value: "vaporwave", description: "Tempo lambat santai bernuansa retro reverb", emoji: "🌊" },
-  { label: "8D Audio", value: "8d", description: "Rotasi suara spasial 360 derajat", emoji: "🎧" },
-  { label: "Pop EQ", value: "pop", description: "Optimal untuk vokal dan melodi cerah", emoji: "🎤" },
-  { label: "Soft EQ", value: "soft", description: "Suara hangat dan lembut untuk relaksasi", emoji: "☕" },
-  { label: "Treble & Bass", value: "treblebass", description: "Peningkatan frekuensi rendah dan tinggi", emoji: "⚡" },
-  { label: "Karaoke", value: "karaoke", description: "Meredam vokal utama penyanyi", emoji: "🎶" },
-  { label: "Vibrato", value: "vibrato", description: "Efek getaran gelombang modulasi pitch", emoji: "〰️" },
-  { label: "Tremolo", value: "tremolo", description: "Efek fluktuasi amplitudo ritmis", emoji: "🎸" },
+  {
+    label: "Normal (Reset)",
+    value: "off",
+    description: "Matikan semua filter DSP",
+    emoji: "📴",
+  },
+  {
+    label: "Bass Boost",
+    value: "bassboost",
+    description: "Dentuman bass bertenaga tinggi",
+    emoji: "🔊",
+  },
+  {
+    label: "Nightcore",
+    value: "nightcore",
+    description: "Kecepatan dan nada lebih tinggi",
+    emoji: "🌙",
+  },
+  {
+    label: "Vaporwave",
+    value: "vaporwave",
+    description: "Tempo lambat santai bernuansa retro reverb",
+    emoji: "🌊",
+  },
+  {
+    label: "8D Audio",
+    value: "8d",
+    description: "Rotasi suara spasial 360 derajat",
+    emoji: "🎧",
+  },
+  {
+    label: "Pop EQ",
+    value: "pop",
+    description: "Optimal untuk vokal dan melodi cerah",
+    emoji: "🎤",
+  },
+  {
+    label: "Soft EQ",
+    value: "soft",
+    description: "Suara hangat dan lembut untuk relaksasi",
+    emoji: "☕",
+  },
+  {
+    label: "Treble & Bass",
+    value: "treblebass",
+    description: "Peningkatan frekuensi rendah dan tinggi",
+    emoji: "⚡",
+  },
+  {
+    label: "Karaoke",
+    value: "karaoke",
+    description: "Meredam vokal utama penyanyi",
+    emoji: "🎶",
+  },
+  {
+    label: "Vibrato",
+    value: "vibrato",
+    description: "Efek getaran gelombang modulasi pitch",
+    emoji: "〰️",
+  },
+  {
+    label: "Tremolo",
+    value: "tremolo",
+    description: "Efek fluktuasi amplitudo ritmis",
+    emoji: "🎸",
+  },
 ];
 
 function applyAudioFilter(player, type) {
   if (!player) return false;
-  const normalized = String(type || "").toLowerCase().trim();
+  const normalized = String(type || "")
+    .toLowerCase()
+    .trim();
 
   const applyPayload = (payload, name) => {
     player.currentFilterName = name;
@@ -32,15 +89,25 @@ function applyAudioFilter(player, type) {
       } else {
         player.setFilters(payload);
       }
-    } else if (player.node && player.node.rest && typeof player.node.rest.updatePlayer === "function") {
-      player.node.rest.updatePlayer({
-        guildId: player.guildId,
-        data: { filters: payload || {} },
-      }).catch(() => {});
+    } else if (
+      player.node &&
+      player.node.rest &&
+      typeof player.node.rest.updatePlayer === "function"
+    ) {
+      player.node.rest
+        .updatePlayer({
+          guildId: player.guildId,
+          data: { filters: payload || {} },
+        })
+        .catch(() => {});
     }
   };
 
-  if (normalized === "off" || normalized === "reset" || normalized === "clear") {
+  if (
+    normalized === "off" ||
+    normalized === "reset" ||
+    normalized === "clear"
+  ) {
     applyPayload({}, "Original Audio");
   } else if (normalized === "bassboost") {
     applyPayload(
@@ -67,10 +134,7 @@ function applyAudioFilter(player, type) {
       "Vaporwave Reverb",
     );
   } else if (normalized === "8d") {
-    applyPayload(
-      { rotation: { rotationHz: 0.2 } },
-      "8D Surround",
-    );
+    applyPayload({ rotation: { rotationHz: 0.2 } }, "8D Surround");
   } else if (normalized === "pop") {
     applyPayload(
       {
@@ -141,15 +205,9 @@ function applyAudioFilter(player, type) {
       "Karaoke Mode",
     );
   } else if (normalized === "vibrato") {
-    applyPayload(
-      { vibrato: { frequency: 2.0, depth: 0.5 } },
-      "Vibrato Wave",
-    );
+    applyPayload({ vibrato: { frequency: 2.0, depth: 0.5 } }, "Vibrato Wave");
   } else if (normalized === "tremolo") {
-    applyPayload(
-      { tremolo: { frequency: 2.0, depth: 0.5 } },
-      "Tremolo Rhythm",
-    );
+    applyPayload({ tremolo: { frequency: 2.0, depth: 0.5 } }, "Tremolo Rhythm");
   } else {
     return false;
   }

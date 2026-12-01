@@ -1,6 +1,6 @@
-import { spawn } from 'node:child_process';
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { spawn } from "node:child_process";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
 import {
   ANCHOR,
@@ -12,12 +12,12 @@ import {
   TOUR,
   VIDEO,
   tourIndex,
-} from './config.ts';
-import { previewPage } from './preview.ts';
-import type { GapBucket } from './recorder.ts';
-import { entryDir } from './run-id.ts';
-import type { SceneEntry } from './scene.ts';
-import { voiceMissingMessage, voiceReady } from './voice.ts';
+} from "./config.ts";
+import { previewPage } from "./preview.ts";
+import type { GapBucket } from "./recorder.ts";
+import { entryDir } from "./run-id.ts";
+import type { SceneEntry } from "./scene.ts";
+import { voiceMissingMessage, voiceReady } from "./voice.ts";
 
 /**
  * What happens once every scene is in the can.
@@ -73,16 +73,16 @@ function judgeable(clip: { motionSeconds: number }): boolean {
 
 function run(bin: string, args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'] });
-    let stderr = '';
-    child.stderr?.on('data', (chunk: Buffer) => {
+    const child = spawn(bin, args, { stdio: ["ignore", "ignore", "pipe"] });
+    let stderr = "";
+    child.stderr?.on("data", (chunk: Buffer) => {
       stderr += chunk.toString();
     });
-    child.on('error', reject);
-    child.on('close', (code) =>
+    child.on("error", reject);
+    child.on("close", (code) =>
       code === 0
         ? resolve()
-        : reject(new Error(`${bin} exited ${code}\n${stderr.slice(-1200)}`))
+        : reject(new Error(`${bin} exited ${code}\n${stderr.slice(-1200)}`)),
     );
   });
 }
@@ -92,23 +92,23 @@ async function readEntries(): Promise<SceneEntry[]> {
   const names = await readdir(dir).catch(() => [] as string[]);
   const entries = await Promise.all(
     names
-      .filter((name) => name.endsWith('.json'))
+      .filter((name) => name.endsWith(".json"))
       .map(
         async (name) =>
-          JSON.parse(await readFile(join(dir, name), 'utf8')) as SceneEntry
-      )
+          JSON.parse(await readFile(join(dir, name), "utf8")) as SceneEntry,
+      ),
   );
 
   return entries.sort(
     (left, right) =>
       tourIndex(left.scene) - tourIndex(right.scene) ||
-      left.scene.localeCompare(right.scene)
+      left.scene.localeCompare(right.scene),
   );
 }
 
 async function stitchTour(
   theme: string,
-  clips: string[]
+  clips: string[],
 ): Promise<string | null> {
   if (clips.length < 2) {
     return null;
@@ -117,25 +117,25 @@ async function stitchTour(
   const listPath = join(OUT_DIR, `.tour-${theme}.txt`);
   await writeFile(
     listPath,
-    `${clips.map((clip) => `file '${join(OUT_DIR, clip)}'`).join('\n')}\n`
+    `${clips.map((clip) => `file '${join(OUT_DIR, clip)}'`).join("\n")}\n`,
   );
 
-  const out = join(OUT_DIR, theme, 'full-tour.mp4');
-  await run('ffmpeg', [
-    '-y',
-    '-hide_banner',
-    '-loglevel',
-    'error',
-    '-f',
-    'concat',
-    '-safe',
-    '0',
-    '-i',
+  const out = join(OUT_DIR, theme, "full-tour.mp4");
+  await run("ffmpeg", [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-f",
+    "concat",
+    "-safe",
+    "0",
+    "-i",
     listPath,
-    '-c',
-    'copy',
-    '-movflags',
-    '+faststart',
+    "-c",
+    "copy",
+    "-movflags",
+    "+faststart",
     out,
   ]);
   await rm(listPath, { force: true });
@@ -181,9 +181,9 @@ type ManifestScene = {
  * A re-film of a scene in one theme must not evict the other.
  */
 async function merge(fresh: ManifestScene[]): Promise<ManifestScene[]> {
-  const held = await readFile(join(OUT_DIR, 'manifest.json'), 'utf8')
+  const held = await readFile(join(OUT_DIR, "manifest.json"), "utf8")
     .then(
-      (raw) => (JSON.parse(raw) as { scenes?: ManifestScene[] }).scenes ?? []
+      (raw) => (JSON.parse(raw) as { scenes?: ManifestScene[] }).scenes ?? [],
     )
     .catch(() => [] as ManifestScene[]);
 
@@ -203,7 +203,7 @@ async function merge(fresh: ManifestScene[]): Promise<ManifestScene[]> {
   return [...byScene.values()].sort(
     (left, right) =>
       tourIndex(left.scene) - tourIndex(right.scene) ||
-      left.scene.localeCompare(right.scene)
+      left.scene.localeCompare(right.scene),
   );
 }
 
@@ -216,17 +216,17 @@ export default async function stitch(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
 
   const slow = entries.filter(
-    (entry) => judgeable(entry.clip) && entry.clip.measured < FPS_FLOOR
+    (entry) => judgeable(entry.clip) && entry.clip.measured < FPS_FLOOR,
   );
 
-  process.stdout.write('\n  captured\n');
+  process.stdout.write("\n  captured\n");
   for (const entry of entries) {
     const judged = judgeable(entry.clip);
-    const mark = judged && entry.clip.measured < FPS_FLOOR ? '!' : ' ';
+    const mark = judged && entry.clip.measured < FPS_FLOOR ? "!" : " ";
     const rate = judged
       ? `${entry.clip.measured.toFixed(1).padStart(5)}fps in motion  ` +
         `worst gap ${entry.clip.worstGapMs.toFixed(0).padStart(3)}ms  `
-      : `${'held'.padStart(8)}, barely moves  `;
+      : `${"held".padStart(8)}, barely moves  `;
     process.stdout.write(
       `  ${mark} ${entry.theme.padEnd(5)} ${entry.scene.padEnd(16)} ` +
         rate +
@@ -234,7 +234,7 @@ export default async function stitch(): Promise<void> {
         `${String(entry.clip.frames).padStart(5)} frames  ` +
         `${entry.stills.length} still(s)  ` +
         `${String(entry.clip.spoken).padStart(2)} spoken` +
-        `${entry.clip.overrunSeconds > 0.08 ? ` (+${entry.clip.overrunSeconds.toFixed(1)}s held)` : ''}\n`
+        `${entry.clip.overrunSeconds > 0.08 ? ` (+${entry.clip.overrunSeconds.toFixed(1)}s held)` : ""}\n`,
     );
   }
 
@@ -243,7 +243,7 @@ export default async function stitch(): Promise<void> {
   ]
     .sort(
       (left, right) =>
-        tourIndex(left) - tourIndex(right) || left.localeCompare(right)
+        tourIndex(left) - tourIndex(right) || left.localeCompare(right),
     )
     .map((name) => {
       const shared = entries.find((entry) => entry.scene === name)!;
@@ -271,7 +271,7 @@ export default async function stitch(): Promise<void> {
                 gaps: entry.clip.gapHistogram,
                 spoken: entry.clip.spoken,
               },
-            ])
+            ]),
         ),
       };
     });
@@ -298,10 +298,10 @@ export default async function stitch(): Promise<void> {
   };
 
   await writeFile(
-    join(OUT_DIR, 'manifest.json'),
-    `${JSON.stringify(manifest, null, 2)}\n`
+    join(OUT_DIR, "manifest.json"),
+    `${JSON.stringify(manifest, null, 2)}\n`,
   );
-  await writeFile(join(OUT_DIR, 'index.html'), previewPage());
+  await writeFile(join(OUT_DIR, "index.html"), previewPage());
 
   // This run's directory, which nothing else can see. Not the frame root
   // either: each recorder sweeps its own subdirectory as it finishes, and a
@@ -310,12 +310,12 @@ export default async function stitch(): Promise<void> {
 
   const clipCount = scenes.reduce(
     (total, scene) => total + Object.keys(scene.assets).length,
-    0
+    0,
   );
 
   process.stdout.write(
     `\n  ${OUT_DIR}/manifest.json  (${manifest.scenes.length} scenes, ${clipCount} clips; ${entries.length} filmed this run)\n` +
-      `  ${OUT_DIR}/index.html     open this to look at the corpus\n`
+      `  ${OUT_DIR}/index.html     open this to look at the corpus\n`,
   );
 
   if (!(await voiceReady())) {
@@ -329,9 +329,9 @@ export default async function stitch(): Promise<void> {
         slow
           .map(
             (entry) =>
-              `    ${entry.theme}/${entry.scene} at ${entry.clip.measured.toFixed(1)}fps\n`
+              `    ${entry.theme}/${entry.scene} at ${entry.clip.measured.toFixed(1)}fps\n`,
           )
-          .join('')
+          .join(""),
     );
   }
 }

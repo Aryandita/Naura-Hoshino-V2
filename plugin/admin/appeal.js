@@ -19,7 +19,10 @@
 // DEPENDENCIES
 // ============================================================================
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../src/utils/NauraContainerBuilder");
 const ui = require("../../src/config/ui");
 const appealService = require("../../src/services/appealService");
 
@@ -68,9 +71,10 @@ module.exports = {
       return interaction.editReply(
         buildErrorContainerV2({
           title: `${ui.getEmoji("hmph", "?")} ${lang === "id" ? "Khusus Server" : "Server Only"}`,
-          description: lang === "id" 
-            ? "Banding hanya bisa diajukan di dalam server."
-            : "Appeals can only be submitted inside a server.",
+          description:
+            lang === "id"
+              ? "Banding hanya bisa diajukan di dalam server."
+              : "Appeals can only be submitted inside a server.",
           footerText: ui.getFooter("admin"),
         }),
       );
@@ -100,12 +104,16 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#22c55e",
-        authorName: lang === "id" ? "Sistem Banding Moderasi" : "Moderation Appeal System",
+        authorName:
+          lang === "id"
+            ? "Sistem Banding Moderasi"
+            : "Moderation Appeal System",
         title: `${ui.getEmoji("cheers", "?")} ${lang === "id" ? "Banding Terkirim" : "Appeal Submitted"}`,
         iconURL: interaction.user.displayAvatarURL(),
-        description: lang === "id"
-          ? `Bandingmu telah diterima dan menunggu review dari moderator.\n\n**ID Banding:** \`${result.appeal.id}\`\n**Status:** Menunggu Review\n\nMohon bersabar. Moderator akan meninjau kasusmu secepatnya.`
-          : `Your appeal has been received and is pending moderator review.\n\n**Appeal ID:** \`${result.appeal.id}\`\n**Status:** Pending Review\n\nPlease be patient. Moderators will review your case as soon as possible.`,
+        description:
+          lang === "id"
+            ? `Bandingmu telah diterima dan menunggu review dari moderator.\n\n**ID Banding:** \`${result.appeal.id}\`\n**Status:** Menunggu Review\n\nMohon bersabar. Moderator akan meninjau kasusmu secepatnya.`
+            : `Your appeal has been received and is pending moderator review.\n\n**Appeal ID:** \`${result.appeal.id}\`\n**Status:** Pending Review\n\nPlease be patient. Moderators will review your case as soon as possible.`,
         footerText: ui.getFooter("admin"),
       });
 
@@ -113,7 +121,9 @@ module.exports = {
     } catch (err) {
       const payload = buildErrorContainerV2({
         title: `${ui.getEmoji("hmph", "?")} ${lang === "id" ? "Terjadi Kesalahan" : "Error Occurred"}`,
-        description: err.message || (lang === "id" ? "Coba lagi nanti." : "Please try again later."),
+        description:
+          err.message ||
+          (lang === "id" ? "Coba lagi nanti." : "Please try again later."),
         footerText: ui.getFooter("admin"),
       });
       await interaction.editReply(payload);

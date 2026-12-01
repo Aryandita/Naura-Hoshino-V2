@@ -1,12 +1,12 @@
 /**
  * @module CacheManager
  * @description Write-Behind Caching Layer untuk Naura Hoshino V2
- * 
+ *
  * Sistem caching dua tingkat (L1: In-Memory Write Queue, L2: Redis) yang dirancang
  * untuk menangani beban tinggi dengan minimal query database. Menggunakan pola
  * "Write-Behind" di mana perubahan data dikumpulkan dalam antrean memori dan
  * di-flush ke database secara berkala (setiap 5 detik).
- * 
+ *
  * KEY FEATURES:
  * 1. Write-Behind Queue - Mengurangi load database hingga 80% dengan batching writes
  * 2. Read-Through Cache - Auto-fetch dari DB jika cache miss, lalu simpan ke Redis
@@ -18,21 +18,21 @@
  * 8. Slow Query Detection - Log otomatis untuk query > 100ms
  * 9. Distributed Locking - Via redisLockHelper untuk operasi kritis lintas shard
  * 10. Flush Metrics - Monitoring performa dan history flush operations
- * 
+ *
  * ARCHITECTURE NOTES:
  * - Write Queue: Map<userId, {set: {}, inc: {}}> untuk UserProfile & UserSurvival
  * - Flush Interval: 5000ms (kompromi antara performa dan risiko data loss)
  * - TTL Strategy: Profile=1h, Survival=30m, Guild=5m
  * - Column Validation: Regex SAFE_COLUMN mencegah SQL injection via field names
  * - Debit vs Increment: debit*() untuk pengurangan bersyarat (cek saldo), increment*() untuk akumulasi
- * 
+ *
  * CRITICAL RULES (dari AGENTS.md):
  * 1. Nilai absolut (nama, status) -> update*()
  * 2. Nilai akumulatif (koin, XP) -> increment*()
  * 3. Pengurangan bersyarat -> debit*() (bukan increment negatif!)
  * 4. Kolom JSON -> mutate*Json() dengan row locking
  * 5. Selalu flushAll() saat shutdown
- * 
+ *
  * @see {@link RedisManager} untuk L2 caching layer
  * @see {@link dbManager} untuk koneksi database Sequelize
  * @see {@link src/utils/redisLockHelper.js} untuk distributed locking
@@ -93,7 +93,10 @@ function cloneJson(value) {
   try {
     return structuredClone(value);
   } catch (err) {
-    logger.debug("[cacheManager:cloneJson] Parsing data gagal, menggunakan fallback: " + (err?.message || err));
+    logger.debug(
+      "[cacheManager:cloneJson] Parsing data gagal, menggunakan fallback: " +
+        (err?.message || err),
+    );
   }
   try {
     return JSON.parse(JSON.stringify(value));
@@ -129,19 +132,22 @@ async function measureQuery(queryName, queryFn, thresholdMs = 100) {
   try {
     const result = await queryFn();
     const duration = Date.now() - start;
-    
+
     if (duration > thresholdMs) {
-      logger.warn(`[SLOW QUERY] ${queryName} took ${duration}ms (threshold: ${thresholdMs}ms)`);
+      logger.warn(
+        `[SLOW QUERY] ${queryName} took ${duration}ms (threshold: ${thresholdMs}ms)`,
+      );
     }
-    
+
     return result;
   } catch (error) {
     const duration = Date.now() - start;
-    logger.error(`[QUERY ERROR] ${queryName} failed after ${duration}ms: ${error.message}`);
+    logger.error(
+      `[QUERY ERROR] ${queryName} failed after ${duration}ms: ${error.message}`,
+    );
     throw error;
   }
 }
-
 
 // === SECTION: MAIN CACHE MANAGER CLASS ===
 /**
@@ -422,8 +428,11 @@ class CacheManager {
       const current = await loader();
       if (current) {
         for (const [canonicalField, delta] of Object.entries(canonicalDeltas)) {
-          current[canonicalField] = (Number(current[canonicalField]) || 0) + delta;
-          for (const [alias, target] of Object.entries(CURRENCY_COLUMN_ALIASES)) {
+          current[canonicalField] =
+            (Number(current[canonicalField]) || 0) + delta;
+          for (const [alias, target] of Object.entries(
+            CURRENCY_COLUMN_ALIASES,
+          )) {
             if (target === canonicalField) {
               current[alias] = current[canonicalField];
             }
@@ -650,7 +659,9 @@ class CacheManager {
       try {
         const cachedProfile = await Promise.race([
           redisManager.getCache(cacheKey),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('Redis timeout')), 100))
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Redis timeout")), 100),
+          ),
         ]);
         if (cachedProfile) return cachedProfile;
       } catch (redisError) {
@@ -660,12 +671,14 @@ class CacheManager {
       // 2. Jika tidak ada di Redis, ambil dari Database Utama (findOrCreate)
       // Gunakan paranoid: false agar record yang pernah di-soft-delete dapat dipulihkan
       // tanpa memicu SequelizeUniqueConstraintError pada primary key userId.
-      const [dbProfile] = await measureQuery('getUserProfile.findOrCreate', () =>
-        UserProfile.findOrCreate({
-          where: { userId },
-          paranoid: false,
-          defaults: { userId }, // Provide defaults to speed up creation
-        })
+      const [dbProfile] = await measureQuery(
+        "getUserProfile.findOrCreate",
+        () =>
+          UserProfile.findOrCreate({
+            where: { userId },
+            paranoid: false,
+            defaults: { userId }, // Provide defaults to speed up creation
+          }),
       );
       if (dbProfile) {
         if (dbProfile.deletedAt) {
@@ -673,7 +686,9 @@ class CacheManager {
         }
         const profileData = dbProfile.toJSON();
         // Set cache dengan fire-and-forget untuk tidak blocking response
-        redisManager.setCache(cacheKey, profileData, PROFILE_TTL).catch(() => {});
+        redisManager
+          .setCache(cacheKey, profileData, PROFILE_TTL)
+          .catch(() => {});
         return profileData;
       }
 
@@ -682,26 +697,31 @@ class CacheManager {
       const errMsg =
         error?.errors && Array.isArray(error.errors)
           ? error.errors.map((e) => `${e.path}: ${e.message}`).join(", ")
-          : (error?.message || error);
+          : error?.message || error;
       logger.error(`[CacheManager] Error getUserProfile (${userId}):`, errMsg);
       // Fallback: Jika redis down, tembak DB langsung dengan timeout
       try {
         const [dbProfile] = await Promise.race([
-          measureQuery('getUserProfile.findOrCreate', () =>
+          measureQuery("getUserProfile.findOrCreate", () =>
             UserProfile.findOrCreate({
               where: { userId },
               paranoid: false,
               defaults: { userId },
-            })
+            }),
           ),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('DB timeout')), 5000))
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("DB timeout")), 5000),
+          ),
         ]);
         if (dbProfile && dbProfile.deletedAt) {
           await dbProfile.restore();
         }
         return dbProfile ? dbProfile.toJSON() : null;
       } catch (dbError) {
-        logger.error(`[CacheManager] DB fallback failed for ${userId}:`, dbError.message);
+        logger.error(
+          `[CacheManager] DB fallback failed for ${userId}:`,
+          dbError.message,
+        );
         return null;
       }
     }
@@ -828,7 +848,10 @@ class CacheManager {
       await redisManager.deleteCache(cacheKey);
       return true;
     } catch (error) {
-      logger.error("[CacheManager] Error resetProfileForRebirth:", error.message);
+      logger.error(
+        "[CacheManager] Error resetProfileForRebirth:",
+        error.message,
+      );
       return false;
     }
   }
@@ -948,11 +971,11 @@ class CacheManager {
       const cached = await redisManager.getCache(cacheKey);
       if (cached) return cached;
 
-      const [db] = await measureQuery('getUserSurvival.findOrCreate', () =>
+      const [db] = await measureQuery("getUserSurvival.findOrCreate", () =>
         UserSurvival.findOrCreate({
           where: { userId },
           paranoid: false,
-        })
+        }),
       );
       if (db) {
         if (db.deletedAt) {
@@ -967,15 +990,15 @@ class CacheManager {
       const errMsg =
         error?.errors && Array.isArray(error.errors)
           ? error.errors.map((e) => `${e.path}: ${e.message}`).join(", ")
-          : (error?.message || error);
+          : error?.message || error;
       logger.error(`[CacheManager] Error getUserSurvival (${userId}):`, errMsg);
       try {
-        const [db] = await measureQuery('getUserSurvival.findOrCreate', () =>
-        UserSurvival.findOrCreate({
-          where: { userId },
-          paranoid: false,
-        })
-      );
+        const [db] = await measureQuery("getUserSurvival.findOrCreate", () =>
+          UserSurvival.findOrCreate({
+            where: { userId },
+            paranoid: false,
+          }),
+        );
         if (db && db.deletedAt) {
           await db.restore();
         }
@@ -1066,11 +1089,13 @@ class CacheManager {
   async broadcastSurvivalLeaderboard(data) {
     const redisManager = require("./redisManager");
     if (redisManager && redisManager.isReady) {
-      await redisManager.publish("leaderboard:live", {
-        type: "SURVIVAL_LEADERBOARD_UPDATE",
-        payload: data,
-        timestamp: Date.now(),
-      }).catch(() => {});
+      await redisManager
+        .publish("leaderboard:live", {
+          type: "SURVIVAL_LEADERBOARD_UPDATE",
+          payload: data,
+          timestamp: Date.now(),
+        })
+        .catch(() => {});
     }
   }
 
@@ -1168,7 +1193,10 @@ class CacheManager {
         await canvasRuntime.smartInvalidateUserCanvas(userId);
       }
     } catch (err) {
-      logger.warn("[cacheManager:smartInvalidateUserCanvas] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[cacheManager:smartInvalidateUserCanvas] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 

@@ -55,7 +55,9 @@ module.exports = (containerOrClient) => {
   if (containerOrClient && typeof containerOrClient.resolve === "function") {
     container = containerOrClient;
     client = container.resolve("client");
-    eventBus = container.has("eventBus") ? container.resolve("eventBus") : require("../src/core/eventBus");
+    eventBus = container.has("eventBus")
+      ? container.resolve("eventBus")
+      : require("../src/core/eventBus");
   } else {
     client = containerOrClient;
     eventBus = require("../src/core/eventBus");
@@ -132,7 +134,15 @@ module.exports = (containerOrClient) => {
           imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
           mediaSrc: ["'self'", "data:", "blob:", "https:", "http:"],
           workerSrc: ["'self'", "blob:"],
-          connectSrc: ["'self'", "blob:", "data:", "https:", "http:", "ws:", "wss:"],
+          connectSrc: [
+            "'self'",
+            "blob:",
+            "data:",
+            "https:",
+            "http:",
+            "ws:",
+            "wss:",
+          ],
           frameSrc: ["'self'"],
           upgradeInsecureRequests: null,
         },
@@ -447,7 +457,8 @@ module.exports = (containerOrClient) => {
 
     if (!isLocalhost && !isAuthorizedToken && !isOwnerUser) {
       return res.status(403).json({
-        error: "Akses telemetri metrics dibatasi hanya untuk internal dan owner.",
+        error:
+          "Akses telemetri metrics dibatasi hanya untuk internal dan owner.",
       });
     }
 
@@ -532,13 +543,15 @@ module.exports = (containerOrClient) => {
   webApp.get("/mobile", (req, res) => res.redirect(301, "/"));
   webApp.get("/mobile/", (req, res) => res.redirect(301, "/"));
   webApp.get("/mobile/config", (req, res) => res.redirect(301, "/settings"));
-  webApp.get("/mobile/:page", (req, res) => res.redirect(301, `/${req.params.page}`));
+  webApp.get("/mobile/:page", (req, res) =>
+    res.redirect(301, `/${req.params.page}`),
+  );
 
   // --- Mobile: single responsive entry + opt-in /mobile ---
   // UA-sniffing 302 dihapus. Semua UA mendapat halaman responsif yang sama.
   // /mobile tetap tersedia sebagai app khusus; tautan keluar ditandai Vary.
   webApp.use((req, res, next) => {
-    if (req.path.startsWith('/mobile')) res.setHeader('Vary', 'User-Agent');
+    if (req.path.startsWith("/mobile")) res.setHeader("Vary", "User-Agent");
     next();
   });
 
@@ -598,7 +611,9 @@ module.exports = (containerOrClient) => {
   webApp.get("/automod", view("automod.html"));
   webApp.get("/activity", view("activity.html"));
   webApp.get("/activity.html", (req, res) => res.redirect(301, "/activity"));
-  webApp.get("/pages/activity.html", (req, res) => res.redirect(301, "/activity"));
+  webApp.get("/pages/activity.html", (req, res) =>
+    res.redirect(301, "/activity"),
+  );
   webApp.get("/music", requireLogin, view("music.html"));
   webApp.get("/economy", view("economy.html"));
   webApp.get("/status", view("status.html"));
@@ -621,7 +636,7 @@ module.exports = (containerOrClient) => {
   webApp.get("/lounge", view("lounge.html"));
   webApp.get("/chat", view("chat.html"));
   webApp.get("/war-room", view("war-room.html"));
-webApp.get("/treasury", view("treasury.html"));
+  webApp.get("/treasury", view("treasury.html"));
   webApp.get("/clan", view("clan.html"));
   webApp.get("/marketplace", view("marketplace.html"));
   webApp.get("/admin", requireLogin, view("admin.html"));
@@ -629,7 +644,11 @@ webApp.get("/treasury", view("treasury.html"));
   webApp.get("/arcade", view("arcade.html"));
   webApp.get("/achievements", view("achievements.html"));
   webApp.get("/login", (req, res, next) => {
-    if (typeof req.isAuthenticated === "function" && req.isAuthenticated() && req.user) {
+    if (
+      typeof req.isAuthenticated === "function" &&
+      req.isAuthenticated() &&
+      req.user
+    ) {
       return res.redirect(req.query.redirect || "/profile");
     }
     return view("login.html")(req, res, next);
@@ -679,7 +698,16 @@ webApp.get("/treasury", view("treasury.html"));
       for (const row of counts) {
         const loc = String(row.currentLocation || "desa").toLowerCase();
         const countVal = parseInt(row.count, 10) || 0;
-        if (["desa", "village", "desa_sukamaju", "hutan", "tambang", "laut"].includes(loc)) {
+        if (
+          [
+            "desa",
+            "village",
+            "desa_sukamaju",
+            "hutan",
+            "tambang",
+            "laut",
+          ].includes(loc)
+        ) {
           locationCounts.desa_sukamaju += countVal;
           locationCounts.desa += countVal;
         } else if (["kota", "city", "kota_pratama", "academy"].includes(loc)) {
@@ -687,7 +715,9 @@ webApp.get("/treasury", view("treasury.html"));
           locationCounts.kota += countVal;
         } else if (["khulkhas", "desa_khulkhas", "gurun"].includes(loc)) {
           locationCounts.desa_khulkhas += countVal;
-        } else if (["draken", "istana_draken", "dungeon", "abyss"].includes(loc)) {
+        } else if (
+          ["draken", "istana_draken", "dungeon", "abyss"].includes(loc)
+        ) {
           locationCounts.istana_draken += countVal;
         } else if (locationCounts[loc] !== undefined) {
           locationCounts[loc] += countVal;
@@ -745,7 +775,9 @@ webApp.get("/treasury", view("treasury.html"));
 
   eventBus.on("system:log", (data) => io.emit("system_log", data));
   eventBus.on("system:broadcast", (data) => io.emit("system_broadcast", data));
-  eventBus.on("music:analytics", (data) => io.emit("music_analytics_update", data));
+  eventBus.on("music:analytics", (data) =>
+    io.emit("music_analytics_update", data),
+  );
   eventBus.on("music:state", (data) => {
     if (data && data.guildId) {
       io.to(String(data.guildId)).emit("music_state", data);
@@ -771,7 +803,9 @@ webApp.get("/treasury", view("treasury.html"));
   require("./sockets")(client, io, { sessionMiddleware });
 
   webServer.on("error", (err) => {
-    logger.error(`[DASHBOARD] Server error pada port ${webPort}: ${err.message}`);
+    logger.error(
+      `[DASHBOARD] Server error pada port ${webPort}: ${err.message}`,
+    );
   });
 
   webServer.listen(webPort, "0.0.0.0", () => {

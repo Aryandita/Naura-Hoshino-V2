@@ -29,7 +29,9 @@ module.exports = {
     if (phishingResult && phishingResult.isPhishing) return;
 
     // Cek stealth ghost ping (penghapusan sebutan mention via suntingan)
-    await ghostPingTracker.handleUpdate(oldMessage, newMessage, client).catch(() => {});
+    await ghostPingTracker
+      .handleUpdate(oldMessage, newMessage, client)
+      .catch(() => {});
 
     // Penting jika user awalnya kirim pesan baik, lalu diedit jadi kata kasar/link ilegal
     const isViolating = await handleAutomod(newMessage, client);
@@ -50,7 +52,10 @@ module.exports = {
         try {
           parsedSettings = JSON.parse(parsedSettings);
         } catch (e) {
-          logger.debug("[messageUpdate:execute] Parsing data gagal, menggunakan fallback: " + (e?.message || e));
+          logger.debug(
+            "[messageUpdate:execute] Parsing data gagal, menggunakan fallback: " +
+              (e?.message || e),
+          );
         }
       }
 

@@ -74,12 +74,17 @@ function startServer() {
 
       // Berkas lain (three, skrip animasi) diambil dari root repo.
       const file = path.join(ROOT, rel.replace(/^\/+/, ""));
-      if (!file.startsWith(ROOT) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      if (
+        !file.startsWith(ROOT) ||
+        !fs.existsSync(file) ||
+        !fs.statSync(file).isFile()
+      ) {
         res.writeHead(404).end("not found: " + rel);
         return;
       }
       res.writeHead(200, {
-        "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+        "Content-Type":
+          MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
       });
       fs.createReadStream(file).pipe(res);
     });
@@ -99,7 +104,8 @@ async function getWsUrl(debugPort = 9222) {
             try {
               const list = JSON.parse(data);
               const page = list.find((t) => t.type === "page");
-              if (page?.webSocketDebuggerUrl) resolve(page.webSocketDebuggerUrl);
+              if (page?.webSocketDebuggerUrl)
+                resolve(page.webSocketDebuggerUrl);
               else retry();
             } catch {
               retry();
@@ -185,7 +191,9 @@ async function main() {
     const ws = new globalThis.WebSocket(wsUrl);
     await new Promise((res, rej) => {
       ws.addEventListener("open", res, { once: true });
-      ws.addEventListener("error", () => rej(new Error("gagal buka WS")), { once: true });
+      ws.addEventListener("error", () => rej(new Error("gagal buka WS")), {
+        once: true,
+      });
     });
     const call = cdpClient(ws);
 
@@ -200,7 +208,10 @@ async function main() {
         if (m.method === "Runtime.exceptionThrown") {
           errors.push(m.params?.exceptionDetails?.text || "exception");
         }
-        if (m.method === "Log.entryAdded" && m.params?.entry?.level === "error") {
+        if (
+          m.method === "Log.entryAdded" &&
+          m.params?.entry?.level === "error"
+        ) {
           const src = m.params.entry.url ? ` <${m.params.entry.url}>` : "";
           // favicon bukan bagian dari verifikasi animasi.
           if (!/favicon\.ico/.test(src)) errors.push(m.params.entry.text + src);
@@ -235,20 +246,32 @@ async function main() {
       console.log("\n=== LAPORAN VERIFIKASI RUNTIME 3D ===");
       console.log("model termuat      :", report.ready ? "YA" : "TIDAK");
       if (report.error) console.log("error              :", report.error);
-      console.log("clip ditemukan     :", (report.clips || []).join(", ") || "(tidak ada)");
-      console.log("bone diperiksa     :", Object.keys(report.boneRotationMax || {}).length);
+      console.log(
+        "clip ditemukan     :",
+        (report.clips || []).join(", ") || "(tidak ada)",
+      );
+      console.log(
+        "bone diperiksa     :",
+        Object.keys(report.boneRotationMax || {}).length,
+      );
 
       const rot = report.boneRotationMax || {};
-      const sorted = Object.entries(rot).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const sorted = Object.entries(rot)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
       console.log("\nrotasi sudut terbesar (rad):");
-      for (const [n, v] of sorted) console.log(`   ${n.padEnd(26)} ${v.toFixed(4)}`);
+      for (const [n, v] of sorted)
+        console.log(`   ${n.padEnd(26)} ${v.toFixed(4)}`);
 
       const over = report.clamped || {};
       if (Object.keys(over).length === 0) {
-        console.log("\nHASIL: tidak ada sendi melewati batas ekstrem -> TIDAK ADA PENETRASI");
+        console.log(
+          "\nHASIL: tidak ada sendi melewati batas ekstrem -> TIDAK ADA PENETRASI",
+        );
       } else {
         console.log("\nHASIL: sendi melewati batas (indikasi penetration):");
-        for (const [n, v] of Object.entries(over)) console.log(`   ${n} = ${v.toFixed(3)}`);
+        for (const [n, v] of Object.entries(over))
+          console.log(`   ${n} = ${v.toFixed(3)}`);
         failed = true;
       }
 
@@ -301,14 +324,27 @@ if (require.main === module) {
         console.log("canvas ditemukan  :", r.canvas ? "YA" : "TIDAK");
         if (r.canvas) {
           console.log("ukuran canvas     :", r.w + "x" + r.h);
-          console.log("context WebGL     :", r.glLost === false ? "aktif" : (r.glLost === true ? "HILANG" : "tidak diketahui"));
+          console.log(
+            "context WebGL     :",
+            r.glLost === false
+              ? "aktif"
+              : r.glLost === true
+                ? "HILANG"
+                : "tidak diketahui",
+          );
           console.log("piksel non-kosong :", r.pixelSum);
-          console.log("overlay loading   :", r.loadingHidden === true ? "tersembunyi (model tampil)" : "masih terlihat");
+          console.log(
+            "overlay loading   :",
+            r.loadingHidden === true
+              ? "tersembunyi (model tampil)"
+              : "masih terlihat",
+          );
           console.log("status 3D         :", r.status || "-");
         }
         if (r.consoleErrors?.length) {
           console.log("\nerror konsol:");
-          for (const e of r.consoleErrors.slice(0, 8)) console.log("   " + String(e).slice(0, 200));
+          for (const e of r.consoleErrors.slice(0, 8))
+            console.log("   " + String(e).slice(0, 200));
         } else {
           console.log("error konsol       : tidak ada");
         }
@@ -371,7 +407,10 @@ async function pollCanvas(call) {
   let last = null;
   for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 1000));
-    const r = await call("Runtime.evaluate", { expression: probe, returnByValue: true });
+    const r = await call("Runtime.evaluate", {
+      expression: probe,
+      returnByValue: true,
+    });
     last = r.result?.value || last;
     if (last?.canvas && last.pixelSum > 0) break;
   }
@@ -413,7 +452,9 @@ async function verifyLoungeRender(url, debugPort = 9223) {
     const ws = new globalThis.WebSocket(wsUrl);
     await new Promise((res, rej) => {
       ws.addEventListener("open", res, { once: true });
-      ws.addEventListener("error", () => rej(new Error("gagal buka WS")), { once: true });
+      ws.addEventListener("error", () => rej(new Error("gagal buka WS")), {
+        once: true,
+      });
     });
     const call = cdpClient(ws);
 
@@ -427,7 +468,10 @@ async function verifyLoungeRender(url, debugPort = 9223) {
               "exception",
           );
         }
-        if (m.method === "Runtime.consoleAPICalled" && m.params?.type === "error") {
+        if (
+          m.method === "Runtime.consoleAPICalled" &&
+          m.params?.type === "error"
+        ) {
           errors.push(
             (m.params.args || [])
               .map((a) => a.value ?? a.description ?? "")
@@ -457,8 +501,16 @@ async function verifyLoungeRender(url, debugPort = 9223) {
     }
     return result;
   } finally {
-    try { chrome.kill(); } catch { /* abaikan */ }
-    try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch { /* abaikan */ }
+    try {
+      chrome.kill();
+    } catch {
+      /* abaikan */
+    }
+    try {
+      fs.rmSync(profileDir, { recursive: true, force: true });
+    } catch {
+      /* abaikan */
+    }
   }
 }
 

@@ -59,7 +59,10 @@ function checkRotateCentralLog() {
         const now = new Date();
         const dateStr = now.toISOString().slice(0, 10);
         const timeStr = now.toTimeString().split(" ")[0].replace(/:/g, "");
-        const backupPath = path.join(logsDir, `naura-${dateStr}-${timeStr}.log.bak`);
+        const backupPath = path.join(
+          logsDir,
+          `naura-${dateStr}-${timeStr}.log.bak`,
+        );
         fs.renameSync(centralLogFile, backupPath);
         sessionHeaderWritten = false;
       }
@@ -79,7 +82,8 @@ function buildSessionHeader() {
   const botVer = env.BOT_VERSION;
   const nodeVer = process.version;
   const platform = `${os.platform()} ${os.arch()}`;
-  const shardTxt = env.SHARD_ID != null ? `Shard #${env.SHARD_ID}` : "Standalone";
+  const shardTxt =
+    env.SHARD_ID != null ? `Shard #${env.SHARD_ID}` : "Standalone";
 
   let header = "\n" + "=".repeat(80) + "\n";
   header += `  ██╗  ██╗  █████╗  ██╗   ██╗ ██████╗   █████╗     NAURA HOSHINO v${botVer}\n`;
@@ -96,7 +100,13 @@ function buildSessionHeader() {
  * Menulis log ke file log terpusat (naura.log) lengkap dengan timestamp dan struktur rapi.
  * @param {object} param0
  */
-function writeToCentralLog({ level, message, err = null, context = null, origin = null }) {
+function writeToCentralLog({
+  level,
+  message,
+  err = null,
+  context = null,
+  origin = null,
+}) {
   try {
     ensureLogsDir();
     checkRotateCentralLog();
@@ -118,7 +128,8 @@ function writeToCentralLog({ level, message, err = null, context = null, origin 
     if (err) {
       const errMsg = err.message || String(err);
       entry += `  ERROR  : ${stripAnsi(errMsg)}\n`;
-      const stack = (err instanceof Error && err.stack) ? err.stack : (new Error()).stack;
+      const stack =
+        err instanceof Error && err.stack ? err.stack : new Error().stack;
       if (stack) {
         const indented = stack
           .split("\n")
@@ -152,7 +163,8 @@ function writeErrorToFile({ message, err, context, origin }) {
 
     const timeIso = now.toISOString();
     const localTime = now.toLocaleTimeString("id-ID");
-    const stack = (err instanceof Error ? err.stack : err) || "No stack trace provided";
+    const stack =
+      (err instanceof Error ? err.stack : err) || "No stack trace provided";
 
     let entry = `================================================================================\n`;
     entry += `TIMESTAMP : ${timeIso} [${localTime}]\n`;
@@ -184,4 +196,3 @@ module.exports = {
   logsDir,
   centralLogFile,
 };
-

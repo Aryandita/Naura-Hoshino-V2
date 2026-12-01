@@ -1,7 +1,13 @@
 "use strict";
 
-const { createCanvas, loadImage, logger, drawRoundedRect, drawCircularImage, truncateText } = require("./helpers/canvasPrimitives");
-
+const {
+  createCanvas,
+  loadImage,
+  logger,
+  drawRoundedRect,
+  drawCircularImage,
+  truncateText,
+} = require("./helpers/canvasPrimitives");
 
 async function generateWelcomeImage(
   member,
@@ -47,7 +53,10 @@ async function generateWelcomeImage(
   try {
     userAvatarImg = await loadImage(avatarUrl);
   } catch (e) {
-    logger.warn("[CanvasUtils:generateWelcomeImage] Render visual canvas atau pemuatan aset gagal: " + (e?.message || e));
+    logger.warn(
+      "[CanvasUtils:generateWelcomeImage] Render visual canvas atau pemuatan aset gagal: " +
+        (e?.message || e),
+    );
   }
 
   // Destructure custom layout parameters with failsafe defaults

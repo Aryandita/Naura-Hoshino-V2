@@ -1,8 +1,15 @@
 "use strict";
 
-const { createCanvas, loadImage, logger, ui, wrapText, truncateText, formatDur } = require("./helpers/canvasPrimitives");
+const {
+  createCanvas,
+  loadImage,
+  logger,
+  ui,
+  wrapText,
+  truncateText,
+  formatDur,
+} = require("./helpers/canvasPrimitives");
 const axios = require("axios");
-
 
 async function generateMusicProfileImage(user, stats, clientAvatar) {
   const W = 1100;
@@ -38,7 +45,10 @@ async function generateMusicProfileImage(user, stats, clientAvatar) {
       ctx.fillRect(0, 0, W, H);
       bgImgLoaded = true;
     } catch (err) {
-      logger.warn("[CanvasUtils:generateMusicProfileImage] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[CanvasUtils:generateMusicProfileImage] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -164,7 +174,10 @@ async function generateMusicProfileImage(user, stats, clientAvatar) {
     try {
       userAvatarImg = await loadImage(clientAvatar);
     } catch (_2) {
-      logger.warn("[CanvasUtils:generateMusicProfileImage] Render visual canvas atau pemuatan aset gagal: " + (_2?.message || _2));
+      logger.warn(
+        "[CanvasUtils:generateMusicProfileImage] Render visual canvas atau pemuatan aset gagal: " +
+          (_2?.message || _2),
+      );
     }
   }
   if (userAvatarImg) {
@@ -411,7 +424,10 @@ async function generateMusicProfileImage(user, stats, clientAvatar) {
   try {
     nauraImg = await loadImage(clientAvatar);
   } catch (err) {
-    logger.warn("[CanvasUtils:generateMusicProfileImage] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+    logger.warn(
+      "[CanvasUtils:generateMusicProfileImage] Render visual canvas atau pemuatan aset gagal: " +
+        (err?.message || err),
+    );
   }
   if (nauraImg) {
     ctx.save();
@@ -488,7 +504,10 @@ async function generateMusicPanelImage(track, currentPos, clientAvatar) {
       ctx.fillRect(0, 0, W, H);
       bgImgLoaded = true;
     } catch (err) {
-      logger.warn("[CanvasUtils:generateMusicPanelImage] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[CanvasUtils:generateMusicPanelImage] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -580,7 +599,10 @@ async function generateMusicPanelImage(track, currentPos, clientAvatar) {
           thumbImg = await loadImage(Buffer.from(resp.data));
         }
       } catch (_2) {
-        logger.warn("[CanvasUtils:generateMusicPanelImage] Render visual canvas atau pemuatan aset gagal: " + (_2?.message || _2));
+        logger.warn(
+          "[CanvasUtils:generateMusicPanelImage] Render visual canvas atau pemuatan aset gagal: " +
+            (_2?.message || _2),
+        );
       }
     }
   }

@@ -35,7 +35,10 @@ test("SurvivalContract - getCharacter default values and vitals patch clamping",
 
 test("SurvivalContract - bridgeFragmentsToCoins validation", async () => {
   // Should reject if < 1000 fragments
-  const resLow = await survivalContract.bridgeFragmentsToCoins("test-user", 500);
+  const resLow = await survivalContract.bridgeFragmentsToCoins(
+    "test-user",
+    500,
+  );
   assert.equal(resLow.ok, false);
   assert.equal(resLow.reason, "MINIMUM_1000_FRAGMENTS_REQUIRED");
 });

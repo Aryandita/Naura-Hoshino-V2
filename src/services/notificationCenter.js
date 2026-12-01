@@ -129,7 +129,8 @@ async function setUserPreference(userId, key, enabled) {
     userId,
     "notification_prefs",
     (prefs) => {
-      const obj = prefs && typeof prefs === "object" ? prefs : { ...DEFAULT_PREFS };
+      const obj =
+        prefs && typeof prefs === "object" ? prefs : { ...DEFAULT_PREFS };
       obj[key] = Boolean(enabled);
       return obj;
     },
@@ -212,16 +213,28 @@ async function ensureDmAuthorized(client, userId, profile) {
  * @returns {Promise<object>} Status kesiapan terperinci
  */
 async function aggregateUserReadiness(userId, client = null, options = {}) {
-  const profile = options.profile !== undefined ? options.profile : (await cacheManager.getUserProfile(userId).catch(() => null));
-  const survival = options.survivalData !== undefined ? options.survivalData : (await cacheManager.getUserSurvival(userId).catch(() => null));
-  const prefs = options.prefs !== undefined ? options.prefs : (await getUserPreferences(userId));
+  const profile =
+    options.profile !== undefined
+      ? options.profile
+      : await cacheManager.getUserProfile(userId).catch(() => null);
+  const survival =
+    options.survivalData !== undefined
+      ? options.survivalData
+      : await cacheManager.getUserSurvival(userId).catch(() => null);
+  const prefs =
+    options.prefs !== undefined
+      ? options.prefs
+      : await getUserPreferences(userId);
 
   const now = Date.now();
 
   // 1. Evaluasi Stamina
   let maxStamina = 100;
   try {
-    const { getUserPremiumTier, getMaxEnergy } = require("../premium/premiumHelper");
+    const {
+      getUserPremiumTier,
+      getMaxEnergy,
+    } = require("../premium/premiumHelper");
     maxStamina = getMaxEnergy(getUserPremiumTier(profile));
   } catch (_) {
     maxStamina = 100;
@@ -229,7 +242,11 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
   const currentStamina = Number(survival?.stamina ?? 0);
   const staminaReady = currentStamina >= maxStamina || currentStamina >= 100;
   const staminaPercentage = Math.round((currentStamina / maxStamina) * 100);
-  const staminaProgressBar = generateProgressBar(currentStamina, maxStamina, 10);
+  const staminaProgressBar = generateProgressBar(
+    currentStamina,
+    maxStamina,
+    10,
+  );
 
   // 2. Evaluasi Quest Harian
   let questReady = false;
@@ -243,13 +260,16 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
     emoji: "📜",
   };
 
-  let qState = options.questData !== undefined ? options.questData : options.questState;
+  let qState =
+    options.questData !== undefined ? options.questData : options.questState;
   if (qState === undefined) {
     try {
       const { getQuestState } = require("../survival/engines/dailyQuestEngine");
       qState = await getQuestState(userId);
     } catch (err) {
-      logger.debug(`[NotificationCenter:aggregateUserReadiness] Quest state check: ${err.message}`);
+      logger.debug(
+        `[NotificationCenter:aggregateUserReadiness] Quest state check: ${err.message}`,
+      );
     }
   }
 
@@ -267,7 +287,11 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
     if (qState.isNew || !qState.quest) {
       questStatus = "READY_TO_START";
       questReady = true;
-    } else if (qState.quest && !qState.claimed && questDetails.progress >= questDetails.target) {
+    } else if (
+      qState.quest &&
+      !qState.claimed &&
+      questDetails.progress >= questDetails.target
+    ) {
       questStatus = "READY_TO_CLAIM";
       questReady = true;
     } else if (qState.quest && !qState.claimed) {
@@ -299,36 +323,52 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
       cafeDetails.level = Number(cafe.level || 1);
       cafeDetails.reputation = Number(cafe.reputation || 0);
 
-      const lastTime = cafe.lastCollectedAt ? new Date(cafe.lastCollectedAt).getTime() : now;
-      const hoursPassed = Math.min(24, Math.max(0, (now - lastTime) / (1000 * 60 * 60)));
-      const hourlyRate = cafeDetails.level * 35 + Math.floor(cafeDetails.reputation * 0.5);
+      const lastTime = cafe.lastCollectedAt
+        ? new Date(cafe.lastCollectedAt).getTime()
+        : now;
+      const hoursPassed = Math.min(
+        24,
+        Math.max(0, (now - lastTime) / (1000 * 60 * 60)),
+      );
+      const hourlyRate =
+        cafeDetails.level * 35 + Math.floor(cafeDetails.reputation * 0.5);
       const addedRevenue = Math.floor(hoursPassed * hourlyRate);
       cafeRevenue = Number(cafe.uncollectedRevenue || 0) + addedRevenue;
       cafeDetails.uncollectedRevenue = cafeRevenue;
       cafeReady = cafeRevenue >= 500;
     }
   } catch (err) {
-    logger.debug(`[NotificationCenter:aggregateUserReadiness] Cafe revenue check: ${err.message}`);
+    logger.debug(
+      `[NotificationCenter:aggregateUserReadiness] Cafe revenue check: ${err.message}`,
+    );
   }
 
   // 4. Evaluasi Daily Login Streak
   const cooldowns = profile?.cooldowns || {};
-  const rawLastDaily = cooldowns.daily ? new Date(cooldowns.daily).getTime() : 0;
+  const rawLastDaily = cooldowns.daily
+    ? new Date(cooldowns.daily).getTime()
+    : 0;
   const lastDaily = Number.isFinite(rawLastDaily) ? rawLastDaily : 0;
   const currentStreak = Number(cooldowns.daily_streak || 0);
   const timeDiff = now - lastDaily;
 
-  const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;      // 24 jam
-  const GRACE_PERIOD_MS = 48 * 60 * 60 * 1000;         // 48 jam
-  const EXPIRING_THRESHOLD_MS = 36 * 60 * 60 * 1000;   // 36 jam (sisa 12 jam sebelum hangus)
+  const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 jam
+  const GRACE_PERIOD_MS = 48 * 60 * 60 * 1000; // 48 jam
+  const EXPIRING_THRESHOLD_MS = 36 * 60 * 60 * 1000; // 36 jam (sisa 12 jam sebelum hangus)
 
   const canClaim = timeDiff >= DAILY_COOLDOWN_MS || lastDaily === 0;
-  const isExpiring = currentStreak > 0 && timeDiff >= EXPIRING_THRESHOLD_MS && timeDiff < GRACE_PERIOD_MS;
+  const isExpiring =
+    currentStreak > 0 &&
+    timeDiff >= EXPIRING_THRESHOLD_MS &&
+    timeDiff < GRACE_PERIOD_MS;
   const streakReady = canClaim || isExpiring;
 
   const hoursPassed = Math.floor(timeDiff / (1000 * 60 * 60));
-  const hoursLeftBeforeReset = Math.max(0, Math.floor((GRACE_PERIOD_MS - timeDiff) / (1000 * 60 * 60)));
-  const nextRewardDay = ((currentStreak) % 7) + 1;
+  const hoursLeftBeforeReset = Math.max(
+    0,
+    Math.floor((GRACE_PERIOD_MS - timeDiff) / (1000 * 60 * 60)),
+  );
+  const nextRewardDay = (currentStreak % 7) + 1;
 
   // Rekonsiliasi kesiapan berdasarkan preferensi user
   const readyItems = [];
@@ -406,8 +446,15 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
  * @param {string} [params.displayName] - Nama tampilan pengguna
  * @returns {object} Discord Components V2 payload
  */
-function buildAdventureDigestContainer({ user, survivalData = null, readiness, lang = "id", displayName = null }) {
-  const name = displayName || (user ? (user.displayName || user.username) : "Petualang");
+function buildAdventureDigestContainer({
+  user,
+  survivalData = null,
+  readiness,
+  lang = "id",
+  displayName = null,
+}) {
+  const name =
+    displayName || (user ? user.displayName || user.username : "Petualang");
   const userId = user?.id || readiness.userId || "0";
 
   // Dynamic dialogue quips
@@ -418,7 +465,9 @@ function buildAdventureDigestContainer({ user, survivalData = null, readiness, l
     `Langkah kecil hari ini, petualangan legendaris esok hari! Yuk cek persiapan petualanganmu, Kak **${name}**:`,
   ];
   // Seed deterministik sederhana berbasis userId & jam agar tidak berubah-ubah dalam render yang sama
-  const quipIndex = Math.abs(Number(userId.slice(-4) || 0) + new Date().getHours()) % dialogueQuips.length;
+  const quipIndex =
+    Math.abs(Number(userId.slice(-4) || 0) + new Date().getHours()) %
+    dialogueQuips.length;
   const dialogueText = dialogueQuips[quipIndex];
 
   // Dynamic avatar expression and accent color
@@ -430,7 +479,8 @@ function buildAdventureDigestContainer({ user, survivalData = null, readiness, l
     accentColorHex = "#F59E0B"; // Gold / amber warning
   } else if (readiness.eligibleItems?.length >= 3) {
     expression = "cheers";
-    accentColorHex = readiness.cafe?.totalRevenue >= 2000 ? "#10B981" : "#38BDF8";
+    accentColorHex =
+      readiness.cafe?.totalRevenue >= 2000 ? "#10B981" : "#38BDF8";
   }
 
   // Susun 4 Fields informasi status
@@ -449,13 +499,15 @@ function buildAdventureDigestContainer({ user, survivalData = null, readiness, l
   });
 
   // Field 2: Daily Quest
-  let questDesc = "• Status: 🌟 Misi Harian Baru Siap Dimulai!\n• Buka papan quest untuk melihat tugas hari ini";
+  let questDesc =
+    "• Status: 🌟 Misi Harian Baru Siap Dimulai!\n• Buka papan quest untuk melihat tugas hari ini";
   if (readiness.quest?.status === "READY_TO_CLAIM") {
     questDesc = `• Status: 🎁 Siap Diklaim! (${readiness.quest.progress}/${readiness.quest.target} Selesai)\n• Hadiah: +Star Fragments & Bonus XP menunggumu!`;
   } else if (readiness.quest?.status === "IN_PROGRESS") {
     questDesc = `• Status: ⚔️ Sedang Berlangsung (${readiness.quest.progress}/${readiness.quest.target})\n• Misi: ${readiness.quest.questTitle || "Tugas Petualangan"}`;
   } else if (readiness.quest?.status === "COMPLETED") {
-    questDesc = "• Status: ✅ Selesai Hari Ini\n• Misi harian berikutnya hadir pukul 00:00 WIB";
+    questDesc =
+      "• Status: ✅ Selesai Hari Ini\n• Misi harian berikutnya hadir pukul 00:00 WIB";
   }
   fields.push({
     name: "📜 Quest Harian RPG",
@@ -548,7 +600,11 @@ async function checkAndDispatchAdventureDigest(userId, client, options = {}) {
   if (!force && digestCooldownCache.has(userId)) {
     const lastSent = digestCooldownCache.get(userId);
     if (now - lastSent < cooldownMs) {
-      return { sent: false, reason: "COOLDOWN_ACTIVE", remainingMs: cooldownMs - (now - lastSent) };
+      return {
+        sent: false,
+        reason: "COOLDOWN_ACTIVE",
+        remainingMs: cooldownMs - (now - lastSent),
+      };
     }
   }
 
@@ -566,7 +622,11 @@ async function checkAndDispatchAdventureDigest(userId, client, options = {}) {
     const lastDbTime = new Date(prefs.last_digest_at).getTime();
     if (!Number.isNaN(lastDbTime) && now - lastDbTime < cooldownMs) {
       digestCooldownCache.set(userId, lastDbTime);
-      return { sent: false, reason: "COOLDOWN_ACTIVE", remainingMs: cooldownMs - (now - lastDbTime) };
+      return {
+        sent: false,
+        reason: "COOLDOWN_ACTIVE",
+        remainingMs: cooldownMs - (now - lastDbTime),
+      };
     }
   }
 
@@ -576,7 +636,10 @@ async function checkAndDispatchAdventureDigest(userId, client, options = {}) {
   }
 
   // 4. Evaluasi status kesiapan multi-sistem
-  const readiness = await aggregateUserReadiness(userId, client, { profile, prefs });
+  const readiness = await aggregateUserReadiness(userId, client, {
+    profile,
+    prefs,
+  });
   if (!readiness.hasAnyEligible) {
     if (!force) digestCooldownCache.delete(userId);
     return { sent: false, reason: "NO_ELIGIBLE_ITEMS", readiness };
@@ -611,7 +674,10 @@ async function checkAndDispatchAdventureDigest(userId, client, options = {}) {
       userId,
       "notification_prefs",
       (curPrefs) => {
-        const obj = curPrefs && typeof curPrefs === "object" ? curPrefs : { ...DEFAULT_PREFS };
+        const obj =
+          curPrefs && typeof curPrefs === "object"
+            ? curPrefs
+            : { ...DEFAULT_PREFS };
         obj.last_digest_at = new Date(now).toISOString();
         return obj;
       },
@@ -629,7 +695,9 @@ async function checkAndDispatchAdventureDigest(userId, client, options = {}) {
     };
   } catch (err) {
     if (!force) digestCooldownCache.delete(userId);
-    logger.warn(`[NotificationCenter] Gagal dispatch Adventure Digest ke ${userId}: ${err.message}`);
+    logger.warn(
+      `[NotificationCenter] Gagal dispatch Adventure Digest ke ${userId}: ${err.message}`,
+    );
     return { sent: false, reason: "DISPATCH_ERROR", error: err.message };
   }
 }
@@ -641,7 +709,12 @@ async function checkAndDispatchAdventureDigest(userId, client, options = {}) {
  * @param {string} type - Tipe notifikasi
  * @param {object} [dataOrPayload] - Objek data untuk template ATAU payload siap kirim
  */
-async function sendDirectNotification(client, userId, type, dataOrPayload = {}) {
+async function sendDirectNotification(
+  client,
+  userId,
+  type,
+  dataOrPayload = {},
+) {
   if (!userId || !SNOWFLAKE_REGEX.test(String(userId))) return false;
   if (!client || !client.users) return false;
 
@@ -660,7 +733,11 @@ async function sendDirectNotification(client, userId, type, dataOrPayload = {}) 
     if (!user) return false;
 
     let payload;
-    if (dataOrPayload.components || dataOrPayload.content || dataOrPayload.embeds) {
+    if (
+      dataOrPayload.components ||
+      dataOrPayload.content ||
+      dataOrPayload.embeds
+    ) {
       payload = dataOrPayload;
     } else {
       const template = NOTIFICATION_TEMPLATES[type];

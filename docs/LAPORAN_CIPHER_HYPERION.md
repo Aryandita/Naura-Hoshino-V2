@@ -22,15 +22,15 @@ Tujuan laporan ini adalah meminta konfirmasi konfigurasi, bukan menuduh ada keru
 
 ## 2. Data node yang dilaporkan
 
-| Item | Nilai |
-| --- | --- |
-| Host | `hyperion.kythia.xyz` |
-| Port Lavalink | `3010` |
-| Versi saat dilaporkan | Lavalink v4.2.1 |
-| Versi saat diprobe | Lavalink v4.2.2 |
-| Secure | false |
-| Port Yt Cipher | `3040` |
-| Versi Yt Cipher | 2.0.0 |
+| Item                  | Nilai                 |
+| --------------------- | --------------------- |
+| Host                  | `hyperion.kythia.xyz` |
+| Port Lavalink         | `3010`                |
+| Versi saat dilaporkan | Lavalink v4.2.1       |
+| Versi saat diprobe    | Lavalink v4.2.2       |
+| Secure                | false                 |
+| Port Yt Cipher        | `3040`                |
+| Versi Yt Cipher       | 2.0.0                 |
 
 Kredensial node dan cipher sengaja tidak dicantumkan di dokumen ini. Bagian yang
 memerlukan password ditandai `[REDACTED]`.
@@ -138,12 +138,12 @@ Lavalink tidak pernah memanggil cipher.
 Password yang dilaporkan (`[REDACTED]`) kami uji ke endpoint terproteksi
 `GET /cache_stats` dengan empat bentuk header berbeda:
 
-| Header | Hasil |
-| --- | --- |
-| `Authorization: [REDACTED]` | 401 Unauthorized |
-| `X-API-Key: [REDACTED]` | 401 Unauthorized |
+| Header                             | Hasil            |
+| ---------------------------------- | ---------------- |
+| `Authorization: [REDACTED]`        | 401 Unauthorized |
+| `X-API-Key: [REDACTED]`            | 401 Unauthorized |
 | `Authorization: Bearer [REDACTED]` | 401 Unauthorized |
-| `x-api-key: [REDACTED]` | 401 Unauthorized |
+| `x-api-key: [REDACTED]`            | 401 Unauthorized |
 
 Endpoint `/health`, `/status`, dan `/info` terbuka tanpa autentikasi dan berhasil diakses.
 Hanya endpoint API yang menolak.
@@ -196,11 +196,11 @@ lebih luas pada node yang kami pakai.
 
 ## 5. Dampak ke bot kami
 
-| Jalur | Status sebelum | Status setelah perbaikan sisi bot |
-| --- | --- | --- |
-| Pencarian default | `ytmsearch`, kosong di node ini | `ytsearch`, berfungsi |
-| Fallback pencarian | `ytmsearch` lalu `ytsearch` | `ytsearch` lalu `ytmsearch` |
-| Playback YouTube | bergantung cipher | masih bergantung cipher |
+| Jalur              | Status sebelum                  | Status setelah perbaikan sisi bot |
+| ------------------ | ------------------------------- | --------------------------------- |
+| Pencarian default  | `ytmsearch`, kosong di node ini | `ytsearch`, berfungsi             |
+| Fallback pencarian | `ytmsearch` lalu `ytsearch`     | `ytsearch` lalu `ytmsearch`       |
+| Playback YouTube   | bergantung cipher               | masih bergantung cipher           |
 
 Perbaikan sisi bot yang sudah dilakukan: default pencarian dipindahkan dari `ytmsearch`
 ke `ytsearch` karena `ytsearch` terbukti menghasilkan track di setiap node yang kami pakai.

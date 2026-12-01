@@ -10,27 +10,38 @@ const { tierDisplayName } = require("../src/premium/premiumTiers");
 
 async function run() {
   const env = require("../src/config/env");
-  const targetId = process.argv[2] || (env.OWNER_IDS && env.OWNER_IDS[0]) || "795241173009825853";
+  const targetId =
+    process.argv[2] ||
+    (env.OWNER_IDS && env.OWNER_IDS[0]) ||
+    "795241173009825853";
   const daysNum = Math.max(1, parseInt(process.argv[3], 10) || 30);
   const action = (process.argv[4] || "grant").toLowerCase().trim();
   const userId = String(targetId).trim();
 
-  console.log(`[Premium CLI] Memproses aksi "${action}" untuk userId: ${userId} (${daysNum} hari)`);
+  console.log(
+    `[Premium CLI] Memproses aksi "${action}" untuk userId: ${userId} (${daysNum} hari)`,
+  );
 
   const [profile] = await UserProfile.findOrCreate({ where: { userId } });
 
   if (action === "revoke" || action === "cabut") {
     await store.revokePremium(userId, profile);
     await cacheManager.flushUser(userId);
-    console.log(`[Premium CLI] Status VIP Premium untuk user ${userId} berhasil DICABUT.`);
+    console.log(
+      `[Premium CLI] Status VIP Premium untuk user ${userId} berhasil DICABUT.`,
+    );
   } else {
     const newExpiry = await store.grantPremium(userId, profile, daysNum);
     const tierKey = ui.getPremiumTier(daysNum, true);
     const displayName = tierDisplayName(tierKey, daysNum);
     await cacheManager.flushUser(userId);
 
-    console.log(`[Premium CLI] Berhasil menanamkan status ${displayName} (${daysNum} hari) untuk user ${userId}.`);
-    console.log(`[Premium CLI] Masa berlaku hingga: ${newExpiry.toISOString()}`);
+    console.log(
+      `[Premium CLI] Berhasil menanamkan status ${displayName} (${daysNum} hari) untuk user ${userId}.`,
+    );
+    console.log(
+      `[Premium CLI] Masa berlaku hingga: ${newExpiry.toISOString()}`,
+    );
   }
 
   // Bersihkan cache redis

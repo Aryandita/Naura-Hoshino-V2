@@ -1,7 +1,15 @@
 "use strict";
 
-const { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
+const {
+  MessageFlags,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+} = require("discord.js");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../utils/NauraContainerBuilder");
 const ui = require("../../config/ui");
 
 module.exports = [
@@ -34,7 +42,8 @@ module.exports = [
       if (!userVc || userVc !== player.voiceChannel) {
         const errPayload = buildErrorContainerV2({
           title: "Bukan di Voice Channel",
-          errorMessage: "Kakak harus berada di Voice Channel yang sama untuk ikut voting skip.",
+          errorMessage:
+            "Kakak harus berada di Voice Channel yang sama untuk ikut voting skip.",
           footerText: ui.getFooter("music"),
         });
         return interaction.reply({
@@ -44,7 +53,9 @@ module.exports = [
       }
 
       const voiceChannel = guild.channels.cache.get(userVc);
-      const nonBotMembers = voiceChannel ? voiceChannel.members.filter((m) => !m.user.bot) : new Map();
+      const nonBotMembers = voiceChannel
+        ? voiceChannel.members.filter((m) => !m.user.bot)
+        : new Map();
       const totalListeners = Math.max(1, nonBotMembers.size);
       const requiredVotes = Math.max(1, Math.ceil(totalListeners * 0.5));
 
@@ -55,10 +66,12 @@ module.exports = [
         musicManager.clearSkipVotes(guild.id);
         if (typeof player.stopTrack === "function") player.stopTrack();
         else if (player.node && player.node.rest) {
-          player.node.rest.updatePlayer({
-            guildId: player.guildId,
-            data: { track: { encoded: null } },
-          }).catch(() => {});
+          player.node.rest
+            .updatePlayer({
+              guildId: player.guildId,
+              data: { track: { encoded: null } },
+            })
+            .catch(() => {});
         }
 
         const successPayload = buildContainerV2({

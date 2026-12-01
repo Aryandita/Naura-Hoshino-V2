@@ -30,17 +30,17 @@ Menghadirkan UI Discord Components V2, Web Dashboard Interaktif dengan Avatar 3D
 
 ### 📌 Referensi Dokumen & Sumber Kebenaran (Pentalogi Dokumentasi)
 
-| Item                    |      Nilai / Berkas      | Keterangan                                                     |
-| ----------------------- | :----------------------: | -------------------------------------------------------------- |
-| **Versi Ekosistem**     |         `2.5.0`          | Standar X.Y.Z terpusat di [`package.json`](package.json)       |
-| **Format Penomoran**    |         `X.Y.Z`          | X = Generasi Era (2), Y = Major Update, Z = Minor/Bugfix       |
-| **Runtime Minimum**     |   Node.js `>= 24.0.0`    | `engines` di [`package.json`](package.json)                    |
-| **Kebutuhan & Produk**  |   [`PRD.md`](PRD.md)     | Spesifikasi produk, persona pengguna, dan batasan 6 pilar      |
-| **Token Visual & UI**   | [`DESIGN.md`](DESIGN.md) | Style guide Cyber-Anime Glassmorphism & Naura Wilds            |
-| **Aturan & Konstitusi** |  [`RULES.md`](RULES.md)  | Aturan hukum, arsitektur, transaksi atomik, dan keamanan wajib |
-| **Panduan AI Agent**    | [`AGENTS.md`](AGENTS.md) | Peta navigasi arsitektur, alur data interaksi, dan SOP agen    |
-| **Roadmap Sprint**      |   [`TODO.md`](TODO.md)   | Prioritas fitur dan backlog pekerjaan                          |
-| **Kebijakan Keamanan**  | [`SECURITY.md`](SECURITY.md) | Kebijakan pelaporan kerentanan dan postur keamanan defensif   |
+| Item                    |        Nilai / Berkas        | Keterangan                                                     |
+| ----------------------- | :--------------------------: | -------------------------------------------------------------- |
+| **Versi Ekosistem**     |           `2.5.0`            | Standar X.Y.Z terpusat di [`package.json`](package.json)       |
+| **Format Penomoran**    |           `X.Y.Z`            | X = Generasi Era (2), Y = Major Update, Z = Minor/Bugfix       |
+| **Runtime Minimum**     |     Node.js `>= 24.0.0`      | `engines` di [`package.json`](package.json)                    |
+| **Kebutuhan & Produk**  |      [`PRD.md`](PRD.md)      | Spesifikasi produk, persona pengguna, dan batasan 6 pilar      |
+| **Token Visual & UI**   |   [`DESIGN.md`](DESIGN.md)   | Style guide Cyber-Anime Glassmorphism & Naura Wilds            |
+| **Aturan & Konstitusi** |    [`RULES.md`](RULES.md)    | Aturan hukum, arsitektur, transaksi atomik, dan keamanan wajib |
+| **Panduan AI Agent**    |   [`AGENTS.md`](AGENTS.md)   | Peta navigasi arsitektur, alur data interaksi, dan SOP agen    |
+| **Roadmap Sprint**      |     [`TODO.md`](TODO.md)     | Prioritas fitur dan backlog pekerjaan                          |
+| **Kebijakan Keamanan**  | [`SECURITY.md`](SECURITY.md) | Kebijakan pelaporan kerentanan dan postur keamanan defensif    |
 
 ---
 
@@ -163,8 +163,8 @@ Untuk deployment di panel game/bot Pterodactyl:
 | 🔧 `npm run lint:fix`             | Memperbaiki format kode yang menyimpang secara otomatis.                          |
 | 🌐 `npm run locales:check:strict` | Memeriksa kelengkapan dan sinkronisasi kamus bahasa ID vs EN.                     |
 | 🛡️ `npm run test:requires`        | Memverifikasi seluruh modul require internal dapat diselesaikan dengan benar.     |
-| 📜 `npm run test:inline-scripts`  | Memeriksa sintaks seluruh `<script>` inline pada halaman dashboard.              |
-| 🚦 `npm run qa`                  | Menjalankan seluruh 6 tahap QA Gate secara berurutan.                           |
+| 📜 `npm run test:inline-scripts`  | Memeriksa sintaks seluruh `<script>` inline pada halaman dashboard.               |
+| 🚦 `npm run qa`                   | Menjalankan seluruh 6 tahap QA Gate secara berurutan.                             |
 
 ---
 
@@ -218,6 +218,7 @@ Sebelum mengirimkan kontribusi kode atau pull request, pahami **Pentalogi Dokume
 3. Patuhi aturan hukum kode, transaksi atomik database, dan keamanan di [`RULES.md`](RULES.md).
 4. Jika Anda adalah AI Agent, ikuti SOP, peta folder, dan alur eksekusi di [`AGENTS.md`](AGENTS.md).
 5. Pastikan seluruh gate pengujian lolos:
+
    ```bash
    npm run qa
    ```

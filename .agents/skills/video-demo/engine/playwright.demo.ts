@@ -1,6 +1,6 @@
-import { join } from 'node:path';
+import { join } from "node:path";
 
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
 import {
   ENGINE_DIR,
@@ -15,7 +15,7 @@ import {
   TZ,
   VIDEO_SCALE,
   WORKERS,
-} from './studio/config.ts';
+} from "./studio/config.ts";
 
 /**
  * The studio's own runner, deliberately not the e2e one.
@@ -39,22 +39,22 @@ export default defineConfig({
    * is an absolute path into the workspace rather than a path beside this
    * config. One clone of the skill films every project on the machine.
    */
-  testDir: join(PROJECT, 'scenes'),
-  testMatch: '**/*.scene.ts',
+  testDir: join(PROJECT, "scenes"),
+  testMatch: "**/*.scene.ts",
   fullyParallel: true,
   /** `WORKERS` in `studio/config.ts` carries the reasoning: resolution, not taste. */
   workers: WORKERS,
   retries: 0,
   timeout: 4 * 60_000,
   expect: { timeout: 15_000 },
-  reporter: [['list']],
+  reporter: [["list"]],
   use: {
     baseURL: BASE_URL,
     timezoneId: TZ,
     locale: LOCALE,
-    trace: 'off',
-    video: 'off',
-    screenshot: 'off',
+    trace: "off",
+    video: "off",
+    screenshot: "off",
     viewport: { width: STAGE.width, height: STAGE.height },
     deviceScaleFactor: STILL_SCALE,
     launchOptions: {
@@ -74,11 +74,11 @@ export default defineConfig({
         `--force-device-scale-factor=${VIDEO_SCALE}`,
         // Lifts Chrome's own 60fps compositor cap so a paint is never held
         // back waiting for a vsync the headless browser does not have.
-        '--disable-gpu-vsync',
-        '--disable-frame-rate-limit',
-        '--force-color-profile=srgb',
-        '--font-render-hinting=none',
-        '--hide-scrollbars',
+        "--disable-gpu-vsync",
+        "--disable-frame-rate-limit",
+        "--force-color-profile=srgb",
+        "--font-render-hinting=none",
+        "--hide-scrollbars",
       ],
     },
   },
@@ -92,14 +92,14 @@ export default defineConfig({
   projects: THEMES.map((theme) => ({
     name: theme,
     use: {
-      ...devices['Desktop Chrome'],
+      ...devices["Desktop Chrome"],
       colorScheme: theme,
       viewport: { width: STAGE.width, height: STAGE.height },
       deviceScaleFactor: STILL_SCALE,
     },
   })),
-  globalSetup: './studio/run-id.ts',
-  globalTeardown: './studio/stitch.ts',
+  globalSetup: "./studio/run-id.ts",
+  globalTeardown: "./studio/stitch.ts",
   /**
    * Only when there is something of ours to serve. Filming a live URL means
    * the site is the server, and a `webServer` block would stand up a static
@@ -108,7 +108,7 @@ export default defineConfig({
   webServer: SITE
     ? undefined
     : {
-        command: `node ${join(ENGINE_DIR, 'serve.mjs')} ${join(PROJECT, '.build')} ${PORT}`,
+        command: `node ${join(ENGINE_DIR, "serve.mjs")} ${join(PROJECT, ".build")} ${PORT}`,
         url: BASE_URL,
         cwd: PROJECT,
         /**
@@ -125,8 +125,8 @@ export default defineConfig({
          * is what anybody actually ships.
          */
         reuseExistingServer: false,
-        stdout: 'ignore',
-        stderr: 'pipe',
+        stdout: "ignore",
+        stderr: "pipe",
         timeout: 60_000,
       },
 });

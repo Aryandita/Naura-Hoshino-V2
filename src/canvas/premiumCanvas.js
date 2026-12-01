@@ -1,7 +1,11 @@
 "use strict";
 
-const { createCanvas, drawAvatar, drawRoundedProgressBar, drawRoundedRect } = require("./helpers/canvasPrimitives");
-
+const {
+  createCanvas,
+  drawAvatar,
+  drawRoundedProgressBar,
+  drawRoundedRect,
+} = require("./helpers/canvasPrimitives");
 
 async function generatePremiumTierCard(
   user,

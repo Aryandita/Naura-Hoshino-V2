@@ -25,6 +25,7 @@ Buat Product Requirements Document (PRD) yang terperinci, terstruktur, dan siap 
 ## Langkah 1: Pertanyaan Klarifikasi Esensial
 
 Ajukan hanya pertanyaan penting jika deskripsi awal masih ambigu. Fokus pada:
+
 - **Tujuan Utama & Nilai Produk**: Masalah apa yang diselesaikan?
 - **Domain Ekosistem**: Apakah fitur ini Bot Command (Slash/Components V2), Survival RPG (Naura Wilds), Web Dashboard (Vite/3D), Audio, atau Living AI?
 - **Batasan Ruang Lingkup**: Apa yang TIDAK boleh dikerjakan (Non-Goals)?
@@ -64,34 +65,42 @@ Simpan dokumen ke `tasks/prd-[nama-fitur].md` dengan format berikut:
 # PRD: [Nama Fitur]
 
 ## 1. Ringkasan & Latar Belakang
+
 Penjelasan singkat mengenai fitur, kebutuhan pengguna, dan masalah yang diselesaikan.
 
 ## 2. Sasaran Utama (Goals)
+
 - Sasaran 1 (terukur)
 - Sasaran 2 (terukur)
 
 ## 3. User Stories (Atomic & Verifiable)
 
 ### US-001: [Judul Story]
+
 **Deskripsi:** Sebagai [pengguna/developer], saya ingin [fitur] agar [tujuan].
 **Domain:** [Bot / Survival / Dashboard / Database]
 **Kriteria Penerimaan (Acceptance Criteria):**
+
 - [ ] Kriteria spesifik yang dapat diverifikasi
 - [ ] Validasi error input ditangani secara defensif
 - [ ] Lolos lint dan QA: `npm run lint` & `npm run test:requires`
 
 ### US-002: [Judul Story]
+
 ...
 
 ## 4. Kebutuhan Fungsional (Functional Requirements)
+
 - FR-1: Sistem harus memvalidasi...
 - FR-2: Ketika pengguna menekan tombol X, bot merespons dengan...
 
 ## 5. Kebutuhan Teknis & Batasan Arsitektur
+
 - Mengikuti aturan `RULES.md` (transaksi atomik, no em-dash, Components V2).
 - Penanganan status database via `cacheManager.js`.
 
 ## 6. Non-Goals (Di Luar Ruang Lingkup)
+
 - Hal-hal yang sengaja tidak dicakup pada rilis ini.
 ```
 

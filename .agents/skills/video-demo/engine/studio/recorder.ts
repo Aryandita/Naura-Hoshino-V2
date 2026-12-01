@@ -1,9 +1,9 @@
-import { spawn } from 'node:child_process';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { platform } from 'node:os';
-import { join } from 'node:path';
+import { spawn } from "node:child_process";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { platform } from "node:os";
+import { join } from "node:path";
 
-import type { CDPSession, Page } from '@playwright/test';
+import type { CDPSession, Page } from "@playwright/test";
 
 import {
   FPS,
@@ -12,9 +12,9 @@ import {
   VIDEO,
   VIDEO_SCALE,
   WEBM,
-} from './config.ts';
-import type { Mark } from './voice.ts';
-import { mixArgs, speak, voiceReady } from './voice.ts';
+} from "./config.ts";
+import type { Mark } from "./voice.ts";
+import { mixArgs, speak, voiceReady } from "./voice.ts";
 
 /**
  * How a browser is filmed without a screen recorder.
@@ -118,52 +118,52 @@ export type Clip = {
   overrunSeconds: number;
 };
 
-function encoderArgs(kind: 'videotoolbox' | 'x264'): string[] {
-  if (kind === 'videotoolbox') {
+function encoderArgs(kind: "videotoolbox" | "x264"): string[] {
+  if (kind === "videotoolbox") {
     return [
-      '-c:v',
-      'h264_videotoolbox',
-      '-b:v',
-      process.env.DEMO_BITRATE ?? '36M',
-      '-profile:v',
-      'high',
-      '-pix_fmt',
-      'yuv420p',
-      '-movflags',
-      '+faststart',
+      "-c:v",
+      "h264_videotoolbox",
+      "-b:v",
+      process.env.DEMO_BITRATE ?? "36M",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
     ];
   }
 
   return [
-    '-c:v',
-    'libx264',
-    '-preset',
-    'medium',
-    '-crf',
+    "-c:v",
+    "libx264",
+    "-preset",
+    "medium",
+    "-crf",
     String(VIDEO.crf),
-    '-pix_fmt',
-    'yuv420p',
-    '-movflags',
-    '+faststart',
+    "-pix_fmt",
+    "yuv420p",
+    "-movflags",
+    "+faststart",
   ];
 }
 
 /** Whether ffmpeg on this machine actually has the encoder asked for. */
 function probeEncoders(): Promise<string> {
   return new Promise((resolve) => {
-    const child = spawn('ffmpeg', ['-hide_banner', '-encoders'], {
-      stdio: ['ignore', 'pipe', 'ignore'],
+    const child = spawn("ffmpeg", ["-hide_banner", "-encoders"], {
+      stdio: ["ignore", "pipe", "ignore"],
     });
-    let out = '';
-    child.stdout?.on('data', (chunk: Buffer) => {
+    let out = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
       out += chunk.toString();
     });
-    child.on('error', () => resolve(''));
-    child.on('close', () => resolve(out));
+    child.on("error", () => resolve(""));
+    child.on("close", () => resolve(out));
   });
 }
 
-let encoderKind: Promise<'videotoolbox' | 'x264'> | null = null;
+let encoderKind: Promise<"videotoolbox" | "x264"> | null = null;
 
 /**
  * `h264_videotoolbox` only exists on macOS, and asking ffmpeg to use an
@@ -175,16 +175,16 @@ let encoderKind: Promise<'videotoolbox' | 'x264'> | null = null;
  * `DEMO_ENCODER=x264|videotoolbox` skips detection for whichever side of
  * this you already know you're on.
  */
-function detectEncoder(): Promise<'videotoolbox' | 'x264'> {
+function detectEncoder(): Promise<"videotoolbox" | "x264"> {
   const forced = process.env.DEMO_ENCODER;
-  if (forced === 'x264' || forced === 'videotoolbox') {
+  if (forced === "x264" || forced === "videotoolbox") {
     return Promise.resolve(forced);
   }
-  if (platform() !== 'darwin') {
-    return Promise.resolve('x264');
+  if (platform() !== "darwin") {
+    return Promise.resolve("x264");
   }
   return probeEncoders().then((encoders) =>
-    encoders.includes('h264_videotoolbox') ? 'videotoolbox' : 'x264'
+    encoders.includes("h264_videotoolbox") ? "videotoolbox" : "x264",
   );
 }
 
@@ -231,9 +231,9 @@ const FRAME_QUALITY = Number(process.env.DEMO_FRAME_QUALITY ?? 80);
 /** Whether this machine even has `nice` — not a given off macOS/Linux. */
 function probeNice(): Promise<boolean> {
   return new Promise((resolve) => {
-    const child = spawn('nice', ['-n', '0', 'true'], { stdio: 'ignore' });
-    child.on('error', () => resolve(false));
-    child.on('close', (code) => resolve(code === 0));
+    const child = spawn("nice", ["-n", "0", "true"], { stdio: "ignore" });
+    child.on("error", () => resolve(false));
+    child.on("close", (code) => resolve(code === 0));
   });
 }
 
@@ -261,24 +261,24 @@ async function run(bin: string, args: string[]): Promise<void> {
 
   return new Promise((resolve, reject) => {
     const child = canNice
-      ? spawn('nice', ['-n', '12', bin, ...args], {
-          stdio: ['ignore', 'ignore', 'pipe'],
+      ? spawn("nice", ["-n", "12", bin, ...args], {
+          stdio: ["ignore", "ignore", "pipe"],
         })
-      : spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'] });
-    let stderr = '';
-    child.stderr?.on('data', (chunk: Buffer) => {
+      : spawn(bin, args, { stdio: ["ignore", "ignore", "pipe"] });
+    let stderr = "";
+    child.stderr?.on("data", (chunk: Buffer) => {
       stderr += chunk.toString();
     });
-    child.on('error', reject);
-    child.on('close', (code) => {
+    child.on("error", reject);
+    child.on("close", (code) => {
       if (code === 0) {
         resolve();
         return;
       }
       reject(
         new Error(
-          `${bin} exited ${code}\n${stderr.split('\n').slice(-24).join('\n')}`
-        )
+          `${bin} exited ${code}\n${stderr.split("\n").slice(-24).join("\n")}`,
+        ),
       );
     });
   });
@@ -299,7 +299,7 @@ export class Recorder {
 
   constructor(
     private readonly page: Page,
-    private readonly frameDir: string
+    private readonly frameDir: string,
   ) {}
 
   /** Seconds into the finished clip, with paused stretches taken out. */
@@ -321,8 +321,8 @@ export class Recorder {
    * describing one movement, and treating the inner one's end as the end of
    * the outer would leave the rest of the push-in outside any span at all.
    */
-  motion(state: 'start' | 'end'): void {
-    if (state === 'start') {
+  motion(state: "start" | "end"): void {
+    if (state === "start") {
       this.openedAt ??= now() - this.offset;
       this.depth += 1;
       return;
@@ -342,7 +342,7 @@ export class Recorder {
     const session = await this.page.context().newCDPSession(this.page);
     this.session = session;
 
-    session.on('Page.screencastFrame', (event) => {
+    session.on("Page.screencastFrame", (event) => {
       const payload = event as unknown as {
         data: string;
         sessionId: number;
@@ -350,23 +350,23 @@ export class Recorder {
       };
 
       void session
-        .send('Page.screencastFrameAck', { sessionId: payload.sessionId })
+        .send("Page.screencastFrameAck", { sessionId: payload.sessionId })
         .catch(() => undefined);
 
       const at = (payload.metadata?.timestamp ?? now()) - this.offset;
-      const file = `f-${String(this.index++).padStart(6, '0')}.jpg`;
+      const file = `f-${String(this.index++).padStart(6, "0")}.jpg`;
       this.frames.push({ at, file });
       this.writes.push(
         writeFile(
           join(this.frameDir, file),
-          Buffer.from(payload.data, 'base64')
-        )
+          Buffer.from(payload.data, "base64"),
+        ),
       );
     });
 
     this.startedAt = now();
-    await session.send('Page.startScreencast', {
-      format: 'jpeg',
+    await session.send("Page.startScreencast", {
+      format: "jpeg",
       quality: FRAME_QUALITY,
       everyNthFrame: 1,
     });
@@ -388,7 +388,7 @@ export class Recorder {
     if (!this.session || this.pausedAt) {
       return;
     }
-    await this.session.send('Page.stopScreencast').catch(() => undefined);
+    await this.session.send("Page.stopScreencast").catch(() => undefined);
     this.pausedAt = now();
   }
 
@@ -399,8 +399,8 @@ export class Recorder {
     this.offset += now() - this.pausedAt;
     this.pausedAt = 0;
     await this.session
-      .send('Page.startScreencast', {
-        format: 'jpeg',
+      .send("Page.startScreencast", {
+        format: "jpeg",
         quality: 95,
         everyNthFrame: 1,
       })
@@ -417,10 +417,10 @@ export class Recorder {
   async stop(basePath: string): Promise<Clip> {
     const session = this.session;
     if (!session) {
-      throw new Error('Recorder.stop before start');
+      throw new Error("Recorder.stop before start");
     }
 
-    await session.send('Page.stopScreencast').catch(() => undefined);
+    await session.send("Page.stopScreencast").catch(() => undefined);
     await session.detach().catch(() => undefined);
     this.session = null;
     await Promise.all(this.writes);
@@ -461,7 +461,7 @@ export class Recorder {
     const spans = this.spans;
     const withinSpans = spans.flatMap((span) => {
       const inside = frames.filter(
-        (frame) => frame.at >= span.from && frame.at <= span.to
+        (frame) => frame.at >= span.from && frame.at <= span.to,
       );
       return inside
         .slice(1)
@@ -507,17 +507,17 @@ export class Recorder {
      * `DEMO_TRACE_FRAMES=1` additionally prints it as the run goes.
      */
     const bucketTops: [string, number][] = [
-      ['<=17ms (60fps)', 0.017],
-      ['<=34ms (30fps)', 0.034],
-      ['<=50ms (20fps)', 0.05],
-      ['<=100ms (10fps)', 0.1],
-      ['<=250ms', 0.25],
-      ['slower', Infinity],
+      ["<=17ms (60fps)", 0.017],
+      ["<=34ms (30fps)", 0.034],
+      ["<=50ms (20fps)", 0.05],
+      ["<=100ms (10fps)", 0.1],
+      ["<=250ms", 0.25],
+      ["slower", Infinity],
     ];
     let bucketFloor = 0;
     const gapHistogram: GapBucket[] = bucketTops.map(([label, top]) => {
       const count = gaps.filter(
-        (gap) => gap > bucketFloor && gap <= top
+        (gap) => gap > bucketFloor && gap <= top,
       ).length;
       bucketFloor = top;
       return { label, count };
@@ -526,7 +526,7 @@ export class Recorder {
     if (TRACE_FRAMES) {
       const line = gapHistogram
         .map((bucket) => `${bucket.label}: ${bucket.count}`)
-        .join('  ');
+        .join("  ");
       process.stdout.write(`    gaps  ${line}\n`);
     }
 
@@ -539,7 +539,7 @@ export class Recorder {
         ? spans.reduce((total, span) => total + (span.to - span.from), 0)
         : movingFor;
 
-    const lines = ['ffconcat version 1.0'];
+    const lines = ["ffconcat version 1.0"];
     frames.forEach((frame, at) => {
       const next = frames[at + 1];
       const gap = next ? Math.max(next.at - frame.at, hold / 4) : hold;
@@ -547,8 +547,8 @@ export class Recorder {
     });
     lines.push(`file '${frames[frames.length - 1]!.file}'`);
 
-    const listPath = join(this.frameDir, 'clip.ffconcat');
-    await writeFile(listPath, `${lines.join('\n')}\n`);
+    const listPath = join(this.frameDir, "clip.ffconcat");
+    await writeFile(listPath, `${lines.join("\n")}\n`);
 
     /**
      * No resampling when the capture already is the output.
@@ -564,7 +564,7 @@ export class Recorder {
     };
     const resample =
       captured.width === VIDEO.width && captured.height === VIDEO.height
-        ? ''
+        ? ""
         : `scale=${VIDEO.width}:${VIDEO.height}:force_original_aspect_ratio=decrease:flags=lanczos,` +
           `pad=${VIDEO.width}:${VIDEO.height}:(ow-iw)/2:(oh-ih)/2:color=black,`;
 
@@ -577,21 +577,21 @@ export class Recorder {
     const spoken = (await voiceReady()) ? await speak(this.marks) : [];
     const target = spoken.length > 0 ? silent : mp4;
 
-    await run('ffmpeg', [
-      '-y',
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-f',
-      'concat',
-      '-safe',
-      '0',
-      '-i',
+    await run("ffmpeg", [
+      "-y",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-i",
       listPath,
-      '-vf',
+      "-vf",
       `${resample}fps=${FPS}`,
       ...encode,
-      '-r',
+      "-r",
       String(FPS),
       target,
     ]);
@@ -601,46 +601,46 @@ export class Recorder {
     if (spoken.length > 0) {
       const mixed = mixArgs(silent, spoken, mp4, seconds, encode);
       overrunSeconds = mixed.overrun;
-      await run('ffmpeg', mixed.args);
+      await run("ffmpeg", mixed.args);
       await rm(silent, { force: true });
     }
 
     if (WEBM) {
-      await run('ffmpeg', [
-        '-y',
-        '-hide_banner',
-        '-loglevel',
-        'error',
-        '-i',
+      await run("ffmpeg", [
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
         mp4,
-        '-c:v',
-        'libvpx-vp9',
-        '-crf',
+        "-c:v",
+        "libvpx-vp9",
+        "-crf",
         String(VIDEO.webmCrf),
-        '-b:v',
-        '0',
-        '-row-mt',
-        '1',
-        '-deadline',
-        'good',
-        '-cpu-used',
-        '4',
-        ...(spoken.length > 0 ? ['-c:a', 'libopus', '-b:a', '128k'] : ['-an']),
+        "-b:v",
+        "0",
+        "-row-mt",
+        "1",
+        "-deadline",
+        "good",
+        "-cpu-used",
+        "4",
+        ...(spoken.length > 0 ? ["-c:a", "libopus", "-b:a", "128k"] : ["-an"]),
         webm,
       ]);
     }
 
-    await run('ffmpeg', [
-      '-y',
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-i',
+    await run("ffmpeg", [
+      "-y",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-i",
       mp4,
-      '-frames:v',
-      '1',
-      '-q:v',
-      '2',
+      "-frames:v",
+      "1",
+      "-q:v",
+      "2",
       poster,
     ]);
 
@@ -663,7 +663,7 @@ export class Recorder {
   }
 
   async discard(): Promise<void> {
-    await this.session?.send('Page.stopScreencast').catch(() => undefined);
+    await this.session?.send("Page.stopScreencast").catch(() => undefined);
     await this.session?.detach().catch(() => undefined);
     this.session = null;
     await rm(this.frameDir, { recursive: true, force: true });

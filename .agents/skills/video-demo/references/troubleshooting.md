@@ -12,13 +12,13 @@ the symptom, read the cause, apply the fix. Cross-references point at
 translate3d(x, y, 0)` on an element that also animates `scale` (for the
 press-down effect). CSS composites these as
 `T(origin) · translate · rotate · scale · transform · T(-origin)`, and a
-`transform`-based translation is applied *inside* the scale, so it gets
+`transform`-based translation is applied _inside_ the scale, so it gets
 scaled too. The farther the cursor is from the transform origin, the bigger
 the jump: fifty pixels near one edge of the screen, several hundred near
 the other, in exact proportion to distance.
 
 **Fix.** Position the cursor with the CSS `translate` property, not
-`transform: translate3d(...)`. `translate` composites *before* `scale`, so
+`transform: translate3d(...)`. `translate` composites _before_ `scale`, so
 the cursor lands at `origin + (x, y)` regardless of the current scale. Set
 `transform-origin` to the cursor's own hotspot and it shrinks around a fixed
 point instead of sliding toward one.
@@ -34,7 +34,7 @@ the box's corner, is what gets placed at the click coordinate.
 
 ### The demo zooms in and out constantly, even for beats that don't need it
 
-**Cause.** The zoom is implemented by scaling *about the subject*, meaning
+**Cause.** The zoom is implemented by scaling _about the subject_, meaning
 `transform-origin` moves every time the subject does. Moving the origin
 while a transform is live makes the page visibly jump, so every camera
 move has to return to 1x first before it can go anywhere else. That return
@@ -314,7 +314,7 @@ triggering rather than the plain-copy path.
 ### A word is mispronounced
 
 **Cause.** English heteronyms are spelled once and pronounced two ways
-("live" as in *alive* versus "live" as in *broadcast*), and a
+("live" as in _alive_ versus "live" as in _broadcast_), and a
 text-to-phoneme model has to guess from spelling alone with no sentence
 context to disambiguate.
 
@@ -330,7 +330,7 @@ heteronym in English; add entries as they come up.
 spoken (and its timestamp only recorded) afterward, so the visual and the
 audio are in the right order but too far apart in time.
 
-**Fix.** Take the narration's timing mark *first*, then start the camera
+**Fix.** Take the narration's timing mark _first_, then start the camera
 and pointer moving toward the subject, and treat their travel time as
 coming out of the line's own hold rather than being added before it. That
 way the words and the motion toward what they describe start together.

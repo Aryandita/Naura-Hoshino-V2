@@ -1,6 +1,6 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from "@playwright/test";
 
-import { spokenFor } from './voice.ts';
+import { spokenFor } from "./voice.ts";
 
 /**
  * A pointer that moves the way a hand does, and a keyboard that types at a
@@ -62,7 +62,7 @@ export class Actor {
   }
 
   private locate(target: Target): Locator | Point {
-    if (typeof target === 'string') {
+    if (typeof target === "string") {
       return this.page.getByTestId(target);
     }
     return target;
@@ -81,7 +81,7 @@ export class Actor {
    * Every pointer operation measures through here, so this is the one place
    * that has to know.
    */
-  async where(target: Target, at: Point | 'center' = 'center'): Promise<Point> {
+  async where(target: Target, at: Point | "center" = "center"): Promise<Point> {
     const point = await this.measure(target, at);
     if (!this.pendingRelease || this.inShot(point)) {
       return point;
@@ -103,20 +103,20 @@ export class Actor {
 
   private async measure(
     target: Target,
-    at: Point | 'center' = 'center'
+    at: Point | "center" = "center",
   ): Promise<Point> {
     const found = this.locate(target);
-    if (!('boundingBox' in found)) {
+    if (!("boundingBox" in found)) {
       return found;
     }
 
-    await found.first().waitFor({ state: 'visible' });
+    await found.first().waitFor({ state: "visible" });
     const box = await found.first().boundingBox();
     if (!box) {
-      throw new Error('Target has no box to aim at');
+      throw new Error("Target has no box to aim at");
     }
 
-    if (at === 'center') {
+    if (at === "center") {
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     }
     return { x: box.x + at.x, y: box.y + at.y };
@@ -161,7 +161,7 @@ export class Actor {
     const steps = Math.max(2, Math.round(span / FRAME_MS));
     const began = performance.now();
 
-    this.onMotion?.('start');
+    this.onMotion?.("start");
     try {
       for (let step = 1; step <= steps; step += 1) {
         const eased = smootherstep(step / steps);
@@ -179,12 +179,12 @@ export class Actor {
       this.at = { ...point };
       await this.page.mouse.move(point.x, point.y);
     } finally {
-      this.onMotion?.('end');
+      this.onMotion?.("end");
     }
   }
 
   async to(target: Target, options: { ms?: number; at?: Point } = {}) {
-    const point = await this.where(target, options.at ?? 'center');
+    const point = await this.where(target, options.at ?? "center");
     await this.moveTo(point, options.ms);
     return point;
   }
@@ -207,13 +207,13 @@ export class Actor {
    */
   async click(
     target: Target,
-    options: { before?: number; after?: number; at?: Point } = {}
+    options: { before?: number; after?: number; at?: Point } = {},
   ) {
     await this.to(target, { at: options.at });
     await this.beat(options.before ?? 180);
 
-    const now = await this.where(target, options.at ?? 'center').catch(
-      () => null
+    const now = await this.where(target, options.at ?? "center").catch(
+      () => null,
     );
     if (now && Math.hypot(now.x - this.at.x, now.y - this.at.y) > 3) {
       await this.moveTo(now, 220);
@@ -236,10 +236,10 @@ export class Actor {
   async dragTo(
     from: Target,
     to: Target,
-    options: { ms?: number; fromAt?: Point; toAt?: Point; hold?: number } = {}
+    options: { ms?: number; fromAt?: Point; toAt?: Point; hold?: number } = {},
   ) {
     await this.unzoomForGesture();
-    const start = await this.where(from, options.fromAt ?? 'center');
+    const start = await this.where(from, options.fromAt ?? "center");
     await this.moveTo(start);
     await this.beat(220);
 
@@ -249,7 +249,7 @@ export class Actor {
 
     await this.moveTo({ x: start.x + 6, y: start.y + 6 }, 90);
 
-    const end = await this.where(to, options.toAt ?? 'center');
+    const end = await this.where(to, options.toAt ?? "center");
     await this.moveTo(end, options.ms ?? 780);
     await this.beat(220);
 
@@ -264,7 +264,7 @@ export class Actor {
     const steps = Math.max(2, Math.round(ms / FRAME_MS));
     let sent = 0;
 
-    this.onMotion?.('start');
+    this.onMotion?.("start");
     try {
       for (let step = 1; step <= steps; step += 1) {
         const eased = smootherstep(step / steps) * deltaY;
@@ -274,7 +274,7 @@ export class Actor {
         await sleep(FRAME_MS);
       }
     } finally {
-      this.onMotion?.('end');
+      this.onMotion?.("end");
     }
 
     await this.beat(260);
@@ -353,7 +353,7 @@ export class Actor {
    * knows, at the time, whether it was tweening something or waiting for a
    * keystroke to land, so it says so and the measurement stops guessing.
    */
-  onMotion?: (state: 'start' | 'end') => void;
+  onMotion?: (state: "start" | "end") => void;
 
   /**
    * A release asked for and not yet paid for — see `unfocus` and `release`.
@@ -406,7 +406,7 @@ export class Actor {
    */
   async focus(
     target: Target,
-    options: { scale?: number; ms?: number; point?: boolean } = {}
+    options: { scale?: number; ms?: number; point?: boolean } = {},
   ) {
     const scale = options.scale ?? 1.5;
     const ms = options.ms ?? 1150;
@@ -446,7 +446,7 @@ export class Actor {
 
     const next = await this.page.evaluate(
       (at) => window.__demo?.zoom(at.x, at.y, at.scale, at.ms),
-      { ...subject, scale, ms }
+      { ...subject, scale, ms },
     );
     if (next) {
       this.view = next;
@@ -454,7 +454,7 @@ export class Actor {
     this.zoomed = scale !== 1;
     this.subject = subject;
 
-    this.onMotion?.('start');
+    this.onMotion?.("start");
     try {
       if (options.point === false) {
         await this.beat(ms + 40);
@@ -467,7 +467,7 @@ export class Actor {
         this.beat(ms + 40),
       ]);
     } finally {
-      this.onMotion?.('end');
+      this.onMotion?.("end");
     }
   }
 
@@ -550,7 +550,7 @@ export class Actor {
     return async () => {
       await this.page.evaluate(
         (view) => window.__demo?.still(view.tx, view.ty, view.scale),
-        held
+        held,
       );
     };
   }
@@ -577,7 +577,7 @@ export class Actor {
   private async widen(ms: number) {
     const next = await this.page.evaluate(
       (at) => window.__demo?.zoom(0, 0, 1, at.ms),
-      { ms }
+      { ms },
     );
     this.view = next ?? { tx: 0, ty: 0, scale: 1 };
     this.zoomed = false;
@@ -592,7 +592,7 @@ export class Actor {
     const keep = this.subject;
     this.subject = null;
 
-    this.onMotion?.('start');
+    this.onMotion?.("start");
     try {
       if (keep) {
         await Promise.all([
@@ -604,16 +604,16 @@ export class Actor {
 
       await this.beat(ms + 40);
     } finally {
-      this.onMotion?.('end');
+      this.onMotion?.("end");
     }
   }
 
   private async boxOf(target: Target) {
     const found = this.locate(target);
-    if (!('boundingBox' in found)) {
+    if (!("boundingBox" in found)) {
       return { x: found.x, y: found.y, width: 0, height: 0 };
     }
-    await found.first().waitFor({ state: 'visible' });
+    await found.first().waitFor({ state: "visible" });
     return found.first().boundingBox();
   }
 
@@ -645,7 +645,7 @@ export class Actor {
       hold?: number;
       stay?: boolean;
       point?: boolean;
-    } = {}
+    } = {},
   ) {
     this.onNarrate?.(text);
     const began = Date.now();
@@ -686,9 +686,9 @@ export class Actor {
         () =>
           document
             .getAnimations()
-            .every((animation) => animation.playState !== 'running'),
+            .every((animation) => animation.playState !== "running"),
         undefined,
-        { timeout: cap }
+        { timeout: cap },
       )
       .catch(() => undefined);
 
@@ -696,7 +696,7 @@ export class Actor {
       () =>
         new Promise<void>((resolve) => {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        })
+        }),
     );
   }
 }
@@ -704,27 +704,27 @@ export class Actor {
 /** `Meta+K` is how Playwright spells it; `⌘+K` is how a viewer reads it. */
 function pretty(combo: string): string {
   return combo
-    .split('+')
+    .split("+")
     .map((part) => {
       const named: Record<string, string> = {
-        Meta: '⌘',
-        Control: '⌃',
-        Alt: '⌥',
-        Shift: '⇧',
-        Enter: '↵',
-        Escape: 'esc',
-        Backspace: '⌫',
-        ArrowUp: '↑',
-        ArrowDown: '↓',
-        ArrowLeft: '←',
-        ArrowRight: '→',
-        Space: 'space',
-        Period: '.',
-        Comma: ',',
-        Slash: '/',
-        Backslash: '\\',
+        Meta: "⌘",
+        Control: "⌃",
+        Alt: "⌥",
+        Shift: "⇧",
+        Enter: "↵",
+        Escape: "esc",
+        Backspace: "⌫",
+        ArrowUp: "↑",
+        ArrowDown: "↓",
+        ArrowLeft: "←",
+        ArrowRight: "→",
+        Space: "space",
+        Period: ".",
+        Comma: ",",
+        Slash: "/",
+        Backslash: "\\",
       };
       return named[part] ?? part.toUpperCase();
     })
-    .join('+');
+    .join("+");
 }

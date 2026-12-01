@@ -126,7 +126,7 @@
   --premium-vip-rgb: 255, 215, 0;
   --premium-accent: #fde68a;
   --premium-accent-rgb: 253, 230, 138;
-  --premium-glow: rgba(255,215,0,0.3);
+  --premium-glow: rgba(255, 215, 0, 0.3);
 
   /* -- 3-Pillar Shared Primitives -- */
   --canvas-void: #060810;
@@ -137,9 +137,9 @@
   --surface-shell-rgb: 18, 21, 31;
   --surface-elevated-card: #171b26;
   --surface-elevated-card-rgb: 23, 27, 38;
-  --font-display: 'Orbitron', sans-serif;
-  --font-body: 'Outfit', sans-serif;
-  --font-telemetry: 'JetBrains Mono', monospace;
+  --font-display: "Orbitron", sans-serif;
+  --font-body: "Outfit", sans-serif;
+  --font-telemetry: "JetBrains Mono", monospace;
   --ease-spring-snappy: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring-tactile: cubic-bezier(0.34, 1.56, 0.64, 1);
   --spring-duration: 320ms;
@@ -295,7 +295,7 @@
   --fs-stat-val: 28px;
 
   /* -- Tabular Nums -- */
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: "JetBrains Mono", monospace;
 }
 
 /* -- Density Modes -- */
@@ -327,9 +327,12 @@
  * ========================================================================== */
 
 /* Pilar 1: THEME_NAURA (Senja Ruang Ekskul) */
-:root[data-pillar="naura"], [data-pillar="naura"],
-:root[data-pillar="theme_naura"], [data-pillar="theme_naura"],
-:root[data-pillar="ekskul"], [data-pillar="ekskul"] {
+:root[data-pillar="naura"],
+[data-pillar="naura"],
+:root[data-pillar="theme_naura"],
+[data-pillar="theme_naura"],
+:root[data-pillar="ekskul"],
+[data-pillar="ekskul"] {
   --active-pillar: "naura";
   --pillar-current-id: "naura";
   --pillar-current-name: "Senja Ruang Ekskul";
@@ -353,10 +356,14 @@
 }
 
 /* Pilar 2: THEME_SURVIVAL (Jurnal Ekspedisi Dunia Adisha) */
-:root[data-pillar="survival"], [data-pillar="survival"],
-:root[data-pillar="theme_survival"], [data-pillar="theme_survival"],
-:root[data-pillar="adisha"], [data-pillar="adisha"],
-:root[data-pillar="wilds"], [data-pillar="wilds"] {
+:root[data-pillar="survival"],
+[data-pillar="survival"],
+:root[data-pillar="theme_survival"],
+[data-pillar="theme_survival"],
+:root[data-pillar="adisha"],
+[data-pillar="adisha"],
+:root[data-pillar="wilds"],
+[data-pillar="wilds"] {
   --active-pillar: "survival";
   --pillar-current-id: "survival";
   --pillar-current-name: "Jurnal Ekspedisi Dunia Adisha";
@@ -380,10 +387,14 @@
 }
 
 /* Pilar 3: THEME_DASHBOARD (Studio Kontrol OSIS) */
-:root[data-pillar="dashboard"], [data-pillar="dashboard"],
-:root[data-pillar="theme_dashboard"], [data-pillar="theme_dashboard"],
-:root[data-pillar="kontrol"], [data-pillar="kontrol"],
-:root[data-pillar="osis"], [data-pillar="osis"] {
+:root[data-pillar="dashboard"],
+[data-pillar="dashboard"],
+:root[data-pillar="theme_dashboard"],
+[data-pillar="theme_dashboard"],
+:root[data-pillar="kontrol"],
+[data-pillar="kontrol"],
+:root[data-pillar="osis"],
+[data-pillar="osis"] {
   --active-pillar: "dashboard";
   --pillar-current-id: "dashboard";
   --pillar-current-name: "Studio Kontrol OSIS";

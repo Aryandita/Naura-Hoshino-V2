@@ -3,7 +3,10 @@
 const { AttachmentBuilder, MessageFlags } = require("discord.js");
 const redisManager = require("../../managers/redisManager");
 const canvasWorkerPool = require("../../canvas/canvasWorkerPool");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../utils/NauraContainerBuilder");
 const ui = require("../../config/ui");
 const { logger } = require("../../managers/logger");
 
@@ -21,14 +24,19 @@ module.exports = [
       let pollData = await redisManager.getCache(redisKey);
 
       // Jika data tidak ada di Redis, coba cek properti global memory store
-      if (!pollData && global.__nauraPollStore && global.__nauraPollStore.has(messageId)) {
+      if (
+        !pollData &&
+        global.__nauraPollStore &&
+        global.__nauraPollStore.has(messageId)
+      ) {
         pollData = global.__nauraPollStore.get(messageId);
       }
 
       if (!pollData) {
         const notFound = buildErrorContainerV2({
           title: "Data Polling Tidak Ditemukan",
-          errorMessage: "Data polling untuk pesan ini tidak ditemukan di cache Redis atau sesi telah kedaluwarsa.",
+          errorMessage:
+            "Data polling untuk pesan ini tidak ditemukan di cache Redis atau sesi telah kedaluwarsa.",
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply({ ...notFound });
@@ -56,7 +64,9 @@ module.exports = [
           }
         }
 
-        const attachment = new AttachmentBuilder(buffer, { name: "poll_chart.png" });
+        const attachment = new AttachmentBuilder(buffer, {
+          name: "poll_chart.png",
+        });
 
         const chartContainer = buildContainerV2({
           accentColorHex: ui.getColor("primary") || "#38BDF8",
@@ -72,10 +82,14 @@ module.exports = [
           files: [attachment],
         });
       } catch (err) {
-        logger.error("[PollExport] Gagal merender diagram batang polling:", err);
+        logger.error(
+          "[PollExport] Gagal merender diagram batang polling:",
+          err,
+        );
         const errContainer = buildErrorContainerV2({
           title: "Gagal Merender Grafik",
-          errorMessage: "Terjadi gangguan saat memproses diagram batang grafis polling.",
+          errorMessage:
+            "Terjadi gangguan saat memproses diagram batang grafis polling.",
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply({ ...errContainer });

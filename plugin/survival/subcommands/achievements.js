@@ -3,13 +3,13 @@
 /**
  * @module achievements
  * @description Subcommand /survival achievements - Hall of Fame & Gelar Pencapaian
- * 
+ *
  * Fitur Utama:
  * - Menampilkan daftar pencapaian/gelar yang telah dibuka
  * - Select menu untuk memilih gelar aktif di profil
  * - Render canvas achievement banner saat gelar diganti
  * - Collector timeout handling dengan pesan informatif
- * 
+ *
  * @requires discord.js
  * @requires ../../../src/managers/logger
  * @requires ../../../src/models/UserAchievement
@@ -133,7 +133,10 @@ async function renderAchievementBanner(user, achievement) {
     files.push(new AttachmentBuilder(buffer, { name: ACHIEVEMENT_IMAGE_NAME }));
     bannerName = ACHIEVEMENT_IMAGE_NAME;
   } catch (err) {
-    logger.warn("[achievements:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+    logger.warn(
+      "[achievements:execute] Render visual canvas atau pemuatan aset gagal: " +
+        (err?.message || err),
+    );
   }
 
   return { files, bannerName };
@@ -151,7 +154,7 @@ module.exports = {
    */
   async execute(interaction) {
     const user = interaction.user;
-    
+
     // Fetch or create user achievement data
     const [achievementData] = await UserAchievement.findOrCreate({
       where: { userId: user.id },
@@ -218,7 +221,10 @@ module.exports = {
       await achievementData.save({ fields: ["activeTitle"] });
 
       // Render achievement banner
-      const { files, bannerName } = await renderAchievementBanner(user, selected);
+      const { files, bannerName } = await renderAchievementBanner(
+        user,
+        selected,
+      );
 
       // Build success response
       const updated = buildContainerV2({

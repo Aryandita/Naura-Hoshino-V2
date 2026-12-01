@@ -34,9 +34,7 @@ const MODELS_DIR = path.join(
 );
 
 function existingModels() {
-  return fs
-    .readdirSync(MODELS_DIR)
-    .filter((f) => /\.(glb|vrm)$/i.test(f));
+  return fs.readdirSync(MODELS_DIR).filter((f) => /\.(glb|vrm)$/i.test(f));
 }
 
 test("setiap model yang tersisa punya rig, animasi, dan morph target", () => {
@@ -60,7 +58,11 @@ test("model rusak tanpa rig tidak lagi dibundel", () => {
   // naura_pbr.glb pernah dipakai sebagai fallback di loader.js, padahal
   // isinya model diam tanpa rig. Menghapus berkas ini mencegah viewer
   // memilih model yang tidak bisa dianimasikan.
-  for (const gone of ["naura_pbr.glb", "Naura Hoshino 3D.glb", "naura_animated.glb"]) {
+  for (const gone of [
+    "naura_pbr.glb",
+    "Naura Hoshino 3D.glb",
+    "naura_animated.glb",
+  ]) {
     assert.ok(
       !fs.existsSync(path.join(MODELS_DIR, gone)),
       `${gone} seharusnya sudah dihapus karena tidak layak tampil`,

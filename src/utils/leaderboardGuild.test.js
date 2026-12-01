@@ -99,7 +99,9 @@ const ECONOMY_API_JS = path.join(
 );
 
 test("endpoint leaderboard menerima guildId tanpa mengubah skema", () => {
-  const source = fs.existsSync(ECONOMY_API_JS) ? read(ECONOMY_API_JS) : read(API_JS);
+  const source = fs.existsSync(ECONOMY_API_JS)
+    ? read(ECONOMY_API_JS)
+    : read(API_JS);
   assert.match(
     source,
     /req\.query\.guildId/,

@@ -53,7 +53,9 @@ module.exports = {
     try {
       const response = await fetch(targetImageUrl);
       if (!response.ok) {
-        throw new ExternalAPIError(`Gagal mengunduh gambar: HTTP ${response.status}`);
+        throw new ExternalAPIError(
+          `Gagal mengunduh gambar: HTTP ${response.status}`,
+        );
       }
 
       const arrayBuffer = await response.arrayBuffer();

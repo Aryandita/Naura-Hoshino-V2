@@ -39,7 +39,7 @@ const ui = require("../../src/config/ui");
 /**
  * Menampilkan dashboard utama dengan ringkasan konfigurasi server.
  * Menyediakan menu interaktif untuk navigasi ke berbagai modul setup.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -289,7 +289,7 @@ async function handleDashboard(interaction, { currentSettings }) {
 /**
  * Mengonfigurasi channel softban/honeypot untuk menjebak scammer.
  * Channel yang diatur akan otomatis mem-ban user non-admin yang mengirim pesan.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -318,7 +318,7 @@ async function handleSoftban(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi pesan selamat datang (welcome) dan keluar (leave).
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -352,7 +352,7 @@ async function handleGreetings(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi sistem automod dan anti-spam.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -380,7 +380,7 @@ async function handleAutomod(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi sistem modmail dengan kategori dan role staff.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -407,7 +407,7 @@ async function handleModmail(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi sistem tiket bantuan dengan mode thread atau channel.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -475,7 +475,7 @@ async function handleTicket(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi TempVoice hub untuk voice channel dinamis.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -499,7 +499,7 @@ async function handleTempvoice(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi auto-role untuk member baru yang bergabung.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -523,7 +523,7 @@ async function handleAutorole(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi vanity roles berdasarkan custom status member.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -550,7 +550,7 @@ async function handleVanity(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi integrasi Minecraft dengan chat bridge.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -583,7 +583,7 @@ async function handleMinecraft(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengelola daftar FAQ server (tambah, hapus, list).
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -686,7 +686,7 @@ async function handleFaq(interaction, { currentSettings, saveSettings }) {
 
 /**
  * Mengonfigurasi channel koran harian pagi (The Hoshino Times).
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -714,7 +714,7 @@ async function handleChronicle(interaction, { currentSettings, saveSettings }) {
 /**
  * Mengonfigurasi modul AI (channel, automod, persona, knowledge base).
  * Handler multi-fungsi untuk berbagai subcommand AI.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {Object} options - Opsi handler
  * @param {Object} options.currentSettings - Pengaturan guild saat ini
@@ -851,7 +851,7 @@ async function handleAi(
 /**
  * Menampilkan wizard onboarding dengan preset template server.
  * Memungkinkan admin menerapkan konfigurasi server secara instan.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @returns {Promise<void>}
  */
@@ -948,7 +948,7 @@ async function handleWizard(interaction) {
 /**
  * Menampilkan diagnostik kesehatan sistem (DB, Redis, AI, Worker Pool).
  * Menyediakan tombol untuk flush cache dan perbaikan mandiri.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @returns {Promise<void>}
  */

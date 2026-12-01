@@ -47,7 +47,11 @@ class CanvasWorkerPool {
           if (success) {
             const finalResult =
               result instanceof Uint8Array && !Buffer.isBuffer(result)
-                ? Buffer.from(result.buffer, result.byteOffset, result.byteLength)
+                ? Buffer.from(
+                    result.buffer,
+                    result.byteOffset,
+                    result.byteLength,
+                  )
                 : result;
             pending.resolve(finalResult);
           } else {
@@ -103,7 +107,10 @@ class CanvasWorkerPool {
     try {
       oldWorker.terminate().catch(() => {});
     } catch (e) {
-      logger.warn("[canvasWorkerPool:_replaceWorker] Render visual canvas atau pemuatan aset gagal: " + (e?.message || e));
+      logger.warn(
+        "[canvasWorkerPool:_replaceWorker] Render visual canvas atau pemuatan aset gagal: " +
+          (e?.message || e),
+      );
     }
 
     this._createWorker(scriptPath, index);
@@ -220,7 +227,10 @@ class CanvasWorkerPool {
       try {
         await worker.terminate();
       } catch (e) {
-        logger.warn("[canvasWorkerPool:shutdown] Render visual canvas atau pemuatan aset gagal: " + (e?.message || e));
+        logger.warn(
+          "[canvasWorkerPool:shutdown] Render visual canvas atau pemuatan aset gagal: " +
+            (e?.message || e),
+        );
       }
     }
     this.workers = [];
@@ -246,4 +256,3 @@ class CanvasWorkerPool {
 const canvasWorkerPool = new CanvasWorkerPool(2);
 
 module.exports = canvasWorkerPool;
-

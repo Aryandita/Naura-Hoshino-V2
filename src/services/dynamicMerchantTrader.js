@@ -19,7 +19,10 @@ class DynamicMerchantTrader {
     this.name = baseConfig.name || "Pedagang Desa";
     this.specialty = baseConfig.specialty || "general";
     this.greetingStyle = baseConfig.greetingStyle || "ramah";
-    this.priceMultiplier = typeof baseConfig.priceMultiplier === "number" ? baseConfig.priceMultiplier : 1.0;
+    this.priceMultiplier =
+      typeof baseConfig.priceMultiplier === "number"
+        ? baseConfig.priceMultiplier
+        : 1.0;
     this.transactionMemory = new Map();
   }
 
@@ -31,23 +34,37 @@ class DynamicMerchantTrader {
    * @param {object} [playerProfile={}] - Profil ekonomi pemain ({ reputation, tier, premium_tier })
    * @returns {Promise<{ merchantId: string, merchantName: string, promptPrepared: string, simulatedDialogue: string, dialogue: string, adjustedPrice: number, dealAccepted: boolean, readyForAiActivation: boolean, isAiGenerated: boolean }>}
    */
-  async generateTradeInteraction(userId, tradeAction, itemData = {}, playerProfile = {}) {
+  async generateTradeInteraction(
+    userId,
+    tradeAction,
+    itemData = {},
+    playerProfile = {},
+  ) {
     try {
       if (playerProfile === null) {
         throw new Error("playerProfile is null");
       }
-      logger.info(`[DynamicMerchant:${this.merchantId}] Interaksi dagang dengan user ${userId}`);
+      logger.info(
+        `[DynamicMerchant:${this.merchantId}] Interaksi dagang dengan user ${userId}`,
+      );
 
       const transactionHistory = this.transactionMemory.get(userId) || [];
-      const totalTransactions = typeof transactionHistory.length === "number" ? transactionHistory.length : 0;
-      const playerReputation = typeof playerProfile.reputation === "number" && !isNaN(playerProfile.reputation) && isFinite(playerProfile.reputation)
-        ? playerProfile.reputation
-        : (Number(playerProfile.reputation) || 0);
+      const totalTransactions =
+        typeof transactionHistory.length === "number"
+          ? transactionHistory.length
+          : 0;
+      const playerReputation =
+        typeof playerProfile.reputation === "number" &&
+        !isNaN(playerProfile.reputation) &&
+        isFinite(playerProfile.reputation)
+          ? playerProfile.reputation
+          : Number(playerProfile.reputation) || 0;
       const rawItemName = (itemData && itemData.name) || "barang";
-      const itemName = String(rawItemName)
-        .replace(/[\r\n`]/g, " ")
-        .trim()
-        .slice(0, 80) || "barang";
+      const itemName =
+        String(rawItemName)
+          .replace(/[\r\n`]/g, " ")
+          .trim()
+          .slice(0, 80) || "barang";
       const cleanAction = String(tradeAction || "inquire")
         .replace(/[\r\n`]/g, " ")
         .trim()
@@ -59,23 +76,34 @@ class DynamicMerchantTrader {
       promptTemplate += `Aksi saat ini: "${cleanAction}" untuk item "${itemName}".\n`;
       promptTemplate += `Berikan respons singkat (maksimal 2 kalimat) dalam bahasa Indonesia tanpa tanda petik pembuka/penutup.`;
 
-      const rawBasePrice = itemData && itemData.basePrice !== undefined ? itemData.basePrice : 100;
-      const validBasePrice = typeof rawBasePrice === "number" && !isNaN(rawBasePrice) && isFinite(rawBasePrice) && rawBasePrice >= 0
-        ? rawBasePrice
-        : (Number(rawBasePrice) >= 0 ? Number(rawBasePrice) : 100);
+      const rawBasePrice =
+        itemData && itemData.basePrice !== undefined ? itemData.basePrice : 100;
+      const validBasePrice =
+        typeof rawBasePrice === "number" &&
+        !isNaN(rawBasePrice) &&
+        isFinite(rawBasePrice) &&
+        rawBasePrice >= 0
+          ? rawBasePrice
+          : Number(rawBasePrice) >= 0
+            ? Number(rawBasePrice)
+            : 100;
 
       const adjustedPrice = this._calculateAdjustedPrice(
         validBasePrice,
         playerReputation,
-        totalTransactions
+        totalTransactions,
       );
 
-      const proceduralDialogue = this._generateSimulatedDialogue(tradeAction, itemName);
+      const proceduralDialogue = this._generateSimulatedDialogue(
+        tradeAction,
+        itemName,
+      );
       let dialogueText = proceduralDialogue;
       let isAi = false;
 
       try {
-        const userTier = playerProfile.tier || playerProfile.premium_tier || "free";
+        const userTier =
+          playerProfile.tier || playerProfile.premium_tier || "free";
         const aiResponse = await aiEnsembleRouter.generate({
           taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
           prompt: promptTemplate,
@@ -100,7 +128,7 @@ class DynamicMerchantTrader {
         }
       } catch (aiErr) {
         logger.warn(
-          `[DynamicMerchant:${this.merchantId}] OpenRouter gagal (${aiErr.message}), beralih ke dialog prosedural.`
+          `[DynamicMerchant:${this.merchantId}] OpenRouter gagal (${aiErr.message}), beralih ke dialog prosedural.`,
         );
       }
 
@@ -119,10 +147,18 @@ class DynamicMerchantTrader {
         isAiGenerated: isAi,
       };
     } catch (error) {
-      logger.error(`[DynamicMerchant] Galat pada interaksi ${this.merchantId}:`, error);
-      const fallbackPrice = (itemData && typeof itemData.basePrice === "number" && !isNaN(itemData.basePrice))
-        ? itemData.basePrice
-        : (itemData && Number(itemData.basePrice) >= 0 ? Number(itemData.basePrice) : 100);
+      logger.error(
+        `[DynamicMerchant] Galat pada interaksi ${this.merchantId}:`,
+        error,
+      );
+      const fallbackPrice =
+        itemData &&
+        typeof itemData.basePrice === "number" &&
+        !isNaN(itemData.basePrice)
+          ? itemData.basePrice
+          : itemData && Number(itemData.basePrice) >= 0
+            ? Number(itemData.basePrice)
+            : 100;
       return {
         merchantId: this.merchantId,
         merchantName: this.name,
@@ -160,19 +196,32 @@ class DynamicMerchantTrader {
    * @returns {number}
    */
   _calculateAdjustedPrice(basePrice, reputation, transactionCount) {
-    const numBase = typeof basePrice === "number" && !isNaN(basePrice) && isFinite(basePrice) && basePrice >= 0
-      ? basePrice
-      : (Number(basePrice) >= 0 ? Number(basePrice) : 100);
-    const numRep = typeof reputation === "number" && !isNaN(reputation) && isFinite(reputation)
-      ? reputation
-      : (Number(reputation) || 0);
-    const numTx = typeof transactionCount === "number" && !isNaN(transactionCount) && isFinite(transactionCount)
-      ? Math.max(transactionCount, 0)
-      : (Math.max(Number(transactionCount), 0) || 0);
+    const numBase =
+      typeof basePrice === "number" &&
+      !isNaN(basePrice) &&
+      isFinite(basePrice) &&
+      basePrice >= 0
+        ? basePrice
+        : Number(basePrice) >= 0
+          ? Number(basePrice)
+          : 100;
+    const numRep =
+      typeof reputation === "number" &&
+      !isNaN(reputation) &&
+      isFinite(reputation)
+        ? reputation
+        : Number(reputation) || 0;
+    const numTx =
+      typeof transactionCount === "number" &&
+      !isNaN(transactionCount) &&
+      isFinite(transactionCount)
+        ? Math.max(transactionCount, 0)
+        : Math.max(Number(transactionCount), 0) || 0;
 
     const loyaltyDiscount = Math.min(numTx * 0.02, 0.15);
-    const reputationBonus = Math.min(numRep * 0.001, 0.10);
-    const finalMultiplier = this.priceMultiplier * (1 - loyaltyDiscount - reputationBonus);
+    const reputationBonus = Math.min(numRep * 0.001, 0.1);
+    const finalMultiplier =
+      this.priceMultiplier * (1 - loyaltyDiscount - reputationBonus);
     return Math.round(numBase * Math.max(finalMultiplier, 0.7));
   }
 

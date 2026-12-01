@@ -19,10 +19,30 @@ const STREAK_BONUS_TIERS = [
 
 // Milestone streak berhadiah khusus kupon, Star Fragments, dan XP ekstra (3/7/14/30 hari)
 const STREAK_MILESTONES = {
-  3: { coupons: 1, bonusXp: 100, bonusNsf: 250, title: "🌟 Permulaan Hebat (3 Hari)" },
-  7: { coupons: 1, bonusXp: 200, bonusNsf: 500, title: "🔥 Semangat Membara (7 Hari)" },
-  14: { coupons: 2, bonusXp: 500, bonusNsf: 1000, title: "⚡ Petualang Gigih (14 Hari)" },
-  30: { coupons: 5, bonusXp: 1200, bonusNsf: 2500, title: "👑 Legenda Tanpa Cuti (30 Hari)" },
+  3: {
+    coupons: 1,
+    bonusXp: 100,
+    bonusNsf: 250,
+    title: "🌟 Permulaan Hebat (3 Hari)",
+  },
+  7: {
+    coupons: 1,
+    bonusXp: 200,
+    bonusNsf: 500,
+    title: "🔥 Semangat Membara (7 Hari)",
+  },
+  14: {
+    coupons: 2,
+    bonusXp: 500,
+    bonusNsf: 1000,
+    title: "⚡ Petualang Gigih (14 Hari)",
+  },
+  30: {
+    coupons: 5,
+    bonusXp: 1200,
+    bonusNsf: 2500,
+    title: "👑 Legenda Tanpa Cuti (30 Hari)",
+  },
 };
 
 function getStreakBonusPercent(streak) {
@@ -90,7 +110,8 @@ const QUEST_TEMPLATES = [
   {
     id: "gather_wood",
     title: "Kumpulkan Kayu",
-    description: "Tebang pohon di hutan pinus untuk stok perapian dan kerajinan.",
+    description:
+      "Tebang pohon di hutan pinus untuk stok perapian dan kerajinan.",
     type: "gather",
     baseTarget: 5,
     baseRewardNsf: 100,
@@ -108,7 +129,8 @@ const QUEST_TEMPLATES = [
   {
     id: "catch_fish",
     title: "Menangkap Ikan",
-    description: "Pancing ikan di sungai atau pesisir pantai untuk cadangan ransum.",
+    description:
+      "Pancing ikan di sungai atau pesisir pantai untuk cadangan ransum.",
     type: "fish",
     baseTarget: 2,
     baseRewardNsf: 120,
@@ -117,7 +139,8 @@ const QUEST_TEMPLATES = [
   {
     id: "eat_food",
     title: "Konsumsi Nutrisi",
-    description: "Makan atau minum bekal lezat untuk memulihkan vitalitas tubuh.",
+    description:
+      "Makan atau minum bekal lezat untuk memulihkan vitalitas tubuh.",
     type: "consume",
     baseTarget: 3,
     baseRewardNsf: 80,
@@ -126,7 +149,8 @@ const QUEST_TEMPLATES = [
   {
     id: "work_daily",
     title: "Bekerja di Kota",
-    description: "Selesaikan giliran kerja di kota untuk membantu perputaran ekonomi.",
+    description:
+      "Selesaikan giliran kerja di kota untuk membantu perputaran ekonomi.",
     type: "work",
     baseTarget: 1,
     baseRewardNsf: 200,
@@ -162,7 +186,8 @@ const QUEST_TEMPLATES = [
   {
     id: "rest_recover",
     title: "Rehat & Pemulihan",
-    description: "Istirahat tidur di kasur untuk mengembalikan kesegaran pikiran.",
+    description:
+      "Istirahat tidur di kasur untuk mengembalikan kesegaran pikiran.",
     type: "rest",
     baseTarget: 1,
     baseRewardNsf: 90,
@@ -192,7 +217,8 @@ const WEEKLY_TEMPLATES = [
   {
     id: "weekly_gather_master",
     title: "Penguasa Sumber Daya Alam",
-    description: "Kumpulkan total 25 material dari alam liar (kayu, batu, atau ikan).",
+    description:
+      "Kumpulkan total 25 material dari alam liar (kayu, batu, atau ikan).",
     type: "gather",
     baseTarget: 25,
     reward: { starFragments: 1200, survivalXp: 300, coupons: 1 },
@@ -201,7 +227,8 @@ const WEEKLY_TEMPLATES = [
   {
     id: "weekly_hard_worker",
     title: "Dedikasi Warga Produktif",
-    description: "Bekerja, layani pelanggan di kafe, atau belajar sebanyak 8 kali.",
+    description:
+      "Bekerja, layani pelanggan di kafe, atau belajar sebanyak 8 kali.",
     type: "work",
     baseTarget: 8,
     reward: { starFragments: 1500, survivalXp: 350, coupons: 1 },
@@ -210,7 +237,8 @@ const WEEKLY_TEMPLATES = [
   {
     id: "weekly_wild_explorer",
     title: "Penjelajah Rimba Berani",
-    description: "Taklukkan lantai dungeon, rakit perlengkapan, atau latih peliharaan 5 kali.",
+    description:
+      "Taklukkan lantai dungeon, rakit perlengkapan, atau latih peliharaan 5 kali.",
     type: "adventure",
     baseTarget: 5,
     reward: { starFragments: 1800, survivalXp: 450, coupons: 1 },
@@ -275,7 +303,10 @@ function calculateNewStreak(oldStreak, lastClaimDate) {
   const yesterday = getYesterdayKey();
 
   if (!lastClaimDate) {
-    return { currentStreak: 1, maxStreak: Math.max(1, oldStreak?.maxStreak || 0) };
+    return {
+      currentStreak: 1,
+      maxStreak: Math.max(1, oldStreak?.maxStreak || 0),
+    };
   }
 
   if (lastClaimDate === yesterday) {
@@ -293,7 +324,10 @@ function calculateNewStreak(oldStreak, lastClaimDate) {
     };
   }
 
-  return { currentStreak: 1, maxStreak: Math.max(1, oldStreak?.maxStreak || 0) };
+  return {
+    currentStreak: 1,
+    maxStreak: Math.max(1, oldStreak?.maxStreak || 0),
+  };
 }
 
 async function getQuestState(userId) {
@@ -331,7 +365,8 @@ async function generateDailyQuest(userId) {
     return {
       ok: false,
       reason: "QUEST_ALREADY_ACTIVE",
-      message: "Kakak sudah memiliki quest aktif hari ini. Selesaikan dulu sebelum menggantinya!",
+      message:
+        "Kakak sudah memiliki quest aktif hari ini. Selesaikan dulu sebelum menggantinya!",
     };
   }
 
@@ -379,11 +414,19 @@ async function claimDailyQuestReward(userId) {
   const state = await getQuestState(userId);
 
   if (!state.quest) {
-    return { ok: false, reason: "NO_ACTIVE_QUEST", message: "Tidak ada quest aktif saat ini." };
+    return {
+      ok: false,
+      reason: "NO_ACTIVE_QUEST",
+      message: "Tidak ada quest aktif saat ini.",
+    };
   }
 
   if (state.claimed) {
-    return { ok: false, reason: "ALREADY_CLAIMED", message: "Hadiah quest harian ini sudah diklaim." };
+    return {
+      ok: false,
+      reason: "ALREADY_CLAIMED",
+      message: "Hadiah quest harian ini sudah diklaim.",
+    };
   }
 
   if (state.progress < state.quest.target) {
@@ -397,7 +440,9 @@ async function claimDailyQuestReward(userId) {
   // Hitung streak dan bonus
   const streakState = await getStreakState(userId);
   const newStreak = calculateNewStreak(streakState, streakState.lastClaimDate);
-  const { bonusPercent, label } = getStreakBonusPercent(newStreak.currentStreak);
+  const { bonusPercent, label } = getStreakBonusPercent(
+    newStreak.currentStreak,
+  );
 
   const reward = state.quest.reward;
   const itemsToAdd = [];
@@ -436,7 +481,11 @@ async function claimDailyQuestReward(userId) {
       }
       if (mData.bonusNsf > 0) {
         bonusNsf += mData.bonusNsf;
-        await cacheManager.incrementUserSurvival(userId, "starFragments", mData.bonusNsf);
+        await cacheManager.incrementUserSurvival(
+          userId,
+          "starFragments",
+          mData.bonusNsf,
+        );
       }
       milestoneAchieved = mData;
       break;
@@ -468,7 +517,8 @@ async function claimDailyQuestReward(userId) {
   };
   await updateStreakState(userId, updatedStreak);
 
-  const bonusText = bonusPercent > 0 ? ` (+${bonusPercent}% streak = +${bonusNsf} NSF)` : "";
+  const bonusText =
+    bonusPercent > 0 ? ` (+${bonusPercent}% streak = +${bonusNsf} NSF)` : "";
   const milestoneText = milestoneAchieved
     ? `\n🎉 **Milestone Tercapai!** ${milestoneAchieved.title} (+${milestoneAchieved.coupons} Kupon)`
     : "";
@@ -492,7 +542,9 @@ async function claimDailyQuestReward(userId) {
 
 async function getStreakInfo(userId) {
   const streakState = await getStreakState(userId);
-  const { bonusPercent, label } = getStreakBonusPercent(streakState.currentStreak || 0);
+  const { bonusPercent, label } = getStreakBonusPercent(
+    streakState.currentStreak || 0,
+  );
   return {
     currentStreak: streakState.currentStreak || 0,
     maxStreak: streakState.maxStreak || 0,
@@ -520,7 +572,9 @@ async function getWeeklyQuestState(userId) {
 
     const quests = WEEKLY_TEMPLATES.map((tmpl) => {
       const target = Math.max(3, Math.round(tmpl.baseTarget * tier.multiplier));
-      const starFragments = Math.round(tmpl.reward.starFragments * tier.multiplier);
+      const starFragments = Math.round(
+        tmpl.reward.starFragments * tier.multiplier,
+      );
       const survivalXp = Math.round(tmpl.reward.survivalXp * tier.multiplier);
 
       return {
@@ -564,12 +618,20 @@ async function claimWeeklyQuestReward(userId, questIndex) {
   const idx = parseInt(questIndex, 10);
 
   if (isNaN(idx) || idx < 0 || idx >= board.quests.length) {
-    return { ok: false, reason: "INVALID_QUEST", message: "Quest mingguan tidak valid." };
+    return {
+      ok: false,
+      reason: "INVALID_QUEST",
+      message: "Quest mingguan tidak valid.",
+    };
   }
 
   const quest = board.quests[idx];
   if (quest.claimed) {
-    return { ok: false, reason: "ALREADY_CLAIMED", message: "Hadiah quest mingguan ini sudah diambil." };
+    return {
+      ok: false,
+      reason: "ALREADY_CLAIMED",
+      message: "Hadiah quest mingguan ini sudah diambil.",
+    };
   }
 
   if (quest.progress < quest.target) {
@@ -586,7 +648,11 @@ async function claimWeeklyQuestReward(userId, questIndex) {
   const couponAmount = Number(reward.coupons) || 0;
 
   if (nsfAmount > 0) {
-    await cacheManager.incrementUserSurvival(userId, "starFragments", nsfAmount);
+    await cacheManager.incrementUserSurvival(
+      userId,
+      "starFragments",
+      nsfAmount,
+    );
   }
 
   if (xpAmount > 0) {
@@ -620,7 +686,11 @@ async function claimWeeklyGrandReward(userId) {
   const board = await getWeeklyQuestState(userId);
 
   if (board.grandClaimed) {
-    return { ok: false, reason: "ALREADY_CLAIMED", message: "Peti Berkah Mingguan sudah diklaim pekan ini." };
+    return {
+      ok: false,
+      reason: "ALREADY_CLAIMED",
+      message: "Peti Berkah Mingguan sudah diklaim pekan ini.",
+    };
   }
 
   const allComplete = board.quests.every((q) => q.claimed);
@@ -628,12 +698,17 @@ async function claimWeeklyGrandReward(userId) {
     return {
       ok: false,
       reason: "NOT_ALL_COMPLETED",
-      message: "Selesaikan dan klaim seluruh 3 misi mingguan terlebih dahulu untuk membuka Peti Berkah Mingguan!",
+      message:
+        "Selesaikan dan klaim seluruh 3 misi mingguan terlebih dahulu untuk membuka Peti Berkah Mingguan!",
     };
   }
 
   const reward = GRAND_WEEKLY_REWARD;
-  await cacheManager.incrementUserSurvival(userId, "starFragments", reward.starFragments);
+  await cacheManager.incrementUserSurvival(
+    userId,
+    "starFragments",
+    reward.starFragments,
+  );
   await cacheManager.incrementUserSurvival(userId, "coupons", reward.coupons);
   await survivalLeveling.addPlayerXP(userId, reward.survivalXp);
 
@@ -662,18 +737,42 @@ function actionMatches(questType, action) {
   if (qType === act) return true;
 
   // Gathering / Collecting
-  if (qType === "gather" && (act === "chop" || act === "collect" || act === "gather")) return true;
-  if (qType === "mine" && (act === "mine" || act === "mine_stone" || act === "collect")) return true;
-  if (qType === "fish" && (act === "fish" || act === "catch_fish" || act === "collect")) return true;
+  if (
+    qType === "gather" &&
+    (act === "chop" || act === "collect" || act === "gather")
+  )
+    return true;
+  if (
+    qType === "mine" &&
+    (act === "mine" || act === "mine_stone" || act === "collect")
+  )
+    return true;
+  if (
+    qType === "fish" &&
+    (act === "fish" || act === "catch_fish" || act === "collect")
+  )
+    return true;
 
   // Consumption
-  if (qType === "consume" && (act === "consume" || act === "eat" || act === "drink" || act === "rest")) return true;
+  if (
+    qType === "consume" &&
+    (act === "consume" || act === "eat" || act === "drink" || act === "rest")
+  )
+    return true;
 
   // Work & City
-  if (qType === "work" && (act.startsWith("work") || act.startsWith("cafe") || act === "study")) return true;
+  if (
+    qType === "work" &&
+    (act.startsWith("work") || act.startsWith("cafe") || act === "study")
+  )
+    return true;
 
   // Crafting
-  if (qType === "craft" && (act === "craft" || act === "forge" || act === "enchant")) return true;
+  if (
+    qType === "craft" &&
+    (act === "craft" || act === "forge" || act === "enchant")
+  )
+    return true;
 
   // Study
   if (qType === "study" && (act === "study" || act === "exam")) return true;
@@ -685,13 +784,29 @@ function actionMatches(questType, action) {
   if (qType === "pet" && act.startsWith("pet")) return true;
 
   // Adventure & Dungeon
-  if (qType === "dungeon" && (act === "dungeon" || act === "boss_kill" || act === "abyss")) return true;
-  if (qType === "adventure" && (act === "dungeon" || act === "boss_kill" || act === "craft" || act.startsWith("pet") || act === "travel" || act === "heist")) {
+  if (
+    qType === "dungeon" &&
+    (act === "dungeon" || act === "boss_kill" || act === "abyss")
+  )
+    return true;
+  if (
+    qType === "adventure" &&
+    (act === "dungeon" ||
+      act === "boss_kill" ||
+      act === "craft" ||
+      act.startsWith("pet") ||
+      act === "travel" ||
+      act === "heist")
+  ) {
     return true;
   }
 
   // Generic collect
-  if (qType === "collect" && (act === "collect" || act === "collect_daily" || act === "farm_harvest")) return true;
+  if (
+    qType === "collect" &&
+    (act === "collect" || act === "collect_daily" || act === "farm_harvest")
+  )
+    return true;
 
   return false;
 }
@@ -733,10 +848,17 @@ async function recordQuestProgress(userId, action, amount = 1, metadata = {}) {
       // 2. Periksa Papan Quest Mingguan
       const currentWeek = getWeeklyResetString();
       const weeklyBoard = st[WEEKLY_QUEST_STATE];
-      if (weeklyBoard && weeklyBoard.weekKey === currentWeek && Array.isArray(weeklyBoard.quests)) {
+      if (
+        weeklyBoard &&
+        weeklyBoard.weekKey === currentWeek &&
+        Array.isArray(weeklyBoard.quests)
+      ) {
         for (const wQuest of weeklyBoard.quests) {
           if (!wQuest.claimed && actionMatches(wQuest.type, action)) {
-            const wProg = Math.min(wQuest.target, (wQuest.progress || 0) + amount);
+            const wProg = Math.min(
+              wQuest.target,
+              (wQuest.progress || 0) + amount,
+            );
             if (wProg !== wQuest.progress) {
               wQuest.progress = wProg;
               weeklyUpdated = true;

@@ -40,12 +40,28 @@ const ensureYtDlp = async () => {
     const binaryPath = path.join(binaryDir, binaryName);
 
     if (!fs.existsSync(binaryPath)) {
-      logger.info("[Downloader] Mengunduh binary yt-dlp (pinned) dari GitHub...");
+      logger.info(
+        "[Downloader] Mengunduh binary yt-dlp (pinned) dari GitHub...",
+      );
       const _env = require("../config/env");
       const _ver = _env.YTDLP_PINNED_VERSION || "2026.01.01";
       const _sum = _env.YTDLP_CHECKSUM_SHA256;
-      try { await YTDlpWrap.downloadFromGithub(binaryPath, _ver); } catch { await YTDlpWrap.downloadFromGithub(binaryPath); }
-      if(_sum){ const crypto=require("crypto"); const data=fs.readFileSync(binaryPath); const hash=crypto.createHash("sha256").update(data).digest("hex"); if(hash.toLowerCase()!==String(_sum).toLowerCase()){ try{fs.unlinkSync(binaryPath);}catch{} throw new Error("yt-dlp checksum mismatch"); } }
+      try {
+        await YTDlpWrap.downloadFromGithub(binaryPath, _ver);
+      } catch {
+        await YTDlpWrap.downloadFromGithub(binaryPath);
+      }
+      if (_sum) {
+        const crypto = require("crypto");
+        const data = fs.readFileSync(binaryPath);
+        const hash = crypto.createHash("sha256").update(data).digest("hex");
+        if (hash.toLowerCase() !== String(_sum).toLowerCase()) {
+          try {
+            fs.unlinkSync(binaryPath);
+          } catch {}
+          throw new Error("yt-dlp checksum mismatch");
+        }
+      }
       logger.info("[Downloader] Binary yt-dlp berhasil diunduh.");
     }
 
@@ -53,7 +69,10 @@ const ensureYtDlp = async () => {
       try {
         fs.chmodSync(binaryPath, 0o755);
       } catch (err) {
-        logger.debug("[downloaderYtdlp:ensureYtDlp] Operasi berkas/proses sistem gagal: " + (err?.message || err));
+        logger.debug(
+          "[downloaderYtdlp:ensureYtDlp] Operasi berkas/proses sistem gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -141,7 +160,15 @@ const _setYtDlpInstanceForTesting = (instance) => {
  * @returns {Promise<{status: string, url: string, isLocalFile: boolean}|null>}
  */
 const tryYtdlp = async (url, cleanup) => {
-  try{ const _c=require("./downloaderCore"); const _u=new URL(url); if(_u.protocol!=="https:"&&_u.protocol!=="http:") return null; const _chk=await _c.assertSsrSafeUrl(url).catch(()=>({ok:false})); if(!_chk.ok) return null; }catch{ return null; }
+  try {
+    const _c = require("./downloaderCore");
+    const _u = new URL(url);
+    if (_u.protocol !== "https:" && _u.protocol !== "http:") return null;
+    const _chk = await _c.assertSsrSafeUrl(url).catch(() => ({ ok: false }));
+    if (!_chk.ok) return null;
+  } catch {
+    return null;
+  }
   let timeoutHandle = null;
 
   try {
@@ -166,7 +193,8 @@ const tryYtdlp = async (url, cleanup) => {
 
     const timeoutPromise = new Promise((_, reject) => {
       timeoutHandle = setTimeout(
-        () => reject(new ExternalAPIError("yt-dlp melewati batas waktu 60 detik")),
+        () =>
+          reject(new ExternalAPIError("yt-dlp melewati batas waktu 60 detik")),
         EXEC_TIMEOUT_MS,
       );
       if (timeoutHandle.unref) timeoutHandle.unref();

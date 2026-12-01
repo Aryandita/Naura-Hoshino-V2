@@ -11,7 +11,10 @@ test("AccessKeyService - Lifecycle & Consumption", async () => {
     durationHours: 24,
   });
 
-  assert.ok(created.keyString.startsWith("NAURA-DEV-"), "Format kunci harus NAURA-DEV-");
+  assert.ok(
+    created.keyString.startsWith("NAURA-DEV-"),
+    "Format kunci harus NAURA-DEV-",
+  );
   assert.equal(created.maxUses, 2);
   assert.equal(created.usedCount, 0);
 
@@ -41,17 +44,26 @@ test("AccessKeyService - User Lock & Revocation", async () => {
   });
 
   // User lain mencoba menggunakan
-  const vOther = await accessKeyService.validateKey(created.keyString, "user_unauthorized_2");
+  const vOther = await accessKeyService.validateKey(
+    created.keyString,
+    "user_unauthorized_2",
+  );
   assert.equal(vOther.valid, false);
   assert.match(vOther.reason, /terdaftar khusus untuk pengguna lain/);
 
   // User yang sah menggunakan
-  const vOwner = await accessKeyService.validateKey(created.keyString, "user_authorized_1");
+  const vOwner = await accessKeyService.validateKey(
+    created.keyString,
+    "user_authorized_1",
+  );
   assert.ok(vOwner.valid);
 
   // Cabut kunci
   await accessKeyService.revokeKey(created.keyString);
-  const vRevoked = await accessKeyService.validateKey(created.keyString, "user_authorized_1");
+  const vRevoked = await accessKeyService.validateKey(
+    created.keyString,
+    "user_authorized_1",
+  );
   assert.equal(vRevoked.valid, false);
   assert.match(vRevoked.reason, /telah dicabut atau dinonaktifkan/);
 });

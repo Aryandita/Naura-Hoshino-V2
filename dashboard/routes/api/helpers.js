@@ -37,7 +37,8 @@ function scanPluginDirectory() {
       .map(([name, count]) => ({
         name,
         count,
-        percent: totalCommands > 0 ? Math.round((count / totalCommands) * 100) : 0,
+        percent:
+          totalCommands > 0 ? Math.round((count / totalCommands) * 100) : 0,
       }))
       .sort((a, b) => b.count - a.count);
 
@@ -121,7 +122,9 @@ const arcadeState = {
 
   async getDaily(userId, today) {
     if (redisManager && redisManager.isReady) {
-      const val = await redisManager.getCache(`arcade:daily:${today}:${userId}`);
+      const val = await redisManager.getCache(
+        `arcade:daily:${today}:${userId}`,
+      );
       if (val) return val;
     }
     const mem = memoryArcadeDailyRecords.get(userId);
@@ -189,10 +192,12 @@ const pushState = {
   },
 
   async getAllSubscriptions() {
-    return Array.from(memoryPushSubscriptions.entries()).map(([userId, subData]) => ({
-      userId,
-      ...(subData || {}),
-    }));
+    return Array.from(memoryPushSubscriptions.entries()).map(
+      ([userId, subData]) => ({
+        userId,
+        ...(subData || {}),
+      }),
+    );
   },
 
   async deleteSubscription(userId) {
@@ -222,4 +227,3 @@ module.exports = {
   pushState,
   resolveUsername,
 };
-

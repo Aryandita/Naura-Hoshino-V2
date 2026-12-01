@@ -55,7 +55,9 @@ function isPremium(profile) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("ai")
-    .setDescription("🤖 Pusat Kecerdasan Buatan Naura: chat, story RPG, voice DJ dan asisten pintar")
+    .setDescription(
+      "🤖 Pusat Kecerdasan Buatan Naura: chat, story RPG, voice DJ dan asisten pintar",
+    )
     .addStringOption((opt) =>
       opt
         .setName("pesan")
@@ -75,7 +77,9 @@ module.exports = {
    * @returns {Promise<void>}
    */
   async execute(interaction, client) {
-    const directMessage = interaction.options ? interaction.options.getString("pesan") : null;
+    const directMessage = interaction.options
+      ? interaction.options.getString("pesan")
+      : null;
 
     // Handle direct chat message
     if (directMessage) {
@@ -103,7 +107,9 @@ module.exports = {
     }
 
     // Show AI hub menu
-    const { buildInteractiveHubPayload } = require("../../src/utils/hubMenuHelper");
+    const {
+      buildInteractiveHubPayload,
+    } = require("../../src/utils/hubMenuHelper");
     const payload = buildInteractiveHubPayload({
       title: "🤖 Naura Artificial Intelligence Suite",
       authorName: "Naura Intelligent Core",
@@ -116,18 +122,70 @@ module.exports = {
       ].join("\n"),
       accentColorHex: "#38BDF8",
       quickButtons: [
-        { id: "chat", label: "Ngobrol AI", emoji: "💬", style: ButtonStyle.Primary },
-        { id: "story", label: "Story Mode RPG", emoji: ui.getEmoji("edu_word") || "📖", style: ButtonStyle.Success },
-        { id: "voice", label: "Voice Companion", emoji: ui.getEmoji("ai_voice") || "🎙️", style: ButtonStyle.Secondary },
+        {
+          id: "chat",
+          label: "Ngobrol AI",
+          emoji: "💬",
+          style: ButtonStyle.Primary,
+        },
+        {
+          id: "story",
+          label: "Story Mode RPG",
+          emoji: ui.getEmoji("edu_word") || "📖",
+          style: ButtonStyle.Success,
+        },
+        {
+          id: "voice",
+          label: "Voice Companion",
+          emoji: ui.getEmoji("ai_voice") || "🎙️",
+          style: ButtonStyle.Secondary,
+        },
       ],
       selectOptions: [
-        { value: "chat", label: "Dialog Percakapan AI", emoji: "💬", description: "Tanya jawab cerdas, diskusi santai, dan bantuan kreatif" },
-        { value: "story", label: "Story Mode RPG", emoji: ui.getEmoji("edu_word") || "📖", description: "Petualangan RPG naratif interaktif bersama AI Dungeon Master" },
-        { value: "voice", label: "Voice Companion dan DJ", emoji: ui.getEmoji("ai_voice") || "🎙️", description: "Bercakap dengan suara asli Naura di Voice Channel" },
-        { value: "vision", label: "Analisis Gambar Multimodal", emoji: ui.getEmoji("ai_vision") || "👁️", description: "Pahami konteks foto, screenshot, dan diagram visual" },
-        { value: "sensei", label: "Naura Sensei", emoji: "🎓", description: "Tutor dan pemandu sistem bot serta pembelajaran" },
-        { value: "mystery", label: "Detektif Misteri AI", emoji: "🕵️", description: "Game deduksi sosial dan pemecahan kasus pembunuhan" },
-        { value: "persona", label: "Pengaturan Persona", emoji: "🎭", description: "Kustomisasi gaya bicara dan sifat unik Naura AI" },
+        {
+          value: "chat",
+          label: "Dialog Percakapan AI",
+          emoji: "💬",
+          description:
+            "Tanya jawab cerdas, diskusi santai, dan bantuan kreatif",
+        },
+        {
+          value: "story",
+          label: "Story Mode RPG",
+          emoji: ui.getEmoji("edu_word") || "📖",
+          description:
+            "Petualangan RPG naratif interaktif bersama AI Dungeon Master",
+        },
+        {
+          value: "voice",
+          label: "Voice Companion dan DJ",
+          emoji: ui.getEmoji("ai_voice") || "🎙️",
+          description: "Bercakap dengan suara asli Naura di Voice Channel",
+        },
+        {
+          value: "vision",
+          label: "Analisis Gambar Multimodal",
+          emoji: ui.getEmoji("ai_vision") || "👁️",
+          description: "Pahami konteks foto, screenshot, dan diagram visual",
+        },
+        {
+          value: "sensei",
+          label: "Naura Sensei",
+          emoji: "🎓",
+          description: "Tutor dan pemandu sistem bot serta pembelajaran",
+        },
+        {
+          value: "mystery",
+          label: "Detektif Misteri AI",
+          emoji: "🕵️",
+          description: "Game deduksi sosial dan pemecahan kasus pembunuhan",
+        },
+        {
+          value: "persona",
+          label: "Pengaturan Persona",
+          emoji: "🎭",
+          description: "Kustomisasi gaya bicara dan sifat unik Naura AI",
+        },
       ],
       category: "ai",
       userId: interaction.user.id,

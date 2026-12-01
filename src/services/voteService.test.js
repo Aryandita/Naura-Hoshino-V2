@@ -13,15 +13,30 @@ const currency = require("../survival/engines/currency");
 describe("Top.gg Vote Service & Taste of Premium Suite", () => {
   it("isWeekend mengidentifikasi hari Jumat, Sabtu, dan Minggu UTC", () => {
     // 2026-10-16 is Friday (UTC day 5)
-    assert.strictEqual(voteService.isWeekend(new Date("2026-10-16T12:00:00Z")), true);
+    assert.strictEqual(
+      voteService.isWeekend(new Date("2026-10-16T12:00:00Z")),
+      true,
+    );
     // 2026-10-17 is Saturday (UTC day 6)
-    assert.strictEqual(voteService.isWeekend(new Date("2026-10-17T12:00:00Z")), true);
+    assert.strictEqual(
+      voteService.isWeekend(new Date("2026-10-17T12:00:00Z")),
+      true,
+    );
     // 2026-10-18 is Sunday (UTC day 0)
-    assert.strictEqual(voteService.isWeekend(new Date("2026-10-18T12:00:00Z")), true);
+    assert.strictEqual(
+      voteService.isWeekend(new Date("2026-10-18T12:00:00Z")),
+      true,
+    );
     // 2026-10-19 is Monday (UTC day 1)
-    assert.strictEqual(voteService.isWeekend(new Date("2026-10-19T12:00:00Z")), false);
+    assert.strictEqual(
+      voteService.isWeekend(new Date("2026-10-19T12:00:00Z")),
+      false,
+    );
     // 2026-10-21 is Wednesday (UTC day 3)
-    assert.strictEqual(voteService.isWeekend(new Date("2026-10-21T12:00:00Z")), false);
+    assert.strictEqual(
+      voteService.isWeekend(new Date("2026-10-21T12:00:00Z")),
+      false,
+    );
   });
 
   it("processTopGgVote menolak userId yang bukan Snowflake valid", async () => {
@@ -111,7 +126,8 @@ describe("Top.gg Vote Service & Taste of Premium Suite", () => {
       return true;
     };
 
-    voteService.extendPremium = async (uid, ms, tier) => new Date(Date.now() + ms);
+    voteService.extendPremium = async (uid, ms, tier) =>
+      new Date(Date.now() + ms);
 
     try {
       const res = await voteService.processTopGgVote({
@@ -127,7 +143,9 @@ describe("Top.gg Vote Service & Taste of Premium Suite", () => {
       assert.strictEqual(res.trialDropped, true);
 
       // Pastikan voucher 1 hari tersimpan di inventory
-      const voucher = inventoryState.find((item) => item.id === "trial_voucher_1d");
+      const voucher = inventoryState.find(
+        (item) => item.id === "trial_voucher_1d",
+      );
       assert.ok(voucher, "Voucher trial_voucher_1d harus ada di inventory");
       assert.strictEqual(voucher.amount, 1);
       assert.strictEqual(voucher.type, "VOUCHER");

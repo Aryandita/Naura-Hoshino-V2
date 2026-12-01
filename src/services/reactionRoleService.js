@@ -21,7 +21,9 @@ class ReactionRoleService {
     const key = `${guildId}:${messageId}:${emoji}`;
     this.bindings.set(key, { ...binding, createdAt: Date.now() });
 
-    logger.info(`[ReactionRole] Bound ${emoji} -> role ${roleId} on message ${messageId}`);
+    logger.info(
+      `[ReactionRole] Bound ${emoji} -> role ${roleId} on message ${messageId}`,
+    );
     return { ok: true };
   }
 
@@ -57,7 +59,9 @@ class ReactionRoleService {
 
       if (!binding) return { ok: false, reason: "NO_BINDING" };
 
-      const member = await reaction.message.guild.members.fetch(user.id).catch(() => null);
+      const member = await reaction.message.guild.members
+        .fetch(user.id)
+        .catch(() => null);
       if (!member) return { ok: false, reason: "MEMBER_NOT_FOUND" };
 
       if (member.roles.cache.has(binding.roleId)) {
@@ -65,7 +69,9 @@ class ReactionRoleService {
       }
 
       await member.roles.add(binding.roleId);
-      logger.info(`[ReactionRole] Assigned role ${binding.roleId} to ${user.id}`);
+      logger.info(
+        `[ReactionRole] Assigned role ${binding.roleId} to ${user.id}`,
+      );
       return { ok: true, action: "role_assigned" };
     } catch (error) {
       logger.error("[ReactionRole] HandleAdd error:", error);
@@ -92,7 +98,9 @@ class ReactionRoleService {
 
       if (!binding) return { ok: false, reason: "NO_BINDING" };
 
-      const member = await reaction.message.guild.members.fetch(user.id).catch(() => null);
+      const member = await reaction.message.guild.members
+        .fetch(user.id)
+        .catch(() => null);
       if (!member) return { ok: false, reason: "MEMBER_NOT_FOUND" };
 
       if (!member.roles.cache.has(binding.roleId)) {
@@ -100,7 +108,9 @@ class ReactionRoleService {
       }
 
       await member.roles.remove(binding.roleId);
-      logger.info(`[ReactionRole] Removed role ${binding.roleId} from ${user.id}`);
+      logger.info(
+        `[ReactionRole] Removed role ${binding.roleId} from ${user.id}`,
+      );
       return { ok: true, action: "role_removed" };
     } catch (error) {
       logger.error("[ReactionRole] HandleRemove error:", error);

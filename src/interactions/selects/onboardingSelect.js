@@ -1,7 +1,12 @@
 "use strict";
 
-const { claimOnboardingKit } = require("../../survival/engines/playerOnboardingEngine");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
+const {
+  claimOnboardingKit,
+} = require("../../survival/engines/playerOnboardingEngine");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../utils/NauraContainerBuilder");
 const survivalUI = require("../../utils/survivalUIHelper");
 const ui = require("../../config/ui");
 
@@ -12,20 +17,27 @@ module.exports = [
     onError: "Gagal memilih jalur petualangan.",
     async handler(interaction) {
       const archetypeKey = interaction.values[0];
-      const result = await claimOnboardingKit(interaction.user.id, archetypeKey);
+      const result = await claimOnboardingKit(
+        interaction.user.id,
+        archetypeKey,
+      );
 
       if (!result.success) {
         const errPayload = buildErrorContainerV2({
           title: "Sudah Terdaftar",
           errorMessage: result.message,
-          buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", interaction.user.id)],
+          buttonsRow: [
+            survivalUI.buildSurvivalActionRow("gathering", interaction.user.id),
+          ],
           footerText: ui.getFooter("survival"),
         });
         return interaction.update(errPayload);
       }
 
       const itemsList = result.items
-        .map((it) => `${it.icon} **${it.name}** \u00D7${it.amount} : *${it.note}*`)
+        .map(
+          (it) => `${it.icon} **${it.name}** \u00D7${it.amount} : *${it.note}*`,
+        )
         .join("\n");
 
       const successPayload = buildContainerV2({
@@ -42,7 +54,9 @@ module.exports = [
           "Semua perlengkapan sudah dimasukkan ke dalam tas Kakak.",
           "- # *Coba ketik `/survival info` untuk memeriksa status vital atau `/survival collect` untuk mulai mengumpulkan bahan.*",
         ].join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", interaction.user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("gathering", interaction.user.id),
+        ],
         footerText: ui.getFooter("survival"),
       });
 

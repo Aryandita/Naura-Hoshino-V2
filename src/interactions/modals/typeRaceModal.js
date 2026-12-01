@@ -21,7 +21,8 @@ module.exports = [
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Sesi Tidak Ditemukan",
-            errorMessage: "Sesi balapan ketik ini telah berakhir atau tidak valid.",
+            errorMessage:
+              "Sesi balapan ketik ini telah berakhir atau tidak valid.",
             expression: "warning",
           }),
         );
@@ -31,7 +32,8 @@ module.exports = [
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Akses Ditolak",
-            errorMessage: "Hanya pemain yang memulai sesi yang dapat mengirimkan hasil balapan.",
+            errorMessage:
+              "Hanya pemain yang memulai sesi yang dapat mengirimkan hasil balapan.",
             expression: "sad",
           }),
         );
@@ -40,16 +42,24 @@ module.exports = [
       // Delete session so it cannot be submitted twice
       typeRaceEngine.deleteRaceSession(raceId);
 
-      const typedText = interaction.fields.getTextInputValue("typed_text") || "";
+      const typedText =
+        interaction.fields.getTextInputValue("typed_text") || "";
       const startTime = session.startedAt || session.createdAt || Date.now();
-      const elapsedSeconds = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+      const elapsedSeconds = Math.max(
+        1,
+        Math.round((Date.now() - startTime) / 1000),
+      );
 
       const wpm = typeRaceEngine.calculateWPM(typedText.length, elapsedSeconds);
-      const accuracy = typeRaceEngine.calculateAccuracy(session.quote, typedText);
+      const accuracy = typeRaceEngine.calculateAccuracy(
+        session.quote,
+        typedText,
+      );
       const netWPM = typeRaceEngine.calculateNetWPM(wpm, accuracy);
       const isWithinTime = typeRaceEngine.isWithinTimeLimit(elapsedSeconds, 90);
 
-      const nsfEmoji = ui.getEmoji("nsf") || ui.getEmoji("star_fragment") || "⭐";
+      const nsfEmoji =
+        ui.getEmoji("nsf") || ui.getEmoji("star_fragment") || "⭐";
 
       // Case: Time exceeded
       if (!isWithinTime) {
@@ -88,8 +98,10 @@ module.exports = [
         );
       }
 
-      const isWin = reward.success && (session.bet === 0 || payoutReceived > session.bet);
-      const isPush = reward.success && session.bet > 0 && payoutReceived === session.bet;
+      const isWin =
+        reward.success && (session.bet === 0 || payoutReceived > session.bet);
+      const isPush =
+        reward.success && session.bet > 0 && payoutReceived === session.bet;
 
       let statusTitle = "🏁 Balapan Ketik Selesai!";
       let accentColor = "#3B82F6";

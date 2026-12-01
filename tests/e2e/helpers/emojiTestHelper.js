@@ -144,7 +144,9 @@ const EMOJI_CATEGORIES = {
 /**
  * Flat list of all 90 canonical emoji names.
  */
-const ALL_90_EMOJIS = Object.values(EMOJI_CATEGORIES).flatMap((cat) => cat.emojis);
+const ALL_90_EMOJIS = Object.values(EMOJI_CATEGORIES).flatMap(
+  (cat) => cat.emojis,
+);
 
 /**
  * Map from emoji name to its category id.
@@ -192,7 +194,9 @@ const BRAND_TOKENS = {
   ],
 };
 
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
 
 /**
  * Fast pure Node.js binary parser for PNG headers.
@@ -232,7 +236,9 @@ function parsePngHeader(buffer) {
     let offset = 33; // past IHDR (8 sig + 4 len + 4 type + 13 data + 4 crc)
     while (offset + 8 <= buffer.length) {
       const chunkLen = buffer.readUInt32BE(offset);
-      const chunkType = buffer.subarray(offset + 4, offset + 8).toString("ascii");
+      const chunkType = buffer
+        .subarray(offset + 4, offset + 8)
+        .toString("ascii");
       if (chunkType === "tRNS") {
         hasAlpha = true;
         break;
@@ -315,7 +321,9 @@ function parseGifHeader(buffer) {
         // Application Extension
         const blockSize = buffer[offset + 2];
         if (blockSize >= 11 && offset + 3 + 11 <= buffer.length) {
-          const appName = buffer.subarray(offset + 3, offset + 14).toString("ascii");
+          const appName = buffer
+            .subarray(offset + 3, offset + 14)
+            .toString("ascii");
           if (appName === "NETSCAPE2.0" || appName === "ANIMEXTS1.0") {
             isLooping = true;
             const subBlockLen = buffer[offset + 14];
@@ -359,11 +367,15 @@ function parseGifHeader(buffer) {
     }
   }
 
-  const frameHashes = frameBlocks.map((b) => crypto.createHash("sha256").update(b).digest("hex"));
+  const frameHashes = frameBlocks.map((b) =>
+    crypto.createHash("sha256").update(b).digest("hex"),
+  );
   const uniqueFrames = new Set(frameHashes).size;
   const hasAnimationEntropy = uniqueFrames > 1;
 
-  const avgDelay = delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : 0;
+  const avgDelay = delays.length
+    ? delays.reduce((a, b) => a + b, 0) / delays.length
+    : 0;
   // delay is in hundredths of a second (cs). 8 cs = 80 ms => 12.5 fps
   const fps = avgDelay > 0 ? 100 / avgDelay : 0;
 
@@ -440,7 +452,11 @@ function validateManifestStructure(manifest) {
   const errors = [];
 
   if (!manifest || typeof manifest !== "object") {
-    return { valid: false, emojiCount: 0, errors: ["Manifest is not a valid JSON object"] };
+    return {
+      valid: false,
+      emojiCount: 0,
+      errors: ["Manifest is not a valid JSON object"],
+    };
   }
 
   if (!manifest.version) {
@@ -453,7 +469,9 @@ function validateManifestStructure(manifest) {
 
   const emojis = Array.isArray(manifest.emojis) ? manifest.emojis : [];
   if (emojis.length !== 90) {
-    errors.push(`Manifest contains ${emojis.length} emojis (expected exactly 90)`);
+    errors.push(
+      `Manifest contains ${emojis.length} emojis (expected exactly 90)`,
+    );
   }
 
   const seenNames = new Set();
@@ -488,19 +506,35 @@ function validateManifestStructure(manifest) {
     // Coordinate verification
     if (typeof item.sheetIndex === "number") {
       if (item.sheetIndex < 0 || item.sheetIndex >= 96) {
-        errors.push(`Emoji ${item.name} sheetIndex out of bounds: ${item.sheetIndex}`);
+        errors.push(
+          `Emoji ${item.name} sheetIndex out of bounds: ${item.sheetIndex}`,
+        );
       }
     }
 
     if (typeof item.x32 === "number" && typeof item.y32 === "number") {
-      if (item.x32 < 0 || item.x32 > 512 - 32 || item.y32 < 0 || item.y32 > 192 - 32) {
-        errors.push(`Emoji ${item.name} 32px coordinates out of bounds: (${item.x32}, ${item.y32})`);
+      if (
+        item.x32 < 0 ||
+        item.x32 > 512 - 32 ||
+        item.y32 < 0 ||
+        item.y32 > 192 - 32
+      ) {
+        errors.push(
+          `Emoji ${item.name} 32px coordinates out of bounds: (${item.x32}, ${item.y32})`,
+        );
       }
     }
 
     if (typeof item.x64 === "number" && typeof item.y64 === "number") {
-      if (item.x64 < 0 || item.x64 > 512 - 64 || item.y64 < 0 || item.y64 > 768 - 64) {
-        errors.push(`Emoji ${item.name} 64px coordinates out of bounds: (${item.x64}, ${item.y64})`);
+      if (
+        item.x64 < 0 ||
+        item.x64 > 512 - 64 ||
+        item.y64 < 0 ||
+        item.y64 > 768 - 64
+      ) {
+        errors.push(
+          `Emoji ${item.name} 64px coordinates out of bounds: (${item.x64}, ${item.y64})`,
+        );
       }
     }
   }
@@ -510,13 +544,17 @@ function validateManifestStructure(manifest) {
     const s32 = manifest.spritesheets["32"];
     if (s32) {
       if (s32.width !== 512 || s32.height !== 192) {
-        errors.push(`Spritesheet 32 dimensions mismatch: ${s32.width}x${s32.height} (expected 512x192)`);
+        errors.push(
+          `Spritesheet 32 dimensions mismatch: ${s32.width}x${s32.height} (expected 512x192)`,
+        );
       }
     }
     const s64 = manifest.spritesheets["64"];
     if (s64) {
       if (s64.width !== 512 || s64.height !== 768) {
-        errors.push(`Spritesheet 64 dimensions mismatch: ${s64.width}x${s64.height} (expected 512x768)`);
+        errors.push(
+          `Spritesheet 64 dimensions mismatch: ${s64.width}x${s64.height} (expected 512x768)`,
+        );
       }
     }
   }
@@ -532,9 +570,16 @@ function validateManifestStructure(manifest) {
  * Creates a minimal valid synthetic PNG buffer (128x128 with RGBA alpha channel).
  * Useful for test runner self-tests and adversarial verification.
  */
-function createSyntheticPngBuffer(width = 128, height = 128, colorType = 6, bitDepth = 8) {
+function createSyntheticPngBuffer(
+  width = 128,
+  height = 128,
+  colorType = 6,
+  bitDepth = 8,
+) {
   // Construct minimal PNG binary with IHDR and IEND chunks
-  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const signature = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  ]);
   const ihdrData = Buffer.alloc(13);
   ihdrData.writeUInt32BE(width, 0);
   ihdrData.writeUInt32BE(height, 4);
@@ -552,7 +597,9 @@ function createSyntheticPngBuffer(width = 128, height = 128, colorType = 6, bitD
   ihdrChunk.writeUInt32BE(0x12345678, 21);
 
   // IEND chunk
-  const iendChunk = Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
+  const iendChunk = Buffer.from([
+    0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+  ]);
 
   return Buffer.concat([signature, ihdrChunk, iendChunk]);
 }
@@ -623,7 +670,7 @@ function createSyntheticGifBuffer({
     chunks.push(id);
 
     // Minimal raster data (LZW min code size 2, 1 subblock of 1 byte, terminator)
-    const rasterByte = varyingFrames ? (f % 256) : 0x00;
+    const rasterByte = varyingFrames ? f % 256 : 0x00;
     chunks.push(Buffer.from([0x02, 0x01, rasterByte, 0x00]));
   }
 

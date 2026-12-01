@@ -5,7 +5,7 @@
  * @description Layanan sistem cuaca kosmik dan ramalan bintang Naura Wilds.
  * Mengintegrasikan analisis sentimen AI (Gemini) dengan cache Redis untuk menentukan
  * cuaca astral harian yang mempengaruhi buff gameplay seluruh server.
- * 
+ *
  * Fitur Utama:
  * - 6 tipe cuaca kosmik dengan buff unik (Aurora, Storm, Serenity, Eclipse, Sakura, Harmony)
  * - Analisis sentimen obrolan via Gemini AI untuk penentuan cuaca dinamis
@@ -14,15 +14,15 @@
  * - Konstelasi harian dengan bonus Stardust
  * - Cache Redis 24 jam untuk performa optimal
  * - Integrasi lazy-load AIManager untuk menghindari circular dependency
- * 
+ *
  * Arsitektur:
  * - AI-powered sentiment analysis dengan timeout protection
  * - Redis caching layer dengan fallback graceful
  * - Deterministic hash-based weather selection untuk konsistensi
- * 
+ *
  * @example
  * const astralService = require('./astralService');
- * 
+ *
  * // Dapatkan cuaca astral hari ini untuk guild
  * const weather = await astralService.evaluateGuildSentiment(guildId, sampleMessages);
  */
@@ -248,7 +248,10 @@ class AstralService {
         const cached = await redisManager.get(cacheKey);
         if (cached) return JSON.parse(cached);
       } catch (err) {
-        logger.warn("[astralService:evaluateGuildSentiment] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[astralService:evaluateGuildSentiment] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -264,7 +267,9 @@ class AstralService {
         if (genAI) {
           const sampleSnippet = sampleTexts
             .slice(0, 25)
-            .map((t, idx) => `${idx + 1}. ${t.replace(/\n+/g, " ").slice(0, 150)}`)
+            .map(
+              (t, idx) => `${idx + 1}. ${t.replace(/\n+/g, " ").slice(0, 150)}`,
+            )
             .join("\n");
 
           const prompt = `Kamu adalah pengamat cuaca galaksi Naura Hoshino. Analisis suasana/vibe obrolan server Discord ini dari cuplikan teks berikut:\n\n${sampleSnippet}\n\nTentukan cuaca kosmik mana yang paling cocok dari 6 opsi berikut:\n- aurora_fortune (obrolan ramai, antusias, beruntung)\n- cosmic_storm (kompetitif, bermain game, debat intens)\n- starlit_serenity (tenang, santai, malam hari, rileks)\n- eclipse_shadows (iseng, bercanda gelap, misterius)\n- sakura_breeze (hangat, saling menyemangati, ramah)\n- celestial_harmony (seimbang, kolaboratif, diskusi produktif)\n\nJawab HANYA dalam format JSON valid:\n{"weatherId":"aurora_fortune|cosmic_storm|starlit_serenity|eclipse_shadows|sakura_breeze|celestial_harmony","sentimentScore":85,"auraReason":"deskripsi singkat suasana server 1-2 kalimat"}`;
@@ -276,7 +281,16 @@ class AstralService {
               config: { maxOutputTokens: 300, temperature: 0.5 },
             }),
             new Promise((_, reject) =>
-              setTimeout(() => reject(new DomainError("GEMINI_TIMEOUT", "Proses AI memakan waktu terlalu lama.")), 3000),
+              setTimeout(
+                () =>
+                  reject(
+                    new DomainError(
+                      "GEMINI_TIMEOUT",
+                      "Proses AI memakan waktu terlalu lama.",
+                    ),
+                  ),
+                3000,
+              ),
             ),
           ]);
 
@@ -285,7 +299,9 @@ class AstralService {
           const jsonMatch = resolved && resolved.match(/\{[\s\S]*\}/);
           if (jsonMatch) {
             const parsed = JSON.parse(jsonMatch[0]);
-            const match = ASTRAL_WEATHERS.find((w) => w.id === parsed.weatherId);
+            const match = ASTRAL_WEATHERS.find(
+              (w) => w.id === parsed.weatherId,
+            );
             if (match) {
               chosenWeather = match;
               sentimentScore = Number(parsed.sentimentScore) || 75;
@@ -294,7 +310,10 @@ class AstralService {
           }
         }
       } catch (e) {
-        logger.debug("[astralService:evaluateGuildSentiment] Subrutin AI atau memori gagal: " + (e?.message || e));
+        logger.debug(
+          "[astralService:evaluateGuildSentiment] Subrutin AI atau memori gagal: " +
+            (e?.message || e),
+        );
       }
     }
 
@@ -323,7 +342,10 @@ class AstralService {
       try {
         await redisManager.set(cacheKey, JSON.stringify(weather), 86400);
       } catch (err) {
-        logger.warn("[astralService:evaluateGuildSentiment] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[astralService:evaluateGuildSentiment] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -349,7 +371,10 @@ class AstralService {
         const cached = await redisManager.get(cacheKey);
         if (cached) return JSON.parse(cached);
       } catch (err) {
-        logger.warn("[astralService:getGuildAstralWeather] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[astralService:getGuildAstralWeather] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -377,7 +402,10 @@ class AstralService {
           };
         }
       } catch (err) {
-        logger.warn("[astralService:drawDailyOmikuji] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[astralService:drawDailyOmikuji] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -432,7 +460,10 @@ class AstralService {
       try {
         await redisManager.set(userKey, JSON.stringify(result), 86400);
       } catch (err) {
-        logger.warn("[astralService:drawDailyOmikuji] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[astralService:drawDailyOmikuji] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
 

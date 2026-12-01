@@ -77,7 +77,8 @@ module.exports = {
         accentColorHex: ui.getColor("primary") || "#38BDF8",
         authorName: "Sistem Pengingat Jadwal",
         title: "Pengingat Berhasil Disetel",
-        description: `Naura akan mengirimkan pengingat untukmu di saluran ini.\n\n` +
+        description:
+          `Naura akan mengirimkan pengingat untukmu di saluran ini.\n\n` +
           `• **Pesan:** ${pesan}\n` +
           `• **Waktu:** <t:${unixTime}:F> (<t:${unixTime}:R>)\n` +
           `• **ID Pengingat:** \`#${created.id}\``,
@@ -98,7 +99,8 @@ module.exports = {
             accentColorHex: ui.getColor("primary") || "#38BDF8",
             authorName: "Sistem Pengingat Jadwal",
             title: "Daftar Pengingat Kosong",
-            description: "Kamu belum memiliki catatan pengingat yang sedang aktif saat ini.",
+            description:
+              "Kamu belum memiliki catatan pengingat yang sedang aktif saat ini.",
             footerText: ui.getFooter("utility"),
           }),
           flags: MessageFlags.Ephemeral,
@@ -110,7 +112,8 @@ module.exports = {
         const remUnix = Math.floor(new Date(rem.remindAt).getTime() / 1000);
         desc += `**\`#${rem.id}\` • <t:${remUnix}:R>** (<t:${remUnix}:d>)\n> ${rem.message}\n\n`;
       }
-      desc += "-# Gunakan `/remind delete id:<nomor>` untuk membatalkan pengingat.";
+      desc +=
+        "-# Gunakan `/remind delete id:<nomor>` untuk membatalkan pengingat.";
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#38BDF8",

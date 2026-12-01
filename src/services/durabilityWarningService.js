@@ -22,7 +22,9 @@ class DurabilityWarningService {
       const profile = await cacheManager.getUserProfile(userId);
       if (!profile) return { warnings: [], criticalItems: [] };
 
-      const { safeParseInventory } = require("../survival/engines/inventoryHelper");
+      const {
+        safeParseInventory,
+      } = require("../survival/engines/inventoryHelper");
       const inventory = safeParseInventory(profile.inventory);
 
       const warnings = [];
@@ -46,12 +48,17 @@ class DurabilityWarningService {
       const shouldNotify = this._shouldSendWarning(userId, now);
       if (shouldNotify && (warnings.length > 0 || criticalItems.length > 0)) {
         this.warningTimestamps.set(userId, now);
-        logger.info(`[DurabilityWarning] User ${userId}: ${warnings.length} warnings, ${criticalItems.length} critical`);
+        logger.info(
+          `[DurabilityWarning] User ${userId}: ${warnings.length} warnings, ${criticalItems.length} critical`,
+        );
       }
 
       return { warnings, criticalItems, shouldNotify };
     } catch (error) {
-      logger.error(`[DurabilityWarning] Error checking for user ${userId}:`, error);
+      logger.error(
+        `[DurabilityWarning] Error checking for user ${userId}:`,
+        error,
+      );
       return { warnings: [], criticalItems: [], shouldNotify: false };
     }
   }
@@ -68,18 +75,22 @@ class DurabilityWarningService {
     if (criticalItems.length > 0) {
       lines.push("**CRITICAL - Segera Perbaiki!**");
       for (const item of criticalItems.slice(0, 5)) {
-        lines.push(`- ${item.name || item.id}: ${item.durabilityPercent}% durability`);
+        lines.push(
+          `- ${item.name || item.id}: ${item.durabilityPercent}% durability`,
+        );
       }
     }
 
     if (warnings.length > 0) {
       lines.push("\n**WARNING - Durability Rendah**");
       for (const item of warnings.slice(0, 5)) {
-        lines.push(`- ${item.name || item.id}: ${item.durabilityPercent}% durability`);
+        lines.push(
+          `- ${item.name || item.id}: ${item.durabilityPercent}% durability`,
+        );
       }
     }
 
-    const color = criticalItems.length > 0 ? 0xFF0000 : 0xFFA500;
+    const color = criticalItems.length > 0 ? 0xff0000 : 0xffa500;
 
     return {
       title: "Durability Equipment Warning",
@@ -95,4 +106,8 @@ class DurabilityWarningService {
   }
 }
 
-module.exports = { DurabilityWarningService, DURABILITY_WARNING_THRESHOLD, DURABILITY_CRITICAL_THRESHOLD };
+module.exports = {
+  DurabilityWarningService,
+  DURABILITY_WARNING_THRESHOLD,
+  DURABILITY_CRITICAL_THRESHOLD,
+};

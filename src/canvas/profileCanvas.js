@@ -20,7 +20,12 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
   let userLeveling;
   let rankNumber;
 
-  if (arg1 && typeof arg1 === "object" && !arg2 && (arg1.username || arg1.wallet !== undefined)) {
+  if (
+    arg1 &&
+    typeof arg1 === "object" &&
+    !arg2 &&
+    (arg1.username || arg1.wallet !== undefined)
+  ) {
     // Mode payload objek tunggal
     user = {
       id: arg1.userId || arg1.id || "unknown",
@@ -72,10 +77,14 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
           typeof userProfile.activeBanners === "string"
             ? JSON.parse(userProfile.activeBanners)
             : userProfile.activeBanners;
-        if (activeBanners && activeBanners.profile) bannerId = activeBanners.profile;
+        if (activeBanners && activeBanners.profile)
+          bannerId = activeBanners.profile;
       }
     } catch (e) {
-      logger.warn("[profileCanvas:generateProfileCard] Render visual canvas atau pemuatan aset gagal: " + (e?.message || e));
+      logger.warn(
+        "[profileCanvas:generateProfileCard] Render visual canvas atau pemuatan aset gagal: " +
+          (e?.message || e),
+      );
     }
 
     let bannerLoaded = false;
@@ -193,7 +202,8 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
       };
 
       // Taburan kilau bintang di sudut kartu
-      const sparkleColor = tier === "vip" || tier === "tier3" ? "#FDE047" : "#67E8F9";
+      const sparkleColor =
+        tier === "vip" || tier === "tier3" ? "#FDE047" : "#67E8F9";
       drawSparkle(35, 35, 7, sparkleColor);
       drawSparkle(765, 265, 8, sparkleColor);
       drawSparkle(200, 38, 5, "#FFFFFF");
@@ -206,7 +216,12 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
       const stampHeight = 26;
 
       ctx.save();
-      const goldGrad = ctx.createLinearGradient(stampX, stampY, stampX + stampWidth, stampY + stampHeight);
+      const goldGrad = ctx.createLinearGradient(
+        stampX,
+        stampY,
+        stampX + stampWidth,
+        stampY + stampHeight,
+      );
       goldGrad.addColorStop(0, "rgba(255, 215, 0, 0.22)");
       goldGrad.addColorStop(1, "rgba(255, 165, 0, 0.32)");
 
@@ -223,11 +238,11 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
       ctx.font = 'bold 11px "MontserratBold", "Segoe UI", sans-serif';
       ctx.fillStyle = "#FFFBEB";
       ctx.textAlign = "center";
-      const stampText = tier === "vip" || tier === "tier3" ? "✦ VIP ELITE ✦" : "★ VIP MEMBER ★";
+      const stampText =
+        tier === "vip" || tier === "tier3" ? "✦ VIP ELITE ✦" : "★ VIP MEMBER ★";
       ctx.fillText(stampText, stampX + stampWidth / 2, stampY + 17);
       ctx.restore();
     }
-
 
     // 3. Avatar Pengguna
     const avatarSize = 140;
@@ -298,7 +313,9 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
     // Username
     const rawUsername = user.username || "Petualang";
     const displayName =
-      rawUsername.length > 14 ? rawUsername.substring(0, 12) + "..." : rawUsername;
+      rawUsername.length > 14
+        ? rawUsername.substring(0, 12) + "..."
+        : rawUsername;
 
     ctx.font = 'bold 26px "MontserratBold", "EmojiFont"';
     ctx.fillStyle = "#FFFFFF";
@@ -359,7 +376,11 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
 
     const dividerWidth = ctx.measureText("  |  ").width;
     ctx.fillStyle = "#38BDF8"; // Sky Blue
-    ctx.fillText(`LEVEL ${userLeveling.level || 1}`, contentStartX + rankWidth + dividerWidth, 112);
+    ctx.fillText(
+      `LEVEL ${userLeveling.level || 1}`,
+      contentStartX + rankWidth + dividerWidth,
+      112,
+    );
 
     // 6. Baris Status Tata Krama
     ctx.font = '15px "Inter", "EmojiFont"';
@@ -447,7 +468,8 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
  */
 async function generateBusinessCard(payload) {
   return runWithLimit("businessCard", async () => {
-    const { user, profile, topFriend, streak, palette, currencySymbol } = payload;
+    const { user, profile, topFriend, streak, palette, currencySymbol } =
+      payload;
     const canvas = createCanvas(800, 400);
     const ctx = canvas.getContext("2d");
 
@@ -498,7 +520,10 @@ async function generateBusinessCard(payload) {
         ctx.stroke();
       }
     } catch (e) {
-      logger.warn("[profileCanvas:generateBusinessCard] Render visual canvas atau pemuatan aset gagal: " + (e?.message || e));
+      logger.warn(
+        "[profileCanvas:generateBusinessCard] Render visual canvas atau pemuatan aset gagal: " +
+          (e?.message || e),
+      );
     }
 
     // Username & Info
@@ -508,7 +533,11 @@ async function generateBusinessCard(payload) {
 
     ctx.fillStyle = "#e94560";
     ctx.font = "bold 24px sans-serif";
-    ctx.fillText(profile.isPremium ? "🌟 VIP Member" : "👑 Bot Owner", 230, 170);
+    ctx.fillText(
+      profile.isPremium ? "🌟 VIP Member" : "👑 Bot Owner",
+      230,
+      170,
+    );
 
     ctx.fillStyle = "#b2bec3";
     ctx.font = "20px sans-serif";

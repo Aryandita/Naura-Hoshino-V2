@@ -2,14 +2,9 @@
 
 /* Canvas primitives shared by CanvasUtils. */
 
-
-
 const { createCanvas, loadImage } = require("../canvasRuntime");
 const { logger } = require("../../managers/logger");
 const ui = require("../../config/ui");
-
-
-
 
 const UI_COLORS = {
   background: "#0a0d14",
@@ -20,7 +15,6 @@ const UI_COLORS = {
   textSub: "#8e98b0",
   gold: "#FFD700",
 };
-
 
 // ==========================================
 // 🛠️  HELPER DASAR (GABUNGAN)
@@ -193,9 +187,25 @@ const truncateText = (ctx, text, maxWidth) => {
 function getPlatformIcon(sourceName = "") {
   const s = String(sourceName || "").toLowerCase();
   if (s.includes("spotify")) return ui.getEmoji("spotify") || "🟢";
-  if (s.includes("youtube") || s.includes("yt")) return ui.getEmoji("youtube") || "🔴";
+  if (s.includes("youtube") || s.includes("yt"))
+    return ui.getEmoji("youtube") || "🔴";
   if (s.includes("soundcloud")) return ui.getEmoji("soundcloud") || "🟠";
   return ui.getEmoji("normal") || "🎵";
 }
 
-module.exports = { createCanvas, loadImage, logger, ui, UI_COLORS, drawRoundedRect, drawRoundedProgressBar, drawAvatar, drawCircularImage, formatDur, drawArcProgressBar, wrapText, truncateText, getPlatformIcon };
+module.exports = {
+  createCanvas,
+  loadImage,
+  logger,
+  ui,
+  UI_COLORS,
+  drawRoundedRect,
+  drawRoundedProgressBar,
+  drawAvatar,
+  drawCircularImage,
+  formatDur,
+  drawArcProgressBar,
+  wrapText,
+  truncateText,
+  getPlatformIcon,
+};

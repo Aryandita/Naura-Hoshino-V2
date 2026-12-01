@@ -86,7 +86,9 @@ class LeaderboardPage {
 
   renderPage() {
     const all = this.allEntries || [];
-    const search = (document.getElementById("lbSearch")?.value || "").toLowerCase();
+    const search = (
+      document.getElementById("lbSearch")?.value || ""
+    ).toLowerCase();
     const filtered = search
       ? all.filter((e) => (e.username || "").toLowerCase().includes(search))
       : all;
@@ -94,7 +96,10 @@ class LeaderboardPage {
     const totalPages = Math.max(1, Math.ceil(total / this.pageSize));
     if (this.currentPage > totalPages) this.currentPage = totalPages;
     const start = (this.currentPage - 1) * this.pageSize;
-    this.renderLeaderboard(filtered.slice(start, start + this.pageSize), filtered);
+    this.renderLeaderboard(
+      filtered.slice(start, start + this.pageSize),
+      filtered,
+    );
     this.updatePagination({ total, totalPages });
   }
 

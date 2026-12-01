@@ -32,4 +32,3 @@ function loadEvents(client, eventsPath) {
 }
 
 module.exports = { loadEvents };
-

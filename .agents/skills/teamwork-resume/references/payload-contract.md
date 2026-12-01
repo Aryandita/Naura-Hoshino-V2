@@ -8,21 +8,21 @@ Contract version: `1.0.0`
 
 ## Canonical layout
 
-| File | Owner | Purpose |
-| --- | --- | --- |
-| `manifest.json` | Tool | Schema, lifecycle, producer, project hint, reading order, revision |
-| `checksums.json` | Tool | SHA-256 map for all contract files except itself |
-| `context-index.json` | Tool | Bounded metadata index of candidate instruction and memory files; no source contents |
-| `teamwork-manifest.schema.json` | Tool | Bundled strict JSON Schema Draft 2020-12 contract for `manifest.json` |
-| `STATUS.md` | Agent + tool block | Current outcome, progress, blockers, first resume action, live VCS facts |
-| `PROJECT.md` | Agent | Purpose, boundaries, architecture, paths, proven commands |
-| `NEXT_STEPS.md` | Agent | Ordered work and observable completion criteria |
-| `DECISIONS.md` | Agent | Stable decision IDs, reasons, evidence, status |
-| `VALIDATION.md` | Agent | Narrow claims, exact evidence, results, gaps |
-| `CONTEXT.md` | Agent | Project-relevant synthesis of instructions and memory with provenance |
-| `ENVIRONMENT.md` | Agent + tool block | Dependencies, access boundaries, producer runtime |
-| `WORKTREE.md` | Tool | Bounded VCS snapshot |
-| `SOURCES.md` | Tool | Human-readable candidate source index |
+| File                            | Owner              | Purpose                                                                              |
+| ------------------------------- | ------------------ | ------------------------------------------------------------------------------------ |
+| `manifest.json`                 | Tool               | Schema, lifecycle, producer, project hint, reading order, revision                   |
+| `checksums.json`                | Tool               | SHA-256 map for all contract files except itself                                     |
+| `context-index.json`            | Tool               | Bounded metadata index of candidate instruction and memory files; no source contents |
+| `teamwork-manifest.schema.json` | Tool               | Bundled strict JSON Schema Draft 2020-12 contract for `manifest.json`                |
+| `STATUS.md`                     | Agent + tool block | Current outcome, progress, blockers, first resume action, live VCS facts             |
+| `PROJECT.md`                    | Agent              | Purpose, boundaries, architecture, paths, proven commands                            |
+| `NEXT_STEPS.md`                 | Agent              | Ordered work and observable completion criteria                                      |
+| `DECISIONS.md`                  | Agent              | Stable decision IDs, reasons, evidence, status                                       |
+| `VALIDATION.md`                 | Agent              | Narrow claims, exact evidence, results, gaps                                         |
+| `CONTEXT.md`                    | Agent              | Project-relevant synthesis of instructions and memory with provenance                |
+| `ENVIRONMENT.md`                | Agent + tool block | Dependencies, access boundaries, producer runtime                                    |
+| `WORKTREE.md`                   | Tool               | Bounded VCS snapshot                                                                 |
+| `SOURCES.md`                    | Tool               | Human-readable candidate source index                                                |
 
 Do not create timestamped payload documents. Add material to canonical files and update existing decision rows where applicable.
 

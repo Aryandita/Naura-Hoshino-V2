@@ -316,7 +316,10 @@ async function renderRoomCanvas(roomData, user, pet = null, options = {}) {
     ctx.fillText("Naura menemanimu! ✨", nauraX + 30, nauraY - 10);
     ctx.restore();
   } catch (err) {
-    logger.warn("[roomCanvas:renderRoomCanvas] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+    logger.warn(
+      "[roomCanvas:renderRoomCanvas] Render visual canvas atau pemuatan aset gagal: " +
+        (err?.message || err),
+    );
   }
 
   // 7. Active Pet (Walking / Sleeping on Floor)

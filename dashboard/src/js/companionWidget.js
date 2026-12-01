@@ -9,13 +9,13 @@
  */
 
 (function () {
-  'use strict';
+  "use strict";
 
   // Cegah inisialisasi ganda
-  if (document.getElementById('naura-global-companion')) return;
+  if (document.getElementById("naura-global-companion")) return;
 
-  const style = document.createElement('style');
-  style.id = 'naura-companion-style';
+  const style = document.createElement("style");
+  style.id = "naura-companion-style";
   style.textContent = `
     .naura-companion-root {
       position: fixed;
@@ -305,9 +305,9 @@
   document.head.appendChild(style);
 
   // Buat DOM Widget
-  const root = document.createElement('div');
-  root.id = 'naura-global-companion';
-  root.className = 'naura-companion-root';
+  const root = document.createElement("div");
+  root.id = "naura-global-companion";
+  root.className = "naura-companion-root";
   root.innerHTML = `
     <!-- Floating Orb -->
     <div class="naura-companion-orb" id="nauraCompanionOrb" title="Buka AI Voice Companion Naura 🌸">
@@ -375,54 +375,111 @@
 
   // Konfigurasi Konteks Halaman Cerdas
   const PAGE_CONTEXT_CONFIG = {
-    '/economy': {
-      greeting: 'Selamat datang di Bank & Pasar NC! Mau cek kurs saham atau strategi cuan hari ini? 📈🌸',
+    "/economy": {
+      greeting:
+        "Selamat datang di Bank & Pasar NC! Mau cek kurs saham atau strategi cuan hari ini? 📈🌸",
       chips: [
-        { label: '📈 Prediksi Saham NC', msg: 'Bagaimana tren pasar saham dan bursa valuta hari ini?' },
-        { label: '💰 Kas Server', msg: 'Berapa total kas dan perputaran ekonomi saat ini?' },
-        { label: '💎 Tips Investasi', msg: 'Berikan tips investasi cerdas di Naura Economy' },
-        { label: '🎲 Dadu Hoki', msg: 'Lempar dadu hoki dong!' }
-      ]
+        {
+          label: "📈 Prediksi Saham NC",
+          msg: "Bagaimana tren pasar saham dan bursa valuta hari ini?",
+        },
+        {
+          label: "💰 Kas Server",
+          msg: "Berapa total kas dan perputaran ekonomi saat ini?",
+        },
+        {
+          label: "💎 Tips Investasi",
+          msg: "Berikan tips investasi cerdas di Naura Economy",
+        },
+        { label: "🎲 Dadu Hoki", msg: "Lempar dadu hoki dong!" },
+      ],
     },
-    '/music': {
-      greeting: 'Halo penikmat musik! Lavalink node siap memutarkan track favoritmu. Mau request lagu apa? 🎵✨',
+    "/music": {
+      greeting:
+        "Halo penikmat musik! Lavalink node siap memutarkan track favoritmu. Mau request lagu apa? 🎵✨",
       chips: [
-        { label: '🎵 Rekomendasi Lagu', msg: 'Rekomendasikan lagu anime atau lofi yang enak didengar' },
-        { label: '⚡ Cek Audio Node', msg: 'Bagaimana status cluster pemutar musik Poru saat ini?' },
-        { label: '📻 Info AI DJ', msg: 'Apa saja fitur Fish Audio AI DJ Companion?' }
-      ]
+        {
+          label: "🎵 Rekomendasi Lagu",
+          msg: "Rekomendasikan lagu anime atau lofi yang enak didengar",
+        },
+        {
+          label: "⚡ Cek Audio Node",
+          msg: "Bagaimana status cluster pemutar musik Poru saat ini?",
+        },
+        {
+          label: "📻 Info AI DJ",
+          msg: "Apa saja fitur Fish Audio AI DJ Companion?",
+        },
+      ],
     },
-    '/status': {
-      greeting: 'Monitoring telemetri dan kesehatan sistem aktif. Semua shard dan gateway terpantau aman! ⚡🛡️',
+    "/status": {
+      greeting:
+        "Monitoring telemetri dan kesehatan sistem aktif. Semua shard dan gateway terpantau aman! ⚡🛡️",
       chips: [
-        { label: '⚡ Latency Shard', msg: 'Berapa rata-rata ping gateway dan shard Discord saat ini?' },
-        { label: '💾 Pemakaian RAM', msg: 'Apakah penggunaan memori heap node.js dalam batas aman?' },
-        { label: '🛡️ Uptime Service', msg: 'Sudah berapa lama server bot aktif tanpa restart?' }
-      ]
+        {
+          label: "⚡ Latency Shard",
+          msg: "Berapa rata-rata ping gateway dan shard Discord saat ini?",
+        },
+        {
+          label: "💾 Pemakaian RAM",
+          msg: "Apakah penggunaan memori heap node.js dalam batas aman?",
+        },
+        {
+          label: "🛡️ Uptime Service",
+          msg: "Sudah berapa lama server bot aktif tanpa restart?",
+        },
+      ],
     },
-    '/world': {
-      greeting: 'Wilayah Aetheria terbentang luas! Mau eksplorasi POI atau cek cuaca benua hari ini? 🗺️⚔️',
+    "/world": {
+      greeting:
+        "Wilayah Aetheria terbentang luas! Mau eksplorasi POI atau cek cuaca benua hari ini? 🗺️⚔️",
       chips: [
-        { label: '🗺️ Panduan POI', msg: 'Ceritakan tentang wilayah dan titik penting di peta Aetheria' },
-        { label: '⚔️ Zona Rawan', msg: 'Di mana lokasi monster langka atau pertempuran klan?' },
-        { label: '🎒 Bar Vitalitas', msg: 'Bagaimana cara menjaga stamina dan HP di Naura Wilds?' }
-      ]
+        {
+          label: "🗺️ Panduan POI",
+          msg: "Ceritakan tentang wilayah dan titik penting di peta Aetheria",
+        },
+        {
+          label: "⚔️ Zona Rawan",
+          msg: "Di mana lokasi monster langka atau pertempuran klan?",
+        },
+        {
+          label: "🎒 Bar Vitalitas",
+          msg: "Bagaimana cara menjaga stamina dan HP di Naura Wilds?",
+        },
+      ],
     },
-    '/survival-map': {
-      greeting: 'Radar survival aktif mendeteksi sumber daya dan pemain di sekitarmu! Waspada selalu ya! 🌲⚡',
+    "/survival-map": {
+      greeting:
+        "Radar survival aktif mendeteksi sumber daya dan pemain di sekitarmu! Waspada selalu ya! 🌲⚡",
       chips: [
-        { label: '📍 Sumber Daya', msg: 'Di mana lokasi terbaik mencari kayu dan kristal energi?' },
-        { label: '🛡️ Pos Terdepan', msg: 'Bagaimana cara mendirikan outpost perlindungan?' }
-      ]
+        {
+          label: "📍 Sumber Daya",
+          msg: "Di mana lokasi terbaik mencari kayu dan kristal energi?",
+        },
+        {
+          label: "🛡️ Pos Terdepan",
+          msg: "Bagaimana cara mendirikan outpost perlindungan?",
+        },
+      ],
     },
-    '/settings': {
-      greeting: 'Di sini kamu bisa mengatur preferensi bot, kartu sambutan, dan izin role. Mau dibantu setel apa? ⚙️✨',
+    "/settings": {
+      greeting:
+        "Di sini kamu bisa mengatur preferensi bot, kartu sambutan, dan izin role. Mau dibantu setel apa? ⚙️✨",
       chips: [
-        { label: '🎨 Welcomer Card', msg: 'Bagaimana cara mengubah latar belakang kartu sambutan?' },
-        { label: '🔒 Keamanan Role', msg: 'Jelaskan izin bot yang dibutuhkan untuk proteksi server' },
-        { label: '⚙️ Personalisasi', msg: 'Bagaimana cara mengubah persona AI Naura?' }
-      ]
-    }
+        {
+          label: "🎨 Welcomer Card",
+          msg: "Bagaimana cara mengubah latar belakang kartu sambutan?",
+        },
+        {
+          label: "🔒 Keamanan Role",
+          msg: "Jelaskan izin bot yang dibutuhkan untuk proteksi server",
+        },
+        {
+          label: "⚙️ Personalisasi",
+          msg: "Bagaimana cara mengubah persona AI Naura?",
+        },
+      ],
+    },
   };
 
   // State
@@ -431,29 +488,29 @@
   const chatHistory = [];
   let currentAudio = null;
 
-  const orb = document.getElementById('nauraCompanionOrb');
-  const card = document.getElementById('nauraCompanionCard');
-  const btnClose = document.getElementById('nauraBtnClose');
-  const voiceToggle = document.getElementById('nauraVoiceToggle');
-  const orbAvatar = document.getElementById('nauraOrbAvatar');
-  const cardAvatar = document.getElementById('nauraCardAvatar');
-  const cardStatus = document.getElementById('nauraCardStatus');
-  const chatBox = document.getElementById('nauraChatBox');
-  const chatInput = document.getElementById('nauraChatInput');
-  const btnSend = document.getElementById('nauraBtnSend');
-  const cardChips = document.getElementById('nauraCardChips');
-  const initialBubble = document.getElementById('nauraInitialBubble');
+  const orb = document.getElementById("nauraCompanionOrb");
+  const card = document.getElementById("nauraCompanionCard");
+  const btnClose = document.getElementById("nauraBtnClose");
+  const voiceToggle = document.getElementById("nauraVoiceToggle");
+  const orbAvatar = document.getElementById("nauraOrbAvatar");
+  const cardAvatar = document.getElementById("nauraCardAvatar");
+  const cardStatus = document.getElementById("nauraCardStatus");
+  const chatBox = document.getElementById("nauraChatBox");
+  const chatInput = document.getElementById("nauraChatInput");
+  const btnSend = document.getElementById("nauraBtnSend");
+  const cardChips = document.getElementById("nauraCardChips");
+  const initialBubble = document.getElementById("nauraInitialBubble");
 
   function updatePageContext() {
-    const path = window.location.pathname.replace(/\/$/, '') || '/';
+    const path = window.location.pathname.replace(/\/$/, "") || "/";
     const cfg = PAGE_CONTEXT_CONFIG[path];
     if (cfg) {
       if (initialBubble && chatHistory.length === 0) {
         initialBubble.textContent = cfg.greeting;
       }
       if (cardChips) {
-        let chipsHtml = '';
-        cfg.chips.forEach(c => {
+        let chipsHtml = "";
+        cfg.chips.forEach((c) => {
           chipsHtml += `<button type="button" class="naura-chip" data-msg="${c.msg}">${c.label}</button>`;
         });
         chipsHtml += `<a href="/lounge" class="naura-chip" style="text-decoration:none;">🎭 Buka 3D Lounge</a>`;
@@ -465,16 +522,15 @@
 
   function bindChipEvents() {
     if (!cardChips) return;
-    cardChips.querySelectorAll('.naura-chip[data-msg]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const msg = chip.getAttribute('data-msg');
+    cardChips.querySelectorAll(".naura-chip[data-msg]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const msg = chip.getAttribute("data-msg");
         if (msg) handleSend(msg);
       });
     });
   }
 
-
-  const STORAGE_KEY_POS = 'naura_companion_orb_pos';
+  const STORAGE_KEY_POS = "naura_companion_orb_pos";
   let isDragging = false;
   let dragMoved = false;
   let dragStartX = 0;
@@ -488,7 +544,7 @@
       const saved = localStorage.getItem(STORAGE_KEY_POS);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (typeof parsed.left === 'number' && typeof parsed.top === 'number') {
+        if (typeof parsed.left === "number" && typeof parsed.top === "number") {
           const maxLeft = Math.max(10, window.innerWidth - 74);
           const maxTop = Math.max(10, window.innerHeight - 74);
           const left = Math.min(Math.max(10, parsed.left), maxLeft);
@@ -504,16 +560,16 @@
   function applyPosition(left, top) {
     root.style.left = `${left}px`;
     root.style.top = `${top}px`;
-    root.style.right = 'auto';
-    root.style.bottom = 'auto';
+    root.style.right = "auto";
+    root.style.bottom = "auto";
     currentPos = { left, top };
   }
 
   function resetToDefaultPosition(save = true) {
-    root.style.left = 'auto';
-    root.style.top = 'auto';
-    root.style.right = '24px';
-    root.style.bottom = '24px';
+    root.style.left = "auto";
+    root.style.top = "auto";
+    root.style.right = "24px";
+    root.style.bottom = "24px";
     currentPos = null;
     if (save) {
       try {
@@ -529,54 +585,76 @@
     // Vertical orientation: buka ke bawah jika orb berada di area atas layar
     const inTopHalf = rect.top < window.innerHeight * 0.45;
     if (inTopHalf) {
-      card.style.top = '74px';
-      card.style.bottom = 'auto';
+      card.style.top = "74px";
+      card.style.bottom = "auto";
     } else {
-      card.style.bottom = '74px';
-      card.style.top = 'auto';
+      card.style.bottom = "74px";
+      card.style.top = "auto";
     }
 
     // Horizontal orientation: sejajarkan ke kiri jika orb mepet tepi kiri
     const inLeftHalf = rect.left < cardWidth + 20;
     if (inLeftHalf) {
-      card.style.left = '0';
-      card.style.right = 'auto';
-      card.style.transformOrigin = inTopHalf ? 'top left' : 'bottom left';
+      card.style.left = "0";
+      card.style.right = "auto";
+      card.style.transformOrigin = inTopHalf ? "top left" : "bottom left";
     } else {
-      card.style.right = '0';
-      card.style.left = 'auto';
-      card.style.transformOrigin = inTopHalf ? 'top right' : 'bottom right';
+      card.style.right = "0";
+      card.style.left = "auto";
+      card.style.transformOrigin = inTopHalf ? "top right" : "bottom right";
     }
   }
 
   function updateCompanionAiTier(customSession = null) {
-    const tierSlot = document.getElementById('nauraCardTierSlot');
+    const tierSlot = document.getElementById("nauraCardTierSlot");
     if (!tierSlot) return;
 
     let session = customSession;
     if (!session) {
       try {
-        const stored = sessionStorage.getItem('naura_auth_session');
+        const stored = sessionStorage.getItem("naura_auth_session");
         if (stored) session = JSON.parse(stored);
       } catch (_) {}
     }
 
     const isVip = Boolean(
-      session && (
-        session.isOwner ||
+      session &&
+      (session.isOwner ||
         session.isPremium ||
-        ['tier1', 'tier2', 'tier3', 'vip', 'premium', 'owner', 'administrator', 'booster'].includes(
-          String(session.premiumTier || session.premium_tier || session.role || session.roleTag || '').toLowerCase()
-        )
-      )
+        [
+          "tier1",
+          "tier2",
+          "tier3",
+          "vip",
+          "premium",
+          "owner",
+          "administrator",
+          "booster",
+        ].includes(
+          String(
+            session.premiumTier ||
+              session.premium_tier ||
+              session.role ||
+              session.roleTag ||
+              "",
+          ).toLowerCase(),
+        )),
     );
 
     if (isVip) {
-      tierSlot.innerHTML = '<span class="ai-tier-badge ai-tier-badge--vip" style="font-size:9px;padding:2px 7px;">💎 Ultra Fast Groq / Gemini (VIP Premium)</span>';
-      tierSlot.setAttribute('title', 'Jalur prioritas VIP: Respons kilat Gemini 2.5 Flash & Groq');
+      tierSlot.innerHTML =
+        '<span class="ai-tier-badge ai-tier-badge--vip" style="font-size:9px;padding:2px 7px;">💎 Ultra Fast Groq / Gemini (VIP Premium)</span>';
+      tierSlot.setAttribute(
+        "title",
+        "Jalur prioritas VIP: Respons kilat Gemini 2.5 Flash & Groq",
+      );
     } else {
-      tierSlot.innerHTML = '<span class="ai-tier-badge ai-tier-badge--free" style="font-size:9px;padding:2px 7px;">🟢 OpenRouter Engine (Free Tier)</span>';
-      tierSlot.setAttribute('title', 'Jalur standard: Didukung OpenRouter Cascade LLaMA 3.3 70B');
+      tierSlot.innerHTML =
+        '<span class="ai-tier-badge ai-tier-badge--free" style="font-size:9px;padding:2px 7px;">🟢 OpenRouter Engine (Free Tier)</span>';
+      tierSlot.setAttribute(
+        "title",
+        "Jalur standard: Didukung OpenRouter Cascade LLaMA 3.3 70B",
+      );
     }
   }
 
@@ -586,15 +664,15 @@
       updatePageContext();
       updateCompanionAiTier();
       adjustCardPlacement();
-      card.classList.add('is-open');
+      card.classList.add("is-open");
       chatInput.focus();
     } else {
-      card.classList.remove('is-open');
+      card.classList.remove("is-open");
     }
   }
 
   // Pointer dragging handler pada orb
-  orb.addEventListener('pointerdown', (e) => {
+  orb.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return; // Hanya klik kiri / touch
 
     isDragging = false;
@@ -617,8 +695,8 @@
       if (!dragMoved && Math.hypot(dx, dy) > 4) {
         dragMoved = true;
         isDragging = true;
-        orb.classList.add('is-dragging');
-        root.classList.remove('is-animating');
+        orb.classList.add("is-dragging");
+        root.classList.remove("is-animating");
       }
 
       if (isDragging) {
@@ -636,9 +714,9 @@
       try {
         orb.releasePointerCapture(upEvent.pointerId);
       } catch (_) {}
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      orb.classList.remove('is-dragging');
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      orb.classList.remove("is-dragging");
 
       if (dragMoved && currentPos) {
         try {
@@ -653,30 +731,30 @@
       }, 60);
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: false });
-    window.addEventListener('pointerup', onPointerUp, { once: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerUp, { once: true });
   });
 
   // Dobel klik untuk reset posisi ke default (bottom-right)
-  orb.addEventListener('dblclick', (e) => {
+  orb.addEventListener("dblclick", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    root.classList.add('is-animating');
+    root.classList.add("is-animating");
     resetToDefaultPosition(true);
     if (isOpen) adjustCardPlacement();
     setTimeout(() => {
-      root.classList.remove('is-animating');
+      root.classList.remove("is-animating");
     }, 350);
   });
 
   // Event click hanya membuka/menutup kartu jika bukan aksi drag
-  orb.addEventListener('click', (e) => {
+  orb.addEventListener("click", (e) => {
     if (isDragging || dragMoved) return;
     toggleCard();
   });
 
   // Resize window: jaga agar orb tidak keluar dari viewport
-  window.addEventListener('resize', () => {
+  window.addEventListener("resize", () => {
     if (currentPos) {
       const maxLeft = Math.max(10, window.innerWidth - 74);
       const maxTop = Math.max(10, window.innerHeight - 74);
@@ -691,16 +769,16 @@
   restorePosition();
   updatePageContext();
   updateCompanionAiTier();
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'naura_auth_session') updateCompanionAiTier();
+  window.addEventListener("storage", (e) => {
+    if (e.key === "naura_auth_session") updateCompanionAiTier();
   });
 
-  btnClose.addEventListener('click', () => {
+  btnClose.addEventListener("click", () => {
     isOpen = false;
-    card.classList.remove('is-open');
+    card.classList.remove("is-open");
   });
 
-  voiceToggle.addEventListener('click', () => {
+  voiceToggle.addEventListener("click", () => {
     voiceEnabled = !voiceEnabled;
     voiceToggle.innerHTML = voiceEnabled
       ? '<i class="fa-solid fa-volume-high"></i>'
@@ -708,8 +786,16 @@
   });
 
   function setMascotMood(mood, statusText) {
-    const validMoods = ['Happy', 'Cheers', 'Thinking', 'Shy', 'Sleepy', 'Angry', 'Blow kiss'];
-    const selected = validMoods.includes(mood) ? mood : 'Happy';
+    const validMoods = [
+      "Happy",
+      "Cheers",
+      "Thinking",
+      "Shy",
+      "Sleepy",
+      "Angry",
+      "Blow kiss",
+    ];
+    const selected = validMoods.includes(mood) ? mood : "Happy";
     const src = `/assets/Naura_Expression/${selected}.png`;
     if (orbAvatar) orbAvatar.src = src;
     if (cardAvatar) cardAvatar.src = src;
@@ -719,16 +805,16 @@
   }
 
   function appendMsg(sender, text, isVoicePlaying = false) {
-    const msgDiv = document.createElement('div');
+    const msgDiv = document.createElement("div");
     msgDiv.className = `naura-msg is-${sender}`;
-    const bubbleDiv = document.createElement('div');
-    bubbleDiv.className = 'naura-bubble';
-    bubbleDiv.textContent = String(text ?? '');
+    const bubbleDiv = document.createElement("div");
+    bubbleDiv.className = "naura-bubble";
+    bubbleDiv.textContent = String(text ?? "");
     msgDiv.appendChild(bubbleDiv);
 
-    if (sender === 'bot' && isVoicePlaying) {
-      const waveDiv = document.createElement('div');
-      waveDiv.className = 'naura-wave-indicator';
+    if (sender === "bot" && isVoicePlaying) {
+      const waveDiv = document.createElement("div");
+      waveDiv.className = "naura-wave-indicator";
       waveDiv.innerHTML = `
         <span>Suara</span>
         <span class="naura-wave-dot"></span>
@@ -748,14 +834,17 @@
         currentAudio.pause();
         currentAudio = null;
       }
-      const res = await fetch('/api/ai/companion/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/ai/companion/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
 
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('audio/mpeg') || contentType.includes('audio/')) {
+      const contentType = res.headers.get("content-type") || "";
+      if (
+        contentType.includes("audio/mpeg") ||
+        contentType.includes("audio/")
+      ) {
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         currentAudio = new Audio(url);
@@ -764,11 +853,14 @@
       }
 
       // Fallback: Web Speech Synthesis browser
-      if ('speechSynthesis' in window) {
+      if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
-        const cleanText = text.replace(/[^\w\s\u00C0-\u024F\u1E00-\u1EFF.,!?]/g, '');
+        const cleanText = text.replace(
+          /[^\w\s\u00C0-\u024F\u1E00-\u1EFF.,!?]/g,
+          "",
+        );
         const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = 'id-ID';
+        utterance.lang = "id-ID";
         utterance.rate = 1.05;
         utterance.pitch = 1.25;
         window.speechSynthesis.speak(utterance);
@@ -782,56 +874,65 @@
     const text = customText || chatInput.value.trim();
     if (!text) return;
 
-    appendMsg('user', text);
-    if (!customText) chatInput.value = '';
+    appendMsg("user", text);
+    if (!customText) chatInput.value = "";
 
-    setMascotMood('Thinking', 'Sedang memproses...');
-    chatHistory.push({ role: 'user', content: text });
+    setMascotMood("Thinking", "Sedang memproses...");
+    chatHistory.push({ role: "user", content: text });
 
     try {
-      const res = await fetch('/api/ai/companion/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/ai/companion/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
           history: chatHistory.slice(-6),
-          context: { path: window.location.pathname }
+          context: { path: window.location.pathname },
         }),
       });
       const data = await res.json();
       if (data && data.success) {
-        setMascotMood(data.mood || 'Happy', data.status || 'Aktif Menemani ✨');
-        appendMsg('bot', data.reply, voiceEnabled);
-        chatHistory.push({ role: 'model', content: data.reply });
+        setMascotMood(data.mood || "Happy", data.status || "Aktif Menemani ✨");
+        appendMsg("bot", data.reply, voiceEnabled);
+        chatHistory.push({ role: "model", content: data.reply });
         if (data.tier) {
           updateCompanionAiTier({
             premiumTier: data.tier,
-            isPremium: data.tier === 'vip' || data.tier === 'premium'
+            isPremium: data.tier === "vip" || data.tier === "premium",
           });
         }
-        if (window.soundManager && typeof window.soundManager.playPop === 'function') {
+        if (
+          window.soundManager &&
+          typeof window.soundManager.playPop === "function"
+        ) {
           window.soundManager.playPop();
         }
         playVoice(data.reply);
       } else {
-        setMascotMood('Shy', 'Sedikit bingung');
-        appendMsg('bot', 'Wah, Naura agak tersendat tadi. Boleh coba ulangi lagi ya Sensei? 🌸');
+        setMascotMood("Shy", "Sedikit bingung");
+        appendMsg(
+          "bot",
+          "Wah, Naura agak tersendat tadi. Boleh coba ulangi lagi ya Sensei? 🌸",
+        );
       }
     } catch (_) {
-      setMascotMood('Sleepy', 'Offline sementara');
-      appendMsg('bot', 'Koneksi ke otak AI sedang beristirahat. Tenang, fitur dashboard lainnya tetap lancar jaya! ⚡');
+      setMascotMood("Sleepy", "Offline sementara");
+      appendMsg(
+        "bot",
+        "Koneksi ke otak AI sedang beristirahat. Tenang, fitur dashboard lainnya tetap lancar jaya! ⚡",
+      );
     }
   }
 
-  btnSend.addEventListener('click', () => handleSend());
-  chatInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleSend();
+  btnSend.addEventListener("click", () => handleSend());
+  chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleSend();
   });
 
   // Action chips
-  document.querySelectorAll('.naura-chip[data-msg]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const msg = chip.getAttribute('data-msg');
+  document.querySelectorAll(".naura-chip[data-msg]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const msg = chip.getAttribute("data-msg");
       if (msg) handleSend(msg);
     });
   });

@@ -2,7 +2,13 @@
 // Generator SVG untuk Kategori 1: Status & Reactions (20 Emojis)
 "use strict";
 
-const { wrapSvg, drawSparkle, drawBaseHead, drawAnimeEyes, BRAND_PALETTE } = require("./common");
+const {
+  wrapSvg,
+  drawSparkle,
+  drawBaseHead,
+  drawAnimeEyes,
+  BRAND_PALETTE,
+} = require("./common");
 
 function renderHappy(t) {
   const bounce = Math.sin(t * Math.PI * 2) * 2;
@@ -19,7 +25,7 @@ function renderHappy(t) {
 }
 
 function renderSad(t) {
-  const tearDropY = 68 + (t * 24);
+  const tearDropY = 68 + t * 24;
   const tearOpacity = 1 - Math.abs(t - 0.5) * 1.5;
   return wrapSvg(`
     ${drawBaseHead(0)}
@@ -242,7 +248,7 @@ function renderExcited(t) {
 }
 
 function renderSleepy(t) {
-  const zFloat = ((t * 24) % 24);
+  const zFloat = (t * 24) % 24;
   return wrapSvg(`
     ${drawBaseHead(0)}
     <!-- Half-closed Sleepy Eyes -->
@@ -326,7 +332,7 @@ function renderDetermined(t) {
 }
 
 function renderRelaxed(t) {
-  const petalY = (t * 24);
+  const petalY = t * 24;
   return wrapSvg(`
     <!-- Nature Green Aura -->
     <circle cx="64" cy="64" r="44" stroke="${BRAND_PALETTE.natureGreen}" stroke-width="1.5" fill="none" opacity="0.5" filter="url(#glow-green)" />

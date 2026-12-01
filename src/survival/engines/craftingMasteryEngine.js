@@ -4,7 +4,13 @@ const { logger } = require("../../managers/logger");
 const cacheManager = require("../../managers/cacheManager");
 
 const QUALITY_GRADES = ["normal", "fine", "superior", "masterpiece"];
-const SPECIALIZATIONS = ["blacksmith", "alchemist", "chef", "tailor", "jeweler"];
+const SPECIALIZATIONS = [
+  "blacksmith",
+  "alchemist",
+  "chef",
+  "tailor",
+  "jeweler",
+];
 const MASTERY_LEVELS = 10;
 
 class CraftingMasteryEngine {
@@ -31,7 +37,9 @@ class CraftingMasteryEngine {
       const newLevel = Math.min(MASTERY_LEVELS, current + amount);
       masteries[specialization] = newLevel;
 
-      await cacheManager.updateUserSurvival(userId, { craftingMasteries: masteries });
+      await cacheManager.updateUserSurvival(userId, {
+        craftingMasteries: masteries,
+      });
       return { ok: true, specialization, oldLevel: current, newLevel };
     } catch (error) {
       logger.error(`[CraftingMastery] Gain error:`, error);
@@ -43,9 +51,17 @@ class CraftingMasteryEngine {
     try {
       const survival = await cacheManager.getUserSurvival(userId);
       const masteries = survival?.craftingMasteries || {};
-      return { masteries, specializations: SPECIALIZATIONS, maxLevel: MASTERY_LEVELS };
+      return {
+        masteries,
+        specializations: SPECIALIZATIONS,
+        maxLevel: MASTERY_LEVELS,
+      };
     } catch (error) {
-      return { masteries: {}, specializations: SPECIALIZATIONS, maxLevel: MASTERY_LEVELS };
+      return {
+        masteries: {},
+        specializations: SPECIALIZATIONS,
+        maxLevel: MASTERY_LEVELS,
+      };
     }
   }
 
@@ -59,4 +75,9 @@ class CraftingMasteryEngine {
   }
 }
 
-module.exports = { CraftingMasteryEngine, QUALITY_GRADES, SPECIALIZATIONS, MASTERY_LEVELS };
+module.exports = {
+  CraftingMasteryEngine,
+  QUALITY_GRADES,
+  SPECIALIZATIONS,
+  MASTERY_LEVELS,
+};

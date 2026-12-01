@@ -37,7 +37,12 @@ class AfkDetectorService {
     this.afkUsers.set(userId, afkData);
 
     try {
-      await redisManager.set(`afk:${userId}`, JSON.stringify(afkData), "EX", 86400);
+      await redisManager.set(
+        `afk:${userId}`,
+        JSON.stringify(afkData),
+        "EX",
+        86400,
+      );
     } catch (error) {
       logger.error(`[AFK] Redis set error for ${userId}:`, error);
     }
@@ -83,7 +88,9 @@ class AfkDetectorService {
           isAfk: true,
           message: "Auto-AFK (tidak aktif 5 menit)",
           since: lastActive + AFK_TIMEOUT_MS,
-          duration: this._formatDuration(Date.now() - lastActive - AFK_TIMEOUT_MS),
+          duration: this._formatDuration(
+            Date.now() - lastActive - AFK_TIMEOUT_MS,
+          ),
         };
       }
       return { isAfk: false };

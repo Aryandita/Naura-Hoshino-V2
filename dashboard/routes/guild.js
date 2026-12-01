@@ -277,52 +277,73 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // 1c. Mobile Settings Bridge: /api/guild/:id/settings
   // ------------------------------------------------------------------
-  router.get("/api/guild/:id/settings", requireGuildManager, async (req, res) => {
-    try {
-      const settings = (await guildSettingsService.getGuildSetting(req.guildId)) || {};
-      const modules = {
-        economy: settings.modules?.economy ?? true,
-        survival: settings.modules?.survival ?? true,
-        music: settings.modules?.music ?? true,
-        automod: toBool(settings.automod ?? true),
-        welcome: toBool(settings.welcome?.enabled ?? true),
-        leveling: settings.modules?.leveling ?? true,
-        ticket: settings.modules?.ticket ?? true,
-        ai_chat: settings.modules?.ai_chat ?? true,
-        ...(settings.modules || {}),
-      };
-      return res.json({
-        success: true,
-        modules,
-        prefix: settings.prefix || "n!",
-        settings,
-      });
-    } catch (e) {
-      logger.error("[API GUILD SETTINGS GET] Error:", e);
-      return res.status(500).json({ error: "Gagal memuat pengaturan server." });
-    }
-  });
+  router.get(
+    "/api/guild/:id/settings",
+    requireGuildManager,
+    async (req, res) => {
+      try {
+        const settings =
+          (await guildSettingsService.getGuildSetting(req.guildId)) || {};
+        const modules = {
+          economy: settings.modules?.economy ?? true,
+          survival: settings.modules?.survival ?? true,
+          music: settings.modules?.music ?? true,
+          automod: toBool(settings.automod ?? true),
+          welcome: toBool(settings.welcome?.enabled ?? true),
+          leveling: settings.modules?.leveling ?? true,
+          ticket: settings.modules?.ticket ?? true,
+          ai_chat: settings.modules?.ai_chat ?? true,
+          ...(settings.modules || {}),
+        };
+        return res.json({
+          success: true,
+          modules,
+          prefix: settings.prefix || "n!",
+          settings,
+        });
+      } catch (e) {
+        logger.error("[API GUILD SETTINGS GET] Error:", e);
+        return res
+          .status(500)
+          .json({ error: "Gagal memuat pengaturan server." });
+      }
+    },
+  );
 
-  router.post("/api/guild/:id/settings", requireGuildManager, async (req, res) => {
-    try {
-      const { modules, prefix } = req.body || {};
-      await guildSettingsService.updateGuildSetting(req.guildId, (settings) => {
-        if (prefix !== undefined) settings.prefix = String(prefix).slice(0, 8);
-        if (modules && typeof modules === "object") {
-          settings.modules = { ...(settings.modules || {}), ...modules };
-          if (modules.automod !== undefined) settings.automod = toBool(modules.automod);
-          if (modules.welcome !== undefined) {
-            settings.welcome = settings.welcome || {};
-            settings.welcome.enabled = toBool(modules.welcome);
-          }
-        }
-      });
-      return res.json({ success: true, message: "Pengaturan berhasil disimpan." });
-    } catch (e) {
-      logger.error("[API GUILD SETTINGS POST] Error:", e);
-      return res.status(500).json({ error: "Gagal menyimpan pengaturan server." });
-    }
-  });
+  router.post(
+    "/api/guild/:id/settings",
+    requireGuildManager,
+    async (req, res) => {
+      try {
+        const { modules, prefix } = req.body || {};
+        await guildSettingsService.updateGuildSetting(
+          req.guildId,
+          (settings) => {
+            if (prefix !== undefined)
+              settings.prefix = String(prefix).slice(0, 8);
+            if (modules && typeof modules === "object") {
+              settings.modules = { ...(settings.modules || {}), ...modules };
+              if (modules.automod !== undefined)
+                settings.automod = toBool(modules.automod);
+              if (modules.welcome !== undefined) {
+                settings.welcome = settings.welcome || {};
+                settings.welcome.enabled = toBool(modules.welcome);
+              }
+            }
+          },
+        );
+        return res.json({
+          success: true,
+          message: "Pengaturan berhasil disimpan.",
+        });
+      } catch (e) {
+        logger.error("[API GUILD SETTINGS POST] Error:", e);
+        return res
+          .status(500)
+          .json({ error: "Gagal menyimpan pengaturan server." });
+      }
+    },
+  );
 
   // ------------------------------------------------------------------
   // 2. Baca Konfigurasi Server Terpadu
@@ -559,9 +580,10 @@ module.exports = (client) => {
         });
       } catch (e) {
         logger.error("[API GUILD CONFIG POST] Error:", e);
-        return res
-          .status(500)
-          .json({ success: false, error: "Gagal menyimpan konfigurasi server." });
+        return res.status(500).json({
+          success: false,
+          error: "Gagal menyimpan konfigurasi server.",
+        });
       }
     },
   );
@@ -584,14 +606,17 @@ module.exports = (client) => {
           });
         }
 
-        await guildSettingsService.updateGuildSetting(req.guildId, (settings) => {
-          settings.settings = {};
-          settings.music = {
-            twentyFourSeven: false,
-            defaultVolume: 100,
-            djRoleId: null,
-          };
-        });
+        await guildSettingsService.updateGuildSetting(
+          req.guildId,
+          (settings) => {
+            settings.settings = {};
+            settings.music = {
+              twentyFourSeven: false,
+              defaultVolume: 100,
+              djRoleId: null,
+            };
+          },
+        );
 
         return res.json({
           success: true,

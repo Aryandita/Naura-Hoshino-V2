@@ -4,15 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Live Status | Naura OS</title>
-    <meta name="description" content="Status live shard, telemetri gateway, dan kesehatan layanan bot." />
+    <meta
+      name="description"
+      content="Status live shard, telemetri gateway, dan kesehatan layanan bot."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Status live shard, telemetri gateway, dan kesehatan layanan bot." />
+    <meta
+      property="og:description"
+      content="Status live shard, telemetri gateway, dan kesehatan layanan bot."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
     <link rel="stylesheet" href="/src/css/naura-os.css" />
     <script src="/socket.io/socket.io.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
@@ -23,15 +35,41 @@
     <div class="app-shell">
       <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-      <aside class="sidebar" id="sidebar" aria-label="Navigasi utama" role="navigation">
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="Navigasi utama"
+        role="navigation"
+      >
         <div class="sidebar-header">
           <div class="header-brand">
             <div class="header-brand-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-10 10c0 6.5 10 14 10 14s10-7.5 10-14a10 10 0 0 0-10-10z"/><path d="M12 6v4"/><path d="M12 14h.01"/></svg>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 2a10 10 0 0 0-10 10c0 6.5 10 14 10 14s10-7.5 10-14a10 10 0 0 0-10-10z"
+                />
+                <path d="M12 6v4" />
+                <path d="M12 14h.01" />
+              </svg>
             </div>
             <span class="header-brand-text">Naura Hoshino</span>
           </div>
-          <button type="button" class="btn btn-icon-only btn-ghost" id="sidebarCollapseBtn" aria-label="Toggle sidebar compact" title="Ciutkan Sidebar (Ctrl+B)">
+          <button
+            type="button"
+            class="btn btn-icon-only btn-ghost"
+            id="sidebarCollapseBtn"
+            aria-label="Toggle sidebar compact"
+            title="Ciutkan Sidebar (Ctrl+B)"
+          >
             <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
           </button>
         </div>
@@ -45,21 +83,32 @@
           <div class="nav-section">
             <span class="nav-section-title">Overview</span>
             <a href="/" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gauge-high"></i
+              ></span>
               <span class="nav-item-label">Dashboard</span>
             </a>
             <a href="/lounge" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--ui-primary);"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i
+                  class="fa-solid fa-wand-magic-sparkles"
+                  style="color: var(--ui-primary)"
+                ></i
+              ></span>
               <span class="nav-item-label">3D AI Lounge</span>
               <span class="nav-item-badge">31 Anim</span>
             </a>
             <a href="/status" class="nav-item active" aria-current="page">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-signal"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-signal"></i
+              ></span>
               <span class="nav-item-label">Live Status</span>
               <span class="nav-item-badge">Live</span>
             </a>
             <a href="/feed" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-rss"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-rss"></i
+              ></span>
               <span class="nav-item-label">Activity Feed</span>
             </a>
           </div>
@@ -68,23 +117,33 @@
           <div class="nav-section">
             <span class="nav-section-title">Community</span>
             <a href="/leaderboard" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-trophy"></i
+              ></span>
               <span class="nav-item-label">Leaderboard</span>
             </a>
             <a href="/economy" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-coins"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-coins"></i
+              ></span>
               <span class="nav-item-label">Economy</span>
             </a>
             <a href="/clan" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-users-rays"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-users-rays"></i
+              ></span>
               <span class="nav-item-label">Sindikat & Klan</span>
             </a>
             <a href="/marketplace" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-shop"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-shop"></i
+              ></span>
               <span class="nav-item-label">Pasar Galaksi</span>
             </a>
             <a href="/topology" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-network-wired"></i
+              ></span>
               <span class="nav-item-label">Guild Topology</span>
             </a>
           </div>
@@ -93,19 +152,27 @@
           <div class="nav-section">
             <span class="nav-section-title">Media & Audio</span>
             <a href="/music" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-music"></i
+              ></span>
               <span class="nav-item-label">Music Hub</span>
             </a>
             <a href="/soundboard" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-sliders"></i
+              ></span>
               <span class="nav-item-label">Soundboard</span>
             </a>
             <a href="/jam" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-guitar"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-guitar"></i
+              ></span>
               <span class="nav-item-label">Jam Session</span>
             </a>
             <a href="/karaoke" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-microphone"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-microphone"></i
+              ></span>
               <span class="nav-item-label">Karaoke</span>
             </a>
           </div>
@@ -114,23 +181,33 @@
           <div class="nav-section">
             <span class="nav-section-title">Naura Wilds RPG</span>
             <a href="/world" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-earth-asia"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-earth-asia"></i
+              ></span>
               <span class="nav-item-label">World Map</span>
             </a>
             <a href="/survival-map" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-map"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-map"></i
+              ></span>
               <span class="nav-item-label">Survival Map</span>
             </a>
             <a href="/inventory" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-backpack"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-backpack"></i
+              ></span>
               <span class="nav-item-label">Tas & Ransel</span>
             </a>
             <a href="/arcade" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gamepad"></i
+              ></span>
               <span class="nav-item-label">Retro Arcade</span>
             </a>
             <a href="/activity" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-bolt"></i
+              ></span>
               <span class="nav-item-label">Activity Hub</span>
             </a>
           </div>
@@ -139,27 +216,39 @@
           <div class="nav-section">
             <span class="nav-section-title">Configuration</span>
             <a href="/settings" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gears"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gears"></i
+              ></span>
               <span class="nav-item-label">Settings</span>
             </a>
             <a href="/welcomer" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-palette"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-palette"></i
+              ></span>
               <span class="nav-item-label">Welcomer Card</span>
             </a>
             <a href="/builder" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-wand-magic-sparkles"></i
+              ></span>
               <span class="nav-item-label">Embed Builder</span>
             </a>
             <a href="/automations" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-robot"></i
+              ></span>
               <span class="nav-item-label">Automations</span>
             </a>
             <a href="/tickets" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-ticket"></i
+              ></span>
               <span class="nav-item-label">Tickets</span>
             </a>
             <a href="/admin" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-screwdriver-wrench"></i
+              ></span>
               <span class="nav-item-label">Admin God Mode</span>
             </a>
           </div>
@@ -167,29 +256,86 @@
           <!-- More -->
           <div class="nav-section">
             <span class="nav-section-title">More</span>
-            <a href="/profile" class="nav-item" style="color: var(--ui-primary);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--ui-primary);"><i class="fa-solid fa-id-card"></i></span>
-              <span class="nav-item-label" style="color: var(--ui-primary);">Profil Petualang</span>
+            <a
+              href="/profile"
+              class="nav-item"
+              style="color: var(--ui-primary)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--ui-primary)"
+                ><i class="fa-solid fa-id-card"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--ui-primary)"
+                >Profil Petualang</span
+              >
             </a>
-            <a href="/achievements" class="nav-item" style="color: var(--color-warning);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--color-warning);"><i class="fa-solid fa-trophy"></i></span>
-              <span class="nav-item-label" style="color: var(--color-warning);">Ruang Trofi</span>
+            <a
+              href="/achievements"
+              class="nav-item"
+              style="color: var(--color-warning)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--color-warning)"
+                ><i class="fa-solid fa-trophy"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--color-warning)"
+                >Ruang Trofi</span
+              >
             </a>
-            <a href="/portfolio" class="nav-item" style="color: var(--color-success);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--color-success);"><i class="fa-solid fa-id-badge"></i></span>
-              <span class="nav-item-label" style="color: var(--color-success);">Creator Portfolio</span>
+            <a
+              href="/portfolio"
+              class="nav-item"
+              style="color: var(--color-success)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--color-success)"
+                ><i class="fa-solid fa-id-badge"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--color-success)"
+                >Creator Portfolio</span
+              >
             </a>
           </div>
         </nav>
 
         <div class="sidebar-footer">
-          <div class="sidebar-user" id="sidebarUser" role="button" tabindex="0" aria-label="Buka profil" onclick="window.location.href='/profile'">
-            <img src="/assets/core/avatar.png" alt="" class="sidebar-user-avatar" id="sidebarAvatar" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'" />
+          <div
+            class="sidebar-user"
+            id="sidebarUser"
+            role="button"
+            tabindex="0"
+            aria-label="Buka profil"
+            onclick="window.location.href = '/profile'"
+          >
+            <img
+              src="/assets/core/avatar.png"
+              alt=""
+              class="sidebar-user-avatar"
+              id="sidebarAvatar"
+              onerror="
+                this.src =
+                  'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'
+              "
+            />
             <div class="sidebar-user-info">
               <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
-              <div class="sidebar-user-role" id="sidebarUserRole">Klik untuk login</div>
+              <div class="sidebar-user-role" id="sidebarUserRole">
+                Klik untuk login
+              </div>
             </div>
-            <a href="/login?redirect=/profile" title="Login Akun" class="sidebar-login-link" id="sidebarLoginBtn" aria-label="Login dengan Discord">
+            <a
+              href="/login?redirect=/profile"
+              title="Login Akun"
+              class="sidebar-login-link"
+              id="sidebarLoginBtn"
+              aria-label="Login dengan Discord"
+            >
               <i class="fa-brands fa-discord" aria-hidden="true"></i>
             </a>
           </div>
@@ -199,7 +345,14 @@
       <main class="main-content" role="main">
         <header class="app-header" role="banner">
           <div class="header-left">
-            <button type="button" class="btn btn-icon-only btn-ghost" id="hamburgerBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost"
+              id="hamburgerBtn"
+              aria-label="Buka menu navigasi"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            >
               <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
             <div>
@@ -213,21 +366,53 @@
           </div>
 
           <div class="header-right">
-            <button type="button" class="btn btn-icon-only btn-ghost tooltip" id="themeToggle" data-tooltip="Ganti Tema (T)" aria-label="Ganti Tema">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost tooltip"
+              id="themeToggle"
+              data-tooltip="Ganti Tema (T)"
+              aria-label="Ganti Tema"
+            >
               <i class="fa-solid fa-palette" aria-hidden="true"></i>
             </button>
-            <button type="button" class="btn btn-icon-only btn-ghost tooltip" id="densityToggle" data-tooltip="Ganti Densitas" aria-label="Ganti Densitas">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost tooltip"
+              id="densityToggle"
+              data-tooltip="Ganti Densitas"
+              aria-label="Ganti Densitas"
+            >
               <i class="fa-solid fa-grip-lines" aria-hidden="true"></i>
             </button>
-            <div class="wallet-badge" id="headerWallet" title="Naura Coins" role="status" aria-live="polite">
+            <div
+              class="wallet-badge"
+              id="headerWallet"
+              title="Naura Coins"
+              role="status"
+              aria-live="polite"
+            >
               <i class="fa-solid fa-coins" aria-hidden="true"></i>
               <span id="walletAmount">0</span>
             </div>
-            <a href="/auth/discord" class="btn btn-primary btn-sm" id="headerAuthBtn" title="Login dengan Discord">
+            <a
+              href="/auth/discord"
+              class="btn btn-primary btn-sm"
+              id="headerAuthBtn"
+              title="Login dengan Discord"
+            >
               <i class="fa-brands fa-discord" aria-hidden="true"></i>
               <span id="headerAuthLabel">Login</span>
             </a>
-            <img src="/assets/core/avatar.png" alt="" class="header-avatar" id="headerAvatar" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'" />
+            <img
+              src="/assets/core/avatar.png"
+              alt=""
+              class="header-avatar"
+              id="headerAvatar"
+              onerror="
+                this.src =
+                  'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'
+              "
+            />
           </div>
         </header>
 
@@ -235,88 +420,276 @@
           <div class="page-header-bar animate-slide-up">
             <div>
               <h1 class="page-heading">
-                <span class="page-heading-icon" style="background: var(--ui-primary-glow); border: 1px solid var(--hairline-brand);">
-                  <i class="fa-solid fa-signal" style="color: var(--ui-primary);"></i>
+                <span
+                  class="page-heading-icon"
+                  style="
+                    background: var(--ui-primary-glow);
+                    border: 1px solid var(--hairline-brand);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-signal"
+                    style="color: var(--ui-primary)"
+                  ></i>
                 </span>
                 Live System Status
               </h1>
-              <p class="page-sub">Monitoring real-time gateway, shard, database, audio cluster, dan layanan.</p>
+              <p class="page-sub">
+                Monitoring real-time gateway, shard, database, audio cluster,
+                dan layanan.
+              </p>
             </div>
-            <div style="display:flex; align-items:center; gap:var(--space-3); flex-shrink:0;">
-              <div id="globalStatusPill" style="display:flex; align-items:center; gap:var(--space-2); padding:var(--space-1) var(--space-3); background:var(--green-dim); border:1px solid rgba(52,211,153,0.3); border-radius:var(--radius-full); color:var(--color-success); font-size:var(--text-xs); font-weight:600; font-family:var(--font-mono);">
-                <span class="status-dot" style="width:6px; height:6px; border-radius:var(--radius-full); background:var(--color-success); box-shadow:0 0 8px var(--color-success);"></span>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: var(--space-3);
+                flex-shrink: 0;
+              "
+            >
+              <div
+                id="globalStatusPill"
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: var(--space-2);
+                  padding: var(--space-1) var(--space-3);
+                  background: var(--green-dim);
+                  border: 1px solid rgba(52, 211, 153, 0.3);
+                  border-radius: var(--radius-full);
+                  color: var(--color-success);
+                  font-size: var(--text-xs);
+                  font-weight: 600;
+                  font-family: var(--font-mono);
+                "
+              >
+                <span
+                  class="status-dot"
+                  style="
+                    width: 6px;
+                    height: 6px;
+                    border-radius: var(--radius-full);
+                    background: var(--color-success);
+                    box-shadow: 0 0 8px var(--color-success);
+                  "
+                ></span>
                 Memuat status&hellip;
               </div>
             </div>
           </div>
 
           <!-- System Health Overview -->
-          <section aria-labelledby="healthTitle" class="animate-slide-up stagger-1" style="margin-top:var(--space-6);">
-            <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); flex-wrap:wrap; gap:var(--space-3);">
-              <h2 id="healthTitle" style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                <i class="fa-solid fa-heart-pulse" style="color:var(--color-success);"></i> Kesehatan Layanan
+          <section
+            aria-labelledby="healthTitle"
+            class="animate-slide-up stagger-1"
+            style="margin-top: var(--space-6)"
+          >
+            <header
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: var(--space-4);
+                flex-wrap: wrap;
+                gap: var(--space-3);
+              "
+            >
+              <h2
+                id="healthTitle"
+                style="
+                  font-family: var(--font-heading);
+                  font-size: var(--text-h3);
+                  font-weight: 600;
+                  color: var(--ink);
+                  display: flex;
+                  align-items: center;
+                  gap: var(--space-2);
+                "
+              >
+                <i
+                  class="fa-solid fa-heart-pulse"
+                  style="color: var(--color-success)"
+                ></i>
+                Kesehatan Layanan
               </h2>
-              <div style="display:flex; gap:var(--space-2);">
-                <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshStatus">
+              <div style="display: flex; gap: var(--space-2)">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  id="btnRefreshStatus"
+                >
                   <i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btnAutoRefreshToggle" aria-pressed="true">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  id="btnAutoRefreshToggle"
+                  aria-pressed="true"
+                >
                   <i class="fa-solid fa-sync" aria-hidden="true"></i> Auto
                 </button>
               </div>
             </header>
 
-            <div class="bento-grid" id="servicesGrid" role="list" aria-label="Daftar layanan sistem">
+            <div
+              class="bento-grid"
+              id="servicesGrid"
+              role="list"
+              aria-label="Daftar layanan sistem"
+            >
               <!-- Services injected by JS -->
             </div>
           </section>
 
           <!-- Incident Timeline -->
-          <section aria-labelledby="incidentsTitle" class="animate-slide-up stagger-2" style="margin-top:var(--space-6);">
-            <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); flex-wrap:wrap; gap:var(--space-3);">
-              <h2 id="incidentsTitle" style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                <i class="fa-solid fa-triangle-exclamation" style="color:var(--color-warning);"></i> Insiden & Pemeliharaan
+          <section
+            aria-labelledby="incidentsTitle"
+            class="animate-slide-up stagger-2"
+            style="margin-top: var(--space-6)"
+          >
+            <header
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: var(--space-4);
+                flex-wrap: wrap;
+                gap: var(--space-3);
+              "
+            >
+              <h2
+                id="incidentsTitle"
+                style="
+                  font-family: var(--font-heading);
+                  font-size: var(--text-h3);
+                  font-weight: 600;
+                  color: var(--ink);
+                  display: flex;
+                  align-items: center;
+                  gap: var(--space-2);
+                "
+              >
+                <i
+                  class="fa-solid fa-triangle-exclamation"
+                  style="color: var(--color-warning)"
+                ></i>
+                Insiden & Pemeliharaan
               </h2>
-              <a href="/status/history" class="btn btn-ghost btn-sm">Lihat Riwayat</a>
+              <a href="/status/history" class="btn btn-ghost btn-sm"
+                >Lihat Riwayat</a
+              >
             </header>
-            <div class="card" style="overflow:hidden;">
-              <div id="incidentsList" style="max-height:320px; overflow-y:auto;">
-                <div class="empty-state" style="padding:var(--space-8); border:none; background:transparent;">
-                  <div class="empty-state-icon" style="background:var(--green-dim); border-color:rgba(52,211,153,0.3); color:var(--color-success);">
-                    <i class="fa-solid fa-check-circle" style="font-size:2rem;"></i>
+            <div class="card" style="overflow: hidden">
+              <div
+                id="incidentsList"
+                style="max-height: 320px; overflow-y: auto"
+              >
+                <div
+                  class="empty-state"
+                  style="
+                    padding: var(--space-8);
+                    border: none;
+                    background: transparent;
+                  "
+                >
+                  <div
+                    class="empty-state-icon"
+                    style="
+                      background: var(--green-dim);
+                      border-color: rgba(52, 211, 153, 0.3);
+                      color: var(--color-success);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-check-circle"
+                      style="font-size: 2rem"
+                    ></i>
                   </div>
                   <h3 class="empty-state-title">Tidak Ada Insiden Aktif</h3>
-                  <p class="empty-state-body">Semua layanan beroperasi normal. Riwayat insiden tersedia melalui tombol di atas.</p>
+                  <p class="empty-state-body">
+                    Semua layanan beroperasi normal. Riwayat insiden tersedia
+                    melalui tombol di atas.
+                  </p>
                 </div>
               </div>
             </div>
           </section>
 
           <!-- Uptime History -->
-          <section aria-labelledby="uptimeTitle" class="animate-slide-up stagger-3" style="margin-top:var(--space-6);">
-            <header style="margin-bottom:var(--space-4);">
-              <h2 id="uptimeTitle" style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                <i class="fa-solid fa-chart-line" style="color:var(--accent-cyan);"></i> Riwayat Uptime (24 Jam)
+          <section
+            aria-labelledby="uptimeTitle"
+            class="animate-slide-up stagger-3"
+            style="margin-top: var(--space-6)"
+          >
+            <header style="margin-bottom: var(--space-4)">
+              <h2
+                id="uptimeTitle"
+                style="
+                  font-family: var(--font-heading);
+                  font-size: var(--text-h3);
+                  font-weight: 600;
+                  color: var(--ink);
+                  display: flex;
+                  align-items: center;
+                  gap: var(--space-2);
+                "
+              >
+                <i
+                  class="fa-solid fa-chart-line"
+                  style="color: var(--accent-cyan)"
+                ></i>
+                Riwayat Uptime (24 Jam)
               </h2>
             </header>
-            <div class="card" style="min-height:200px;">
-              <div class="card-body" style="position:relative; height:180px;">
-                <canvas id="uptimeChart" aria-label="Grafik uptime 24 jam"></canvas>
+            <div class="card" style="min-height: 200px">
+              <div class="card-body" style="position: relative; height: 180px">
+                <canvas
+                  id="uptimeChart"
+                  aria-label="Grafik uptime 24 jam"
+                ></canvas>
               </div>
             </div>
           </section>
 
           <!-- Shard Details -->
-          <section aria-labelledby="shardTitle" class="animate-slide-up stagger-4" style="margin-top:var(--space-6);">
-            <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); flex-wrap:wrap; gap:var(--space-3);">
-              <h2 id="shardTitle" style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                <i class="fa-solid fa-server" style="color:var(--color-maintenance);"></i> Detail Shard
+          <section
+            aria-labelledby="shardTitle"
+            class="animate-slide-up stagger-4"
+            style="margin-top: var(--space-6)"
+          >
+            <header
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: var(--space-4);
+                flex-wrap: wrap;
+                gap: var(--space-3);
+              "
+            >
+              <h2
+                id="shardTitle"
+                style="
+                  font-family: var(--font-heading);
+                  font-size: var(--text-h3);
+                  font-weight: 600;
+                  color: var(--ink);
+                  display: flex;
+                  align-items: center;
+                  gap: var(--space-2);
+                "
+              >
+                <i
+                  class="fa-solid fa-server"
+                  style="color: var(--color-maintenance)"
+                ></i>
+                Detail Shard
               </h2>
               <span id="shardCount" class="badge badge-info">0 Shard</span>
             </header>
-            <div class="card" style="overflow:hidden;">
-              <div style="overflow-x:auto;">
-                <table class="data-table" style="width:100%; min-width:700px;">
+            <div class="card" style="overflow: hidden">
+              <div style="overflow-x: auto">
+                <table class="data-table" style="width: 100%; min-width: 700px">
                   <thead>
                     <tr>
                       <th scope="col">ID</th>
@@ -332,7 +705,16 @@
                   </thead>
                   <tbody id="shardTableBody">
                     <tr>
-                      <td colspan="9" style="text-align:center; padding:var(--space-8); color:var(--text-muted);">Memuat data shard&hellip;</td>
+                      <td
+                        colspan="9"
+                        style="
+                          text-align: center;
+                          padding: var(--space-8);
+                          color: var(--text-muted);
+                        "
+                      >
+                        Memuat data shard&hellip;
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -341,13 +723,37 @@
           </section>
 
           <!-- Dependency Status -->
-          <section aria-labelledby="depTitle" class="animate-slide-up stagger-5" style="margin-top:var(--space-6);">
-            <header style="margin-bottom:var(--space-4);">
-              <h2 id="depTitle" style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                <i class="fa-solid fa-plug" style="color:var(--accent-cyan);"></i> Dependensi Eksternal
+          <section
+            aria-labelledby="depTitle"
+            class="animate-slide-up stagger-5"
+            style="margin-top: var(--space-6)"
+          >
+            <header style="margin-bottom: var(--space-4)">
+              <h2
+                id="depTitle"
+                style="
+                  font-family: var(--font-heading);
+                  font-size: var(--text-h3);
+                  font-weight: 600;
+                  color: var(--ink);
+                  display: flex;
+                  align-items: center;
+                  gap: var(--space-2);
+                "
+              >
+                <i
+                  class="fa-solid fa-plug"
+                  style="color: var(--accent-cyan)"
+                ></i>
+                Dependensi Eksternal
               </h2>
             </header>
-            <div class="bento-grid" id="depsGrid" role="list" aria-label="Status dependensi eksternal">
+            <div
+              class="bento-grid"
+              id="depsGrid"
+              role="list"
+              aria-label="Status dependensi eksternal"
+            >
               <!-- Dependencies injected by JS -->
             </div>
           </section>
@@ -356,23 +762,33 @@
 
       <nav class="mobile-nav" aria-label="Navigasi mobile">
         <a href="/" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-gauge-high"></i
+          ></span>
           <span>Dashboard</span>
         </a>
         <a href="/lounge" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-cube"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-cube"></i
+          ></span>
           <span>3D Lounge</span>
         </a>
         <a href="/music" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-music"></i
+          ></span>
           <span>Music</span>
         </a>
         <a href="/world" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-earth-asia"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-earth-asia"></i
+          ></span>
           <span>Wilds</span>
         </a>
         <a href="/settings" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gears"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-gears"></i
+          ></span>
           <span>Settings</span>
         </a>
       </nav>

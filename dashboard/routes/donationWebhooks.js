@@ -72,7 +72,10 @@ function extractDiscordId(input) {
  * @param {string} [options.secretOverride]
  * @returns {{ok: boolean, reason?: string, method?: string}}
  */
-function verifyWebhookSignature(req, { envKey, headerNames = [], secretOverride = null } = {}) {
+function verifyWebhookSignature(
+  req,
+  { envKey, headerNames = [], secretOverride = null } = {},
+) {
   const secret = (secretOverride || (envKey ? env[envKey] : "") || "").trim();
   if (!secret) {
     return { ok: false, reason: "unconfigured" };
@@ -89,7 +92,11 @@ function verifyWebhookSignature(req, { envKey, headerNames = [], secretOverride 
   }
 
   if (!received) {
-    const genericHeaders = ["x-signature", "x-hub-signature-256", "authorization"];
+    const genericHeaders = [
+      "x-signature",
+      "x-hub-signature-256",
+      "authorization",
+    ];
     for (const g of genericHeaders) {
       if (headers[g]) {
         received = headers[g];
@@ -108,7 +115,10 @@ function verifyWebhookSignature(req, { envKey, headerNames = [], secretOverride 
     .trim();
 
   // 1. Pencocokan token langsung secara konstan waktu
-  const recHash = crypto.createHash("sha256").update(cleanReceived, "utf8").digest();
+  const recHash = crypto
+    .createHash("sha256")
+    .update(cleanReceived, "utf8")
+    .digest();
   const secHash = crypto.createHash("sha256").update(secret, "utf8").digest();
   if (crypto.timingSafeEqual(recHash, secHash)) {
     return { ok: true, method: "token" };
@@ -117,23 +127,37 @@ function verifyWebhookSignature(req, { envKey, headerNames = [], secretOverride 
   // 2. Pencocokan digest HMAC SHA-256 terhadap payload
   let payloadStr = "";
   if (req.rawBody) {
-    payloadStr = Buffer.isBuffer(req.rawBody) ? req.rawBody.toString("utf8") : String(req.rawBody);
+    payloadStr = Buffer.isBuffer(req.rawBody)
+      ? req.rawBody.toString("utf8")
+      : String(req.rawBody);
   } else if (typeof req.body === "string") {
     payloadStr = req.body;
   } else if (req.body && typeof req.body === "object") {
     payloadStr = JSON.stringify(req.body);
   }
 
-  const computedHmac = crypto.createHmac("sha256", secret).update(payloadStr, "utf8").digest("hex");
+  const computedHmac = crypto
+    .createHmac("sha256", secret)
+    .update(payloadStr, "utf8")
+    .digest("hex");
   const computedHmacBuf = Buffer.from(computedHmac, "utf8");
   const receivedBuf = Buffer.from(cleanReceived, "utf8");
 
-  if (computedHmacBuf.length === receivedBuf.length && crypto.timingSafeEqual(computedHmacBuf, receivedBuf)) {
+  if (
+    computedHmacBuf.length === receivedBuf.length &&
+    crypto.timingSafeEqual(computedHmacBuf, receivedBuf)
+  ) {
     return { ok: true, method: "hmac" };
   }
 
-  const hmacSha = crypto.createHash("sha256").update(computedHmac.toLowerCase(), "utf8").digest();
-  const recSha = crypto.createHash("sha256").update(cleanReceived.toLowerCase(), "utf8").digest();
+  const hmacSha = crypto
+    .createHash("sha256")
+    .update(computedHmac.toLowerCase(), "utf8")
+    .digest();
+  const recSha = crypto
+    .createHash("sha256")
+    .update(cleanReceived.toLowerCase(), "utf8")
+    .digest();
   if (crypto.timingSafeEqual(hmacSha, recSha)) {
     return { ok: true, method: "hmac_case_insensitive" };
   }
@@ -157,7 +181,9 @@ async function notifyUser(client, userId, embed, tag) {
     }
     return false;
   } catch (err) {
-    logger.info(`[WEBHOOK ${tag}] DM ke ${userId} tidak terkirim: ${err.message}`);
+    logger.info(
+      `[WEBHOOK ${tag}] DM ke ${userId} tidak terkirim: ${err.message}`,
+    );
     return false;
   }
 }
@@ -182,9 +208,13 @@ function donationHandler(options) {
     fingerprint: customFingerprint,
   } = options;
 
-  const extendFn = customExtendPremium || ((uid, ms, tier) => voteRewards.extendPremium(uid, ms, tier));
-  const claimOnceFn = customClaimOnce || ((key, ttl) => httpGuard.claimOnce(key, ttl));
-  const fingerprintFn = customFingerprint || ((parts) => httpGuard.fingerprint(parts));
+  const extendFn =
+    customExtendPremium ||
+    ((uid, ms, tier) => voteRewards.extendPremium(uid, ms, tier));
+  const claimOnceFn =
+    customClaimOnce || ((key, ttl) => httpGuard.claimOnce(key, ttl));
+  const fingerprintFn =
+    customFingerprint || ((parts) => httpGuard.fingerprint(parts));
 
   return async (req, res) => {
     // 1. Verifikasi Signature / Token
@@ -197,10 +227,16 @@ function donationHandler(options) {
     if (!auth.ok) {
       if (auth.reason === "unconfigured") {
         logger.warn(`[WEBHOOK ${tag}] Kunci secret ${envKey} belum diatur.`);
-        return res.status(401).json({ error: "Webhook is not configured or unauthorized" });
+        return res
+          .status(401)
+          .json({ error: "Webhook is not configured or unauthorized" });
       }
-      logger.warn(`[WEBHOOK ${tag}] Verifikasi gagal (${auth.reason}). Permintaan ditolak.`);
-      return res.status(401).json({ error: "Unauthorized: Invalid webhook signature or token" });
+      logger.warn(
+        `[WEBHOOK ${tag}] Verifikasi gagal (${auth.reason}). Permintaan ditolak.`,
+      );
+      return res
+        .status(401)
+        .json({ error: "Unauthorized: Invalid webhook signature or token" });
     }
 
     const body = req.body || {};
@@ -211,20 +247,28 @@ function donationHandler(options) {
 
     // 2. Validasi nominal donasi
     if (!amount || amount <= 0) {
-      return res.status(400).json({ error: "Bad Request: Missing or invalid donation amount" });
+      return res
+        .status(400)
+        .json({ error: "Bad Request: Missing or invalid donation amount" });
     }
 
     // 3. Validasi & Parsing ID Discord Snowflake (17-20 digit)
     const userId = extractDiscordId(body) || extractDiscordId(message);
     if (!userId) {
-      return res.status(400).json({ error: "Bad Request: No valid 17-20 digit Discord ID found in donation" });
+      return res.status(400).json({
+        error: "Bad Request: No valid 17-20 digit Discord ID found in donation",
+      });
     }
 
     // 4. Resolusi Tier
     const tier = resolveTier(amount);
     if (!tier) {
-      logger.info(`[WEBHOOK ${tag}] Donasi Rp ${amount} oleh ${userId} di bawah tier minimum.`);
-      return res.status(200).json({ ok: true, message: "OK: Amount below premium tier", amount });
+      logger.info(
+        `[WEBHOOK ${tag}] Donasi Rp ${amount} oleh ${userId} di bawah tier minimum.`,
+      );
+      return res
+        .status(200)
+        .json({ ok: true, message: "OK: Amount below premium tier", amount });
     }
 
     // 5. Proteksi Idempotensi (claimOnce)
@@ -236,8 +280,12 @@ function donationHandler(options) {
 
     const isFirstClaim = await claimOnceFn(claimKey, ttl);
     if (!isFirstClaim) {
-      logger.info(`[WEBHOOK ${tag}] Kiriman ulang donasi untuk ${userId} diabaikan (idempotent).`);
-      return res.status(200).json({ ok: true, duplicate: true, message: "OK: duplicate ignored" });
+      logger.info(
+        `[WEBHOOK ${tag}] Kiriman ulang donasi untuk ${userId} diabaikan (idempotent).`,
+      );
+      return res
+        .status(200)
+        .json({ ok: true, duplicate: true, message: "OK: duplicate ignored" });
     }
 
     // 6. Mutasi atomik perpanjangan durasi premium
@@ -249,22 +297,26 @@ function donationHandler(options) {
       try {
         const embed = new EmbedBuilder()
           .setColor(ui.getColor("economy") || "#FFD700")
-          .setTitle(`${ui.getEmoji("naura_impressed") || "💖"} Dukungan ${label} kamu sudah Naura terima!`)
+          .setTitle(
+            `${ui.getEmoji("naura_impressed") || "💖"} Dukungan ${label} kamu sudah Naura terima!`,
+          )
           .setDescription(
             `Terima kasih banyak **${donatorName}** atas dukungannya (Rp ${amount.toLocaleString("id-ID")})!\n\n` +
               "Status **Premium Naura** kamu langsung Naura aktifkan.\n\n" +
               `📦 **Paket aktif:** ${tier.name}\n` +
-              `⏳ **Berlaku sampai:** <t:${Math.floor(expiry.getTime() / 1000)}:F>`
+              `⏳ **Berlaku sampai:** <t:${Math.floor(expiry.getTime() / 1000)}:F>`,
           )
           .setFooter({ text: ui.getFooter("premium") });
 
         await notifyUser(client, userId, embed, tag);
       } catch (notifyErr) {
-        logger.info(`[WEBHOOK ${tag}] Gagal kirim notifikasi DM: ${notifyErr.message}`);
+        logger.info(
+          `[WEBHOOK ${tag}] Gagal kirim notifikasi DM: ${notifyErr.message}`,
+        );
       }
 
       logger.info(
-        `[WEBHOOK ${tag}] Sukses memproses donasi Rp ${amount} untuk user ${userId} (${tier.name}).`
+        `[WEBHOOK ${tag}] Sukses memproses donasi Rp ${amount} untuk user ${userId} (${tier.name}).`,
       );
 
       return res.status(200).json({
@@ -330,7 +382,9 @@ function createDonationWebhooksRouter(client, options = {}) {
   router.post("/api/webhook/trakteer", trakteerHandler);
 
   router.get("/health", (req, res) => res.status(200).json({ ok: true }));
-  router.get("/api/webhook/health", (req, res) => res.status(200).json({ ok: true }));
+  router.get("/api/webhook/health", (req, res) =>
+    res.status(200).json({ ok: true }),
+  );
 
   return router;
 }

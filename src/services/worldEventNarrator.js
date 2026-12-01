@@ -38,7 +38,11 @@ class WorldEventNarrator {
    * @param {string} [maybeStyle="epic"] - Nama gaya narasi jika parameter pertama adalah guildId
    * @returns {Promise<{ narratorId: string, narratorName: string, promptPrepared: string, narration: string, text: string, title: string, style: string, embedReady: boolean, readyForAiActivation: boolean, isAiGenerated: boolean }>}
    */
-  async narrateWorldEvent(guildIdOrEventData, eventDataOrStyle = {}, maybeStyle = "epic") {
+  async narrateWorldEvent(
+    guildIdOrEventData,
+    eventDataOrStyle = {},
+    maybeStyle = "epic",
+  ) {
     try {
       let guildId = null;
       let eventData = {};
@@ -46,15 +50,24 @@ class WorldEventNarrator {
 
       if (typeof guildIdOrEventData === "string") {
         guildId = guildIdOrEventData;
-        eventData = typeof eventDataOrStyle === "object" && eventDataOrStyle !== null ? eventDataOrStyle : {};
+        eventData =
+          typeof eventDataOrStyle === "object" && eventDataOrStyle !== null
+            ? eventDataOrStyle
+            : {};
         narrativeStyle = typeof maybeStyle === "string" ? maybeStyle : "epic";
-      } else if (typeof guildIdOrEventData === "object" && guildIdOrEventData !== null) {
+      } else if (
+        typeof guildIdOrEventData === "object" &&
+        guildIdOrEventData !== null
+      ) {
         eventData = guildIdOrEventData;
-        narrativeStyle = typeof eventDataOrStyle === "string" ? eventDataOrStyle : "epic";
+        narrativeStyle =
+          typeof eventDataOrStyle === "string" ? eventDataOrStyle : "epic";
         guildId = eventData.guildId || null;
       }
 
-      logger.info(`[WorldNarrator:${this.narratorId}] Narrating event for guild ${guildId || "global"}`);
+      logger.info(
+        `[WorldNarrator:${this.narratorId}] Narrating event for guild ${guildId || "global"}`,
+      );
 
       const eventType =
         String(eventData.type || "generic")
@@ -63,7 +76,10 @@ class WorldEventNarrator {
           .slice(0, 48) || "generic";
       const participants = Array.isArray(eventData.participants)
         ? eventData.participants.map((p) =>
-            String(p).replace(/[\r\n`]/g, " ").trim().slice(0, 48),
+            String(p)
+              .replace(/[\r\n`]/g, " ")
+              .trim()
+              .slice(0, 48),
           )
         : [];
       const outcome =
@@ -76,11 +92,14 @@ class WorldEventNarrator {
           .replace(/[\r\n`]/g, " ")
           .trim()
           .slice(0, 64) || "Naura Wilds";
-      const selectedStyle = this.narrativeStyles[narrativeStyle] || this.narrativeStyles.epic;
+      const selectedStyle =
+        this.narrativeStyles[narrativeStyle] || this.narrativeStyles.epic;
 
-      const participantList = participants.length > 0
-        ? participants.slice(0, 5).join(", ") + (participants.length > 5 ? ", dkk." : "")
-        : "para petualang";
+      const participantList =
+        participants.length > 0
+          ? participants.slice(0, 5).join(", ") +
+            (participants.length > 5 ? ", dkk." : "")
+          : "para petualang";
 
       let promptTemplate = `Ubah log peristiwa berikut menjadi narasi sinematik RPG:\n`;
       promptTemplate += `Gaya narasi: ${selectedStyle}.\n`;
@@ -94,7 +113,7 @@ class WorldEventNarrator {
         participants,
         outcome,
         narrativeStyle,
-        location
+        location,
       );
 
       let finalTitle = simulatedNarration.title;
@@ -119,8 +138,13 @@ class WorldEventNarrator {
           aiResponse.provider !== "fallback" &&
           !aiResponse.isPremiumRestricted
         ) {
-          const rawText = aiResponse.text.replace(/[\u2014\u2013]/g, "-").trim();
-          const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
+          const rawText = aiResponse.text
+            .replace(/[\u2014\u2013]/g, "-")
+            .trim();
+          const lines = rawText
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean);
 
           if (lines.length > 0) {
             const firstLine = lines[0];
@@ -143,16 +167,18 @@ class WorldEventNarrator {
         }
       } catch (aiErr) {
         logger.warn(
-          `[WorldNarrator:${this.narratorId}] OpenRouter gagal (${aiErr.message}), beralih ke narasi prosedural.`
+          `[WorldNarrator:${this.narratorId}] OpenRouter gagal (${aiErr.message}), beralih ke narasi prosedural.`,
         );
       }
 
       // Pastikan string bersih dari em dash
-      finalTitle = String(finalTitle || "Peristiwa Dunia").replace(/[\u2014\u2013]/g, "-");
-      finalNarrationText = String(finalNarrationText || "Peristiwa telah terjadi di Naura Wilds.").replace(
+      finalTitle = String(finalTitle || "Peristiwa Dunia").replace(
         /[\u2014\u2013]/g,
-        "-"
+        "-",
       );
+      finalNarrationText = String(
+        finalNarrationText || "Peristiwa telah terjadi di Naura Wilds.",
+      ).replace(/[\u2014\u2013]/g, "-");
 
       return {
         narratorId: this.narratorId,
@@ -167,7 +193,10 @@ class WorldEventNarrator {
         isAiGenerated: isAi,
       };
     } catch (error) {
-      logger.error(`[WorldNarrator] Galat pada narrator ${this.narratorId}:`, error);
+      logger.error(
+        `[WorldNarrator] Galat pada narrator ${this.narratorId}:`,
+        error,
+      );
       return {
         narratorId: this.narratorId,
         narratorName: this.name,
@@ -190,7 +219,9 @@ class WorldEventNarrator {
    */
   registerEventTemplate(eventType, template) {
     this.eventTemplates.set(eventType, template);
-    logger.info(`[WorldNarrator:${this.narratorId}] Template registered for: ${eventType}`);
+    logger.info(
+      `[WorldNarrator:${this.narratorId}] Template registered for: ${eventType}`,
+    );
   }
 
   /**
@@ -203,9 +234,10 @@ class WorldEventNarrator {
    * @returns {{ title: string, text: string }}
    */
   _generateSimulatedNarration(type, participants, outcome, style, location) {
-    const participantList = Array.isArray(participants) && participants.length > 0
-      ? participants.slice(0, 3).join(", ")
-      : "para petualang pemberani";
+    const participantList =
+      Array.isArray(participants) && participants.length > 0
+        ? participants.slice(0, 3).join(", ")
+        : "para petualang pemberani";
 
     const narratives = {
       boss_defeat: {
@@ -251,7 +283,10 @@ class WorldEventNarrator {
     };
 
     const typeNarratives = narratives[type] || narratives.generic;
-    const styleNarrative = typeNarratives[style] || typeNarratives.epic || Object.values(typeNarratives)[0];
+    const styleNarrative =
+      typeNarratives[style] ||
+      typeNarratives.epic ||
+      Object.values(typeNarratives)[0];
 
     return (
       styleNarrative || {

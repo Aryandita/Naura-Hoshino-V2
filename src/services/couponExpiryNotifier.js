@@ -34,7 +34,9 @@ class CouponExpiryNotifier {
         }
       }
 
-      logger.info(`[CouponExpiry] Found ${expiring.length} expiring coupons within 24h`);
+      logger.info(
+        `[CouponExpiry] Found ${expiring.length} expiring coupons within 24h`,
+      );
       return expiring;
     } catch (error) {
       logger.error("[CouponExpiry] Scan error:", error);
@@ -51,7 +53,7 @@ class CouponExpiryNotifier {
     return {
       title: "Kupon Premium Segera Berakhir!",
       description: `Halo! Kupon **${data.couponType}** kamu akan berakhir dalam **${data.hoursLeft} jam**.\n\nPerpanjang sekarang agar tidak kehilangan akses fitur premium!`,
-      color: 0xFFA500,
+      color: 0xffa500,
       footer: "Gunakan /premium claim atau kunjungi dashboard untuk perpanjang",
       timestamp: new Date().toISOString(),
     };

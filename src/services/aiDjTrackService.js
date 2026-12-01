@@ -25,7 +25,15 @@ const aiDjManager = require("../managers/aiDjManager");
  * @param {string} [params.memberVoice] - Voice channel id member
  * @returns {Promise<{audioBuffer: Buffer, localFilePath: string|null, script: string, classification: Object, messageId: string|null, genreKey: string}|null>}
  */
-async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, musicManager, memberVoice }) {
+async function prepareDjIntroTrack({
+  poru,
+  channel,
+  user,
+  trackInfo,
+  guildId,
+  musicManager,
+  memberVoice,
+}) {
   // API key hanya dibutuhkan untuk sintesis runtime. Voice pack lokal tetap
   // bisa diputar tanpa kredensial, jadi jangan matikan intro sepenuhnya.
   const ttsAvailable = fishAudioService.isConfigured();
@@ -33,8 +41,10 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
     return null;
   }
 
-  if (!channel || typeof channel.send !== 'function') {
-    logger.warn(`[AiDjTrackService] Invalid channel object for guild ${guildId}`);
+  if (!channel || typeof channel.send !== "function") {
+    logger.warn(
+      `[AiDjTrackService] Invalid channel object for guild ${guildId}`,
+    );
     return null;
   }
 
@@ -43,10 +53,15 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
     const voiceChannelId =
       typeof memberVoice === "string"
         ? memberVoice
-        : memberVoice?.id || musicManager.poru?.players?.get(guildId)?.voiceChannel;
+        : memberVoice?.id ||
+          musicManager.poru?.players?.get(guildId)?.voiceChannel;
     if (!voiceChannelId) return null;
 
-    const lang = await aiDjManager.detectVoiceLanguage(musicManager, guildId, voiceChannelId);
+    const lang = await aiDjManager.detectVoiceLanguage(
+      musicManager,
+      guildId,
+      voiceChannelId,
+    );
 
     let isOwner = false;
     let isPremium = false;
@@ -64,7 +79,10 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
       const cacheManager = require("../managers/cacheManager");
       const profile = await cacheManager.getUserProfile(user?.id);
       if (profile) {
-        if (profile.isPremium && (!profile.premiumUntil || new Date(profile.premiumUntil) > new Date())) {
+        if (
+          profile.isPremium &&
+          (!profile.premiumUntil || new Date(profile.premiumUntil) > new Date())
+        ) {
           isPremium = true;
         }
         if (profile.aiPersona?.name) {
@@ -83,9 +101,14 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
     if (isVipOrOwner) {
       // Owner dan Pengguna Premium: sebutkan display name atau nama kustom dari dashboard
       const rawTargetName =
-        customName || user?.displayName || user?.globalName || user?.username || "Sobat VIP";
+        customName ||
+        user?.displayName ||
+        user?.globalName ||
+        user?.username ||
+        "Sobat VIP";
       addressedName =
-        String(rawTargetName).replace(/_+/g, " ").replace(/\s+/g, " ").trim() || "Sobat VIP";
+        String(rawTargetName).replace(/_+/g, " ").replace(/\s+/g, " ").trim() ||
+        "Sobat VIP";
     } else if (typeof aiDjManager.getPersonaPronoun === "function") {
       // Pengguna Umum: gunakan kata ganti selaras dinamis dengan persona Naura (tanpa mengeja username mentah)
       addressedName = aiDjManager.getPersonaPronoun(personaKey, lang);
@@ -98,7 +121,12 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
       addressedName,
       [],
       lang,
-      { isPronoun: !isVipOrOwner, isVip: isVipOrOwner, customName, persona: personaKey },
+      {
+        isPronoun: !isVipOrOwner,
+        isVip: isVipOrOwner,
+        customName,
+        persona: personaKey,
+      },
     );
     const genreKey = classification.genre;
 
@@ -113,10 +141,14 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
           { format: "mp3", latency: "low" },
         );
         if (audioBuffer) {
-          logger.info(`[DjTrack] Using premium cached audio for ${addressedName}`);
+          logger.info(
+            `[DjTrack] Using premium cached audio for ${addressedName}`,
+          );
         }
       } catch (err) {
-        logger.debug(`[DjTrack] Premium audio generation failed, falling back: ${err.message}`);
+        logger.debug(
+          `[DjTrack] Premium audio generation failed, falling back: ${err.message}`,
+        );
       }
     }
 
@@ -138,7 +170,9 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
         });
         isNewlyGenerated = Boolean(audioBuffer);
       } catch (ttsErr) {
-        logger.debug(`[DjTrack] Runtime TTS gagal, mencoba voice pack lokal: ${ttsErr.message}`);
+        logger.debug(
+          `[DjTrack] Runtime TTS gagal, mencoba voice pack lokal: ${ttsErr.message}`,
+        );
       }
     }
 
@@ -146,14 +180,23 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
     // nama user, sehingga aman dipakai lintas track dan lintas requester.
     if (!audioBuffer) {
       try {
-        const localPath = aiDjManager.getLocalDjAudioPath(genreKey, lang, 0, personaKey);
+        const localPath = aiDjManager.getLocalDjAudioPath(
+          genreKey,
+          lang,
+          0,
+          personaKey,
+        );
         if (localPath) {
           audioBuffer = fs.readFileSync(localPath);
           localIntroPath = localPath;
-          logger.info(`[DjTrack] Using local voice pack for ${genreKey}/${personaKey}`);
+          logger.info(
+            `[DjTrack] Using local voice pack for ${genreKey}/${personaKey}`,
+          );
         }
       } catch (localErr) {
-        logger.debug(`[DjTrack] Local voice pack unavailable: ${localErr.message}`);
+        logger.debug(
+          `[DjTrack] Local voice pack unavailable: ${localErr.message}`,
+        );
       }
     }
 
@@ -169,10 +212,14 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
           );
         }
         if (localIntroPath) {
-          logger.info(`[AiDjTrackService] File audio intro lokal berhasil disimpan di: ${localIntroPath}`);
+          logger.info(
+            `[AiDjTrackService] File audio intro lokal berhasil disimpan di: ${localIntroPath}`,
+          );
         }
       } catch (saveErr) {
-        logger.warn(`[AiDjTrackService] Gagal menyimpan file audio intro lokal: ${saveErr.message}`);
+        logger.warn(
+          `[AiDjTrackService] Gagal menyimpan file audio intro lokal: ${saveErr.message}`,
+        );
       }
     }
 
@@ -214,7 +261,11 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
             query: attachmentUrl,
             requester: user,
           });
-          if (ttsRes && Array.isArray(ttsRes.tracks) && ttsRes.tracks.length > 0) {
+          if (
+            ttsRes &&
+            Array.isArray(ttsRes.tracks) &&
+            ttsRes.tracks.length > 0
+          ) {
             ttsTrack = ttsRes.tracks[0];
             ttsTrack.info.title = `🎙️ Naura DJ: ${String(genreKey || "pop").replace(/_+/g, " ")} Session`;
             ttsTrack.info.author = "Naura Hoshino";
@@ -222,11 +273,15 @@ async function prepareDjIntroTrack({ poru, channel, user, trackInfo, guildId, mu
             ttsTrack.isTTS = true;
           }
         } catch (resolveErr) {
-          logger.debug(`[AiDjTrackService] Resolve HTTP intro via Lavalink dilewati: ${resolveErr.message}`);
+          logger.debug(
+            `[AiDjTrackService] Resolve HTTP intro via Lavalink dilewati: ${resolveErr.message}`,
+          );
         }
       }
     } catch (sendErr) {
-      logger.debug(`[AiDjTrackService] Gagal mengirim kartu DJ: ${sendErr.message}`);
+      logger.debug(
+        `[AiDjTrackService] Gagal mengirim kartu DJ: ${sendErr.message}`,
+      );
     }
 
     return {

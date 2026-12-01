@@ -27,7 +27,9 @@ class FranchiseEngine {
       };
 
       branches.push(branch);
-      await cacheManager.updateUserSurvival(userId, { franchiseBranches: branches });
+      await cacheManager.updateUserSurvival(userId, {
+        franchiseBranches: branches,
+      });
       logger.info(`[Franchise] ${userId} opened branch at ${location}`);
       return { ok: true, branchId: branch.id };
     } catch (error) {
@@ -45,10 +47,14 @@ class FranchiseEngine {
       if (branchIndex === -1) return { ok: false, reason: "BRANCH_NOT_FOUND" };
 
       const branch = branches[branchIndex];
-      const baseRevenue = Math.floor(branch.reputation * branch.staffCount * 0.5);
+      const baseRevenue = Math.floor(
+        branch.reputation * branch.staffCount * 0.5,
+      );
       branch.revenue += baseRevenue;
 
-      await cacheManager.updateUserSurvival(userId, { franchiseBranches: branches });
+      await cacheManager.updateUserSurvival(userId, {
+        franchiseBranches: branches,
+      });
       return { ok: true, collected: baseRevenue, totalRevenue: branch.revenue };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
@@ -66,10 +72,17 @@ class FranchiseEngine {
     if (!conversion) return { ok: false, reason: "INVALID_STAGE" };
 
     const inputCount = materials[conversion.input] || 0;
-    if (inputCount < conversion.ratio) return { ok: false, reason: "INSUFFICIENT_MATERIALS" };
+    if (inputCount < conversion.ratio)
+      return { ok: false, reason: "INSUFFICIENT_MATERIALS" };
 
     const outputCount = Math.floor(inputCount / conversion.ratio);
-    return { ok: true, input: conversion.input, consumed: outputCount * conversion.ratio, output: conversion.output, produced: outputCount };
+    return {
+      ok: true,
+      input: conversion.input,
+      consumed: outputCount * conversion.ratio,
+      output: conversion.output,
+      produced: outputCount,
+    };
   }
 }
 

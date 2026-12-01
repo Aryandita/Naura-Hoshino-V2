@@ -1,6 +1,12 @@
 "use strict";
 
-const { AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require("discord.js");
+const {
+  AttachmentBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ComponentType,
+} = require("discord.js");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const { createManagedCollector } = require("../../utils/interactionPipeline");
 const ui = require("../../config/ui");
@@ -47,10 +53,15 @@ class VisualNovelRenderer {
 
     // Load character portrait
     if (characterId) {
-      const portraitPath = this.getCharacterPortrait(characterId, characterEmotion);
+      const portraitPath = this.getCharacterPortrait(
+        characterId,
+        characterEmotion,
+      );
       if (portraitPath && fs.existsSync(portraitPath)) {
         portraitFileName = `vn_char_${characterId}_${characterEmotion}${path.extname(portraitPath)}`;
-        portraitAttachment = new AttachmentBuilder(portraitPath, { name: portraitFileName });
+        portraitAttachment = new AttachmentBuilder(portraitPath, {
+          name: portraitFileName,
+        });
         files.push(portraitAttachment);
       }
     }
@@ -66,7 +77,12 @@ class VisualNovelRenderer {
     }
 
     // Build dialog text with formatting
-    const formattedDialog = this.formatDialog(dialogText, speakerName, showNameBox, dialog);
+    const formattedDialog = this.formatDialog(
+      dialogText,
+      speakerName,
+      showNameBox,
+      dialog,
+    );
 
     // Build choice buttons jika ada
     let buttonsRow = null;
@@ -74,7 +90,10 @@ class VisualNovelRenderer {
       buttonsRow = new ActionRowBuilder();
       const prefix = options.customIdPrefix || "vn_choice";
       choices.forEach((choice, index) => {
-        const labelText = typeof choice === "string" ? choice : (choice.label || choice.text || `Pilihan ${index + 1}`);
+        const labelText =
+          typeof choice === "string"
+            ? choice
+            : choice.label || choice.text || `Pilihan ${index + 1}`;
         buttonsRow.addComponents(
           new ButtonBuilder()
             .setCustomId(`${prefix}_${index}`)
@@ -91,7 +110,9 @@ class VisualNovelRenderer {
       title: sceneData.title || "Story Mode",
       description: formattedDialog,
       bannerAttachmentName: bgFileName || undefined,
-      iconURL: portraitFileName ? `attachment://${portraitFileName}` : undefined,
+      iconURL: portraitFileName
+        ? `attachment://${portraitFileName}`
+        : undefined,
       files,
       buttonsRow: buttonsRow ? [buttonsRow] : undefined,
       footerText: ui.getFooter("survival"),
@@ -105,12 +126,14 @@ class VisualNovelRenderer {
    */
   formatDialog(text, speakerName, showNameBox, dialogArray) {
     if (Array.isArray(dialogArray) && dialogArray.length > 0) {
-      return dialogArray.map((d) => {
-        if (!d.speaker || d.speaker === "Narrator") {
-          return `*${d.text}*`;
-        }
-        return `**${d.speaker}:** "${d.text}"`;
-      }).join("\n\n");
+      return dialogArray
+        .map((d) => {
+          if (!d.speaker || d.speaker === "Narrator") {
+            return `*${d.text}*`;
+          }
+          return `**${d.speaker}:** "${d.text}"`;
+        })
+        .join("\n\n");
     }
 
     if (!showNameBox || !speakerName) {
@@ -126,11 +149,37 @@ class VisualNovelRenderer {
   getCharacterPortrait(characterId, emotion = "neutral") {
     const dirs = [
       path.join(process.cwd(), "assets", "survival", "roam", "npcs"),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "roam", "npcs"),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "roam",
+        "npcs",
+      ),
       path.join(process.cwd(), "assets", "survival", "vn", "characters"),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "vn", "characters"),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "vn",
+        "characters",
+      ),
       path.join(process.cwd(), "assets", "survival", "characters"),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "characters"),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "characters",
+      ),
     ];
 
     const candidates = [];
@@ -173,11 +222,37 @@ class VisualNovelRenderer {
   getBackground(backgroundId) {
     const dirs = [
       path.join(process.cwd(), "assets", "survival", "roam", "backgrounds"),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "roam", "backgrounds"),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "roam",
+        "backgrounds",
+      ),
       path.join(process.cwd(), "assets", "survival", "vn", "backgrounds"),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "vn", "backgrounds"),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "vn",
+        "backgrounds",
+      ),
       path.join(process.cwd(), "assets", "survival", "background"),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "background"),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "background",
+      ),
     ];
 
     const extensions = [".png", ".webp", ".jpeg", ".jpg"];

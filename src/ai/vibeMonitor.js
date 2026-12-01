@@ -72,10 +72,16 @@ class VibeMonitor {
         try {
           await message.react(emoji);
         } catch (e) {
-          if (e?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)) {
+          if (
+            e?.code &&
+            [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)
+          ) {
             // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
           } else {
-            logger.debug("[vibeMonitor:handleMessage] Pemanggilan Discord API gagal: " + (e?.message || e));
+            logger.debug(
+              "[vibeMonitor:handleMessage] Pemanggilan Discord API gagal: " +
+                (e?.message || e),
+            );
           }
         }
         break;

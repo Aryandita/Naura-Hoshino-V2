@@ -3,14 +3,13 @@
 /**
  * @module skill
  * @description Subcommand /survival skill - Skill tree viewer dan unlock system dengan combat path synergy.
- * 
+ *
  * Fitur Utama:
  * - Skill tree visualization per combat path
  * - Unlock skill dengan SP (Skill Points)
  * - Path synergy bonus calculation
  * - Stat prerequisite checking
  */
-
 
 const {
   ActionRowBuilder,

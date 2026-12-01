@@ -146,66 +146,194 @@ test("BlackjackEngine - Dealer Play Simulation", () => {
 
 test("BlackjackEngine - Player Actions: Double Down and Split Eligibility", () => {
   // Double Down: only 2 cards, not already doubled, not stand, not bust
-  assert.equal(blackjackEngine.canDoubleDown({ cards: [{ rank: "5", value: 5 }, { rank: "6", value: 6 }] }), true);
-  assert.equal(blackjackEngine.canDoubleDown({ cards: [{ rank: "5", value: 5 }, { rank: "6", value: 6 }, { rank: "2", value: 2 }] }), false);
-  assert.equal(blackjackEngine.canDoubleDown({ cards: [{ rank: "5", value: 5 }, { rank: "6", value: 6 }], isDoubled: true }), false);
+  assert.equal(
+    blackjackEngine.canDoubleDown({
+      cards: [
+        { rank: "5", value: 5 },
+        { rank: "6", value: 6 },
+      ],
+    }),
+    true,
+  );
+  assert.equal(
+    blackjackEngine.canDoubleDown({
+      cards: [
+        { rank: "5", value: 5 },
+        { rank: "6", value: 6 },
+        { rank: "2", value: 2 },
+      ],
+    }),
+    false,
+  );
+  assert.equal(
+    blackjackEngine.canDoubleDown({
+      cards: [
+        { rank: "5", value: 5 },
+        { rank: "6", value: 6 },
+      ],
+      isDoubled: true,
+    }),
+    false,
+  );
 
   // Split: 2 cards with same rank or same 10-value, single hand
-  assert.equal(blackjackEngine.canSplit({ cards: [{ rank: "8", value: 8 }, { rank: "8", value: 8 }] }, 1), true);
-  assert.equal(blackjackEngine.canSplit({ cards: [{ rank: "10", value: 10 }, { rank: "K", value: 10 }] }, 1), true);
-  assert.equal(blackjackEngine.canSplit({ cards: [{ rank: "A", value: 11 }, { rank: "A", value: 11 }] }, 1), true);
-  assert.equal(blackjackEngine.canSplit({ cards: [{ rank: "8", value: 8 }, { rank: "9", value: 9 }] }, 1), false);
-  assert.equal(blackjackEngine.canSplit({ cards: [{ rank: "8", value: 8 }, { rank: "8", value: 8 }] }, 2), false); // Cannot resplit
+  assert.equal(
+    blackjackEngine.canSplit(
+      {
+        cards: [
+          { rank: "8", value: 8 },
+          { rank: "8", value: 8 },
+        ],
+      },
+      1,
+    ),
+    true,
+  );
+  assert.equal(
+    blackjackEngine.canSplit(
+      {
+        cards: [
+          { rank: "10", value: 10 },
+          { rank: "K", value: 10 },
+        ],
+      },
+      1,
+    ),
+    true,
+  );
+  assert.equal(
+    blackjackEngine.canSplit(
+      {
+        cards: [
+          { rank: "A", value: 11 },
+          { rank: "A", value: 11 },
+        ],
+      },
+      1,
+    ),
+    true,
+  );
+  assert.equal(
+    blackjackEngine.canSplit(
+      {
+        cards: [
+          { rank: "8", value: 8 },
+          { rank: "9", value: 9 },
+        ],
+      },
+      1,
+    ),
+    false,
+  );
+  assert.equal(
+    blackjackEngine.canSplit(
+      {
+        cards: [
+          { rank: "8", value: 8 },
+          { rank: "8", value: 8 },
+        ],
+      },
+      2,
+    ),
+    false,
+  ); // Cannot resplit
 });
 
 test("BlackjackEngine - Round Evaluation & Payout Calculations", () => {
   const bet = 100;
 
   // 1. Natural Blackjack (3:2 payout) -> 100 + 150 = 250 payout (profit 150)
-  const pBJ = { cards: [{ rank: "A", value: 11 }, { rank: "10", value: 10 }] };
-  const dNormal = { cards: [{ rank: "10", value: 10 }, { rank: "9", value: 9 }] };
+  const pBJ = {
+    cards: [
+      { rank: "A", value: 11 },
+      { rank: "10", value: 10 },
+    ],
+  };
+  const dNormal = {
+    cards: [
+      { rank: "10", value: 10 },
+      { rank: "9", value: 9 },
+    ],
+  };
   const resBJ = blackjackEngine.calculatePayout(pBJ, dNormal, bet);
   assert.equal(resBJ.outcome, "BLACKJACK");
   assert.equal(resBJ.payout, 250);
   assert.equal(resBJ.profit, 150);
 
   // 2. Both Natural Blackjack -> Push (payout = bet, profit = 0)
-  const dBJ = { cards: [{ rank: "A", value: 11 }, { rank: "J", value: 10 }] };
+  const dBJ = {
+    cards: [
+      { rank: "A", value: 11 },
+      { rank: "J", value: 10 },
+    ],
+  };
   const resPushBJ = blackjackEngine.calculatePayout(pBJ, dBJ, bet);
   assert.equal(resPushBJ.outcome, "PUSH");
   assert.equal(resPushBJ.payout, 100);
   assert.equal(resPushBJ.profit, 0);
 
   // 3. Regular Win 1:1 -> 100 * 2 = 200 payout (profit 100)
-  const p20 = { cards: [{ rank: "10", value: 10 }, { rank: "K", value: 10 }] };
-  const d18 = { cards: [{ rank: "10", value: 10 }, { rank: "8", value: 8 }] };
+  const p20 = {
+    cards: [
+      { rank: "10", value: 10 },
+      { rank: "K", value: 10 },
+    ],
+  };
+  const d18 = {
+    cards: [
+      { rank: "10", value: 10 },
+      { rank: "8", value: 8 },
+    ],
+  };
   const resWin = blackjackEngine.calculatePayout(p20, d18, bet);
   assert.equal(resWin.outcome, "WIN");
   assert.equal(resWin.payout, 200);
   assert.equal(resWin.profit, 100);
 
   // 4. Dealer Bust -> Win 1:1
-  const dBust = { cards: [{ rank: "10", value: 10 }, { rank: "7", value: 7 }, { rank: "6", value: 6 }] };
+  const dBust = {
+    cards: [
+      { rank: "10", value: 10 },
+      { rank: "7", value: 7 },
+      { rank: "6", value: 6 },
+    ],
+  };
   const resDBust = blackjackEngine.calculatePayout(p20, dBust, bet);
   assert.equal(resDBust.outcome, "WIN");
   assert.equal(resDBust.payout, 200);
 
   // 5. Player Bust -> Loss (payout 0, profit -100)
-  const pBust = { cards: [{ rank: "10", value: 10 }, { rank: "8", value: 8 }, { rank: "5", value: 5 }] };
+  const pBust = {
+    cards: [
+      { rank: "10", value: 10 },
+      { rank: "8", value: 8 },
+      { rank: "5", value: 5 },
+    ],
+  };
   const resPBust = blackjackEngine.calculatePayout(pBust, d18, bet);
   assert.equal(resPBust.outcome, "BUST");
   assert.equal(resPBust.payout, 0);
   assert.equal(resPBust.profit, -100);
 
   // 6. Regular Push (Equal scores) -> refund bet
-  const p18 = { cards: [{ rank: "10", value: 10 }, { rank: "8", value: 8 }] };
+  const p18 = {
+    cards: [
+      { rank: "10", value: 10 },
+      { rank: "8", value: 8 },
+    ],
+  };
   const resPush = blackjackEngine.calculatePayout(p18, d18, bet);
   assert.equal(resPush.outcome, "PUSH");
   assert.equal(resPush.payout, 100);
   assert.equal(resPush.profit, 0);
 
   // 7. Regular Loss -> payout 0
-  const p17 = { cards: [{ rank: "10", value: 10 }, { rank: "7", value: 7 }] };
+  const p17 = {
+    cards: [
+      { rank: "10", value: 10 },
+      { rank: "7", value: 7 },
+    ],
+  };
   const resLose = blackjackEngine.calculatePayout(p17, d18, bet);
   assert.equal(resLose.outcome, "LOSE");
   assert.equal(resLose.payout, 0);

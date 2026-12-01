@@ -35,8 +35,15 @@ module.exports = {
       );
 
       const nextLang = selectedLang === "id" ? "en" : "id";
-      const nextLabel = selectedLang === "id" ? "Switch to English 🇬🇧" : "Ganti ke Bahasa Indonesia 🇮🇩";
-      const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+      const nextLabel =
+        selectedLang === "id"
+          ? "Switch to English 🇬🇧"
+          : "Ganti ke Bahasa Indonesia 🇮🇩";
+      const {
+        ActionRowBuilder,
+        ButtonBuilder,
+        ButtonStyle,
+      } = require("discord.js");
       const toggleRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`btn_lang_${nextLang}`)

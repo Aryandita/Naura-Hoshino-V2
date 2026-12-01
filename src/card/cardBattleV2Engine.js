@@ -4,18 +4,78 @@ const CardBattleEngine = require("./cardBattleEngine");
 const { ValidationError } = require("../errors/DomainError");
 
 const ELEMENTAL_COMBOS = {
-  "FIRE+LIGHT": { name: "Supernova Flare", bonusDmg: 250, effect: "TRUE_DAMAGE", desc: "Ledakan kosmik yang menembus seluruh pertahanan lawan!" },
-  "LIGHT+FIRE": { name: "Supernova Flare", bonusDmg: 250, effect: "TRUE_DAMAGE", desc: "Ledakan kosmik yang menembus seluruh pertahanan lawan!" },
-  "WATER+LIGHT": { name: "Electro-Charged Surge", bonusDmg: 180, effect: "STUN_CHANCE", desc: "Sengatan arus air bermuatan listrik yang mengacaukan ritme musuh." },
-  "LIGHT+WATER": { name: "Electro-Charged Surge", bonusDmg: 180, effect: "STUN_CHANCE", desc: "Sengatan arus air bermuatan listrik yang mengacaukan ritme musuh." },
-  "FIRE+NATURE": { name: "Inferno Wildfire", bonusDmg: 220, effect: "BURN_DOT", desc: "Kobaran api hutan abadi yang membakar lawan." },
-  "NATURE+FIRE": { name: "Inferno Wildfire", bonusDmg: 220, effect: "BURN_DOT", desc: "Kobaran api hutan abadi yang membakar lawan." },
-  "WATER+NATURE": { name: "Bloom Revitalization", bonusDmg: 120, effect: "HEAL_SELF", desc: "Pemekaran spora alam yang memulihkan HP petarung." },
-  "NATURE+WATER": { name: "Bloom Revitalization", bonusDmg: 120, effect: "HEAL_SELF", desc: "Pemekaran spora alam yang memulihkan HP petarung." },
-  "DARK+FIRE": { name: "Abyssal Corrosion", bonusDmg: 200, effect: "DEF_SHRED", desc: "Karat kegelapan yang mengikis pertahanan lawan sebesar 40%." },
-  "FIRE+DARK": { name: "Abyssal Corrosion", bonusDmg: 200, effect: "DEF_SHRED", desc: "Karat kegelapan yang mengikis pertahanan lawan sebesar 40%." },
-  "DARK+LIGHT": { name: "Cosmic Eclipse", bonusDmg: 300, effect: "CRIT_BOOST", desc: "Penyatuan cahaya dan kegelapan menghasilkan dentuman kosmik masif!" },
-  "LIGHT+DARK": { name: "Cosmic Eclipse", bonusDmg: 300, effect: "CRIT_BOOST", desc: "Penyatuan cahaya dan kegelapan menghasilkan dentuman kosmik masif!" },
+  "FIRE+LIGHT": {
+    name: "Supernova Flare",
+    bonusDmg: 250,
+    effect: "TRUE_DAMAGE",
+    desc: "Ledakan kosmik yang menembus seluruh pertahanan lawan!",
+  },
+  "LIGHT+FIRE": {
+    name: "Supernova Flare",
+    bonusDmg: 250,
+    effect: "TRUE_DAMAGE",
+    desc: "Ledakan kosmik yang menembus seluruh pertahanan lawan!",
+  },
+  "WATER+LIGHT": {
+    name: "Electro-Charged Surge",
+    bonusDmg: 180,
+    effect: "STUN_CHANCE",
+    desc: "Sengatan arus air bermuatan listrik yang mengacaukan ritme musuh.",
+  },
+  "LIGHT+WATER": {
+    name: "Electro-Charged Surge",
+    bonusDmg: 180,
+    effect: "STUN_CHANCE",
+    desc: "Sengatan arus air bermuatan listrik yang mengacaukan ritme musuh.",
+  },
+  "FIRE+NATURE": {
+    name: "Inferno Wildfire",
+    bonusDmg: 220,
+    effect: "BURN_DOT",
+    desc: "Kobaran api hutan abadi yang membakar lawan.",
+  },
+  "NATURE+FIRE": {
+    name: "Inferno Wildfire",
+    bonusDmg: 220,
+    effect: "BURN_DOT",
+    desc: "Kobaran api hutan abadi yang membakar lawan.",
+  },
+  "WATER+NATURE": {
+    name: "Bloom Revitalization",
+    bonusDmg: 120,
+    effect: "HEAL_SELF",
+    desc: "Pemekaran spora alam yang memulihkan HP petarung.",
+  },
+  "NATURE+WATER": {
+    name: "Bloom Revitalization",
+    bonusDmg: 120,
+    effect: "HEAL_SELF",
+    desc: "Pemekaran spora alam yang memulihkan HP petarung.",
+  },
+  "DARK+FIRE": {
+    name: "Abyssal Corrosion",
+    bonusDmg: 200,
+    effect: "DEF_SHRED",
+    desc: "Karat kegelapan yang mengikis pertahanan lawan sebesar 40%.",
+  },
+  "FIRE+DARK": {
+    name: "Abyssal Corrosion",
+    bonusDmg: 200,
+    effect: "DEF_SHRED",
+    desc: "Karat kegelapan yang mengikis pertahanan lawan sebesar 40%.",
+  },
+  "DARK+LIGHT": {
+    name: "Cosmic Eclipse",
+    bonusDmg: 300,
+    effect: "CRIT_BOOST",
+    desc: "Penyatuan cahaya dan kegelapan menghasilkan dentuman kosmik masif!",
+  },
+  "LIGHT+DARK": {
+    name: "Cosmic Eclipse",
+    bonusDmg: 300,
+    effect: "CRIT_BOOST",
+    desc: "Penyatuan cahaya dan kegelapan menghasilkan dentuman kosmik masif!",
+  },
 };
 
 const RANK_TIERS = [
@@ -66,7 +126,8 @@ class CardBattleV2Engine {
     };
 
     // Petarung dengan speed lebih tinggi menyerang lebih dulu
-    const firstTurnUserId = p1Card.spd >= p2Card.spd ? p1Data.userId : p2Data.userId;
+    const firstTurnUserId =
+      p1Card.spd >= p2Card.spd ? p1Data.userId : p2Data.userId;
 
     return {
       id: `battle_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -77,7 +138,7 @@ class CardBattleV2Engine {
         [p2Data.userId]: p2Fighter,
       },
       combatLogs: [
-        `Pertarungan dimulai! ${p1Card.spd >= p2Card.spd ? p1Data.username : p2Data.username} mengambil giliran pertama karena kecepatan lebih unggul (${Math.max(p1Card.spd, p2Card.spd)} vs ${Math.min(p1Card.spd, p2Card.spd)} SPD)!`
+        `Pertarungan dimulai! ${p1Card.spd >= p2Card.spd ? p1Data.username : p2Data.username} mengambil giliran pertama karena kecepatan lebih unggul (${Math.max(p1Card.spd, p2Card.spd)} vs ${Math.min(p1Card.spd, p2Card.spd)} SPD)!`,
       ],
       isFinished: false,
       winnerUserId: null,
@@ -101,7 +162,9 @@ class CardBattleV2Engine {
     }
 
     const attacker = battleState.fighters[userId];
-    const opponentId = Object.keys(battleState.fighters).find((id) => id !== userId);
+    const opponentId = Object.keys(battleState.fighters).find(
+      (id) => id !== userId,
+    );
     const defender = battleState.fighters[opponentId];
 
     let actionLog = "";
@@ -114,7 +177,9 @@ class CardBattleV2Engine {
     switch (action) {
       case "GUARD": {
         // Guard menambah shield 35% Def + 15% Max HP dan memberikan 2 Energy
-        const shieldGained = Math.round(attacker.card.def * 0.35 + attacker.maxHp * 0.15);
+        const shieldGained = Math.round(
+          attacker.card.def * 0.35 + attacker.maxHp * 0.15,
+        );
         attacker.shield = shieldGained;
         attacker.energy = Math.min(attacker.maxEnergy, attacker.energy + 2);
         actionLog = `🛡️ **${attacker.username}** mengambil posisi siaga bertahan! Memasang perisai **+${shieldGained} Shield** dan memulihkan **+2 Energy**!`;
@@ -125,12 +190,19 @@ class CardBattleV2Engine {
       case "SKILL": {
         const cost = attacker.card.skill.energyCost || 3;
         if (attacker.energy < cost) {
-          throw new ValidationError(`Energi tidak cukup untuk Skill! Butuh ${cost} Energy, Anda hanya punya ${attacker.energy}.`);
+          throw new ValidationError(
+            `Energi tidak cukup untuk Skill! Butuh ${cost} Energy, Anda hanya punya ${attacker.energy}.`,
+          );
         }
         attacker.energy -= cost;
 
-        const elMult = CardBattleEngine.getElementMultiplier(attacker.card.skill.element, defender.card.element);
-        let rawDmg = attacker.card.atk * (attacker.card.skill.dmgMult || 2.2) - defender.card.def * 0.35;
+        const elMult = CardBattleEngine.getElementMultiplier(
+          attacker.card.skill.element,
+          defender.card.element,
+        );
+        let rawDmg =
+          attacker.card.atk * (attacker.card.skill.dmgMult || 2.2) -
+          defender.card.def * 0.35;
         rawDmg = Math.max(80, rawDmg) * elMult;
 
         if (Math.random() < attacker.card.critRate) {
@@ -147,7 +219,10 @@ class CardBattleV2Engine {
         const comboKey = `${attacker.card.element}+${defender.card.element}`;
         const combo = ELEMENTAL_COMBOS[comboKey];
         if (combo) {
-          const comboDmgResult = this.applyDamageWithShield(defender, combo.bonusDmg);
+          const comboDmgResult = this.applyDamageWithShield(
+            defender,
+            combo.bonusDmg,
+          );
           actionLog += `\n✨ **Combo Reaksi: ${combo.name}!** Menyebabkan tambahan **${comboDmgResult.hpDamage}** True DMG!`;
         }
 
@@ -158,11 +233,16 @@ class CardBattleV2Engine {
       case "BURST": {
         const burstCost = 5;
         if (attacker.energy < burstCost) {
-          throw new ValidationError(`Energi tidak cukup untuk Ultimate Burst! Butuh ${burstCost} Energy, Anda hanya punya ${attacker.energy}.`);
+          throw new ValidationError(
+            `Energi tidak cukup untuk Ultimate Burst! Butuh ${burstCost} Energy, Anda hanya punya ${attacker.energy}.`,
+          );
         }
         attacker.energy -= burstCost;
 
-        const elMult = CardBattleEngine.getElementMultiplier(attacker.card.element, defender.card.element);
+        const elMult = CardBattleEngine.getElementMultiplier(
+          attacker.card.element,
+          defender.card.element,
+        );
         let rawDmg = attacker.card.atk * 3.5 - defender.card.def * 0.2;
         rawDmg = Math.max(200, rawDmg) * elMult;
 
@@ -179,7 +259,10 @@ class CardBattleV2Engine {
         // Serangan biasa menambah +1 Energy
         attacker.energy = Math.min(attacker.maxEnergy, attacker.energy + 1);
 
-        const elMult = CardBattleEngine.getElementMultiplier(attacker.card.element, defender.card.element);
+        const elMult = CardBattleEngine.getElementMultiplier(
+          attacker.card.element,
+          defender.card.element,
+        );
         let rawDmg = attacker.card.atk - defender.card.def * 0.45;
         rawDmg = Math.max(50, rawDmg) * elMult;
 
@@ -204,7 +287,9 @@ class CardBattleV2Engine {
       defender.currentHp = 0;
       battleState.isFinished = true;
       battleState.winnerUserId = userId;
-      battleState.combatLogs.push(`🏆 **${attacker.username}** berhasil menumbangkan **${defender.username}** dan memenangkan duel!`);
+      battleState.combatLogs.push(
+        `🏆 **${attacker.username}** berhasil menumbangkan **${defender.username}** dan memenangkan duel!`,
+      );
       return battleState;
     }
 
@@ -255,7 +340,10 @@ class CardBattleV2Engine {
     const expectedWinner = 1 / (1 + Math.pow(10, (loserElo - winnerElo) / 400));
     const expectedLoser = 1 / (1 + Math.pow(10, (winnerElo - loserElo) / 400));
 
-    const winnerDelta = Math.max(10, Math.round(kFactor * (1 - expectedWinner)));
+    const winnerDelta = Math.max(
+      10,
+      Math.round(kFactor * (1 - expectedWinner)),
+    );
     const loserDelta = Math.max(8, Math.round(kFactor * expectedLoser));
 
     return {
@@ -273,7 +361,10 @@ class CardBattleV2Engine {
    */
   static getRankTier(elo) {
     const validElo = Math.max(0, Number(elo) || 0);
-    return RANK_TIERS.find((t) => validElo >= t.minElo) || RANK_TIERS[RANK_TIERS.length - 1];
+    return (
+      RANK_TIERS.find((t) => validElo >= t.minElo) ||
+      RANK_TIERS[RANK_TIERS.length - 1]
+    );
   }
 }
 

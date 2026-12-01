@@ -328,7 +328,10 @@ test.describe("InventoryHelper - Integration Scenarios", () => {
 
 test.describe("InventoryHelper - Edge Cases", () => {
   test("should handle items with null id", () => {
-    const inv = [{ id: null, amount: 1 }, { id: "sword", amount: 1 }];
+    const inv = [
+      { id: null, amount: 1 },
+      { id: "sword", amount: 1 },
+    ];
     assert.ok(hasItem(inv, "sword"));
   });
 

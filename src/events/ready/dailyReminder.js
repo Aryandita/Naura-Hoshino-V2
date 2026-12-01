@@ -94,7 +94,9 @@ module.exports = {
               });
               if (!user || user.bot) {
                 profile.dailyReminded = true;
-                await profile.save({ fields: ["dailyReminded"] }).catch(() => {});
+                await profile
+                  .save({ fields: ["dailyReminded"] })
+                  .catch(() => {});
                 continue;
               }
 
@@ -127,13 +129,15 @@ module.exports = {
             } catch (dmErr) {
               if (
                 dmErr?.code &&
-                [10008, 10013, 10062, 40060, 50001, 50007, 50013, 50027, 50035].includes(
-                  dmErr.code,
-                )
+                [
+                  10008, 10013, 10062, 40060, 50001, 50007, 50013, 50027, 50035,
+                ].includes(dmErr.code)
               ) {
                 // Intentional: Abaikan error DM tertutup, izin Discord, atau unknown user
                 profile.dailyReminded = true;
-                await profile.save({ fields: ["dailyReminded"] }).catch(() => {});
+                await profile
+                  .save({ fields: ["dailyReminded"] })
+                  .catch(() => {});
               } else {
                 logger.debug(
                   "[dailyReminder:execute] Pemanggilan Discord API gagal: " +
@@ -150,8 +154,6 @@ module.exports = {
     ); // Jalankan setiap jam
     if (reminderTimer.unref) reminderTimer.unref();
 
-    logger.system(
-      "Sistem notifikasi Daily Reward berhasil diaktifkan.",
-    );
+    logger.system("Sistem notifikasi Daily Reward berhasil diaktifkan.");
   },
 };

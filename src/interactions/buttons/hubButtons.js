@@ -28,9 +28,18 @@ module.exports = [
       if (category === "minigame" || category === "arcade") {
         const arcade = require("../../../plugin/arcade/arcade");
         if (action === "minesweeper" || action === "math") {
-          return arcade.playGame(interaction, interaction.user, interaction.localeLang || "id", action);
+          return arcade.playGame(
+            interaction,
+            interaction.user,
+            interaction.localeLang || "id",
+            action,
+          );
         }
-        return arcade.showHub(interaction, interaction.user, interaction.localeLang || "id");
+        return arcade.showHub(
+          interaction,
+          interaction.user,
+          interaction.localeLang || "id",
+        );
       }
 
       // Aksi cepat kategori fun
@@ -61,7 +70,12 @@ module.exports = [
         }
         if (action === "tod") {
           const arcade = require("../../../plugin/arcade/arcade");
-          return arcade.playGame(interaction, interaction.user, interaction.localeLang || "id", "tod");
+          return arcade.playGame(
+            interaction,
+            interaction.user,
+            interaction.localeLang || "id",
+            "tod",
+          );
         }
       }
 
@@ -121,10 +135,12 @@ module.exports = [
         }
       }
 
-      return interaction.reply({
-        content: `Aksi **${action}** berhasil dipilih.`,
-        flags: MessageFlags.Ephemeral,
-      }).catch(() => {});
+      return interaction
+        .reply({
+          content: `Aksi **${action}** berhasil dipilih.`,
+          flags: MessageFlags.Ephemeral,
+        })
+        .catch(() => {});
     },
   },
 ];

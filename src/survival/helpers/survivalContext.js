@@ -35,7 +35,10 @@ function registerMessageCollector(messageId, collector) {
     try {
       existing.stop("navigated");
     } catch (err) {
-      logger.debug("[survivalContext:registerMessageCollector] Galat pada rutinitas aplikasi: " + (err?.message || err));
+      logger.debug(
+        "[survivalContext:registerMessageCollector] Galat pada rutinitas aplikasi: " +
+          (err?.message || err),
+      );
     }
   }
   activeCollectors.set(messageId, collector);
@@ -51,7 +54,10 @@ function stopMessageCollector(messageId, reason = "navigated") {
     try {
       collector.stop(reason);
     } catch (err) {
-      logger.debug("[survivalContext:stopMessageCollector] Pembersihan koneksi/collector gagal: " + (err?.message || err));
+      logger.debug(
+        "[survivalContext:stopMessageCollector] Pembersihan koneksi/collector gagal: " +
+          (err?.message || err),
+      );
     }
   }
   activeCollectors.delete(messageId);
@@ -70,7 +76,10 @@ function scheduleAutoDelete(messageId, deleteFn, delayMs = AUTO_DELETE_MS) {
     try {
       await deleteFn();
     } catch (err) {
-      logger.debug("[survivalContext:scheduleAutoDelete] Galat pada rutinitas aplikasi: " + (err?.message || err));
+      logger.debug(
+        "[survivalContext:scheduleAutoDelete] Galat pada rutinitas aplikasi: " +
+          (err?.message || err),
+      );
     }
   }, delayMs);
   timer.unref?.();
@@ -140,28 +149,47 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
   if (!interaction) return interaction;
 
   if (interaction._isSurvivalAdapted) {
-    if (actionName && interaction.options && typeof interaction.options.getSubcommand === "function") {
+    if (
+      actionName &&
+      interaction.options &&
+      typeof interaction.options.getSubcommand === "function"
+    ) {
       interaction.options.getSubcommand = () => actionName;
     }
     return interaction;
   }
 
-  const origReply = typeof interaction.reply === "function" ? interaction.reply.bind(interaction) : null;
-  const origEditReply = typeof interaction.editReply === "function" ? interaction.editReply.bind(interaction) : null;
-  const origFollowUp = typeof interaction.followUp === "function" ? interaction.followUp.bind(interaction) : null;
-  const origDeferReply = typeof interaction.deferReply === "function" ? interaction.deferReply.bind(interaction) : null;
-  const origDeferUpdate = typeof interaction.deferUpdate === "function" ? interaction.deferUpdate.bind(interaction) : null;
+  const origReply =
+    typeof interaction.reply === "function"
+      ? interaction.reply.bind(interaction)
+      : null;
+  const origEditReply =
+    typeof interaction.editReply === "function"
+      ? interaction.editReply.bind(interaction)
+      : null;
+  const origFollowUp =
+    typeof interaction.followUp === "function"
+      ? interaction.followUp.bind(interaction)
+      : null;
+  const origDeferReply =
+    typeof interaction.deferReply === "function"
+      ? interaction.deferReply.bind(interaction)
+      : null;
+  const origDeferUpdate =
+    typeof interaction.deferUpdate === "function"
+      ? interaction.deferUpdate.bind(interaction)
+      : null;
 
   const messageId = interaction.message?.id || null;
 
   interaction.reply = async (options) => {
-    const opts = typeof options === "string" ? { content: options } : { ...options };
+    const opts =
+      typeof options === "string" ? { content: options } : { ...options };
     opts.fetchReply = true;
     let res;
 
     const isEphemeral = Boolean(
-      opts.ephemeral ||
-      (opts.flags && (opts.flags & MessageFlags.Ephemeral))
+      opts.ephemeral || (opts.flags && opts.flags & MessageFlags.Ephemeral),
     );
 
     if (interaction.deferred || interaction.replied) {
@@ -170,7 +198,10 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
           ...opts,
           flags: (opts.flags || 0) | MessageFlags.Ephemeral,
         });
-        if (interaction.isChatInputCommand?.() && typeof interaction.deleteReply === "function") {
+        if (
+          interaction.isChatInputCommand?.() &&
+          typeof interaction.deleteReply === "function"
+        ) {
           interaction.deleteReply().catch(() => {});
         }
       } else if (origEditReply) {
@@ -185,7 +216,12 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
     const finalMsg = wrapMessageWithCollectorRegistry(res);
     const targetMsgId = finalMsg?.id || messageId;
 
-    if (interaction.guildId && !isEphemeral && !interaction.ephemeral && targetMsgId) {
+    if (
+      interaction.guildId &&
+      !isEphemeral &&
+      !interaction.ephemeral &&
+      targetMsgId
+    ) {
       scheduleAutoDelete(targetMsgId, () => {
         if (typeof interaction.deleteReply === "function") {
           return interaction.deleteReply();
@@ -200,7 +236,8 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
   };
 
   interaction.editReply = async (options) => {
-    const opts = typeof options === "string" ? { content: options } : { ...options };
+    const opts =
+      typeof options === "string" ? { content: options } : { ...options };
     let res = null;
     if (origEditReply) {
       res = await origEditReply(opts);
@@ -246,9 +283,12 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
         name === "aksi" && interaction.customAction
           ? interaction.customAction
           : (defaults[name] ?? null),
-      getInteger: (name) => (typeof defaults[name] === "number" ? defaults[name] : null),
-      getNumber: (name) => (typeof defaults[name] === "number" ? defaults[name] : null),
-      getBoolean: (name) => (typeof defaults[name] === "boolean" ? defaults[name] : false),
+      getInteger: (name) =>
+        typeof defaults[name] === "number" ? defaults[name] : null,
+      getNumber: (name) =>
+        typeof defaults[name] === "number" ? defaults[name] : null,
+      getBoolean: (name) =>
+        typeof defaults[name] === "boolean" ? defaults[name] : false,
       getUser: () => null,
       getMember: () => null,
       getChannel: () => null,
@@ -311,7 +351,8 @@ function createMockInteraction({ message, client, subCmdName, args }) {
       loadingMsg = await message.reply(loadingPayload);
     },
     reply: (data) => message.reply(data),
-    editReply: (data) => (loadingMsg ? loadingMsg.edit(data) : message.reply(data)),
+    editReply: (data) =>
+      loadingMsg ? loadingMsg.edit(data) : message.reply(data),
     followUp: (data) => message.reply(data),
     options: {
       getSubcommand: () => subCmdName,
@@ -552,7 +593,10 @@ async function setSurvivalBusy(userId, label, durationSeconds = 120) {
       );
     }
   } catch (err) {
-    logger.warn("[survivalContext:setSurvivalBusy] Operasi cache Redis gagal: " + (err?.message || err));
+    logger.warn(
+      "[survivalContext:setSurvivalBusy] Operasi cache Redis gagal: " +
+        (err?.message || err),
+    );
   }
 }
 
@@ -568,7 +612,10 @@ async function clearSurvivalBusy(userId) {
       await redisManager.deleteCache(`survival:busy:${userId}`);
     }
   } catch (err) {
-    logger.warn("[survivalContext:clearSurvivalBusy] Operasi cache Redis gagal: " + (err?.message || err));
+    logger.warn(
+      "[survivalContext:clearSurvivalBusy] Operasi cache Redis gagal: " +
+        (err?.message || err),
+    );
   }
 }
 
@@ -586,7 +633,10 @@ async function isSurvivalBusy(userId) {
       }
     }
   } catch (err) {
-    logger.warn("[survivalContext:isSurvivalBusy] Operasi cache Redis gagal: " + (err?.message || err));
+    logger.warn(
+      "[survivalContext:isSurvivalBusy] Operasi cache Redis gagal: " +
+        (err?.message || err),
+    );
   }
 
   const local = localBusyMap.get(userId);

@@ -5,10 +5,30 @@ const fs = require("fs");
 const { createCanvas, loadImage, runWithLimit } = require("./canvasRuntime");
 
 const RARITY_PALETTE = {
-  Biasa: { border: "#9CA3AF", glow: "rgba(156, 163, 175, 0.4)", badge: "#374151", text: "#F3F4F6" },
-  "Tidak Biasa": { border: "#34D399", glow: "rgba(52, 211, 153, 0.4)", badge: "#065F46", text: "#A7F3D0" },
-  Langka: { border: "#38BDF8", glow: "rgba(56, 189, 248, 0.4)", badge: "#075985", text: "#BAE6FD" },
-  Legendaris: { border: "#F59E0B", glow: "rgba(245, 158, 11, 0.5)", badge: "#78350F", text: "#FDE68A" },
+  Biasa: {
+    border: "#9CA3AF",
+    glow: "rgba(156, 163, 175, 0.4)",
+    badge: "#374151",
+    text: "#F3F4F6",
+  },
+  "Tidak Biasa": {
+    border: "#34D399",
+    glow: "rgba(52, 211, 153, 0.4)",
+    badge: "#065F46",
+    text: "#A7F3D0",
+  },
+  Langka: {
+    border: "#38BDF8",
+    glow: "rgba(56, 189, 248, 0.4)",
+    badge: "#075985",
+    text: "#BAE6FD",
+  },
+  Legendaris: {
+    border: "#F59E0B",
+    glow: "rgba(245, 158, 11, 0.5)",
+    badge: "#78350F",
+    text: "#FDE68A",
+  },
 };
 
 /**
@@ -36,7 +56,8 @@ async function renderFishCatch(payload) {
       emoji: "🐟",
     };
     const username = payload.username || "Murid Sukamaju";
-    const locationName = payload.locationName || "Pangkalan Perahu & Dermaga Mang Ujang";
+    const locationName =
+      payload.locationName || "Pangkalan Perahu & Dermaga Mang Ujang";
     const isRecord = Boolean(payload.isRecord);
     const rarityStyle = RARITY_PALETTE[fish.rarity] || RARITY_PALETTE.Biasa;
 
@@ -100,7 +121,10 @@ async function renderFishCatch(payload) {
     ctx.font = "13px sans-serif";
     ctx.fillStyle = "#94A3B8";
     ctx.textAlign = "right";
-    const displayLoc = locationName.length > 38 ? locationName.slice(0, 35) + "..." : locationName;
+    const displayLoc =
+      locationName.length > 38
+        ? locationName.slice(0, 35) + "..."
+        : locationName;
     ctx.fillText("📍 " + displayLoc, width - 60, 77);
     ctx.textAlign = "left";
 
@@ -151,7 +175,11 @@ async function renderFishCatch(payload) {
     ctx.font = "bold 16px sans-serif";
     ctx.fillStyle = rarityStyle.text;
     ctx.textAlign = "center";
-    ctx.fillText("★ " + (fish.rarity || "Biasa").toUpperCase() + " ★", 210, 356);
+    ctx.fillText(
+      "★ " + (fish.rarity || "Biasa").toUpperCase() + " ★",
+      210,
+      356,
+    );
     ctx.textAlign = "left";
 
     // 6. Fish Statistics & Catch Details (Right Side)
@@ -197,13 +225,22 @@ async function renderFishCatch(payload) {
 
     ctx.font = "bold 18px sans-serif";
     ctx.fillStyle = "#FBBF24";
-    const safeValue = (fish.value !== undefined && fish.value !== null && Number.isFinite(Number(fish.value))) ? Number(fish.value) : 50;
+    const safeValue =
+      fish.value !== undefined &&
+      fish.value !== null &&
+      Number.isFinite(Number(fish.value))
+        ? Number(fish.value)
+        : 50;
     ctx.fillText("+" + safeValue + " Sukamaju Koin (SC)", 500, 370);
 
     // 7. Footer Stempel Naura Days
     ctx.font = "italic 13px sans-serif";
     ctx.fillStyle = "#64748B";
-    ctx.fillText("Tangkapan Segar Resmi Pesisir Sukamaju · Disertifikasi oleh Mang Ujang", 400, 410);
+    ctx.fillText(
+      "Tangkapan Segar Resmi Pesisir Sukamaju · Disertifikasi oleh Mang Ujang",
+      400,
+      410,
+    );
 
     return canvas.toBuffer("image/png");
   });

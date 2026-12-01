@@ -133,7 +133,10 @@ module.exports = {
           );
         }
       } catch (err) {
-        logger.warn("[stock:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[stock:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const eGreen = ui.getEmoji("greenping") || "🟢";
@@ -313,17 +316,25 @@ module.exports = {
         totalInvested += (h.avgBuyPrice || 0) * (h.shares || 0);
       }
       const totalPL = port.totalPortfolioValue - totalInvested;
-      const totalPLPercent = totalInvested > 0 ? ((totalPL / totalInvested) * 100).toFixed(1) : "0.0";
+      const totalPLPercent =
+        totalInvested > 0
+          ? ((totalPL / totalInvested) * 100).toFixed(1)
+          : "0.0";
       const plSign = totalPL >= 0 ? "+" : "";
-      const plStatus = totalPL >= 0 ? `${eGreen} Untung ${plSign}${totalPLPercent}%` : `${eRed} Rugi ${plSign}${totalPLPercent}%`;
+      const plStatus =
+        totalPL >= 0
+          ? `${eGreen} Untung ${plSign}${totalPLPercent}%`
+          : `${eRed} Rugi ${plSign}${totalPLPercent}%`;
 
       const holdingsList = port.holdings
         .map((h) => {
           const itemPLSign = h.profitLoss >= 0 ? "+" : "";
           const itemPLBadge = h.profitLoss >= 0 ? eGreen : eRed;
-          return `**${h.name}** (\`${h.ticker}\`)\n` +
+          return (
+            `**${h.name}** (\`${h.ticker}\`)\n` +
             `• Jumlah: **${h.shares.toLocaleString("id-ID")} Lembar** (Beli Rata-rata: ${h.avgBuyPrice} ${eStar} • Kini: ${h.currentPrice} ${eStar})\n` +
-            `• Nilai Pasar: **${h.currentValue.toLocaleString("id-ID")} ${eStar}** (${itemPLBadge} ${itemPLSign}${h.profitPercent}%)`;
+            `• Nilai Pasar: **${h.currentValue.toLocaleString("id-ID")} ${eStar}** (${itemPLBadge} ${itemPLSign}${h.profitPercent}%)`
+          );
         })
         .join("\n\n");
 

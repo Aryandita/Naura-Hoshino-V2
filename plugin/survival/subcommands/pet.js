@@ -3,7 +3,7 @@
 /**
  * @module pet
  * @description Subcommand /survival pet - Pet companion system dengan taming, feeding, dan idle gathering.
- * 
+ *
  * Fitur Utama:
  * - Pet taming dengan success rate
  * - Feeding dan care system
@@ -151,8 +151,10 @@ module.exports = {
     // Tangani kondisi pengguna belum memiliki pet
     if (pets.length === 0) {
       if (action === "adopt") {
-        const starterType = interaction.options.getString("nama_pet") || "kucing_kampung";
-        const species = REAL_WORLD_SPECIES[starterType] || REAL_WORLD_SPECIES.kucing_kampung;
+        const starterType =
+          interaction.options.getString("nama_pet") || "kucing_kampung";
+        const species =
+          REAL_WORLD_SPECIES[starterType] || REAL_WORLD_SPECIES.kucing_kampung;
         await UserPet.create({
           userId: user.id,
           petType: species.id,
@@ -214,12 +216,18 @@ module.exports = {
       const files = [];
 
       try {
-        const habitatBuffer = await canvasWorkerPool.execute("renderPetHabitat", habitatData);
+        const habitatBuffer = await canvasWorkerPool.execute(
+          "renderPetHabitat",
+          habitatData,
+        );
         files.push(
           new AttachmentBuilder(habitatBuffer, { name: "pet_habitat.png" }),
         );
       } catch (err) {
-        logger.warn("[pet:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[pet:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const active = habitatData.activePet || pet;
@@ -488,7 +496,9 @@ module.exports = {
           : responder.reply(errPayload);
       }
 
-      const taken = await takeItemsAtomic(user.id, [{ id: food.id, amount: 1 }]);
+      const taken = await takeItemsAtomic(user.id, [
+        { id: food.id, amount: 1 },
+      ]);
       if (!taken.ok) {
         const errPayload = ephemeral(
           `${e("akward", "\u274C")} Tas kamu belum ada makanan hewan. Coba beli Tulang atau Ikan Kecil dulu yaa!`,
@@ -566,7 +576,9 @@ module.exports = {
       }
 
       const foraged = rollPetForaging(pet);
-      const { getItemFromCatalog } = require("../../../src/survival/data/items_catalog");
+      const {
+        getItemFromCatalog,
+      } = require("../../../src/survival/data/items_catalog");
       const foundItem = getItemFromCatalog(foraged.itemId);
 
       pet.hunger = Math.max(0, (pet.hunger || 0) - 15);
@@ -582,10 +594,12 @@ module.exports = {
 
       petActions.evaluateMood(pet);
       await Promise.all([
-        addItemsAtomic(user.id, [
-          { id: foraged.itemId, amount: foraged.qty },
-        ]),
-        cacheManager.incrementUserProfile(user.id, "economy_wallet", foraged.bonusCoins),
+        addItemsAtomic(user.id, [{ id: foraged.itemId, amount: foraged.qty }]),
+        cacheManager.incrementUserProfile(
+          user.id,
+          "economy_wallet",
+          foraged.bonusCoins,
+        ),
         pet.save({
           fields: [
             "hunger",
@@ -751,8 +765,3 @@ module.exports = {
     });
   },
 };
-
-
-
-
-

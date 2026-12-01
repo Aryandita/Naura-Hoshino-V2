@@ -7,10 +7,16 @@
 
 const helpers = require("./helpers/canvasPrimitives");
 const { generateSurvivalProfileImage } = require("./survivalProfileCanvas");
-const { generateMusicProfileImage, generateMusicPanelImage } = require("./musicCardCanvas");
+const {
+  generateMusicProfileImage,
+  generateMusicPanelImage,
+} = require("./musicCardCanvas");
 const { generateWelcomeImage } = require("./welcomeCanvas");
 const { generateLevel } = require("./levelCanvas");
-const { generatePremiumTierCard, generatePremiumInfoCard } = require("./premiumCanvas");
+const {
+  generatePremiumTierCard,
+  generatePremiumInfoCard,
+} = require("./premiumCanvas");
 const { generateRankCard } = require("./rankCanvas");
 const { generateInventoryBackpackImage } = require("./inventoryCanvas");
 
@@ -40,4 +46,3 @@ module.exports = {
   generateRankCard,
   CanvasUtils,
 };
-

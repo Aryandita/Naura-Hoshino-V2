@@ -58,7 +58,10 @@ test("survivalVitals - drainVitals and recoverVitals with mock cache", async (t)
     thirst: 100,
   };
 
-  cacheManager.getUserProfile = async () => ({ isPremium: false, premiumTier: null });
+  cacheManager.getUserProfile = async () => ({
+    isPremium: false,
+    premiumTier: null,
+  });
   cacheManager.getUserSurvival = async () => ({ ...mockSurvival });
   cacheManager.incrementUserSurvival = async (userId, deltas) => {
     for (const [k, v] of Object.entries(deltas)) {
@@ -134,7 +137,10 @@ test("survivalVitals - checkAndRescueDeadEnd rescues player in total dead-end st
     sukamajuCoins: 1000,
   };
 
-  const rescueRes = await survivalVitals.checkAndRescueDeadEnd("deadUser", deadEndSurvival);
+  const rescueRes = await survivalVitals.checkAndRescueDeadEnd(
+    "deadUser",
+    deadEndSurvival,
+  );
   assert.strictEqual(rescueRes.rescued, true);
   assert.strictEqual(rescueRes.clinic, "Klinik Desa");
   assert.strictEqual(rescueRes.penalty, 500);
@@ -147,7 +153,11 @@ test("survivalVitals - checkAndRescueDeadEnd rescues player in total dead-end st
   assert.strictEqual(deadEndSurvival.sukamajuCoins, 500);
   assert.ok(updatedData);
   assert.strictEqual(updatedData.currentLocation, "desa");
-  assert.deepStrictEqual(debitedSurvival, { userId: "deadUser", field: "sukamajuCoins", amount: 500 });
+  assert.deepStrictEqual(debitedSurvival, {
+    userId: "deadUser",
+    field: "sukamajuCoins",
+    amount: 500,
+  });
 
   // Kasus penyelamatan di Kota (potong 50 NC)
   const deadEndCity = {
@@ -159,13 +169,20 @@ test("survivalVitals - checkAndRescueDeadEnd rescues player in total dead-end st
     currentLocation: "kota",
     sukamajuCoins: 1000,
   };
-  const cityRescueRes = await survivalVitals.checkAndRescueDeadEnd("cityUser", deadEndCity);
+  const cityRescueRes = await survivalVitals.checkAndRescueDeadEnd(
+    "cityUser",
+    deadEndCity,
+  );
   assert.strictEqual(cityRescueRes.rescued, true);
   assert.strictEqual(cityRescueRes.clinic, "RS Kota");
   assert.strictEqual(cityRescueRes.penalty, 50);
   assert.strictEqual(cityRescueRes.currencyType, "PD");
   assert.strictEqual(deadEndCity.currentLocation, "kota");
-  assert.deepStrictEqual(debitedProfile, { userId: "cityUser", field: "pratamaDollars", amount: 50 });
+  assert.deepStrictEqual(debitedProfile, {
+    userId: "cityUser",
+    field: "pratamaDollars",
+    amount: 50,
+  });
 
   // Kasus pemain sehat tidak di-rescue
   const healthySurvival = {
@@ -175,7 +192,10 @@ test("survivalVitals - checkAndRescueDeadEnd rescues player in total dead-end st
     thirst: 80,
     stamina: 80,
   };
-  const healthyRes = await survivalVitals.checkAndRescueDeadEnd("healthyUser", healthySurvival);
+  const healthyRes = await survivalVitals.checkAndRescueDeadEnd(
+    "healthyUser",
+    healthySurvival,
+  );
   assert.strictEqual(healthyRes.rescued, false);
 });
 
@@ -221,7 +241,8 @@ test("survivalVitals - checkAndApplyEnergyReset resets every 5 hours", async (t)
     return true;
   };
 
-  const firstReset = await survivalVitals.checkAndApplyEnergyReset("energyUser1");
+  const firstReset =
+    await survivalVitals.checkAndApplyEnergyReset("energyUser1");
   assert.strictEqual(firstReset.reset, true);
   assert.strictEqual(firstReset.stamina, 100);
   assert.strictEqual(userSurvivalData.stamina, 100);
@@ -229,16 +250,24 @@ test("survivalVitals - checkAndApplyEnergyReset resets every 5 hours", async (t)
 
   // 2. Cek setelah 1 jam (belum 5 jam) -> tidak boleh direset
   userSurvivalData.stamina = 40;
-  userSurvivalData.rpg_state.last_energy_reset = new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString();
-  const cooldownCheck = await survivalVitals.checkAndApplyEnergyReset("energyUser1");
+  userSurvivalData.rpg_state.last_energy_reset = new Date(
+    Date.now() - 1 * 60 * 60 * 1000,
+  ).toISOString();
+  const cooldownCheck =
+    await survivalVitals.checkAndApplyEnergyReset("energyUser1");
   assert.strictEqual(cooldownCheck.reset, false);
   assert.strictEqual(cooldownCheck.stamina, 40);
   assert.ok(cooldownCheck.nextResetInMs > 0);
-  assert.ok(cooldownCheck.formattedCountdown.includes("jam") || cooldownCheck.formattedCountdown.includes("menit"));
+  assert.ok(
+    cooldownCheck.formattedCountdown.includes("jam") ||
+      cooldownCheck.formattedCountdown.includes("menit"),
+  );
 
   // 3. Cek setelah 5 jam lewat -> stamina direset kembali ke 100
   userSurvivalData.stamina = 15;
-  userSurvivalData.rpg_state.last_energy_reset = new Date(Date.now() - 5.5 * 60 * 60 * 1000).toISOString();
+  userSurvivalData.rpg_state.last_energy_reset = new Date(
+    Date.now() - 5.5 * 60 * 60 * 1000,
+  ).toISOString();
   const dueReset = await survivalVitals.checkAndApplyEnergyReset("energyUser1");
   assert.strictEqual(dueReset.reset, true);
   assert.strictEqual(dueReset.stamina, 100);
@@ -282,7 +311,10 @@ test("survivalVitals - consumeEnergyOrVitals with 1.5x hunger and thirst fallbac
     return true;
   };
 
-  const spendNormal = await survivalVitals.consumeEnergyOrVitals("vitUser1", 20);
+  const spendNormal = await survivalVitals.consumeEnergyOrVitals(
+    "vitUser1",
+    20,
+  );
   assert.strictEqual(spendNormal.ok, true);
   assert.strictEqual(spendNormal.usedVitalsFallback, false);
   assert.strictEqual(spendNormal.staminaSpent, 20);
@@ -295,7 +327,10 @@ test("survivalVitals - consumeEnergyOrVitals with 1.5x hunger and thirst fallbac
   user1.hunger = 80;
   user1.thirst = 80;
 
-  const spendFallback = await survivalVitals.consumeEnergyOrVitals("vitUser1", 20);
+  const spendFallback = await survivalVitals.consumeEnergyOrVitals(
+    "vitUser1",
+    20,
+  );
   assert.strictEqual(spendFallback.ok, true);
   assert.strictEqual(spendFallback.usedVitalsFallback, true);
   assert.strictEqual(spendFallback.staminaSpent, 0);
@@ -311,7 +346,10 @@ test("survivalVitals - consumeEnergyOrVitals with 1.5x hunger and thirst fallbac
   user1.hunger = 50;
   user1.thirst = 50;
 
-  const spendPartial = await survivalVitals.consumeEnergyOrVitals("vitUser1", 20);
+  const spendPartial = await survivalVitals.consumeEnergyOrVitals(
+    "vitUser1",
+    20,
+  );
   assert.strictEqual(spendPartial.ok, true);
   assert.strictEqual(spendPartial.usedVitalsFallback, true);
   assert.strictEqual(spendPartial.staminaSpent, 10);
@@ -326,7 +364,10 @@ test("survivalVitals - consumeEnergyOrVitals with 1.5x hunger and thirst fallbac
   user1.hunger = 0;
   user1.thirst = 0;
 
-  const spendExhausted = await survivalVitals.consumeEnergyOrVitals("vitUser1", 20);
+  const spendExhausted = await survivalVitals.consumeEnergyOrVitals(
+    "vitUser1",
+    20,
+  );
   assert.strictEqual(spendExhausted.ok, false);
   assert.strictEqual(spendExhausted.reason, "completely_exhausted");
 });

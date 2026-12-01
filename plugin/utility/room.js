@@ -114,7 +114,10 @@ module.exports = {
       try {
         room = await UserRoom.findOne({ userId: targetUser.id });
       } catch (err) {
-        logger.error("[room:execute] Operasi database gagal: " + (err?.message || err), err);
+        logger.error(
+          "[room:execute] Operasi database gagal: " + (err?.message || err),
+          err,
+        );
       }
 
       if (!room) {
@@ -203,7 +206,10 @@ module.exports = {
         room.changed("guestbook", true);
         await room.save({ fields: ["guestbook", "likesCount"] });
       } catch (err) {
-        logger.error("[room:execute] Operasi database gagal: " + (err?.message || err), err);
+        logger.error(
+          "[room:execute] Operasi database gagal: " + (err?.message || err),
+          err,
+        );
       }
 
       const payload = buildContainerV2({
@@ -239,7 +245,11 @@ module.exports = {
       try {
         await cacheManager.incrementUserSurvival(targetUser.id, "stamina", 20);
       } catch (err) {
-        logger.error("[room:execute] Mutasi saldo ekonomi/survival gagal: " + (err?.message || err), err);
+        logger.error(
+          "[room:execute] Mutasi saldo ekonomi/survival gagal: " +
+            (err?.message || err),
+          err,
+        );
       }
 
       const payload = buildContainerV2({
@@ -279,7 +289,10 @@ module.exports = {
       try {
         room = await UserRoom.findOne({ userId: user.id });
       } catch (err) {
-        logger.error("[room:execute] Operasi database gagal: " + (err?.message || err), err);
+        logger.error(
+          "[room:execute] Operasi database gagal: " + (err?.message || err),
+          err,
+        );
       }
 
       if (!room) {
@@ -304,12 +317,30 @@ module.exports = {
       // Tentukan ikon furnitur
       let itemIcon = "🛋️";
       const lowerName = itemName.toLowerCase();
-      if (lowerName.includes("bed") || lowerName.includes("kasur")) itemIcon = "🛏️";
-      else if (lowerName.includes("desk") || lowerName.includes("meja kerja") || lowerName.includes("komputer")) itemIcon = "🖥️";
-      else if (lowerName.includes("table") || lowerName.includes("meja")) itemIcon = "🍵";
-      else if (lowerName.includes("plant") || lowerName.includes("bonsai") || lowerName.includes("tanaman")) itemIcon = "🪴";
-      else if (lowerName.includes("synth") || lowerName.includes("piano") || lowerName.includes("musik")) itemIcon = "🎹";
-      else if (lowerName.includes("sofa") || lowerName.includes("kursi")) itemIcon = "🛋️";
+      if (lowerName.includes("bed") || lowerName.includes("kasur"))
+        itemIcon = "🛏️";
+      else if (
+        lowerName.includes("desk") ||
+        lowerName.includes("meja kerja") ||
+        lowerName.includes("komputer")
+      )
+        itemIcon = "🖥️";
+      else if (lowerName.includes("table") || lowerName.includes("meja"))
+        itemIcon = "🍵";
+      else if (
+        lowerName.includes("plant") ||
+        lowerName.includes("bonsai") ||
+        lowerName.includes("tanaman")
+      )
+        itemIcon = "🪴";
+      else if (
+        lowerName.includes("synth") ||
+        lowerName.includes("piano") ||
+        lowerName.includes("musik")
+      )
+        itemIcon = "🎹";
+      else if (lowerName.includes("sofa") || lowerName.includes("kursi"))
+        itemIcon = "🛋️";
       else itemIcon = "📦";
 
       let buffer;

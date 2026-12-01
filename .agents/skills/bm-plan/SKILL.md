@@ -24,6 +24,7 @@ Keterampilan perencanaan terstruktur berbasis fase dari Buildomator untuk memeca
 ## 📋 Langkah 1: Perencanaan Fase (`plan-phase`)
 
 Saat merencanakan fase baru:
+
 1. **Identifikasi Kebutuhan Inti**: Apa tujuan utama fase ini?
 2. **Catat Keputusan Desain (Architectural Decisions)**:
    - Beri tag `(D-01)`, `(D-02)` pada keputusan arsitektur (misal: "D-01: Menggunakan Redis hash untuk cache state per guild").
@@ -48,6 +49,7 @@ Saat merencanakan fase baru:
 ## 🔍 Langkah 3: Verifikasi Ketat (`verify-work`)
 
 Sebelum menandai fase selesai, jalankan:
+
 1. `npm run verify:drift` (pemeriksaan kepatuhan konvensi dan drift kode).
 2. `npm run test:requires` (integritas modul require).
 3. `npm run lint` (standar penulisan kode).

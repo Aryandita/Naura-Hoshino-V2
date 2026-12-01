@@ -1,9 +1,16 @@
 ﻿"use strict";
 
 const fs = require("node:fs");
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
+const {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  AttachmentBuilder,
+} = require("discord.js");
 const ui = require("../../../src/config/ui");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 
 const rewards = {
   pemula: { coin: 50, score: 10, time: 20000, color: "#00FF00" },
@@ -117,19 +124,57 @@ function generateMath(difficulty) {
 }
 
 const wordleWords = [
-  "MOBIL", "MOTOR", "LAMPU", "BUNGA", "PINTU", "KAPAL", "PESAN", "SURAT",
-  "BULAN", "KASUR", "LEMAR", "HUTAN", "POHON", "PASIR", "SINGA", "MACAN",
-  "ELANG", "BEBEK", "KATAK", "BADAK", "KAMAR", "KASIR", "PAGAR",
+  "MOBIL",
+  "MOTOR",
+  "LAMPU",
+  "BUNGA",
+  "PINTU",
+  "KAPAL",
+  "PESAN",
+  "SURAT",
+  "BULAN",
+  "KASUR",
+  "LEMAR",
+  "HUTAN",
+  "POHON",
+  "PASIR",
+  "SINGA",
+  "MACAN",
+  "ELANG",
+  "BEBEK",
+  "KATAK",
+  "BADAK",
+  "KAMAR",
+  "KASIR",
+  "PAGAR",
 ];
 
 const anagramDB = {
   mudah: [
-    "PINTU", "MEJA", "KASUR", "MOBIL", "MOTOR", "BOTOL", "KIPAS", "KAPAL",
-    "BUKU", "PENA", "SABUN", "AYAM", "SAPI", "KUDA",
+    "PINTU",
+    "MEJA",
+    "KASUR",
+    "MOBIL",
+    "MOTOR",
+    "BOTOL",
+    "KIPAS",
+    "KAPAL",
+    "BUKU",
+    "PENA",
+    "SABUN",
+    "AYAM",
+    "SAPI",
+    "KUDA",
   ],
   sulit: [
-    "ASTRONOT", "KOMPUTER", "TELEVISI", "MIKROSKOP", "HELIKOPTER",
-    "METEOROLOGI", "KONSTITUSI", "UNIVERSITAS",
+    "ASTRONOT",
+    "KOMPUTER",
+    "TELEVISI",
+    "MIKROSKOP",
+    "HELIKOPTER",
+    "METEOROLOGI",
+    "KONSTITUSI",
+    "UNIVERSITAS",
   ],
 };
 
@@ -389,14 +434,33 @@ async function showMinigameIntro(interaction, subcommand, onStart) {
     });
 
     if (confirmation.customId === `mg_intro_cancel_${interaction.user.id}`) {
-      await confirmation.update(buildContainerV2({ accentColorHex: "#EF4444", authorName: "Naura Minigames", title: "Permainan Dibatalkan", description: "Permainan dibatalkan. Panggil Naura lagi jika kamu sudah siap bermain ya!", footerText: ui.getFooter("core") }));
+      await confirmation.update(
+        buildContainerV2({
+          accentColorHex: "#EF4444",
+          authorName: "Naura Minigames",
+          title: "Permainan Dibatalkan",
+          description:
+            "Permainan dibatalkan. Panggil Naura lagi jika kamu sudah siap bermain ya!",
+          footerText: ui.getFooter("core"),
+        }),
+      );
       return;
     }
 
     await confirmation.deferUpdate();
     return onStart();
   } catch (e) {
-    await interaction.editReply(buildContainerV2({ accentColorHex: "#F59E0B", authorName: "Naura Minigames", title: "Waktu Habis", description: "Waktu konfirmasi habis. Permainan dibatalkan otomatis.", footerText: ui.getFooter("core") })).catch(() => {});
+    await interaction
+      .editReply(
+        buildContainerV2({
+          accentColorHex: "#F59E0B",
+          authorName: "Naura Minigames",
+          title: "Waktu Habis",
+          description: "Waktu konfirmasi habis. Permainan dibatalkan otomatis.",
+          footerText: ui.getFooter("core"),
+        }),
+      )
+      .catch(() => {});
   }
 }
 
@@ -411,4 +475,3 @@ module.exports = {
   MINIGAME_INFOS,
   showMinigameIntro,
 };
-

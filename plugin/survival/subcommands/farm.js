@@ -3,7 +3,7 @@
 /**
  * @module farm
  * @description Subcommand /survival farm - Sistem pertanian hidroponik greenhouse dengan siklus tanam.
- * 
+ *
  * Fitur Utama:
  * - Plot management (tanam, siram, panen)
  * - Growth timer dengan time advancement
@@ -31,9 +31,7 @@ const {
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const greenhouseEngine = require("../../../src/survival/engines/greenhouseEngine");
-const {
-  CROP_SEEDS,
-} = require("../../../src/survival/data/cropSeeds");
+const { CROP_SEEDS } = require("../../../src/survival/data/cropSeeds");
 const canvasWorkerPool = require("../../../src/canvas/canvasWorkerPool");
 
 // ============================================================================
@@ -84,12 +82,18 @@ module.exports = {
       const files = [];
 
       try {
-        const cardBuffer = await canvasWorkerPool.execute("renderGreenhouse", gh);
+        const cardBuffer = await canvasWorkerPool.execute(
+          "renderGreenhouse",
+          gh,
+        );
         files.push(
           new AttachmentBuilder(cardBuffer, { name: "greenhouse_status.png" }),
         );
       } catch (err) {
-        logger.warn("[farm:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[farm:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const slotSummaries = gh.slots
@@ -315,7 +319,9 @@ module.exports = {
           ``,
           `📦 **Hasil Panen:** \`${res.item.amount}x\` **${res.item.name}**`,
           `⭐ **Bonus XP:** \`+${res.xpYield} XP\``,
-          res.wasFertilized ? `${ui.getEmoji("ai_sparkle") || "✨"} _Bonus Pupuk Bio-Elektrolit Aktif!_` : ``,
+          res.wasFertilized
+            ? `${ui.getEmoji("ai_sparkle") || "✨"} _Bonus Pupuk Bio-Elektrolit Aktif!_`
+            : ``,
           ``,
           `> *Bahan mentah ini siap diolah di Kafe (\`/survival cafe cook\`) atau dijual!*`,
         ]
@@ -368,15 +374,18 @@ module.exports = {
       if (!res.success) {
         let msg = "Gagal melakukan persilangan benih.";
         if (res.reason === "NOT_ADJACENT") {
-          msg = "Dua petak harus berdampingan langsung (misalnya Slot 1 dan Slot 2).";
+          msg =
+            "Dua petak harus berdampingan langsung (misalnya Slot 1 dan Slot 2).";
         } else if (res.reason === "NOT_MATURE") {
-          msg = "Kedua tanaman harus sudah matang sempurna 100% untuk disilangkan!";
+          msg =
+            "Kedua tanaman harus sudah matang sempurna 100% untuk disilangkan!";
         } else if (res.reason === "SAME_SPECIES") {
           msg = "Persilangan membutuhkan dua jenis tanaman yang berbeda!";
         } else if (res.reason === "SLOT_EMPTY") {
           msg = "Salah satu atau kedua petak masih kosong!";
         } else if (res.reason === "NO_COMPATIBLE_RECIPE") {
-          msg = "Kombinasi kedua tanaman ini tidak menghasilkan varietas hibrida yang kompatibel.";
+          msg =
+            "Kombinasi kedua tanaman ini tidak menghasilkan varietas hibrida yang kompatibel.";
         }
 
         const payload = buildErrorContainerV2({
@@ -411,14 +420,20 @@ module.exports = {
       const farmWebhook = require("../../../src/services/farmNotificationWebhook");
 
       if (webhookUrl) {
-        if (webhookUrl.toLowerCase() === "hapus" || webhookUrl.toLowerCase() === "delete") {
+        if (
+          webhookUrl.toLowerCase() === "hapus" ||
+          webhookUrl.toLowerCase() === "delete"
+        ) {
           await farmWebhook.deleteWebhook(userId);
           const payload = buildContainerV2({
             accentColorHex: "#EF4444",
             authorName: "NOTIFIKASI PANEN GREENHOUSE",
             title: "🗑️ Webhook Berhasil Dihapus",
-            description: "Webhook notifikasi panen kamu telah dihapus. Kamu tidak akan lagi menerima peringatan eksternal saat tanaman matang.",
-            buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", userId)],
+            description:
+              "Webhook notifikasi panen kamu telah dihapus. Kamu tidak akan lagi menerima peringatan eksternal saat tanaman matang.",
+            buttonsRow: [
+              survivalUI.buildSurvivalActionRow("gathering", userId),
+            ],
             footerText: ui.getFooter("survival"),
           });
           return sendResponse(payload, true);

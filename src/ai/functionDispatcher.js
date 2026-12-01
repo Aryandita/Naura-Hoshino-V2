@@ -13,7 +13,10 @@ function safeParseDuration(str) {
       const parsed = parseDuration(str);
       if (parsed) return parsed;
     } catch (e) {
-      logger.debug("[functionDispatcher:safeParseDuration] Parsing data gagal, menggunakan fallback: " + (e?.message || e));
+      logger.debug(
+        "[functionDispatcher:safeParseDuration] Parsing data gagal, menggunakan fallback: " +
+          (e?.message || e),
+      );
     }
   }
   const match = String(str)
@@ -194,14 +197,22 @@ const tools = [
  */
 function validateFunctionArgs(name, args = {}) {
   const tool = tools.find((t) => t.name === name);
-  if (!tool) return { valid: false, error: `Function "${name}" tidak ditemukan dalam deklarasi tools.` };
+  if (!tool)
+    return {
+      valid: false,
+      error: `Function "${name}" tidak ditemukan dalam deklarasi tools.`,
+    };
 
   const schema = tool.parameters;
   if (!schema) return { valid: true, sanitizedArgs: args };
 
   const required = schema.required || [];
   for (const field of required) {
-    if (args[field] === undefined || args[field] === null || args[field] === "") {
+    if (
+      args[field] === undefined ||
+      args[field] === null ||
+      args[field] === ""
+    ) {
       return {
         valid: false,
         error: `Parameter wajib '${field}' hilang untuk fungsi '${name}'.`,
@@ -286,7 +297,9 @@ async function dispatchFunction(name, rawArgs, message) {
         reputation: profile?.reputation || 0,
         characterClass: profile?.characterClass || "None",
         isPremium: Boolean(
-          profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date(),
+          profile?.isPremium &&
+          profile?.premiumUntil &&
+          new Date(profile.premiumUntil) > new Date(),
         ),
         language: profile?.language || "id",
       };
@@ -545,7 +558,9 @@ async function dispatchFunction(name, rawArgs, message) {
 
       const profile = await cacheManager.getUserProfile(userId);
       const isVIP = Boolean(
-        profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date(),
+        profile?.isPremium &&
+        profile?.premiumUntil &&
+        new Date(profile.premiumUntil) > new Date(),
       );
 
       const rewardFragments = isVIP ? 350 : 200;
@@ -596,7 +611,8 @@ async function dispatchFunction(name, rawArgs, message) {
         return {
           status: "empty",
           harvestedCount: 0,
-          message: "Belum ada tanaman yang siap dipanen di kebun hidroponikmu saat ini.",
+          message:
+            "Belum ada tanaman yang siap dipanen di kebun hidroponikmu saat ini.",
         };
       }
 
@@ -606,7 +622,9 @@ async function dispatchFunction(name, rawArgs, message) {
         const res = await greenhouseEngine.harvestSlot(userId, slot.slotIndex);
         if (res && res.success) {
           totalHarvested++;
-          harvestedItems.push(`${res.harvestItem?.name || "Hasil Panen"} x${res.harvestItem?.amount || 1}`);
+          harvestedItems.push(
+            `${res.harvestItem?.name || "Hasil Panen"} x${res.harvestItem?.amount || 1}`,
+          );
         }
       }
 
@@ -621,7 +639,10 @@ async function dispatchFunction(name, rawArgs, message) {
     // 10. CHECK OMIKUJI
     if (name === "check_omikuji") {
       const astralService = require("../services/astralService");
-      const result = await astralService.drawDailyOmikuji(userId, author.username || "Pengelana");
+      const result = await astralService.drawDailyOmikuji(
+        userId,
+        author.username || "Pengelana",
+      );
 
       return {
         status: "success",
@@ -664,7 +685,8 @@ async function dispatchFunction(name, rawArgs, message) {
 
       const rarities = ["common", "uncommon", "rare", "epic", "legendary"];
       const types = ["weapon", "armor", "accessory", "material", "consumable"];
-      const randomRarity = rarities[Math.floor(Math.random() * rarities.length)];
+      const randomRarity =
+        rarities[Math.floor(Math.random() * rarities.length)];
       const randomType = types[Math.floor(Math.random() * types.length)];
 
       return {

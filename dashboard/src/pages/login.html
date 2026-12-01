@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Autentikasi Diperlukan | Naura Hoshino OS</title>
-    <meta name="description" content="Banner gerbang masuk Naura Hoshino OS. Silakan login menggunakan akun Discord resmi untuk mengakses profil dan pengaturan." />
+    <meta
+      name="description"
+      content="Banner gerbang masuk Naura Hoshino OS. Silakan login menggunakan akun Discord resmi untuk mengakses profil dan pengaturan."
+    />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,8 +26,8 @@
         --login-card: rgba(18, 24, 38, 0.78);
         --login-card-border: rgba(255, 182, 193, 0.18);
         --login-accent: #f472b6;
-        --login-blurple: #5865F2;
-        --login-blurple-hover: #4752C4;
+        --login-blurple: #5865f2;
+        --login-blurple-hover: #4752c4;
       }
 
       body {
@@ -32,11 +35,19 @@
         padding: 0;
         min-height: 100dvh;
         background-color: var(--login-bg);
-        background-image: 
-          radial-gradient(ellipse 60% 40% at 50% 10%, rgba(244, 114, 182, 0.08), transparent 70%),
-          radial-gradient(circle at 85% 85%, rgba(88, 101, 242, 0.05), transparent 50%);
+        background-image:
+          radial-gradient(
+            ellipse 60% 40% at 50% 10%,
+            rgba(244, 114, 182, 0.08),
+            transparent 70%
+          ),
+          radial-gradient(
+            circle at 85% 85%,
+            rgba(88, 101, 242, 0.05),
+            transparent 50%
+          );
         color: var(--text-primary, #ffffff);
-        font-family: 'Outfit', sans-serif;
+        font-family: "Outfit", sans-serif;
         display: flex;
         flex-direction: column;
       }
@@ -57,7 +68,9 @@
         background: var(--login-card);
         border: 1px solid var(--login-card-border);
         border-radius: var(--r-2xl, 20px);
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow:
+          0 25px 50px -12px rgba(0, 0, 0, 0.7),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         overflow: hidden;
@@ -85,7 +98,7 @@
         background: rgba(244, 114, 182, 0.12);
         border: 1px solid rgba(244, 114, 182, 0.3);
         border-radius: 9999px;
-        font-family: 'JetBrains Mono', monospace;
+        font-family: "JetBrains Mono", monospace;
         font-size: 11px;
         font-weight: 700;
         color: var(--login-accent);
@@ -95,7 +108,7 @@
 
       .login-title {
         margin: 0 0 10px;
-        font-family: 'Orbitron', sans-serif;
+        font-family: "Orbitron", sans-serif;
         font-size: clamp(22px, 3.5vw, 28px);
         font-weight: 700;
         letter-spacing: 0.5px;
@@ -145,7 +158,9 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        transition: border-color 0.2s ease, transform 0.2s ease;
+        transition:
+          border-color 0.2s ease,
+          transform 0.2s ease;
       }
 
       .benefit-item:hover {
@@ -191,7 +206,7 @@
         color: #ffffff;
         border: none;
         border-radius: var(--r-lg, 12px);
-        font-family: 'Outfit', sans-serif;
+        font-family: "Outfit", sans-serif;
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
@@ -200,7 +215,10 @@
         justify-content: center;
         gap: 10px;
         text-decoration: none;
-        transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        transition:
+          background-color 0.2s ease,
+          transform 0.15s ease,
+          box-shadow 0.2s ease;
         box-shadow: 0 4px 14px rgba(88, 101, 242, 0.35);
       }
 
@@ -220,7 +238,8 @@
         flex-wrap: wrap;
       }
 
-      .btn-back-home, .btn-explore-public {
+      .btn-back-home,
+      .btn-explore-public {
         flex: 1;
         min-height: 44px;
         padding: 0 16px;
@@ -238,7 +257,8 @@
         transition: all 0.2s ease;
       }
 
-      .btn-back-home:hover, .btn-explore-public:hover {
+      .btn-back-home:hover,
+      .btn-explore-public:hover {
         background: rgba(255, 255, 255, 0.08);
         border-color: rgba(255, 255, 255, 0.2);
         color: #ffffff;
@@ -278,17 +298,26 @@
           </div>
 
           <h1 class="login-title">
-            <i class="fa-solid fa-lock" style="color:var(--login-accent); font-size:22px;"></i>
+            <i
+              class="fa-solid fa-lock"
+              style="color: var(--login-accent); font-size: 22px"
+            ></i>
             Gerbang Akses Akun
           </h1>
 
           <p class="login-subtitle" id="loginDescText">
-            Halaman ini terhubung langsung dengan sistem akun petualang Naura Hoshino. Silakan hubungkan akun Discord kamu untuk melanjutkan.
+            Halaman ini terhubung langsung dengan sistem akun petualang Naura
+            Hoshino. Silakan hubungkan akun Discord kamu untuk melanjutkan.
           </p>
 
           <div class="target-route-alert" id="targetRouteAlert">
-            <i class="fa-solid fa-compass" style="color:var(--login-accent);"></i>
-            <span id="targetRouteNotice">Tujuan: Menuju ke halaman yang dilindungi.</span>
+            <i
+              class="fa-solid fa-compass"
+              style="color: var(--login-accent)"
+            ></i>
+            <span id="targetRouteNotice"
+              >Tujuan: Menuju ke halaman yang dilindungi.</span
+            >
           </div>
         </header>
 
@@ -299,7 +328,10 @@
                 <i class="fa-solid fa-id-badge"></i>
               </div>
               <div class="benefit-title">Profil & Identitas</div>
-              <div class="benefit-desc">Sinkronisasi data petualang, ras, dan statistik karakter RPG secara aman.</div>
+              <div class="benefit-desc">
+                Sinkronisasi data petualang, ras, dan statistik karakter RPG
+                secara aman.
+              </div>
             </div>
 
             <div class="benefit-item">
@@ -307,7 +339,10 @@
                 <i class="fa-solid fa-vault"></i>
               </div>
               <div class="benefit-title">Kas Dompet & Bank</div>
-              <div class="benefit-desc">Akses saldo Naura Coins (NC), Star Fragments (NSF), serta inventaris tas.</div>
+              <div class="benefit-desc">
+                Akses saldo Naura Coins (NC), Star Fragments (NSF), serta
+                inventaris tas.
+              </div>
             </div>
 
             <div class="benefit-item">
@@ -315,13 +350,20 @@
                 <i class="fa-solid fa-trophy"></i>
               </div>
               <div class="benefit-title">34 Trofi Pencapaian</div>
-              <div class="benefit-desc">Pantau progres lencana langka, gelar prestisius, dan hadiah kuponmu.</div>
+              <div class="benefit-desc">
+                Pantau progres lencana langka, gelar prestisius, dan hadiah
+                kuponmu.
+              </div>
             </div>
           </div>
 
           <div class="login-actions-group">
-            <a href="/auth/discord" class="btn-discord-primary" id="btnContinueDiscord">
-              <i class="fa-brands fa-discord" style="font-size:18px;"></i>
+            <a
+              href="/auth/discord"
+              class="btn-discord-primary"
+              id="btnContinueDiscord"
+            >
+              <i class="fa-brands fa-discord" style="font-size: 18px"></i>
               <span>Lanjutkan Login dengan Discord</span>
             </a>
 
@@ -339,11 +381,10 @@
 
           <footer class="login-footer-security">
             <span>
-              <i class="fa-solid fa-shield-cat"></i> OAuth 2.0 Resmi Discord Inc.
+              <i class="fa-solid fa-shield-cat"></i> OAuth 2.0 Resmi Discord
+              Inc.
             </span>
-            <span>
-              Sesi terenkripsi & aman
-            </span>
+            <span> Sesi terenkripsi & aman </span>
           </footer>
         </section>
       </div>
@@ -352,68 +393,73 @@
     <script src="/src/js/sharedNav.js"></script>
     <script src="/js/theme-switcher.js"></script>
     <script>
-      (function() {
-        'use strict';
+      (function () {
+        "use strict";
         const urlParams = new URLSearchParams(window.location.search);
-        const redirectParam = urlParams.get('redirect') || urlParams.get('returnTo') || '';
-        const failedParam = urlParams.get('failed');
+        const redirectParam =
+          urlParams.get("redirect") || urlParams.get("returnTo") || "";
+        const failedParam = urlParams.get("failed");
 
-        const noticeEl = document.getElementById('targetRouteNotice');
-        const descEl = document.getElementById('loginDescText');
-        const discordBtn = document.getElementById('btnContinueDiscord');
+        const noticeEl = document.getElementById("targetRouteNotice");
+        const descEl = document.getElementById("loginDescText");
+        const discordBtn = document.getElementById("btnContinueDiscord");
 
         if (discordBtn && redirectParam) {
-          discordBtn.href = '/auth/discord?returnTo=' + encodeURIComponent(redirectParam);
+          discordBtn.href =
+            "/auth/discord?returnTo=" + encodeURIComponent(redirectParam);
         }
 
         const ROUTE_INFO = {
-          '/profile': {
-            name: 'Profil Lengkap Petualang',
-            desc: 'Kamu sedang membuka Halaman Profil Petualang. Masuk ke akun Discord resmi untuk melihat identitas, statistik RPG, vitals, dan seluruh 34 trofi pencapaianmu.'
+          "/profile": {
+            name: "Profil Lengkap Petualang",
+            desc: "Kamu sedang membuka Halaman Profil Petualang. Masuk ke akun Discord resmi untuk melihat identitas, statistik RPG, vitals, dan seluruh 34 trofi pencapaianmu.",
           },
-          '/settings': {
-            name: 'Pengaturan Server',
-            desc: 'Kamu sedang menuju ke Pengaturan Server. Masuk dengan akun Discord untuk mengelola konfigurasi bot dan izin servermu.'
+          "/settings": {
+            name: "Pengaturan Server",
+            desc: "Kamu sedang menuju ke Pengaturan Server. Masuk dengan akun Discord untuk mengelola konfigurasi bot dan izin servermu.",
           },
-          '/portfolio': {
-            name: 'Creator Portfolio & Showcase',
-            desc: 'Masuk dengan akun Discord untuk melihat dan mengelola kartu portofolio petualangmu.'
+          "/portfolio": {
+            name: "Creator Portfolio & Showcase",
+            desc: "Masuk dengan akun Discord untuk melihat dan mengelola kartu portofolio petualangmu.",
           },
-          '/inventory': {
-            name: 'Tas & Inventaris Barang',
-            desc: 'Masuk dengan akun Discord untuk mengelola item, peralatan tempa, dan komoditas petualang.'
+          "/inventory": {
+            name: "Tas & Inventaris Barang",
+            desc: "Masuk dengan akun Discord untuk mengelola item, peralatan tempa, dan komoditas petualang.",
           },
-          '/music': {
-            name: 'Music Hub Player',
-            desc: 'Masuk dengan akun Discord untuk mengontrol pemutar musik Poru v5 dan soundboard.'
+          "/music": {
+            name: "Music Hub Player",
+            desc: "Masuk dengan akun Discord untuk mengontrol pemutar musik Poru v5 dan soundboard.",
           },
-          '/tickets': {
-            name: 'Sistem Tiket Bantuan',
-            desc: 'Masuk dengan akun Discord untuk melihat transkrip dan status tiket dukunganmu.'
-          }
+          "/tickets": {
+            name: "Sistem Tiket Bantuan",
+            desc: "Masuk dengan akun Discord untuk melihat transkrip dan status tiket dukunganmu.",
+          },
         };
 
-        const cleanPath = redirectParam.split('?')[0];
+        const cleanPath = redirectParam.split("?")[0];
         const match = ROUTE_INFO[cleanPath];
 
         if (match) {
-          if (noticeEl) noticeEl.textContent = 'Halaman Tujuan: ' + match.name;
+          if (noticeEl) noticeEl.textContent = "Halaman Tujuan: " + match.name;
           if (descEl) descEl.textContent = match.desc;
         } else if (redirectParam) {
-          if (noticeEl) noticeEl.textContent = 'Halaman Tujuan: ' + redirectParam;
+          if (noticeEl)
+            noticeEl.textContent = "Halaman Tujuan: " + redirectParam;
         } else {
-          const alertEl = document.getElementById('targetRouteAlert');
-          if (alertEl) alertEl.style.display = 'none';
+          const alertEl = document.getElementById("targetRouteAlert");
+          if (alertEl) alertEl.style.display = "none";
         }
 
         if (failedParam) {
-          const banner = document.createElement('div');
-          banner.style.cssText = 'background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:10px 14px;border-radius:8px;font-size:12.5px;margin-top:12px;display:flex;align-items:center;gap:8px;';
-          banner.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Autentikasi Discord dibatalkan atau mengalami kegagalan. Silakan coba lagi.';
-          document.querySelector('.login-header-banner')?.appendChild(banner);
+          const banner = document.createElement("div");
+          banner.style.cssText =
+            "background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:10px 14px;border-radius:8px;font-size:12.5px;margin-top:12px;display:flex;align-items:center;gap:8px;";
+          banner.innerHTML =
+            '<i class="fa-solid fa-circle-exclamation"></i> Autentikasi Discord dibatalkan atau mengalami kegagalan. Silakan coba lagi.';
+          document.querySelector(".login-header-banner")?.appendChild(banner);
         }
       })();
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

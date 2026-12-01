@@ -3,7 +3,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { MessageFlags } = require("discord.js");
-const { attachAutoAcknowledgeGuard, wrapInteractionSafe } = require("./interactionCreate");
+const {
+  attachAutoAcknowledgeGuard,
+  wrapInteractionSafe,
+} = require("./interactionCreate");
 
 test("Auto-Acknowledge Guard - harus mengabaikan interaction yang null atau tidak memiliki deferReply", () => {
   const cleanup1 = attachAutoAcknowledgeGuard(null);

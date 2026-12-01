@@ -1,4 +1,8 @@
-const { SlashCommandBuilder, MessageFlags, AttachmentBuilder } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  MessageFlags,
+  AttachmentBuilder,
+} = require("discord.js");
 const { logger } = require("../../src/managers/logger");
 const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
 const ui = require("../../src/config/ui");
@@ -83,7 +87,9 @@ module.exports = {
         payload.imageURL = "attachment://ship_card.png";
       }
     } catch (err) {
-      logger.warn("[ship:execute] Render visual canvas gagal: " + (err?.message || err));
+      logger.warn(
+        "[ship:execute] Render visual canvas gagal: " + (err?.message || err),
+      );
     }
 
     await interaction.reply({ ...payload, files });

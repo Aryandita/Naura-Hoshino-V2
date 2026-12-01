@@ -3,7 +3,17 @@
 const { createCanvas, loadImage, runWithLimit } = require("./canvasRuntime");
 const { logger } = require("../managers/logger");
 
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -65,7 +75,17 @@ async function renderServerInfo(payload = {}) {
     ctx.fillRect(0, 0, W, H);
 
     // Frame Border
-    drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 18, null, "rgba(255, 255, 255, 0.08)", 1.5);
+    drawRoundedRect(
+      ctx,
+      14,
+      14,
+      W - 28,
+      H - 28,
+      18,
+      null,
+      "rgba(255, 255, 255, 0.08)",
+      1.5,
+    );
 
     // 2. Guild Icon (Kiri: 110 x 110)
     const iconX = 45;
@@ -78,19 +98,38 @@ async function renderServerInfo(payload = {}) {
         const img = await loadImage(guildIconURL);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, iconSize / 2, 0, Math.PI * 2);
+        ctx.arc(
+          iconX + iconSize / 2,
+          iconY + iconSize / 2,
+          iconSize / 2,
+          0,
+          Math.PI * 2,
+        );
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(img, iconX, iconY, iconSize, iconSize);
         ctx.restore();
         iconDrawn = true;
       } catch (err) {
-        logger.warn("[serverinfoCanvas:renderServerInfo] Guild icon fallback: " + (err?.message || err));
+        logger.warn(
+          "[serverinfoCanvas:renderServerInfo] Guild icon fallback: " +
+            (err?.message || err),
+        );
       }
     }
 
     if (!iconDrawn) {
-      drawRoundedRect(ctx, iconX, iconY, iconSize, iconSize, 55, "#1e1b4b", "#5865f2", 2);
+      drawRoundedRect(
+        ctx,
+        iconX,
+        iconY,
+        iconSize,
+        iconSize,
+        55,
+        "#1e1b4b",
+        "#5865f2",
+        2,
+      );
       ctx.fillStyle = "#5865f2";
       ctx.font = "bold 44px sans-serif";
       ctx.textAlign = "center";
@@ -101,7 +140,13 @@ async function renderServerInfo(payload = {}) {
     // Outer Icon Ring
     ctx.save();
     ctx.beginPath();
-    ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, iconSize / 2 + 5, 0, Math.PI * 2);
+    ctx.arc(
+      iconX + iconSize / 2,
+      iconY + iconSize / 2,
+      iconSize / 2 + 5,
+      0,
+      Math.PI * 2,
+    );
     ctx.strokeStyle = "rgba(88, 101, 242, 0.5)";
     ctx.lineWidth = 2.5;
     ctx.stroke();
@@ -109,7 +154,17 @@ async function renderServerInfo(payload = {}) {
 
     // 3. Guild Identity
     const infoX = 180;
-    drawRoundedRect(ctx, infoX, 40, 150, 24, 6, "rgba(88, 101, 242, 0.2)", "#5865f2", 1);
+    drawRoundedRect(
+      ctx,
+      infoX,
+      40,
+      150,
+      24,
+      6,
+      "rgba(88, 101, 242, 0.2)",
+      "#5865f2",
+      1,
+    );
     ctx.fillStyle = "#818cf8";
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.fillText("✦ DISCORD SERVER", infoX + 12, 56);
@@ -120,16 +175,34 @@ async function renderServerInfo(payload = {}) {
 
     ctx.fillStyle = "#94a3b8";
     ctx.font = "13px Inter, sans-serif";
-    ctx.fillText(`👑 Owner: ${ownerName} • 🗓️ Dibuat: ${createdAt}`, infoX, 122);
+    ctx.fillText(
+      `👑 Owner: ${ownerName} • 🗓️ Dibuat: ${createdAt}`,
+      infoX,
+      122,
+    );
 
     ctx.fillStyle = "#64748b";
     ctx.font = "12px Inter, sans-serif";
-    ctx.fillText(`🔒 Verifikasi: ${verificationLevel} • 🚀 Boost Level: ${boostTier} (${boostCount} Boost)`, infoX, 144);
+    ctx.fillText(
+      `🔒 Verifikasi: ${verificationLevel} • 🚀 Boost Level: ${boostTier} (${boostCount} Boost)`,
+      infoX,
+      144,
+    );
 
     // 4. Metrics Grid (Bawah)
     const gridY = 180;
     const gridW = W - 90;
-    drawRoundedRect(ctx, 45, gridY, gridW, 110, 14, "rgba(15, 23, 42, 0.7)", "rgba(255, 255, 255, 0.08)", 1);
+    drawRoundedRect(
+      ctx,
+      45,
+      gridY,
+      gridW,
+      110,
+      14,
+      "rgba(15, 23, 42, 0.7)",
+      "rgba(255, 255, 255, 0.08)",
+      1,
+    );
 
     const colW = gridW / 4;
 
@@ -142,7 +215,11 @@ async function renderServerInfo(payload = {}) {
     ctx.fillText(`${memberCount.toLocaleString()}`, 45 + 24, gridY + 70);
     ctx.fillStyle = "#22c55e";
     ctx.font = "bold 12px Inter, sans-serif";
-    ctx.fillText(`🟢 ${onlineCount.toLocaleString()} Online`, 45 + 24, gridY + 92);
+    ctx.fillText(
+      `🟢 ${onlineCount.toLocaleString()} Online`,
+      45 + 24,
+      gridY + 92,
+    );
 
     // Col 2: Channels
     ctx.fillStyle = "#94a3b8";
@@ -180,7 +257,11 @@ async function renderServerInfo(payload = {}) {
     // Footer Watermark
     ctx.fillStyle = "rgba(148, 163, 184, 0.4)";
     ctx.font = "10px Inter, sans-serif";
-    ctx.fillText("NAURA HOSHINO V2 • GUILD TELEMETRY & SERVER SPOTLIGHT", 45, H - 20);
+    ctx.fillText(
+      "NAURA HOSHINO V2 • GUILD TELEMETRY & SERVER SPOTLIGHT",
+      45,
+      H - 20,
+    );
 
     return canvas.toBuffer("image/png");
   });
@@ -189,4 +270,3 @@ async function renderServerInfo(payload = {}) {
 module.exports = {
   renderServerInfo,
 };
-

@@ -50,15 +50,27 @@ describe("PlayerOnboardingEngine - Archetypes & Onboarding Flow", () => {
   });
 
   it("evaluateQuizAnswers() mengevaluasi pilihan kuis menjadi arketipe dan lokasi yang tepat", () => {
-    const resFarmer = evaluateQuizAnswers({ 1: "farmer", 2: "farmer", 3: "balai_desa" });
+    const resFarmer = evaluateQuizAnswers({
+      1: "farmer",
+      2: "farmer",
+      3: "balai_desa",
+    });
     assert.equal(resFarmer.archetypeKey, "farmer");
     assert.equal(resFarmer.locationKey, "balai_desa");
 
-    const resMiner = evaluateQuizAnswers({ 1: "miner", 2: "miner", 3: "tambang_gua" });
+    const resMiner = evaluateQuizAnswers({
+      1: "miner",
+      2: "miner",
+      3: "tambang_gua",
+    });
     assert.equal(resMiner.archetypeKey, "miner");
     assert.equal(resMiner.locationKey, "tambang_gua");
 
-    const resWarrior = evaluateQuizAnswers({ 1: "warrior", 2: "warrior", 3: "hutan_pinus" });
+    const resWarrior = evaluateQuizAnswers({
+      1: "warrior",
+      2: "warrior",
+      3: "hutan_pinus",
+    });
     assert.equal(resWarrior.archetypeKey, "warrior");
     assert.equal(resWarrior.locationKey, "hutan_pinus");
   });
@@ -73,7 +85,11 @@ describe("PlayerOnboardingEngine - Archetypes & Onboarding Flow", () => {
     assert.ok(stepPayload);
     assert.ok(stepPayload.components.length > 0);
 
-    const verdictPayload = renderQuizVerdict(mockUser, { 1: "farmer", 2: "farmer", 3: "balai_desa" });
+    const verdictPayload = renderQuizVerdict(mockUser, {
+      1: "farmer",
+      2: "farmer",
+      3: "balai_desa",
+    });
     assert.ok(verdictPayload);
     assert.ok(verdictPayload.components.length > 0);
   });

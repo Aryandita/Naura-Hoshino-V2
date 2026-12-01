@@ -34,7 +34,9 @@ async function buildSpritesheets(staticPngDir, outputDir) {
     const pngPath = path.join(staticPngDir, `${emoji.name}.png`);
 
     if (!fs.existsSync(pngPath)) {
-      throw new Error(`Static PNG tidak ditemukan untuk spritesheet: ${pngPath}`);
+      throw new Error(
+        `Static PNG tidak ditemukan untuk spritesheet: ${pngPath}`,
+      );
     }
 
     const pngBuf = fs.readFileSync(pngPath);

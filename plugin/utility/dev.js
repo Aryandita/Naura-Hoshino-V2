@@ -8,11 +8,15 @@ const cmdGithub = require("./github");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("dev")
-    .setDescription("💻 Perkakas Developer: Eksekusi sandbox aman, pencarian NPM package, dan profil GitHub.")
+    .setDescription(
+      "💻 Perkakas Developer: Eksekusi sandbox aman, pencarian NPM package, dan profil GitHub.",
+    )
     .addSubcommand((sub) =>
       sub
         .setName("run")
-        .setDescription("Jalankan script JavaScript di sandbox aman menggunakan Dev Access Key")
+        .setDescription(
+          "Jalankan script JavaScript di sandbox aman menggunakan Dev Access Key",
+        )
         .addStringOption((opt) =>
           opt
             .setName("code")

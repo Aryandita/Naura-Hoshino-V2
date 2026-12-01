@@ -124,7 +124,10 @@ export default defineConfig({
           ) {
             const cleanPath = req.url.split("?")[0].replace(/^\//, "");
             if (cleanPath) {
-              const htmlFile = resolve(__dirname, `src/pages/${cleanPath}.html`);
+              const htmlFile = resolve(
+                __dirname,
+                `src/pages/${cleanPath}.html`,
+              );
               if (fs.existsSync(htmlFile)) {
                 req.url =
                   `/src/pages/${cleanPath}.html` +
@@ -147,7 +150,9 @@ export default defineConfig({
           const destIndex = path.join(distDir, "index.html");
           if (fs.existsSync(srcIndex)) {
             fs.copyFileSync(srcIndex, destIndex);
-            console.log("[Vite] dist/index.html tersinkronisasi dari src/pages/index.html");
+            console.log(
+              "[Vite] dist/index.html tersinkronisasi dari src/pages/index.html",
+            );
           }
         } catch {
           // Abaikan kesalahan bila folder dist belum tersedia saat build parsial

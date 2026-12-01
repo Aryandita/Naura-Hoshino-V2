@@ -4,7 +4,9 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const ui = require("../../../src/config/ui");
 const nauraExpression = require("../../../src/utils/nauraExpression");
 const cacheManager = require("../../../src/managers/cacheManager");
-const { buildLoadingContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildLoadingContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 
 const languageManager = require("../../../src/managers/languageManager");
 
@@ -58,7 +60,9 @@ async function resolveGuildLanguage(guildId) {
   if (!guildId) return languageManager.getLanguageSync("id") || locales.id;
   const settings = await cacheManager.getGuildSettings(guildId);
   const langCode = settings?.system?.language || "id";
-  return languageManager.getLanguageSync(langCode) || locales[langCode] || locales.id;
+  return (
+    languageManager.getLanguageSync(langCode) || locales[langCode] || locales.id
+  );
 }
 
 function createMockInteraction(message, client, optionsMap = {}) {

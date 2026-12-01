@@ -4,7 +4,7 @@
 
 **Versi:** 2.4.0  
 **Runtime:** Node.js ≥ 24.0.0  
-**Framework:** discord.js v14  
+**Framework:** discord.js v14
 
 ---
 
@@ -81,18 +81,22 @@ Naura-Hoshino-V2/
 Direktori utama yang berisi seluruh logika inti bot Discord.
 
 #### `src/core/` - Service Container & Event System
+
 ```
 core/
 ├── container.js                # IoC Service Container (dependency injection)
 ├── eventBus.js                 # EventBus mediator (pub/sub decoupling)
 └── helpView.js                 # Menu bantuan Components V2
 ```
+
 **Tanggung Jawab:**
+
 - Menyediakan service registry untuk dependency injection
 - Memfasilitasi komunikasi antar modul via event-driven architecture
 - **Larangan:** Tidak boleh mengimpor modul plugin/domain langsung
 
 #### `src/managers/` - Stateful Controllers (44 files)
+
 ```
 managers/
 ├── cacheManager.js             # Write-behind cache dengan Redis + Postgres flush
@@ -116,12 +120,15 @@ managers/
 ├── notificationManager.js      # Notification dispatcher
 └── ... (24 managers lainnya)
 ```
+
 **Kunci:**
+
 - Semua operasi stateful melalui manajer ini
 - Transaksi atomik untuk saldo: `incrementUserProfile`, `debitUserProfile`
 - JSON inventory: `cacheManager.mutateUserProfileJson`
 
 #### `src/services/` - Background Engines (99 files)
+
 ```
 services/
 ├── fishAudioService.js         # Fish Audio TTS API integration
@@ -144,12 +151,15 @@ services/
 ├── leaderboardService.js       # Dynamic leaderboard rotation
 └── ... (79 services lainnya)
 ```
+
 **Pola:**
+
 - Engine komputasi latar tanpa state persisten
 - Integrasi API pihak ketiga (Fish Audio, Top.gg, dll.)
 - Game mechanics dan business logic murni
 
 #### `src/ai/` - Artificial Intelligence Suite (28 files)
+
 ```
 ai/
 ├── aiEnsembleRouter.js         # Multi-LLM task router (Gemini/Groq/Ollama)
@@ -168,12 +178,15 @@ ai/
 ├── documentParser.js           # Document ingestion for RAG
 └── aiHelper.js                 # AI utility functions
 ```
+
 **Fitur Unggulan:**
+
 - Circuit breaker untuk rate limiting (HTTP 429)
 - Failover cascade: Gemini → Groq → Ollama
 - Semantic vector memory untuk konteks percakapan
 
 #### `src/survival/` - Naura Wilds RPG System
+
 ```
 survival/
 ├── engines/
@@ -188,12 +201,15 @@ survival/
 └── data/
     └── ...                     # Game data & configurations
 ```
+
 **Konsep Kunci:**
+
 - 4 mata uang: SC (Sukamaju Koin), PD (Pratama Dollar), VB (Voucher Beasiswa), BA (Berlian Adisha)
 - Sistem durability untuk tools/weapons
 - Town Square dengan otonomi player-driven economy
 
 #### `src/models/` - Database Schemas (55 models)
+
 ```
 models/
 ├── UserProfile.js              # User economy profile (PD balance)
@@ -217,12 +233,15 @@ models/
 │   └── ChatHistory.js
 └── ... (35 models lainnya)
 ```
+
 **Aturan Penting:**
+
 - DILARANG `ALTER TABLE` di sini - gunakan `dbMigrator.js`
 - Selalu hubungkan ke `cacheManager` untuk akses baca/tulis
 - Gunakan transaksi atomik untuk mutasi saldo
 
 #### `src/utils/` - Stateless Helpers (52 files)
+
 ```
 utils/
 ├── NauraContainerBuilder.js    # Components V2 builder (5-lapisan)
@@ -243,12 +262,15 @@ utils/
 ├── nauraExpression.js          # Expression parser
 └── ... (34 utils lainnya)
 ```
+
 **Prinsip:**
+
 - Helper harus deterministik dan reusable
 - Dilarang menyimpan state di sini
 - Wrap interaksi dengan `safeExecute`
 
 #### `src/interactions/` - Interaction Handlers
+
 ```
 interactions/
 ├── safeExecute.js              # Defensive interaction wrapper
@@ -260,12 +282,15 @@ interactions/
 ├── contextMenus/               # Context menu handlers
 └── shared/                     # Shared interaction utilities
 ```
+
 **Wajib:**
+
 - Selalu wrap dengan `safeExecute` untuk error handling
 - Tangani interaksi secara defensif
 - Hindari duplikasi custom_id dalam pesan yang sama
 
 #### `src/events/` - Discord Event Listeners (25 events)
+
 ```
 events/
 ├── interactionCreate.js        # Router pusat interaksi
@@ -282,6 +307,7 @@ events/
 ```
 
 #### `src/config/` - Configuration
+
 ```
 config/
 ├── env.js                      # Environment variables (SSOT)
@@ -291,12 +317,15 @@ config/
 │   └── designTokens.js         # Design tokens (warna, spacing)
 └── lavalink-fallbacks.json     # Lavalink fallback nodes
 ```
+
 **ATURAN KERAS:**
+
 - **HANYA** baca config via modul ini
 - Jangan panggil `process.env` langsung di tempat lain
 - Design tokens adalah single source of truth untuk warna
 
 #### Subdirektori Lainnya di `src/`
+
 ```
 src/
 ├── adapters/                   # External service adapters
@@ -338,6 +367,7 @@ plugin/
 ```
 
 **Aturan Plugin:**
+
 - **HANYA** untuk validasi input dan pemanggilan service/manager
 - Dilarang query DB mentah di plugin
 - Bungkus logika dalam `try/catch` defensif
@@ -395,12 +425,14 @@ dashboard/
 ```
 
 **Teknologi Stack:**
+
 - **Backend:** Express v5 + Socket.IO
 - **Frontend:** Vite MPA (Multi-Page Application) + Tailwind CSS v4
 - **3D Graphics:** Three.js PBR + @pixiv/three-vrm (SpringBones, mouse look-at)
 - **Realtime:** Socket.IO untuk telemetri live
 
 **Fitur Dashboard:**
+
 - Avatar 3D anime interaktif dengan lip-sync
 - Telemetri realtime (user count, economy stats)
 - Web Soundboard Studio
@@ -433,6 +465,7 @@ assets/
 ```
 
 **Lokalisasi:**
+
 - Paritas 100% antara `id.json` dan `en.json` wajib dijaga
 - Validasi dengan: `npm run locales:check:strict`
 - Hindari em dash (`\u2014`) di semua teks
@@ -485,6 +518,7 @@ scripts/
 ```
 
 **Script Penting untuk QA:**
+
 ```bash
 npm run qa  # Menjalankan 6 tahap QA Gate berurutan:
 # 1. npm run lint
@@ -500,6 +534,7 @@ npm run qa  # Menjalankan 6 tahap QA Gate berurutan:
 ## 🔄 Alur Eksekusi Sistem
 
 ### 1. Startup Flow
+
 ```
 npm start
   ↓
@@ -519,6 +554,7 @@ index.js (per-shard client)
 ```
 
 ### 2. Command Execution Flow
+
 ```
 User mengetik /command
   ↓
@@ -539,6 +575,7 @@ src/domain/         cacheManager        NauraContainerBuilder
 ```
 
 ### 3. Audio Playback Flow
+
 ```
 /play command
   ↓
@@ -556,6 +593,7 @@ Stream audio to voice channel
 ```
 
 ### 4. Database Transaction Flow (Atomic)
+
 ```
 User action requiring balance change
   ↓
@@ -575,6 +613,7 @@ Return success/failure to user
 ## 🏗️ Arsitektur Patterns
 
 ### 1. Service Container (IoC)
+
 ```javascript
 // src/core/container.js
 const container = {
@@ -585,19 +624,21 @@ const container = {
 };
 
 // Usage
-const cacheManager = container.resolve('cacheManager');
+const cacheManager = container.resolve("cacheManager");
 ```
 
 ### 2. Event-Driven Decoupling
+
 ```javascript
 // Emit local event
-eventBus.emit('system:log', payload);
+eventBus.emit("system:log", payload);
 
 // Broadcast cross-shard
-eventBus.broadcast('event:name', payload);
+eventBus.broadcast("event:name", payload);
 ```
 
 ### 3. Circuit Breaker (AI Services)
+
 ```
 CLOSED (normal) → [Error 429] → OPEN (reject requests)
                                       ↓
@@ -610,6 +651,7 @@ CLOSED (normal) → [Error 429] → OPEN (reject requests)
 ```
 
 ### 4. Components V2 Builder (5-Layer)
+
 ```javascript
 buildContainerV2()
   .addHeader(title, icon)
@@ -647,6 +689,7 @@ buildContainerV2()
 ## 🧪 Testing Strategy
 
 ### Unit Tests
+
 ```bash
 npm test                    # Run all unit tests (node:test)
 npm run test:watch         # Watch mode (vitest)
@@ -654,6 +697,7 @@ npm run test:coverage      # Coverage report
 ```
 
 ### E2E Tests
+
 ```bash
 npm run test:e2e           # Playwright E2E
 npm run test:e2e:ui        # Playwright UI mode
@@ -661,6 +705,7 @@ npm run test:visual        # Visual regression
 ```
 
 ### Integration Tests
+
 ```bash
 npm run test:requires      # Require integrity
 npm run test:inline-scripts # Inline script syntax
@@ -668,6 +713,7 @@ npm run test:services      # Service integration
 ```
 
 ### QA Gate (Wajib Sebelum Commit)
+
 ```bash
 npm run qa                 # All 6 gates sequential
 ```
@@ -676,17 +722,17 @@ npm run qa                 # All 6 gates sequential
 
 ## 📦 Dependensi Utama
 
-| Kategori | Package | Fungsi |
-|----------|---------|--------|
-| **Discord** | discord.js v14 | Bot framework |
-| **Audio** | poru v5, @discordjs/voice | Lavalink client |
-| **Database** | @supabase/supabase-js, mongoose, redis | Polyglot persistence |
-| **AI** | @google/genai, axios | Gemini/Groq/Fish Audio |
-| **Canvas** | @napi-rs/canvas | Image generation |
-| **3D** | three, @pixiv/three-vrm | Dashboard 3D mascot |
-| **Web** | express v5, socket.io, vite | Dashboard stack |
-| **Testing** | vitest, playwright | Test frameworks |
-| **Monitoring** | @sentry/node | Error tracking |
+| Kategori       | Package                                | Fungsi                 |
+| -------------- | -------------------------------------- | ---------------------- |
+| **Discord**    | discord.js v14                         | Bot framework          |
+| **Audio**      | poru v5, @discordjs/voice              | Lavalink client        |
+| **Database**   | @supabase/supabase-js, mongoose, redis | Polyglot persistence   |
+| **AI**         | @google/genai, axios                   | Gemini/Groq/Fish Audio |
+| **Canvas**     | @napi-rs/canvas                        | Image generation       |
+| **3D**         | three, @pixiv/three-vrm                | Dashboard 3D mascot    |
+| **Web**        | express v5, socket.io, vite            | Dashboard stack        |
+| **Testing**    | vitest, playwright                     | Test frameworks        |
+| **Monitoring** | @sentry/node                           | Error tracking         |
 
 ---
 
@@ -704,14 +750,14 @@ npm run qa                 # All 6 gates sequential
 
 ## 📚 Referensi Dokumen
 
-| Dokumen | Lokasi | Kapan Dibaca |
-|---------|--------|--------------|
-| README.md | `/README.md` | Setup & gambaran umum |
-| PRD.md | `/PRD.md` | Merancang fitur baru |
-| DESIGN.md | `/DESIGN.md` | Membuat UI/visual |
-| RULES.md | `/RULES.md` | Sebelum menulis kode |
-| AGENTS.md | `/AGENTS.md` | SOP AI Agent |
-| TODO.md | `/TODO.md` | Backlog & prioritas |
+| Dokumen     | Lokasi         | Kapan Dibaca            |
+| ----------- | -------------- | ----------------------- |
+| README.md   | `/README.md`   | Setup & gambaran umum   |
+| PRD.md      | `/PRD.md`      | Merancang fitur baru    |
+| DESIGN.md   | `/DESIGN.md`   | Membuat UI/visual       |
+| RULES.md    | `/RULES.md`    | Sebelum menulis kode    |
+| AGENTS.md   | `/AGENTS.md`   | SOP AI Agent            |
+| TODO.md     | `/TODO.md`     | Backlog & prioritas     |
 | SECURITY.md | `/SECURITY.md` | Pelaporan vulnerability |
 
 ---
@@ -777,5 +823,6 @@ npm run verify:drift         # Check architectural drift
 
 **Dokumen ini dibuat untuk membantu AI agent memahami struktur dan arsitektur repositori Naura Hoshino V2 secara komprehensif.**
 
-*Last Updated: 2026-10-25*  
-*Version: 2.4.0*
+_Last Updated: 2026-10-25_
+
+_Version: 2.4.0_

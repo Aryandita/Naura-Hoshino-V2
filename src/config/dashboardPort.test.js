@@ -14,11 +14,16 @@ test("dashboard port follows hosting allocation and ignores legacy .env override
     fs.unlinkSync(envFile);
     fs.rmdirSync(dir);
   });
-  fs.writeFileSync(envFile, "DASHBOARD_PORT=3060\nSERVER_PORT=3061\nPORT=3062\n");
+  fs.writeFileSync(
+    envFile,
+    "DASHBOARD_PORT=3060\nSERVER_PORT=3061\nPORT=3062\n",
+  );
 
   const envConfig = require.resolve("./env");
   const systemEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => /^(systemroot|windir|path)$/i.test(name)),
+    Object.entries(process.env).filter(([name]) =>
+      /^(systemroot|windir|path)$/i.test(name),
+    ),
   );
   const script = [
     "const config = require(process.argv[1]);",
@@ -40,7 +45,11 @@ test("dashboard port follows hosting allocation and ignores legacy .env override
     }).trim();
     assert.deepEqual(
       JSON.parse(port),
-      [Number(expected), hostingEnv.SERVER_PORT ?? null, hostingEnv.PORT ?? null],
+      [
+        Number(expected),
+        hostingEnv.SERVER_PORT ?? null,
+        hostingEnv.PORT ?? null,
+      ],
       JSON.stringify(hostingEnv),
     );
   }

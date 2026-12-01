@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
-import { readFile, readdir } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { spawn } from "node:child_process";
+import { readFile, readdir } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
 
 /**
  * The one entry point, and the only thing that knows where a project's
@@ -22,14 +22,14 @@ import { join, resolve } from 'node:path';
  * A script can look at what it is forwarding.
  */
 
-const HOME = join(homedir(), '.video-demo');
+const HOME = join(homedir(), ".video-demo");
 
 function usage(message) {
   process.stderr.write(
     `demo: ${message}\n\n` +
-      '  demo [--project <path>] [playwright args]\n\n' +
-      '  Run from inside the app you want to film, or pass --project to name a\n' +
-      "  workspace. Scaffold one first with the skill's scripts/scaffold.mjs.\n"
+      "  demo [--project <path>] [playwright args]\n\n" +
+      "  Run from inside the app you want to film, or pass --project to name a\n" +
+      "  workspace. Scaffold one first with the skill's scripts/scaffold.mjs.\n",
   );
   process.exit(1);
 }
@@ -38,16 +38,16 @@ function usage(message) {
 const forwarded = [];
 let asked = null;
 
-const argv = process.argv.slice(2).filter((arg) => arg !== '--');
+const argv = process.argv.slice(2).filter((arg) => arg !== "--");
 for (let at = 0; at < argv.length; at += 1) {
   const arg = argv[at];
-  if (arg === '--project') {
+  if (arg === "--project") {
     asked = argv[at + 1];
     at += 1;
     continue;
   }
-  if (arg.startsWith('--project=')) {
-    asked = arg.slice('--project='.length);
+  if (arg.startsWith("--project=")) {
+    asked = arg.slice("--project=".length);
     continue;
   }
   forwarded.push(arg);
@@ -73,8 +73,8 @@ async function findWorkspace() {
   const matches = [];
 
   for (const name of names) {
-    const origin = await readFile(join(HOME, name, '.origin'), 'utf8').catch(
-      () => null
+    const origin = await readFile(join(HOME, name, ".origin"), "utf8").catch(
+      () => null,
     );
     if (!origin) {
       continue;
@@ -102,14 +102,16 @@ async function findWorkspace() {
 
   usage(
     `no workspace for ${cwd}. Existing ones:\n` +
-      names.map((name) => `    ${name}`).join('\n')
+      names.map((name) => `    ${name}`).join("\n"),
   );
 }
 
 const project = await findWorkspace();
-const config = join(project, 'demo.config.ts');
+const config = join(project, "demo.config.ts");
 
-const origin = await readFile(join(project, '.origin'), 'utf8').catch(() => null);
+const origin = await readFile(join(project, ".origin"), "utf8").catch(
+  () => null,
+);
 const appRoot = origin ? JSON.parse(origin).appRoot : null;
 
 /**
@@ -126,21 +128,21 @@ if (appRoot) {
 const env = process.env;
 
 const ENGINE = import.meta.dirname;
-const SKILL = join(ENGINE, '..');
+const SKILL = join(ENGINE, "..");
 
 function run(command, args, options = {}) {
   return new Promise((resolvePromise, reject) => {
-    const child = spawn(command, args, { stdio: 'inherit', env, ...options });
-    child.on('error', reject);
-    child.on('close', (code, signal) =>
+    const child = spawn(command, args, { stdio: "inherit", env, ...options });
+    child.on("error", reject);
+    child.on("close", (code, signal) =>
       signal
         ? reject(new Error(`${command} killed by ${signal}`))
-        : resolvePromise(code ?? 0)
+        : resolvePromise(code ?? 0),
     );
   });
 }
 
-const { SITE } = await import(join(ENGINE, 'studio', 'config.ts'));
+const { SITE } = await import(join(ENGINE, "studio", "config.ts"));
 
 /**
  * `DEMO_BUILD=0` skips the rebuild, which is the difference between a
@@ -148,23 +150,22 @@ const { SITE } = await import(join(ENGINE, 'studio', 'config.ts'));
  * default is to build, because a corpus of the code in the tree is the point.
  * A live URL has nothing to build either way.
  */
-if (!SITE && process.env.DEMO_BUILD !== '0') {
-  const built = await run(process.execPath, [join(ENGINE, 'pin-build.mjs')]);
+if (!SITE && process.env.DEMO_BUILD !== "0") {
+  const built = await run(process.execPath, [join(ENGINE, "pin-build.mjs")]);
   if (built !== 0) {
     process.exit(built);
   }
 }
 
 const playwrightBin =
-  process.platform === 'win32'
-    ? join(SKILL, 'node_modules', '.bin', 'playwright.cmd')
-    : join(SKILL, 'node_modules', '.bin', 'playwright');
+  process.platform === "win32"
+    ? join(SKILL, "node_modules", ".bin", "playwright.cmd")
+    : join(SKILL, "node_modules", ".bin", "playwright");
 
 process.exit(
   await run(playwrightBin, [
-    'test',
-    `--config=${join(ENGINE, 'playwright.demo.ts')}`,
+    "test",
+    `--config=${join(ENGINE, "playwright.demo.ts")}`,
     ...forwarded,
-  ])
+  ]),
 );
-

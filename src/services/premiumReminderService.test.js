@@ -30,9 +30,22 @@ describe("Premium Expiration Reminder Service Suite", () => {
   });
 
   it("sendExpirationReminder menangani kasus user atau client tidak valid secara aman", async () => {
-    assert.strictEqual(await premiumReminderService.sendExpirationReminder(null, "123", new Date()), false);
-    assert.strictEqual(await premiumReminderService.sendExpirationReminder({}, null, new Date()), false);
-    assert.strictEqual(await premiumReminderService.sendExpirationReminder({}, "123", null), false);
+    assert.strictEqual(
+      await premiumReminderService.sendExpirationReminder(
+        null,
+        "123",
+        new Date(),
+      ),
+      false,
+    );
+    assert.strictEqual(
+      await premiumReminderService.sendExpirationReminder({}, null, new Date()),
+      false,
+    );
+    assert.strictEqual(
+      await premiumReminderService.sendExpirationReminder({}, "123", null),
+      false,
+    );
 
     const mockClientThrow = {
       users: {
@@ -133,7 +146,10 @@ describe("Premium Expiration Reminder Service Suite", () => {
     };
 
     try {
-      const stats = await premiumReminderService.checkExpiringSubscriptions(mockClient, { now });
+      const stats = await premiumReminderService.checkExpiringSubscriptions(
+        mockClient,
+        { now },
+      );
 
       assert.strictEqual(stats.checked, 2);
       assert.strictEqual(stats.notified, 1);

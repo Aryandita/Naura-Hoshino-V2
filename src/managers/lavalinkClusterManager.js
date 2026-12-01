@@ -306,7 +306,8 @@ class LavalinkClusterManager {
     const isSecure = Boolean(node.secure ?? node.options?.secure);
     const protocol = isSecure ? https : http;
     const port = node.port || node.options?.port || (isSecure ? 443 : 2333);
-    const password = node.password || node.options?.password || "youshallnotpass";
+    const password =
+      node.password || node.options?.password || "youshallnotpass";
     const startTime = Date.now();
 
     return new Promise((resolve) => {
@@ -369,12 +370,20 @@ class LavalinkClusterManager {
           logger.warn(
             `[LavalinkClusterManager] Node "${node.name}" mengalami 3x heartbeat timeout berturut-turut. Mengaktifkan auto-recover failover...`,
           );
-          this.recordFailure(node.name, new ExternalAPIError("Heartbeat timeout (Socket Unresponsive)"));
+          this.recordFailure(
+            node.name,
+            new ExternalAPIError("Heartbeat timeout (Socket Unresponsive)"),
+          );
 
           if (poru.players) {
             for (const player of poru.players.values()) {
               if (player && player.node && player.node.name === node.name) {
-                this.migratePlayer(poru, player, node, "Heartbeat timeout (Socket Unresponsive)").catch(() => {});
+                this.migratePlayer(
+                  poru,
+                  player,
+                  node,
+                  "Heartbeat timeout (Socket Unresponsive)",
+                ).catch(() => {});
               }
             }
           }
@@ -421,7 +430,9 @@ class LavalinkClusterManager {
     let migratedCount = 0;
     if (!poru || !poru.nodes) return { anomalies, migratedCount };
 
-    const nodes = [...poru.nodes.values()].filter((n) => Boolean(n.isConnected ?? n.connected));
+    const nodes = [...poru.nodes.values()].filter((n) =>
+      Boolean(n.isConnected ?? n.connected),
+    );
 
     for (const node of nodes) {
       const dropRate = this.calculatePacketDropRate(node);
@@ -451,10 +462,17 @@ class LavalinkClusterManager {
 
         for (const player of affectedPlayers) {
           try {
-            const success = await this.migratePlayer(poru, player, node, reason);
+            const success = await this.migratePlayer(
+              poru,
+              player,
+              node,
+              reason,
+            );
             if (success) migratedCount++;
           } catch (migErr) {
-            logger.error(`[LavalinkClusterManager] Gagal self-healing migrasi: ${migErr.message}`);
+            logger.error(
+              `[LavalinkClusterManager] Gagal self-healing migrasi: ${migErr.message}`,
+            );
           }
         }
 
@@ -485,7 +503,9 @@ class LavalinkClusterManager {
       this.detectPacketDropAnomalies(poru).catch(() => {});
     }, intervalMs);
     if (this.healthProbeInterval.unref) this.healthProbeInterval.unref();
-    logger.info(`[LavalinkClusterManager] Self-Healing Health Probe diaktifkan (${intervalMs}ms).`);
+    logger.info(
+      `[LavalinkClusterManager] Self-Healing Health Probe diaktifkan (${intervalMs}ms).`,
+    );
   }
 
   /**
@@ -530,7 +550,8 @@ class LavalinkClusterManager {
       totalGuilds += guilds;
 
       const isHighPing = ping > 250;
-      const isDisconnected = status === "DISCONNECTED" || status === "RECONNECTING";
+      const isDisconnected =
+        status === "DISCONNECTED" || status === "RECONNECTING";
 
       if (isHighPing) highPingCount++;
       if (isDisconnected) disconnectedCount++;
@@ -546,7 +567,9 @@ class LavalinkClusterManager {
 
     const calculatedShardDemand = Math.max(1, Math.ceil(totalGuilds / 1200));
     const bottleneckDetected =
-      highPingCount > 0 || disconnectedCount > 0 || details.some((d) => d.guilds > 1500);
+      highPingCount > 0 ||
+      disconnectedCount > 0 ||
+      details.some((d) => d.guilds > 1500);
 
     const recommendedShards = bottleneckDetected
       ? Math.max(shardsTelemetry.length + 1, calculatedShardDemand)
@@ -603,14 +626,18 @@ class LavalinkClusterManager {
    */
   getFederationStatus(poru) {
     const nodes = poru && poru.nodes ? [...poru.nodes.values()] : [];
-    const totalConnected = nodes.filter((n) => Boolean(n.isConnected ?? n.connected)).length;
+    const totalConnected = nodes.filter((n) =>
+      Boolean(n.isConnected ?? n.connected),
+    ).length;
     const registeredHiFi = [];
 
     for (const [name, meta] of this.nodeSelector.hiFiNodes.entries()) {
       const liveNode = nodes.find((n) => n.name === name);
       registeredHiFi.push({
         name,
-        connected: liveNode ? Boolean(liveNode.isConnected ?? liveNode.connected) : false,
+        connected: liveNode
+          ? Boolean(liveNode.isConnected ?? liveNode.connected)
+          : false,
         region: meta.region,
         maxBitrate: meta.maxBitrate,
         codec: meta.codec,
@@ -671,7 +698,9 @@ class LavalinkClusterManager {
       }
     }
     const nodes = poru && poru.nodes ? [...poru.nodes.values()] : [];
-    const totalConnected = nodes.filter((n) => Boolean(n.isConnected ?? n.connected)).length;
+    const totalConnected = nodes.filter((n) =>
+      Boolean(n.isConnected ?? n.connected),
+    ).length;
     return {
       totalNodes: nodes.length,
       connectedNodes: totalConnected,

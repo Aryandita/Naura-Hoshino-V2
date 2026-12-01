@@ -96,7 +96,9 @@ class WelcomeCardService {
 
       if (result.ok && result.buffer) {
         const { AttachmentBuilder } = require("discord.js");
-        const attachment = new AttachmentBuilder(result.buffer, { name: "welcome-card.png" });
+        const attachment = new AttachmentBuilder(result.buffer, {
+          name: "welcome-card.png",
+        });
         await channel.send({ files: [attachment] });
       } else {
         const fallback = this.buildFallbackPayload(cardOptions);

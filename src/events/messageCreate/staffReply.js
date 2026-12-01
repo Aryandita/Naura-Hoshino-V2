@@ -58,14 +58,16 @@ module.exports = async function handleStaffReply(message, client) {
         message.author.id,
         message.guild?.id,
       ));
-    await message.reply(
-      buildErrorContainerV2({
-        title: "modmail.invalid_user_id_title",
-        errorMessage: "modmail.invalid_user_id",
-        footerText: ui.getFooter("modmail", lang),
-        lang,
-      }),
-    ).catch(() => {});
+    await message
+      .reply(
+        buildErrorContainerV2({
+          title: "modmail.invalid_user_id_title",
+          errorMessage: "modmail.invalid_user_id",
+          footerText: ui.getFooter("modmail", lang),
+          lang,
+        }),
+      )
+      .catch(() => {});
     return true;
   }
 

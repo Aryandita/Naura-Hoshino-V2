@@ -3,7 +3,7 @@
 /**
  * @module shop
  * @description Subcommand /survival shop - Toko desa dengan item catalog dan purchase system.
- * 
+ *
  * Fitur Utama:
  * - Item catalog pagination
  * - Price display dengan currency type
@@ -353,7 +353,10 @@ module.exports = {
             });
             return interaction.editReply(inspectPayload);
           } catch (err) {
-            logger.warn("[shop:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+            logger.warn(
+              "[shop:execute] Render visual canvas atau pemuatan aset gagal: " +
+                (err?.message || err),
+            );
           }
         }
       }
@@ -712,7 +715,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (activePayload) {
-        await interaction.editReply(disableContainerV2(activePayload)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(activePayload))
+          .catch(() => {});
       }
     });
   },

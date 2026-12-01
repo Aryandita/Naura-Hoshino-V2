@@ -5,7 +5,7 @@
 const { wrapSvg, drawSparkle, BRAND_PALETTE } = require("./common");
 
 function renderSword(t) {
-  const gleamPos = (t * 60);
+  const gleamPos = t * 60;
   return wrapSvg(`
     <!-- 45-degree Crystalline Blade -->
     <g transform="rotate(-45 64 64)">
@@ -90,7 +90,7 @@ function renderPotionMp(t) {
 }
 
 function renderCoinSc(t) {
-  const gleamX = 36 + (t * 56);
+  const gleamX = 36 + t * 56;
   return wrapSvg(`
     <!-- Heavy Gold Milled Rim -->
     <ellipse cx="64" cy="64" rx="46" ry="46" fill="url(#gradient-amber)" stroke="${BRAND_PALETTE.goldDark}" stroke-width="4" filter="url(#glow-gold)" />
@@ -205,7 +205,7 @@ function renderEnergy(t) {
 }
 
 function renderFood(t) {
-  const steamY = ((t * 18) % 18);
+  const steamY = (t * 18) % 18;
   return wrapSvg(`
     <!-- Modern Bento Box Container -->
     <rect x="22" y="44" width="84" height="60" rx="10" fill="${BRAND_PALETTE.darkMetal}" stroke="${BRAND_PALETTE.nauraPink}" stroke-width="3" />
@@ -225,12 +225,12 @@ function renderFood(t) {
 }
 
 function renderWater(t) {
-  const rippleR = 14 + (t * 26);
+  const rippleR = 14 + t * 26;
   const rippleAlpha = 1 - t;
   return wrapSvg(`
     <!-- Water Ripple Surface -->
     <ellipse cx="64" cy="88" rx="${rippleR * 1.5}" ry="${rippleR * 0.6}" stroke="${BRAND_PALETTE.cyberCyan}" stroke-width="2.5" fill="none" opacity="${rippleAlpha}" filter="url(#glow-cyan)" />
-    <ellipse cx="64" cy="88" rx="${(rippleR * 0.8) * 1.5}" ry="${(rippleR * 0.8) * 0.6}" stroke="${BRAND_PALETTE.skyBlue}" stroke-width="2" fill="none" opacity="${rippleAlpha * 0.8}" />
+    <ellipse cx="64" cy="88" rx="${rippleR * 0.8 * 1.5}" ry="${rippleR * 0.8 * 0.6}" stroke="${BRAND_PALETTE.skyBlue}" stroke-width="2" fill="none" opacity="${rippleAlpha * 0.8}" />
     <!-- Falling Crystal Water Droplet -->
     <path d="M 64 24 C 64 24 50 52 50 64 C 50 72 56 78 64 78 C 72 78 78 72 78 64 C 78 52 64 24 64 24 Z" fill="url(#gradient-cyber)" filter="url(#glow-cyan)" />
     <!-- Droplet Specular Reflection -->
@@ -251,8 +251,8 @@ function renderFire(t) {
     <!-- Inner Core Flame (Cyan/White) -->
     <path d="M ${64 - flameOsc} 54 C 70 64 72 78 68 84 C 64 88 58 88 56 84 C 54 78 58 64 ${64 - flameOsc} 54 Z" fill="${BRAND_PALETTE.cyberCyan}" filter="url(#glow-cyan)" />
     <!-- Rising Spark Embers -->
-    <circle cx="50" cy="${32 - (t * 16)}" r="2" fill="${BRAND_PALETTE.warmAmber}" />
-    <circle cx="78" cy="${28 - (t * 16)}" r="2.5" fill="${BRAND_PALETTE.white}" />
+    <circle cx="50" cy="${32 - t * 16}" r="2" fill="${BRAND_PALETTE.warmAmber}" />
+    <circle cx="78" cy="${28 - t * 16}" r="2.5" fill="${BRAND_PALETTE.white}" />
   `);
 }
 
@@ -312,7 +312,7 @@ function renderBackpack(t) {
 }
 
 function renderMap(t) {
-  const radarR = 8 + (t * 18);
+  const radarR = 8 + t * 18;
   return wrapSvg(`
     <!-- Three-Fold Parchment Map Sheets -->
     <polygon points="22,34 50,28 50,96 22,102" fill="#FEF3C7" stroke="${BRAND_PALETTE.goldDark}" stroke-width="2" />
@@ -349,7 +349,7 @@ function renderTreasure(t) {
 }
 
 function renderLevelUp(t) {
-  const lift = (t * 8);
+  const lift = t * 8;
   return wrapSvg(`
     <!-- Surrounding Starburst Aura -->
     <circle cx="64" cy="64" r="48" stroke="${BRAND_PALETTE.natureGreen}" stroke-width="2" fill="none" opacity="0.5" stroke-dasharray="6 4" filter="url(#glow-green)" />

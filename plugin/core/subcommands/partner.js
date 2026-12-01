@@ -24,7 +24,9 @@ const {
 } = require("discord.js");
 const ui = require("../../../src/config/ui");
 const env = require("../../../src/config/env");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const { e, LINKS } = require("../helpers/coreShared");
 
 // ============================================================================
@@ -116,8 +118,7 @@ async function handlePartner(interaction, client, lang) {
     authorName: "Naura Community Partnership",
     title: `${ePartner} Program Partnership Server & Komunitas`,
     iconURL: client.user?.displayAvatarURL?.() || null,
-    description:
-      `Hai para pemilik dan pengurus server! Naura selalu terbuka buat menjalin kerja sama (Partnership) dengan komunitas kalian lho ${eSparkle}. Kita bisa saling bantu mempromosikan dan memajukan server secara sehat, aktif, dan harmonis!`,
+    description: `Hai para pemilik dan pengurus server! Naura selalu terbuka buat menjalin kerja sama (Partnership) dengan komunitas kalian lho ${eSparkle}. Kita bisa saling bantu mempromosikan dan memajukan server secara sehat, aktif, dan harmonis!`,
     fields: [
       {
         name: `${eStar} BENEFIT PARTNERSHIP NAURA`,
@@ -147,7 +148,9 @@ async function handlePartner(interaction, client, lang) {
 
   // Add banner attachment
   if (partnerBanner) {
-    payload.files = [new AttachmentBuilder(partnerBanner, { name: "banner.png" })];
+    payload.files = [
+      new AttachmentBuilder(partnerBanner, { name: "banner.png" }),
+    ];
   }
 
   // Send response

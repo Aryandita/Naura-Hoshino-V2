@@ -18,7 +18,9 @@ const {
   getUploadLimitBytes,
   getUploadLimitMB,
 } = require("../../src/downloader/downloaderCompress");
-const { buildLoadingContainerV2 } = require("../../src/utils/NauraContainerBuilder");
+const {
+  buildLoadingContainerV2,
+} = require("../../src/utils/NauraContainerBuilder");
 
 module.exports = {
   aliases: ["dl", "download"],
@@ -85,7 +87,8 @@ module.exports = {
       },
       deferReply: async () => {},
       editReply: async (payload) => {
-        const normalized = typeof payload === "string" ? { content: payload } : { ...payload };
+        const normalized =
+          typeof payload === "string" ? { content: payload } : { ...payload };
         delete normalized.ephemeral;
         delete normalized.fetchReply;
         if (sentMsg) {
@@ -100,12 +103,14 @@ module.exports = {
         return sentMsg;
       },
       followUp: async (payload) => {
-        const normalized = typeof payload === "string" ? { content: payload } : { ...payload };
+        const normalized =
+          typeof payload === "string" ? { content: payload } : { ...payload };
         delete normalized.ephemeral;
         return await message.channel.send(normalized);
       },
       reply: async (payload) => {
-        const normalized = typeof payload === "string" ? { content: payload } : { ...payload };
+        const normalized =
+          typeof payload === "string" ? { content: payload } : { ...payload };
         delete normalized.ephemeral;
         sentMsg = await message.reply(normalized);
         return sentMsg;
@@ -116,8 +121,21 @@ module.exports = {
   },
 
   async execute(interaction) {
-    const _ip = interaction.guild?.preferredLocale ? "g" : "g"; const limited = await RateLimiter.consume(interaction.user.id, "downloader", 10, 60); const globalLimited = await RateLimiter.consume("global", "downloader", 600, 60);
-    if (limited.limited || globalLimited.limited) return ui.sendError(interaction, "err_sys_30", true);
+    const _ip = interaction.guild?.preferredLocale ? "g" : "g";
+    const limited = await RateLimiter.consume(
+      interaction.user.id,
+      "downloader",
+      10,
+      60,
+    );
+    const globalLimited = await RateLimiter.consume(
+      "global",
+      "downloader",
+      600,
+      60,
+    );
+    if (limited.limited || globalLimited.limited)
+      return ui.sendError(interaction, "err_sys_30", true);
 
     const url = String(interaction.options.getString("url"))
       .replace(/[<>]/g, "")
@@ -157,7 +175,7 @@ module.exports = {
       if (!data) {
         const fetchingPayload = render.inspectingCard(interaction.client);
         await interaction.editReply(fetchingPayload).catch(() => {});
-        
+
         const outcome = await runChain(url, platform, cleanup);
         data = outcome.data;
         if (data && !data.isLocalFile) core.setCachedResult(url, data);
@@ -241,7 +259,10 @@ module.exports = {
         let primaryAttachmentName = null;
         let resolutionPickerSource = null;
 
-        const downloadingPayload = render.fetchingCard(interaction.client, "sedang diproses");
+        const downloadingPayload = render.fetchingCard(
+          interaction.client,
+          "sedang diproses",
+        );
         await interaction.editReply(downloadingPayload).catch(() => {});
 
         const prepared = await prepareSingleMedia({
@@ -328,7 +349,10 @@ module.exports = {
           rows: usableRows,
         });
 
-        if (attachments.length > 0 && (!payload.files || payload.files.length === 0)) {
+        if (
+          attachments.length > 0 &&
+          (!payload.files || payload.files.length === 0)
+        ) {
           payload.files = attachments;
         }
 
@@ -353,9 +377,12 @@ module.exports = {
       return interaction.editReply(render.unsupportedCard());
     } catch (error) {
       logger.error(`[Downloader] Kesalahan tak terduga: ${error.message}`);
-      const isRateLimit = error.message?.includes("rate") || error.message?.includes("429");
-      const isTimeout = error.message?.includes("timeout") || error.message?.includes("ETIMEDOUT");
-      
+      const isRateLimit =
+        error.message?.includes("rate") || error.message?.includes("429");
+      const isTimeout =
+        error.message?.includes("timeout") ||
+        error.message?.includes("ETIMEDOUT");
+
       let errorDesc;
       if (isRateLimit) {
         errorDesc = `${ui.getEmoji("naura_sleepy") || "😴"} Server penyedia media sedang membatasi akses karena terlalu banyak permintaan.\n\n${ui.getEmoji("sparkle") || "✨"} *Tunggu 1-2 menit lalu coba lagi ya, Naura tungguin!*`;
@@ -364,16 +391,18 @@ module.exports = {
       } else {
         errorDesc = `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, terjadi kesalahan saat mengunduh media.\n\n**Detail:** ${error.message}\n\n${ui.getEmoji("sparkle") || "✨"} *Coba lagi nanti atau gunakan tautan lain, ya!*`;
       }
-      
+
       const errPayload = render.failureCard(platform);
       if (errPayload.components && errPayload.components[0]) {
         const container = errPayload.components[0];
         if (container.components) {
-          const descComp = container.components.find(c => c.type === 10 && c.content);
+          const descComp = container.components.find(
+            (c) => c.type === 10 && c.content,
+          );
           if (descComp) descComp.content = errorDesc;
         }
       }
-      
+
       await interaction.editReply(errPayload).catch(() => {});
     } finally {
       await cleanup.cleanup();

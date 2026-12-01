@@ -6,7 +6,7 @@ user-invocable: true
 
 # Buildomator Code Drift & Convention Conformance Scanner
 
-Skill ini memandu agen dan developer untuk mendeteksi degradasi arsitektur (*code drift*), fungsi hantu (*phantom scaffolding*), dan pelanggaran konvensi teknis pada repositori **Naura Hoshino V2**.
+Skill ini memandu agen dan developer untuk mendeteksi degradasi arsitektur (_code drift_), fungsi hantu (_phantom scaffolding_), dan pelanggaran konvensi teknis pada repositori **Naura Hoshino V2**.
 
 ---
 

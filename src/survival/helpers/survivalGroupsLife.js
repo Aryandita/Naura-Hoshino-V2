@@ -55,14 +55,10 @@ function addLifeGroup(builder) {
           ),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName("family")
-          .setDescription("Asuh anak dan keluarga"),
+        sub.setName("family").setDescription("Asuh anak dan keluarga"),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName("rest")
-          .setDescription("Tidur untuk pulihkan stamina & HP"),
+        sub.setName("rest").setDescription("Tidur untuk pulihkan stamina & HP"),
       )
       .addSubcommand((sub) =>
         sub
@@ -99,9 +95,7 @@ function addProfileGroup(builder) {
       .setName("profile")
       .setDescription("Informasi pemain")
       .addSubcommand((sub) =>
-        sub
-          .setName("info")
-          .setDescription("Lihat profil survival & status"),
+        sub.setName("info").setDescription("Lihat profil survival & status"),
       )
       .addSubcommand((sub) =>
         sub
@@ -109,14 +103,10 @@ function addProfileGroup(builder) {
           .setDescription("Buka ransel petualang & barang"),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName("achievements")
-          .setDescription("Daftar pencapaian & gelar"),
+        sub.setName("achievements").setDescription("Daftar pencapaian & gelar"),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName("gallery")
-          .setDescription("Memori & cutscene petualangan"),
+        sub.setName("gallery").setDescription("Memori & cutscene petualangan"),
       )
       .addSubcommand((sub) =>
         sub
@@ -124,9 +114,7 @@ function addProfileGroup(builder) {
           .setDescription("Lanjutkan cerita utama dunia sihir"),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName("guide")
-          .setDescription("Panduan bermain Naura Wilds"),
+        sub.setName("guide").setDescription("Panduan bermain Naura Wilds"),
       )
       .addSubcommand((sub) =>
         sub

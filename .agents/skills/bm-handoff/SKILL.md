@@ -6,7 +6,7 @@ user-invocable: true
 
 # Buildomator Session Continuity & Handoff Protocol
 
-Protokol kontinuitas sesi dari Buildomator untuk mencatat keadaan pekerjaan aktif ke file `.planning/HANDOFF.json`. Memastikan agen AI maupun developer dapat melanjutkan pekerjaan tanpa kehilangan konteks saat berpindah sesi, berganti model, atau setelah pemadatan konteks (*context compaction*).
+Protokol kontinuitas sesi dari Buildomator untuk mencatat keadaan pekerjaan aktif ke file `.planning/HANDOFF.json`. Memastikan agen AI maupun developer dapat melanjutkan pekerjaan tanpa kehilangan konteks saat berpindah sesi, berganti model, atau setelah pemadatan konteks (_context compaction_).
 
 ---
 
@@ -36,12 +36,16 @@ Protokol kontinuitas sesi dari Buildomator untuk mencatat keadaan pekerjaan akti
 ## 🔄 Alur Operasional
 
 ### 1. Menulis Handoff (Sebelum Sesi Berakhir / Berpindah Tugas)
+
 Sebelum mengakhiri turn atau saat tugas besar dijeda:
+
 - Periksa file yang telah diubah dengan `git status`.
 - Tulis ringkasan progres, keputusan arsitektur, dan satu aksi berikutnya ke `.planning/HANDOFF.json`.
 
 ### 2. Membaca Handoff (Saat Sesi Baru Dimulai)
+
 Ketika agen memulai sesi baru pada proyek:
+
 - Periksa apakah file `.planning/HANDOFF.json` ada.
 - Jika ada, baca state tersebut dan tawarkan untuk melanjutkan `nextAction` secara instan tanpa perlu bertanya ulang dari nol.
 - Hapus atau bersihkan handoff setelah fase berhasil diselesaikan.

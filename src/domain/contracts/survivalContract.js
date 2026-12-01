@@ -91,7 +91,7 @@ const EMPTY_CHARACTER = Object.freeze({
  * mata uang SC/VB, dan jembatan satu arah ke domain Economy.
  */
 class SurvivalContract {
-/**
+  /**
    * Mengambil data karakter survival lengkap untuk seorang pengguna.
    * Semua nilai vital dijepit (clamped) antara 0-100, level minimal 1.
    *
@@ -108,19 +108,34 @@ class SurvivalContract {
     const survival = await cacheManager.getUserSurvival(userId);
     return Object.freeze({
       userId,
-      hp: Math.max(VITAL_MIN, Math.min(VITAL_MAX, Number(survival?.hp) || VITAL_MAX)),
-      hunger: Math.max(VITAL_MIN, Math.min(VITAL_MAX, Number(survival?.hunger) || VITAL_MAX)),
-      thirst: Math.max(VITAL_MIN, Math.min(VITAL_MAX, Number(survival?.thirst) || VITAL_MAX)),
-      stamina: Math.max(VITAL_MIN, Math.min(VITAL_MAX, Number(survival?.stamina) || VITAL_MAX)),
+      hp: Math.max(
+        VITAL_MIN,
+        Math.min(VITAL_MAX, Number(survival?.hp) || VITAL_MAX),
+      ),
+      hunger: Math.max(
+        VITAL_MIN,
+        Math.min(VITAL_MAX, Number(survival?.hunger) || VITAL_MAX),
+      ),
+      thirst: Math.max(
+        VITAL_MIN,
+        Math.min(VITAL_MAX, Number(survival?.thirst) || VITAL_MAX),
+      ),
+      stamina: Math.max(
+        VITAL_MIN,
+        Math.min(VITAL_MAX, Number(survival?.stamina) || VITAL_MAX),
+      ),
       level: Math.max(LEVEL_MIN, Number(survival?.survival_level) || LEVEL_MIN),
       xp: Math.max(0, Number(survival?.survival_xp) || 0),
       sukamajuCoins: Math.max(0, Number(survival?.sukamajuCoins) || 0),
-      scholarshipVouchers: Math.max(0, Number(survival?.scholarshipVouchers) || 0),
+      scholarshipVouchers: Math.max(
+        0,
+        Number(survival?.scholarshipVouchers) || 0,
+      ),
       locationId: survival?.location_id || DEFAULT_LOCATION_ID,
     });
   }
 
-/**
+  /**
    * Memperbarui status vital (HP, Hunger, Thirst, Stamina) secara parsial.
    * Hanya kunci yang ada di vitalsPatch dan bertipe number yang diproses.
    * Semua nilai dijepit (clamped) antara 0-100 dan dibulatkan ke integer terdekat.
@@ -139,7 +154,10 @@ class SurvivalContract {
 
     for (const key of VALID_VITAL_KEYS) {
       if (typeof vitalsPatch[key] === "number") {
-        patch[key] = Math.max(VITAL_MIN, Math.min(VITAL_MAX, Math.round(vitalsPatch[key])));
+        patch[key] = Math.max(
+          VITAL_MIN,
+          Math.min(VITAL_MAX, Math.round(vitalsPatch[key])),
+        );
       }
     }
 
@@ -148,11 +166,15 @@ class SurvivalContract {
     }
 
     const updated = await this.getCharacter(userId);
-    eventBus.emit("survival:vitals_updated", { userId, patch, current: updated });
+    eventBus.emit("survival:vitals_updated", {
+      userId,
+      patch,
+      current: updated,
+    });
     return updated;
   }
 
-/**
+  /**
    * Memotong Sukamaju Koin (SC) dari saldo pengguna secara atomik.
    * Gagal jika saldo tidak mencukupi atau jumlah tidak valid.
    *
@@ -166,10 +188,18 @@ class SurvivalContract {
   async chargeFragments(userId, amount, options = {}) {
     const safeAmount = Math.floor(Number(amount) || 0);
     if (!userId || safeAmount <= 0) {
-      return Object.freeze({ ok: false, balance: 0, reason: REASON_INVALID_AMOUNT });
+      return Object.freeze({
+        ok: false,
+        balance: 0,
+        reason: REASON_INVALID_AMOUNT,
+      });
     }
 
-    const result = await cacheManager.debitUserSurvival(userId, "sukamajuCoins", safeAmount);
+    const result = await cacheManager.debitUserSurvival(
+      userId,
+      "sukamajuCoins",
+      safeAmount,
+    );
     const char = await this.getCharacter(userId);
 
     if (!result || !result.ok) {
@@ -193,7 +223,7 @@ class SurvivalContract {
     });
   }
 
-/**
+  /**
    * Menambah Sukamaju Koin (SC) ke saldo pengguna secara atomik.
    *
    * @param {string} userId - Discord Snowflake ID pengguna
@@ -210,7 +240,9 @@ class SurvivalContract {
       return Object.freeze({ ok: false, balance: char.sukamajuCoins });
     }
 
-    await cacheManager.incrementUserSurvival(userId, { sukamajuCoins: safeAmount });
+    await cacheManager.incrementUserSurvival(userId, {
+      sukamajuCoins: safeAmount,
+    });
     const char = await this.getCharacter(userId);
 
     eventBus.emit("survival:fragments_rewarded", {
@@ -226,7 +258,7 @@ class SurvivalContract {
     });
   }
 
-/**
+  /**
    * Memotong Voucher Beasiswa (VB) dari saldo pengguna secara atomik.
    *
    * @param {string} userId - Discord Snowflake ID pengguna
@@ -237,10 +269,18 @@ class SurvivalContract {
   async chargeCoupons(userId, amount) {
     const safeAmount = Math.floor(Number(amount) || 0);
     if (!userId || safeAmount <= 0) {
-      return Object.freeze({ ok: false, balance: 0, reason: REASON_INVALID_AMOUNT });
+      return Object.freeze({
+        ok: false,
+        balance: 0,
+        reason: REASON_INVALID_AMOUNT,
+      });
     }
 
-    const result = await cacheManager.debitUserSurvival(userId, "scholarshipVouchers", safeAmount);
+    const result = await cacheManager.debitUserSurvival(
+      userId,
+      "scholarshipVouchers",
+      safeAmount,
+    );
     const char = await this.getCharacter(userId);
 
     if (!result || !result.ok) {
@@ -257,7 +297,7 @@ class SurvivalContract {
     });
   }
 
-/**
+  /**
    * Menambah Voucher Beasiswa (VB) ke saldo pengguna secara atomik.
    *
    * @param {string} userId - Discord Snowflake ID pengguna
@@ -274,7 +314,9 @@ class SurvivalContract {
       return Object.freeze({ ok: false, balance: char.scholarshipVouchers });
     }
 
-    await cacheManager.incrementUserSurvival(userId, { scholarshipVouchers: safeAmount });
+    await cacheManager.incrementUserSurvival(userId, {
+      scholarshipVouchers: safeAmount,
+    });
     const char = await this.getCharacter(userId);
 
     eventBus.emit("survival:coupons_rewarded", {
@@ -290,7 +332,7 @@ class SurvivalContract {
     });
   }
 
-/**
+  /**
    * Mengambil inventaris pengguna dalam format array terstandarisasi.
    * Menggunakan safeParseInventory untuk menangani data JSON yang mungkin korup.
    *
@@ -304,7 +346,7 @@ class SurvivalContract {
     return Object.freeze([...inv]);
   }
 
-/**
+  /**
    * Menambahkan item ke inventaris pengguna secara atomik.
    * Mendelegasikan ke inventoryHelper.addItemsAtomic untuk konsistensi transaksi.
    *
@@ -322,7 +364,7 @@ class SurvivalContract {
     });
   }
 
-/**
+  /**
    * Mengurangi item dari inventaris pengguna secara atomik.
    * Mendelegasikan ke inventoryHelper.takeItemsAtomic untuk konsistensi transaksi.
    *
@@ -340,7 +382,7 @@ class SurvivalContract {
     });
   }
 
-/**
+  /**
    * Jembatan satu arah: Menukar Star Fragments (NSF) ke Naura Coins (NC).
    * Menggunakan Dynamic Spread Fee (5-25%) yang dialirkan ke ServerTreasury.
    * Minimum 1000 fragments per transaksi.

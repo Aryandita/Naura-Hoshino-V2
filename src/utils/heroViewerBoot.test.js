@@ -76,7 +76,9 @@ test("index.html menginisialisasi hero viewer", () => {
     "index.html harus memuat modul boot hero nauraHero3D, kalau tidak canvas tidak pernah hidup",
   );
   assert.ok(
-    /type="module"[^>]*nauraHero3D|nauraHero3D[^>]*type="module"|src="[^"]*nauraHero3D/.test(source),
+    /type="module"[^>]*nauraHero3D|nauraHero3D[^>]*type="module"|src="[^"]*nauraHero3D/.test(
+      source,
+    ),
     "modul hero harus dimuat sebagai script module",
   );
 });
@@ -119,9 +121,7 @@ test("semua elemen yang dibutuhkan initHeroViewer ada di index.html", () => {
     "btn-model-glb",
   ];
 
-  const missing = required.filter(
-    (id) => !new RegExp(`id="${id}"`).test(html),
-  );
+  const missing = required.filter((id) => !new RegExp(`id="${id}"`).test(html));
   assert.deepStrictEqual(
     missing,
     [],
@@ -183,7 +183,9 @@ test("toast tidak mengulang aksi yang baru saja ditekan user", () => {
   // file tidak terlihat, jadi toast di sana tetap diperlukan.
   // Hanya string yang benar-benar tampil yang diperiksa, bukan komentar.
   const source = read(HERO_CONTROLLER);
-  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);
+  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map(
+    (m) => m[1],
+  );
   assert.ok(shown.length > 0, "harus ada toast yang bisa diperiksa");
   assert.ok(
     !shown.some((t) => /kamera/i.test(t)),
@@ -198,7 +200,9 @@ test("toast tidak mengulang aksi yang baru saja ditekan user", () => {
 test("pesan profil gagal menyertakan langkah pemulihannya", () => {
   const source = read(AUTH_MANAGER);
   // Hanya teks yang benar-benar dirender ke layar, bukan komentar kode.
-  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);
+  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map(
+    (m) => m[1],
+  );
   assert.ok(shown.length > 0, "harus ada toast profil");
   assert.ok(
     !shown.some((t) => /mungkin kosong/i.test(t)),
@@ -288,4 +292,3 @@ test("watchdog hero punya jalur keluar dan tidak menggantung", () => {
     "showError wajib menyembunyikan overlay loading",
   );
 });
-

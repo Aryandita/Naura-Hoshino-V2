@@ -3,7 +3,7 @@
 /**
  * @module fish
  * @description Subcommand /survival fish - Mini-game memancing dengan timing-based mechanic dan koleksi ikan.
- * 
+ *
  * Fitur Utama:
  * - Fishing rod tier detection
  * - Timing-based catch mechanic
@@ -121,10 +121,16 @@ module.exports = {
       const vivarium = await vivariumEngine.getVivarium(user.id);
       const files = [];
       try {
-        const vivBuf = await canvasWorkerPool.execute("renderVivarium", vivarium);
+        const vivBuf = await canvasWorkerPool.execute(
+          "renderVivarium",
+          vivarium,
+        );
         files.push(new AttachmentBuilder(vivBuf, { name: "vivarium.png" }));
       } catch (err) {
-        logger.warn("[fish:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[fish:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const fishList =
@@ -326,7 +332,9 @@ module.exports = {
     const baitCount = countStack(inventory, BAIT_ID);
     let usedBait = false;
     if (baitCount > 0) {
-      const baitTx = await takeItemsAtomic(user.id, [{ id: BAIT_ID, amount: 1 }]);
+      const baitTx = await takeItemsAtomic(user.id, [
+        { id: BAIT_ID, amount: 1 },
+      ]);
       usedBait = baitTx.ok;
     }
 
@@ -507,7 +515,9 @@ module.exports = {
             topBannerAttachmentName: bg?.attachmentName,
             files,
             description: lines.join("\n"),
-            buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],
+            buttonsRow: [
+              survivalUI.buildSurvivalActionRow("gathering", user.id),
+            ],
             footerText: ui.getFooter("survival"),
           });
 
@@ -545,7 +555,9 @@ module.exports = {
             expression: "fail",
             description:
               "Yah, sedikit terlambat menariknya. Umpannya habis dimakan dan ikannya melenggang pergi. Jangan sedih, lempar kail lagi ya, Naura tunggu di sini!",
-            buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],
+            buttonsRow: [
+              survivalUI.buildSurvivalActionRow("gathering", user.id),
+            ],
             footerText: ui.getFooter("survival"),
           });
 
@@ -554,7 +566,10 @@ module.exports = {
             .catch(() => {});
         });
       } catch (err) {
-        logger.debug("[fish:execute] Galat pada rutinitas aplikasi: " + (err?.message || err));
+        logger.debug(
+          "[fish:execute] Galat pada rutinitas aplikasi: " +
+            (err?.message || err),
+        );
       }
     }, waitTime).unref?.();
   },

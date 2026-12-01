@@ -55,22 +55,40 @@ async function saveWantedBoard(list) {
  * @param {string} params.reason - Alasan penempatan bounty
  * @returns {Promise<{success: boolean, message: string, bounty?: object}>}
  */
-async function placeOutlawBounty({ issuerId, targetUserId, rewardNsf, reason }) {
+async function placeOutlawBounty({
+  issuerId,
+  targetUserId,
+  rewardNsf,
+  reason,
+}) {
   if (!issuerId || !targetUserId) {
-    return { success: false, message: "ID pemburu dan target buronan harus valid." };
+    return {
+      success: false,
+      message: "ID pemburu dan target buronan harus valid.",
+    };
   }
 
   if (issuerId === targetUserId) {
-    return { success: false, message: "Kamu tidak bisa menaruh buronan atas kepalamu sendiri!" };
+    return {
+      success: false,
+      message: "Kamu tidak bisa menaruh buronan atas kepalamu sendiri!",
+    };
   }
 
   const safeReward = parseInt(rewardNsf, 10) || 0;
   if (safeReward < 100) {
-    return { success: false, message: "Imbalan buronan minimal 100 Sukamaju Koin (SC)." };
+    return {
+      success: false,
+      message: "Imbalan buronan minimal 100 Sukamaju Koin (SC).",
+    };
   }
 
   // Potong saldo pengaju secara atomik
-  const debitOk = await cacheManager.debitUserSurvival(issuerId, "starFragments", safeReward);
+  const debitOk = await cacheManager.debitUserSurvival(
+    issuerId,
+    "starFragments",
+    safeReward,
+  );
   const isDebitSuccess = debitOk === true || Boolean(debitOk?.ok);
   if (!isDebitSuccess) {
     return {
@@ -115,18 +133,27 @@ async function placeOutlawBounty({ issuerId, targetUserId, rewardNsf, reason }) 
  */
 async function claimOutlawBounty(hunterId, targetUserId) {
   if (!hunterId || !targetUserId) {
-    return { success: false, message: "ID hunter dan buronan harus ditentukan." };
+    return {
+      success: false,
+      message: "ID hunter dan buronan harus ditentukan.",
+    };
   }
 
   if (hunterId === targetUserId) {
-    return { success: false, message: "Buronan tidak bisa mengklaim hadiah atas dirinya sendiri." };
+    return {
+      success: false,
+      message: "Buronan tidak bisa mengklaim hadiah atas dirinya sendiri.",
+    };
   }
 
   const board = await getWantedBoard();
   const existingIdx = board.findIndex((b) => b.targetUserId === targetUserId);
 
   if (existingIdx === -1) {
-    return { success: false, message: "Target ini tidak terdaftar di Papan Buronan aktif." };
+    return {
+      success: false,
+      message: "Target ini tidak terdaftar di Papan Buronan aktif.",
+    };
   }
 
   const bounty = board[existingIdx];
@@ -137,9 +164,15 @@ async function claimOutlawBounty(hunterId, targetUserId) {
   await saveWantedBoard(board);
 
   // Transfer imbalan ke hunter secara atomik
-  await cacheManager.incrementUserSurvival(hunterId, "starFragments", rewardNsf);
+  await cacheManager.incrementUserSurvival(
+    hunterId,
+    "starFragments",
+    rewardNsf,
+  );
 
-  logger.info(`[OutlawBounty] Pemburu ${hunterId} berhasil mengeksekusi buronan ${targetUserId}, imbalan: ${rewardNsf} NSF.`);
+  logger.info(
+    `[OutlawBounty] Pemburu ${hunterId} berhasil mengeksekusi buronan ${targetUserId}, imbalan: ${rewardNsf} NSF.`,
+  );
   return {
     success: true,
     message: `Selamat! Kamu berhasil menuntaskan buronan <@${targetUserId}> dan mengklaim hadiah **${rewardNsf.toLocaleString("id-ID")} NSF**!`,

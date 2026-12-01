@@ -87,7 +87,9 @@ class PlayerMigrator {
         return false;
       }
 
-      logger.info(`✨ [PlayerMigrator] Moving guild ${guildId} to node "${targetNodeName}"...`);
+      logger.info(
+        `✨ [PlayerMigrator] Moving guild ${guildId} to node "${targetNodeName}"...`,
+      );
 
       // Step 3: Try zero-drop migration via Poru moveNode API
       if (typeof player.moveNode === "function") {
@@ -100,11 +102,19 @@ class PlayerMigrator {
       }
 
       // Step 4: Fallback to destroy + reconnect
-      const success = await this._executeReconnect(poru, player, snapshot, targetNodeName);
+      const success = await this._executeReconnect(
+        poru,
+        player,
+        snapshot,
+        targetNodeName,
+      );
       this.migrationLocks.delete(guildId);
       return success;
     } catch (err) {
-      logger.error(`[PlayerMigrator] Exception during migration for guild ${guildId}:`, err);
+      logger.error(
+        `[PlayerMigrator] Exception during migration for guild ${guildId}:`,
+        err,
+      );
       this.migrationLocks.delete(guildId);
       return false;
     }
@@ -171,7 +181,9 @@ class PlayerMigrator {
         oldPlayer.destroy();
       }
     } catch (err) {
-      logger.debug(`[PlayerMigrator:_executeReconnect] Destroy failed: ${err?.message || err}`);
+      logger.debug(
+        `[PlayerMigrator:_executeReconnect] Destroy failed: ${err?.message || err}`,
+      );
     }
 
     // Create new player on target node

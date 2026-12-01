@@ -21,64 +21,292 @@ class NpcScheduleEngine {
     return {
       ningsih: {
         timeSlots: [
-          { startHour: 5, endHour: 8, location: "farm", activity: "menyiram tanaman", portraitVariant: "working" },
-          { startHour: 8, endHour: 12, location: "market", activity: "menjual hasil panen", portraitVariant: "casual" },
-          { startHour: 12, endHour: 14, location: "cafe", activity: "makan siang", portraitVariant: "relaxed" },
-          { startHour: 14, endHour: 17, location: "farm", activity: "merawat kebun", portraitVariant: "working" },
-          { startHour: 17, endHour: 19, location: "town_square", activity: "bersantai di taman", portraitVariant: "evening" },
-          { startHour: 19, endHour: 22, location: "home", activity: "istirahat di rumah", portraitVariant: "home" },
-          { startHour: 22, endHour: 5, location: "home", activity: "tidur", portraitVariant: "sleep" },
+          {
+            startHour: 5,
+            endHour: 8,
+            location: "farm",
+            activity: "menyiram tanaman",
+            portraitVariant: "working",
+          },
+          {
+            startHour: 8,
+            endHour: 12,
+            location: "market",
+            activity: "menjual hasil panen",
+            portraitVariant: "casual",
+          },
+          {
+            startHour: 12,
+            endHour: 14,
+            location: "cafe",
+            activity: "makan siang",
+            portraitVariant: "relaxed",
+          },
+          {
+            startHour: 14,
+            endHour: 17,
+            location: "farm",
+            activity: "merawat kebun",
+            portraitVariant: "working",
+          },
+          {
+            startHour: 17,
+            endHour: 19,
+            location: "town_square",
+            activity: "bersantai di taman",
+            portraitVariant: "evening",
+          },
+          {
+            startHour: 19,
+            endHour: 22,
+            location: "home",
+            activity: "istirahat di rumah",
+            portraitVariant: "home",
+          },
+          {
+            startHour: 22,
+            endHour: 5,
+            location: "home",
+            activity: "tidur",
+            portraitVariant: "sleep",
+          },
         ],
       },
       tari: {
         timeSlots: [
-          { startHour: 4, endHour: 9, location: "sea", activity: "memancing di laut", portraitVariant: "fishing" },
-          { startHour: 9, endHour: 12, location: "dock", activity: "memperbaiki perahu", portraitVariant: "working" },
-          { startHour: 12, endHour: 14, location: "cafe", activity: "makan siang", portraitVariant: "casual" },
-          { startHour: 14, endHour: 17, location: "beach", activity: "berenang", portraitVariant: "swimming" },
-          { startHour: 17, endHour: 20, location: "town_square", activity: "nongkrong sore", portraitVariant: "evening" },
-          { startHour: 20, endHour: 23, location: "tavern", activity: "bercerita di tavern", portraitVariant: "night" },
-          { startHour: 23, endHour: 4, location: "home", activity: "tidur", portraitVariant: "sleep" },
+          {
+            startHour: 4,
+            endHour: 9,
+            location: "sea",
+            activity: "memancing di laut",
+            portraitVariant: "fishing",
+          },
+          {
+            startHour: 9,
+            endHour: 12,
+            location: "dock",
+            activity: "memperbaiki perahu",
+            portraitVariant: "working",
+          },
+          {
+            startHour: 12,
+            endHour: 14,
+            location: "cafe",
+            activity: "makan siang",
+            portraitVariant: "casual",
+          },
+          {
+            startHour: 14,
+            endHour: 17,
+            location: "beach",
+            activity: "berenang",
+            portraitVariant: "swimming",
+          },
+          {
+            startHour: 17,
+            endHour: 20,
+            location: "town_square",
+            activity: "nongkrong sore",
+            portraitVariant: "evening",
+          },
+          {
+            startHour: 20,
+            endHour: 23,
+            location: "tavern",
+            activity: "bercerita di tavern",
+            portraitVariant: "night",
+          },
+          {
+            startHour: 23,
+            endHour: 4,
+            location: "home",
+            activity: "tidur",
+            portraitVariant: "sleep",
+          },
         ],
       },
       bidan_sari: {
         timeSlots: [
-          { startHour: 7, endHour: 12, location: "clinic", activity: "praktek pagi", portraitVariant: "uniform" },
-          { startHour: 12, endHour: 13, location: "cafe", activity: "makan siang", portraitVariant: "casual" },
-          { startHour: 13, endHour: 17, location: "clinic", activity: "praktek siang", portraitVariant: "uniform" },
-          { startHour: 17, endHour: 19, location: "town_square", activity: "jalan sore", portraitVariant: "evening" },
-          { startHour: 19, endHour: 21, location: "library", activity: "membaca jurnal medis", portraitVariant: "reading" },
-          { startHour: 21, endHour: 7, location: "home", activity: "istirahat", portraitVariant: "home" },
+          {
+            startHour: 7,
+            endHour: 12,
+            location: "clinic",
+            activity: "praktek pagi",
+            portraitVariant: "uniform",
+          },
+          {
+            startHour: 12,
+            endHour: 13,
+            location: "cafe",
+            activity: "makan siang",
+            portraitVariant: "casual",
+          },
+          {
+            startHour: 13,
+            endHour: 17,
+            location: "clinic",
+            activity: "praktek siang",
+            portraitVariant: "uniform",
+          },
+          {
+            startHour: 17,
+            endHour: 19,
+            location: "town_square",
+            activity: "jalan sore",
+            portraitVariant: "evening",
+          },
+          {
+            startHour: 19,
+            endHour: 21,
+            location: "library",
+            activity: "membaca jurnal medis",
+            portraitVariant: "reading",
+          },
+          {
+            startHour: 21,
+            endHour: 7,
+            location: "home",
+            activity: "istirahat",
+            portraitVariant: "home",
+          },
         ],
       },
       bu_ratna: {
         timeSlots: [
-          { startHour: 6, endHour: 7, location: "school", activity: "persiapan mengajar", portraitVariant: "formal" },
-          { startHour: 7, endHour: 12, location: "school", activity: "mengajar murid", portraitVariant: "teaching" },
-          { startHour: 12, endHour: 13, location: "cafe", activity: "makan siang", portraitVariant: "casual" },
-          { startHour: 13, endHour: 15, location: "school", activity: "mengoreksi tugas", portraitVariant: "working" },
-          { startHour: 15, endHour: 17, location: "library", activity: "riset materi ajar", portraitVariant: "reading" },
-          { startHour: 17, endHour: 19, location: "park", activity: "membaca di taman", portraitVariant: "relaxed" },
-          { startHour: 19, endHour: 6, location: "home", activity: "istirahat", portraitVariant: "home" },
+          {
+            startHour: 6,
+            endHour: 7,
+            location: "school",
+            activity: "persiapan mengajar",
+            portraitVariant: "formal",
+          },
+          {
+            startHour: 7,
+            endHour: 12,
+            location: "school",
+            activity: "mengajar murid",
+            portraitVariant: "teaching",
+          },
+          {
+            startHour: 12,
+            endHour: 13,
+            location: "cafe",
+            activity: "makan siang",
+            portraitVariant: "casual",
+          },
+          {
+            startHour: 13,
+            endHour: 15,
+            location: "school",
+            activity: "mengoreksi tugas",
+            portraitVariant: "working",
+          },
+          {
+            startHour: 15,
+            endHour: 17,
+            location: "library",
+            activity: "riset materi ajar",
+            portraitVariant: "reading",
+          },
+          {
+            startHour: 17,
+            endHour: 19,
+            location: "park",
+            activity: "membaca di taman",
+            portraitVariant: "relaxed",
+          },
+          {
+            startHour: 19,
+            endHour: 6,
+            location: "home",
+            activity: "istirahat",
+            portraitVariant: "home",
+          },
         ],
       },
       bagas: {
         timeSlots: [
-          { startHour: 6, endHour: 12, location: "smithy", activity: "menempa senjata", portraitVariant: "working" },
-          { startHour: 12, endHour: 13, location: "cafe", activity: "makan siang", portraitVariant: "casual" },
-          { startHour: 13, endHour: 18, location: "smithy", activity: "memperbaiki alat", portraitVariant: "working" },
-          { startHour: 18, endHour: 20, location: "tavern", activity: "minum kopi", portraitVariant: "relaxed" },
-          { startHour: 20, endHour: 6, location: "home", activity: "istirahat", portraitVariant: "home" },
+          {
+            startHour: 6,
+            endHour: 12,
+            location: "smithy",
+            activity: "menempa senjata",
+            portraitVariant: "working",
+          },
+          {
+            startHour: 12,
+            endHour: 13,
+            location: "cafe",
+            activity: "makan siang",
+            portraitVariant: "casual",
+          },
+          {
+            startHour: 13,
+            endHour: 18,
+            location: "smithy",
+            activity: "memperbaiki alat",
+            portraitVariant: "working",
+          },
+          {
+            startHour: 18,
+            endHour: 20,
+            location: "tavern",
+            activity: "minum kopi",
+            portraitVariant: "relaxed",
+          },
+          {
+            startHour: 20,
+            endHour: 6,
+            location: "home",
+            activity: "istirahat",
+            portraitVariant: "home",
+          },
         ],
       },
       kades_tirto: {
         timeSlots: [
-          { startHour: 6, endHour: 8, location: "office", activity: "rapat pagi", portraitVariant: "formal" },
-          { startHour: 8, endHour: 12, location: "town_square", activity: "inspeksi desa", portraitVariant: "official" },
-          { startHour: 12, endHour: 13, location: "cafe", activity: "makan siang", portraitVariant: "casual" },
-          { startHour: 13, endHour: 17, location: "office", activity: "urusan administrasi", portraitVariant: "working" },
-          { startHour: 17, endHour: 19, location: "park", activity: "jalan sore", portraitVariant: "relaxed" },
-          { startHour: 19, endHour: 6, location: "home", activity: "istirahat", portraitVariant: "home" },
+          {
+            startHour: 6,
+            endHour: 8,
+            location: "office",
+            activity: "rapat pagi",
+            portraitVariant: "formal",
+          },
+          {
+            startHour: 8,
+            endHour: 12,
+            location: "town_square",
+            activity: "inspeksi desa",
+            portraitVariant: "official",
+          },
+          {
+            startHour: 12,
+            endHour: 13,
+            location: "cafe",
+            activity: "makan siang",
+            portraitVariant: "casual",
+          },
+          {
+            startHour: 13,
+            endHour: 17,
+            location: "office",
+            activity: "urusan administrasi",
+            portraitVariant: "working",
+          },
+          {
+            startHour: 17,
+            endHour: 19,
+            location: "park",
+            activity: "jalan sore",
+            portraitVariant: "relaxed",
+          },
+          {
+            startHour: 19,
+            endHour: 6,
+            location: "home",
+            activity: "istirahat",
+            portraitVariant: "home",
+          },
         ],
       },
     };
@@ -91,63 +319,192 @@ class NpcScheduleEngine {
   loadAppearanceVariants() {
     return {
       ningsih: {
-        working: { portraitFile: "ningsih_working.png", description: "Memakai celemek berkebun" },
-        casual: { portraitFile: "ningsih_casual.png", description: "Pakaian santai" },
-        relaxed: { portraitFile: "ningsih_casual.png", description: "Sedang bersantai" },
-        evening: { portraitFile: "ningsih_evening.png", description: "Gaun sore" },
-        home: { portraitFile: "ningsih_casual.png", description: "Pakaian rumah" },
-        sleep: { portraitFile: "ningsih_evening.png", description: "Sedang tidur" },
+        working: {
+          portraitFile: "ningsih_working.png",
+          description: "Memakai celemek berkebun",
+        },
+        casual: {
+          portraitFile: "ningsih_casual.png",
+          description: "Pakaian santai",
+        },
+        relaxed: {
+          portraitFile: "ningsih_casual.png",
+          description: "Sedang bersantai",
+        },
+        evening: {
+          portraitFile: "ningsih_evening.png",
+          description: "Gaun sore",
+        },
+        home: {
+          portraitFile: "ningsih_casual.png",
+          description: "Pakaian rumah",
+        },
+        sleep: {
+          portraitFile: "ningsih_evening.png",
+          description: "Sedang tidur",
+        },
         shy: { portraitFile: "ningsih_shy.png", description: "Tersipu malu" },
-        happy: { portraitFile: "ningsih_happy.png", description: "Senyum ceria" },
+        happy: {
+          portraitFile: "ningsih_happy.png",
+          description: "Senyum ceria",
+        },
       },
       tari: {
-        fishing: { portraitFile: "tari_working.png", description: "Memakai topi nelayan" },
-        working: { portraitFile: "tari_working.png", description: "Memperbaiki perahu" },
-        casual: { portraitFile: "tari_casual.png", description: "Pakaian santai" },
-        swimming: { portraitFile: "tari_swimming.png", description: "Baju renang" },
-        evening: { portraitFile: "tari_casual.png", description: "Pakaian malam" },
-        night: { portraitFile: "tari_casual.png", description: "Outfit tavern" },
+        fishing: {
+          portraitFile: "tari_working.png",
+          description: "Memakai topi nelayan",
+        },
+        working: {
+          portraitFile: "tari_working.png",
+          description: "Memperbaiki perahu",
+        },
+        casual: {
+          portraitFile: "tari_casual.png",
+          description: "Pakaian santai",
+        },
+        swimming: {
+          portraitFile: "tari_swimming.png",
+          description: "Baju renang",
+        },
+        evening: {
+          portraitFile: "tari_casual.png",
+          description: "Pakaian malam",
+        },
+        night: {
+          portraitFile: "tari_casual.png",
+          description: "Outfit tavern",
+        },
         sleep: { portraitFile: "tari_casual.png", description: "Sedang tidur" },
-        excited: { portraitFile: "tari_excited.png", description: "Semangat tinggi" },
+        excited: {
+          portraitFile: "tari_excited.png",
+          description: "Semangat tinggi",
+        },
         happy: { portraitFile: "tari_happy.png", description: "Senyum lebar" },
       },
       bidan_sari: {
-        uniform: { portraitFile: "bidan_sari_working.png", description: "Seragam perawat" },
-        casual: { portraitFile: "bidan_sari_casual.png", description: "Pakaian santai" },
-        evening: { portraitFile: "bidan_sari_evening.png", description: "Dress sore" },
-        reading: { portraitFile: "bidan_sari_concerned.png", description: "Membaca dengan kacamata" },
-        home: { portraitFile: "bidan_sari_casual.png", description: "Pakaian rumah" },
-        concerned: { portraitFile: "bidan_sari_concerned.png", description: "Ekspresi khawatir" },
-        happy: { portraitFile: "bidan_sari_happy.png", description: "Senyum hangat" },
+        uniform: {
+          portraitFile: "bidan_sari_working.png",
+          description: "Seragam perawat",
+        },
+        casual: {
+          portraitFile: "bidan_sari_casual.png",
+          description: "Pakaian santai",
+        },
+        evening: {
+          portraitFile: "bidan_sari_evening.png",
+          description: "Dress sore",
+        },
+        reading: {
+          portraitFile: "bidan_sari_concerned.png",
+          description: "Membaca dengan kacamata",
+        },
+        home: {
+          portraitFile: "bidan_sari_casual.png",
+          description: "Pakaian rumah",
+        },
+        concerned: {
+          portraitFile: "bidan_sari_concerned.png",
+          description: "Ekspresi khawatir",
+        },
+        happy: {
+          portraitFile: "bidan_sari_happy.png",
+          description: "Senyum hangat",
+        },
       },
       bu_ratna: {
-        formal: { portraitFile: "bu_ratna_formal.png", description: "Blazer formal" },
-        teaching: { portraitFile: "bu_ratna_teaching.png", description: "Sedang mengajar" },
-        casual: { portraitFile: "bu_ratna_casual.png", description: "Pakaian santai" },
-        working: { portraitFile: "bu_ratna_reading.png", description: "Di meja kerja" },
-        reading: { portraitFile: "bu_ratna_reading.png", description: "Membaca buku" },
-        relaxed: { portraitFile: "bu_ratna_casual.png", description: "Bersantai di taman" },
-        home: { portraitFile: "bu_ratna_casual.png", description: "Pakaian rumah" },
-        happy: { portraitFile: "bu_ratna_happy.png", description: "Senyum bangga" },
+        formal: {
+          portraitFile: "bu_ratna_formal.png",
+          description: "Blazer formal",
+        },
+        teaching: {
+          portraitFile: "bu_ratna_teaching.png",
+          description: "Sedang mengajar",
+        },
+        casual: {
+          portraitFile: "bu_ratna_casual.png",
+          description: "Pakaian santai",
+        },
+        working: {
+          portraitFile: "bu_ratna_reading.png",
+          description: "Di meja kerja",
+        },
+        reading: {
+          portraitFile: "bu_ratna_reading.png",
+          description: "Membaca buku",
+        },
+        relaxed: {
+          portraitFile: "bu_ratna_casual.png",
+          description: "Bersantai di taman",
+        },
+        home: {
+          portraitFile: "bu_ratna_casual.png",
+          description: "Pakaian rumah",
+        },
+        happy: {
+          portraitFile: "bu_ratna_happy.png",
+          description: "Senyum bangga",
+        },
       },
       bagas: {
-        working: { portraitFile: "bagas_working.png", description: "Memakai apron pandai besi" },
-        casual: { portraitFile: "bagas_casual.png", description: "Pakaian santai" },
-        relaxed: { portraitFile: "bagas_casual.png", description: "Sedang istirahat" },
-        home: { portraitFile: "bagas_casual.png", description: "Pakaian rumah" },
+        working: {
+          portraitFile: "bagas_working.png",
+          description: "Memakai apron pandai besi",
+        },
+        casual: {
+          portraitFile: "bagas_casual.png",
+          description: "Pakaian santai",
+        },
+        relaxed: {
+          portraitFile: "bagas_casual.png",
+          description: "Sedang istirahat",
+        },
+        home: {
+          portraitFile: "bagas_casual.png",
+          description: "Pakaian rumah",
+        },
         angry: { portraitFile: "bagas_angry.png", description: "Marah" },
-        proud: { portraitFile: "bagas_proud.png", description: "Bangga dengan hasil karya" },
-        happy: { portraitFile: "bagas_happy.png", description: "Senyum jarang-jarang" },
+        proud: {
+          portraitFile: "bagas_proud.png",
+          description: "Bangga dengan hasil karya",
+        },
+        happy: {
+          portraitFile: "bagas_happy.png",
+          description: "Senyum jarang-jarang",
+        },
       },
       kades_tirto: {
-        formal: { portraitFile: "pak_kades_tirto_official.png", description: "Batik resmi" },
-        official: { portraitFile: "pak_kades_tirto_official.png", description: "Seragam kepala desa" },
-        casual: { portraitFile: "pak_kades_tirto_relaxed.png", description: "Pakaian santai" },
-        working: { portraitFile: "pak_kades_tirto_working.png", description: "Di meja kerja" },
-        relaxed: { portraitFile: "pak_kades_tirto_relaxed.png", description: "Jalan sore" },
-        home: { portraitFile: "pak_kades_tirto_relaxed.png", description: "Pakaian rumah" },
-        wise: { portraitFile: "pak_kades_tirto_wise.png", description: "Memberi nasihat" },
-        happy: { portraitFile: "pak_kades_tirto_happy.png", description: "Senyum kebapakan" },
+        formal: {
+          portraitFile: "pak_kades_tirto_official.png",
+          description: "Batik resmi",
+        },
+        official: {
+          portraitFile: "pak_kades_tirto_official.png",
+          description: "Seragam kepala desa",
+        },
+        casual: {
+          portraitFile: "pak_kades_tirto_relaxed.png",
+          description: "Pakaian santai",
+        },
+        working: {
+          portraitFile: "pak_kades_tirto_working.png",
+          description: "Di meja kerja",
+        },
+        relaxed: {
+          portraitFile: "pak_kades_tirto_relaxed.png",
+          description: "Jalan sore",
+        },
+        home: {
+          portraitFile: "pak_kades_tirto_relaxed.png",
+          description: "Pakaian rumah",
+        },
+        wise: {
+          portraitFile: "pak_kades_tirto_wise.png",
+          description: "Memberi nasihat",
+        },
+        happy: {
+          portraitFile: "pak_kades_tirto_happy.png",
+          description: "Senyum kebapakan",
+        },
       },
     };
   }
@@ -214,15 +571,33 @@ class NpcScheduleEngine {
   getPortraitPath(npcId, variant) {
     const fs = require("fs");
     const path = require("path");
-    
+
     const portraitFile = this.getPortraitForVariant(npcId, variant);
     if (!portraitFile) return null;
 
     const dirs = [
       path.join(process.cwd(), "assets", "survival", "roam", "npcs", npcId),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "roam", "npcs", npcId),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "roam",
+        "npcs",
+        npcId,
+      ),
       path.join(process.cwd(), "assets", "survival", "characters"),
-      path.join(__dirname, "..", "..", "..", "assets", "survival", "characters"),
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "characters",
+      ),
     ];
 
     for (const dir of dirs) {
@@ -299,8 +674,10 @@ class NpcScheduleEngine {
       "inspeksi desa": `*${npc.name} berjalan mengelilingi alun-alun sambil mencatat*\n\n"Ah, kamu juga sedang berkeliling? Desa kita makin hari makin ramai ya."`,
     };
 
-    return activityDialogs[state.activity] || 
-           `*${npc.name} sedang ${state.activity}*\n\n"Halo! Senang bertemu denganmu."`;
+    return (
+      activityDialogs[state.activity] ||
+      `*${npc.name} sedang ${state.activity}*\n\n"Halo! Senang bertemu denganmu."`
+    );
   }
 }
 

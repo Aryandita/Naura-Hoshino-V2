@@ -3,7 +3,7 @@
 /**
  * @module rest
  * @description Subcommand /survival rest - Sistem istirahat dan tidur untuk memulihkan vitalitas pemain.
- * 
+ *
  * Fitur Utama:
  * - Tidur malam (8 jam) dengan regenerasi berdasarkan kualitas properti
  * - Rehat siang (power nap 2 jam) dengan pemulihan terbatas
@@ -11,7 +11,7 @@
  * - Drainase lapar/haus selama periode istirahat
  * - Integrasi quest progress dan energy reset tracker
  * - UI Components V2 dengan vitals bar real-time
- * 
+ *
  * Mekanik Regenerasi:
  * - Base regen ditentukan oleh tipe properti (jalanan=50, mansion=100)
  * - Dekorasi premium menambah bonus stamina recovery
@@ -131,7 +131,10 @@ module.exports = {
     if (daytime) {
       hoursToAdvance = NAP_HOURS;
       const decoBonus = bonusFromDecorations(rpgState.active_decorations || []);
-      regenStamina = Math.min(NAP_STAMINA_CAP, NAP_BASE_STAMINA + Math.round(decoBonus / 2));
+      regenStamina = Math.min(
+        NAP_STAMINA_CAP,
+        NAP_BASE_STAMINA + Math.round(decoBonus / 2),
+      );
       regenHp = NAP_HP_REGEN;
       hungerDrain = HUNGER_DRAIN_NAP;
       thirstDrain = THIRST_DRAIN_NAP;
@@ -173,10 +176,30 @@ module.exports = {
 
     const jam = timeUpdate.hour.toString().padStart(2, "0");
 
-    const staBar = survivalUI.buildVitalsBar({ current: newStamina, target: MAX_STAT, length: 8, showPercentage: true });
-    const hpBar = survivalUI.buildVitalsBar({ current: newHp, target: maxHp, length: 8, showPercentage: true });
-    const hunBar = survivalUI.buildVitalsBar({ current: newHunger, target: 100, length: 8, showPercentage: true });
-    const thiBar = survivalUI.buildVitalsBar({ current: newThirst, target: 100, length: 8, showPercentage: true });
+    const staBar = survivalUI.buildVitalsBar({
+      current: newStamina,
+      target: MAX_STAT,
+      length: 8,
+      showPercentage: true,
+    });
+    const hpBar = survivalUI.buildVitalsBar({
+      current: newHp,
+      target: maxHp,
+      length: 8,
+      showPercentage: true,
+    });
+    const hunBar = survivalUI.buildVitalsBar({
+      current: newHunger,
+      target: 100,
+      length: 8,
+      showPercentage: true,
+    });
+    const thiBar = survivalUI.buildVitalsBar({
+      current: newThirst,
+      target: 100,
+      length: 8,
+      showPercentage: true,
+    });
 
     const description = [
       introText,
@@ -194,11 +217,16 @@ module.exports = {
       `> ${timeState.emoji} **Hari ke-${timeUpdate.day}**, jam ${jam}:00 (${timeState.label})`,
     ].join("\n");
 
-    const bg = survivalUI.getSurvivalBackground(survival.currentLocation || "desa", timeUpdate.hour);
+    const bg = survivalUI.getSurvivalBackground(
+      survival.currentLocation || "desa",
+      timeUpdate.hour,
+    );
     const files = bg ? [bg.attachment] : [];
 
     const payload = buildContainerV2({
-      accentColorHex: daytime ? survivalUI.getColor("river") : survivalUI.getColor("moss"),
+      accentColorHex: daytime
+        ? survivalUI.getColor("river")
+        : survivalUI.getColor("moss"),
       authorName: "Naura Survival Vitals",
       title: titleText,
       iconURL: interaction.client.user.displayAvatarURL(),

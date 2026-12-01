@@ -28,7 +28,12 @@ class ArcadeEngine {
     // Cek saldo dulu
     const balance = await arcadeContract.getBalance(userId);
     if (balance < config.fee) {
-      return { ok: false, balance, reason: "INSUFFICIENT_MP", need: config.fee };
+      return {
+        ok: false,
+        balance,
+        reason: "INSUFFICIENT_MP",
+        need: config.fee,
+      };
     }
 
     // Potong fee
@@ -69,7 +74,9 @@ class ArcadeEngine {
     }
 
     const balance = await arcadeContract.getBalance(userId);
-    logger.info(`[ArcadeEngine] User ${userId} ${result} di ${gameType}: fee ${config.fee}, reward ${reward}, balance ${balance}`);
+    logger.info(
+      `[ArcadeEngine] User ${userId} ${result} di ${gameType}: fee ${config.fee}, reward ${reward}, balance ${balance}`,
+    );
 
     return { ok: true, balance, reward, result };
   }

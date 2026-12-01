@@ -33,7 +33,11 @@ test("SandboxService - Forbidden Globals & Security Check", async () => {
   for (const exploit of exploitAttempts) {
     const res = await sandboxService.executeSandboxedCode(exploit);
     assert.equal(res.success, false, `Exploit "${exploit}" harus diblokir`);
-    assert.match(res.error, /Akses ditolak/, "Harus memuat pesan akses ditolak");
+    assert.match(
+      res.error,
+      /Akses ditolak/,
+      "Harus memuat pesan akses ditolak",
+    );
   }
 
   // Dynamic property bypass test (defeats static regex, caught by runtime context hardening)
@@ -42,8 +46,16 @@ test("SandboxService - Forbidden Globals & Security Check", async () => {
     return (()=>{})['cons' + 'tructor']('return ' + p)().pid;
   `;
   const dynamicRes = await sandboxService.executeSandboxedCode(dynamicBypass);
-  assert.equal(dynamicRes.success, false, "Dynamic constructor bypass harus gagal dieksekusi");
-  assert.match(dynamicRes.error, /not a function/, "Harus melempar error is not a function");
+  assert.equal(
+    dynamicRes.success,
+    false,
+    "Dynamic constructor bypass harus gagal dieksekusi",
+  );
+  assert.match(
+    dynamicRes.error,
+    /not a function/,
+    "Harus melempar error is not a function",
+  );
 });
 
 test("SandboxService - Infinite Loop Timeout Protection", async () => {
@@ -57,7 +69,10 @@ test("SandboxService - Infinite Loop Timeout Protection", async () => {
   const res = await sandboxService.executeSandboxedCode(infiniteLoop);
   assert.equal(res.success, false, "Infinite loop harus digagalkan");
   assert.match(res.error, /Batas waktu eksekusi/, "Harus mendeteksi timeout");
-  assert.ok(res.executionTimeMs >= 1000, "Waktu eksekusi harus mendekati limit timeout");
+  assert.ok(
+    res.executionTimeMs >= 1000,
+    "Waktu eksekusi harus mendekati limit timeout",
+  );
 });
 
 test("SandboxService - Syntax & Runtime Error Handling", async () => {
@@ -69,5 +84,9 @@ test("SandboxService - Syntax & Runtime Error Handling", async () => {
   const runtimeError = "const obj = null; return obj.something;";
   const resRuntime = await sandboxService.executeSandboxedCode(runtimeError);
   assert.equal(resRuntime.success, false);
-  assert.match(resRuntime.error, /Cannot read properties of null/, "Harus menangkap runtime error");
+  assert.match(
+    resRuntime.error,
+    /Cannot read properties of null/,
+    "Harus menangkap runtime error",
+  );
 });

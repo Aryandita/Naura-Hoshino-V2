@@ -92,11 +92,16 @@ module.exports = {
           symbol: primary?.card?.emoji || "⭐",
         });
         if (cardBuf) {
-          files.push(new AttachmentBuilder(cardBuf, { name: "tarot_card.png" }));
+          files.push(
+            new AttachmentBuilder(cardBuf, { name: "tarot_card.png" }),
+          );
           payload.image = { url: "attachment://tarot_card.png" };
         }
       } catch (err) {
-        logger.warn("[tarot:execute] Render visual canvas gagal: " + (err?.message || err));
+        logger.warn(
+          "[tarot:execute] Render visual canvas gagal: " +
+            (err?.message || err),
+        );
       }
     }
 

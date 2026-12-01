@@ -16,7 +16,12 @@ const PAYLOAD_BUDGET = 6000;
  * @param {number} maxChoiceNameLength - Panjang maksimum nama choice.
  * @returns {{ json: object, choicesRegistry: Map<string, Array> }}
  */
-function optimizeJson(rawJson, keepChoicesLimit, maxDescLength, maxChoiceNameLength) {
+function optimizeJson(
+  rawJson,
+  keepChoicesLimit,
+  maxDescLength,
+  maxChoiceNameLength,
+) {
   const choicesRegistry = new Map();
   const optimizedJson = JSON.parse(JSON.stringify(rawJson));
 
@@ -38,7 +43,8 @@ function optimizeJson(rawJson, keepChoicesLimit, maxDescLength, maxChoiceNameLen
         } else {
           for (const choice of opt.choices) {
             if (choice.name && choice.name.length > maxChoiceNameLength) {
-              choice.name = choice.name.slice(0, maxChoiceNameLength - 3) + "...";
+              choice.name =
+                choice.name.slice(0, maxChoiceNameLength - 3) + "...";
             }
           }
         }
@@ -71,7 +77,12 @@ function optimizeJson(rawJson, keepChoicesLimit, maxDescLength, maxChoiceNameLen
  * @param {number} [maxChoiceNameLength=40] - Panjang maksimum nama choice.
  * @returns {{ data: object, choicesRegistry: Map, handleDynamicAutocomplete: Function }}
  */
-function optimizeCommandBuilder(builder, keepChoicesLimit = 0, maxDescLength = 38, maxChoiceNameLength = 40) {
+function optimizeCommandBuilder(
+  builder,
+  keepChoicesLimit = 0,
+  maxDescLength = 38,
+  maxChoiceNameLength = 40,
+) {
   // Snapshot diambil SEKALI di awal. runOptimize menimpa builder.toJSON(),
   // jadi membaca ulang dari builder pada percobaan berikutnya akan
   // menghasilkan JSON yang sudah terpotong dan ladder jadi tidak berguna.
@@ -87,7 +98,12 @@ function optimizeCommandBuilder(builder, keepChoicesLimit = 0, maxDescLength = 3
 
   let chosen = null;
   for (const descLen of descLadder) {
-    chosen = optimizeJson(rawJson, keepChoicesLimit, descLen, maxChoiceNameLength);
+    chosen = optimizeJson(
+      rawJson,
+      keepChoicesLimit,
+      descLen,
+      maxChoiceNameLength,
+    );
     chosen.descLength = descLen;
     chosen.size = JSON.stringify(chosen.json).length;
     if (chosen.size < PAYLOAD_BUDGET) break;
@@ -120,7 +136,9 @@ function optimizeCommandBuilder(builder, keepChoicesLimit = 0, maxDescLength = 3
         ? subCommand + "_" + focusedOption.name
         : focusedOption.name;
       const choices =
-        choicesRegistry.get(key) || choicesRegistry.get(focusedOption.name) || [];
+        choicesRegistry.get(key) ||
+        choicesRegistry.get(focusedOption.name) ||
+        [];
 
       const filtered = choices
         .filter((c) => {

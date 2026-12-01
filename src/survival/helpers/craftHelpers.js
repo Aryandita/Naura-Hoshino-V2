@@ -16,7 +16,10 @@ try {
   if (fs.existsSync(FONT_FILE))
     GlobalFonts.registerFromPath(FONT_FILE, "Inter");
 } catch (err) {
-  logger.warn("[craftHelpers] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+  logger.warn(
+    "[craftHelpers] Render visual canvas atau pemuatan aset gagal: " +
+      (err?.message || err),
+  );
 }
 
 // Resep tungku menuliskan `coal`, sedangkan yang bisa dibuat pemain sendiri

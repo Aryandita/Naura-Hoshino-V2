@@ -2,7 +2,7 @@
 
 **Versi:** 2.4.0  
 **Last Updated:** 2026-10-25  
-**Total Animasi:** 18 (10 existing + 8 new)  
+**Total Animasi:** 18 (10 existing + 8 new)
 
 ---
 
@@ -10,31 +10,31 @@
 
 ### ✅ Existing Animations (10)
 
-| Name | Duration | Loop | Trigger Command | Deskripsi |
-|------|----------|------|-----------------|-----------|
-| **Idle** | 3.0s | ✅ | `setMood('idle')` | Diam dengan napas & sway halus |
-| **Wave** | 2.4s | ❌ | `setMood('wave')` | Lambaian tangan menyapa |
-| **Thinking** | 3.5s | ✅ | `setMood('thinking')` | Berpikir dengan head tilt |
-| **Dizzy** | 3.0s | ✅ | `setMood('dizzy')` | Pusing berputar |
-| **Cheers** | 2.8s | ❌ | `setMood('cheers')` | Bersorak gembira |
-| **Shy** | 3.2s | ✅ | `setMood('shy')` | Malu-malu |
-| **Sleepy** | 4.0s | ✅ | `setMood('sleepy')` | Mengantuk |
-| **BlowKiss** | 2.5s | ❌ | `setMood('blowkiss')` | Tiup ciuman |
-| **AstralCast** | 2.8s | ❌ | `setMood('astral')` | Sihir magic ✨ |
-| **StarPose** | 2.5s | ❌ | `setMood('starpose')` | Pose idol bintang ⭐ |
+| Name           | Duration | Loop | Trigger Command       | Deskripsi                      |
+| -------------- | -------- | ---- | --------------------- | ------------------------------ |
+| **Idle**       | 3.0s     | ✅   | `setMood('idle')`     | Diam dengan napas & sway halus |
+| **Wave**       | 2.4s     | ❌   | `setMood('wave')`     | Lambaian tangan menyapa        |
+| **Thinking**   | 3.5s     | ✅   | `setMood('thinking')` | Berpikir dengan head tilt      |
+| **Dizzy**      | 3.0s     | ✅   | `setMood('dizzy')`    | Pusing berputar                |
+| **Cheers**     | 2.8s     | ❌   | `setMood('cheers')`   | Bersorak gembira               |
+| **Shy**        | 3.2s     | ✅   | `setMood('shy')`      | Malu-malu                      |
+| **Sleepy**     | 4.0s     | ✅   | `setMood('sleepy')`   | Mengantuk                      |
+| **BlowKiss**   | 2.5s     | ❌   | `setMood('blowkiss')` | Tiup ciuman                    |
+| **AstralCast** | 2.8s     | ❌   | `setMood('astral')`   | Sihir magic ✨                 |
+| **StarPose**   | 2.5s     | ❌   | `setMood('starpose')` | Pose idol bintang ⭐           |
 
 ### 🆕 New Animations (8) - Added 2026-10-25
 
-| Name | Duration | Loop | Trigger Command | Use Case |
-|------|----------|------|-----------------|----------|
-| **WalkForward** | 1.2s | ✅ | `setMood('walk')` | Navigasi dashboard |
-| **WalkBackward** | 1.4s | ✅ | `setMood('back')` | Retreat/back nav |
-| **Sit** | 4.0s | ✅ | `setMood('sit')` | AFK, lounge, rest |
-| **DanceLoop1** | 2.0s | ✅ | `setMood('dance')` | Music (upbeat) 🎵 |
-| **DanceLoop2** | 3.0s | ✅ | `setMood('groove')` | Music (smooth) 🎶 |
-| **Type** | 2.5s | ✅ | `setMood('type')` | Bot typing response ⌨️ |
-| **NodYes** | 1.2s | ❌ | `setMood('yes')` | Konfirmasi, agree ✓ |
-| **ShakeNo** | 1.4s | ❌ | `setMood('no')` | Deny, reject ✗ |
+| Name             | Duration | Loop | Trigger Command     | Use Case               |
+| ---------------- | -------- | ---- | ------------------- | ---------------------- |
+| **WalkForward**  | 1.2s     | ✅   | `setMood('walk')`   | Navigasi dashboard     |
+| **WalkBackward** | 1.4s     | ✅   | `setMood('back')`   | Retreat/back nav       |
+| **Sit**          | 4.0s     | ✅   | `setMood('sit')`    | AFK, lounge, rest      |
+| **DanceLoop1**   | 2.0s     | ✅   | `setMood('dance')`  | Music (upbeat) 🎵      |
+| **DanceLoop2**   | 3.0s     | ✅   | `setMood('groove')` | Music (smooth) 🎶      |
+| **Type**         | 2.5s     | ✅   | `setMood('type')`   | Bot typing response ⌨️ |
+| **NodYes**       | 1.2s     | ❌   | `setMood('yes')`    | Konfirmasi, agree ✓    |
+| **ShakeNo**      | 1.4s     | ❌   | `setMood('no')`     | Deny, reject ✗         |
 
 ---
 
@@ -47,21 +47,21 @@
 const viewer = window.nauraViewer; // atau reference Anda
 
 // Play animation by name
-viewer.playAnimation('WalkForward');
-viewer.playAnimation('DanceLoop1', { loop: true });
-viewer.playAnimation('NodYes', { 
-    loop: false,
-    onFinish: () => console.log('Nod selesai!')
+viewer.playAnimation("WalkForward");
+viewer.playAnimation("DanceLoop1", { loop: true });
+viewer.playAnimation("NodYes", {
+  loop: false,
+  onFinish: () => console.log("Nod selesai!"),
 });
 
 // Atau via mood system (auto-mapping)
-viewer.setMood('walk');      // → WalkForward
-viewer.setMood('dance');     // → DanceLoop1
-viewer.setMood('type');      // → Type
-viewer.setMood('yes');       // → NodYes
-viewer.setMood('no');        // → ShakeNo
-viewer.setMood('sit');       // → Sit
-viewer.setMood('groove');    // → DanceLoop2
+viewer.setMood("walk"); // → WalkForward
+viewer.setMood("dance"); // → DanceLoop1
+viewer.setMood("type"); // → Type
+viewer.setMood("yes"); // → NodYes
+viewer.setMood("no"); // → ShakeNo
+viewer.setMood("sit"); // → Sit
+viewer.setMood("groove"); // → DanceLoop2
 ```
 
 ### Mood Mapping Lengkap
@@ -70,47 +70,47 @@ Lihat di: `animations/core/controller.js` line ~430
 
 ```javascript
 const animMap = {
-    // Walk
-    walk: "WalkForward",
-    walkforward: "WalkForward",
-    move: "WalkForward",
-    navigate: "WalkForward",
-    
-    // Back
-    walkbackward: "WalkBackward",
-    back: "WalkBackward",
-    retreat: "WalkBackward",
-    
-    // Sit
-    sit: "Sit",
-    relax: "Sit",
-    lounge: "Sit",
-    rest: "Sit",
-    
-    // Dance
-    dance: "DanceLoop1",
-    dance1: "DanceLoop1",
-    upbeat: "DanceLoop1",
-    energetic: "DanceLoop1",
-    dance2: "DanceLoop2",
-    groove: "DanceLoop2",
-    smooth: "DanceLoop2",
-    
-    // Type
-    type: "Type",
-    typing: "Type",
-    keyboard: "Type",
-    writing: "Type",
-    
-    // Confirm/Deny
-    nod: "NodYes",
-    yes: "NodYes",
-    confirm: "NodYes",
-    agree: "NodYes",
-    shake: "ShakeNo",
-    no: "ShakeNo",
-    deny: "ShakeNo",
-    reject: "ShakeNo",
+  // Walk
+  walk: "WalkForward",
+  walkforward: "WalkForward",
+  move: "WalkForward",
+  navigate: "WalkForward",
+
+  // Back
+  walkbackward: "WalkBackward",
+  back: "WalkBackward",
+  retreat: "WalkBackward",
+
+  // Sit
+  sit: "Sit",
+  relax: "Sit",
+  lounge: "Sit",
+  rest: "Sit",
+
+  // Dance
+  dance: "DanceLoop1",
+  dance1: "DanceLoop1",
+  upbeat: "DanceLoop1",
+  energetic: "DanceLoop1",
+  dance2: "DanceLoop2",
+  groove: "DanceLoop2",
+  smooth: "DanceLoop2",
+
+  // Type
+  type: "Type",
+  typing: "Type",
+  keyboard: "Type",
+  writing: "Type",
+
+  // Confirm/Deny
+  nod: "NodYes",
+  yes: "NodYes",
+  confirm: "NodYes",
+  agree: "NodYes",
+  shake: "ShakeNo",
+  no: "ShakeNo",
+  deny: "ShakeNo",
+  reject: "ShakeNo",
 };
 ```
 
@@ -143,24 +143,24 @@ Setiap animasi sequence menggunakan format:
     name: "AnimationName",
     duration: 2.0,        // seconds
     isLoop: true/false,
-    
+
     root: {               // Root transform (model group)
         posY: [{ t: 0.0, v: 0.0 }, ...],
         rotY: [{ t: 0.0, v: 0.0 }, ...],
     },
-    
+
     bones: {              // Per-bone rotation (Euler XYZ)
         Hips: [{ t: 0.0, x: 0, y: 0, z: 0 }, ...],
         LeftArm: [...],
         RightArm: [...],
         // ... other bones
     },
-    
+
     morphs: {             // Morph target weights (0-1)
         Happy: [{ t: 0.0, v: 0.8 }, ...],
         Blink: [...],
     },
-    
+
     harmonics: {          // Procedural oscillations
         bounce: { freq: 2.0, amp: 0.01 },
         sway: { freq: 1.0, amp: 0.015 }
@@ -171,6 +171,7 @@ Setiap animasi sequence menggunakan format:
 ### Interpolation
 
 Semua keyframe di-interpolate menggunakan **cubic spline** untuk smooth motion:
+
 - Position: Linear interpolation
 - Rotation: Spherical interpolation (quaternion slerp)
 - Morphs: Smooth step / ease-in-out
@@ -228,6 +229,7 @@ Edit langsung di file sequence terkait. Hot reload supported di dev mode.
 ### v2.4.0 (2026-10-25)
 
 **Added:**
+
 - ✅ WalkForward & WalkBackward sequences
 - ✅ Sit/Relax animation
 - ✅ DanceLoop1 (upbeat) & DanceLoop2 (smooth)
@@ -237,10 +239,12 @@ Edit langsung di file sequence terkait. Hot reload supported di dev mode.
 - ✅ Technical spec document untuk 3D artist (`docs/3D_MODEL_SPECIFICATION.md`)
 
 **Fixed:**
+
 - ✅ Improved animation transition smoothing
 - ✅ Better looping behavior untuk continuous animations
 
 **Documentation:**
+
 - ✅ Created ANIMATIONS_README.md (this file)
 - ✅ Added inline JSDoc comments di semua sequence files
 
@@ -249,16 +253,19 @@ Edit langsung di file sequence terkait. Hot reload supported di dev mode.
 ## 🎯 Roadmap (Future Plans)
 
 ### Priority HIGH
+
 - [ ] Implement foot IK untuk walk cycle lebih natural
 - [ ] Add finger animation untuk sign language / detailed gestures
 - [ ] Clothing spring bones (skirt, blazer, accessories)
 
-### Priority MEDIUM  
+### Priority MEDIUM
+
 - [ ] Transition blending antar animasi (smooth crossfade)
 - [ ] Emotion system yang combine multiple morphs dynamically
 - [ ] Audio-reactive animations (sync dengan music/voice)
 
 ### Priority LOW
+
 - [ ] Motion capture integration untuk realistic movement
 - [ ] AI-driven procedural animation (learning dari user interaction)
 - [ ] Multi-character synchronization (untuk future features)

@@ -31,7 +31,9 @@ class RaidStrategyPlanner {
    */
   async planRaidStrategy(guildId, partyMembers = [], bossData = {}) {
     try {
-      logger.info(`[RaidPlanner:${this.plannerId}] Planning strategy for guild ${guildId}`);
+      logger.info(
+        `[RaidPlanner:${this.plannerId}] Planning strategy for guild ${guildId}`,
+      );
 
       const partySize = partyMembers.length;
       const bossName = bossData.name || "Unknown Boss";
@@ -39,13 +41,16 @@ class RaidStrategyPlanner {
       const bossMechanics = bossData.mechanics || [];
 
       let promptTemplate = `Analisis komposisi party raid dan berikan strategi optimal:\n`;
-      promptTemplate += `Boss: ${bossName} (Lv.${bossLevel}). Mechanics: ${bossMechanics.join(', ') || 'unknown'}.\n`;
-      promptTemplate += `Party size: ${partySize}. Roles: ${partyMembers.map(m => m.role).join(', ')}.\n`;
+      promptTemplate += `Boss: ${bossName} (Lv.${bossLevel}). Mechanics: ${bossMechanics.join(", ") || "unknown"}.\n`;
+      promptTemplate += `Party size: ${partySize}. Roles: ${partyMembers.map((m) => m.role).join(", ")}.\n`;
       promptTemplate += `Berikan strategi dalam format JSON: { formation, priority_targets[], phase_strategy[], callouts[] }.`;
 
       const compositionAnalysis = this._analyzeComposition(partyMembers);
       const strategy = this._generateStrategy(compositionAnalysis, bossData);
-      const callouts = this._generateCallouts(bossMechanics, compositionAnalysis);
+      const callouts = this._generateCallouts(
+        bossMechanics,
+        compositionAnalysis,
+      );
 
       return {
         plannerId: this.plannerId,
@@ -57,7 +62,10 @@ class RaidStrategyPlanner {
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[RaidPlanner] Galat pada planner ${this.plannerId}:`, error);
+      logger.error(
+        `[RaidPlanner] Galat pada planner ${this.plannerId}:`,
+        error,
+      );
       return {
         plannerId: this.plannerId,
         plannerName: this.name,
@@ -97,7 +105,10 @@ class RaidStrategyPlanner {
       }
     }
 
-    const balanceScore = this._calculateBalanceScore(roleCounts, members.length);
+    const balanceScore = this._calculateBalanceScore(
+      roleCounts,
+      members.length,
+    );
 
     return {
       roleCounts,
@@ -105,12 +116,21 @@ class RaidStrategyPlanner {
       balanceScore,
       hasTank: (roleCounts.tank || 0) > 0,
       hasHealer: (roleCounts.healer || 0) > 0,
-      recommendedAdjustments: this._suggestAdjustments(roleCounts, members.length),
+      recommendedAdjustments: this._suggestAdjustments(
+        roleCounts,
+        members.length,
+      ),
     };
   }
 
   _calculateBalanceScore(roleCounts, partySize) {
-    const idealRatios = { tank: 0.2, healer: 0.2, dps_melee: 0.3, dps_ranged: 0.2, support: 0.1 };
+    const idealRatios = {
+      tank: 0.2,
+      healer: 0.2,
+      dps_melee: 0.3,
+      dps_ranged: 0.2,
+      support: 0.1,
+    };
     let deviation = 0;
 
     for (const [role, ratio] of Object.entries(idealRatios)) {
@@ -124,9 +144,14 @@ class RaidStrategyPlanner {
   _suggestAdjustments(roleCounts, partySize) {
     const suggestions = [];
 
-    if (!roleCounts.tank) suggestions.push("Tambahkan 1 Tank untuk aggro control.");
-    if (!roleCounts.healer) suggestions.push("Tambahkan 1 Healer untuk sustain party.");
-    if ((roleCounts.dps_melee || 0) + (roleCounts.dps_ranged || 0) < partySize * 0.4) {
+    if (!roleCounts.tank)
+      suggestions.push("Tambahkan 1 Tank untuk aggro control.");
+    if (!roleCounts.healer)
+      suggestions.push("Tambahkan 1 Healer untuk sustain party.");
+    if (
+      (roleCounts.dps_melee || 0) + (roleCounts.dps_ranged || 0) <
+      partySize * 0.4
+    ) {
       suggestions.push("Kurangi support, tambah DPS untuk damage output.");
     }
 
@@ -167,16 +192,32 @@ class RaidStrategyPlanner {
 
     for (const mechanic of mechanics) {
       if (/aoe|area/i.test(mechanic)) {
-        callouts.push({ trigger: mechanic, action: "SPREAD OUT! Hindari area merah!", priority: "critical" });
+        callouts.push({
+          trigger: mechanic,
+          action: "SPREAD OUT! Hindari area merah!",
+          priority: "critical",
+        });
       } else if (/heal|regen/i.test(mechanic)) {
-        callouts.push({ trigger: mechanic, action: "FOCUS DPS! Hentikan heal boss!", priority: "high" });
+        callouts.push({
+          trigger: mechanic,
+          action: "FOCUS DPS! Hentikan heal boss!",
+          priority: "high",
+        });
       } else if (/enrage|timer/i.test(mechanic)) {
-        callouts.push({ trigger: mechanic, action: "BURST NOW! Waktu terbatas!", priority: "critical" });
+        callouts.push({
+          trigger: mechanic,
+          action: "BURST NOW! Waktu terbatas!",
+          priority: "critical",
+        });
       }
     }
 
     if (callouts.length === 0) {
-      callouts.push({ trigger: "general", action: "Ikuti instruksi tank. Jaga posisi.", priority: "normal" });
+      callouts.push({
+        trigger: "general",
+        action: "Ikuti instruksi tank. Jaga posisi.",
+        priority: "normal",
+      });
     }
 
     return callouts;

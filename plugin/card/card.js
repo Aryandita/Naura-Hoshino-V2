@@ -34,7 +34,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("ranked")
-        .setDescription("🏆 Lihat papan peringkat divisi TCG Ranked Ladder global"),
+        .setDescription(
+          "🏆 Lihat papan peringkat divisi TCG Ranked Ladder global",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -63,7 +65,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("deck")
-        .setDescription("Kelola susunan deck pertarungan TCG Anda (hingga 5 kartu)")
+        .setDescription(
+          "Kelola susunan deck pertarungan TCG Anda (hingga 5 kartu)",
+        )
         .addStringOption((opt) =>
           opt
             .setName("card1")
@@ -310,7 +314,11 @@ module.exports = {
       const zsetKey = "leaderboard:zset:card_elo";
       if (redisManager && redisManager.isReady) {
         try {
-          const cachedScores = await redisManager.zRevRangeWithScores(zsetKey, 0, 9);
+          const cachedScores = await redisManager.zRevRangeWithScores(
+            zsetKey,
+            0,
+            9,
+          );
           if (cachedScores && cachedScores.length > 0) {
             const userIds = cachedScores.map((entry) => entry.value);
             const userDecks = await UserCardDeck.findAll({
@@ -368,7 +376,8 @@ module.exports = {
         const deck = topDecks[i];
         const elo = deck.eloRating || 1000;
         const tier = CardBattleV2Engine.getRankTier(elo);
-        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `\`#${i + 1}\``;
+        const medal =
+          i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `\`#${i + 1}\``;
         const winLoss =
           typeof deck.wins === "number" && typeof deck.losses === "number"
             ? ` | ⚔️ ${deck.wins}W - ${deck.losses}L`
@@ -1132,7 +1141,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "awakened_card.png",
       });
@@ -1178,7 +1190,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "inscribed_card.png",
       });
@@ -1226,7 +1241,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "awakened_card.png",
       });
@@ -1272,7 +1290,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "framed_card.png",
       });

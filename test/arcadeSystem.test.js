@@ -15,7 +15,8 @@ describe("Naura Arcade System & Migration Verification", () => {
       id: "795241173009825853",
       username: "Ryaa_",
       displayName: "Ryaa_",
-      displayAvatarURL: () => "https://cdn.discordapp.com/avatars/795241173009825853/avatar.png",
+      displayAvatarURL: () =>
+        "https://cdn.discordapp.com/avatars/795241173009825853/avatar.png",
     };
 
     mockInteraction = {
@@ -52,7 +53,9 @@ describe("Naura Arcade System & Migration Verification", () => {
       },
       async editReply(payload) {
         if (!this.deferred && !this.replied) {
-          throw new Error("DiscordjsError [InteractionNotReplied]: The reply to this interaction has not been sent or deferred.");
+          throw new Error(
+            "DiscordjsError [InteractionNotReplied]: The reply to this interaction has not been sent or deferred.",
+          );
         }
         this.editReplyPayload = payload;
         return payload;
@@ -67,9 +70,19 @@ describe("Naura Arcade System & Migration Verification", () => {
 
     await arcade.execute(mockInteraction);
 
-    assert.strictEqual(mockInteraction.deferred, true, "Interaction must be deferred");
-    assert.ok(mockInteraction.editReplyPayload, "Hub payload must be rendered via editReply");
-    assert.ok(mockInteraction.editReplyPayload.components, "Hub must provide components/select menu");
+    assert.strictEqual(
+      mockInteraction.deferred,
+      true,
+      "Interaction must be deferred",
+    );
+    assert.ok(
+      mockInteraction.editReplyPayload,
+      "Hub payload must be rendered via editReply",
+    );
+    assert.ok(
+      mockInteraction.editReplyPayload.components,
+      "Hub must provide components/select menu",
+    );
   });
 
   test("execute('daily') executes without InteractionNotReplied error", async () => {
@@ -79,8 +92,15 @@ describe("Naura Arcade System & Migration Verification", () => {
 
     await arcade.execute(mockInteraction);
 
-    assert.strictEqual(mockInteraction.deferred, true, "Interaction must be deferred");
-    assert.ok(mockInteraction.editReplyPayload, "Daily claim must be rendered via editReply");
+    assert.strictEqual(
+      mockInteraction.deferred,
+      true,
+      "Interaction must be deferred",
+    );
+    assert.ok(
+      mockInteraction.editReplyPayload,
+      "Daily claim must be rendered via editReply",
+    );
   });
 
   test("execute('profile') executes without InteractionNotReplied error", async () => {
@@ -89,8 +109,15 @@ describe("Naura Arcade System & Migration Verification", () => {
 
     await arcade.execute(mockInteraction);
 
-    assert.strictEqual(mockInteraction.deferred, true, "Interaction must be deferred");
-    assert.ok(mockInteraction.editReplyPayload, "Profile must be rendered via editReply");
+    assert.strictEqual(
+      mockInteraction.deferred,
+      true,
+      "Interaction must be deferred",
+    );
+    assert.ok(
+      mockInteraction.editReplyPayload,
+      "Profile must be rendered via editReply",
+    );
   });
 
   test("execute('leaderboard') executes without InteractionNotReplied error", async () => {
@@ -100,8 +127,15 @@ describe("Naura Arcade System & Migration Verification", () => {
 
     await arcade.execute(mockInteraction);
 
-    assert.strictEqual(mockInteraction.deferred, true, "Interaction must be deferred");
-    assert.ok(mockInteraction.editReplyPayload, "Leaderboard must be rendered via editReply");
+    assert.strictEqual(
+      mockInteraction.deferred,
+      true,
+      "Interaction must be deferred",
+    );
+    assert.ok(
+      mockInteraction.editReplyPayload,
+      "Leaderboard must be rendered via editReply",
+    );
   });
 
   test("showHub works on an undeferred component interaction (respond fallback)", async () => {
@@ -118,7 +152,10 @@ describe("Naura Arcade System & Migration Verification", () => {
     };
 
     await arcade.showHub(componentInteraction, mockUser, "id");
-    assert.ok(componentInteraction.replyPayload, "Should successfully reply when not deferred");
+    assert.ok(
+      componentInteraction.replyPayload,
+      "Should successfully reply when not deferred",
+    );
   });
 
   test("All arcade subcommands exist and export execute function", () => {
@@ -126,12 +163,23 @@ describe("Naura Arcade System & Migration Verification", () => {
     assert.ok(games.length >= 15, "Should have at least 15 registered games");
 
     for (const gameKey of games) {
-      const subPath = path.join(__dirname, "..", "plugin", "arcade", "subcommands", `${gameKey}.js`);
+      const subPath = path.join(
+        __dirname,
+        "..",
+        "plugin",
+        "arcade",
+        "subcommands",
+        `${gameKey}.js`,
+      );
       let mod;
       assert.doesNotThrow(() => {
         mod = require(subPath);
       }, `Subcommand '${gameKey}' should be loadable without errors`);
-      assert.strictEqual(typeof mod.execute, "function", `Subcommand '${gameKey}' must have execute function`);
+      assert.strictEqual(
+        typeof mod.execute,
+        "function",
+        `Subcommand '${gameKey}' must have execute function`,
+      );
     }
   });
 
@@ -139,25 +187,48 @@ describe("Naura Arcade System & Migration Verification", () => {
     const buttonList = require("../src/interactions/buttons/arcade");
     const buttonIds = buttonList.map((b) => b.id || b.prefix);
 
-    assert.ok(buttonIds.includes("arcade_daily"), "Must register arcade_daily button");
-    assert.ok(buttonIds.includes("arcade_hub"), "Must register arcade_hub button");
-    assert.ok(buttonIds.includes("arcade_profile"), "Must register arcade_profile button");
-    assert.ok(buttonIds.includes("arcade_leaderboard"), "Must register arcade_leaderboard button");
+    assert.ok(
+      buttonIds.includes("arcade_daily"),
+      "Must register arcade_daily button",
+    );
+    assert.ok(
+      buttonIds.includes("arcade_hub"),
+      "Must register arcade_hub button",
+    );
+    assert.ok(
+      buttonIds.includes("arcade_profile"),
+      "Must register arcade_profile button",
+    );
+    assert.ok(
+      buttonIds.includes("arcade_leaderboard"),
+      "Must register arcade_leaderboard button",
+    );
 
     const selectList = require("../src/interactions/selects/arcadeSelect");
     const selectIds = selectList.map((s) => s.id);
-    assert.ok(selectIds.includes("arcade_select_game"), "Must register arcade_select_game select");
+    assert.ok(
+      selectIds.includes("arcade_select_game"),
+      "Must register arcade_select_game select",
+    );
   });
 
   test("CommandRegistry includes arcade in public categories and maps aliases", () => {
     const commandRegistry = require("../src/services/commandRegistry");
     const publicCats = commandRegistry.PUBLIC_CATEGORIES;
-    assert.ok(publicCats.includes("arcade"), "arcade must be a public category");
-    assert.ok(!publicCats.includes("minigames"), "minigames should be replaced by arcade");
+    assert.ok(
+      publicCats.includes("arcade"),
+      "arcade must be a public category",
+    );
+    assert.ok(
+      !publicCats.includes("minigames"),
+      "minigames should be replaced by arcade",
+    );
 
     assert.strictEqual(commandRegistry.normalizeCategory("minigame"), "arcade");
-    assert.strictEqual(commandRegistry.normalizeCategory("minigames"), "arcade");
+    assert.strictEqual(
+      commandRegistry.normalizeCategory("minigames"),
+      "arcade",
+    );
     assert.strictEqual(commandRegistry.normalizeCategory("arcade"), "arcade");
   });
 });
-

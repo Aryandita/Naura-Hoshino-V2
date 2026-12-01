@@ -9,13 +9,27 @@ test("aiDjTrackService - returns null when AI DJ disabled", async () => {
 
   Module.prototype.require = function (id) {
     if (typeof id === "string" && id.includes("aiDjManager")) {
-      return { isDjEnabled: () => false, detectVoiceLanguage: async () => "id", generateDjScript: () => ({ script: "", classification: { genre: "pop" } }) };
+      return {
+        isDjEnabled: () => false,
+        detectVoiceLanguage: async () => "id",
+        generateDjScript: () => ({
+          script: "",
+          classification: { genre: "pop" },
+        }),
+      };
     }
     if (typeof id === "string" && id.includes("fishAudioService")) {
-      return { isConfigured: () => true, generateSpeech: async () => Buffer.from("test") };
+      return {
+        isConfigured: () => true,
+        generateSpeech: async () => Buffer.from("test"),
+      };
     }
     if (typeof id === "string" && id.includes("discord.js")) {
-      return { AttachmentBuilder: class { constructor() {} } };
+      return {
+        AttachmentBuilder: class {
+          constructor() {}
+        },
+      };
     }
     return originalRequire.apply(this, arguments);
   };
@@ -43,13 +57,24 @@ test("aiDjTrackService - returns null when Fish Audio not configured", async () 
 
   Module.prototype.require = function (id) {
     if (typeof id === "string" && id.includes("aiDjManager")) {
-      return { isDjEnabled: () => true, detectVoiceLanguage: async () => "id", generateDjScript: () => ({ script: "", classification: { genre: "pop" } }) };
+      return {
+        isDjEnabled: () => true,
+        detectVoiceLanguage: async () => "id",
+        generateDjScript: () => ({
+          script: "",
+          classification: { genre: "pop" },
+        }),
+      };
     }
     if (typeof id === "string" && id.includes("fishAudioService")) {
       return { isConfigured: () => false, generateSpeech: async () => null };
     }
     if (typeof id === "string" && id.includes("discord.js")) {
-      return { AttachmentBuilder: class { constructor() {} } };
+      return {
+        AttachmentBuilder: class {
+          constructor() {}
+        },
+      };
     }
     return originalRequire.apply(this, arguments);
   };
@@ -66,7 +91,11 @@ test("aiDjTrackService - returns null when Fish Audio not configured", async () 
     musicManager: { poru: { players: new Map() } },
   });
 
-  assert.equal(result, null, "Harus return null saat Fish Audio tidak dikonfigurasi");
+  assert.equal(
+    result,
+    null,
+    "Harus return null saat Fish Audio tidak dikonfigurasi",
+  );
 
   Module.prototype.require = originalRequire;
 });
@@ -77,13 +106,27 @@ test("aiDjTrackService - returns null when voiceChannel not found", async () => 
 
   Module.prototype.require = function (id) {
     if (typeof id === "string" && id.includes("aiDjManager")) {
-      return { isDjEnabled: () => true, detectVoiceLanguage: async () => "id", generateDjScript: () => ({ script: "", classification: { genre: "pop" } }) };
+      return {
+        isDjEnabled: () => true,
+        detectVoiceLanguage: async () => "id",
+        generateDjScript: () => ({
+          script: "",
+          classification: { genre: "pop" },
+        }),
+      };
     }
     if (typeof id === "string" && id.includes("fishAudioService")) {
-      return { isConfigured: () => true, generateSpeech: async () => Buffer.from("test") };
+      return {
+        isConfigured: () => true,
+        generateSpeech: async () => Buffer.from("test"),
+      };
     }
     if (typeof id === "string" && id.includes("discord.js")) {
-      return { AttachmentBuilder: class { constructor() {} } };
+      return {
+        AttachmentBuilder: class {
+          constructor() {}
+        },
+      };
     }
     return originalRequire.apply(this, arguments);
   };
@@ -101,7 +144,11 @@ test("aiDjTrackService - returns null when voiceChannel not found", async () => 
     memberVoice: null,
   });
 
-  assert.equal(result, null, "Harus return null saat voiceChannel tidak ditemukan");
+  assert.equal(
+    result,
+    null,
+    "Harus return null saat voiceChannel tidak ditemukan",
+  );
 
   Module.prototype.require = originalRequire;
 });
@@ -112,13 +159,24 @@ test("aiDjTrackService - returns null when generateSpeech fails", async () => {
 
   Module.prototype.require = function (id) {
     if (typeof id === "string" && id.includes("aiDjManager")) {
-      return { isDjEnabled: () => true, detectVoiceLanguage: async () => "id", generateDjScript: () => ({ script: "Test script", classification: { genre: "pop" } }) };
+      return {
+        isDjEnabled: () => true,
+        detectVoiceLanguage: async () => "id",
+        generateDjScript: () => ({
+          script: "Test script",
+          classification: { genre: "pop" },
+        }),
+      };
     }
     if (typeof id === "string" && id.includes("fishAudioService")) {
       return { isConfigured: () => true, generateSpeech: async () => null };
     }
     if (typeof id === "string" && id.includes("discord.js")) {
-      return { AttachmentBuilder: class { constructor() {} } };
+      return {
+        AttachmentBuilder: class {
+          constructor() {}
+        },
+      };
     }
     return originalRequire.apply(this, arguments);
   };
@@ -132,11 +190,17 @@ test("aiDjTrackService - returns null when generateSpeech fails", async () => {
     user: { displayName: "Test" },
     trackInfo: { title: "Song", author: "Artist" },
     guildId: "guild1",
-    musicManager: { poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) } },
+    musicManager: {
+      poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) },
+    },
     memberVoice: "vc1",
   });
 
-  assert.equal(result, null, "Harus return null saat generateSpeech return null");
+  assert.equal(
+    result,
+    null,
+    "Harus return null saat generateSpeech return null",
+  );
 
   Module.prototype.require = originalRequire;
 });
@@ -154,13 +218,19 @@ test("aiDjTrackService - general user uses persona pronoun and does not spell ra
         getPersonaPronoun: () => "kamu",
         generateDjScript: (trackInfo, reqName) => {
           capturedRequesterName = reqName;
-          return { script: `Lagu untuk ${reqName}`, classification: { genre: "pop" } };
+          return {
+            script: `Lagu untuk ${reqName}`,
+            classification: { genre: "pop" },
+          };
         },
         saveLocalIntroAudio: () => "d:\\test\\intro.mp3",
       };
     }
     if (typeof id === "string" && id.includes("fishAudioService")) {
-      return { isConfigured: () => true, generateSpeech: async () => Buffer.from("audio") };
+      return {
+        isConfigured: () => true,
+        generateSpeech: async () => Buffer.from("audio"),
+      };
     }
     if (typeof id === "string" && id.includes("cacheManager")) {
       return { getUserProfile: async () => ({ isPremium: false }) };
@@ -191,15 +261,29 @@ test("aiDjTrackService - general user uses persona pronoun and does not spell ra
   await prepareDjIntroTrack({
     poru: { resolve: async () => ({ tracks: [{ info: {} }] }) },
     channel: { send: async () => ({ attachments: sendMap, id: "msg1" }) },
-    user: { id: "user_normal_1", displayName: "RawUser123", username: "rawuser123" },
+    user: {
+      id: "user_normal_1",
+      displayName: "RawUser123",
+      username: "rawuser123",
+    },
     trackInfo: { title: "Diri", author: "Tulus", identifier: "tulus_diri" },
     guildId: "guild1",
-    musicManager: { poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) } },
+    musicManager: {
+      poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) },
+    },
     memberVoice: "vc1",
   });
 
-  assert.equal(capturedRequesterName, "kamu", "Pengguna umum harus menggunakan kata ganti persona");
-  assert.notEqual(capturedRequesterName, "RawUser123", "Tidak boleh mengeja username mentah pengguna umum");
+  assert.equal(
+    capturedRequesterName,
+    "kamu",
+    "Pengguna umum harus menggunakan kata ganti persona",
+  );
+  assert.notEqual(
+    capturedRequesterName,
+    "RawUser123",
+    "Tidak boleh mengeja username mentah pengguna umum",
+  );
 
   Module.prototype.require = originalRequire;
 });
@@ -217,7 +301,10 @@ test("aiDjTrackService - owner and premium user uses display name or custom dash
         getPersonaPronoun: () => "kamu",
         generateDjScript: (trackInfo, reqName) => {
           capturedRequesterName = reqName;
-          return { script: `Lagu untuk ${reqName}`, classification: { genre: "pop" } };
+          return {
+            script: `Lagu untuk ${reqName}`,
+            classification: { genre: "pop" },
+          };
         },
         saveLocalIntroAudio: () => "d:\\test\\intro.mp3",
       };
@@ -267,11 +354,17 @@ test("aiDjTrackService - owner and premium user uses display name or custom dash
     user: { id: "user_vip_1", displayName: "VipBoss", username: "vipboss" },
     trackInfo: { title: "Teh Hijau", author: "Tulus", identifier: "tulus_teh" },
     guildId: "guild1",
-    musicManager: { poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) } },
+    musicManager: {
+      poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) },
+    },
     memberVoice: "vc1",
   });
 
-  assert.equal(capturedRequesterName, "Sultan Naura", "VIP dengan custom name dashboard harus menyebut custom name");
+  assert.equal(
+    capturedRequesterName,
+    "Sultan Naura",
+    "VIP dengan custom name dashboard harus menyebut custom name",
+  );
 
   Module.prototype.require = originalRequire;
 });
@@ -287,7 +380,10 @@ test("aiDjTrackService - returns audio buffer and local path for native playback
         isDjEnabled: () => true,
         detectVoiceLanguage: async () => "id",
         getPersonaPronoun: () => "kamu",
-        generateDjScript: () => ({ script: "Lagu spesial", classification: { genre: "pop" } }),
+        generateDjScript: () => ({
+          script: "Lagu spesial",
+          classification: { genre: "pop" },
+        }),
         saveLocalIntroAudio: () => {
           saveLocalCalled = true;
           return "d:\\Naura Hoshino V2\\assets\\audio\\dj\\intro\\intro_test.mp3";
@@ -295,7 +391,10 @@ test("aiDjTrackService - returns audio buffer and local path for native playback
       };
     }
     if (typeof id === "string" && id.includes("fishAudioService")) {
-      return { isConfigured: () => true, generateSpeech: async () => Buffer.from("fake_mp3_data") };
+      return {
+        isConfigured: () => true,
+        generateSpeech: async () => Buffer.from("fake_mp3_data"),
+      };
     }
     if (typeof id === "string" && id.includes("cacheManager")) {
       return { getUserProfile: async () => ({ isPremium: false }) };
@@ -329,14 +428,22 @@ test("aiDjTrackService - returns audio buffer and local path for native playback
     user: { id: "user_1", displayName: "Tester", username: "tester" },
     trackInfo: { title: "Diri", author: "Tulus", identifier: "diri_id" },
     guildId: "guild1",
-    musicManager: { poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) } },
+    musicManager: {
+      poru: { players: new Map([["guild1", { voiceChannel: "vc1" }]]) },
+    },
     memberVoice: "vc1",
   });
 
   assert.ok(result, "Harus mengembalikan hasil intro");
   assert.equal(saveLocalCalled, true, "Harus memanggil saveLocalIntroAudio");
-  assert.ok(result.localFilePath.includes("intro"), "localFilePath harus diisi");
-  assert.ok(Buffer.isBuffer(result.audioBuffer), "audioBuffer harus tersedia untuk voice native");
+  assert.ok(
+    result.localFilePath.includes("intro"),
+    "localFilePath harus diisi",
+  );
+  assert.ok(
+    Buffer.isBuffer(result.audioBuffer),
+    "audioBuffer harus tersedia untuk voice native",
+  );
   assert.equal(
     result.ttsTrack,
     undefined,
@@ -345,4 +452,3 @@ test("aiDjTrackService - returns audio buffer and local path for native playback
 
   Module.prototype.require = originalRequire;
 });
-

@@ -7,23 +7,23 @@ line without any of it looking like a script running.
 
 ## The actor, one line each
 
-| call | what it does |
-| --- | --- |
-| `actor.say(text, hold?)` | a line of narration; holds while it's spoken (or `hold`, whichever is longer) |
-| `actor.moveTo(point, ms?)` | an eased pointer move to a raw screen point |
-| `actor.to(target, opts?)` | measures a locator/testid/point and moves there |
-| `actor.hover(target, hold?)` | moves onto a target and stays long enough for its hover state to read |
-| `actor.click(target, opts?)` | moves, pauses, **re-measures on arrival**, presses, releases, settles |
-| `actor.dragTo(from, to, opts?)` | unwinds any zoom, presses, nudges past the drag threshold, sweeps, releases |
-| `actor.scroll(target, deltaY, ms?)` | unwinds any zoom, then an eased wheel |
-| `actor.press(combo, opts?)` | shows the combo as a key-hint overlay, presses it, clears the hint |
-| `actor.type(text, perChar?)` | types at a human rate, with a small per-character wobble |
-| `actor.focus(target, opts?)` | pushes the camera and pointer in on a subject together; no-ops if already framed |
-| `actor.unfocus(opts?)` | returns to 1x; the pointer keeps whatever it was pointing at while the view releases |
+| call                                   | what it does                                                                                 |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `actor.say(text, hold?)`               | a line of narration; holds while it's spoken (or `hold`, whichever is longer)                |
+| `actor.moveTo(point, ms?)`             | an eased pointer move to a raw screen point                                                  |
+| `actor.to(target, opts?)`              | measures a locator/testid/point and moves there                                              |
+| `actor.hover(target, hold?)`           | moves onto a target and stays long enough for its hover state to read                        |
+| `actor.click(target, opts?)`           | moves, pauses, **re-measures on arrival**, presses, releases, settles                        |
+| `actor.dragTo(from, to, opts?)`        | unwinds any zoom, presses, nudges past the drag threshold, sweeps, releases                  |
+| `actor.scroll(target, deltaY, ms?)`    | unwinds any zoom, then an eased wheel                                                        |
+| `actor.press(combo, opts?)`            | shows the combo as a key-hint overlay, presses it, clears the hint                           |
+| `actor.type(text, perChar?)`           | types at a human rate, with a small per-character wobble                                     |
+| `actor.focus(target, opts?)`           | pushes the camera and pointer in on a subject together; no-ops if already framed             |
+| `actor.unfocus(opts?)`                 | returns to 1x; the pointer keeps whatever it was pointing at while the view releases         |
 | `actor.spotlight(target, text, opts?)` | the composed move: mark the narration, focus, hold for the spoken length, optionally unfocus |
-| `actor.beat(ms)` | a plain pause |
-| `actor.settle(cap?)` | waits for every running animation to finish, then two animation frames |
-| `actor.where(target, at?)` | reads a target's current screen point without moving anything |
+| `actor.beat(ms)`                       | a plain pause                                                                                |
+| `actor.settle(cap?)`                   | waits for every running animation to finish, then two animation frames                       |
+| `actor.where(target, at?)`             | reads a target's current screen point without moving anything                                |
 
 A `target` is a Playwright `Locator`, a `{ x, y }` point, or a string read as
 a `data-testid`.
@@ -46,7 +46,7 @@ were rejected on sight by a user watching the same scene: narrating first
 talks about a thing that isn't there yet, and doing the reverse — the gesture
 land, a wordless zoom, and only then a sentence — makes the zoom itself look
 like a mistake, a camera that moved for no reason anyone can point to. The
-fix that stuck: click the checkbox, *then* push in and say "tick one off and
+fix that stuck: click the checkbox, _then_ push in and say "tick one off and
 it is gone" over the ticked state. The action and the words describe the
 same frame.
 
@@ -62,15 +62,15 @@ instead of a second and a half early.
 
 **Zoom scale by what's being shown, never a fixed number:**
 
-| subject | scale |
-| --- | --- |
-| a panel | ~1.35–1.5 |
-| a row | ~1.7 |
-| a single control | ~1.9–2.2 |
+| subject                                    | scale                 |
+| ------------------------------------------ | --------------------- |
+| a panel                                    | ~1.35–1.5             |
+| a row                                      | ~1.7                  |
+| a single control                           | ~1.9–2.2              |
 | the whole screen, or a layout relationship | no zoom — plain `say` |
 
 The last row matters as much as the numbers above it. A line like "your
-tasks sit right here, next to the calendar" is a claim about *layout* — it
+tasks sit right here, next to the calendar" is a claim about _layout_ — it
 only reads as true if the calendar is still visible in the same frame as the
 tasks panel. Zooming in on the panel for that line removes the very thing
 the sentence is about.
@@ -84,7 +84,7 @@ rather than its content.
 **Clicking and typing while pushed in is safe. Dragging is not.**
 `boundingBox()` reports the post-transform rect, so a click lands correctly
 on a zoomed-in target. A drag's arming threshold, though, is measured in the
-*app's own* pixels — at 1.7x zoom, the 6px nudge that arms a drag on the
+_app's own_ pixels — at 1.7x zoom, the 6px nudge that arms a drag on the
 unzoomed page is only 3.5px on screen, which reads as a click instead of a
 drag start. `dragTo` and `scroll` unwind any active zoom themselves before
 they move, so a scene never has to remember this — but it does mean you
@@ -140,7 +140,7 @@ only purpose was to be undone. Measured on the AI scene, the coalescing took
 it from eight moves to six, the clip from 43.0s to 41.5s, and the paint rate
 from 44.9fps to 49.0 simply because there were fewer transitions to draw.
 
-What it does *not* do is decide your framing for you. Two beats at the same
+What it does _not_ do is decide your framing for you. Two beats at the same
 scale about neighbouring things still collapse to no camera move at all (see
 `framed`), and two beats at different scales still move, once.
 
@@ -153,7 +153,7 @@ six before pressing anything. Nothing errors: the shortcut is simply ignored,
 so the film shows an app whose Undo does not work, and the scene fails much
 later waiting for something that is never coming back. Find the real timeout
 in the app's own source and write the beat around it: delete, toast, still,
-undo, *then* narrate over the restored state.
+undo, _then_ narrate over the restored state.
 
 **Take the still at the moment that makes the point**, not reflexively at
 the end of a beat. In the tasks scene, the "done" still is shot after a

@@ -70,7 +70,11 @@ function logWithBanner(level, banner, message) {
  * const banner = createBanner('⚠️ WARNING', ANSI.YELLOW_BG, ANSI.BLACK_FG);
  * logger.warn(`${banner} High memory usage detected`);
  */
-function createBanner(text, bgColor = ANSI.MAGENTA_BG, fgColor = ANSI.WHITE_FG) {
+function createBanner(
+  text,
+  bgColor = ANSI.MAGENTA_BG,
+  fgColor = ANSI.WHITE_FG,
+) {
   return `${bgColor}${fgColor} ${text} ${ANSI.RESET}`;
 }
 

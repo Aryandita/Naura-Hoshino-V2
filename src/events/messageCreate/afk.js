@@ -29,10 +29,14 @@ async function notifyMentionedAfk(message) {
   for (const mentioned of message.mentions.users.values()) {
     if (mentioned.id === message.author.id || mentioned.bot) continue;
 
-    const profile = await cacheManager.getUserProfile(mentioned.id).catch(() => null);
+    const profile = await cacheManager
+      .getUserProfile(mentioned.id)
+      .catch(() => null);
     if (!profile || !profile.afk_reason) continue;
 
-    const mentions = Array.isArray(profile.afk_mentions) ? [...profile.afk_mentions] : [];
+    const mentions = Array.isArray(profile.afk_mentions)
+      ? [...profile.afk_mentions]
+      : [];
     if (mentions.length < MAX_STORED_MENTIONS) {
       const snippet = message.cleanContent
         ? message.cleanContent.substring(0, 80).replace(/\n+/g, " ")
@@ -55,7 +59,9 @@ async function notifyMentionedAfk(message) {
         .catch(() => {});
     }
 
-    const afkTime = profile.afk_timestamp ? new Date(profile.afk_timestamp).getTime() : Date.now();
+    const afkTime = profile.afk_timestamp
+      ? new Date(profile.afk_timestamp).getTime()
+      : Date.now();
     const since = `<t:${Math.floor(afkTime / 1000)}:R>`;
 
     const afkNoticePayload = buildContainerV2({
@@ -74,9 +80,14 @@ async function notifyMentionedAfk(message) {
 
     message
       .reply(afkNoticePayload)
-      .then((sent) => setTimeout(() => sent?.delete().catch(() => null), NOTICE_LIFETIME_MS))
+      .then((sent) =>
+        setTimeout(() => sent?.delete().catch(() => null), NOTICE_LIFETIME_MS),
+      )
       .catch((err) => {
-        logger.debug("[afk:notify] Gagal mengirim pesan notifikasi: " + (err?.message || err));
+        logger.debug(
+          "[afk:notify] Gagal mengirim pesan notifikasi: " +
+            (err?.message || err),
+        );
       });
   }
 }
@@ -87,15 +98,26 @@ async function notifyMentionedAfk(message) {
 async function welcomeBack(message) {
   if (message.author.bot) return;
 
-  const profile = await cacheManager.getUserProfile(message.author.id).catch(() => null);
+  const profile = await cacheManager
+    .getUserProfile(message.author.id)
+    .catch(() => null);
   if (!profile || !profile.afk_reason) return;
 
   const isOwner = env.OWNER_IDS && env.OWNER_IDS.includes(message.author.id);
-  const isPremium = await checkPremiumStatus(message.author.id).catch(() => false);
+  const isPremium = await checkPremiumStatus(message.author.id).catch(
+    () => false,
+  );
   const minutes = profile.afk_timestamp
-    ? Math.max(1, Math.floor((Date.now() - new Date(profile.afk_timestamp).getTime()) / 60000))
+    ? Math.max(
+        1,
+        Math.floor(
+          (Date.now() - new Date(profile.afk_timestamp).getTime()) / 60000,
+        ),
+      )
     : 1;
-  const mentions = Array.isArray(profile.afk_mentions) ? profile.afk_mentions : [];
+  const mentions = Array.isArray(profile.afk_mentions)
+    ? profile.afk_mentions
+    : [];
 
   // Hapus status AFK secara atomik
   await Promise.all([
@@ -103,7 +125,11 @@ async function welcomeBack(message) {
       afk_reason: null,
       afk_timestamp: null,
     }),
-    cacheManager.mutateUserProfileJson(message.author.id, "afk_mentions", () => []),
+    cacheManager.mutateUserProfileJson(
+      message.author.id,
+      "afk_mentions",
+      () => [],
+    ),
   ]).catch(() => {});
 
   let greeting = `Selamat datang kembali, <@${message.author.id}>! Naura sudah siap membantumu lagi.`;
@@ -113,13 +139,19 @@ async function welcomeBack(message) {
     greeting = `Halo bestie VIP Naura! Selamat datang kembali <@${message.author.id}>, semoga waktu istirahatmu menyenangkan!`;
   }
 
-  let digestText = "✨ *Tidak ada yang mencari atau me-mention tokomu selama kamu beristirahat.*";
+  let digestText =
+    "✨ *Tidak ada yang mencari atau me-mention tokomu selama kamu beristirahat.*";
   if (mentions.length > 0) {
-    const list = mentions.slice(-10).map((m, idx) => {
-      const timeStr = m.time ? `<t:${Math.floor(m.time / 1000)}:R>` : "Baru saja";
-      const snippet = m.content ? `> *"${m.content}"*\n` : "";
-      return `**${idx + 1}.** **${m.author}** (${timeStr})\n${snippet}🔗 [Buka Pesan Asli](${m.link})`;
-    }).join("\n\n");
+    const list = mentions
+      .slice(-10)
+      .map((m, idx) => {
+        const timeStr = m.time
+          ? `<t:${Math.floor(m.time / 1000)}:R>`
+          : "Baru saja";
+        const snippet = m.content ? `> *"${m.content}"*\n` : "";
+        return `**${idx + 1}.** **${m.author}** (${timeStr})\n${snippet}🔗 [Buka Pesan Asli](${m.link})`;
+      })
+      .join("\n\n");
 
     digestText = `🔔 **RANGKUMAN MENTION (${mentions.length} Panggilan):**\n\n${list}`;
   }
@@ -139,13 +171,20 @@ async function welcomeBack(message) {
   });
 
   // Pulihkan nama panggilan jika memiliki prefix [AFK]
-  if (message.member && message.member.displayName && message.member.displayName.startsWith("[AFK]")) {
+  if (
+    message.member &&
+    message.member.displayName &&
+    message.member.displayName.startsWith("[AFK]")
+  ) {
     const cleanNick = message.member.displayName.replace(/^\[AFK\]\s*/, "");
     await message.member.setNickname(cleanNick).catch(() => {});
   }
 
   message.reply(welcomePayload).catch((err) => {
-    logger.debug("[afk:welcomeBack] Gagal mengirim pesan selamat datang: " + (err?.message || err));
+    logger.debug(
+      "[afk:welcomeBack] Gagal mengirim pesan selamat datang: " +
+        (err?.message || err),
+    );
   });
 }
 

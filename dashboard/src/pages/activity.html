@@ -3,16 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Jelajahi Naura Wilds, selesaikan misi harian, dan mainkan mini-game di dashboard Naura." />
+    <meta
+      name="description"
+      content="Jelajahi Naura Wilds, selesaikan misi harian, dan mainkan mini-game di dashboard Naura."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Jelajahi Naura Wilds, selesaikan misi harian, dan mainkan mini-game di dashboard Naura." />
+    <meta
+      property="og:description"
+      content="Jelajahi Naura Wilds, selesaikan misi harian, dan mainkan mini-game di dashboard Naura."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <title>Naura Wilds 3D | Dashboard Naura</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
     <link rel="stylesheet" href="/src/css/naura-os.css" />
     <script type="importmap">
       {
@@ -107,8 +119,12 @@
         border: 2px solid rgba(255, 255, 255, 0.2);
       }
       @keyframes mascotSpin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
       }
       .loading-progress-bar {
         width: 220px;
@@ -215,8 +231,13 @@
         animation: pulsePrompt 1.8s infinite;
       }
       @keyframes pulsePrompt {
-        0%, 100% { box-shadow: 0 0 16px rgba(6, 182, 212, 0.35); }
-        50% { box-shadow: 0 0 28px rgba(6, 182, 212, 0.65); }
+        0%,
+        100% {
+          box-shadow: 0 0 16px rgba(6, 182, 212, 0.35);
+        }
+        50% {
+          box-shadow: 0 0 28px rgba(6, 182, 212, 0.65);
+        }
       }
 
       /* 3D World Zone Fast-Travel Bar */
@@ -250,7 +271,8 @@
         white-space: nowrap;
         transition: all 0.15s ease;
       }
-      .zone-tp-btn:hover, .zone-tp-btn.active {
+      .zone-tp-btn:hover,
+      .zone-tp-btn.active {
         background: rgba(56, 189, 248, 0.22);
         border-color: #38bdf8;
         color: #fff;
@@ -310,7 +332,9 @@
         box-shadow: 0 8px 24px rgba(236, 72, 153, 0.45);
         cursor: pointer;
         user-select: none;
-        transition: transform 0.12s, box-shadow 0.12s;
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
         touch-action: manipulation;
       }
       .activity-touch-action-btn:active {
@@ -323,8 +347,13 @@
         animation: pulseActionBtn 1.2s infinite;
       }
       @keyframes pulseActionBtn {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.06); }
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
       }
 
       /* NPC RPG Dialogue Modal */
@@ -346,12 +375,20 @@
         width: 100%;
         max-width: 580px;
         padding: 24px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(6, 182, 212, 0.25);
+        box-shadow:
+          0 16px 40px rgba(0, 0, 0, 0.8),
+          0 0 30px rgba(6, 182, 212, 0.25);
         animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       }
       @keyframes modalFadeIn {
-        from { transform: scale(0.94) translateY(12px); opacity: 0; }
-        to { transform: scale(1) translateY(0); opacity: 1; }
+        from {
+          transform: scale(0.94) translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1) translateY(0);
+          opacity: 1;
+        }
       }
       .npc-portrait-row {
         display: flex;
@@ -404,8 +441,13 @@
 
       /* Gacha Simulator Card */
       .gacha-card {
-        background: radial-gradient(circle at 80% 20%, rgba(244, 114, 182, 0.12), transparent 60%),
-                    linear-gradient(180deg, #10162a 0%, #080c18 100%);
+        background:
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(244, 114, 182, 0.12),
+            transparent 60%
+          ),
+          linear-gradient(180deg, #10162a 0%, #080c18 100%);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-xl);
         padding: 24px;
@@ -415,7 +457,12 @@
       .gacha-banner-art {
         height: 180px;
         border-radius: var(--r-lg);
-        background: linear-gradient(135deg, #3b0825 0%, #170d2c 50%, #0a1b2a 100%);
+        background: linear-gradient(
+          135deg,
+          #3b0825 0%,
+          #170d2c 50%,
+          #0a1b2a 100%
+        );
         border: 1px solid var(--border-primary);
         display: flex;
         flex-direction: column;
@@ -449,17 +496,41 @@
         animation: cardPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       @keyframes cardPop {
-        from { transform: scale(0.5); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
+        from {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
       }
-      .item-ssr { background: rgba(245, 158, 11, 0.2); border: 1.5px solid #f59e0b; color: #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.4); }
-      .item-sr  { background: rgba(167, 139, 250, 0.2); border: 1.5px solid #a78bfa; color: #a78bfa; }
-      .item-r   { background: rgba(34, 211, 238, 0.2); border: 1.5px solid #22d3ee; color: #22d3ee; }
+      .item-ssr {
+        background: rgba(245, 158, 11, 0.2);
+        border: 1.5px solid #f59e0b;
+        color: #f59e0b;
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+      }
+      .item-sr {
+        background: rgba(167, 139, 250, 0.2);
+        border: 1.5px solid #a78bfa;
+        color: #a78bfa;
+      }
+      .item-r {
+        background: rgba(34, 211, 238, 0.2);
+        border: 1.5px solid #22d3ee;
+        color: #22d3ee;
+      }
 
       /* Slot Machine Card */
       .slot-card {
-        background: radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.12), transparent 60%),
-                    linear-gradient(180deg, #0d1527 0%, #080c16 100%);
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(34, 211, 238, 0.12),
+            transparent 60%
+          ),
+          linear-gradient(180deg, #0d1527 0%, #080c16 100%);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-xl);
         padding: 24px;
@@ -480,16 +551,24 @@
         align-items: center;
         justify-content: center;
         font-size: 40px;
-        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 14px rgba(34, 211, 238, 0.25);
+        box-shadow:
+          inset 0 0 20px rgba(0, 0, 0, 0.8),
+          0 0 14px rgba(34, 211, 238, 0.25);
         user-select: none;
       }
       .slot-reel.spinning {
         animation: reelSpin 0.1s linear infinite;
       }
       @keyframes reelSpin {
-        0% { transform: translateY(-4px); }
-        50% { transform: translateY(4px); }
-        100% { transform: translateY(0); }
+        0% {
+          transform: translateY(-4px);
+        }
+        50% {
+          transform: translateY(4px);
+        }
+        100% {
+          transform: translateY(0);
+        }
       }
     </style>
   </head>
@@ -500,13 +579,24 @@
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
           <div class="sidebar-logo-icon">
-            <img src="/assets/core/avatar.png" alt="Naura" onerror="this.style.display='none';this.parentElement.innerHTML='🌸';" />
+            <img
+              src="/assets/core/avatar.png"
+              alt="Naura"
+              onerror="
+                this.style.display = 'none';
+                this.parentElement.innerHTML = '🌸';
+              "
+            />
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
             <div class="sidebar-brand-sub">v2.5.0 · Online</div>
           </div>
-          <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu">
+          <button
+            class="sidebar-close-btn"
+            id="sidebarCloseBtn"
+            aria-label="Tutup menu"
+          >
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -515,7 +605,9 @@
           <div class="nav-group">
             <div class="nav-group-label">Overview</div>
             <a href="/" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-gauge-high"></i
+              ></span>
               <span>Dashboard</span>
             </a>
             <a href="/status" class="nav-item">
@@ -540,7 +632,9 @@
               <span>Economy</span>
             </a>
             <a href="/topology" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-network-wired"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-network-wired"></i
+              ></span>
               <span>Guild Topology</span>
             </a>
           </div>
@@ -560,7 +654,9 @@
               <span>Jam Session</span>
             </a>
             <a href="/karaoke" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-microphone"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-microphone"></i
+              ></span>
               <span>Karaoke</span>
             </a>
           </div>
@@ -568,7 +664,9 @@
           <div class="nav-group">
             <div class="nav-group-label">Naura Wilds RPG</div>
             <a href="/world" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-earth-asia"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-earth-asia"></i
+              ></span>
               <span>World Map</span>
             </a>
             <a href="/survival-map" class="nav-item">
@@ -592,7 +690,9 @@
               <span>Welcomer Card</span>
             </a>
             <a href="/builder" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-wand-magic-sparkles"></i
+              ></span>
               <span>Embed Builder</span>
             </a>
             <a href="/automations" class="nav-item">
@@ -608,18 +708,29 @@
           <div class="nav-group">
             <div class="nav-group-label">More</div>
             <a href="/portfolio" class="nav-item">
-              <span class="nav-icon" style="color:var(--accent-green)"><i class="fa-solid fa-id-badge"></i></span>
-              <span style="color:var(--accent-green)">Creator Portfolio</span>
+              <span class="nav-icon" style="color: var(--accent-green)"
+                ><i class="fa-solid fa-id-badge"></i
+              ></span>
+              <span style="color: var(--accent-green)">Creator Portfolio</span>
             </a>
           </div>
         </nav>
 
         <div class="sidebar-footer">
-          <div class="sidebar-user" onclick="window.location.href='/profile'">
-            <img src="/assets/core/avatar.png" alt="User" class="sidebar-user-avatar" id="sidebarUserAvatar" />
+          <div class="sidebar-user" onclick="window.location.href = '/profile'">
+            <img
+              src="/assets/core/avatar.png"
+              alt="User"
+              class="sidebar-user-avatar"
+              id="sidebarUserAvatar"
+            />
             <div class="sidebar-user-info">
-              <div class="sidebar-user-name" id="sidebarUserName">Petualang Adisha</div>
-              <div class="sidebar-user-role" id="sidebarUserRole">Survivor Lv. 1</div>
+              <div class="sidebar-user-name" id="sidebarUserName">
+                Petualang Adisha
+              </div>
+              <div class="sidebar-user-role" id="sidebarUserRole">
+                Survivor Lv. 1
+              </div>
             </div>
           </div>
         </div>
@@ -628,15 +739,21 @@
       <div class="main-content">
         <header class="top-header">
           <div class="header-left">
-            <button class="hamburger-btn" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+            <button class="hamburger-btn" id="hamburgerBtn">
+              <i class="fa-solid fa-bars"></i>
+            </button>
             <div>
               <div class="page-title">Naura Wilds 3D · Activity Hub</div>
-              <div class="breadcrumb"><span>Naura Wilds</span><span class="breadcrumb-sep">/</span><span>Desa Adisha 3D Open World</span></div>
+              <div class="breadcrumb">
+                <span>Naura Wilds</span><span class="breadcrumb-sep">/</span
+                ><span>Desa Adisha 3D Open World</span>
+              </div>
             </div>
           </div>
           <div class="header-right">
             <div class="badge badge-primary">
-              <i class="fa-solid fa-star"></i> <span id="headerFragments">150 NSF</span>
+              <i class="fa-solid fa-star"></i>
+              <span id="headerFragments">150 NSF</span>
             </div>
           </div>
         </header>
@@ -647,31 +764,80 @@
             <div class="activity-loading-overlay" id="activityLoadingOverlay">
               <div class="mascot-spinner-wrap">
                 <div class="mascot-spinner-ring"></div>
-                <img src="/assets/images/naura_hoshino_mascot.jpg" alt="Naura Mascot" class="mascot-avatar-img" onerror="this.src='/assets/core/avatar.png';" />
+                <img
+                  src="/assets/images/naura_hoshino_mascot.jpg"
+                  alt="Naura Mascot"
+                  class="mascot-avatar-img"
+                  onerror="this.src = '/assets/core/avatar.png'"
+                />
               </div>
-              <div style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; color: #fff;" id="loadingStatusText">
+              <div
+                style="
+                  font-family: var(--font-heading);
+                  font-size: 17px;
+                  font-weight: 700;
+                  color: #fff;
+                "
+                id="loadingStatusText"
+              >
                 Menghubungkan ke Desa Adisha 3D...
               </div>
-              <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+              <div
+                style="
+                  font-size: 12px;
+                  color: var(--text-muted);
+                  margin-top: 4px;
+                "
+              >
                 Memuat lingkungan 3D dan pemain lain
               </div>
               <div class="loading-progress-bar">
-                <div class="loading-progress-fill" id="loadingProgressFill"></div>
+                <div
+                  class="loading-progress-fill"
+                  id="loadingProgressFill"
+                ></div>
               </div>
             </div>
 
             <!-- In-Game RPG HUD Top-Left (Player Life Vitals) -->
             <div class="rpg-hud-top-left" id="rpgHudTopLeft">
-              <img src="/assets/core/avatar.png" alt="Player" class="rpg-hud-avatar" id="hudPlayerAvatar" />
+              <img
+                src="/assets/core/avatar.png"
+                alt="Player"
+                class="rpg-hud-avatar"
+                id="hudPlayerAvatar"
+              />
               <div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <span style="font-size: 13px; font-weight: 700; color: #fff;" id="hudPlayerName">Petualang</span>
-                  <span class="badge" style="padding: 2px 6px; font-size: 10px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);" id="hudPlayerLevel">Lv. 1</span>
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <span
+                    style="font-size: 13px; font-weight: 700; color: #fff"
+                    id="hudPlayerName"
+                    >Petualang</span
+                  >
+                  <span
+                    class="badge"
+                    style="
+                      padding: 2px 6px;
+                      font-size: 10px;
+                      background: rgba(56, 189, 248, 0.2);
+                      color: #38bdf8;
+                      border: 1px solid rgba(56, 189, 248, 0.4);
+                    "
+                    id="hudPlayerLevel"
+                    >Lv. 1</span
+                  >
                 </div>
                 <div class="rpg-bar-track" title="Stamina">
                   <div class="rpg-bar-stamina" id="hudStaminaBar"></div>
                 </div>
-                <div style="font-size: 10px; color: #a1a1aa; font-family: var(--font-mono); margin-top: 2px;">
+                <div
+                  style="
+                    font-size: 10px;
+                    color: #a1a1aa;
+                    font-family: var(--font-mono);
+                    margin-top: 2px;
+                  "
+                >
                   Stamina: <span id="hudStaminaNum">100</span>/100
                 </div>
               </div>
@@ -680,18 +846,26 @@
             <!-- In-Game RPG HUD Top-Right (Resources & Fullscreen Toggle) -->
             <div class="rpg-hud-top-right" id="rpgHudTopRight">
               <div class="hud-pill">
-                <i class="fa-solid fa-star" style="color: #facc15;"></i>
+                <i class="fa-solid fa-star" style="color: #facc15"></i>
                 <span id="hudFragments">150 NSF</span>
               </div>
-              <div class="hud-pill" style="display: none;" id="hudCoinsPill">
-                <i class="fa-solid fa-coins" style="color: #fbbf24;"></i>
+              <div class="hud-pill" style="display: none" id="hudCoinsPill">
+                <i class="fa-solid fa-coins" style="color: #fbbf24"></i>
                 <span id="hudCoins">1,000 NC</span>
               </div>
-              <div class="hud-pill" style="color: #22d3ee; border-color: rgba(34, 211, 238, 0.3);">
+              <div
+                class="hud-pill"
+                style="color: #22d3ee; border-color: rgba(34, 211, 238, 0.3)"
+              >
                 <i class="fa-solid fa-users"></i>
                 <span id="hudVoiceCount">1 Online</span>
               </div>
-              <button class="hud-pill" id="btnToggleFullscreen" style="cursor: pointer; background: rgba(255, 255, 255, 0.08);" title="Layar Penuh">
+              <button
+                class="hud-pill"
+                id="btnToggleFullscreen"
+                style="cursor: pointer; background: rgba(255, 255, 255, 0.08)"
+                title="Layar Penuh"
+              >
                 <i class="fa-solid fa-expand" id="fullscreenIcon"></i>
               </button>
             </div>
@@ -700,44 +874,104 @@
             <div id="sanctuary3dContainer">
               <!-- Proximity Prompt Toast (Bottom-Center) -->
               <div class="spatial-prompt-toast" id="spatialPrompt">
-                <span id="spatialPromptIcon" style="font-size: 18px;">✨</span>
-                <span id="spatialPromptText">Tekan Space / E atau Klik 3D Objek untuk berinteraksi</span>
+                <span id="spatialPromptIcon" style="font-size: 18px">✨</span>
+                <span id="spatialPromptText"
+                  >Tekan Space / E atau Klik 3D Objek untuk berinteraksi</span
+                >
               </div>
 
               <!-- 7-Zone Fast Travel Bar (Benua Adisha 3D) -->
-              <div class="activity-zone-teleport-bar" id="activityZoneTeleportBar">
-                <button class="zone-tp-btn active" data-zone="desa">🏡 Balai Desa</button>
-                <button class="zone-tp-btn" data-zone="hutan">🌲 Hutan Pinus</button>
-                <button class="zone-tp-btn" data-zone="tambang">⛏️ Kawah Tambang</button>
-                <button class="zone-tp-btn" data-zone="dermaga">🎣 Dermaga Bintang</button>
-                <button class="zone-tp-btn" data-zone="pratama">☕ Kota Pratama</button>
-                <button class="zone-tp-btn" data-zone="khulkhas">❄️ Puncak Khul'Khas</button>
-                <button class="zone-tp-btn" data-zone="draken">🏛️ Kampus Draken</button>
+              <div
+                class="activity-zone-teleport-bar"
+                id="activityZoneTeleportBar"
+              >
+                <button class="zone-tp-btn active" data-zone="desa">
+                  🏡 Balai Desa
+                </button>
+                <button class="zone-tp-btn" data-zone="hutan">
+                  🌲 Hutan Pinus
+                </button>
+                <button class="zone-tp-btn" data-zone="tambang">
+                  ⛏️ Kawah Tambang
+                </button>
+                <button class="zone-tp-btn" data-zone="dermaga">
+                  🎣 Dermaga Bintang
+                </button>
+                <button class="zone-tp-btn" data-zone="pratama">
+                  ☕ Kota Pratama
+                </button>
+                <button class="zone-tp-btn" data-zone="khulkhas">
+                  ❄️ Puncak Khul'Khas
+                </button>
+                <button class="zone-tp-btn" data-zone="draken">
+                  🏛️ Kampus Draken
+                </button>
               </div>
 
               <!-- Mobile Virtual Joystick (Bottom-Left) -->
               <div class="activity-joystick-base" id="activityJoystickBase">
-                <div class="activity-joystick-stick" id="activityJoystickStick"></div>
+                <div
+                  class="activity-joystick-stick"
+                  id="activityJoystickStick"
+                ></div>
               </div>
 
               <!-- Mobile Dynamic Action Button (Bottom-Right) -->
-              <button class="activity-touch-action-btn" id="activityTouchActionBtn" aria-label="Aksi Interaksi">
-                <div id="activityTouchActionIcon"><i class="fa-solid fa-sparkles"></i></div>
-                <div id="activityTouchActionLabel" style="font-size: 10px; font-weight: 700; margin-top: 2px; text-transform: uppercase;">Aksi</div>
+              <button
+                class="activity-touch-action-btn"
+                id="activityTouchActionBtn"
+                aria-label="Aksi Interaksi"
+              >
+                <div id="activityTouchActionIcon">
+                  <i class="fa-solid fa-sparkles"></i>
+                </div>
+                <div
+                  id="activityTouchActionLabel"
+                  style="
+                    font-size: 10px;
+                    font-weight: 700;
+                    margin-top: 2px;
+                    text-transform: uppercase;
+                  "
+                >
+                  Aksi
+                </div>
               </button>
 
               <!-- NPC RPG Dialogue Modal -->
               <div class="rpg-npc-modal" id="rpgNpcModal">
                 <div class="rpg-npc-dialogue-card">
                   <div class="npc-portrait-row">
-                    <img src="/assets/survival/characters/kades_tirto.jpeg" alt="NPC" class="npc-portrait-img" id="npcModalImg" onerror="this.src='/assets/core/avatar.png';" />
+                    <img
+                      src="/assets/survival/characters/kades_tirto.jpeg"
+                      alt="NPC"
+                      class="npc-portrait-img"
+                      id="npcModalImg"
+                      onerror="this.src = '/assets/core/avatar.png'"
+                    />
                     <div>
-                      <div style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; color: #fff;" id="npcModalName">Pak Kades Tirto</div>
-                      <div style="font-size: 12px; color: var(--accent-cyan);" id="npcModalTitle">Kepala Desa Adisha</div>
+                      <div
+                        style="
+                          font-family: var(--font-heading);
+                          font-size: 17px;
+                          font-weight: 700;
+                          color: #fff;
+                        "
+                        id="npcModalName"
+                      >
+                        Pak Kades Tirto
+                      </div>
+                      <div
+                        style="font-size: 12px; color: var(--accent-cyan)"
+                        id="npcModalTitle"
+                      >
+                        Kepala Desa Adisha
+                      </div>
                     </div>
                   </div>
                   <div class="npc-dialogue-text" id="npcModalDialogue">
-                    Selamat datang di Desa Adisha, petualang! Apakah ada yang bisa kubantu?
+                    Selamat datang di Desa Adisha, petualang! Apakah ada yang
+                    bisa kubantu?
                   </div>
                   <div class="npc-options-grid" id="npcModalOptions">
                     <!-- Dynamic option buttons -->
@@ -750,20 +984,43 @@
           <!-- MINI-GAMES & ENTERTAINMENT SECTION -->
           <div class="activity-grid animate-in delay-1">
             <!-- 1. Gacha Simulator -->
-            <div class="gacha-card" data-auth-required="true" data-auth-title="Banner Gacha Luna" data-auth-message="Klaim kartu dan item gacha langsung terhubung ke tas survival kamu. Masuk dengan Discord dulu yuk!">
+            <div
+              class="gacha-card"
+              data-auth-required="true"
+              data-auth-title="Banner Gacha Luna"
+              data-auth-message="Klaim kartu dan item gacha langsung terhubung ke tas survival kamu. Masuk dengan Discord dulu yuk!"
+            >
               <div class="gacha-banner-art">
-                <div class="badge badge-primary" style="align-self:flex-start;margin-bottom:8px;">BANNER KHUSUS LUNA</div>
-                <div style="font-family:var(--font-heading);font-size:20px;font-weight:700;color:#fff;">
+                <div
+                  class="badge badge-primary"
+                  style="align-self: flex-start; margin-bottom: 8px"
+                >
+                  BANNER KHUSUS LUNA
+                </div>
+                <div
+                  style="
+                    font-family: var(--font-heading);
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: #fff;
+                  "
+                >
                   🌸 Putri Sakura Aetheria (SSR Rate Up)
                 </div>
-                <div style="font-size:12px;color:#fbcfe8;">Jaminan SSR dalam 90 tarikan · Rate SSR: 2.5%</div>
+                <div style="font-size: 12px; color: #fbcfe8">
+                  Jaminan SSR dalam 90 tarikan · Rate SSR: 2.5%
+                </div>
               </div>
 
               <div class="gacha-result-row" id="gachaResultRow">
-                <span style="font-size:12px;color:var(--text-muted);">Hasil tarikan kartu akan muncul di sini...</span>
+                <span style="font-size: 12px; color: var(--text-muted)"
+                  >Hasil tarikan kartu akan muncul di sini...</span
+                >
               </div>
 
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"
+              >
                 <button class="btn btn-secondary" id="btnGacha1">
                   <i class="fa-solid fa-dice-one"></i> Tarik 1x (100 NSF)
                 </button>
@@ -774,12 +1031,37 @@
             </div>
 
             <!-- 2. Cyberpunk Slot Machine -->
-            <div class="slot-card" data-auth-required="true" data-auth-title="Neon Cyberpunk Slots" data-auth-message="Putaran mesin slot menggunakan saldo Naura Coins kamu. Masuk dengan Discord untuk mulai bermain.">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div style="font-family:var(--font-heading);font-size:18px;font-weight:700;color:#fff;">
+            <div
+              class="slot-card"
+              data-auth-required="true"
+              data-auth-title="Neon Cyberpunk Slots"
+              data-auth-message="Putaran mesin slot menggunakan saldo Naura Coins kamu. Masuk dengan Discord untuk mulai bermain."
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                "
+              >
+                <div
+                  style="
+                    font-family: var(--font-heading);
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: #fff;
+                  "
+                >
                   🎰 Neon Cyberpunk Slots
                 </div>
-                <span class="badge" style="background:rgba(34,211,238,0.15);color:#22d3ee;border:1px solid rgba(34,211,238,0.3);">
+                <span
+                  class="badge"
+                  style="
+                    background: rgba(34, 211, 238, 0.15);
+                    color: #22d3ee;
+                    border: 1px solid rgba(34, 211, 238, 0.3);
+                  "
+                >
                   JACKPOT: 25,000 NC
                 </span>
               </div>
@@ -790,11 +1072,25 @@
                 <div class="slot-reel" id="reel3">🌸</div>
               </div>
 
-              <div style="text-align:center;font-size:13px;font-family:var(--font-heading);font-weight:600;min-height:22px;margin-bottom:16px;" id="slotStatus">
+              <div
+                style="
+                  text-align: center;
+                  font-size: 13px;
+                  font-family: var(--font-heading);
+                  font-weight: 600;
+                  min-height: 22px;
+                  margin-bottom: 16px;
+                "
+                id="slotStatus"
+              >
                 Cocokkan 3 simbol untuk memenangkan jackpot!
               </div>
 
-              <button class="btn btn-primary" id="btnSpinSlot" style="width:100%;padding:14px;font-size:14px;">
+              <button
+                class="btn btn-primary"
+                id="btnSpinSlot"
+                style="width: 100%; padding: 14px; font-size: 14px"
+              >
                 <i class="fa-solid fa-rotate"></i> Putar Mesin Slot (50 NC)
               </button>
             </div>
@@ -803,48 +1099,176 @@
           <!-- 3. Vivarium Deep-Sea Aquarium & Daily Quests -->
           <div class="activity-grid animate-in delay-2">
             <!-- Aquarium Vivarium -->
-            <div class="card card-p" data-auth-required="true" data-auth-title="Akuarium Vivarium Laut Dalam" data-auth-message="Hasil panen tiket Vivarium harian terikat dengan akun petualanganmu. Masuk dulu ya.">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-                <div style="font-family:var(--font-heading);font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;">
-                  <i class="fa-solid fa-fish" style="color:#3b82f6;"></i> Akuarium Vivarium Laut Dalam
+            <div
+              class="card card-p"
+              data-auth-required="true"
+              data-auth-title="Akuarium Vivarium Laut Dalam"
+              data-auth-message="Hasil panen tiket Vivarium harian terikat dengan akun petualanganmu. Masuk dulu ya."
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 16px;
+                "
+              >
+                <div
+                  style="
+                    font-family: var(--font-heading);
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <i class="fa-solid fa-fish" style="color: #3b82f6"></i>
+                  Akuarium Vivarium Laut Dalam
                 </div>
-                <span class="badge badge-success">Pendapatan: +450 NSF/hari</span>
+                <span class="badge badge-success"
+                  >Pendapatan: +450 NSF/hari</span
+                >
               </div>
-              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-                <div style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);padding:10px 14px;border-radius:10px;font-size:12px;color:#e0f2fe;">
-                  <i class="fa-solid fa-fish" style="color:#f59e0b;"></i> <b>Golden Koi</b> (Level 3 &bull; Langka)
+              <div
+                style="
+                  display: flex;
+                  gap: 12px;
+                  flex-wrap: wrap;
+                  margin-bottom: 16px;
+                "
+              >
+                <div
+                  style="
+                    background: rgba(59, 130, 246, 0.1);
+                    border: 1px solid rgba(59, 130, 246, 0.25);
+                    padding: 10px 14px;
+                    border-radius: 10px;
+                    font-size: 12px;
+                    color: #e0f2fe;
+                  "
+                >
+                  <i class="fa-solid fa-fish" style="color: #f59e0b"></i>
+                  <b>Golden Koi</b> (Level 3 &bull; Langka)
                 </div>
-                <div style="background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.25);padding:10px 14px;border-radius:10px;font-size:12px;color:#e0f2fe;">
-                  <i class="fa-solid fa-water" style="color:#06b6d4;"></i> <b>Deep Sea Angler</b> (Level 5 &bull; Epik)
+                <div
+                  style="
+                    background: rgba(34, 211, 238, 0.1);
+                    border: 1px solid rgba(34, 211, 238, 0.25);
+                    padding: 10px 14px;
+                    border-radius: 10px;
+                    font-size: 12px;
+                    color: #e0f2fe;
+                  "
+                >
+                  <i class="fa-solid fa-water" style="color: #06b6d4"></i>
+                  <b>Deep Sea Angler</b> (Level 5 &bull; Epik)
                 </div>
-                <div style="background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.25);padding:10px 14px;border-radius:10px;font-size:12px;color:#e0f2fe;">
-                  <i class="fa-solid fa-shield" style="color:#a855f7;"></i> <b>Giant Coral Crab</b> (Level 2 &bull; Umum)
+                <div
+                  style="
+                    background: rgba(167, 139, 250, 0.1);
+                    border: 1px solid rgba(167, 139, 250, 0.25);
+                    padding: 10px 14px;
+                    border-radius: 10px;
+                    font-size: 12px;
+                    color: #e0f2fe;
+                  "
+                >
+                  <i class="fa-solid fa-shield" style="color: #a855f7"></i>
+                  <b>Giant Coral Crab</b> (Level 2 &bull; Umum)
                 </div>
               </div>
-              <button class="btn btn-secondary btn-sm" id="btnClaimVivarium" style="width:100%;">
+              <button
+                class="btn btn-secondary btn-sm"
+                id="btnClaimVivarium"
+                style="width: 100%"
+              >
                 <i class="fa-solid fa-coins"></i> Ambil Hasil Tiket Pengunjung
               </button>
             </div>
 
             <!-- Daily Quests -->
-            <div class="card card-p" data-auth-required="true" data-auth-title="Misi Harian Petualang" data-auth-message="Selesaikan misi dan ambil hadiah langsung ke profilmu setelah masuk dengan Discord.">
-              <div style="font-family:var(--font-heading);font-size:16px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-                <i class="fa-solid fa-clipboard-check" style="color:var(--accent-green);"></i> Misi Harian Petualang
+            <div
+              class="card card-p"
+              data-auth-required="true"
+              data-auth-title="Misi Harian Petualang"
+              data-auth-message="Selesaikan misi dan ambil hadiah langsung ke profilmu setelah masuk dengan Discord."
+            >
+              <div
+                style="
+                  font-family: var(--font-heading);
+                  font-size: 16px;
+                  font-weight: 700;
+                  color: #fff;
+                  margin-bottom: 14px;
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                "
+              >
+                <i
+                  class="fa-solid fa-clipboard-check"
+                  style="color: var(--accent-green)"
+                ></i>
+                Misi Harian Petualang
               </div>
-              <div style="display:flex;flex-direction:column;gap:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);padding:10px 12px;border-radius:8px;border:1px solid var(--border-subtle);">
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    background: rgba(255, 255, 255, 0.02);
+                    padding: 10px 12px;
+                    border-radius: 8px;
+                    border: 1px solid var(--border-subtle);
+                  "
+                >
                   <div>
-                    <div style="font-size:12px;font-weight:600;color:#fff;">Tebang 20 Kayu di Hutan Pinus</div>
-                    <div style="font-size:11px;color:var(--text-muted);">Hadiah: 150 NSF + 200 EXP</div>
+                    <div style="font-size: 12px; font-weight: 600; color: #fff">
+                      Tebang 20 Kayu di Hutan Pinus
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted)">
+                      Hadiah: 150 NSF + 200 EXP
+                    </div>
                   </div>
-                  <button class="btn btn-primary btn-sm btn-claim-quest" style="font-size:10px;" data-quest="Tebang 20 Kayu" data-reward="150 NSF + 200 EXP">Klaim</button>
+                  <button
+                    class="btn btn-primary btn-sm btn-claim-quest"
+                    style="font-size: 10px"
+                    data-quest="Tebang 20 Kayu"
+                    data-reward="150 NSF + 200 EXP"
+                  >
+                    Klaim
+                  </button>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);padding:10px 12px;border-radius:8px;border:1px solid var(--border-subtle);">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    background: rgba(255, 255, 255, 0.02);
+                    padding: 10px 12px;
+                    border-radius: 8px;
+                    border: 1px solid var(--border-subtle);
+                  "
+                >
                   <div>
-                    <div style="font-size:12px;font-weight:600;color:#fff;">Sapa Barista Chloe di Kafe Naura</div>
-                    <div style="font-size:11px;color:var(--text-muted);">Hadiah: 100 NSF + Kopi Aether</div>
+                    <div style="font-size: 12px; font-weight: 600; color: #fff">
+                      Sapa Barista Chloe di Kafe Naura
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted)">
+                      Hadiah: 100 NSF + Kopi Aether
+                    </div>
                   </div>
-                  <button class="btn btn-primary btn-sm btn-claim-quest" style="font-size:10px;" data-quest="Sapa Barista Chloe" data-reward="100 NSF + Kopi Aether">Klaim</button>
+                  <button
+                    class="btn btn-primary btn-sm btn-claim-quest"
+                    style="font-size: 10px"
+                    data-quest="Sapa Barista Chloe"
+                    data-reward="100 NSF + Kopi Aether"
+                  >
+                    Klaim
+                  </button>
                 </div>
               </div>
             </div>
@@ -856,50 +1280,55 @@
     <script src="/socket.io/socket.io.js"></script>
     <script src="/src/js/sharedNav.js"></script>
     <script type="module">
-      import { Activity3DWorld } from '/src/components/Activity/activity3dWorld.js';
+      import { Activity3DWorld } from "/src/components/Activity/activity3dWorld.js";
 
-      const socket = typeof io !== 'undefined' ? io() : null;
+      const socket = typeof io !== "undefined" ? io() : null;
       let activeWorld = null;
       let activeUser = null;
       let activeSurvival = null;
 
       // Tombol Fullscreen Toggle
-      const btnToggleFs = document.getElementById('btnToggleFullscreen');
+      const btnToggleFs = document.getElementById("btnToggleFullscreen");
       if (btnToggleFs) {
-        btnToggleFs.addEventListener('click', () => {
-          const card = document.getElementById('sanctuaryCard');
-          card.classList.toggle('is-fullscreen');
-          const isFs = card.classList.contains('is-fullscreen');
-          const fsIcon = document.getElementById('fullscreenIcon');
+        btnToggleFs.addEventListener("click", () => {
+          const card = document.getElementById("sanctuaryCard");
+          card.classList.toggle("is-fullscreen");
+          const isFs = card.classList.contains("is-fullscreen");
+          const fsIcon = document.getElementById("fullscreenIcon");
           if (fsIcon) {
-            fsIcon.className = isFs ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+            fsIcon.className = isFs
+              ? "fa-solid fa-compress"
+              : "fa-solid fa-expand";
           }
           if (activeWorld) activeWorld.onResize();
         });
       }
 
       async function authenticateActivitySession() {
-        const fill = document.getElementById('loadingProgressFill');
-        const statusText = document.getElementById('loadingStatusText');
+        const fill = document.getElementById("loadingProgressFill");
+        const statusText = document.getElementById("loadingStatusText");
 
-        if (fill) fill.style.width = '25%';
+        if (fill) fill.style.width = "25%";
 
-        let guestId = localStorage.getItem('naura_activity_guest_id');
+        let guestId = localStorage.getItem("naura_activity_guest_id");
         if (!guestId) {
-          guestId = 'guest_' + Math.random().toString(36).substring(2, 8);
-          localStorage.setItem('naura_activity_guest_id', guestId);
+          guestId = "guest_" + Math.random().toString(36).substring(2, 8);
+          localStorage.setItem("naura_activity_guest_id", guestId);
         }
 
         try {
-          if (statusText) statusText.textContent = 'Menghubungkan Akun Petualang...';
+          if (statusText)
+            statusText.textContent = "Menghubungkan Akun Petualang...";
 
-          const authRes = await fetch('/api/activity/auth', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const authRes = await fetch("/api/activity/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               guestId,
-              username: document.querySelector('.sidebar-user-name')?.textContent || 'Petualang Adisha'
-            })
+              username:
+                document.querySelector(".sidebar-user-name")?.textContent ||
+                "Petualang Adisha",
+            }),
           });
 
           const authJson = await authRes.json();
@@ -909,14 +1338,20 @@
             updateHudData();
           }
         } catch (err) {
-          console.warn('[Activity] Fallback ke guest session lokal:', err);
-          activeUser = { id: guestId, username: 'Petualang Adisha', level: 1 };
-          activeSurvival = { hp: 100, stamina: 100, starFragments: 150, survival_level: 1 };
+          console.warn("[Activity] Fallback ke guest session lokal:", err);
+          activeUser = { id: guestId, username: "Petualang Adisha", level: 1 };
+          activeSurvival = {
+            hp: 100,
+            stamina: 100,
+            starFragments: 150,
+            survival_level: 1,
+          };
           updateHudData();
         }
 
-        if (fill) fill.style.width = '70%';
-        if (statusText) statusText.textContent = 'Membangun Dunia 3D Desa Adisha...';
+        if (fill) fill.style.width = "70%";
+        if (statusText)
+          statusText.textContent = "Membangun Dunia 3D Desa Adisha...";
 
         // Inisialisasi Dunia 3D
         init3DWorld();
@@ -925,151 +1360,183 @@
       function updateHudData() {
         if (!activeSurvival) return;
 
-        const elFragments = document.getElementById('hudFragments');
-        const elHeaderFragments = document.getElementById('headerFragments');
-        const elStaminaNum = document.getElementById('hudStaminaNum');
-        const elStaminaBar = document.getElementById('hudStaminaBar');
-        const elPlayerLevel = document.getElementById('hudPlayerLevel');
-        const elPlayerName = document.getElementById('hudPlayerName');
+        const elFragments = document.getElementById("hudFragments");
+        const elHeaderFragments = document.getElementById("headerFragments");
+        const elStaminaNum = document.getElementById("hudStaminaNum");
+        const elStaminaBar = document.getElementById("hudStaminaBar");
+        const elPlayerLevel = document.getElementById("hudPlayerLevel");
+        const elPlayerName = document.getElementById("hudPlayerName");
 
-        const fragmentsStr = `${(activeSurvival.starFragments || 0).toLocaleString('id-ID')} NSF`;
+        const fragmentsStr = `${(activeSurvival.starFragments || 0).toLocaleString("id-ID")} NSF`;
         if (elFragments) elFragments.textContent = fragmentsStr;
         if (elHeaderFragments) elHeaderFragments.textContent = fragmentsStr;
 
-        const currentStamina = Math.max(0, Math.min(100, activeSurvival.stamina ?? 100));
+        const currentStamina = Math.max(
+          0,
+          Math.min(100, activeSurvival.stamina ?? 100),
+        );
         if (elStaminaNum) elStaminaNum.textContent = currentStamina;
         if (elStaminaBar) elStaminaBar.style.width = `${currentStamina}%`;
 
-        if (elPlayerLevel) elPlayerLevel.textContent = `Lv. ${activeSurvival.survival_level || 1}`;
-        if (elPlayerName && activeUser) elPlayerName.textContent = activeUser.username || 'Petualang';
+        if (elPlayerLevel)
+          elPlayerLevel.textContent = `Lv. ${activeSurvival.survival_level || 1}`;
+        if (elPlayerName && activeUser)
+          elPlayerName.textContent = activeUser.username || "Petualang";
       }
 
       function init3DWorld() {
         try {
-          const activeChannelId = 'global_sanctuary';
-          activeWorld = new Activity3DWorld('sanctuary3dContainer', {
+          const activeChannelId = "global_sanctuary";
+          activeWorld = new Activity3DWorld("sanctuary3dContainer", {
             socket,
             channelId: activeChannelId,
-            user: activeUser || { id: 'guest', username: 'Petualang', level: 1 },
+            user: activeUser || {
+              id: "guest",
+              username: "Petualang",
+              level: 1,
+            },
             onProximityChange(poi) {
-              const prompt = document.getElementById('spatialPrompt');
-              const promptIcon = document.getElementById('spatialPromptIcon');
-              const promptText = document.getElementById('spatialPromptText');
+              const prompt = document.getElementById("spatialPrompt");
+              const promptIcon = document.getElementById("spatialPromptIcon");
+              const promptText = document.getElementById("spatialPromptText");
 
               if (poi) {
-                if (prompt) prompt.style.display = 'flex';
-                if (promptIcon) promptIcon.textContent = poi.icon || '✨';
+                if (prompt) prompt.style.display = "flex";
+                if (promptIcon) promptIcon.textContent = poi.icon || "✨";
                 if (promptText) {
                   promptText.innerHTML = `Tekan <b>[Space]</b> / Sentuh tombol untuk <b>${poi.actionLabel || poi.name}</b>`;
                 }
               } else {
-                if (prompt) prompt.style.display = 'none';
+                if (prompt) prompt.style.display = "none";
               }
             },
             async onInteract(event) {
-              if (event.type === 'NPC') {
+              if (event.type === "NPC") {
                 handleNpcInteraction(event.nodeId);
-              } else if (event.type.startsWith('GATHER_')) {
-                const actionType = event.type === 'GATHER_CHOP' ? 'chop'
-                  : event.type === 'GATHER_MINE' ? 'mine'
-                  : 'fish';
+              } else if (event.type.startsWith("GATHER_")) {
+                const actionType =
+                  event.type === "GATHER_CHOP"
+                    ? "chop"
+                    : event.type === "GATHER_MINE"
+                      ? "mine"
+                      : "fish";
                 handleGatheringAction(actionType);
               }
-            }
+            },
           });
 
           // Sembunyikan Loading Screen setelah inisialisasi selesai
-          const fill = document.getElementById('loadingProgressFill');
-          if (fill) fill.style.width = '100%';
+          const fill = document.getElementById("loadingProgressFill");
+          if (fill) fill.style.width = "100%";
 
           // Hubungkan tombol Fast-Travel 7 Zona Adisha
-          document.querySelectorAll('#activityZoneTeleportBar .zone-tp-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-              document.querySelectorAll('#activityZoneTeleportBar .zone-tp-btn').forEach(b => b.classList.remove('active'));
-              btn.classList.add('active');
-              const zoneKey = btn.getAttribute('data-zone');
-              if (activeWorld && typeof activeWorld.teleportToZone === 'function') {
-                activeWorld.teleportToZone(zoneKey);
-              }
+          document
+            .querySelectorAll("#activityZoneTeleportBar .zone-tp-btn")
+            .forEach((btn) => {
+              btn.addEventListener("click", () => {
+                document
+                  .querySelectorAll("#activityZoneTeleportBar .zone-tp-btn")
+                  .forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                const zoneKey = btn.getAttribute("data-zone");
+                if (
+                  activeWorld &&
+                  typeof activeWorld.teleportToZone === "function"
+                ) {
+                  activeWorld.teleportToZone(zoneKey);
+                }
+              });
             });
-          });
 
           setTimeout(() => {
-            const overlay = document.getElementById('activityLoadingOverlay');
+            const overlay = document.getElementById("activityLoadingOverlay");
             if (overlay) {
-              overlay.style.opacity = '0';
-              setTimeout(() => { overlay.style.display = 'none'; }, 500);
+              overlay.style.opacity = "0";
+              setTimeout(() => {
+                overlay.style.display = "none";
+              }, 500);
             }
           }, 600);
         } catch (err) {
-          console.error('[Activity] Gagal inisialisasi 3D world:', err);
+          console.error("[Activity] Gagal inisialisasi 3D world:", err);
         }
       }
 
       // Handler Gathering Sumber Daya Alam (Tebang Kayu, Tambang Batu/Bijih, Mancing)
       async function handleGatheringAction(action) {
         try {
-          const res = await fetch('/api/activity/gather', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const res = await fetch("/api/activity/gather", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action,
               guestId: activeUser?.id,
-              userId: activeUser?.id
-            })
+              userId: activeUser?.id,
+            }),
           });
 
           const json = await res.json();
           if (json.success) {
             // Perbarui data stats lokal
             activeSurvival.stamina = json.staminaRemaining;
-            activeSurvival.starFragments = json.survival?.starFragments ?? (activeSurvival.starFragments + json.starFragmentsGained);
-            activeSurvival.survival_level = json.survival?.survival_level ?? activeSurvival.survival_level;
+            activeSurvival.starFragments =
+              json.survival?.starFragments ??
+              activeSurvival.starFragments + json.starFragmentsGained;
+            activeSurvival.survival_level =
+              json.survival?.survival_level ?? activeSurvival.survival_level;
             updateHudData();
 
             // Efek teks melayang 3D
-            const rewardTitle = action === 'chop' ? `+${json.itemsGained?.[0]?.amount || 1} Kayu`
-              : action === 'mine' ? `+${json.itemsGained?.[0]?.amount || 1} Batu`
-              : `+Ikan Kolam`;
+            const rewardTitle =
+              action === "chop"
+                ? `+${json.itemsGained?.[0]?.amount || 1} Kayu`
+                : action === "mine"
+                  ? `+${json.itemsGained?.[0]?.amount || 1} Batu`
+                  : `+Ikan Kolam`;
             if (activeWorld) {
-              activeWorld.spawnFloatingRpgText(`${rewardTitle} (+${json.starFragmentsGained} NSF)`, '#34d399');
+              activeWorld.spawnFloatingRpgText(
+                `${rewardTitle} (+${json.starFragmentsGained} NSF)`,
+                "#34d399",
+              );
             }
 
-            if (typeof window.showToast === 'function') {
+            if (typeof window.showToast === "function") {
               window.showToast({
-                type: 'success',
-                title: 'Panen Sumber Daya Adisha',
-                message: json.message || 'Berhasil mengumpulkan hasil alam!',
-                duration: 4000
+                type: "success",
+                title: "Panen Sumber Daya Adisha",
+                message: json.message || "Berhasil mengumpulkan hasil alam!",
+                duration: 4000,
               });
             }
           } else {
-            if (typeof window.showToast === 'function') {
+            if (typeof window.showToast === "function") {
               window.showToast({
-                type: 'warning',
-                title: 'Stamina Tidak Mencukupi',
-                message: json.error || 'Stamina tidak mencukupi untuk melakukan aktivitas ini.',
-                duration: 4000
+                type: "warning",
+                title: "Stamina Tidak Mencukupi",
+                message:
+                  json.error ||
+                  "Stamina tidak mencukupi untuk melakukan aktivitas ini.",
+                duration: 4000,
               });
             }
           }
         } catch (err) {
-          console.warn('[Activity Gather Error]:', err);
+          console.warn("[Activity Gather Error]:", err);
         }
       }
 
       // Handler Dialog Interaktif dengan NPC (Pak Kades Tirto, Bagas, Mang Ujang)
       async function handleNpcInteraction(npcId, choice = null) {
         try {
-          const res = await fetch('/api/activity/npc-interact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const res = await fetch("/api/activity/npc-interact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               npcId,
               choice,
               guestId: activeUser?.id,
-              userId: activeUser?.id
-            })
+              userId: activeUser?.id,
+            }),
           });
 
           const json = await res.json();
@@ -1078,46 +1545,54 @@
 
             if (json.reward) {
               if (json.reward.stamina) {
-                activeSurvival.stamina = Math.min(100, (activeSurvival.stamina || 0) + json.reward.stamina);
+                activeSurvival.stamina = Math.min(
+                  100,
+                  (activeSurvival.stamina || 0) + json.reward.stamina,
+                );
               }
               if (json.reward.starFragments) {
-                activeSurvival.starFragments = (activeSurvival.starFragments || 0) + json.reward.starFragments;
+                activeSurvival.starFragments =
+                  (activeSurvival.starFragments || 0) +
+                  json.reward.starFragments;
               }
               updateHudData();
               if (activeWorld && json.reward.starFragments) {
-                activeWorld.spawnFloatingRpgText(`+${json.reward.starFragments} NSF (Berkah Adisha)`, '#facc15');
+                activeWorld.spawnFloatingRpgText(
+                  `+${json.reward.starFragments} NSF (Berkah Adisha)`,
+                  "#facc15",
+                );
               }
             }
           }
         } catch (err) {
-          console.warn('[Activity NPC Error]:', err);
+          console.warn("[Activity NPC Error]:", err);
         }
       }
 
       function openNpcModal(npc, dialogue, options = []) {
-        const modal = document.getElementById('rpgNpcModal');
-        const img = document.getElementById('npcModalImg');
-        const name = document.getElementById('npcModalName');
-        const title = document.getElementById('npcModalTitle');
-        const dial = document.getElementById('npcModalDialogue');
-        const optGrid = document.getElementById('npcModalOptions');
+        const modal = document.getElementById("rpgNpcModal");
+        const img = document.getElementById("npcModalImg");
+        const name = document.getElementById("npcModalName");
+        const title = document.getElementById("npcModalTitle");
+        const dial = document.getElementById("npcModalDialogue");
+        const optGrid = document.getElementById("npcModalOptions");
 
         if (!modal) return;
 
-        if (img) img.src = npc.image || '/assets/core/avatar.png';
-        if (name) name.textContent = npc.name || 'Warga Desa';
-        if (title) title.textContent = npc.title || 'Penduduk Adisha';
-        if (dial) dial.textContent = dialogue || '';
+        if (img) img.src = npc.image || "/assets/core/avatar.png";
+        if (name) name.textContent = npc.name || "Warga Desa";
+        if (title) title.textContent = npc.title || "Penduduk Adisha";
+        if (dial) dial.textContent = dialogue || "";
 
         if (optGrid) {
-          optGrid.innerHTML = '';
-          (options || []).forEach(opt => {
-            const btn = document.createElement('button');
-            btn.className = 'npc-option-btn';
+          optGrid.innerHTML = "";
+          (options || []).forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.className = "npc-option-btn";
             btn.innerHTML = `<span>\uD83D\uDC49</span> <span>${opt.label}</span>`;
-            btn.addEventListener('click', () => {
-              if (opt.id === 'close') {
-                modal.style.display = 'none';
+            btn.addEventListener("click", () => {
+              if (opt.id === "close") {
+                modal.style.display = "none";
               } else {
                 handleNpcInteraction(npc.id, opt.id);
               }
@@ -1126,7 +1601,7 @@
           });
         }
 
-        modal.style.display = 'flex';
+        modal.style.display = "flex";
       }
 
       // Jalankan sesi auth saat dokumen siap
@@ -1136,33 +1611,37 @@
       // MINI-GAMES LUNA GACHA & MESIN SLOT CYBERPUNK
       // ==========================================
       let GACHA_POOL = [
-        { name: 'Putri Sakura Naura', tier: 'ssr', icon: '\uD83C\uDF38' },
-        { name: 'Pedang Katana Aether', tier: 'sr', icon: '\u2694\uFE0F' },
-        { name: 'Cincin Void Abadi', tier: 'sr', icon: '\uD83D\uDC8D' },
-        { name: 'Batu Kristal Murni', tier: 'r', icon: '\uD83D\uDC8E' },
-        { name: 'Ramuan Stamina Super', tier: 'r', icon: '\uD83E\uDDEA' },
-        { name: 'Kapak Besi Tempaan', tier: 'r', icon: '\uD83E\uDE93' }
+        { name: "Putri Sakura Naura", tier: "ssr", icon: "\uD83C\uDF38" },
+        { name: "Pedang Katana Aether", tier: "sr", icon: "\u2694\uFE0F" },
+        { name: "Cincin Void Abadi", tier: "sr", icon: "\uD83D\uDC8D" },
+        { name: "Batu Kristal Murni", tier: "r", icon: "\uD83D\uDC8E" },
+        { name: "Ramuan Stamina Super", tier: "r", icon: "\uD83E\uDDEA" },
+        { name: "Kapak Besi Tempaan", tier: "r", icon: "\uD83E\uDE93" },
       ];
 
       (async function initGachaPool() {
         try {
-          const res = await fetch('/api/activity/gacha-pool');
+          const res = await fetch("/api/activity/gacha-pool");
           const json = await res.json();
-          if (json.success && Array.isArray(json.pool) && json.pool.length > 0) {
+          if (
+            json.success &&
+            Array.isArray(json.pool) &&
+            json.pool.length > 0
+          ) {
             GACHA_POOL = json.pool;
           }
         } catch (_) {}
       })();
 
       function pullGacha(count) {
-        const row = document.getElementById('gachaResultRow');
-        row.innerHTML = '';
+        const row = document.getElementById("gachaResultRow");
+        row.innerHTML = "";
         let hasSsr = false;
         let ssrItem = null;
 
-        const ssrList = GACHA_POOL.filter(i => i.tier === 'ssr');
-        const srList = GACHA_POOL.filter(i => i.tier === 'sr');
-        const rList = GACHA_POOL.filter(i => i.tier === 'r');
+        const ssrList = GACHA_POOL.filter((i) => i.tier === "ssr");
+        const srList = GACHA_POOL.filter((i) => i.tier === "sr");
+        const rList = GACHA_POOL.filter((i) => i.tier === "r");
 
         for (let i = 0; i < count; i++) {
           const rand = Math.random();
@@ -1179,110 +1658,135 @@
             item = GACHA_POOL[Math.floor(Math.random() * GACHA_POOL.length)];
           }
 
-          const span = document.createElement('span');
-          span.className = `gacha-item-pill item-${item.tier || 'r'}`;
-          span.innerHTML = `<span>${item.icon || '\uD83D\uDCE6'}</span> <span>${item.name}</span> <small>[${(item.tier || 'R').toUpperCase()}]</small>`;
+          const span = document.createElement("span");
+          span.className = `gacha-item-pill item-${item.tier || "r"}`;
+          span.innerHTML = `<span>${item.icon || "\uD83D\uDCE6"}</span> <span>${item.name}</span> <small>[${(item.tier || "R").toUpperCase()}]</small>`;
           row.appendChild(span);
         }
 
-        if (hasSsr && typeof window.showToast === 'function') {
+        if (hasSsr && typeof window.showToast === "function") {
           window.showToast({
-            type: 'success',
-            title: '\u2B50 SSR RATE UP DIDAPATKAN!',
+            type: "success",
+            title: "\u2B50 SSR RATE UP DIDAPATKAN!",
             message: `Luar biasa! Kamu berhasil menarik ${ssrItem.name}!`,
-            duration: 6000
+            duration: 6000,
           });
         }
       }
 
-      document.getElementById('btnGacha1')?.addEventListener('click', () => pullGacha(1));
-      document.getElementById('btnGacha10')?.addEventListener('click', () => pullGacha(10));
+      document
+        .getElementById("btnGacha1")
+        ?.addEventListener("click", () => pullGacha(1));
+      document
+        .getElementById("btnGacha10")
+        ?.addEventListener("click", () => pullGacha(10));
 
       // Slot Machine
-      const SLOT_SYMBOLS = ['\uD83C\uDF38', '\uD83D\uDC8E', '\u2B50', '\uD83E\uDE99', '\uD83D\uDC51', '\uD83C\uDF52'];
-      const reel1 = document.getElementById('reel1');
-      const reel2 = document.getElementById('reel2');
-      const reel3 = document.getElementById('reel3');
-      const slotStatus = document.getElementById('slotStatus');
-      const btnSpin = document.getElementById('btnSpinSlot');
+      const SLOT_SYMBOLS = [
+        "\uD83C\uDF38",
+        "\uD83D\uDC8E",
+        "\u2B50",
+        "\uD83E\uDE99",
+        "\uD83D\uDC51",
+        "\uD83C\uDF52",
+      ];
+      const reel1 = document.getElementById("reel1");
+      const reel2 = document.getElementById("reel2");
+      const reel3 = document.getElementById("reel3");
+      const slotStatus = document.getElementById("slotStatus");
+      const btnSpin = document.getElementById("btnSpinSlot");
 
-      btnSpin?.addEventListener('click', () => {
+      btnSpin?.addEventListener("click", () => {
         btnSpin.disabled = true;
-        reel1.classList.add('spinning');
-        reel2.classList.add('spinning');
-        reel3.classList.add('spinning');
-        slotStatus.textContent = 'Memutar gulungan...';
+        reel1.classList.add("spinning");
+        reel2.classList.add("spinning");
+        reel3.classList.add("spinning");
+        slotStatus.textContent = "Memutar gulungan...";
 
         setTimeout(() => {
-          reel1.classList.remove('spinning');
-          reel1.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+          reel1.classList.remove("spinning");
+          reel1.textContent =
+            SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
         }, 600);
 
         setTimeout(() => {
-          reel2.classList.remove('spinning');
-          reel2.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+          reel2.classList.remove("spinning");
+          reel2.textContent =
+            SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
         }, 900);
 
         setTimeout(() => {
-          reel3.classList.remove('spinning');
-          reel3.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+          reel3.classList.remove("spinning");
+          reel3.textContent =
+            SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
           btnSpin.disabled = false;
 
-          if (reel1.textContent === reel2.textContent && reel2.textContent === reel3.textContent) {
-            slotStatus.innerHTML = '<span style="color:#f59e0b;">\uD83C\uDF89 JACKPOT! TIGA SIMBOL COCOK (+5,000 NC)!</span>';
-            if (typeof window.showToast === 'function') {
+          if (
+            reel1.textContent === reel2.textContent &&
+            reel2.textContent === reel3.textContent
+          ) {
+            slotStatus.innerHTML =
+              '<span style="color:#f59e0b;">\uD83C\uDF89 JACKPOT! TIGA SIMBOL COCOK (+5,000 NC)!</span>';
+            if (typeof window.showToast === "function") {
               window.showToast({
-                type: 'success',
-                title: '\uD83C\uDFB0 MEGA JACKPOT!',
-                message: 'Selamat! Tiga simbol cocok sempurna, kamu memenangkan +5,000 NC!',
-                duration: 5000
+                type: "success",
+                title: "\uD83C\uDFB0 MEGA JACKPOT!",
+                message:
+                  "Selamat! Tiga simbol cocok sempurna, kamu memenangkan +5,000 NC!",
+                duration: 5000,
               });
             }
-          } else if (reel1.textContent === reel2.textContent || reel2.textContent === reel3.textContent) {
-            slotStatus.innerHTML = '<span style="color:#34d399;">\u2728 Bagus! Dua simbol cocok (+100 NC).</span>';
+          } else if (
+            reel1.textContent === reel2.textContent ||
+            reel2.textContent === reel3.textContent
+          ) {
+            slotStatus.innerHTML =
+              '<span style="color:#34d399;">\u2728 Bagus! Dua simbol cocok (+100 NC).</span>';
           } else {
-            slotStatus.textContent = 'Coba lagi! Belum beruntung putaran ini.';
+            slotStatus.textContent = "Coba lagi! Belum beruntung putaran ini.";
           }
         }, 1200);
       });
 
       // Vivarium Claim
-      const btnClaimVivarium = document.getElementById('btnClaimVivarium');
+      const btnClaimVivarium = document.getElementById("btnClaimVivarium");
       if (btnClaimVivarium) {
-        btnClaimVivarium.addEventListener('click', () => {
+        btnClaimVivarium.addEventListener("click", () => {
           btnClaimVivarium.disabled = true;
-          btnClaimVivarium.innerHTML = '<i class="fa-solid fa-check"></i> Hasil Terkumpul (+450 NSF)';
-          if (typeof window.showToast === 'function') {
+          btnClaimVivarium.innerHTML =
+            '<i class="fa-solid fa-check"></i> Hasil Terkumpul (+450 NSF)';
+          if (typeof window.showToast === "function") {
             window.showToast({
-              type: 'success',
-              title: 'Kas Vivarium Laut Dalam',
-              message: 'Tiket pengunjung kas Vivarium berhasil dikumpulkan (+450 NSF)!',
-              duration: 3500
+              type: "success",
+              title: "Kas Vivarium Laut Dalam",
+              message:
+                "Tiket pengunjung kas Vivarium berhasil dikumpulkan (+450 NSF)!",
+              duration: 3500,
             });
           }
         });
       }
 
       // Quests Claim
-      document.querySelectorAll('.btn-claim-quest').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const quest = btn.getAttribute('data-quest') || 'Misi Harian';
-          const reward = btn.getAttribute('data-reward') || '';
-          btn.textContent = 'Selesai';
+      document.querySelectorAll(".btn-claim-quest").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const quest = btn.getAttribute("data-quest") || "Misi Harian";
+          const reward = btn.getAttribute("data-reward") || "";
+          btn.textContent = "Selesai";
           btn.disabled = true;
-          btn.classList.remove('btn-primary');
-          btn.classList.add('btn-ghost');
-          if (typeof window.showToast === 'function') {
+          btn.classList.remove("btn-primary");
+          btn.classList.add("btn-ghost");
+          if (typeof window.showToast === "function") {
             window.showToast({
-              type: 'success',
-              title: 'Misi Harian Berhasil',
+              type: "success",
+              title: "Misi Harian Berhasil",
               message: `Misi "${quest}" selesai! Hadiah: ${reward}`,
-              duration: 3500
+              duration: 3500,
             });
           }
         });
       });
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

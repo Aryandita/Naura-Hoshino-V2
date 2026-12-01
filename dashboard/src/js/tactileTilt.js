@@ -12,29 +12,29 @@
  */
 
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) {
+  if (typeof module !== "undefined" && module.exports) {
     module.exports = factory();
   } else {
     root.TactileTilt = factory();
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  'use strict';
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
 
   const MAX_TILT_DEG = 3.5;
   const LERP_FACTOR = 0.15;
   const REST_THRESHOLD = 0.01;
 
   const DEFAULT_SELECTORS = [
-    '.card-interactive',
-    '.stat-card-stellar',
+    ".card-interactive",
+    ".stat-card-stellar",
     '.card-stellar[data-interactive="true"]',
-    '.card-stellar.is-interactive',
-    '.metric-card',
-    '.rpg-item-card',
-    'naura-card[interactive]',
-    'naura-card[clickable]',
-    'naura-stat-card[interactive]',
-  ].join(', ');
+    ".card-stellar.is-interactive",
+    ".metric-card",
+    ".rpg-item-card",
+    "naura-card[interactive]",
+    "naura-card[clickable]",
+    "naura-stat-card[interactive]",
+  ].join(", ");
 
   /**
    * Pure mathematical tilt calculation
@@ -90,19 +90,22 @@
    * @returns {boolean}
    */
   function shouldBypassTactileTilt() {
-    if (typeof window === 'undefined' || !window.matchMedia) {
+    if (typeof window === "undefined" || !window.matchMedia) {
       return false;
     }
 
     // Guardrail 1: prefers-reduced-motion (cards remain flat)
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (prefersReducedMotion) {
       return true;
     }
 
     // Guardrail 2: Touch / coarse pointer devices (save mobile GPU and battery)
-    const isCoarse = window.matchMedia('(pointer: coarse)').matches ||
-                     window.matchMedia('(hover: none)').matches;
+    const isCoarse =
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(hover: none)").matches;
     if (isCoarse) {
       return true;
     }
@@ -116,8 +119,12 @@
   class CardTiltController {
     constructor(element, options = {}) {
       this.el = element;
-      this.maxTilt = typeof options.maxTilt === 'number' ? options.maxTilt : MAX_TILT_DEG;
-      this.lerpFactor = typeof options.lerpFactor === 'number' ? options.lerpFactor : LERP_FACTOR;
+      this.maxTilt =
+        typeof options.maxTilt === "number" ? options.maxTilt : MAX_TILT_DEG;
+      this.lerpFactor =
+        typeof options.lerpFactor === "number"
+          ? options.lerpFactor
+          : LERP_FACTOR;
 
       // Layout cache - populated once on pointerenter to prevent layout thrashing
       this.rect = null;
@@ -147,10 +154,16 @@
     }
 
     bindEvents() {
-      this.el.addEventListener('pointerenter', this.boundEnter, { passive: true });
-      this.el.addEventListener('pointermove', this.boundMove, { passive: true });
-      this.el.addEventListener('pointerleave', this.boundLeave, { passive: true });
-      this.el.classList.add('has-tactile-tilt');
+      this.el.addEventListener("pointerenter", this.boundEnter, {
+        passive: true,
+      });
+      this.el.addEventListener("pointermove", this.boundMove, {
+        passive: true,
+      });
+      this.el.addEventListener("pointerleave", this.boundLeave, {
+        passive: true,
+      });
+      this.el.classList.add("has-tactile-tilt");
     }
 
     onPointerEnter(e) {
@@ -199,14 +212,39 @@
     }
 
     tick() {
-      this.currentRotX = lerp(this.currentRotX, this.targetRotX, this.lerpFactor);
-      this.currentRotY = lerp(this.currentRotY, this.targetRotY, this.lerpFactor);
-      this.currentSpecX = lerp(this.currentSpecX, this.targetSpecX, this.lerpFactor);
-      this.currentSpecY = lerp(this.currentSpecY, this.targetSpecY, this.lerpFactor);
-      this.specularOpacity = lerp(this.specularOpacity, this.targetSpecularOpacity, this.lerpFactor);
+      this.currentRotX = lerp(
+        this.currentRotX,
+        this.targetRotX,
+        this.lerpFactor,
+      );
+      this.currentRotY = lerp(
+        this.currentRotY,
+        this.targetRotY,
+        this.lerpFactor,
+      );
+      this.currentSpecX = lerp(
+        this.currentSpecX,
+        this.targetSpecX,
+        this.lerpFactor,
+      );
+      this.currentSpecY = lerp(
+        this.currentSpecY,
+        this.targetSpecY,
+        this.lerpFactor,
+      );
+      this.specularOpacity = lerp(
+        this.specularOpacity,
+        this.targetSpecularOpacity,
+        this.lerpFactor,
+      );
 
-      const rotDelta = Math.abs(this.currentRotX - this.targetRotX) + Math.abs(this.currentRotY - this.targetRotY);
-      const isResting = !this.isHovering && rotDelta < REST_THRESHOLD && this.specularOpacity < REST_THRESHOLD;
+      const rotDelta =
+        Math.abs(this.currentRotX - this.targetRotX) +
+        Math.abs(this.currentRotY - this.targetRotY);
+      const isResting =
+        !this.isHovering &&
+        rotDelta < REST_THRESHOLD &&
+        this.specularOpacity < REST_THRESHOLD;
 
       if (isResting) {
         this.resetStyles();
@@ -217,9 +255,18 @@
 
       // Apply hardware-accelerated 3D transform with clamped angles
       this.el.style.transform = `perspective(1000px) rotateX(${this.currentRotX.toFixed(3)}deg) rotateY(${this.currentRotY.toFixed(3)}deg) translateY(-2px) scale3d(1.01, 1.01, 1.01)`;
-      this.el.style.setProperty('--specular-x', `${this.currentSpecX.toFixed(1)}px`);
-      this.el.style.setProperty('--specular-y', `${this.currentSpecY.toFixed(1)}px`);
-      this.el.style.setProperty('--specular-opacity', `${this.specularOpacity.toFixed(2)}`);
+      this.el.style.setProperty(
+        "--specular-x",
+        `${this.currentSpecX.toFixed(1)}px`,
+      );
+      this.el.style.setProperty(
+        "--specular-y",
+        `${this.currentSpecY.toFixed(1)}px`,
+      );
+      this.el.style.setProperty(
+        "--specular-opacity",
+        `${this.specularOpacity.toFixed(2)}`,
+      );
 
       this.rafId = requestAnimationFrame(this.tick.bind(this));
     }
@@ -228,10 +275,10 @@
       this.currentRotX = 0;
       this.currentRotY = 0;
       this.specularOpacity = 0;
-      this.el.style.transform = '';
-      this.el.style.removeProperty('--specular-x');
-      this.el.style.removeProperty('--specular-y');
-      this.el.style.removeProperty('--specular-opacity');
+      this.el.style.transform = "";
+      this.el.style.removeProperty("--specular-x");
+      this.el.style.removeProperty("--specular-y");
+      this.el.style.removeProperty("--specular-opacity");
     }
 
     destroy() {
@@ -239,11 +286,11 @@
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
       }
-      this.el.removeEventListener('pointerenter', this.boundEnter);
-      this.el.removeEventListener('pointermove', this.boundMove);
-      this.el.removeEventListener('pointerleave', this.boundLeave);
+      this.el.removeEventListener("pointerenter", this.boundEnter);
+      this.el.removeEventListener("pointermove", this.boundMove);
+      this.el.removeEventListener("pointerleave", this.boundLeave);
       this.resetStyles();
-      this.el.classList.remove('has-tactile-tilt');
+      this.el.classList.remove("has-tactile-tilt");
     }
   }
 
@@ -267,7 +314,10 @@
      * @param {Element|Document} root
      * @param {string} selector
      */
-    init(root = typeof document !== 'undefined' ? document : null, selector = DEFAULT_SELECTORS) {
+    init(
+      root = typeof document !== "undefined" ? document : null,
+      selector = DEFAULT_SELECTORS,
+    ) {
       if (!root) return;
       if (shouldBypassTactileTilt()) return;
 
@@ -292,11 +342,14 @@
       }
 
       // Support Open Shadow DOM in Web Components (e.g., naura-card, naura-stat-card)
-      const customElements = root.querySelectorAll('naura-card, naura-stat-card');
+      const customElements = root.querySelectorAll(
+        "naura-card, naura-stat-card",
+      );
       for (let i = 0; i < customElements.length; i++) {
         const ce = customElements[i];
         if (ce.shadowRoot) {
-          const innerCards = ce.shadowRoot.querySelectorAll('.card, .stat-card');
+          const innerCards =
+            ce.shadowRoot.querySelectorAll(".card, .stat-card");
           for (let j = 0; j < innerCards.length; j++) {
             this.attach(innerCards[j]);
           }
@@ -340,7 +393,7 @@
      * @param {string} selector
      */
     observe(root = document, selector = DEFAULT_SELECTORS) {
-      if (typeof MutationObserver === 'undefined' || mutationObserver) return;
+      if (typeof MutationObserver === "undefined" || mutationObserver) return;
 
       mutationObserver = new MutationObserver((mutations) => {
         if (shouldBypassTactileTilt()) return;
@@ -348,7 +401,8 @@
           const addedNodes = mutations[i].addedNodes;
           for (let j = 0; j < addedNodes.length; j++) {
             const node = addedNodes[j];
-            if (node.nodeType === 1) { // Node.ELEMENT_NODE
+            if (node.nodeType === 1) {
+              // Node.ELEMENT_NODE
               if (node.matches && node.matches(selector)) {
                 this.attach(node);
               }
@@ -370,11 +424,11 @@
      * Listen for accessibility preference changes
      */
     listenAccessibility() {
-      if (typeof window === 'undefined' || !window.matchMedia) return;
+      if (typeof window === "undefined" || !window.matchMedia) return;
 
-      const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       if (mediaQuery.addEventListener) {
-        mediaQuery.addEventListener('change', (e) => {
+        mediaQuery.addEventListener("change", (e) => {
           if (e.matches) {
             this.destroyAll();
           } else {
@@ -387,14 +441,14 @@
     /**
      * Destroy all active controllers and clean up observers
      */
-    destroyAll(root = typeof document !== 'undefined' ? document : null) {
+    destroyAll(root = typeof document !== "undefined" ? document : null) {
       if (mutationObserver) {
         mutationObserver.disconnect();
         mutationObserver = null;
       }
 
       if (root && root.querySelectorAll) {
-        const elements = root.querySelectorAll('.has-tactile-tilt');
+        const elements = root.querySelectorAll(".has-tactile-tilt");
         for (let i = 0; i < elements.length; i++) {
           this.detach(elements[i]);
         }
@@ -408,9 +462,9 @@
   };
 
   // Auto-initialize when loaded in browser environments
-  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => TactileTilt.init());
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => TactileTilt.init());
     } else {
       TactileTilt.init();
     }

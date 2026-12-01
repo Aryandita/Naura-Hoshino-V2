@@ -4,7 +4,9 @@ const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 
 const SmartCraftingAdvisor = require("../src/services/smartCraftingAdvisor");
-const { defaultCraftingAdvisor } = require("../src/services/smartCraftingAdvisor");
+const {
+  defaultCraftingAdvisor,
+} = require("../src/services/smartCraftingAdvisor");
 const aiEnsembleRouter = require("../src/ai/aiEnsembleRouter");
 
 describe("SmartCraftingAdvisor Suite", () => {
@@ -82,7 +84,9 @@ describe("SmartCraftingAdvisor Suite", () => {
       assert.strictEqual(suggestions.length, 3);
 
       const names = suggestions.map((r) => r.name);
-      assert.ok(names.includes("Steel Broadsword") || names.includes("Health Potion"));
+      assert.ok(
+        names.includes("Steel Broadsword") || names.includes("Health Potion"),
+      );
     });
 
     it("should format procedural explanation based on top recommendation", () => {
@@ -96,7 +100,10 @@ describe("SmartCraftingAdvisor Suite", () => {
       assert.ok(explanation.includes("prioritas"));
 
       const emptyExplanation = advisor._generateExplanation([]);
-      assert.strictEqual(emptyExplanation, "Material Anda belum cukup untuk crafting.");
+      assert.strictEqual(
+        emptyExplanation,
+        "Material Anda belum cukup untuk crafting.",
+      );
     });
   });
 
@@ -131,7 +138,11 @@ describe("SmartCraftingAdvisor Suite", () => {
       const advisor = new SmartCraftingAdvisor("trend_advisor");
       advisor.updateServerTrend("Health Potion", 15);
 
-      const res = await advisor.generateCraftingSuggestions("user_trend", { herb: 10, water: 5 }, { level: 1 });
+      const res = await advisor.generateCraftingSuggestions(
+        "user_trend",
+        { herb: 10, water: 5 },
+        { level: 1 },
+      );
 
       assert.strictEqual(res.trendBonus, true);
       assert.ok(res.suggestions.some((s) => s.name === "Health Potion"));
@@ -147,7 +158,11 @@ describe("SmartCraftingAdvisor Suite", () => {
         herb: 2,
       };
 
-      const res = await advisor.generateCraftingSuggestions("user_obj", inventoryObj, { level: 5 });
+      const res = await advisor.generateCraftingSuggestions(
+        "user_obj",
+        inventoryObj,
+        { level: 5 },
+      );
 
       assert.strictEqual(res.advisorId, "format_advisor");
       assert.strictEqual(res.advisorName, "AI Crafting Master");
@@ -166,7 +181,11 @@ describe("SmartCraftingAdvisor Suite", () => {
         { id: "leather", amount: 2 },
       ];
 
-      const res = await advisor.generateCraftingSuggestions("user_arr", inventoryArr, { level: 5 });
+      const res = await advisor.generateCraftingSuggestions(
+        "user_arr",
+        inventoryArr,
+        { level: 5 },
+      );
 
       assert.strictEqual(res.advisorId, "format_advisor");
       assert.ok(res.promptPrepared.includes("iron_ore"));
@@ -193,7 +212,11 @@ describe("SmartCraftingAdvisor Suite", () => {
         isPremiumRestricted: false,
       });
 
-      const res = await advisor.generateCraftingSuggestions("user_ai", { dragon_bone: 3 }, { level: 20 });
+      const res = await advisor.generateCraftingSuggestions(
+        "user_ai",
+        { dragon_bone: 3 },
+        { level: 20 },
+      );
 
       assert.strictEqual(res.isAiGenerated, true);
       assert.strictEqual(res.suggestions.length, 1);
@@ -206,12 +229,16 @@ describe("SmartCraftingAdvisor Suite", () => {
       const advisor = new SmartCraftingAdvisor("ai_advisor_fences");
 
       aiEnsembleRouter.generate = async () => ({
-        text: "```json\n[\n  {\n    \"name\": \"Tongkat Petir Elven\",\n    \"materials\": \"Kayu Purba x2, Permata Listrik x1\",\n    \"rarity\": \"Epic\",\n    \"benefit\": \"+80 Serangan Listrik\"\n  }\n]\n```",
+        text: '```json\n[\n  {\n    "name": "Tongkat Petir Elven",\n    "materials": "Kayu Purba x2, Permata Listrik x1",\n    "rarity": "Epic",\n    "benefit": "+80 Serangan Listrik"\n  }\n]\n```',
         provider: "openrouter",
         isPremiumRestricted: false,
       });
 
-      const res = await advisor.generateCraftingSuggestions("user_fences", { wood: 5 }, { level: 15 });
+      const res = await advisor.generateCraftingSuggestions(
+        "user_fences",
+        { wood: 5 },
+        { level: 15 },
+      );
 
       assert.strictEqual(res.isAiGenerated, true);
       assert.strictEqual(res.suggestions.length, 1);
@@ -235,7 +262,11 @@ describe("SmartCraftingAdvisor Suite", () => {
         isPremiumRestricted: false,
       });
 
-      const res = await advisor.generateCraftingSuggestions("user_dash", { obsidian: 5 }, { level: 25 });
+      const res = await advisor.generateCraftingSuggestions(
+        "user_dash",
+        { obsidian: 5 },
+        { level: 25 },
+      );
 
       assert.strictEqual(res.isAiGenerated, true);
       assert.ok(!res.suggestions[0].name.includes("\u2014"));
@@ -252,7 +283,11 @@ describe("SmartCraftingAdvisor Suite", () => {
         throw new Error("HTTP 503 Service Unavailable");
       };
 
-      const res = await advisor.generateCraftingSuggestions("user_err", { herb: 5 }, { level: 1 });
+      const res = await advisor.generateCraftingSuggestions(
+        "user_err",
+        { herb: 5 },
+        { level: 1 },
+      );
 
       assert.strictEqual(res.isAiGenerated, false);
       assert.ok(Array.isArray(res.suggestions));
@@ -276,7 +311,9 @@ describe("SmartCraftingAdvisor Suite", () => {
     it("should handle undefined craftingContext with safe defaults", async () => {
       const advisor = new SmartCraftingAdvisor("default_ctx_advisor");
 
-      const res = await advisor.generateCraftingSuggestions("user_ctx", { iron_ore: 2 });
+      const res = await advisor.generateCraftingSuggestions("user_ctx", {
+        iron_ore: 2,
+      });
 
       assert.strictEqual(res.readyForAiActivation, true);
       assert.ok(res.promptPrepared.includes("Level pemain: 1"));
@@ -286,17 +323,27 @@ describe("SmartCraftingAdvisor Suite", () => {
     it("should handle null craftingContext gracefully with safe fallback", async () => {
       const advisor = new SmartCraftingAdvisor("null_ctx_advisor");
 
-      const res = await advisor.generateCraftingSuggestions("user_null_ctx", { iron_ore: 2 }, null);
+      const res = await advisor.generateCraftingSuggestions(
+        "user_null_ctx",
+        { iron_ore: 2 },
+        null,
+      );
 
       assert.strictEqual(res.readyForAiActivation, false);
       assert.strictEqual(res.advisorId, "null_ctx_advisor");
-      assert.strictEqual(res.explanation, "Maaf, saya tidak dapat memberikan saran saat ini.");
+      assert.strictEqual(
+        res.explanation,
+        "Maaf, saya tidak dapat memberikan saran saat ini.",
+      );
     });
 
     it("should handle null player inventory safely", async () => {
       const advisor = new SmartCraftingAdvisor("null_inv_advisor");
 
-      const res = await advisor.generateCraftingSuggestions("user_null_inv", null);
+      const res = await advisor.generateCraftingSuggestions(
+        "user_null_inv",
+        null,
+      );
 
       assert.strictEqual(res.readyForAiActivation, true);
       assert.ok(Array.isArray(res.suggestions));

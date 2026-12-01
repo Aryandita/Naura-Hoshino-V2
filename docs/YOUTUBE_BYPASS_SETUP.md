@@ -17,11 +17,11 @@ unavailable`, atau track YouTube gagal load tanpa pesan jelas.
 
 ## Solusi 3 Lapis
 
-| Lapis | Komponen | Cara kerja |
-|-------|----------|------------|
-| 1. PO Token | Server bgutil (`pot-server`, port 4416) + plugin yt-dlp `bgutil-ytdlp-pot-provider` | Server menjalankan BrowserJS (via Node) untuk memecahkan challenge YouTube dan mengeluarkan token asli; plugin yt-dlp menyematkannya ke setiap request. |
-| 2. Client Rotation | youtube-source plugin, key `plugins.youtube.clients` | Pencobaan berurutan lewat beberapa client InnerTube non-default (MUSIC, WEBEMBEDDED, ANDROID_VR, TVHTML5_SIMPLY). Jika satu diblokir, client berikutnya mencoba. |
-| 3. yt-dlp Primary | LavaSrc source `ytdlp` (prefix `ytsearch:`) | Pencarian & load URL YouTube didelegasikan ke binary yt-dlp yang selalu up-to-date melawan perubahan YouTube, dan otomatis memakai PO token dari Lapis 1. |
+| Lapis              | Komponen                                                                            | Cara kerja                                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. PO Token        | Server bgutil (`pot-server`, port 4416) + plugin yt-dlp `bgutil-ytdlp-pot-provider` | Server menjalankan BrowserJS (via Node) untuk memecahkan challenge YouTube dan mengeluarkan token asli; plugin yt-dlp menyematkannya ke setiap request.          |
+| 2. Client Rotation | youtube-source plugin, key `plugins.youtube.clients`                                | Pencobaan berurutan lewat beberapa client InnerTube non-default (MUSIC, WEBEMBEDDED, ANDROID_VR, TVHTML5_SIMPLY). Jika satu diblokir, client berikutnya mencoba. |
+| 3. yt-dlp Primary  | LavaSrc source `ytdlp` (prefix `ytsearch:`)                                         | Pencarian & load URL YouTube didelegasikan ke binary yt-dlp yang selalu up-to-date melawan perubahan YouTube, dan otomatis memakai PO token dari Lapis 1.        |
 
 Catatan penting:
 
@@ -110,16 +110,16 @@ restart Lavalink Anda.
 
 ## Troubleshooting
 
-| Gejala | Penyebab umum | Solusi |
-|--------|---------------|--------|
-| `pot-server` /ping timeout | Server belum jalan atau port salah | Jalankan script setup; cek `POT_PROVIDER_BASE_URL` sesuai host (docker: `http://pot-server:4416`, host: `127.0.0.1:4416`) |
-| yt-dlp: `Unable to retrieve POT` | Versi plugin != versi server bgutil | Samakan versi `BGUTIL_PLUGIN_VERSION` (Dockerfile) dengan tag image pot-server |
-| Masih "Sign in to confirm" | IP datacenter sangat terblokir | Pastikan Lapis 3 aktif (`ytdlp: true`); coba ganti IP/proxy; PO token bukan jaminan mutlak |
-| Pencarian sangat lambat | yt-dlp spawn per query (normal) | Turunkan `searchLimit`; pertimbangkan cache; pastikan CPU host cukup |
-| `ytmsearch` kosong tapi `ytsearch` jalan | Client MUSIC diblokir | Cek log Lavalink; naikkan versi youtube-source plugin |
-| Track Spotify gagal resolve | Spotify creds kosong/limit | Isi `SPOTIFY_CLIENT_ID/SECRET`; fallback chain bot-side akan ke ytsearch |
-| ytsearch error "no such file" | yt-dlp tidak ada di PATH container | Pastikan pakai Dockerfile custom (`docker compose build lavalink`) atau isi `YT_DLP_PATH` |
-| Playlist YouTube besar lambat | playlistLoadLimit tinggi | Turunkan `plugins.lavasrc.ytdlp.playlistLoadLimit` |
+| Gejala                                   | Penyebab umum                       | Solusi                                                                                                                    |
+| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pot-server` /ping timeout               | Server belum jalan atau port salah  | Jalankan script setup; cek `POT_PROVIDER_BASE_URL` sesuai host (docker: `http://pot-server:4416`, host: `127.0.0.1:4416`) |
+| yt-dlp: `Unable to retrieve POT`         | Versi plugin != versi server bgutil | Samakan versi `BGUTIL_PLUGIN_VERSION` (Dockerfile) dengan tag image pot-server                                            |
+| Masih "Sign in to confirm"               | IP datacenter sangat terblokir      | Pastikan Lapis 3 aktif (`ytdlp: true`); coba ganti IP/proxy; PO token bukan jaminan mutlak                                |
+| Pencarian sangat lambat                  | yt-dlp spawn per query (normal)     | Turunkan `searchLimit`; pertimbangkan cache; pastikan CPU host cukup                                                      |
+| `ytmsearch` kosong tapi `ytsearch` jalan | Client MUSIC diblokir               | Cek log Lavalink; naikkan versi youtube-source plugin                                                                     |
+| Track Spotify gagal resolve              | Spotify creds kosong/limit          | Isi `SPOTIFY_CLIENT_ID/SECRET`; fallback chain bot-side akan ke ytsearch                                                  |
+| ytsearch error "no such file"            | yt-dlp tidak ada di PATH container  | Pastikan pakai Dockerfile custom (`docker compose build lavalink`) atau isi `YT_DLP_PATH`                                 |
+| Playlist YouTube besar lambat            | playlistLoadLimit tinggi            | Turunkan `plugins.lavasrc.ytdlp.playlistLoadLimit`                                                                        |
 
 ## Pemeliharaan Rutin
 

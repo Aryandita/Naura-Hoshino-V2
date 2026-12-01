@@ -164,7 +164,10 @@ test("cleanArtistName membersihkan suffix YouTube - Topic dan VEVO", () => {
   assert.strictEqual(resolver.cleanArtistName("Coldplay - Topic"), "Coldplay");
   assert.strictEqual(resolver.cleanArtistName("Maroon5VEVO"), "Maroon5");
   assert.strictEqual(
-    resolver.cleanArtistName("Warner Music Records", "Ed Sheeran - Shape of You"),
+    resolver.cleanArtistName(
+      "Warner Music Records",
+      "Ed Sheeran - Shape of You",
+    ),
     "Ed Sheeran",
   );
   assert.strictEqual(
