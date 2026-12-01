@@ -118,7 +118,8 @@ describe("PhishingShield Automod Module", () => {
     });
 
     it("extractUrls mengekstrak seluruh URL dari string teks secara akurat", () => {
-      const text = "Lihat server ini https://discord.gg/abc1234 dan kunjungi http://dlscord-nitro.com/gift sekarang!";
+      const text =
+        "Lihat server ini https://discord.gg/abc1234 dan kunjungi http://dlscord-nitro.com/gift sekarang!";
       const extracted = extractUrls(text);
 
       assert.strictEqual(extracted.length, 2);
@@ -186,7 +187,10 @@ describe("PhishingShield Automod Module", () => {
           `Typosquatting wajib terdeteksi: ${link}`,
         );
         assert.ok(result.reason, `Alasan harus ada untuk: ${link}`);
-        assert.ok(result.detectedDomain, `Domain terdeteksi harus ada untuk: ${link}`);
+        assert.ok(
+          result.detectedDomain,
+          `Domain terdeteksi harus ada untuk: ${link}`,
+        );
       }
     });
 
@@ -316,7 +320,9 @@ describe("PhishingShield Automod Module", () => {
     it("Menghapus pesan phishing, mengirim peringatan di channel, dan mencatat ke mod log", async () => {
       const cacheManager = require("../managers/cacheManager");
       const origGet = cacheManager.getGuildSettings;
-      cacheManager.getGuildSettings = async () => ({ settings: { auditLogChannel: "123" } });
+      cacheManager.getGuildSettings = async () => ({
+        settings: { auditLogChannel: "123" },
+      });
 
       let deleteCalled = false;
       let channelSendCalled = false;
@@ -324,7 +330,8 @@ describe("PhishingShield Automod Module", () => {
 
       const mockMessage = {
         id: "msg_999",
-        content: "Klik ini https://dlscord-nitro.com/gift untuk dapat Nitro gratis!",
+        content:
+          "Klik ini https://dlscord-nitro.com/gift untuk dapat Nitro gratis!",
         author: {
           bot: false,
           id: "user_111",
@@ -334,9 +341,7 @@ describe("PhishingShield Automod Module", () => {
         guild: {
           id: "guild_888",
           channels: {
-            cache: new Map([
-              ["123", { id: "123", send: async () => {} }],
-            ]),
+            cache: new Map([["123", { id: "123", send: async () => {} }]]),
           },
         },
         channel: {
@@ -358,11 +363,19 @@ describe("PhishingShield Automod Module", () => {
         const result = await scanMessage(mockMessage, {});
         assert.strictEqual(result.isPhishing, true);
         assert.strictEqual(result.detectedDomain, "dlscord-nitro.com");
-        assert.strictEqual(deleteCalled, true, "Pesan phishing harus langsung dihapus");
-        assert.strictEqual(channelSendCalled, true, "Peringatan harus dikirim ke channel");
+        assert.strictEqual(
+          deleteCalled,
+          true,
+          "Pesan phishing harus langsung dihapus",
+        );
+        assert.strictEqual(
+          channelSendCalled,
+          true,
+          "Peringatan harus dikirim ke channel",
+        );
         assert.ok(
           channelSentPayload.content.includes("user_111") ||
-          channelSentPayload.content.includes("dlscord-nitro.com"),
+            channelSentPayload.content.includes("dlscord-nitro.com"),
           "Peringatan channel harus memuat identitas atau domain",
         );
       } finally {

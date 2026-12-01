@@ -3,14 +3,13 @@
 /**
  * @module house
  * @description Subcommand /survival house - Manajemen properti dan dekorasi tempat tinggal pemain.
- * 
+ *
  * Fitur Utama:
  * - Property upgrade tiers (jalanan -> mansion)
  * - Decoration placement system
  * - Storage capacity management
  * - Rent/payment system
  */
-
 
 const {
   ActionRowBuilder,

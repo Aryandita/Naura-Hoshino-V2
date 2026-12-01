@@ -54,7 +54,10 @@ class RaidStrategyPlanner {
       }
     }
 
-    const balanceScore = this._calculateBalanceScore(roleCounts, members.length);
+    const balanceScore = this._calculateBalanceScore(
+      roleCounts,
+      members.length,
+    );
 
     return {
       roleCounts,
@@ -62,7 +65,10 @@ class RaidStrategyPlanner {
       balanceScore,
       hasTank: (roleCounts.tank || 0) > 0,
       hasHealer: (roleCounts.healer || 0) > 0,
-      recommendedAdjustments: this._suggestAdjustments(roleCounts, members.length),
+      recommendedAdjustments: this._suggestAdjustments(
+        roleCounts,
+        members.length,
+      ),
     };
   }
 
@@ -172,11 +178,31 @@ const planner = new RaidStrategyPlanner();
 
 test("raidplan command - analyzes balanced party composition", () => {
   const partyMembers = [
-    { userId: "1", role: "tank", stats: { hp: 1000, atk: 100, def: 200, spd: 50 } },
-    { userId: "2", role: "healer", stats: { hp: 600, atk: 50, def: 100, spd: 80 } },
-    { userId: "3", role: "dps_melee", stats: { hp: 700, atk: 300, def: 80, spd: 120 } },
-    { userId: "4", role: "dps_ranged", stats: { hp: 500, atk: 350, def: 60, spd: 100 } },
-    { userId: "5", role: "support", stats: { hp: 550, atk: 80, def: 90, spd: 90 } },
+    {
+      userId: "1",
+      role: "tank",
+      stats: { hp: 1000, atk: 100, def: 200, spd: 50 },
+    },
+    {
+      userId: "2",
+      role: "healer",
+      stats: { hp: 600, atk: 50, def: 100, spd: 80 },
+    },
+    {
+      userId: "3",
+      role: "dps_melee",
+      stats: { hp: 700, atk: 300, def: 80, spd: 120 },
+    },
+    {
+      userId: "4",
+      role: "dps_ranged",
+      stats: { hp: 500, atk: 350, def: 60, spd: 100 },
+    },
+    {
+      userId: "5",
+      role: "support",
+      stats: { hp: 550, atk: 80, def: 90, spd: 90 },
+    },
   ];
 
   const result = planner.planRaidStrategy("guild123", partyMembers, {

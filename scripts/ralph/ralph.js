@@ -16,7 +16,6 @@
 const fs = require("fs");
 const path = require("path");
 
-
 const SCRIPT_DIR = __dirname;
 const PRD_FILE = path.join(SCRIPT_DIR, "prd.json");
 const PROGRESS_FILE = path.join(SCRIPT_DIR, "progress.txt");
@@ -35,8 +34,12 @@ const C = {
 
 function readPrd() {
   if (!fs.existsSync(PRD_FILE)) {
-    console.error(`${C.red}Error: File prd.json tidak ditemukan di ${PRD_FILE}${C.reset}`);
-    console.log(`Gunakan 'node scripts/ralph/ralph.js --init' untuk membuat template awal.`);
+    console.error(
+      `${C.red}Error: File prd.json tidak ditemukan di ${PRD_FILE}${C.reset}`,
+    );
+    console.log(
+      `Gunakan 'node scripts/ralph/ralph.js --init' untuk membuat template awal.`,
+    );
     process.exit(1);
   }
 
@@ -80,15 +83,25 @@ function checkBranchArchive(prd) {
     }
 
     const dateStr = new Date().toISOString().slice(0, 10);
-    const cleanName = lastBranch.replace(/^ralph\//, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const cleanName = lastBranch
+      .replace(/^ralph\//, "")
+      .replace(/[^a-zA-Z0-9_-]/g, "_");
     const targetFolder = path.join(ARCHIVE_DIR, `${dateStr}-${cleanName}`);
 
     fs.mkdirSync(targetFolder, { recursive: true });
-    if (fs.existsSync(PRD_FILE)) fs.copyFileSync(PRD_FILE, path.join(targetFolder, "prd.json"));
-    if (fs.existsSync(PROGRESS_FILE)) fs.copyFileSync(PROGRESS_FILE, path.join(targetFolder, "progress.txt"));
+    if (fs.existsSync(PRD_FILE))
+      fs.copyFileSync(PRD_FILE, path.join(targetFolder, "prd.json"));
+    if (fs.existsSync(PROGRESS_FILE))
+      fs.copyFileSync(PROGRESS_FILE, path.join(targetFolder, "progress.txt"));
 
-    console.log(`${C.yellow}Mengarsipkan siklus lama (${lastBranch}) ke: ${targetFolder}${C.reset}`);
-    fs.writeFileSync(PROGRESS_FILE, `# Ralph Progress Log\nReset: ${new Date().toISOString()}\n---\n`, "utf8");
+    console.log(
+      `${C.yellow}Mengarsipkan siklus lama (${lastBranch}) ke: ${targetFolder}${C.reset}`,
+    );
+    fs.writeFileSync(
+      PROGRESS_FILE,
+      `# Ralph Progress Log\nReset: ${new Date().toISOString()}\n---\n`,
+      "utf8",
+    );
   }
 
   if (currentBranch) {
@@ -111,7 +124,9 @@ function showStatus() {
   console.log(`Progres : ${completed}/${total} stories selesai (${pct}%)\n`);
 
   for (const s of stories) {
-    const icon = s.passes ? `${C.green}[PASS]${C.reset}` : `${C.yellow}[PENDING]${C.reset}`;
+    const icon = s.passes
+      ? `${C.green}[PASS]${C.reset}`
+      : `${C.yellow}[PENDING]${C.reset}`;
     console.log(`  ${icon} ${C.bold}${s.id}${C.reset}: ${s.title}`);
   }
   console.log("");
@@ -127,7 +142,9 @@ function showNext() {
     .sort((a, b) => (a.priority || 999) - (b.priority || 999));
 
   if (pending.length === 0) {
-    console.log(`\n${C.green}${C.bold}✔ Semua user stories telah berstatus PASS! Siklus Ralph selesai.${C.reset}\n`);
+    console.log(
+      `\n${C.green}${C.bold}✔ Semua user stories telah berstatus PASS! Siklus Ralph selesai.${C.reset}\n`,
+    );
     console.log("<promise>COMPLETE</promise>");
     return;
   }
@@ -138,12 +155,16 @@ function showNext() {
   console.log(`Judul    : ${next.title}`);
   console.log(`Prioritas: ${next.priority || 1}`);
   console.log(`Deskripsi: ${next.description}`);
-  console.log(`\n${C.bold}Kriteria Penerimaan (Acceptance Criteria):${C.reset}`);
+  console.log(
+    `\n${C.bold}Kriteria Penerimaan (Acceptance Criteria):${C.reset}`,
+  );
   for (const c of next.acceptanceCriteria || []) {
     console.log(`  [ ] ${c}`);
   }
 
-  console.log(`\n${C.gray}Setelah selesai dan lulus verifikasi, tandai dengan:${C.reset}`);
+  console.log(
+    `\n${C.gray}Setelah selesai dan lulus verifikasi, tandai dengan:${C.reset}`,
+  );
   console.log(`  node scripts/ralph/ralph.js --pass ${next.id}\n`);
 }
 
@@ -151,29 +172,41 @@ function markPass(storyId) {
   const prd = readPrd();
   ensureProgressFile();
 
-  const story = (prd.userStories || []).find((s) => s.id.toLowerCase() === storyId.toLowerCase());
+  const story = (prd.userStories || []).find(
+    (s) => s.id.toLowerCase() === storyId.toLowerCase(),
+  );
   if (!story) {
-    console.error(`${C.red}Error: Story dengan ID '${storyId}' tidak ditemukan di prd.json.${C.reset}`);
+    console.error(
+      `${C.red}Error: Story dengan ID '${storyId}' tidak ditemukan di prd.json.${C.reset}`,
+    );
     process.exit(1);
   }
 
   story.passes = true;
   writePrd(prd);
   appendProgress(`PASS: ${story.id} - ${story.title}`);
-  console.log(`\n${C.green}✔ ${story.id} (${story.title}) ditandai sebagai PASS!${C.reset}`);
+  console.log(
+    `\n${C.green}✔ ${story.id} (${story.title}) ditandai sebagai PASS!${C.reset}`,
+  );
 
   // Hitung sisa
   const remaining = (prd.userStories || []).filter((s) => !s.passes).length;
   if (remaining === 0) {
-    console.log(`\n${C.green}${C.bold}🎉 SELURUH USER STORIES TELAH SELESAI DIVERIFIKASI!${C.reset}\n`);
+    console.log(
+      `\n${C.green}${C.bold}🎉 SELURUH USER STORIES TELAH SELESAI DIVERIFIKASI!${C.reset}\n`,
+    );
   } else {
-    console.log(`Sisa ${remaining} story belum selesai. Jalankan '--next' untuk melihat langkah berikutnya.\n`);
+    console.log(
+      `Sisa ${remaining} story belum selesai. Jalankan '--next' untuk melihat langkah berikutnya.\n`,
+    );
   }
 }
 
 function initPrd() {
   if (fs.existsSync(PRD_FILE)) {
-    console.log(`${C.yellow}prd.json sudah ada. Tidak menimpa file yang sudah ada.${C.reset}`);
+    console.log(
+      `${C.yellow}prd.json sudah ada. Tidak menimpa file yang sudah ada.${C.reset}`,
+    );
     return;
   }
 
@@ -204,7 +237,9 @@ function initPrd() {
     writePrd(template);
   }
   ensureProgressFile();
-  console.log(`${C.green}✔ prd.json berhasil diinisialisasi di ${PRD_FILE}${C.reset}`);
+  console.log(
+    `${C.green}✔ prd.json berhasil diinisialisasi di ${PRD_FILE}${C.reset}`,
+  );
 }
 
 function main() {
@@ -220,14 +255,18 @@ function main() {
     const idx = args.indexOf("--pass");
     const id = args[idx + 1];
     if (!id) {
-      console.error(`${C.red}Error: Mohon sertakan ID story, misal: --pass US-001${C.reset}`);
+      console.error(
+        `${C.red}Error: Mohon sertakan ID story, misal: --pass US-001${C.reset}`,
+      );
       process.exit(1);
     }
     markPass(id);
   } else if (args.includes("--init")) {
     initPrd();
   } else {
-    console.log(`Perintah tidak dikenal. Pilihan: --status, --next, --pass <ID>, --init`);
+    console.log(
+      `Perintah tidak dikenal. Pilihan: --status, --next, --pass <ID>, --init`,
+    );
   }
 }
 

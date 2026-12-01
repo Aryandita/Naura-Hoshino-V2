@@ -43,5 +43,7 @@ test("core command - executePrefix handles invalid subcommand gracefully", async
   await core.executePrefix(mockMessage, ["unknowncmd"], {});
   assert.ok(replyContent);
   assert.ok(typeof replyContent === "string");
-  assert.ok(replyContent.includes("tidak valid") || replyContent.includes("Invalid"));
+  assert.ok(
+    replyContent.includes("tidak valid") || replyContent.includes("Invalid"),
+  );
 });

@@ -1,6 +1,11 @@
 "use strict";
 
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require("discord.js");
+const {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  StringSelectMenuBuilder,
+} = require("discord.js");
 const cacheManager = require("../../managers/cacheManager");
 const UserSurvival = require("../../models/UserSurvival");
 const { addItemsAtomic, safeParseInventory } = require("./inventoryHelper");
@@ -14,10 +19,23 @@ const ARCHETYPES = {
     id: "farmer",
     name: "Petani Hijau (Agronomist)",
     emoji: "🌾",
-    description: "Spesialis perkebunan dan peternakan dengan bonus bibit unggul",
+    description:
+      "Spesialis perkebunan dan peternakan dengan bonus bibit unggul",
     bonusItems: [
-      { id: "seed_wheat", name: "Benih Gandum Unggul", amount: 5, icon: "🌾", note: "Bibit cepat tumbuh" },
-      { id: "fertilizer", name: "Pupuk Organik", amount: 2, icon: "🧪", note: "Mempercepat panen" },
+      {
+        id: "seed_wheat",
+        name: "Benih Gandum Unggul",
+        amount: 5,
+        icon: "🌾",
+        note: "Bibit cepat tumbuh",
+      },
+      {
+        id: "fertilizer",
+        name: "Pupuk Organik",
+        amount: 2,
+        icon: "🧪",
+        note: "Mempercepat panen",
+      },
     ],
   },
   miner: {
@@ -26,8 +44,20 @@ const ARCHETYPES = {
     emoji: "⛏️",
     description: "Ahli geologi dan mineral dengan ketahanan alat ekstra",
     bonusItems: [
-      { id: "copper_ore", name: "Bijih Tembaga", amount: 5, icon: "🪨", note: "Bahan tempa awal" },
-      { id: "bandage", name: "Perban Medis", amount: 2, icon: "🩹", note: "Penyembuh luka darurat" },
+      {
+        id: "copper_ore",
+        name: "Bijih Tembaga",
+        amount: 5,
+        icon: "🪨",
+        note: "Bahan tempa awal",
+      },
+      {
+        id: "bandage",
+        name: "Perban Medis",
+        amount: 2,
+        icon: "🩹",
+        note: "Penyembuh luka darurat",
+      },
     ],
   },
   warrior: {
@@ -36,19 +66,67 @@ const ARCHETYPES = {
     emoji: "⚔️",
     description: "Petarung garis depan yang siap menjelajah The Neo-Abyss",
     bonusItems: [
-      { id: "energy_drink", name: "Minuman Isotonik", amount: 2, icon: "🥤", note: "Pemulih stamina tempur" },
-      { id: "monster_lure", name: "Umpan Monster", amount: 1, icon: "🍖", note: "Penarik buruan langka" },
+      {
+        id: "energy_drink",
+        name: "Minuman Isotonik",
+        amount: 2,
+        icon: "🥤",
+        note: "Pemulih stamina tempur",
+      },
+      {
+        id: "monster_lure",
+        name: "Umpan Monster",
+        amount: 1,
+        icon: "🍖",
+        note: "Penarik buruan langka",
+      },
     ],
   },
 };
 
 const BASE_STARTER_KIT = [
-  { id: STARTER_FLAG, name: "Surat Pendaftaran", amount: 1, icon: "📜", note: "Bukti kamu resmi jadi warga" },
-  { id: "wooden_axe", name: "Kapak Kayu (Lv. 1)", amount: 1, icon: "🪓", note: "Buat menebang pohon di hutan" },
-  { id: "wooden_pickaxe", name: "Beliung Kayu (Lv. 1)", amount: 1, icon: "⛏️", note: "Buat menambang batu di gua" },
-  { id: "wooden_sword", name: "Pedang Kayu (Lv. 1)", amount: 1, icon: "🗡️", note: "Senjata latihan pertamamu" },
-  { id: "apple", name: "Apel Segar", amount: 3, icon: "🍎", note: "Camilan pemulih lapar" },
-  { id: "mineral_water", name: "Air Mineral", amount: 3, icon: "💧", note: "Pelepas dahaga di perjalanan" },
+  {
+    id: STARTER_FLAG,
+    name: "Surat Pendaftaran",
+    amount: 1,
+    icon: "📜",
+    note: "Bukti kamu resmi jadi warga",
+  },
+  {
+    id: "wooden_axe",
+    name: "Kapak Kayu (Lv. 1)",
+    amount: 1,
+    icon: "🪓",
+    note: "Buat menebang pohon di hutan",
+  },
+  {
+    id: "wooden_pickaxe",
+    name: "Beliung Kayu (Lv. 1)",
+    amount: 1,
+    icon: "⛏️",
+    note: "Buat menambang batu di gua",
+  },
+  {
+    id: "wooden_sword",
+    name: "Pedang Kayu (Lv. 1)",
+    amount: 1,
+    icon: "🗡️",
+    note: "Senjata latihan pertamamu",
+  },
+  {
+    id: "apple",
+    name: "Apel Segar",
+    amount: 3,
+    icon: "🍎",
+    note: "Camilan pemulih lapar",
+  },
+  {
+    id: "mineral_water",
+    name: "Air Mineral",
+    amount: 3,
+    icon: "💧",
+    note: "Pelepas dahaga di perjalanan",
+  },
 ];
 
 const STARTING_LOCATIONS = {
@@ -57,21 +135,24 @@ const STARTING_LOCATIONS = {
     name: "Balai Desa Sukamaju",
     title: "Pusat Warga & Lembah Asri",
     emoji: "🏛️",
-    description: "Kawasan pemukiman yang ramah, dekat dengan Kades Tirto dan pasar sayur.",
+    description:
+      "Kawasan pemukiman yang ramah, dekat dengan Kades Tirto dan pasar sayur.",
   },
   tambang_gua: {
     id: "tambang_gua",
     name: "Lereng Gua Tambang",
     title: "Bukit Mineral & Perapian Tempa",
     emoji: "⛏️",
-    description: "Perbukitan berbatu dekat bengkel pandai besi Bagas dan mulut tambang bijih.",
+    description:
+      "Perbukitan berbatu dekat bengkel pandai besi Bagas dan mulut tambang bijih.",
   },
   hutan_pinus: {
     id: "hutan_pinus",
     name: "Pos Hutan Pinus",
     title: "Tepian Rimba & Sarang Satwa",
     emoji: "🌲",
-    description: "Pondok pengawas di tengah semilir angin hutan, dekat rute jelajah monster liar.",
+    description:
+      "Pondok pengawas di tengah semilir angin hutan, dekat rute jelajah monster liar.",
   },
 };
 
@@ -79,31 +160,70 @@ const QUIZ_STEPS = [
   {
     step: 1,
     title: "🔮 Pertanyaan 1 dari 3: Panggilan Jiwa",
-    question: "Saat kabut pagi tersibak di gerbang Naura Wilds, hal pertama apa yang memanggil hatimu?",
+    question:
+      "Saat kabut pagi tersibak di gerbang Naura Wilds, hal pertama apa yang memanggil hatimu?",
     options: [
-      { id: "farmer", label: "Hamparan tanah subur & semerbak bunga", emoji: "🌾" },
-      { id: "miner", label: "Kilau batu permata di celah tebing terjal", emoji: "⛏️" },
-      { id: "warrior", label: "Gema auman monster di kejauhan rimba", emoji: "⚔️" },
+      {
+        id: "farmer",
+        label: "Hamparan tanah subur & semerbak bunga",
+        emoji: "🌾",
+      },
+      {
+        id: "miner",
+        label: "Kilau batu permata di celah tebing terjal",
+        emoji: "⛏️",
+      },
+      {
+        id: "warrior",
+        label: "Gema auman monster di kejauhan rimba",
+        emoji: "⚔️",
+      },
     ],
   },
   {
     step: 2,
     title: "⚔️ Pertanyaan 2 dari 3: Taktik Bertahan",
-    question: "Tiba-tiba seekor monster liar menghadang jalan setapakmu! Bagaimana caramu menghadapinya?",
+    question:
+      "Tiba-tiba seekor monster liar menghadang jalan setapakmu! Bagaimana caramu menghadapinya?",
     options: [
-      { id: "farmer", label: "Beri pakan buah segar agar ia tenang dan jinak", emoji: "🍎" },
-      { id: "miner", label: "Gunakan beliung memecah batu untuk menjebaknya", emoji: "🪨" },
-      { id: "warrior", label: "Cabut pedang kayu dan hadapi langsung dari depan", emoji: "🗡️" },
+      {
+        id: "farmer",
+        label: "Beri pakan buah segar agar ia tenang dan jinak",
+        emoji: "🍎",
+      },
+      {
+        id: "miner",
+        label: "Gunakan beliung memecah batu untuk menjebaknya",
+        emoji: "🪨",
+      },
+      {
+        id: "warrior",
+        label: "Cabut pedang kayu dan hadapi langsung dari depan",
+        emoji: "🗡️",
+      },
     ],
   },
   {
     step: 3,
     title: "🏕️ Pertanyaan 3 dari 3: Lokasi Kemah Pertama",
-    question: "Di sudut manakah kamu ingin mendirikan tenda dan memulai kisah barumu malam ini?",
+    question:
+      "Di sudut manakah kamu ingin mendirikan tenda dan memulai kisah barumu malam ini?",
     options: [
-      { id: "balai_desa", label: "Dekat Balai Desa Sukamaju (Hangat & Ramah)", emoji: "🏛️" },
-      { id: "tambang_gua", label: "Di Lereng Gua Tambang (Kaya Bijih Mineral)", emoji: "⛏️" },
-      { id: "hutan_pinus", label: "Di Tepi Hutan Pinus (Penuh Petualangan)", emoji: "🌲" },
+      {
+        id: "balai_desa",
+        label: "Dekat Balai Desa Sukamaju (Hangat & Ramah)",
+        emoji: "🏛️",
+      },
+      {
+        id: "tambang_gua",
+        label: "Di Lereng Gua Tambang (Kaya Bijih Mineral)",
+        emoji: "⛏️",
+      },
+      {
+        id: "hutan_pinus",
+        label: "Di Tepi Hutan Pinus (Penuh Petualangan)",
+        emoji: "🌲",
+      },
     ],
   },
 ];
@@ -227,7 +347,9 @@ function renderQuizStep(user, stepNumber, answersSoFar = {}) {
     ),
   );
 
-  const progressDots = QUIZ_STEPS.map((s, idx) => (idx + 1 === stepIdx ? "🟢" : idx + 1 < stepIdx ? "✅" : "⚪")).join(" ");
+  const progressDots = QUIZ_STEPS.map((s, idx) =>
+    idx + 1 === stepIdx ? "🟢" : idx + 1 < stepIdx ? "✅" : "⚪",
+  ).join(" ");
 
   return buildContainerV2({
     accentColorHex: "#38BDF8",
@@ -255,10 +377,14 @@ function renderQuizStep(user, stepNumber, answersSoFar = {}) {
 function renderQuizVerdict(user, answers = {}) {
   const { archetypeKey, locationKey } = evaluateQuizAnswers(answers);
   const archetype = ARCHETYPES[archetypeKey] || ARCHETYPES.farmer;
-  const location = STARTING_LOCATIONS[locationKey] || STARTING_LOCATIONS.balai_desa;
+  const location =
+    STARTING_LOCATIONS[locationKey] || STARTING_LOCATIONS.balai_desa;
 
   const bonusLines = archetype.bonusItems
-    .map((item) => `• ${item.icon} **${item.name}** ×${item.amount} : *${item.note}*`)
+    .map(
+      (item) =>
+        `• ${item.icon} **${item.name}** ×${item.amount} : *${item.note}*`,
+    )
     .join("\n");
 
   const buttonRow = new ActionRowBuilder().addComponents(
@@ -307,7 +433,11 @@ function renderQuizVerdict(user, answers = {}) {
  * @param {string} [startingLocation='balai_desa']
  * @returns {Promise<{success: boolean, message: string, archetype?: object, location?: object, items?: Array}>}
  */
-async function claimOnboardingKit(userId, archetypeKey = "farmer", startingLocation = "balai_desa") {
+async function claimOnboardingKit(
+  userId,
+  archetypeKey = "farmer",
+  startingLocation = "balai_desa",
+) {
   if (!userId) return { success: false, message: "User ID diperlukan." };
 
   const profile = await cacheManager.getUserProfile(userId);
@@ -321,7 +451,8 @@ async function claimOnboardingKit(userId, archetypeKey = "farmer", startingLocat
   }
 
   const selectedArch = ARCHETYPES[archetypeKey] || ARCHETYPES.farmer;
-  const selectedLoc = STARTING_LOCATIONS[startingLocation] || STARTING_LOCATIONS.balai_desa;
+  const selectedLoc =
+    STARTING_LOCATIONS[startingLocation] || STARTING_LOCATIONS.balai_desa;
   const fullKit = [...BASE_STARTER_KIT, ...selectedArch.bonusItems];
 
   await addItemsAtomic(userId, fullKit);
@@ -336,7 +467,9 @@ async function claimOnboardingKit(userId, archetypeKey = "farmer", startingLocat
   });
 
   if (survivalRecord.currentLocation !== selectedLoc.id) {
-    await cacheManager.updateUserSurvival(userId, { currentLocation: selectedLoc.id });
+    await cacheManager.updateUserSurvival(userId, {
+      currentLocation: selectedLoc.id,
+    });
   }
 
   // Update profil dengan spesialisasi dan lokasi awal

@@ -1,7 +1,11 @@
 "use strict";
 
-const { createCanvas, drawAvatar, drawRoundedRect, truncateText } = require("./helpers/canvasPrimitives");
-
+const {
+  createCanvas,
+  drawAvatar,
+  drawRoundedRect,
+  truncateText,
+} = require("./helpers/canvasPrimitives");
 
 async function generateLevel(user, level) {
   const W = 840,

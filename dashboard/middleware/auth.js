@@ -68,7 +68,8 @@ function requireLogin(req, res, next) {
 
   return res.status(401).json({
     success: false,
-    error: "Autentikasi akun Discord resmi diperlukan untuk mengakses endpoint ini.",
+    error:
+      "Autentikasi akun Discord resmi diperlukan untuk mengakses endpoint ini.",
   });
 }
 
@@ -126,7 +127,10 @@ function canManageGuild(user, guildId) {
  */
 function requireGuildManager(req, res, next) {
   const guildId =
-    req.params?.guildId || req.body?.guildId || req.query?.guildId || req.params?.id;
+    req.params?.guildId ||
+    req.body?.guildId ||
+    req.query?.guildId ||
+    req.params?.id;
 
   // Dukungan Hybrid Mode: Sandbox / Demo Server dapat diakses tanpa login
   if (guildId === "sandbox" || guildId === "demo") {
@@ -158,7 +162,8 @@ function requireGuildManager(req, res, next) {
   if (!SNOWFLAKE_REGEX.test(String(guildId))) {
     return res.status(400).json({
       success: false,
-      error: "Format Guild ID tidak valid. ID Discord harus berupa 17-20 digit numerik.",
+      error:
+        "Format Guild ID tidak valid. ID Discord harus berupa 17-20 digit numerik.",
     });
   }
 
@@ -218,7 +223,8 @@ function requireSelfOrOwner(req, res, next) {
     ) {
       return res.status(403).json({
         success: false,
-        error: "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
+        error:
+          "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
       });
     }
 
@@ -235,7 +241,8 @@ function requireSelfOrOwner(req, res, next) {
     ) {
       return res.status(403).json({
         success: false,
-        error: "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
+        error:
+          "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
       });
     }
   } else {
@@ -243,13 +250,17 @@ function requireSelfOrOwner(req, res, next) {
     if (String(targetId) !== String(req.user.id) && !isOwner(req.user.id)) {
       return res.status(403).json({
         success: false,
-        error: "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
+        error:
+          "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
       });
     }
   }
 
   const targetUserIdStr = String(targetId);
-  if (targetUserIdStr !== "demo_user" && !SNOWFLAKE_REGEX.test(targetUserIdStr)) {
+  if (
+    targetUserIdStr !== "demo_user" &&
+    !SNOWFLAKE_REGEX.test(targetUserIdStr)
+  ) {
     return res.status(400).json({
       success: false,
       error: "User ID tidak valid. Format Snowflake Discord diperlukan.",

@@ -15,16 +15,10 @@
       "additionalProperties": false,
       "properties": {
         "branch": {
-          "oneOf": [
-            { "$ref": "#/$defs/line" },
-            { "type": "null" }
-          ]
+          "oneOf": [{ "$ref": "#/$defs/line" }, { "type": "null" }]
         },
         "head": {
-          "oneOf": [
-            { "$ref": "#/$defs/line" },
-            { "type": "null" }
-          ]
+          "oneOf": [{ "$ref": "#/$defs/line" }, { "type": "null" }]
         },
         "remotes": {
           "items": { "$ref": "#/$defs/line" },
@@ -41,7 +35,14 @@
         },
         "worktree_truncated": { "type": "boolean" }
       },
-      "required": ["branch", "head", "remotes", "type", "worktree", "worktree_truncated"],
+      "required": [
+        "branch",
+        "head",
+        "remotes",
+        "type",
+        "worktree",
+        "worktree_truncated"
+      ],
       "type": "object"
     }
   },
@@ -50,8 +51,13 @@
   "additionalProperties": false,
   "allOf": [
     {
-      "if": { "properties": { "payload_state": { "const": "ready" } }, "required": ["payload_state"] },
-      "then": { "properties": { "sealed_at": { "$ref": "#/$defs/timestamp" } } },
+      "if": {
+        "properties": { "payload_state": { "const": "ready" } },
+        "required": ["payload_state"]
+      },
+      "then": {
+        "properties": { "sealed_at": { "$ref": "#/$defs/timestamp" } }
+      },
       "else": { "properties": { "sealed_at": { "type": "null" } } }
     }
   ],
@@ -97,7 +103,16 @@
           "type": "string"
         }
       },
-      "required": ["agent", "harness", "hostname", "operating_system", "python", "safe_environment", "skill", "skill_version"],
+      "required": [
+        "agent",
+        "harness",
+        "hostname",
+        "operating_system",
+        "python",
+        "safe_environment",
+        "skill",
+        "skill_version"
+      ],
       "type": "object"
     },
     "project": {
@@ -116,7 +131,17 @@
       "properties": {
         "first_read": { "const": "STATUS.md" },
         "required_read_order": {
-          "const": ["STATUS.md", "PROJECT.md", "NEXT_STEPS.md", "DECISIONS.md", "VALIDATION.md", "CONTEXT.md", "ENVIRONMENT.md", "WORKTREE.md", "SOURCES.md"]
+          "const": [
+            "STATUS.md",
+            "PROJECT.md",
+            "NEXT_STEPS.md",
+            "DECISIONS.md",
+            "VALIDATION.md",
+            "CONTEXT.md",
+            "ENVIRONMENT.md",
+            "WORKTREE.md",
+            "SOURCES.md"
+          ]
         }
       },
       "required": ["first_read", "required_read_order"],
@@ -133,7 +158,21 @@
       "type": "array"
     }
   },
-  "required": ["created_at", "discovery", "payload_id", "payload_state", "producer", "project", "resume", "revision", "schema_name", "schema_version", "sealed_at", "updated_at", "warnings"],
+  "required": [
+    "created_at",
+    "discovery",
+    "payload_id",
+    "payload_state",
+    "producer",
+    "project",
+    "resume",
+    "revision",
+    "schema_name",
+    "schema_version",
+    "sealed_at",
+    "updated_at",
+    "warnings"
+  ],
   "title": "Teamwork manifest",
   "type": "object"
 }

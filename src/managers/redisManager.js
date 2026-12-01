@@ -1,11 +1,11 @@
 ﻿/**
  * @module RedisManager
  * @description Redis Pub/Sub dan Caching Layer untuk Naura Hoshino V2
- * 
+ *
  * Manajer Redis yang menyediakan caching layer (L2), distributed locking, dan
  * pub/sub messaging untuk komunikasi antar-shard. Dirancang dengan fallback
  * otomatis ke in-memory cache jika Redis tidak tersedia.
- * 
+ *
  * KEY FEATURES:
  * 1. Dual-Mode Operation - Redis cluster saat available, in-memory fallback saat down
  * 2. Exponential Backoff Retry - 3 percobaan dengan jeda 2s, 4s, 8s untuk resilience
@@ -17,26 +17,26 @@
  * 8. Sorted Set Operations - zadd untuk leaderboard dan ranking systems
  * 9. Memory Cleanup Timer - Periodic cleanup setiap 60 detik untuk expired entries
  * 10. Graceful Degradation - Semua operasi tetap berfungsi dalam mode in-memory
- * 
+ *
  * ARCHITECTURE NOTES:
  * - Connection: createClient dari 'redis' package dengan reconnectStrategy custom
  * - Fallback: Map-based in-memory cache dengan TTL tracking manual
  * - Locking: SET NX PX + Lua script untuk atomic release (mencegah accidental unlock)
  * - PubSub: Duplicate client connection khusus untuk subscriber (Redis requirement)
  * - Method Aliasing: hincrby/hgetall/etc alias ke camelCase versions untuk compatibility
- * 
+ *
  * RETRY STRATEGY:
  * - Max Retries: 3 attempts
  * - Backoff Sequence: [2000ms, 4000ms, 8000ms]
  * - Jitter: Random 0-200ms pada reconnect delay untuk prevent synchronized retries
  * - Connect Timeout: 10000ms
  * - Keep Alive: 30000ms
- * 
+ *
  * LOCKING PATTERN:
  * - acquireLock(key, token, ttlMs): SET key token NX PX ttlMs
  * - releaseLock(key, token): Lua script - DEL hanya jika token cocok
  * - Token harus unik per lock holder (biasanya UUID atau timestamp+random)
- * 
+ *
  * @see {@link CacheManager} untuk L1 write-behind caching layer
  * @see {@link src/utils/redisLockHelper.js} untuk high-level locking utilities
  */
@@ -165,7 +165,9 @@ class RedisManager {
     };
     this.client.zadd = (key, score, value) => {
       if (typeof this.client.zAdd === "function") {
-        return this.client.zAdd(key, [{ score: Number(score), value: String(value) }]);
+        return this.client.zAdd(key, [
+          { score: Number(score), value: String(value) },
+        ]);
       }
     };
 
@@ -277,7 +279,10 @@ class RedisManager {
       try {
         await this.subscriber.quit();
       } catch (e) {
-        logger.warn("[redisManager:disconnect] Operasi cache Redis gagal: " + (e?.message || e));
+        logger.warn(
+          "[redisManager:disconnect] Operasi cache Redis gagal: " +
+            (e?.message || e),
+        );
       }
     }
     if (this.client) {
@@ -285,7 +290,10 @@ class RedisManager {
         await this.client.quit();
         logger.info("[Redis] Koneksi Redis ditutup dengan aman.");
       } catch (e) {
-        logger.warn("[redisManager:disconnect] Operasi cache Redis gagal: " + (e?.message || e));
+        logger.warn(
+          "[redisManager:disconnect] Operasi cache Redis gagal: " +
+            (e?.message || e),
+        );
       }
     }
   }
@@ -309,11 +317,7 @@ class RedisManager {
       try {
         await retryWithBackoff(
           () =>
-            this.client.setEx(
-              key,
-              expirationInSeconds,
-              JSON.stringify(data),
-            ),
+            this.client.setEx(key, expirationInSeconds, JSON.stringify(data)),
           { label: `setCache ${key}` },
         );
         return "OK";
@@ -342,7 +346,10 @@ class RedisManager {
           return null;
         }
       } catch (error) {
-        logger.error("[Redis] Gagal membaca cache setelah retry:", error.message);
+        logger.error(
+          "[Redis] Gagal membaca cache setelah retry:",
+          error.message,
+        );
         return this._memoryGet(key);
       }
     }
@@ -354,11 +361,16 @@ class RedisManager {
       try {
         return await retryWithBackoff(
           () =>
-            this.client.zAdd(key, [{ score: Number(score), value: String(value) }]),
+            this.client.zAdd(key, [
+              { score: Number(score), value: String(value) },
+            ]),
           { label: `zAdd ${key}` },
         );
       } catch (error) {
-        logger.error("[Redis] Gagal menjalankan zAdd setelah retry:", error.message);
+        logger.error(
+          "[Redis] Gagal menjalankan zAdd setelah retry:",
+          error.message,
+        );
         return null;
       }
     }
@@ -373,7 +385,10 @@ class RedisManager {
           { label: `zRevRangeWithScores ${key}` },
         );
       } catch (error) {
-        logger.error("[Redis] Gagal membaca zRevRangeWithScores:", error.message);
+        logger.error(
+          "[Redis] Gagal membaca zRevRangeWithScores:",
+          error.message,
+        );
         return [];
       }
     }
@@ -397,9 +412,12 @@ class RedisManager {
   async zScore(key, member) {
     if (this.isReady) {
       try {
-        return await retryWithBackoff(() => this.client.zScore(key, String(member)), {
-          label: `zScore ${key}`,
-        });
+        return await retryWithBackoff(
+          () => this.client.zScore(key, String(member)),
+          {
+            label: `zScore ${key}`,
+          },
+        );
       } catch (error) {
         logger.error("[Redis] Gagal membaca zScore:", error.message);
         return null;
@@ -411,9 +429,12 @@ class RedisManager {
   async zRevRank(key, member) {
     if (this.isReady) {
       try {
-        return await retryWithBackoff(() => this.client.zRevRank(key, String(member)), {
-          label: `zRevRank ${key}`,
-        });
+        return await retryWithBackoff(
+          () => this.client.zRevRank(key, String(member)),
+          {
+            label: `zRevRank ${key}`,
+          },
+        );
       } catch (error) {
         logger.error("[Redis] Gagal membaca zRevRank:", error.message);
         return null;
@@ -430,7 +451,10 @@ class RedisManager {
         });
         return;
       } catch (error) {
-        logger.error("[Redis] Gagal menghapus cache setelah retry:", error.message);
+        logger.error(
+          "[Redis] Gagal menghapus cache setelah retry:",
+          error.message,
+        );
         this._memoryDel(key);
         return;
       }
@@ -511,7 +535,10 @@ class RedisManager {
           try {
             await this.client.expire(key, expirationInSeconds);
           } catch (expireErr) {
-            logger.error("[Redis] Gagal pasang TTL counter:", expireErr.message);
+            logger.error(
+              "[Redis] Gagal pasang TTL counter:",
+              expireErr.message,
+            );
           }
         }
         return value;
@@ -560,15 +587,13 @@ class RedisManager {
     if (this.isReady) {
       try {
         if (typeof this.client.lPush === "function") {
-          return await retryWithBackoff(
-            () => this.client.lPush(key, value),
-            { label: `lpush ${key}` },
-          );
+          return await retryWithBackoff(() => this.client.lPush(key, value), {
+            label: `lpush ${key}`,
+          });
         }
-        return await retryWithBackoff(
-          () => this.client.lpush(key, value),
-          { label: `lpush ${key}` },
-        );
+        return await retryWithBackoff(() => this.client.lpush(key, value), {
+          label: `lpush ${key}`,
+        });
       } catch (err) {
         logger.error("[Redis] lpush error:", err.message);
         return 0;
@@ -625,7 +650,11 @@ class RedisManager {
 
   async set(key, value, ...args) {
     let ttl = 3600;
-    if (args.length >= 2 && typeof args[0] === "string" && args[0].toUpperCase() === "EX") {
+    if (
+      args.length >= 2 &&
+      typeof args[0] === "string" &&
+      args[0].toUpperCase() === "EX"
+    ) {
       ttl = Number(args[1]) || 3600;
     } else if (typeof args[0] === "number") {
       ttl = args[0];
@@ -708,7 +737,10 @@ class RedisManager {
         );
         return result === "OK";
       } catch (error) {
-        logger.error("[Redis] Gagal acquire lock setelah retry:", error.message);
+        logger.error(
+          "[Redis] Gagal acquire lock setelah retry:",
+          error.message,
+        );
         return this._memoryAcquireLock(key, token, ttlMs);
       }
     }
@@ -729,7 +761,10 @@ class RedisManager {
         );
         return res === 1;
       } catch (error) {
-        logger.error("[Redis] Gagal release lock setelah retry:", error.message);
+        logger.error(
+          "[Redis] Gagal release lock setelah retry:",
+          error.message,
+        );
         return this._memoryReleaseLock(key, token);
       }
     }

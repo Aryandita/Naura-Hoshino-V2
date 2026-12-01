@@ -213,7 +213,10 @@ class CommandHandler {
               // Command tetap masuk Collection (prefix/alias/help jalan),
               // tapi tidak dikirim ke Discord bila sudah punya jalur akses lain.
               if (SLASH_DEPLOY_EXCLUDE.has(cmdName)) {
-                excludedFromSlash.push([cmdName, SLASH_DEPLOY_EXCLUDE.get(cmdName)]);
+                excludedFromSlash.push([
+                  cmdName,
+                  SLASH_DEPLOY_EXCLUDE.get(cmdName),
+                ]);
               } else {
                 const json = command.data.toJSON();
                 // Apps Anywhere (User-Installable Apps): Izinkan perintah personal dijalankan di mana saja
@@ -487,7 +490,9 @@ class CommandHandler {
       }
 
       if (cleanupFailed) {
-        logger.warn("[DEPLOY] Cache deployment dilewati karena pembersihan guild commands gagal.");
+        logger.warn(
+          "[DEPLOY] Cache deployment dilewati karena pembersihan guild commands gagal.",
+        );
         return false;
       }
 

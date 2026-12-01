@@ -3,7 +3,17 @@
 const { createCanvas, loadImage, runWithLimit } = require("./canvasRuntime");
 const { logger } = require("../managers/logger");
 
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -62,7 +72,17 @@ async function renderFortuneCard(payload = {}) {
     ctx.fillRect(0, 0, W, H);
 
     // Border Frame
-    drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 16, null, "rgba(245, 158, 11, 0.3)", 1.5);
+    drawRoundedRect(
+      ctx,
+      12,
+      12,
+      W - 24,
+      H - 24,
+      16,
+      null,
+      "rgba(245, 158, 11, 0.3)",
+      1.5,
+    );
 
     // 2. Avatar (Kiri: 80 x 80)
     const avX = 36;
@@ -82,11 +102,24 @@ async function renderFortuneCard(payload = {}) {
         ctx.restore();
         avDrawn = true;
       } catch (err) {
-        logger.warn("[fortuneCanvas:renderFortuneCard] Avatar load fallback: " + (err?.message || err));
+        logger.warn(
+          "[fortuneCanvas:renderFortuneCard] Avatar load fallback: " +
+            (err?.message || err),
+        );
       }
     }
     if (!avDrawn) {
-      drawRoundedRect(ctx, avX, avY, avSize, avSize, 40, "#1e1b4b", "#f59e0b", 2);
+      drawRoundedRect(
+        ctx,
+        avX,
+        avY,
+        avSize,
+        avSize,
+        40,
+        "#1e1b4b",
+        "#f59e0b",
+        2,
+      );
       ctx.fillStyle = "#f59e0b";
       ctx.font = "32px sans-serif";
       ctx.textAlign = "center";
@@ -104,7 +137,17 @@ async function renderFortuneCard(payload = {}) {
 
     // 3. Header & User Identity
     const infoX = 135;
-    drawRoundedRect(ctx, infoX, 32, 160, 22, 6, "rgba(245, 158, 11, 0.15)", "#f59e0b", 1);
+    drawRoundedRect(
+      ctx,
+      infoX,
+      32,
+      160,
+      22,
+      6,
+      "rgba(245, 158, 11, 0.15)",
+      "#f59e0b",
+      1,
+    );
     ctx.fillStyle = "#fde68a";
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.fillText("✦ NAURA DAILY FORTUNE", infoX + 10, 47);
@@ -123,7 +166,17 @@ async function renderFortuneCard(payload = {}) {
     const tripX = 420;
     const tripY = 32;
     const tripW = W - tripX - 36;
-    drawRoundedRect(ctx, tripX, tripY, tripW, 80, 10, "rgba(15, 23, 42, 0.7)", "rgba(245, 158, 11, 0.2)", 1);
+    drawRoundedRect(
+      ctx,
+      tripX,
+      tripY,
+      tripW,
+      80,
+      10,
+      "rgba(15, 23, 42, 0.7)",
+      "rgba(245, 158, 11, 0.2)",
+      1,
+    );
 
     const colW = tripW / 3;
 
@@ -154,7 +207,17 @@ async function renderFortuneCard(payload = {}) {
     // 5. Prediction Text Box (Bawah)
     const predY = 135;
     const predW = W - 72;
-    drawRoundedRect(ctx, 36, predY, predW, 95, 10, "rgba(15, 23, 42, 0.6)", "rgba(255, 255, 255, 0.06)", 1);
+    drawRoundedRect(
+      ctx,
+      36,
+      predY,
+      predW,
+      95,
+      10,
+      "rgba(15, 23, 42, 0.6)",
+      "rgba(255, 255, 255, 0.06)",
+      1,
+    );
 
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 11px InterBold, sans-serif";
@@ -182,7 +245,11 @@ async function renderFortuneCard(payload = {}) {
     // Footer Watermark
     ctx.fillStyle = "rgba(245, 158, 11, 0.4)";
     ctx.font = "10px Inter, sans-serif";
-    ctx.fillText("NAURA HOSHINO V2 • CELESTIAL HOROSCOPE & ASTRAL MATRIX", 36, H - 16);
+    ctx.fillText(
+      "NAURA HOSHINO V2 • CELESTIAL HOROSCOPE & ASTRAL MATRIX",
+      36,
+      H - 16,
+    );
 
     return canvas.toBuffer("image/png");
   });
@@ -191,4 +258,3 @@ async function renderFortuneCard(payload = {}) {
 module.exports = {
   renderFortuneCard,
 };
-

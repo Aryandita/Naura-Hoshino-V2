@@ -180,7 +180,9 @@ const isRateLimitError = (err) => {
   const status = err.status || err.response?.status || err.statusCode;
   if (status === 429) return true;
   const msg = String(err.message || "").toLowerCase();
-  return msg.includes("rate") || msg.includes("429") || msg.includes("too many");
+  return (
+    msg.includes("rate") || msg.includes("429") || msg.includes("too many")
+  );
 };
 
 /**

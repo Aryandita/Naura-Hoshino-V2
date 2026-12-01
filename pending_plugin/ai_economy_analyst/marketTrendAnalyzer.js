@@ -12,11 +12,16 @@ class MarketTrendAnalyzer {
   constructor(analyzerId, baseConfig = {}) {
     this.analyzerId = analyzerId;
     this.name = baseConfig.name || "AI Economist";
-    this.currencies = ["sukamajuCoins", "pratamaDollars", "scholarshipVouchers", "adishaDiamonds"];
+    this.currencies = [
+      "sukamajuCoins",
+      "pratamaDollars",
+      "scholarshipVouchers",
+      "adishaDiamonds",
+    ];
     this.priceHistory = new Map();
     this.alertThresholds = baseConfig.alertThresholds || {
       inflation: 0.15,
-      deflation: -0.10,
+      deflation: -0.1,
     };
   }
 
@@ -28,7 +33,9 @@ class MarketTrendAnalyzer {
    */
   async analyzeMarketTrends(guildId, economySnapshot = {}) {
     try {
-      logger.info(`[MarketAnalyzer:${this.analyzerId}] Analyzing economy for guild ${guildId}`);
+      logger.info(
+        `[MarketAnalyzer:${this.analyzerId}] Analyzing economy for guild ${guildId}`,
+      );
 
       const totalSupply = economySnapshot.totalSupply || {};
       const recentTransactions = economySnapshot.recentTransactions || [];
@@ -39,7 +46,11 @@ class MarketTrendAnalyzer {
       promptTemplate += `Transaksi terakhir (24 jam): ${recentTransactions.length}. Pemain aktif: ${activePlayers}.\n`;
       promptTemplate += `Identifikasi potensi inflasi/deflasi dan berikan rekomendasi balancing dalam format JSON.`;
 
-      const trends = this._calculateTrends(totalSupply, recentTransactions, activePlayers);
+      const trends = this._calculateTrends(
+        totalSupply,
+        recentTransactions,
+        activePlayers,
+      );
       const alerts = this._generateAlerts(trends);
       const recommendations = this._generateRecommendations(trends, alerts);
 
@@ -53,7 +64,10 @@ class MarketTrendAnalyzer {
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[MarketAnalyzer] Galat pada analyzer ${this.analyzerId}:`, error);
+      logger.error(
+        `[MarketAnalyzer] Galat pada analyzer ${this.analyzerId}:`,
+        error,
+      );
       return {
         analyzerId: this.analyzerId,
         analyzerName: this.name,
@@ -85,8 +99,11 @@ class MarketTrendAnalyzer {
 
     for (const currency of this.currencies) {
       const supply = totalSupply[currency] || 0;
-      const txVolume = transactions.filter(t => t.currency === currency).length;
-      const supplyPerPlayer = activePlayers > 0 ? supply / activePlayers : supply;
+      const txVolume = transactions.filter(
+        (t) => t.currency === currency,
+      ).length;
+      const supplyPerPlayer =
+        activePlayers > 0 ? supply / activePlayers : supply;
 
       trends[currency] = {
         totalSupply: supply,
@@ -154,7 +171,8 @@ class MarketTrendAnalyzer {
     if (recommendations.length === 0) {
       recommendations.push({
         action: "maintain",
-        description: "Ekonomi server dalam kondisi sehat. Pertahankan parameter saat ini.",
+        description:
+          "Ekonomi server dalam kondisi sehat. Pertahankan parameter saat ini.",
         priority: "low",
       });
     }

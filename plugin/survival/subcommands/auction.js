@@ -3,7 +3,7 @@
 /**
  * @module auction
  * @description Subcommand /survival economy auction - Sistem Lelang Market Place
- * 
+ *
  * Fitur Utama:
  * - List lelang aktif dengan filter waktu expired
  * - Sell item ke market lelang dengan harga awal dan opsi buyout
@@ -14,7 +14,7 @@
  * - Economy Guard integration untuk deteksi fraud
  * - Dynamic tax calculation untuk penjualan
  * - Autocomplete untuk item inventory dan auction ID
- * 
+ *
  * @requires discord.js
  * @requires ../../../src/utils/NauraContainerBuilder
  * @requires ../../../src/utils/survivalUIHelper
@@ -136,7 +136,9 @@ function makeEphemeral(payload) {
  * @returns {string} Emoji currency
  */
 function getCurrencyEmoji(currency) {
-  return currency === CURRENCY_TYPES.NSF ? getEmoji("nsf", "⭐") : getEmoji("coin", "🪙");
+  return currency === CURRENCY_TYPES.NSF
+    ? getEmoji("nsf", "⭐")
+    : getEmoji("coin", "🪙");
 }
 
 /**
@@ -196,7 +198,7 @@ module.exports = {
   async autocomplete(interaction) {
     const focusedOption = interaction.options.getFocused(true);
     const action = interaction.options.getString("action");
-    
+
     if (!action) return safeRespond(interaction, []);
 
     if (focusedOption.name === "target") {
@@ -253,7 +255,10 @@ async function handleSellAutocomplete(interaction, focusedValue) {
     choice(`${item.name} (Jumlah: ${item.amount || 1})`, item.id),
   );
 
-  return safeRespond(interaction, fuzzyFilter(available, focusedValue, AUTOCOMPLETE_LIMIT));
+  return safeRespond(
+    interaction,
+    fuzzyFilter(available, focusedValue, AUTOCOMPLETE_LIMIT),
+  );
 }
 
 /**
@@ -265,7 +270,10 @@ async function handleSellAutocomplete(interaction, focusedValue) {
 async function handleAuctionIdAutocomplete(interaction, focusedValue) {
   try {
     const auctions = await MarketAuction.findAll({
-      where: { status: AUCTION_STATUS.ACTIVE, expiresAt: { [Op.gt]: new Date() } },
+      where: {
+        status: AUCTION_STATUS.ACTIVE,
+        expiresAt: { [Op.gt]: new Date() },
+      },
       order: [["expiresAt", "ASC"]],
       limit: AUTOCOMPLETE_LIMIT,
     });
@@ -284,7 +292,10 @@ async function handleAuctionIdAutocomplete(interaction, focusedValue) {
       return choice(label, auc.auctionId);
     });
 
-    return safeRespond(interaction, fuzzyFilter(auctionChoices, focusedValue, AUTOCOMPLETE_LIMIT));
+    return safeRespond(
+      interaction,
+      fuzzyFilter(auctionChoices, focusedValue, AUTOCOMPLETE_LIMIT),
+    );
   } catch (_e) {
     return safeRespond(interaction, []);
   }
@@ -301,7 +312,10 @@ async function handleAuctionIdAutocomplete(interaction, focusedValue) {
  */
 async function handleList(interaction) {
   const auctions = await MarketAuction.findAll({
-    where: { status: AUCTION_STATUS.ACTIVE, expiresAt: { [Op.gt]: new Date() } },
+    where: {
+      status: AUCTION_STATUS.ACTIVE,
+      expiresAt: { [Op.gt]: new Date() },
+    },
     order: [["expiresAt", "ASC"]],
     limit: LIST_DISPLAY_LIMIT,
   });
@@ -316,13 +330,14 @@ async function handleList(interaction) {
     );
   }
 
-  let desc = "Silakan gunakan `/survival economy auction action:Bid` beserta ID Lelang untuk menawar barang.\n\n";
-  
+  let desc =
+    "Silakan gunakan `/survival economy auction action:Bid` beserta ID Lelang untuk menawar barang.\n\n";
+
   for (const auc of auctions) {
     const currencyEmoji = getCurrencyEmoji(auc.currency);
     const price = auc.currentBid > 0 ? auc.currentBid : auc.startingPrice;
     const expiresTimestamp = Math.floor(auc.expiresAt.getTime() / 1000);
-    
+
     desc += `**ID: ${auc.id}** | Penjual: <@${auc.sellerId}>\n`;
     desc += `📦 Item: **${auc.itemId}** (Jumlah: ${auc.amount})\n`;
     desc += `💰 Harga Saat Ini: **${price}** ${currencyEmoji}\n`;
@@ -354,7 +369,8 @@ async function handleSell(interaction) {
   const price = interaction.options.getInteger("price") || 100;
   const buyout = interaction.options.getInteger("buyout");
   const amount = interaction.options.getInteger("amount") || 1;
-  const currency = interaction.options.getString("currency") || CURRENCY_TYPES.NSF;
+  const currency =
+    interaction.options.getString("currency") || CURRENCY_TYPES.NSF;
   const userId = interaction.user.id;
 
   // Validate parameters
@@ -362,7 +378,8 @@ async function handleSell(interaction) {
     return interaction.editReply(
       makeEphemeral(
         buildErrorContainerV2({
-          description: "Mohon isi parameter **target**, **price**, dan **amount** dengan benar saat menjual barang.",
+          description:
+            "Mohon isi parameter **target**, **price**, dan **amount** dengan benar saat menjual barang.",
         }),
       ),
     );
@@ -470,19 +487,26 @@ async function handleBid(interaction) {
     return interaction.editReply(
       makeEphemeral(
         buildErrorContainerV2({
-          description: "Mohon isi parameter **target** (ID Lelang) dan **price** saat menawar barang.",
+          description:
+            "Mohon isi parameter **target** (ID Lelang) dan **price** saat menawar barang.",
         }),
       ),
     );
   }
 
   // Rate limiter untuk mutex bidding
-  const { limited } = await RateLimiter.consume(`auction_bid`, targetId, 1, RATE_LIMIT_WINDOW_SEC);
+  const { limited } = await RateLimiter.consume(
+    `auction_bid`,
+    targetId,
+    1,
+    RATE_LIMIT_WINDOW_SEC,
+  );
   if (limited) {
     return interaction.editReply(
       makeEphemeral(
         buildErrorContainerV2({
-          description: "Naura sedang memproses penawaran orang lain pada lelang ini. Silakan coba lagi dalam beberapa detik!",
+          description:
+            "Naura sedang memproses penawaran orang lain pada lelang ini. Silakan coba lagi dalam beberapa detik!",
         }),
       ),
     );
@@ -492,7 +516,7 @@ async function handleBid(interaction) {
   const auction = await MarketAuction.findOne({
     where: { id: targetId, status: AUCTION_STATUS.ACTIVE },
   });
-  
+
   if (!auction) {
     return interaction.editReply(
       makeEphemeral(
@@ -526,7 +550,8 @@ async function handleBid(interaction) {
   }
 
   // Validate minimum bid
-  const minBid = auction.currentBid > 0 ? auction.currentBid + 1 : auction.startingPrice;
+  const minBid =
+    auction.currentBid > 0 ? auction.currentBid + 1 : auction.startingPrice;
   if (bidPrice < minBid) {
     return interaction.editReply(
       makeEphemeral(
@@ -538,7 +563,9 @@ async function handleBid(interaction) {
   }
 
   // Check if buyout
-  const isBuyout = Boolean(auction.buyoutPrice && bidPrice >= auction.buyoutPrice);
+  const isBuyout = Boolean(
+    auction.buyoutPrice && bidPrice >= auction.buyoutPrice,
+  );
   const actualCost = isBuyout ? auction.buyoutPrice : bidPrice;
 
   // Economy guard check
@@ -548,7 +575,7 @@ async function handleBid(interaction) {
     actualCost,
     isBuyout ? "auction_buyout" : "auction_bid",
   );
-  
+
   if (!guardCheck.allowed) {
     return interaction.editReply(
       makeEphemeral(
@@ -560,7 +587,11 @@ async function handleBid(interaction) {
   }
 
   // Debit from buyer
-  const debitSuccess = await debitByCurrency(userId, auction.currency, actualCost);
+  const debitSuccess = await debitByCurrency(
+    userId,
+    auction.currency,
+    actualCost,
+  );
 
   if (!debitSuccess?.ok) {
     return interaction.editReply(
@@ -574,14 +605,24 @@ async function handleBid(interaction) {
 
   // Refund previous bidder
   if (auction.highestBidderId) {
-    await incrementByCurrency(auction.highestBidderId, auction.currency, auction.currentBid);
+    await incrementByCurrency(
+      auction.highestBidderId,
+      auction.currency,
+      auction.currentBid,
+    );
   }
 
   const currencyEmoji = getCurrencyEmoji(auction.currency);
 
   // Handle instant buyout
   if (isBuyout) {
-    return handleInstantBuyout(interaction, auction, userId, actualCost, currencyEmoji);
+    return handleInstantBuyout(
+      interaction,
+      auction,
+      userId,
+      actualCost,
+      currencyEmoji,
+    );
   }
 
   // Update auction with new bid
@@ -608,7 +649,13 @@ async function handleBid(interaction) {
  * @param {string} currencyEmoji - Emoji currency
  * @returns {Promise<void>}
  */
-async function handleInstantBuyout(interaction, auction, buyerId, actualCost, currencyEmoji) {
+async function handleInstantBuyout(
+  interaction,
+  auction,
+  buyerId,
+  actualCost,
+  currencyEmoji,
+) {
   // Update auction status
   auction.currentBid = actualCost;
   auction.highestBidderId = buyerId;
@@ -624,7 +671,7 @@ async function handleInstantBuyout(interaction, auction, buyerId, actualCost, cu
   const taxRate = economyGuard.calculateDynamicTax();
   const tax = Math.floor(actualCost * taxRate);
   const finalEarn = actualCost - tax;
-  
+
   await incrementByCurrency(auction.sellerId, auction.currency, finalEarn);
 
   return interaction.editReply(
@@ -652,7 +699,8 @@ async function handleClaim(interaction) {
     return interaction.editReply(
       makeEphemeral(
         buildErrorContainerV2({
-          description: "Mohon isi parameter **target** (ID Lelang) saat mengklaim barang.",
+          description:
+            "Mohon isi parameter **target** (ID Lelang) saat mengklaim barang.",
         }),
       ),
     );
@@ -660,10 +708,12 @@ async function handleClaim(interaction) {
 
   // Find auction
   const auction = await MarketAuction.findOne({ where: { id: targetId } });
-  
+
   if (!auction) {
     return interaction.editReply(
-      makeEphemeral(buildErrorContainerV2({ description: "Lelang tidak ditemukan." })),
+      makeEphemeral(
+        buildErrorContainerV2({ description: "Lelang tidak ditemukan." }),
+      ),
     );
   }
 
@@ -693,7 +743,10 @@ async function handleClaim(interaction) {
   }
 
   // Check if still active
-  if (auction.status === AUCTION_STATUS.ACTIVE && auction.expiresAt > new Date()) {
+  if (
+    auction.status === AUCTION_STATUS.ACTIVE &&
+    auction.expiresAt > new Date()
+  ) {
     return interaction.editReply(
       makeEphemeral(
         buildErrorContainerV2({
@@ -784,7 +837,8 @@ async function handleWinnerClaim(interaction, auction, currencyEmoji) {
   return interaction.editReply(
     buildContainerV2({
       accentColorHex: ui.getColor("success"),
-      description: "Lelang telah diselesaikan! Pemenang menerima barang, dan uang telah dikirimkan ke penjual.",
+      description:
+        "Lelang telah diselesaikan! Pemenang menerima barang, dan uang telah dikirimkan ke penjual.",
     }),
   );
 }

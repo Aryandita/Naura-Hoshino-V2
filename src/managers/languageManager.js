@@ -126,7 +126,9 @@ class LanguageManager {
       if (!fs.existsSync(file)) return null;
       return JSON.parse(fs.readFileSync(file, "utf8"));
     } catch (error) {
-      logger.error(`[LanguageManager] Failed to read ${file}: ${error.message}`);
+      logger.error(
+        `[LanguageManager] Failed to read ${file}: ${error.message}`,
+      );
       return null;
     }
   }

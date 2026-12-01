@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Neural Chat & AI Companion | Naura OS</title>
-    <meta name="description" content="Naura Hoshino AI Neural Chat Terminal with multi-tier routing (OpenRouter Free Cascade & VIP Ultra Fast Gemini/Groq)." />
+    <meta
+      name="description"
+      content="Naura Hoshino AI Neural Chat Terminal with multi-tier routing (OpenRouter Free Cascade & VIP Ultra Fast Gemini/Groq)."
+    />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,7 +40,9 @@
         display: flex;
         flex-direction: column;
         backdrop-filter: blur(20px);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(244, 114, 182, 0.08);
+        box-shadow:
+          0 20px 50px rgba(0, 0, 0, 0.45),
+          0 0 30px rgba(244, 114, 182, 0.08);
       }
 
       .chat-terminal-header {
@@ -213,7 +218,9 @@
         font-size: 13px;
         color: var(--text-primary);
         outline: none;
-        transition: border-color var(--t-fast), box-shadow var(--t-fast);
+        transition:
+          border-color var(--t-fast),
+          box-shadow var(--t-fast);
       }
 
       .chat-input-field:focus {
@@ -233,7 +240,9 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        transition: transform var(--t-fast), box-shadow var(--t-fast);
+        transition:
+          transform var(--t-fast),
+          box-shadow var(--t-fast);
         flex-shrink: 0;
       }
 
@@ -258,13 +267,21 @@
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
           <div class="sidebar-logo-icon">
-            <img src="/assets/core/avatar.png" alt="Naura" onerror="this.src='/assets/core/avatar.png'" />
+            <img
+              src="/assets/core/avatar.png"
+              alt="Naura"
+              onerror="this.src = '/assets/core/avatar.png'"
+            />
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
             <div class="sidebar-brand-sub">v2.5.0 · Online</div>
           </div>
-          <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu">
+          <button
+            class="sidebar-close-btn"
+            id="sidebarCloseBtn"
+            aria-label="Tutup menu"
+          >
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -274,16 +291,29 @@
           <div class="nav-group">
             <div class="nav-group-label">Overview</div>
             <a href="/" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-gauge-high"></i
+              ></span>
               <span>Dashboard</span>
             </a>
             <a href="/src/pages/chat.html" class="nav-item active">
-              <span class="nav-icon"><i class="fa-solid fa-robot" style="color:var(--primary);"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-robot" style="color: var(--primary)"></i
+              ></span>
               <span>AI Chat Terminal</span>
-              <span class="nav-badge" style="background:rgba(244,114,182,0.2);color:var(--primary);">AI</span>
+              <span
+                class="nav-badge"
+                style="
+                  background: rgba(244, 114, 182, 0.2);
+                  color: var(--primary);
+                "
+                >AI</span
+              >
             </a>
             <a href="/lounge" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-wand-magic-sparkles"></i
+              ></span>
               <span>3D AI Lounge</span>
             </a>
             <a href="/status" class="nav-item">
@@ -309,7 +339,9 @@
               <span>Economy</span>
             </a>
             <a href="/topology" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-network-wired"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-network-wired"></i
+              ></span>
               <span>Guild Topology</span>
             </a>
           </div>
@@ -322,7 +354,9 @@
               <span>Music Hub</span>
             </a>
             <a href="/soundboard" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-volume-high"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-volume-high"></i
+              ></span>
               <span>Soundboard</span>
             </a>
             <a href="/jam" class="nav-item">
@@ -330,7 +364,9 @@
               <span>Jam Session</span>
             </a>
             <a href="/karaoke" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-microphone"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-microphone"></i
+              ></span>
               <span>Karaoke</span>
             </a>
           </div>
@@ -339,11 +375,15 @@
           <div class="nav-group">
             <div class="nav-group-label">Naura Wilds RPG</div>
             <a href="/world" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-earth-americas"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-earth-americas"></i
+              ></span>
               <span>World Map</span>
             </a>
             <a href="/survival-map" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-map-location-dot"></i
+              ></span>
               <span>Survival Map</span>
             </a>
             <a href="/activity" class="nav-item">
@@ -364,7 +404,9 @@
               <span>Welcomer Card</span>
             </a>
             <a href="/builder" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-wand-magic"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-wand-magic"></i
+              ></span>
               <span>Embed Builder</span>
             </a>
           </div>
@@ -372,7 +414,11 @@
 
         <div class="sidebar-user-panel">
           <div class="sidebar-user-card">
-            <img src="/assets/core/avatar.png" alt="User" class="sidebar-user-avatar" />
+            <img
+              src="/assets/core/avatar.png"
+              alt="User"
+              class="sidebar-user-avatar"
+            />
             <div class="sidebar-user-info">
               <div class="sidebar-user-name">Guest Sensei</div>
               <div class="sidebar-user-role">Member Naura OS</div>
@@ -385,13 +431,18 @@
       <div class="main-content">
         <header class="top-header">
           <div class="header-left">
-            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle menu">
+            <button
+              class="hamburger-btn"
+              id="hamburgerBtn"
+              aria-label="Toggle menu"
+            >
               <i class="fa-solid fa-bars"></i>
             </button>
             <div>
               <div class="page-title">Neural AI Chat Terminal</div>
               <div class="breadcrumb">
-                <span>Naura OS</span><span class="breadcrumb-sep">/</span><span>AI Chat</span>
+                <span>Naura OS</span><span class="breadcrumb-sep">/</span
+                ><span>AI Chat</span>
               </div>
             </div>
           </div>
@@ -415,12 +466,21 @@
               <div class="chat-terminal-header">
                 <div class="chat-terminal-identity">
                   <div class="chat-avatar-frame">
-                    <img src="/assets/Naura_Expression/Happy.png" id="chatMascotAvatar" alt="Naura" onerror="this.src='/assets/core/avatar.png'" />
+                    <img
+                      src="/assets/Naura_Expression/Happy.png"
+                      id="chatMascotAvatar"
+                      alt="Naura"
+                      onerror="this.src = '/assets/core/avatar.png'"
+                    />
                   </div>
                   <div>
                     <div class="chat-identity-title">
                       Naura Hoshino AI
-                      <span class="badge badge-green" style="font-size:10px;padding:1px 6px;">● Online</span>
+                      <span
+                        class="badge badge-green"
+                        style="font-size: 10px; padding: 1px 6px"
+                        >● Online</span
+                      >
                     </div>
                     <div class="chat-identity-sub" id="chatEngineStatus">
                       Siap mendampingi aktivitas server dan petualanganmu 🌸✨
@@ -440,7 +500,9 @@
               <div class="chat-stream-box" id="chatStreamBox">
                 <div class="chat-message-row is-bot">
                   <div class="chat-message-bubble">
-                    Halo Sensei! Aku Naura Hoshino, asisten cerdas dan pendamping petualanganmu. Tanyakan apa saja seputar server, ekonomi, musik, strategi survival, atau obrolan santai! 🌸✨
+                    Halo Sensei! Aku Naura Hoshino, asisten cerdas dan
+                    pendamping petualanganmu. Tanyakan apa saja seputar server,
+                    ekonomi, musik, strategi survival, atau obrolan santai! 🌸✨
                   </div>
                   <div class="chat-message-meta">
                     <i class="fa-solid fa-robot"></i> Naura AI · Baru saja
@@ -450,13 +512,54 @@
 
               <!-- Quick Prompt Action Chips -->
               <div class="chat-chips-bar" id="chatChipsBar">
-                <button type="button" class="chat-prompt-chip" data-prompt="👋 Halo Naura!">👋 Sapa Naura</button>
-                <button type="button" class="chat-prompt-chip" data-prompt="⚡ Cek status bot dan sistem telemetri">⚡ Status Sistem</button>
-                <button type="button" class="chat-prompt-chip" data-prompt="📈 Bagaimana strategi cuan ekonomi dan bursa saham NC?">📈 Strategi Cuan</button>
-                <button type="button" class="chat-prompt-chip" data-prompt="🌲 Rekomendasikan lokasi berburu dan foraging di Naura Wilds">🌲 Foraging Wilds</button>
-                <button type="button" class="chat-prompt-chip" data-prompt="🎵 Rekomendasikan playlist santai Lavalink hari ini">🎵 Musik Santai</button>
-                <button type="button" class="chat-prompt-chip" data-prompt="🎲 Lempar dadu hoki hari ini dong!">🎲 Dadu Hoki</button>
-                <a href="/lounge" class="chat-prompt-chip" style="text-decoration:none;">🎭 Buka 3D Lounge</a>
+                <button
+                  type="button"
+                  class="chat-prompt-chip"
+                  data-prompt="👋 Halo Naura!"
+                >
+                  👋 Sapa Naura
+                </button>
+                <button
+                  type="button"
+                  class="chat-prompt-chip"
+                  data-prompt="⚡ Cek status bot dan sistem telemetri"
+                >
+                  ⚡ Status Sistem
+                </button>
+                <button
+                  type="button"
+                  class="chat-prompt-chip"
+                  data-prompt="📈 Bagaimana strategi cuan ekonomi dan bursa saham NC?"
+                >
+                  📈 Strategi Cuan
+                </button>
+                <button
+                  type="button"
+                  class="chat-prompt-chip"
+                  data-prompt="🌲 Rekomendasikan lokasi berburu dan foraging di Naura Wilds"
+                >
+                  🌲 Foraging Wilds
+                </button>
+                <button
+                  type="button"
+                  class="chat-prompt-chip"
+                  data-prompt="🎵 Rekomendasikan playlist santai Lavalink hari ini"
+                >
+                  🎵 Musik Santai
+                </button>
+                <button
+                  type="button"
+                  class="chat-prompt-chip"
+                  data-prompt="🎲 Lempar dadu hoki hari ini dong!"
+                >
+                  🎲 Dadu Hoki
+                </button>
+                <a
+                  href="/lounge"
+                  class="chat-prompt-chip"
+                  style="text-decoration: none"
+                  >🎭 Buka 3D Lounge</a
+                >
               </div>
 
               <!-- Input Area -->
@@ -486,7 +589,11 @@
           <span class="mn-icon"><i class="fa-solid fa-gauge-high"></i></span>
           <span class="mn-label">Dashboard</span>
         </a>
-        <a href="/src/pages/chat.html" class="mobile-nav-item active" data-group="chat">
+        <a
+          href="/src/pages/chat.html"
+          class="mobile-nav-item active"
+          data-group="chat"
+        >
           <span class="mn-icon"><i class="fa-solid fa-robot"></i></span>
           <span class="mn-label">AI Chat</span>
         </a>
@@ -510,6 +617,6 @@
 
     <!-- Chat Page Script -->
     <script type="module" src="/src/js/chatPage.js"></script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

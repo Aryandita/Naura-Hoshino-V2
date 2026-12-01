@@ -1,7 +1,10 @@
 "use strict";
 
 const arenaSubcommand = require("../../../plugin/survival/subcommands/arena");
-const { adaptSurvivalInteraction, stopMessageCollector } = require("../../survival/helpers/survivalContext");
+const {
+  adaptSurvivalInteraction,
+  stopMessageCollector,
+} = require("../../survival/helpers/survivalContext");
 
 module.exports = [
   {

@@ -43,7 +43,8 @@ test("aiDjManager: Signature Audio Greeting toggle dan generation", async () => 
   const origIsConfigured = fishAudioService.isConfigured;
 
   fishAudioService.isConfigured = () => true;
-  fishAudioService.generateSpeech = async () => Buffer.from("fake_mp3_audio_signature_bytes");
+  fishAudioService.generateSpeech = async () =>
+    Buffer.from("fake_mp3_audio_signature_bytes");
 
   try {
     const userId = "test-vip-user-999";
@@ -120,7 +121,10 @@ test("aiDjManager: generateDjScript formats persona pronouns cleanly without 'Ka
     "id",
   );
   assert.ok(result.script.includes("kamu"));
-  assert.ok(!result.script.includes("Kak kamu"), "Tidak boleh mengeja 'Kak kamu'");
+  assert.ok(
+    !result.script.includes("Kak kamu"),
+    "Tidak boleh mengeja 'Kak kamu'",
+  );
 
   const kuudereRes = aiDjManager.generateDjScript(
     { title: "Teh Hijau", author: "Tulus" },
@@ -129,16 +133,25 @@ test("aiDjManager: generateDjScript formats persona pronouns cleanly without 'Ka
     "id",
   );
   assert.ok(kuudereRes.script.includes("dia"));
-  assert.ok(!kuudereRes.script.includes("Kak dia"), "Tidak boleh mengeja 'Kak dia'");
+  assert.ok(
+    !kuudereRes.script.includes("Kak dia"),
+    "Tidak boleh mengeja 'Kak dia'",
+  );
 });
 
 test("aiDjManager: saveLocalIntroAudio creates file in intro directory", () => {
   const fs = require("fs");
   const testBuffer = Buffer.from("fake_intro_audio_bytes");
-  const filePath = aiDjManager.saveLocalIntroAudio(testBuffer, "test_track_123");
+  const filePath = aiDjManager.saveLocalIntroAudio(
+    testBuffer,
+    "test_track_123",
+  );
 
   try {
-    assert.ok(fs.existsSync(filePath), "File intro lokal harus berhasil dibuat");
+    assert.ok(
+      fs.existsSync(filePath),
+      "File intro lokal harus berhasil dibuat",
+    );
     assert.ok(filePath.includes("intro"), "Path harus berada di folder intro");
     const readBack = fs.readFileSync(filePath);
     assert.deepEqual(readBack, testBuffer);
@@ -148,6 +161,3 @@ test("aiDjManager: saveLocalIntroAudio creates file in intro directory", () => {
     }
   }
 });
-
-
-

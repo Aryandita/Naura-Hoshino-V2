@@ -185,7 +185,10 @@ test("Dashboard API Route - GET /automations/pipelines returns structured pipeli
       layer.route.path === "/automations/pipelines" &&
       layer.route.methods.get,
   );
-  assert.ok(pipelineRoute, "Endpoint GET /automations/pipelines harus terdaftar");
+  assert.ok(
+    pipelineRoute,
+    "Endpoint GET /automations/pipelines harus terdaftar",
+  );
 
   let responseData = null;
   let statusCode = 200;
@@ -263,27 +266,56 @@ test("Dashboard API Modular Router - All sub-module endpoints are registered on 
 
   // Telemetry routes
   assert.ok(paths.includes("/health"), "Harus memuat /health");
-  assert.ok(paths.includes("/realtime/overview"), "Harus memuat /realtime/overview");
-  assert.ok(paths.includes("/topology/status"), "Harus memuat /topology/status");
+  assert.ok(
+    paths.includes("/realtime/overview"),
+    "Harus memuat /realtime/overview",
+  );
+  assert.ok(
+    paths.includes("/topology/status"),
+    "Harus memuat /topology/status",
+  );
 
   // Economy routes
-  assert.ok(paths.includes("/economy/deposit"), "Harus memuat /economy/deposit");
-  assert.ok(paths.includes("/economy/withdraw"), "Harus memuat /economy/withdraw");
-  assert.ok(paths.includes("/economy/transfer"), "Harus memuat /economy/transfer");
-  assert.ok(paths.includes("/realtime/leaderboard"), "Harus memuat /realtime/leaderboard");
+  assert.ok(
+    paths.includes("/economy/deposit"),
+    "Harus memuat /economy/deposit",
+  );
+  assert.ok(
+    paths.includes("/economy/withdraw"),
+    "Harus memuat /economy/withdraw",
+  );
+  assert.ok(
+    paths.includes("/economy/transfer"),
+    "Harus memuat /economy/transfer",
+  );
+  assert.ok(
+    paths.includes("/realtime/leaderboard"),
+    "Harus memuat /realtime/leaderboard",
+  );
 
   // Music routes
   assert.ok(paths.includes("/music/state"), "Harus memuat /music/state");
   assert.ok(paths.includes("/music/control"), "Harus memuat /music/control");
 
-  // Activity routes
+  // Naura Wilds dan Arcade
   assert.ok(paths.includes("/chat"), "Harus memuat /chat");
-  assert.ok(paths.includes("/activity/manifest"), "Harus memuat /activity/manifest");
+  assert.ok(paths.includes("/activity/auth"), "Harus memuat /activity/auth");
   assert.ok(paths.includes("/arcade/claim"), "Harus memuat /arcade/claim");
 
   // Admin routes
-  assert.ok(paths.includes("/discord/token"), "Harus memuat /discord/token");
+  assert.ok(paths.includes("/discord/entitlements/webhook"));
+  for (const path of [
+    "/discord/token",
+    "/activity/manifest",
+    "/activity/social-radar",
+    "/activity/coop-invite",
+    "/activity/party-matchmake",
+  ]) {
+    assert.ok(!paths.includes(path), `${path} sudah dihapus dari dashboard`);
+  }
   assert.ok(paths.includes("/push/subscribe"), "Harus memuat /push/subscribe");
-  assert.ok(paths.includes("/admin/flush-cache"), "Harus memuat /admin/flush-cache");
+  assert.ok(
+    paths.includes("/admin/flush-cache"),
+    "Harus memuat /admin/flush-cache",
+  );
 });
-

@@ -23,16 +23,12 @@ addProfileGroup(builder);
 
 // Subcommand cepat untuk menu aksi cepat (Quick Action Menu)
 builder.addSubcommand((sub) =>
-  sub
-    .setName("quick")
-    .setDescription("Menu aksi cepat survival"),
+  sub.setName("quick").setDescription("Menu aksi cepat survival"),
 );
 
 // Command Center Hub
 builder.addSubcommand((sub) =>
-  sub
-    .setName("hub")
-    .setDescription("Buka Command Center Survival"),
+  sub.setName("hub").setDescription("Buka Command Center Survival"),
 );
 
 // Sistem Quest Harian
@@ -112,10 +108,7 @@ builder.addSubcommand((sub) =>
     .setName("raidplan")
     .setDescription("Analisis party raid")
     .addStringOption((opt) =>
-      opt
-        .setName("boss")
-        .setDescription("Nama boss target")
-        .setRequired(false),
+      opt.setName("boss").setDescription("Nama boss target").setRequired(false),
     ),
 );
 
@@ -125,25 +118,31 @@ const { data } = optimizeCommandBuilder(builder, 0, 36);
 async function handleRoamAutocomplete(interaction) {
   const focusedOption = interaction.options.getFocused(true);
   const aksi = interaction.options.getString("aksi");
-  
+
   if (!focusedOption || !aksi) return [];
 
   const userId = interaction.user.id;
   const survival = await cacheManager.getUserSurvival(userId).catch(() => null);
   const rawLocation = survival?.currentLocation || "desa_sukamaju";
-  
+
   // Normalisasi lokasi (sama seperti di roam.js)
-  let currentArea = rawLocation.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+  let currentArea = rawLocation
+    .toLowerCase()
+    .replace(/\s+/g, "_")
+    .replace(/[^a-z0-9_]/g, "");
   if (!ROAM_LOCATIONS[currentArea]) {
     for (const key of Object.keys(ROAM_LOCATIONS)) {
-      if (key.includes(currentArea) || currentArea.includes(key.replace(/_/g, ""))) {
+      if (
+        key.includes(currentArea) ||
+        currentArea.includes(key.replace(/_/g, ""))
+      ) {
         currentArea = key;
         break;
       }
     }
     if (!ROAM_LOCATIONS[currentArea]) currentArea = "desa_sukamaju";
   }
-  
+
   const areaData = ROAM_LOCATIONS[currentArea];
 
   if (!areaData) return [];
@@ -152,15 +151,18 @@ async function handleRoamAutocomplete(interaction) {
 
   if (focusedOption.name === "lokasi") {
     const locations = Object.values(areaData.locations)
-      .filter(loc => {
+      .filter((loc) => {
         if (aksi === "work") return loc.workAvailable;
         if (aksi === "shop") return loc.type === "shop";
         return true;
       })
-      .filter(loc => loc.name.toLowerCase().includes(query))
+      .filter((loc) => loc.name.toLowerCase().includes(query))
       .slice(0, 25)
-      .map(loc => ({ name: `${loc.name} (${loc.type.toUpperCase()})`, value: loc.id }));
-    
+      .map((loc) => ({
+        name: `${loc.name} (${loc.type.toUpperCase()})`,
+        value: loc.id,
+      }));
+
     return locations;
   }
 
@@ -171,15 +173,15 @@ async function handleRoamAutocomplete(interaction) {
         allItems.push(...loc.shopItems);
       }
     }
-    
+
     const filtered = allItems
-      .filter(item => item.itemId.toLowerCase().includes(query))
+      .filter((item) => item.itemId.toLowerCase().includes(query))
       .slice(0, 25)
-      .map(item => ({ 
-        name: `${item.itemId} - ${item.price} ${currency.emojiOf(areaData.currency)} ${currency.nameOf(areaData.currency)}`, 
-        value: item.itemId 
+      .map((item) => ({
+        name: `${item.itemId} - ${item.price} ${currency.emojiOf(areaData.currency)} ${currency.nameOf(areaData.currency)}`,
+        value: item.itemId,
       }));
-    
+
     return filtered;
   }
 

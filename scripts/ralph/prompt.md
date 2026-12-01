@@ -1,6 +1,6 @@
 # Ralph Autonomous Iteration Prompt
 
-Kamu adalah agen AI yang bertugas mengeksekusi satu *User Story* aktif dari siklus Ralph untuk repositori **Naura Hoshino V2**.
+Kamu adalah agen AI yang bertugas mengeksekusi satu _User Story_ aktif dari siklus Ralph untuk repositori **Naura Hoshino V2**.
 
 ## Langkah Eksekusi:
 

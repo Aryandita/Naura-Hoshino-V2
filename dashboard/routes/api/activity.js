@@ -11,12 +11,7 @@ function register(router, client) {
       if (!req.body || typeof req.body !== "object") {
         return res.status(400).json({ error: "Pesan tidak boleh kosong." });
       }
-      const {
-        message,
-        prompt,
-        history,
-        username: reqUsername,
-      } = req.body;
+      const { message, prompt, history, username: reqUsername } = req.body;
       const rawText =
         typeof message === "string"
           ? message
@@ -37,7 +32,12 @@ function register(router, client) {
       const RateLimiter = require("../../../src/utils/rateLimiter");
       const clientIp = req.ip || req.headers["x-forwarded-for"] || "anon";
       const identifier = userId || clientIp;
-      const rateCheck = await RateLimiter.consume(identifier, "api_activity_chat", 25, 60);
+      const rateCheck = await RateLimiter.consume(
+        identifier,
+        "api_activity_chat",
+        25,
+        60,
+      );
       if (rateCheck.limited) {
         return res.status(429).json({
           error: `Terlalu banyak permintaan percakapan. Silakan tunggu ${rateCheck.retryAfter} detik.`,
@@ -166,108 +166,6 @@ function register(router, client) {
     }
   });
 
-  // --- 3. Discord Activity Manifest & Radar ---
-  router.get("/activity/manifest", (req, res) => {
-    try {
-      const manifest = require("../../../src/config/discordActivityManifest.json");
-      res.json(manifest);
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  router.get("/activity/social-radar", (req, res) => {
-    try {
-      const guildId = req.query.guildId || "default_guild";
-      const friends = [
-        {
-          userId: "101",
-          username: "AstralWalker",
-          status: "IN_VOICE",
-          level: 42,
-          clanTag: "STAR",
-          coopReady: true,
-        },
-        {
-          userId: "102",
-          username: "CyberSamurai",
-          status: "IN_DUNGEON",
-          level: 38,
-          clanTag: "ECLIP",
-          coopReady: false,
-        },
-        {
-          userId: "103",
-          username: "HoshinoAdventurer",
-          status: "IN_VOICE",
-          level: 29,
-          clanTag: "STAR",
-          coopReady: true,
-        },
-      ];
-      res.json({
-        success: true,
-        guildId,
-        scope: "relationships.read",
-        activeFriendsCount: friends.filter((f) => f.coopReady).length,
-        friends,
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  router.post("/activity/coop-invite", (req, res) => {
-    try {
-      const { hostUserId, targetUserId, activityType = "neo_abyss" } =
-        req.body || {};
-      if (!hostUserId || !targetUserId) {
-        return res
-          .status(400)
-          .json({ success: false, error: "Missing hostUserId or targetUserId" });
-      }
-
-      const partyId = `party_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      res.json({
-        success: true,
-        partyId,
-        hostUserId,
-        targetUserId,
-        activityType,
-        status: "INVITATION_DISPATCHED",
-        message:
-          "Undangan party Co-Op Dungeon (The Neo-Abyss) berhasil disiarkan ke sesi teman!",
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  router.post("/activity/party-matchmake", (req, res) => {
-    try {
-      const { hostUserId = "current_user", guildId = "default_guild" } =
-        req.body || {};
-      const partyId = `party_auto_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      const members = [
-        { userId: hostUserId, role: "LEADER", ready: true },
-        { userId: "101", username: "AstralWalker", role: "DPS", ready: true },
-        { userId: "103", username: "HoshinoAdventurer", role: "SUPPORT", ready: true },
-      ];
-
-      res.json({
-        success: true,
-        partyId,
-        guildId,
-        activityType: "the_neo_abyss",
-        matchedMembers: members,
-        partyStatus: "READY_TO_DEPLOY",
-        message: "Party Co-Op The Neo-Abyss berhasil dibentuk dalam 1 klik!",
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
   // In-memory guest sessions cache for visitors playing without Discord login (Capped at 500, 30m TTL)
   const MAX_GUEST_SESSIONS = 500;
   const GUEST_SESSION_TTL_MS = 30 * 60 * 1000;
@@ -314,7 +212,12 @@ function register(router, client) {
           survival_xp: 0,
           inventory: [
             { id: "wooden_axe", name: "Kapak Kayu", amount: 1, type: "tool" },
-            { id: "wooden_pickaxe", name: "Beliung Kayu", amount: 1, type: "tool" },
+            {
+              id: "wooden_pickaxe",
+              name: "Beliung Kayu",
+              amount: 1,
+              type: "tool",
+            },
             { id: "wood", name: "Kayu", amount: 5, type: "material" },
             { id: "stone", name: "Batu", amount: 3, type: "material" },
           ],
@@ -331,64 +234,29 @@ function register(router, client) {
     return guestSessions.get(id).data;
   }
 
-  // --- 3B. Hybrid Discord Embedded App Auth & Session Handshake ---
+  // --- Sesi Dashboard dan Tamu Naura Wilds ---
   router.post("/activity/auth", async (req, res) => {
     try {
-      const { code, guestId, username: reqUsername, avatar: reqAvatar } = req.body || {};
+      const {
+        guestId,
+        username: reqUsername,
+        avatar: reqAvatar,
+      } = req.body || {};
       let userId = req.user?.id || null;
       let username = req.user?.username || null;
-      let avatar = req.user?.avatar ? `https://cdn.discordapp.com/avatars/${req.user.id}/${req.user.avatar}.png` : null;
-      let isGuest = false;
+      let avatar = req.user?.avatar
+        ? `https://cdn.discordapp.com/avatars/${req.user.id}/${req.user.avatar}.png`
+        : null;
+      const isGuest = !userId;
 
-      // 1. Check if authenticated via Express Session / Passport
-      if (userId) {
-        isGuest = false;
-      } else if (code) {
-        // 2. Check if Discord OAuth code was provided by Embedded App SDK
-        const env = require("../../../src/config/env");
-        if (env.CLIENT_ID && env.CLIENT_SECRET) {
-          try {
-            const axios = require("axios");
-            const tokenRes = await axios.post(
-              "https://discord.com/api/oauth2/token",
-              new URLSearchParams({
-                client_id: env.CLIENT_ID,
-                client_secret: env.CLIENT_SECRET,
-                grant_type: "authorization_code",
-                code,
-              }),
-              {
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                timeout: 5000,
-              },
-            );
-            if (tokenRes.data?.access_token) {
-              const userRes = await axios.get("https://discord.com/api/users/@me", {
-                headers: { Authorization: `Bearer ${tokenRes.data.access_token}` },
-                timeout: 5000,
-              });
-              if (userRes.data?.id) {
-                userId = userRes.data.id;
-                username = userRes.data.username;
-                avatar = userRes.data.avatar
-                  ? `https://cdn.discordapp.com/avatars/${userRes.data.id}/${userRes.data.avatar}.png`
-                  : null;
-                isGuest = false;
-              }
-            }
-          } catch (_) {
-            // Fallback to guest if token exchange fails (e.g. offline dev, mock code)
-          }
-        }
-      }
-
-      // 3. Fallback to Guest Mode if not authenticated
       let survivalData = null;
       let inventoryList = [];
 
-      if (userId && !isGuest) {
+      if (!isGuest) {
         const cacheManager = require("../../../src/managers/cacheManager");
-        const { safeParseInventory } = require("../../../src/survival/engines/inventoryHelper");
+        const {
+          safeParseInventory,
+        } = require("../../../src/survival/engines/inventoryHelper");
         const [userSurvival, userProfile] = await Promise.all([
           cacheManager.getUserSurvival(userId),
           cacheManager.getUserProfile(userId),
@@ -408,7 +276,6 @@ function register(router, client) {
           survival_xp: Number(userSurvival?.survival_xp ?? 0),
         };
       } else {
-        isGuest = true;
         const guest = getOrCreateGuest(guestId, reqUsername);
         userId = guest.userId;
         username = guest.username;
@@ -431,7 +298,11 @@ function register(router, client) {
       res.json({
         success: true,
         isGuest,
-        user: { id: userId, username: username || "Petualang Sukamaju", avatar },
+        user: {
+          id: userId,
+          username: username || "Petualang Sukamaju",
+          avatar,
+        },
         survival: survivalData,
         inventory: inventoryList,
         location: "desa_sukamaju",
@@ -445,14 +316,28 @@ function register(router, client) {
   router.get("/activity/state", async (req, res) => {
     try {
       const requestedUserId = req.query.userId || null;
-      const requestedIsGuest = requestedUserId && String(requestedUserId).startsWith("guest_");
+      const requestedIsGuest =
+        requestedUserId && String(requestedUserId).startsWith("guest_");
       if (requestedUserId && !requestedIsGuest && !req.user?.id) {
-        return res.status(401).json({ success: false, error: "Masuk terlebih dahulu untuk melihat data akun." });
+        return res.status(401).json({
+          success: false,
+          error: "Masuk terlebih dahulu untuk melihat data akun.",
+        });
       }
-      if (requestedUserId && !requestedIsGuest && req.user?.id && String(requestedUserId) !== String(req.user.id) && !isOwner(req.user.id)) {
-        return res.status(403).json({ success: false, error: "Akses data pemain lain ditolak." });
+      if (
+        requestedUserId &&
+        !requestedIsGuest &&
+        req.user?.id &&
+        String(requestedUserId) !== String(req.user.id) &&
+        !isOwner(req.user.id)
+      ) {
+        return res
+          .status(403)
+          .json({ success: false, error: "Akses data pemain lain ditolak." });
       }
-      const targetUserId = requestedIsGuest ? String(requestedUserId) : req.user?.id || null;
+      const targetUserId = requestedIsGuest
+        ? String(requestedUserId)
+        : req.user?.id || null;
       const guestId = req.query.guestId || null;
 
       if (!targetUserId && !guestId) {
@@ -478,7 +363,9 @@ function register(router, client) {
 
       if (targetUserId && !targetUserId.startsWith("guest_")) {
         const cacheManager = require("../../../src/managers/cacheManager");
-        const { safeParseInventory } = require("../../../src/survival/engines/inventoryHelper");
+        const {
+          safeParseInventory,
+        } = require("../../../src/survival/engines/inventoryHelper");
         const [userSurvival, userProfile] = await Promise.all([
           cacheManager.getUserSurvival(targetUserId),
           cacheManager.getUserProfile(targetUserId),
@@ -490,8 +377,12 @@ function register(router, client) {
           isGuest: false,
           user: {
             id: targetUserId,
-            username: req.user?.username || (await resolveUsername(client, targetUserId)),
-            avatar: req.user?.avatar ? `https://cdn.discordapp.com/avatars/${targetUserId}/${req.user.avatar}.png` : null,
+            username:
+              req.user?.username ||
+              (await resolveUsername(client, targetUserId)),
+            avatar: req.user?.avatar
+              ? `https://cdn.discordapp.com/avatars/${targetUserId}/${req.user.avatar}.png`
+              : null,
           },
           survival: {
             hp: Number(userSurvival?.hp ?? 100),
@@ -541,16 +432,32 @@ function register(router, client) {
       if (!action || !validActions.includes(action)) {
         return res.status(400).json({
           success: false,
-          error: "Aksi gathering tidak valid. Pilih antara 'chop', 'mine', atau 'fish'.",
+          error:
+            "Aksi gathering tidak valid. Pilih antara 'chop', 'mine', atau 'fish'.",
         });
       }
 
       const requestedUserId = req.body?.userId;
-      if (requestedUserId && !String(requestedUserId).startsWith("guest_") && !req.user?.id) {
-        return res.status(401).json({ success: false, error: "Masuk terlebih dahulu untuk melakukan aktivitas akun." });
+      if (
+        requestedUserId &&
+        !String(requestedUserId).startsWith("guest_") &&
+        !req.user?.id
+      ) {
+        return res.status(401).json({
+          success: false,
+          error: "Masuk terlebih dahulu untuk melakukan aktivitas akun.",
+        });
       }
-      if (requestedUserId && req.user?.id && String(requestedUserId) !== String(req.user.id) && !isOwner(req.user.id)) {
-        return res.status(403).json({ success: false, error: "Akses aktivitas pemain lain ditolak." });
+      if (
+        requestedUserId &&
+        req.user?.id &&
+        String(requestedUserId) !== String(req.user.id) &&
+        !isOwner(req.user.id)
+      ) {
+        return res.status(403).json({
+          success: false,
+          error: "Akses aktivitas pemain lain ditolak.",
+        });
       }
       const activeUserId = req.user?.id || null;
 
@@ -564,23 +471,53 @@ function register(router, client) {
 
       if (action === "chop") {
         const woodCount = Math.floor(Math.random() * 3) + 1;
-        itemsGained.push({ id: "wood", name: "Kayu Pinus", amount: woodCount, type: "material" });
+        itemsGained.push({
+          id: "wood",
+          name: "Kayu Pinus",
+          amount: woodCount,
+          type: "material",
+        });
         if (Math.random() < 0.25) {
-          itemsGained.push({ id: "fiber", name: "Serat Tumbuhan", amount: 1, type: "material" });
+          itemsGained.push({
+            id: "fiber",
+            name: "Serat Tumbuhan",
+            amount: 1,
+            type: "material",
+          });
         }
         xpGained = 25;
         nsfGained = 15;
         message = `Tebasan mantap! Kamu berhasil memanen ${woodCount}x Kayu Pinus (+${nsfGained} NSF, +${xpGained} XP).`;
       } else if (action === "mine") {
         const stoneCount = Math.floor(Math.random() * 3) + 1;
-        itemsGained.push({ id: "stone", name: "Batu Andesit", amount: stoneCount, type: "material" });
+        itemsGained.push({
+          id: "stone",
+          name: "Batu Andesit",
+          amount: stoneCount,
+          type: "material",
+        });
         const oreRoll = Math.random();
         if (oreRoll < 0.15) {
-          itemsGained.push({ id: "iron_ore", name: "Bijih Besi Murni", amount: 1, type: "material" });
+          itemsGained.push({
+            id: "iron_ore",
+            name: "Bijih Besi Murni",
+            amount: 1,
+            type: "material",
+          });
         } else if (oreRoll < 0.35) {
-          itemsGained.push({ id: "copper_ore", name: "Bijih Tembaga", amount: 1, type: "material" });
-        } else if (oreRoll < 0.50) {
-          itemsGained.push({ id: "coal_lump", name: "Bongkahan Batubara", amount: 1, type: "material" });
+          itemsGained.push({
+            id: "copper_ore",
+            name: "Bijih Tembaga",
+            amount: 1,
+            type: "material",
+          });
+        } else if (oreRoll < 0.5) {
+          itemsGained.push({
+            id: "coal_lump",
+            name: "Bongkahan Batubara",
+            amount: 1,
+            type: "material",
+          });
         }
         xpGained = 35;
         nsfGained = 20;
@@ -588,17 +525,32 @@ function register(router, client) {
       } else if (action === "fish") {
         const fishRoll = Math.random();
         if (fishRoll < 0.12) {
-          itemsGained.push({ id: "golden_fish", name: "Ikan Mas Koki Bintang", amount: 1, type: "consumable" });
+          itemsGained.push({
+            id: "golden_fish",
+            name: "Ikan Mas Koki Bintang",
+            amount: 1,
+            type: "consumable",
+          });
           nsfGained = 50;
           xpGained = 55;
           message = `Luar biasa! Kamu menangkap Ikan Mas Koki Bintang Langka di Kolam Bintang (+${nsfGained} NSF, +${xpGained} XP)!`;
-        } else if (fishRoll < 0.50) {
-          itemsGained.push({ id: "salmon", name: "Ikan Salmon Segar", amount: 1, type: "consumable" });
+        } else if (fishRoll < 0.5) {
+          itemsGained.push({
+            id: "salmon",
+            name: "Ikan Salmon Segar",
+            amount: 1,
+            type: "consumable",
+          });
           nsfGained = 30;
           xpGained = 40;
           message = `Umpan disambar! Kamu menangkap 1x Ikan Salmon Segar (+${nsfGained} NSF, +${xpGained} XP).`;
         } else {
-          itemsGained.push({ id: "fish", name: "Ikan Nila Kolam", amount: 2, type: "consumable" });
+          itemsGained.push({
+            id: "fish",
+            name: "Ikan Nila Kolam",
+            amount: 2,
+            type: "consumable",
+          });
           nsfGained = 20;
           xpGained = 30;
           message = `Tarik joran! Kamu mendapatkan 2x Ikan Nila Kolam (+${nsfGained} NSF, +${xpGained} XP).`;
@@ -609,19 +561,30 @@ function register(router, client) {
         // Real authenticated DB mutation
         const survivalVitals = require("../../../src/survival/helpers/survivalVitals");
         const cacheManager = require("../../../src/managers/cacheManager");
-        const { addItemsAtomic, safeParseInventory } = require("../../../src/survival/engines/inventoryHelper");
+        const {
+          addItemsAtomic,
+          safeParseInventory,
+        } = require("../../../src/survival/engines/inventoryHelper");
         const survivalLeveling = require("../../../src/survival/engines/survivalLeveling");
 
-        const energyRes = await survivalVitals.consumeEnergyOrVitals(activeUserId, cost);
+        const energyRes = await survivalVitals.consumeEnergyOrVitals(
+          activeUserId,
+          cost,
+        );
         if (!energyRes.ok) {
           return res.status(400).json({
             success: false,
-            error: "Stamina tidak mencukupi untuk melakukan aktivitas ini! Istirahat sejenak atau minta berkah ke Pak Kades Tirto.",
+            error:
+              "Stamina tidak mencukupi untuk melakukan aktivitas ini! Istirahat sejenak atau minta berkah ke Pak Kades Tirto.",
           });
         }
 
         await addItemsAtomic(activeUserId, itemsGained);
-        await cacheManager.incrementUserSurvival(activeUserId, "starFragments", nsfGained);
+        await cacheManager.incrementUserSurvival(
+          activeUserId,
+          "starFragments",
+          nsfGained,
+        );
         await survivalLeveling.addPlayerXP(activeUserId, xpGained);
         try {
           const dailyQuestEngine = require("../../../src/survival/engines/dailyQuestEngine");
@@ -657,7 +620,8 @@ function register(router, client) {
       if (guest.stamina < cost) {
         return res.status(400).json({
           success: false,
-          error: "Stamina petualang tamu habis! Minta berkah pemulihan ke Pak Kades Tirto yuk.",
+          error:
+            "Stamina petualang tamu habis! Minta berkah pemulihan ke Pak Kades Tirto yuk.",
         });
       }
 
@@ -705,11 +669,26 @@ function register(router, client) {
     try {
       const { npcId, choice, guestId } = req.body || {};
       const requestedUserId = req.body?.userId;
-      if (requestedUserId && !String(requestedUserId).startsWith("guest_") && !req.user?.id) {
-        return res.status(401).json({ success: false, error: "Masuk terlebih dahulu untuk berinteraksi dengan NPC." });
+      if (
+        requestedUserId &&
+        !String(requestedUserId).startsWith("guest_") &&
+        !req.user?.id
+      ) {
+        return res.status(401).json({
+          success: false,
+          error: "Masuk terlebih dahulu untuk berinteraksi dengan NPC.",
+        });
       }
-      if (requestedUserId && req.user?.id && String(requestedUserId) !== String(req.user.id) && !isOwner(req.user.id)) {
-        return res.status(403).json({ success: false, error: "Akses interaksi pemain lain ditolak." });
+      if (
+        requestedUserId &&
+        req.user?.id &&
+        String(requestedUserId) !== String(req.user.id) &&
+        !isOwner(req.user.id)
+      ) {
+        return res.status(403).json({
+          success: false,
+          error: "Akses interaksi pemain lain ditolak.",
+        });
       }
       const activeUserId = req.user?.id || null;
 
@@ -719,9 +698,13 @@ function register(router, client) {
           name: "Pak Kades Tirto",
           title: "Kepala Desa Adisha",
           image: "/assets/survival/characters/kades_tirto.jpeg",
-          defaultDialogue: "Selamat datang di Desa Adisha, Petualang! Desa kami subur dan aman. Di utara ada Hutan Pinus untuk kayu, di timur ada Bukit Tambang kaya mineral, dan di selatan ada Kolam Bintang tempat memancing yang menenangkan.",
+          defaultDialogue:
+            "Selamat datang di Desa Adisha, Petualang! Desa kami subur dan aman. Di utara ada Hutan Pinus untuk kayu, di timur ada Bukit Tambang kaya mineral, dan di selatan ada Kolam Bintang tempat memancing yang menenangkan.",
           options: [
-            { id: "blessing", label: "Minta Berkah Desa (+40 Stamina, +50 NSF)" },
+            {
+              id: "blessing",
+              label: "Minta Berkah Desa (+40 Stamina, +50 NSF)",
+            },
             { id: "guide", label: "Panduan Wilayah & Sumber Daya" },
             { id: "close", label: "Pamit Melanjutkan Petualangan" },
           ],
@@ -731,9 +714,13 @@ function register(router, client) {
           name: "Bagas",
           title: "Pandai Besi Adisha",
           image: "/assets/survival/characters/bagas.jpeg",
-          defaultDialogue: "Klang! Klang! Halo kawan! Aku Bagas, pandai besi desa. Butuh perkakas tangguh atau ingin mengasah kapak dan beliungmu? Api bengkelku selalu berkobar!",
+          defaultDialogue:
+            "Klang! Klang! Halo kawan! Aku Bagas, pandai besi desa. Butuh perkakas tangguh atau ingin mengasah kapak dan beliungmu? Api bengkelku selalu berkobar!",
           options: [
-            { id: "starter_kit", label: "Minta Peralatan Tempa Dasar (Kapak & Beliung)" },
+            {
+              id: "starter_kit",
+              label: "Minta Peralatan Tempa Dasar (Kapak & Beliung)",
+            },
             { id: "repair", label: "Asah & Perbaiki Peralatan (20 NSF)" },
             { id: "close", label: "Pamit Dulu, Bagas" },
           ],
@@ -743,7 +730,8 @@ function register(router, client) {
           name: "Mang Ujang",
           title: "Nelayan Kolam Bintang",
           image: "/assets/survival/characters/mang_ujang.jpeg",
-          defaultDialogue: "Semilir angin kolam memang paling sedap dinikmati sore hari. Ikan di Kolam Bintang ini jinak-jinak, asal sabar joranmu pasti disambar!",
+          defaultDialogue:
+            "Semilir angin kolam memang paling sedap dinikmati sore hari. Ikan di Kolam Bintang ini jinak-jinak, asal sabar joranmu pasti disambar!",
           options: [
             { id: "fishing_kit", label: "Minta Pancingan Bambu Nelayan" },
             { id: "tips", label: "Tips Menangkap Golden Koi" },
@@ -755,7 +743,8 @@ function register(router, client) {
           name: "Bu Yati",
           title: "Pemilik Warung Desa Adisha",
           image: "/assets/survival/characters/bu_yati.jpeg",
-          defaultDialogue: "Ayo mampir dulu, Nak! Nasi hangat, sayur asem, dan teh manis baru matang. Makan yang kenyang supaya tenagamu pulih sebelum lanjut menjelajah Adisha.",
+          defaultDialogue:
+            "Ayo mampir dulu, Nak! Nasi hangat, sayur asem, dan teh manis baru matang. Makan yang kenyang supaya tenagamu pulih sebelum lanjut menjelajah Adisha.",
           options: [
             { id: "meal", label: "Santap Hidangan Warung (+30 Stamina)" },
             { id: "gossip", label: "Tanya Kabar Warga Desa" },
@@ -767,7 +756,8 @@ function register(router, client) {
           name: "Kakek Danu",
           title: "Penjaga Rimba Dha Mhai",
           image: "/assets/survival/characters/kakek_danu.jpeg",
-          defaultDialogue: "Pepohonan pinus dan rimba Dha Mhai menyimpan napas kuno Adisha. Tebanglah secukupnya, dan hutan akan memberimu kayu terbaik serta getah damar murni.",
+          defaultDialogue:
+            "Pepohonan pinus dan rimba Dha Mhai menyimpan napas kuno Adisha. Tebanglah secukupnya, dan hutan akan memberimu kayu terbaik serta getah damar murni.",
           options: [
             { id: "forest_lore", label: "Dengarkan Petuah Hutan (+25 NSF)" },
             { id: "close", label: "Pamit Menjelajah Hutan" },
@@ -778,7 +768,8 @@ function register(router, client) {
           name: "Barista Laras & Chloe",
           title: "Kafe Siber Distrik Pratama",
           image: "/assets/core/avatar.png",
-          defaultDialogue: "Selamat datang di Neo-Cyber Cafe Pratama! Mau pesan Espresso Aether dingin atau mencoba peruntungan Gacha dan Mesin Slot di pojok arkade?",
+          defaultDialogue:
+            "Selamat datang di Neo-Cyber Cafe Pratama! Mau pesan Espresso Aether dingin atau mencoba peruntungan Gacha dan Mesin Slot di pojok arkade?",
           options: [
             { id: "espresso", label: "Minum Espresso Aether (+25 Stamina)" },
             { id: "close", label: "Lanjut Keliling Kota" },
@@ -789,9 +780,13 @@ function register(router, client) {
           name: "Syeikh Malik",
           title: "Tetua Lembah Salju Khul'Khas",
           image: "/assets/core/avatar.png",
-          defaultDialogue: "Angin puncak Khul'Khas memang membekukan tulang, namun kristal es di altar utara menyimpan ketenangan batin bagi siapa pun yang bermeditasi di dekatnya.",
+          defaultDialogue:
+            "Angin puncak Khul'Khas memang membekukan tulang, namun kristal es di altar utara menyimpan ketenangan batin bagi siapa pun yang bermeditasi di dekatnya.",
           options: [
-            { id: "meditate", label: "Meditasi Kristal Es (+30 NSF & +20 Stamina)" },
+            {
+              id: "meditate",
+              label: "Meditasi Kristal Es (+30 NSF & +20 Stamina)",
+            },
             { id: "close", label: "Turun dari Puncak Salju" },
           ],
         },
@@ -800,9 +795,13 @@ function register(router, client) {
           name: "Profesor Arsip Draken",
           title: "Peneliti Kampus & Obelisk Hextech",
           image: "/assets/core/avatar.png",
-          defaultDialogue: "Obelisk Hextech di Gerbang Selatan ini memancarkan resonansi kristal dari kawah tambang. Pelajari polanya untuk mempercepat pemahaman ekspedisimu.",
+          defaultDialogue:
+            "Obelisk Hextech di Gerbang Selatan ini memancarkan resonansi kristal dari kawah tambang. Pelajari polanya untuk mempercepat pemahaman ekspedisimu.",
           options: [
-            { id: "study_obelisk", label: "Pelajari Resonansi Obelisk (+35 NSF)" },
+            {
+              id: "study_obelisk",
+              label: "Pelajari Resonansi Obelisk (+35 NSF)",
+            },
             { id: "close", label: "Kembali ke Lapangan" },
           ],
         },
@@ -819,17 +818,23 @@ function register(router, client) {
             const cacheManager = require("../../../src/managers/cacheManager");
             let blessingAllowed = true;
             let remainingMinutes = 0;
-            await cacheManager.mutateUserSurvivalJson(activeUserId, "rpg_state", (state) => {
-              const last = state.lastKadesBlessingAt || 0;
-              const elapsed = Date.now() - last;
-              if (elapsed < BLESSING_COOLDOWN_MS) {
-                blessingAllowed = false;
-                remainingMinutes = Math.ceil((BLESSING_COOLDOWN_MS - elapsed) / 60000);
+            await cacheManager.mutateUserSurvivalJson(
+              activeUserId,
+              "rpg_state",
+              (state) => {
+                const last = state.lastKadesBlessingAt || 0;
+                const elapsed = Date.now() - last;
+                if (elapsed < BLESSING_COOLDOWN_MS) {
+                  blessingAllowed = false;
+                  remainingMinutes = Math.ceil(
+                    (BLESSING_COOLDOWN_MS - elapsed) / 60000,
+                  );
+                  return state;
+                }
+                state.lastKadesBlessingAt = Date.now();
                 return state;
-              }
-              state.lastKadesBlessingAt = Date.now();
-              return state;
-            });
+              },
+            );
 
             if (!blessingAllowed) {
               return res.status(400).json({
@@ -847,8 +852,13 @@ function register(router, client) {
           } else {
             const guest = getOrCreateGuest(guestId || req.body?.userId);
             const now = Date.now();
-            if (guest.lastBlessing && now - guest.lastBlessing < BLESSING_COOLDOWN_MS) {
-              const remMin = Math.ceil((BLESSING_COOLDOWN_MS - (now - guest.lastBlessing)) / 60000);
+            if (
+              guest.lastBlessing &&
+              now - guest.lastBlessing < BLESSING_COOLDOWN_MS
+            ) {
+              const remMin = Math.ceil(
+                (BLESSING_COOLDOWN_MS - (now - guest.lastBlessing)) / 60000,
+              );
               return res.status(400).json({
                 success: false,
                 error: `Pak Kades Tirto: 'Kamu baru saja menerima berkah! Beristirahatlah sejenak dan kembalilah dalam ${remMin} menit.'`,
@@ -859,45 +869,60 @@ function register(router, client) {
             guest.starFragments += 50;
           }
 
-          dialogue = "Pak Kades Tirto tersenyum hangat dan menepuk bahumu: 'Semoga leluhur Adisha memberkatimu dengan kesegaran tubuh dan kelimpahan bintang hari ini!' (+40 Stamina & +50 Koin Adisha)";
+          dialogue =
+            "Pak Kades Tirto tersenyum hangat dan menepuk bahumu: 'Semoga leluhur Adisha memberkatimu dengan kesegaran tubuh dan kelimpahan bintang hari ini!' (+40 Stamina & +50 Koin Adisha)";
           reward = { stamina: 40, starFragments: 50 };
         } else if (choice === "guide") {
-          dialogue = "Pak Kades Tirto: 'Peta Adisha terhubung tanpa sekat. Berjalanlah ke utara melewati pohon pinus, tambang batu di timur laut, dan segarkan diri di kolam dermaga selatan. Jangan ragu menyapa warga lain di voice channel!'";
+          dialogue =
+            "Pak Kades Tirto: 'Peta Adisha terhubung tanpa sekat. Berjalanlah ke utara melewati pohon pinus, tambang batu di timur laut, dan segarkan diri di kolam dermaga selatan. Jangan ragu menyapa warga lain di voice channel!'";
         }
       } else if (npcId === "bagas") {
         if (choice === "starter_kit") {
           const starterTools = [
             { id: "wooden_axe", name: "Kapak Kayu", amount: 1, type: "tool" },
-            { id: "wooden_pickaxe", name: "Beliung Kayu", amount: 1, type: "tool" },
+            {
+              id: "wooden_pickaxe",
+              name: "Beliung Kayu",
+              amount: 1,
+              type: "tool",
+            },
           ];
 
           if (activeUserId) {
             const cacheManager = require("../../../src/managers/cacheManager");
             let claimAllowed = true;
-            await cacheManager.mutateUserSurvivalJson(activeUserId, "rpg_state", (state) => {
-              if (state.claimedStarterKit) {
-                claimAllowed = false;
+            await cacheManager.mutateUserSurvivalJson(
+              activeUserId,
+              "rpg_state",
+              (state) => {
+                if (state.claimedStarterKit) {
+                  claimAllowed = false;
+                  return state;
+                }
+                state.claimedStarterKit = true;
                 return state;
-              }
-              state.claimedStarterKit = true;
-              return state;
-            });
+              },
+            );
 
             if (!claimAllowed) {
               return res.status(400).json({
                 success: false,
-                error: "Bagas: 'Hei, kamu sudah pernah mengambil paket peralatan pemula! Gunakan yang ada atau tempa yang baru di bengkel.'",
+                error:
+                  "Bagas: 'Hei, kamu sudah pernah mengambil paket peralatan pemula! Gunakan yang ada atau tempa yang baru di bengkel.'",
               });
             }
 
-            const { addItemsAtomic } = require("../../../src/survival/engines/inventoryHelper");
+            const {
+              addItemsAtomic,
+            } = require("../../../src/survival/engines/inventoryHelper");
             await addItemsAtomic(activeUserId, starterTools);
           } else {
             const guest = getOrCreateGuest(guestId || req.body?.userId);
             if (guest.claimedStarterKit) {
               return res.status(400).json({
                 success: false,
-                error: "Bagas: 'Hei, kamu sudah pernah mengambil paket peralatan pemula! Gunakan yang ada atau tempa yang baru di bengkel.'",
+                error:
+                  "Bagas: 'Hei, kamu sudah pernah mengambil paket peralatan pemula! Gunakan yang ada atau tempa yang baru di bengkel.'",
               });
             }
             guest.claimedStarterKit = true;
@@ -908,43 +933,60 @@ function register(router, client) {
             }
           }
 
-          dialogue = "Bagas menyerahkan Kapak dan Beliung: 'Ini dia modal pertamamu! Pakai dengan bijak untuk memajukan perekonomian Adisha!'";
+          dialogue =
+            "Bagas menyerahkan Kapak dan Beliung: 'Ini dia modal pertamamu! Pakai dengan bijak untuk memajukan perekonomian Adisha!'";
           reward = { items: starterTools };
         } else if (choice === "repair") {
-          dialogue = "Bagas mengayunkan palunya: 'Klang! Selesai! Seluruh perkakasmu kini tajam kembali dan siap bekerja keras!'";
+          dialogue =
+            "Bagas mengayunkan palunya: 'Klang! Selesai! Seluruh perkakasmu kini tajam kembali dan siap bekerja keras!'";
           reward = { repaired: true };
         }
       } else if (npcId === "mang_ujang") {
         if (choice === "fishing_kit") {
-          const rodItem = [{ id: "bamboo_fishing_rod", name: "Pancingan Bambu", amount: 1, type: "tool" }];
+          const rodItem = [
+            {
+              id: "bamboo_fishing_rod",
+              name: "Pancingan Bambu",
+              amount: 1,
+              type: "tool",
+            },
+          ];
 
           if (activeUserId) {
             const cacheManager = require("../../../src/managers/cacheManager");
             let claimAllowed = true;
-            await cacheManager.mutateUserSurvivalJson(activeUserId, "rpg_state", (state) => {
-              if (state.claimedFishingKit) {
-                claimAllowed = false;
+            await cacheManager.mutateUserSurvivalJson(
+              activeUserId,
+              "rpg_state",
+              (state) => {
+                if (state.claimedFishingKit) {
+                  claimAllowed = false;
+                  return state;
+                }
+                state.claimedFishingKit = true;
                 return state;
-              }
-              state.claimedFishingKit = true;
-              return state;
-            });
+              },
+            );
 
             if (!claimAllowed) {
               return res.status(400).json({
                 success: false,
-                error: "Mang Ujang: 'Kamu sudah punya pancingan bambu dari paman! Rawat baik-baik ya.'",
+                error:
+                  "Mang Ujang: 'Kamu sudah punya pancingan bambu dari paman! Rawat baik-baik ya.'",
               });
             }
 
-            const { addItemsAtomic } = require("../../../src/survival/engines/inventoryHelper");
+            const {
+              addItemsAtomic,
+            } = require("../../../src/survival/engines/inventoryHelper");
             await addItemsAtomic(activeUserId, rodItem);
           } else {
             const guest = getOrCreateGuest(guestId || req.body?.userId);
             if (guest.claimedFishingKit) {
               return res.status(400).json({
                 success: false,
-                error: "Mang Ujang: 'Kamu sudah punya pancingan bambu dari paman! Rawat baik-baik ya.'",
+                error:
+                  "Mang Ujang: 'Kamu sudah punya pancingan bambu dari paman! Rawat baik-baik ya.'",
               });
             }
             guest.claimedFishingKit = true;
@@ -953,36 +995,44 @@ function register(router, client) {
             }
           }
 
-          dialogue = "Mang Ujang memberikan joran bambu: 'Ini pancingan bambu buat kamu. Pegang erat-erat saat joran melengkung ya!'";
+          dialogue =
+            "Mang Ujang memberikan joran bambu: 'Ini pancingan bambu buat kamu. Pegang erat-erat saat joran melengkung ya!'";
           reward = { items: rodItem };
         } else if (choice === "tips") {
-          dialogue = "Mang Ujang: 'Ikan Mas Koki Bintang suka berenang di dekat dermaga saat riak air tenang. Perhatikan lingkaran cahaya air dan lempar kailmu ke sana!'";
+          dialogue =
+            "Mang Ujang: 'Ikan Mas Koki Bintang suka berenang di dekat dermaga saat riak air tenang. Perhatikan lingkaran cahaya air dan lempar kailmu ke sana!'";
         }
       } else if (npcId === "bu_yati") {
         if (choice === "meal") {
-          dialogue = "Bu Yati menyajikan sepiring nasi hangat dan teh manis: 'Makan pelan-pelan ya, Nak. Semoga staminamu pulih kembali!' (+30 Stamina)";
+          dialogue =
+            "Bu Yati menyajikan sepiring nasi hangat dan teh manis: 'Makan pelan-pelan ya, Nak. Semoga staminamu pulih kembali!' (+30 Stamina)";
           reward = { stamina: 30 };
         } else if (choice === "gossip") {
-          dialogue = "Bu Yati: 'Katanya di puncak utara Khul'Khas sedang turun salju abadi, sedangkan anak-anak muda di Barat Daya sibuk nongkrong di Neo-Cyber Cafe Pratama!'";
+          dialogue =
+            "Bu Yati: 'Katanya di puncak utara Khul'Khas sedang turun salju abadi, sedangkan anak-anak muda di Barat Daya sibuk nongkrong di Neo-Cyber Cafe Pratama!'";
         }
       } else if (npcId === "kakek_danu") {
         if (choice === "forest_lore") {
-          dialogue = "Kakek Danu menyerahkan kantung kecil berisi kristal: 'Terima kasih sudah menjaga kelestarian pohon pinus Adisha. Ini sedikit bekal untukmu.' (+25 NSF)";
+          dialogue =
+            "Kakek Danu menyerahkan kantung kecil berisi kristal: 'Terima kasih sudah menjaga kelestarian pohon pinus Adisha. Ini sedikit bekal untukmu.' (+25 NSF)";
           reward = { starFragments: 25 };
         }
       } else if (npcId === "barista_chloe") {
         if (choice === "espresso") {
-          dialogue = "Barista menyajikan secangkir Espresso Aether hangat: 'Aroma biji kopi pegunungan Adisha siap menyegarkan fokusmu!' (+25 Stamina)";
+          dialogue =
+            "Barista menyajikan secangkir Espresso Aether hangat: 'Aroma biji kopi pegunungan Adisha siap menyegarkan fokusmu!' (+25 Stamina)";
           reward = { stamina: 25 };
         }
       } else if (npcId === "syeikh_malik") {
         if (choice === "meditate") {
-          dialogue = "Syeikh Malik mengangguk tenang saat kamu bermeditasi di depan Altar Es: 'Pikiran yang jernih membawa langkah yang ringan.' (+30 NSF & +20 Stamina)";
+          dialogue =
+            "Syeikh Malik mengangguk tenang saat kamu bermeditasi di depan Altar Es: 'Pikiran yang jernih membawa langkah yang ringan.' (+30 NSF & +20 Stamina)";
           reward = { stamina: 20, starFragments: 30 };
         }
       } else if (npcId === "draken_archivist") {
         if (choice === "study_obelisk") {
-          dialogue = "Profesor Arsip Draken mencatat hasil pengamatanmu: 'Data resonansi Hextech ini sangat berharga! Terimalah insentif riset kampus ini.' (+35 NSF)";
+          dialogue =
+            "Profesor Arsip Draken mencatat hasil pengamatanmu: 'Data resonansi Hextech ini sangat berharga! Terimalah insentif riset kampus ini.' (+35 NSF)";
           reward = { starFragments: 35 };
         }
       }
@@ -1000,60 +1050,95 @@ function register(router, client) {
   });
 
   // --- 4. Spatial Audio & Positioning ---
-  router.get("/activity/spatial-proximity", requireApiLogin, async (req, res) => {
-    try {
-      const landEngine = require("../../../src/survival/engines/landEngine");
-      const guildId = req.query.guildId || "default_guild";
-      const requestedUserId = req.query.userId;
-      if (requestedUserId && String(requestedUserId) !== String(req.user.id) && !isOwner(req.user.id)) {
-        return res.status(403).json({ success: false, error: "Akses posisi pemain lain ditolak." });
+  router.get(
+    "/activity/spatial-proximity",
+    requireApiLogin,
+    async (req, res) => {
+      try {
+        const landEngine = require("../../../src/survival/engines/landEngine");
+        const guildId = req.query.guildId || "default_guild";
+        const requestedUserId = req.query.userId;
+        if (
+          requestedUserId &&
+          String(requestedUserId) !== String(req.user.id) &&
+          !isOwner(req.user.id)
+        ) {
+          return res.status(403).json({
+            success: false,
+            error: "Akses posisi pemain lain ditolak.",
+          });
+        }
+        const userId =
+          isOwner(req.user.id) && requestedUserId
+            ? String(requestedUserId)
+            : req.user.id;
+
+        const simulatedPlayers = [
+          { userId: "player_01", username: "AstralWalker", x: 3, y: 3 },
+          { userId: "player_02", username: "CyberSamurai", x: 4, y: 5 },
+          { userId: "player_03", username: "StarlightMage", x: 8, y: 8 },
+        ];
+
+        const proximityMap = await landEngine.getProximityAudioMap(
+          guildId,
+          userId,
+          simulatedPlayers,
+        );
+        const myPos = (await landEngine.getPlayerPosition(guildId, userId)) || {
+          x: 3,
+          y: 4,
+          username: "You",
+        };
+
+        res.json({
+          success: true,
+          guildId,
+          listenerPos: myPos,
+          proximityAudio: proximityMap,
+        });
+      } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
       }
-      const userId = isOwner(req.user.id) && requestedUserId ? String(requestedUserId) : req.user.id;
-
-      const simulatedPlayers = [
-        { userId: "player_01", username: "AstralWalker", x: 3, y: 3 },
-        { userId: "player_02", username: "CyberSamurai", x: 4, y: 5 },
-        { userId: "player_03", username: "StarlightMage", x: 8, y: 8 },
-      ];
-
-      const proximityMap = await landEngine.getProximityAudioMap(
-        guildId,
-        userId,
-        simulatedPlayers,
-      );
-      const myPos = (await landEngine.getPlayerPosition(guildId, userId)) || {
-        x: 3,
-        y: 4,
-        username: "You",
-      };
-
-      res.json({
-        success: true,
-        guildId,
-        listenerPos: myPos,
-        proximityAudio: proximityMap,
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
+    },
+  );
 
   router.post("/activity/spatial-position", async (req, res) => {
     try {
       const landEngine = require("../../../src/survival/engines/landEngine");
-      const { guildId = "default_guild", x = 1, y = 1, username } =
-        req.body || {};
+      const {
+        guildId = "default_guild",
+        x = 1,
+        y = 1,
+        username,
+      } = req.body || {};
 
       const requestedUserId = req.body?.userId;
-      if (requestedUserId && !String(requestedUserId).startsWith("guest_") && !req.user?.id) {
-        return res.status(401).json({ success: false, error: "Masuk terlebih dahulu untuk memperbarui posisi akun." });
+      if (
+        requestedUserId &&
+        !String(requestedUserId).startsWith("guest_") &&
+        !req.user?.id
+      ) {
+        return res.status(401).json({
+          success: false,
+          error: "Masuk terlebih dahulu untuk memperbarui posisi akun.",
+        });
       }
-      if (requestedUserId && req.user?.id && String(requestedUserId) !== String(req.user.id) && !isOwner(req.user.id)) {
-        return res.status(403).json({ success: false, error: "Akses posisi pemain lain ditolak." });
+      if (
+        requestedUserId &&
+        req.user?.id &&
+        String(requestedUserId) !== String(req.user.id) &&
+        !isOwner(req.user.id)
+      ) {
+        return res
+          .status(403)
+          .json({ success: false, error: "Akses posisi pemain lain ditolak." });
       }
-      const userId = req.user?.id ||
+      const userId =
+        req.user?.id ||
         (requestedUserId
-          ? `guest_${String(requestedUserId).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32)}`
+          ? `guest_${String(requestedUserId)
+              .replace(/[^a-zA-Z0-9_-]/g, "")
+              .slice(0, 32)}`
           : `guest_${String(req.ip || "anon").replace(/[^a-zA-Z0-9_-]/g, "")}`);
       const safeUsername = req.user?.username || username || "Guest";
 
@@ -1196,8 +1281,15 @@ function register(router, client) {
       const UserSurvival = require("../../../src/models/UserSurvival");
       const userIsOwner = req.user?.id ? isOwner(req.user.id) : false;
       const requestedUserId = req.query.userId;
-      if (requestedUserId && !isOwner(req.user.id) && String(requestedUserId) !== String(req.user.id)) {
-        return res.status(403).json({ success: false, error: "Akses data survival pemain lain ditolak." });
+      if (
+        requestedUserId &&
+        !isOwner(req.user.id) &&
+        String(requestedUserId) !== String(req.user.id)
+      ) {
+        return res.status(403).json({
+          success: false,
+          error: "Akses data survival pemain lain ditolak.",
+        });
       }
       const currentUserId =
         userIsOwner && req.query.userId
@@ -1296,7 +1388,7 @@ function register(router, client) {
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      "Connection": "keep-alive",
+      Connection: "keep-alive",
       "Access-Control-Allow-Origin": "*",
     });
 
@@ -1483,7 +1575,10 @@ function register(router, client) {
         const farmWebhook = require("../../../src/services/farmNotificationWebhook");
         if (action === "delete") {
           await farmWebhook.deleteWebhook(targetUserId);
-          return res.json({ success: true, message: "Webhook berhasil dihapus." });
+          return res.json({
+            success: true,
+            message: "Webhook berhasil dihapus.",
+          });
         }
 
         if (!webhookUrl || !isSafeWebhookUrl(webhookUrl)) {

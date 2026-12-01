@@ -18,7 +18,9 @@ test.describe("Command Execution Flow", () => {
   test("should access command simulator if available", async ({ page }) => {
     await page.goto("/settings");
 
-    const sandboxForm = page.locator("#sandboxForm, .sandbox-container, form[action*=\"sandbox\"]");
+    const sandboxForm = page.locator(
+      '#sandboxForm, .sandbox-container, form[action*="sandbox"]',
+    );
     const hasSandbox = (await sandboxForm.count()) > 0;
 
     if (hasSandbox) {
@@ -47,7 +49,10 @@ test.describe("Command Execution Flow", () => {
       const res = await fetch("/api/settings/sandbox", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: "Halo Naura!", customPersona: "Ceria" }),
+        body: JSON.stringify({
+          message: "Halo Naura!",
+          customPersona: "Ceria",
+        }),
       });
       return res.json();
     });
@@ -86,7 +91,8 @@ test.describe("Command Execution Flow", () => {
   });
 
   test("should render command response correctly", async ({ page }) => {
-    const mockResponse = "Ini adalah balasan dari Naura untuk testing rendering.";
+    const mockResponse =
+      "Ini adalah balasan dari Naura untuk testing rendering.";
 
     await page.route("**/api/settings/sandbox", (route) => {
       route.fulfill({
@@ -102,7 +108,10 @@ test.describe("Command Execution Flow", () => {
       const res = await fetch("/api/settings/sandbox", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: "Test rendering", customPersona: "default" }),
+        body: JSON.stringify({
+          message: "Test rendering",
+          customPersona: "default",
+        }),
       });
       return res.json();
     });

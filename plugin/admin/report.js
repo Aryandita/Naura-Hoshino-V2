@@ -1,17 +1,17 @@
 /**
  * @module plugin/admin/report
  * @description Context menu command untuk melaporkan pesan ke AI Automod.
- * 
+ *
  * FITUR UTAMA:
  * - Klik kanan pesan -> Apps -> "Report Pesan"
  * - Memicu analisis AI Automod hanya saat ada laporan user (bukan per-pesan)
  * - Memerlukan AI Automod aktif di guild settings
- * 
+ *
  * INTEGRASI:
  * - aiAutomodHelper untuk pemrosesan laporan
  * - cacheManager untuk pengambilan guild settings
  * - Logger untuk error tracking
- * 
+ *
  * @author Naura Hoshino V2 Team
  * @version 2.4.0
  */

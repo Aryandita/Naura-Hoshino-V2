@@ -116,22 +116,33 @@ test("setiap sequence punya t monoton naik dari 0 ke 1", () => {
     if (blocks.length === 0) continue;
 
     for (const block of blocks) {
-      const ts = [...block.matchAll(/"t"\s*:\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+      const ts = [...block.matchAll(/"t"\s*:\s*([0-9.]+)/g)].map((m) =>
+        Number(m[1]),
+      );
       if (ts.length < 2) continue;
-      if (ts[0] !== 0) problems.push(`${f}: keyframe tidak mulai dari t=0 (mulai ${ts[0]})`);
+      if (ts[0] !== 0)
+        problems.push(`${f}: keyframe tidak mulai dari t=0 (mulai ${ts[0]})`);
       if (ts[ts.length - 1] !== 1) {
-        problems.push(`${f}: keyframe tidak berakhir di t=1 (berakhir ${ts[ts.length - 1]})`);
+        problems.push(
+          `${f}: keyframe tidak berakhir di t=1 (berakhir ${ts[ts.length - 1]})`,
+        );
       }
       for (let i = 1; i < ts.length; i += 1) {
         if (ts[i] < ts[i - 1]) {
-          problems.push(`${f}: t tidak monoton di indeks ${i} (${ts[i - 1]} lalu ${ts[i]})`);
+          problems.push(
+            `${f}: t tidak monoton di indeks ${i} (${ts[i - 1]} lalu ${ts[i]})`,
+          );
           break;
         }
       }
     }
   }
 
-  assert.deepStrictEqual(problems, [], `keyframe bermasalah:\n${problems.join("\n")}`);
+  assert.deepStrictEqual(
+    problems,
+    [],
+    `keyframe bermasalah:\n${problems.join("\n")}`,
+  );
 });
 
 test("tiada sequence memakai nilai t di luar rentang 0..1", () => {
@@ -173,7 +184,12 @@ test("nama bone di sequence memakai kunci rig yang valid", () => {
 
     const bonesIdx = src.indexOf('"bones"');
     if (bonesIdx < 0) continue;
-    const block = src.slice(bonesIdx, src.indexOf("\"morphs\"", bonesIdx) < 0 ? undefined : src.indexOf("\"morphs\"", bonesIdx));
+    const block = src.slice(
+      bonesIdx,
+      src.indexOf('"morphs"', bonesIdx) < 0
+        ? undefined
+        : src.indexOf('"morphs"', bonesIdx),
+    );
 
     for (const line of block.split("\n")) {
       // Bone key selalu di kedalaman indent yang sama danbukankunci "t"/"val".
@@ -181,5 +197,9 @@ test("nama bone di sequence memakai kunci rig yang valid", () => {
       if (m && !valid.has(m[1])) unknown.push(`${f}: bone "${m[1]}"`);
     }
   }
-  assert.deepStrictEqual(unknown, [], `bone tidak dikenal: ${unknown.join(", ")}`);
+  assert.deepStrictEqual(
+    unknown,
+    [],
+    `bone tidak dikenal: ${unknown.join(", ")}`,
+  );
 });

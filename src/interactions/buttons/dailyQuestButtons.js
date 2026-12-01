@@ -1,7 +1,10 @@
 "use strict";
 
 const dailyQuestSubcommand = require("../../../plugin/survival/subcommands/dailyQuest");
-const { adaptSurvivalInteraction, stopMessageCollector } = require("../../survival/helpers/survivalContext");
+const {
+  adaptSurvivalInteraction,
+  stopMessageCollector,
+} = require("../../survival/helpers/survivalContext");
 
 module.exports = [
   {

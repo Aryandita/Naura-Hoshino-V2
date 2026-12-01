@@ -1,9 +1,9 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /**
- * Activity3DWorld - Authentic 3D Multi-Player Open World Hub for Naura Wilds (Discord Activity)
- * 
+ * Activity3DWorld - Naura Wilds multiplayer world
+ *
  * Fitur Utama:
  * 1. Open World Hub Desa Adisha: Satu peta kontinu tanpa portal terpisah:
  *    - Balai Desa (Pusat): Paviliun kayu, Pak Kades Tirto, Monumen Bintang Adisha.
@@ -28,20 +28,25 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  */
 export class Activity3DWorld {
   constructor(canvasContainer, options = {}) {
-    this.container = typeof canvasContainer === 'string'
-      ? document.getElementById(canvasContainer)
-      : canvasContainer;
+    this.container =
+      typeof canvasContainer === "string"
+        ? document.getElementById(canvasContainer)
+        : canvasContainer;
 
     if (!this.container) {
-      console.warn('[Activity3DWorld] Container canvas tidak ditemukan.');
+      console.warn("[Activity3DWorld] Container canvas tidak ditemukan.");
       return;
     }
 
     this.options = {
-      user: options.user || { id: 'guest_' + Math.random().toString(36).slice(2, 7), username: 'Petualang Adisha', level: 1 },
+      user: options.user || {
+        id: "guest_" + Math.random().toString(36).slice(2, 7),
+        username: "Petualang Adisha",
+        level: 1,
+      },
       socket: options.socket || null,
-      channelId: options.channelId || 'global_sanctuary',
-      modelPath: options.modelPath || '/models/naura%20NEW.glb',
+      channelId: options.channelId || "global_sanctuary",
+      modelPath: options.modelPath || "/models/naura%20NEW.glb",
       onInteract: options.onInteract || null,
       onProximityChange: options.onProximityChange || null,
       ...options,
@@ -53,7 +58,7 @@ export class Activity3DWorld {
     this.keys = { forward: false, backward: false, left: false, right: false };
     this.joystickVector = { x: 0, y: 0 };
     this.isMoving = false;
-    this.currentAction = 'idle';
+    this.currentAction = "idle";
     this.actionTimer = 0;
     this.facingAngle = 0;
 
@@ -73,145 +78,145 @@ export class Activity3DWorld {
     // Interactivity POIs across 7 Expanded Adisha Zones (Radius ~90m)
     this.poiNodes = [
       {
-        id: 'kades_tirto',
-        name: 'Pak Kades Tirto',
-        title: 'Kepala Desa Adisha',
-        zone: 'desa',
-        type: 'NPC',
-        icon: '💬',
-        actionLabel: 'Bicara dengan Pak Kades',
+        id: "kades_tirto",
+        name: "Pak Kades Tirto",
+        title: "Kepala Desa Adisha",
+        zone: "desa",
+        type: "NPC",
+        icon: "💬",
+        actionLabel: "Bicara dengan Pak Kades",
         pos: new THREE.Vector3(0, 0, -4.5),
         radius: 4.5,
       },
       {
-        id: 'bagas',
-        name: 'Pandai Besi Bagas',
-        title: 'Bengkel Tempa Adisha',
-        zone: 'desa',
-        type: 'NPC',
-        icon: '🔨',
-        actionLabel: 'Tempa & Servis Perkakas',
+        id: "bagas",
+        name: "Pandai Besi Bagas",
+        title: "Bengkel Tempa Adisha",
+        zone: "desa",
+        type: "NPC",
+        icon: "🔨",
+        actionLabel: "Tempa & Servis Perkakas",
         pos: new THREE.Vector3(-8.5, 0, 1.5),
         radius: 4.5,
       },
       {
-        id: 'bu_yati',
-        name: 'Warung Bu Yati',
-        title: 'Kuliner & Pemulihan Stamina',
-        zone: 'desa',
-        type: 'NPC',
-        icon: '🍲',
-        actionLabel: 'Mampir ke Warung Bu Yati',
+        id: "bu_yati",
+        name: "Warung Bu Yati",
+        title: "Kuliner & Pemulihan Stamina",
+        zone: "desa",
+        type: "NPC",
+        icon: "🍲",
+        actionLabel: "Mampir ke Warung Bu Yati",
         pos: new THREE.Vector3(8.5, 0, 1.5),
         radius: 4.5,
       },
       {
-        id: 'pine_tree',
-        name: 'Hutan Pinus Adisha',
-        title: 'Sumber Kayu Pinus & Serat',
-        zone: 'hutan',
-        type: 'GATHER_CHOP',
-        icon: '🪓',
-        actionLabel: 'Tebang Kayu Pinus',
+        id: "pine_tree",
+        name: "Hutan Pinus Adisha",
+        title: "Sumber Kayu Pinus & Serat",
+        zone: "hutan",
+        type: "GATHER_CHOP",
+        icon: "🪓",
+        actionLabel: "Tebang Kayu Pinus",
         pos: new THREE.Vector3(-24.0, 0, -19.0),
         radius: 5.5,
       },
       {
-        id: 'ancient_tree',
-        name: 'Pohon Damar Raksasa Dha Mhai',
-        title: 'Kayu Purba & Serat Rimba',
-        zone: 'hutan',
-        type: 'GATHER_CHOP',
-        icon: '🌲',
-        actionLabel: 'Panen Kayu Rimba Dha Mhai',
+        id: "ancient_tree",
+        name: "Pohon Damar Raksasa Dha Mhai",
+        title: "Kayu Purba & Serat Rimba",
+        zone: "hutan",
+        type: "GATHER_CHOP",
+        icon: "🌲",
+        actionLabel: "Panen Kayu Rimba Dha Mhai",
         pos: new THREE.Vector3(-34.0, 0, -28.0),
         radius: 5.8,
       },
       {
-        id: 'kakek_danu',
-        name: 'Kakek Danu',
-        title: 'Penjaga Rimba Dha Mhai',
-        zone: 'hutan',
-        type: 'NPC',
-        icon: '🌿',
-        actionLabel: 'Bicara dengan Kakek Danu',
+        id: "kakek_danu",
+        name: "Kakek Danu",
+        title: "Penjaga Rimba Dha Mhai",
+        zone: "hutan",
+        type: "NPC",
+        icon: "🌿",
+        actionLabel: "Bicara dengan Kakek Danu",
         pos: new THREE.Vector3(-29.0, 0, -23.0),
         radius: 4.8,
       },
       {
-        id: 'ore_rock',
-        name: 'Bukit Tambang Andesit & Bijih',
-        title: 'Deposit Batu & Mineral',
-        zone: 'tambang',
-        type: 'GATHER_MINE',
-        icon: '⛏️',
-        actionLabel: 'Tambang Batu & Bijih',
+        id: "ore_rock",
+        name: "Bukit Tambang Andesit & Bijih",
+        title: "Deposit Batu & Mineral",
+        zone: "tambang",
+        type: "GATHER_MINE",
+        icon: "⛏️",
+        actionLabel: "Tambang Batu & Bijih",
         pos: new THREE.Vector3(24.0, 0, -19.0),
         radius: 5.5,
       },
       {
-        id: 'crystal_vein',
-        name: 'Kawah Kristal Aether',
-        title: 'Urat Bijih Besi & Kristal Murni',
-        zone: 'tambang',
-        type: 'GATHER_MINE',
-        icon: '💎',
-        actionLabel: 'Tambang Kristal Kawah',
+        id: "crystal_vein",
+        name: "Kawah Kristal Aether",
+        title: "Urat Bijih Besi & Kristal Murni",
+        zone: "tambang",
+        type: "GATHER_MINE",
+        icon: "💎",
+        actionLabel: "Tambang Kristal Kawah",
         pos: new THREE.Vector3(35.0, 0, -29.0),
         radius: 5.8,
       },
       {
-        id: 'fishing_pier',
-        name: 'Dermaga Kolam Bintang',
-        title: 'Spot Pemancingan Ikan',
-        zone: 'dermaga',
-        type: 'GATHER_FISH',
-        icon: '🎣',
-        actionLabel: 'Mancing di Kolam Bintang',
+        id: "fishing_pier",
+        name: "Dermaga Kolam Bintang",
+        title: "Spot Pemancingan Ikan",
+        zone: "dermaga",
+        type: "GATHER_FISH",
+        icon: "🎣",
+        actionLabel: "Mancing di Kolam Bintang",
         pos: new THREE.Vector3(22.5, 0, 22.5),
         radius: 5.8,
       },
       {
-        id: 'mang_ujang',
-        name: 'Mang Ujang',
-        title: 'Nelayan Kolam Bintang & Lauh Than',
-        zone: 'dermaga',
-        type: 'NPC',
-        icon: '⚓',
-        actionLabel: 'Sapa Mang Ujang',
+        id: "mang_ujang",
+        name: "Mang Ujang",
+        title: "Nelayan Kolam Bintang & Lauh Than",
+        zone: "dermaga",
+        type: "NPC",
+        icon: "⚓",
+        actionLabel: "Sapa Mang Ujang",
         pos: new THREE.Vector3(18.0, 0, 18.5),
         radius: 4.8,
       },
       {
-        id: 'barista_chloe',
-        name: 'Neo-Cyber Cafe Pratama',
-        title: 'Barista Laras & Arkade Kota',
-        zone: 'pratama',
-        type: 'NPC',
-        icon: '☕',
-        actionLabel: 'Pesan Kopi di Cyber Cafe',
+        id: "barista_chloe",
+        name: "Neo-Cyber Cafe Pratama",
+        title: "Barista Laras & Arkade Kota",
+        zone: "pratama",
+        type: "NPC",
+        icon: "☕",
+        actionLabel: "Pesan Kopi di Cyber Cafe",
         pos: new THREE.Vector3(-25.0, 0, 22.0),
         radius: 5.2,
       },
       {
-        id: 'syeikh_malik',
-        name: 'Altar Es Khul\'Khas & Syeikh Malik',
-        title: 'Puncak Salju Utara Adisha',
-        zone: 'khulkhas',
-        type: 'NPC',
-        icon: '❄️',
-        actionLabel: 'Meditasi di Puncak Khul\'Khas',
+        id: "syeikh_malik",
+        name: "Altar Es Khul'Khas & Syeikh Malik",
+        title: "Puncak Salju Utara Adisha",
+        zone: "khulkhas",
+        type: "NPC",
+        icon: "❄️",
+        actionLabel: "Meditasi di Puncak Khul'Khas",
         pos: new THREE.Vector3(0, 0, -42.0),
         radius: 5.5,
       },
       {
-        id: 'draken_archivist',
-        name: 'Obelisk Riset Kampus Draken',
-        title: 'Gerbang Akademi Selatan',
-        zone: 'draken',
-        type: 'NPC',
-        icon: '🏛️',
-        actionLabel: 'Teliti Obelisk Hextech Draken',
+        id: "draken_archivist",
+        name: "Obelisk Riset Kampus Draken",
+        title: "Gerbang Akademi Selatan",
+        zone: "draken",
+        type: "NPC",
+        icon: "🏛️",
+        actionLabel: "Teliti Obelisk Hextech Draken",
         pos: new THREE.Vector3(0, 0, 40.0),
         radius: 5.5,
       },
@@ -252,7 +257,7 @@ export class Activity3DWorld {
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: "high-performance",
     });
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -261,7 +266,7 @@ export class Activity3DWorld {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    this.container.innerHTML = '';
+    this.container.innerHTML = "";
     this.container.appendChild(this.renderer.domElement);
 
     // Pencahayaan Luar Ruangan Desa Tropis
@@ -298,7 +303,7 @@ export class Activity3DWorld {
     this.scene.add(pondBeaconLight);
 
     this.boundResize = this.onResize.bind(this);
-    window.addEventListener('resize', this.boundResize);
+    window.addEventListener("resize", this.boundResize);
   }
 
   /**
@@ -377,8 +382,14 @@ export class Activity3DWorld {
     this.worldGroup.add(plazaMesh);
 
     // Jaringan Jalan Raya & Setapak Penghubung 7 Zona
-    const pathMat = new THREE.MeshStandardMaterial({ color: 0x926c48, roughness: 0.95 });
-    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+    const pathMat = new THREE.MeshStandardMaterial({
+      color: 0x926c48,
+      roughness: 0.95,
+    });
+    const asphaltMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.8,
+    });
 
     const createRoad = (x, z, width, length, angleZ, mat = pathMat) => {
       const geo = new THREE.PlaneGeometry(width, length);
@@ -405,7 +416,10 @@ export class Activity3DWorld {
 
     // 3. Monumen Bintang Adisha (Pusat Alun-alun)
     const monumentBaseGeo = new THREE.CylinderGeometry(1.8, 2.3, 0.65, 8);
-    const monumentBaseMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.6 });
+    const monumentBaseMat = new THREE.MeshStandardMaterial({
+      color: 0x3f3f46,
+      roughness: 0.6,
+    });
     const monumentBase = new THREE.Mesh(monumentBaseGeo, monumentBaseMat);
     monumentBase.position.set(0, 0.32, 0);
     monumentBase.castShadow = true;
@@ -464,7 +478,10 @@ export class Activity3DWorld {
     balaiGroup.position.set(0, 0, -7.5);
 
     const floorGeo = new THREE.BoxGeometry(7.5, 0.4, 5.0);
-    const woodFloorMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 });
+    const woodFloorMat = new THREE.MeshStandardMaterial({
+      color: 0x78350f,
+      roughness: 0.7,
+    });
     const floor = new THREE.Mesh(floorGeo, woodFloorMat);
     floor.position.y = 0.2;
     floor.castShadow = true;
@@ -472,7 +489,10 @@ export class Activity3DWorld {
     balaiGroup.add(floor);
 
     const pillarGeo = new THREE.CylinderGeometry(0.18, 0.18, 3.0, 8);
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.8 });
+    const pillarMat = new THREE.MeshStandardMaterial({
+      color: 0x451a03,
+      roughness: 0.8,
+    });
     const pillarPositions = [
       [-3.3, 1.7, -2.1],
       [3.3, 1.7, -2.1],
@@ -487,7 +507,10 @@ export class Activity3DWorld {
     }
 
     const roofGeo = new THREE.ConeGeometry(5.8, 2.0, 4);
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.65 });
+    const roofMat = new THREE.MeshStandardMaterial({
+      color: 0x991b1b,
+      roughness: 0.65,
+    });
     const roof = new THREE.Mesh(roofGeo, roofMat);
     roof.rotation.y = Math.PI / 4;
     roof.position.y = 4.0;
@@ -495,40 +518,56 @@ export class Activity3DWorld {
     balaiGroup.add(roof);
 
     const boardGeo = new THREE.BoxGeometry(2.6, 0.6, 0.1);
-    const boardMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 });
+    const boardMat = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      roughness: 0.5,
+    });
     const board = new THREE.Mesh(boardGeo, boardMat);
     board.position.set(0, 2.5, 2.15);
     balaiGroup.add(board);
 
-    this.registerInteractable(balaiGroup, 'kades_tirto');
+    this.registerInteractable(balaiGroup, "kades_tirto");
     this.worldGroup.add(balaiGroup);
 
     // NPC: Pak Kades Tirto
-    this.createNpcMesh('kades_tirto', 'Pak Kades Tirto [Klik]', 0x2563eb, new THREE.Vector3(0, 0, -4.5));
+    this.createNpcMesh(
+      "kades_tirto",
+      "Pak Kades Tirto [Klik]",
+      0x2563eb,
+      new THREE.Vector3(0, 0, -4.5),
+    );
 
     // Warung Bu Yati di sisi Timur Alun-alun
     const warungGroup = new THREE.Group();
     warungGroup.position.set(9.2, 0, 1.5);
-    const wBase = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.3, 3.6), woodFloorMat);
+    const wBase = new THREE.Mesh(
+      new THREE.BoxGeometry(4.2, 0.3, 3.6),
+      woodFloorMat,
+    );
     wBase.position.y = 0.15;
     warungGroup.add(wBase);
     const wRoof = new THREE.Mesh(
       new THREE.ConeGeometry(3.4, 1.4, 4),
-      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 }),
     );
     wRoof.rotation.y = Math.PI / 4;
     wRoof.position.y = 2.8;
     warungGroup.add(wRoof);
     const counter = new THREE.Mesh(
       new THREE.BoxGeometry(2.8, 0.9, 0.8),
-      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 }),
     );
     counter.position.set(-0.4, 0.6, 0.8);
     warungGroup.add(counter);
-    this.registerInteractable(warungGroup, 'bu_yati');
+    this.registerInteractable(warungGroup, "bu_yati");
     this.worldGroup.add(warungGroup);
 
-    this.createNpcMesh('bu_yati', '🍲 Warung Bu Yati [Klik]', 0xec4899, new THREE.Vector3(8.5, 0, 1.5));
+    this.createNpcMesh(
+      "bu_yati",
+      "🍲 Warung Bu Yati [Klik]",
+      0xec4899,
+      new THREE.Vector3(8.5, 0, 1.5),
+    );
   }
 
   buildBlacksmithForge() {
@@ -536,7 +575,10 @@ export class Activity3DWorld {
     forgeGroup.position.set(-9.0, 0, 1.5);
 
     const baseGeo = new THREE.BoxGeometry(4.6, 0.3, 4.0);
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 });
+    const stoneMat = new THREE.MeshStandardMaterial({
+      color: 0x4b5563,
+      roughness: 0.9,
+    });
     const base = new THREE.Mesh(baseGeo, stoneMat);
     base.position.y = 0.15;
     base.castShadow = true;
@@ -555,17 +597,26 @@ export class Activity3DWorld {
     forgeGroup.add(fire);
 
     const anvilGeo = new THREE.BoxGeometry(0.9, 0.75, 0.5);
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.8, roughness: 0.3 });
+    const metalMat = new THREE.MeshStandardMaterial({
+      color: 0x1f2937,
+      metalness: 0.8,
+      roughness: 0.3,
+    });
     const anvil = new THREE.Mesh(anvilGeo, metalMat);
     anvil.position.set(0.7, 0.55, 0.45);
     anvil.castShadow = true;
     forgeGroup.add(anvil);
 
-    this.registerInteractable(forgeGroup, 'bagas');
+    this.registerInteractable(forgeGroup, "bagas");
     this.worldGroup.add(forgeGroup);
 
     // NPC: Pandai Besi Bagas
-    this.createNpcMesh('bagas', '🔨 Pandai Besi Bagas [Klik]', 0xb45309, new THREE.Vector3(-8.5, 0, 1.5));
+    this.createNpcMesh(
+      "bagas",
+      "🔨 Pandai Besi Bagas [Klik]",
+      0xb45309,
+      new THREE.Vector3(-8.5, 0, 1.5),
+    );
   }
 
   buildPineForest() {
@@ -574,7 +625,7 @@ export class Activity3DWorld {
     // Hamparan tanah lumut Hutan Pinus & Dha Mhai
     const forestFloor = new THREE.Mesh(
       new THREE.CircleGeometry(21, 32),
-      new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.95 }),
     );
     forestFloor.rotation.x = -Math.PI / 2;
     forestFloor.position.set(-29, 0.018, -23);
@@ -582,32 +633,62 @@ export class Activity3DWorld {
 
     // 24 Pohon Pinus & Pohon Purba Dha Mhai
     const pineCoords = [
-      [-24, -19], [-34, -28], [-20, -23], [-27, -15],
-      [-31, -19], [-22, -29], [-36, -21], [-28, -33],
-      [-18, -17], [-39, -26], [-33, -35], [-25, -26],
-      [-41, -19], [-16, -25], [-30, -13], [-43, -31],
-      [-21, -35], [-37, -15], [-45, -23], [-27, -39],
-      [-15, -20], [-32, -24], [-38, -33], [-23, -14],
+      [-24, -19],
+      [-34, -28],
+      [-20, -23],
+      [-27, -15],
+      [-31, -19],
+      [-22, -29],
+      [-36, -21],
+      [-28, -33],
+      [-18, -17],
+      [-39, -26],
+      [-33, -35],
+      [-25, -26],
+      [-41, -19],
+      [-16, -25],
+      [-30, -13],
+      [-43, -31],
+      [-21, -35],
+      [-37, -15],
+      [-45, -23],
+      [-27, -39],
+      [-15, -20],
+      [-32, -24],
+      [-38, -33],
+      [-23, -14],
     ];
 
     for (let i = 0; i < pineCoords.length; i++) {
       const [x, z] = pineCoords[i];
-      const isPrimaryChop = (i === 0);
-      const isAncientChop = (i === 1);
-      const isMystic = (i % 4 === 2);
-      const tree = this.createPineTreeMesh(isPrimaryChop || isAncientChop, isMystic, isAncientChop ? '🌲 Damar Purba [Tebang]' : '🪓 Pohon Pinus [Tebang]');
+      const isPrimaryChop = i === 0;
+      const isAncientChop = i === 1;
+      const isMystic = i % 4 === 2;
+      const tree = this.createPineTreeMesh(
+        isPrimaryChop || isAncientChop,
+        isMystic,
+        isAncientChop ? "🌲 Damar Purba [Tebang]" : "🪓 Pohon Pinus [Tebang]",
+      );
       tree.position.set(x, 0, z);
-      if (isPrimaryChop) this.registerInteractable(tree, 'pine_tree');
-      if (isAncientChop) this.registerInteractable(tree, 'ancient_tree');
+      if (isPrimaryChop) this.registerInteractable(tree, "pine_tree");
+      if (isAncientChop) this.registerInteractable(tree, "ancient_tree");
       forestGroup.add(tree);
     }
 
     // NPC: Kakek Danu Penjaga Rimba
-    this.createNpcMesh('kakek_danu', '🌿 Kakek Danu [Klik]', 0x15803d, new THREE.Vector3(-29.0, 0, -23.0));
+    this.createNpcMesh(
+      "kakek_danu",
+      "🌿 Kakek Danu [Klik]",
+      0x15803d,
+      new THREE.Vector3(-29.0, 0, -23.0),
+    );
 
     // Kayu pinus tumbang dekoratif
     const logGeo = new THREE.CylinderGeometry(0.32, 0.36, 3.8, 8);
-    const logMat = new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 0.85 });
+    const logMat = new THREE.MeshStandardMaterial({
+      color: 0x5c3317,
+      roughness: 0.85,
+    });
     const log = new THREE.Mesh(logGeo, logMat);
     log.rotation.z = Math.PI / 2;
     log.rotation.y = 0.4;
@@ -618,19 +699,33 @@ export class Activity3DWorld {
     this.worldGroup.add(forestGroup);
   }
 
-  createPineTreeMesh(isGatheringNode = false, isMystic = false, labelText = '🌲 Pohon Pinus [Tebang]') {
+  createPineTreeMesh(
+    isGatheringNode = false,
+    isMystic = false,
+    labelText = "🌲 Pohon Pinus [Tebang]",
+  ) {
     const tree = new THREE.Group();
 
     const trunkH = isGatheringNode ? 3.2 : 2.4;
     const trunkGeo = new THREE.CylinderGeometry(0.28, 0.42, trunkH, 8);
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2e18, roughness: 0.9 });
+    const trunkMat = new THREE.MeshStandardMaterial({
+      color: 0x4a2e18,
+      roughness: 0.9,
+    });
     const trunk = new THREE.Mesh(trunkGeo, trunkMat);
     trunk.position.y = trunkH / 2;
     trunk.castShadow = true;
     tree.add(trunk);
 
-    const leavesColor = isMystic ? 0x6d28d9 : (isGatheringNode ? 0x166534 : 0x15803d);
-    const leavesMat = new THREE.MeshStandardMaterial({ color: leavesColor, roughness: 0.8 });
+    const leavesColor = isMystic
+      ? 0x6d28d9
+      : isGatheringNode
+        ? 0x166534
+        : 0x15803d;
+    const leavesMat = new THREE.MeshStandardMaterial({
+      color: leavesColor,
+      roughness: 0.8,
+    });
 
     const tiers = [
       { r: isGatheringNode ? 2.6 : 2.1, h: 2.4, y: trunkH + 0.6 },
@@ -648,13 +743,16 @@ export class Activity3DWorld {
 
     if (isGatheringNode) {
       const beaconGeo = new THREE.RingGeometry(1.8, 2.2, 20);
-      const beaconMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide });
+      const beaconMat = new THREE.MeshBasicMaterial({
+        color: 0x22c55e,
+        side: THREE.DoubleSide,
+      });
       const beacon = new THREE.Mesh(beaconGeo, beaconMat);
       beacon.rotation.x = -Math.PI / 2;
       beacon.position.y = 0.05;
       tree.add(beacon);
 
-      const tag = this.createFloatingBillboard(labelText, '#22c55e');
+      const tag = this.createFloatingBillboard(labelText, "#22c55e");
       tag.position.set(0, 6.2, 0);
       tree.add(tag);
     }
@@ -668,17 +766,27 @@ export class Activity3DWorld {
     // Lantai Batu Kawah Tambang
     const quarryFloor = new THREE.Mesh(
       new THREE.CircleGeometry(20, 32),
-      new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.95 }),
     );
     quarryFloor.rotation.x = -Math.PI / 2;
     quarryFloor.position.set(29, 0.018, -24);
     quarryGroup.add(quarryFloor);
 
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x52525b, roughness: 0.9, flatShading: true });
+    const rockMat = new THREE.MeshStandardMaterial({
+      color: 0x52525b,
+      roughness: 0.9,
+      flatShading: true,
+    });
     const boulderCoords = [
-      [22, -24, 3.2], [28, -17, 3.8], [32, -23, 2.9],
-      [38, -26, 4.2], [26, -31, 3.4], [34, -35, 3.9],
-      [41, -20, 3.5], [19, -15, 2.2], [39, -32, 4.5],
+      [22, -24, 3.2],
+      [28, -17, 3.8],
+      [32, -23, 2.9],
+      [38, -26, 4.2],
+      [26, -31, 3.4],
+      [34, -35, 3.9],
+      [41, -20, 3.5],
+      [19, -15, 2.2],
+      [39, -32, 4.5],
     ];
 
     for (const [x, z, scale] of boulderCoords) {
@@ -691,12 +799,24 @@ export class Activity3DWorld {
     }
 
     // Helper pembuat node tambang kristal
-    const createOreCluster = (posX, posZ, poiId, label, hexColor, hexEmissive, borderHex) => {
+    const createOreCluster = (
+      posX,
+      posZ,
+      poiId,
+      label,
+      hexColor,
+      hexEmissive,
+      borderHex,
+    ) => {
       const oreNode = new THREE.Group();
       oreNode.position.set(posX, 0, posZ);
 
       const oreRockGeo = new THREE.DodecahedronGeometry(1.8, 1);
-      const oreRockMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.85, flatShading: true });
+      const oreRockMat = new THREE.MeshStandardMaterial({
+        color: 0x27272a,
+        roughness: 0.85,
+        flatShading: true,
+      });
       const oreRock = new THREE.Mesh(oreRockGeo, oreRockMat);
       oreRock.position.y = 1.2;
       oreRock.castShadow = true;
@@ -712,13 +832,24 @@ export class Activity3DWorld {
       for (let c = 0; c < 6; c++) {
         const cg = new THREE.ConeGeometry(0.32, 1.05, 5);
         const cm = new THREE.Mesh(cg, crystalMat);
-        cm.position.set((Math.random() - 0.5) * 1.8, 1.5 + Math.random() * 0.7, (Math.random() - 0.5) * 1.8);
-        cm.rotation.set(Math.random() * 0.6, Math.random() * 3, Math.random() * 0.6);
+        cm.position.set(
+          (Math.random() - 0.5) * 1.8,
+          1.5 + Math.random() * 0.7,
+          (Math.random() - 0.5) * 1.8,
+        );
+        cm.rotation.set(
+          Math.random() * 0.6,
+          Math.random() * 3,
+          Math.random() * 0.6,
+        );
         oreNode.add(cm);
       }
 
       const ringGeo = new THREE.RingGeometry(1.9, 2.3, 20);
-      const ringMat = new THREE.MeshBasicMaterial({ color: hexColor, side: THREE.DoubleSide });
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: hexColor,
+        side: THREE.DoubleSide,
+      });
       const ring = new THREE.Mesh(ringGeo, ringMat);
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.05;
@@ -732,8 +863,24 @@ export class Activity3DWorld {
       quarryGroup.add(oreNode);
     };
 
-    createOreCluster(24.0, -19.0, 'ore_rock', '⛏️ Tambang Bijih [Klik]', 0x06b6d4, 0x0891b2, '#06b6d4');
-    createOreCluster(35.0, -29.0, 'crystal_vein', '💎 Kawah Kristal [Klik]', 0xf59e0b, 0xd97706, '#f59e0b');
+    createOreCluster(
+      24.0,
+      -19.0,
+      "ore_rock",
+      "⛏️ Tambang Bijih [Klik]",
+      0x06b6d4,
+      0x0891b2,
+      "#06b6d4",
+    );
+    createOreCluster(
+      35.0,
+      -29.0,
+      "crystal_vein",
+      "💎 Kawah Kristal [Klik]",
+      0xf59e0b,
+      0xd97706,
+      "#f59e0b",
+    );
 
     this.worldGroup.add(quarryGroup);
   }
@@ -757,7 +904,10 @@ export class Activity3DWorld {
     pondGroup.add(this.waterMesh);
 
     const rimGeo = new THREE.RingGeometry(11.2, 12.6, 40);
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0xd6b87c, roughness: 0.9 });
+    const rimMat = new THREE.MeshStandardMaterial({
+      color: 0xd6b87c,
+      roughness: 0.9,
+    });
     const rim = new THREE.Mesh(rimGeo, rimMat);
     rim.rotation.x = -Math.PI / 2;
     rim.position.y = 0.05;
@@ -765,7 +915,10 @@ export class Activity3DWorld {
 
     // Dermaga Kayu Memanjang ke Kolam
     const pierGeo = new THREE.BoxGeometry(2.4, 0.3, 8.2);
-    const pierMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
+    const pierMat = new THREE.MeshStandardMaterial({
+      color: 0x78350f,
+      roughness: 0.8,
+    });
     const pier = new THREE.Mesh(pierGeo, pierMat);
     pier.position.set(-2.5, 0.25, -2.5);
     pier.rotation.y = -Math.PI / 4;
@@ -773,21 +926,32 @@ export class Activity3DWorld {
     pondGroup.add(pier);
 
     const beaconGeo = new THREE.RingGeometry(1.8, 2.2, 20);
-    const beaconMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
+    const beaconMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      side: THREE.DoubleSide,
+    });
     const beacon = new THREE.Mesh(beaconGeo, beaconMat);
     beacon.rotation.x = -Math.PI / 2;
     beacon.position.set(-1.5, 0.42, -1.5);
     pondGroup.add(beacon);
 
-    const tag = this.createFloatingBillboard('🎣 Dermaga Bintang [Mancing]', '#38bdf8');
+    const tag = this.createFloatingBillboard(
+      "🎣 Dermaga Bintang [Mancing]",
+      "#38bdf8",
+    );
     tag.position.set(-1.5, 2.8, -1.5);
     pondGroup.add(tag);
 
-    this.registerInteractable(pondGroup, 'fishing_pier');
+    this.registerInteractable(pondGroup, "fishing_pier");
     this.worldGroup.add(pondGroup);
 
     // NPC: Mang Ujang di tepi dermaga
-    this.createNpcMesh('mang_ujang', '⚓ Mang Ujang [Klik]', 0x0284c7, new THREE.Vector3(18.0, 0, 18.5));
+    this.createNpcMesh(
+      "mang_ujang",
+      "⚓ Mang Ujang [Klik]",
+      0x0284c7,
+      new THREE.Vector3(18.0, 0, 18.5),
+    );
   }
 
   buildExpandedRegions() {
@@ -797,7 +961,7 @@ export class Activity3DWorld {
 
     const plaza = new THREE.Mesh(
       new THREE.CircleGeometry(12, 32),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }),
     );
     plaza.rotation.x = -Math.PI / 2;
     plaza.position.y = 0.02;
@@ -805,7 +969,11 @@ export class Activity3DWorld {
 
     const cafeTower = new THREE.Mesh(
       new THREE.BoxGeometry(5.5, 5.2, 4.5),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.5 })
+      new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        roughness: 0.4,
+        metalness: 0.5,
+      }),
     );
     cafeTower.position.set(-2, 2.6, -2);
     cafeTower.castShadow = true;
@@ -813,14 +981,19 @@ export class Activity3DWorld {
 
     const neonSign = new THREE.Mesh(
       new THREE.BoxGeometry(4.8, 0.9, 0.2),
-      new THREE.MeshBasicMaterial({ color: 0xf472b6 })
+      new THREE.MeshBasicMaterial({ color: 0xf472b6 }),
     );
     neonSign.position.set(-2, 4.2, 0.3);
     pratamaGroup.add(neonSign);
 
-    this.registerInteractable(pratamaGroup, 'barista_chloe');
+    this.registerInteractable(pratamaGroup, "barista_chloe");
     this.worldGroup.add(pratamaGroup);
-    this.createNpcMesh('barista_chloe', '☕ Cyber Cafe Pratama [Klik]', 0xf472b6, new THREE.Vector3(-25.0, 0, 22.0));
+    this.createNpcMesh(
+      "barista_chloe",
+      "☕ Cyber Cafe Pratama [Klik]",
+      0xf472b6,
+      new THREE.Vector3(-25.0, 0, 22.0),
+    );
 
     // 2. Puncak Salju & Altar Es Khul'Khas (Utara: 0, -44)
     const snowGroup = new THREE.Group();
@@ -828,7 +1001,7 @@ export class Activity3DWorld {
 
     const snowField = new THREE.Mesh(
       new THREE.CircleGeometry(14, 32),
-      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.6 }),
     );
     snowField.rotation.x = -Math.PI / 2;
     snowField.position.y = 0.025;
@@ -842,15 +1015,20 @@ export class Activity3DWorld {
         emissiveIntensity: 0.5,
         roughness: 0.15,
         metalness: 0.3,
-      })
+      }),
     );
     iceSpire.position.set(0, 3.2, -3.5);
     iceSpire.castShadow = true;
     snowGroup.add(iceSpire);
 
-    this.registerInteractable(snowGroup, 'syeikh_malik');
+    this.registerInteractable(snowGroup, "syeikh_malik");
     this.worldGroup.add(snowGroup);
-    this.createNpcMesh('syeikh_malik', '❄️ Syeikh Malik [Klik]', 0x38bdf8, new THREE.Vector3(0, 0, -42.0));
+    this.createNpcMesh(
+      "syeikh_malik",
+      "❄️ Syeikh Malik [Klik]",
+      0x38bdf8,
+      new THREE.Vector3(0, 0, -42.0),
+    );
 
     // 3. Gerbang Kampus & Obelisk Hextech Draken (Selatan: 0, 42)
     const drakenGroup = new THREE.Group();
@@ -858,7 +1036,7 @@ export class Activity3DWorld {
 
     const court = new THREE.Mesh(
       new THREE.CircleGeometry(13, 32),
-      new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.65 })
+      new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.65 }),
     );
     court.rotation.x = -Math.PI / 2;
     court.position.y = 0.025;
@@ -871,15 +1049,20 @@ export class Activity3DWorld {
         emissive: 0x6b21a8,
         emissiveIntensity: 0.6,
         roughness: 0.25,
-      })
+      }),
     );
     obelisk.position.set(0, 3.4, 3.2);
     obelisk.castShadow = true;
     drakenGroup.add(obelisk);
 
-    this.registerInteractable(drakenGroup, 'draken_archivist');
+    this.registerInteractable(drakenGroup, "draken_archivist");
     this.worldGroup.add(drakenGroup);
-    this.createNpcMesh('draken_archivist', '🏛️ Profesor Draken [Klik]', 0xa855f7, new THREE.Vector3(0, 0, 40.0));
+    this.createNpcMesh(
+      "draken_archivist",
+      "🏛️ Profesor Draken [Klik]",
+      0xa855f7,
+      new THREE.Vector3(0, 0, 40.0),
+    );
   }
 
   buildFencesAndParticles() {
@@ -894,7 +1077,10 @@ export class Activity3DWorld {
       particlePos[i + 2] = (Math.random() - 0.5) * 120;
     }
 
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+    particleGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(particlePos, 3),
+    );
     const particleMat = new THREE.PointsMaterial({
       color: 0xfef08a,
       size: 0.18,
@@ -919,7 +1105,10 @@ export class Activity3DWorld {
 
     // Kepala
     const headGeo = new THREE.SphereGeometry(0.4, 16, 16);
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.6 });
+    const headMat = new THREE.MeshStandardMaterial({
+      color: 0xffedd5,
+      roughness: 0.6,
+    });
     const head = new THREE.Mesh(headGeo, headMat);
     head.position.y = 1.5;
     head.castShadow = true;
@@ -927,14 +1116,17 @@ export class Activity3DWorld {
 
     // Cincin Aura NPC
     const auraGeo = new THREE.RingGeometry(0.65, 0.85, 20);
-    const auraMat = new THREE.MeshBasicMaterial({ color: 0xfbcfe8, side: THREE.DoubleSide });
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: 0xfbcfe8,
+      side: THREE.DoubleSide,
+    });
     const aura = new THREE.Mesh(auraGeo, auraMat);
     aura.rotation.x = -Math.PI / 2;
     aura.position.y = 0.04;
     npcGroup.add(aura);
 
     // Label Billboard
-    const tag = this.createFloatingBillboard(name, '#f472b6');
+    const tag = this.createFloatingBillboard(name, "#f472b6");
     tag.position.set(0, 2.45, 0);
     npcGroup.add(tag);
 
@@ -942,14 +1134,14 @@ export class Activity3DWorld {
     this.worldGroup.add(npcGroup);
   }
 
-  createFloatingBillboard(text, borderColor = '#38bdf8') {
-    const canvas = document.createElement('canvas');
+  createFloatingBillboard(text, borderColor = "#38bdf8") {
+    const canvas = document.createElement("canvas");
     canvas.width = 256;
     canvas.height = 64;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
 
     // Rounded rectangle card
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
     ctx.roundRect(4, 4, 248, 56, 12);
     ctx.fill();
 
@@ -958,14 +1150,17 @@ export class Activity3DWorld {
     ctx.roundRect(4, 4, 248, 56, 12);
     ctx.stroke();
 
-    ctx.font = 'bold 22px sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.font = "bold 22px sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillText(text, 128, 32);
 
     const texture = new THREE.CanvasTexture(canvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+    });
     const sprite = new THREE.Sprite(spriteMat);
     sprite.scale.set(2.4, 0.6, 1);
     return sprite;
@@ -974,7 +1169,7 @@ export class Activity3DWorld {
   /**
    * Menampilkan Teks Melayang 3D (Floating RPG Text) yang naik dan memudar
    */
-  spawnFloatingRpgText(text, color = '#34d399') {
+  spawnFloatingRpgText(text, color = "#34d399") {
     const sprite = this.createFloatingBillboard(text, color);
     sprite.position.copy(this.localPlayerPos).add(new THREE.Vector3(0, 2.2, 0));
     this.scene.add(sprite);
@@ -996,7 +1191,10 @@ export class Activity3DWorld {
 
     // Badan / Rok Anime
     const bodyGeo = new THREE.CapsuleGeometry(0.32, 0.55, 8, 16);
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.35 });
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0xf472b6,
+      roughness: 0.35,
+    });
     const body = new THREE.Mesh(bodyGeo, bodyMat);
     body.position.y = 0.65;
     body.castShadow = true;
@@ -1004,7 +1202,10 @@ export class Activity3DWorld {
 
     // Kepala
     const headGeo = new THREE.SphereGeometry(0.36, 16, 16);
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.5 });
+    const headMat = new THREE.MeshStandardMaterial({
+      color: 0xffedd5,
+      roughness: 0.5,
+    });
     const head = new THREE.Mesh(headGeo, headMat);
     head.position.y = 1.35;
     head.castShadow = true;
@@ -1012,7 +1213,10 @@ export class Activity3DWorld {
 
     // Rambut / Kuncir Ahoge
     const hairGeo = new THREE.ConeGeometry(0.12, 0.45, 8);
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.4 });
+    const hairMat = new THREE.MeshStandardMaterial({
+      color: 0xf43f5e,
+      roughness: 0.4,
+    });
     const ahoge = new THREE.Mesh(hairGeo, hairMat);
     ahoge.position.set(0, 1.82, 0.1);
     ahoge.rotation.x = 0.35;
@@ -1044,14 +1248,20 @@ export class Activity3DWorld {
 
     // Aura Cincin Pemain Lokal
     const ringGeo = new THREE.RingGeometry(0.45, 0.58, 16);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xf472b6, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xf472b6,
+      side: THREE.DoubleSide,
+    });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.04;
     this.localPlayerGroup.add(ring);
 
     // Nametag Lokal
-    const tag = this.createFloatingBillboard(`⭐ ${this.options.user.username || 'Petualang'} [Lv. ${this.options.user.level || 1}]`, '#f472b6');
+    const tag = this.createFloatingBillboard(
+      `⭐ ${this.options.user.username || "Petualang"} [Lv. ${this.options.user.level || 1}]`,
+      "#f472b6",
+    );
     tag.position.set(0, 2.3, 0);
     this.localPlayerGroup.add(tag);
     this.localNametag = tag;
@@ -1067,10 +1277,10 @@ export class Activity3DWorld {
     try {
       const candidates = [
         this.options.modelPath,
-        '/models/naura%20NEW.glb',
-        '/models/naura.glb',
-        '/assets/3d/naura%20NEW.glb',
-        '/assets/3d/naura.glb',
+        "/models/naura%20NEW.glb",
+        "/models/naura.glb",
+        "/assets/3d/naura%20NEW.glb",
+        "/assets/3d/naura.glb",
       ];
 
       const loader = new GLTFLoader();
@@ -1114,13 +1324,18 @@ export class Activity3DWorld {
             const action = this.mixer.clipAction(clip);
             this.authenticActions.set(clip.name.toLowerCase(), action);
           }
-          const idleAction = this.authenticActions.get('idle') || this.mixer.clipAction(gltfResult.animations[0]);
+          const idleAction =
+            this.authenticActions.get("idle") ||
+            this.mixer.clipAction(gltfResult.animations[0]);
           this.currentAuthenticAction = idleAction;
           idleAction.play();
         }
       }
     } catch (err) {
-      console.warn('[Activity3DWorld] Menggunakan Stylized Avatar Proxy (Fallback):', err);
+      console.warn(
+        "[Activity3DWorld] Menggunakan Stylized Avatar Proxy (Fallback):",
+        err,
+      );
     }
   }
 
@@ -1148,8 +1363,8 @@ export class Activity3DWorld {
     if (loopOnce) {
       const onFinished = (e) => {
         if (e.action === targetAction) {
-          this.mixer.removeEventListener('finished', onFinished);
-          const idleAction = this.authenticActions.get('idle');
+          this.mixer.removeEventListener("finished", onFinished);
+          const idleAction = this.authenticActions.get("idle");
           if (idleAction) {
             idleAction.reset();
             idleAction.crossFadeFrom(targetAction, 0.25, true);
@@ -1158,7 +1373,7 @@ export class Activity3DWorld {
           }
         }
       };
-      this.mixer.addEventListener('finished', onFinished);
+      this.mixer.addEventListener("finished", onFinished);
     }
   }
 
@@ -1167,14 +1382,20 @@ export class Activity3DWorld {
 
     // Tubuh Remote Player (Cyan Starlight Theme)
     const bodyGeo = new THREE.CapsuleGeometry(0.32, 0.55, 8, 16);
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 });
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      roughness: 0.35,
+    });
     const body = new THREE.Mesh(bodyGeo, bodyMat);
     body.position.y = 0.65;
     body.castShadow = true;
     group.add(body);
 
     const headGeo = new THREE.SphereGeometry(0.36, 16, 16);
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.5 });
+    const headMat = new THREE.MeshStandardMaterial({
+      color: 0xffedd5,
+      roughness: 0.5,
+    });
     const head = new THREE.Mesh(headGeo, headMat);
     head.position.y = 1.35;
     head.castShadow = true;
@@ -1193,14 +1414,20 @@ export class Activity3DWorld {
     group.add(rightLeg);
 
     const ringGeo = new THREE.RingGeometry(0.42, 0.54, 16);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      side: THREE.DoubleSide,
+    });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.04;
     group.add(ring);
 
     // Nametag Billboard Remote Player
-    const tag = this.createFloatingBillboard(`🌐 ${username} [Lv. ${level}]`, '#38bdf8');
+    const tag = this.createFloatingBillboard(
+      `🌐 ${username} [Lv. ${level}]`,
+      "#38bdf8",
+    );
     tag.position.set(0, 2.3, 0);
     group.add(tag);
 
@@ -1221,60 +1448,79 @@ export class Activity3DWorld {
 
   setupDesktopControls() {
     this.boundKeydown = (e) => {
-      if (['KeyW', 'ArrowUp'].includes(e.code)) this.keys.forward = true;
-      if (['KeyS', 'ArrowDown'].includes(e.code)) this.keys.backward = true;
-      if (['KeyA', 'ArrowLeft'].includes(e.code)) this.keys.left = true;
-      if (['KeyD', 'ArrowRight'].includes(e.code)) this.keys.right = true;
-      if (['Space', 'KeyE'].includes(e.code)) {
+      if (["KeyW", "ArrowUp"].includes(e.code)) this.keys.forward = true;
+      if (["KeyS", "ArrowDown"].includes(e.code)) this.keys.backward = true;
+      if (["KeyA", "ArrowLeft"].includes(e.code)) this.keys.left = true;
+      if (["KeyD", "ArrowRight"].includes(e.code)) this.keys.right = true;
+      if (["Space", "KeyE"].includes(e.code)) {
         e.preventDefault();
         this.triggerContextInteraction();
       }
     };
 
     this.boundKeyup = (e) => {
-      if (['KeyW', 'ArrowUp'].includes(e.code)) this.keys.forward = false;
-      if (['KeyS', 'ArrowDown'].includes(e.code)) this.keys.backward = false;
-      if (['KeyA', 'ArrowLeft'].includes(e.code)) this.keys.left = false;
-      if (['KeyD', 'ArrowRight'].includes(e.code)) this.keys.right = false;
+      if (["KeyW", "ArrowUp"].includes(e.code)) this.keys.forward = false;
+      if (["KeyS", "ArrowDown"].includes(e.code)) this.keys.backward = false;
+      if (["KeyA", "ArrowLeft"].includes(e.code)) this.keys.left = false;
+      if (["KeyD", "ArrowRight"].includes(e.code)) this.keys.right = false;
     };
 
-    window.addEventListener('keydown', this.boundKeydown);
-    window.addEventListener('keyup', this.boundKeyup);
+    window.addEventListener("keydown", this.boundKeydown);
+    window.addEventListener("keyup", this.boundKeyup);
 
     // Orbit kamera & Raycast Click-to-Interact / Click-to-Move
     let pointerDownScreen = { x: 0, y: 0, time: 0 };
     this.boundMousedown = (e) => {
       this.isDraggingCamera = true;
       this.prevMousePos = { x: e.clientX, y: e.clientY };
-      pointerDownScreen = { x: e.clientX, y: e.clientY, time: performance.now() };
+      pointerDownScreen = {
+        x: e.clientX,
+        y: e.clientY,
+        time: performance.now(),
+      };
     };
-    this.container.addEventListener('mousedown', this.boundMousedown);
+    this.container.addEventListener("mousedown", this.boundMousedown);
 
     this.boundMousemove = (e) => {
       if (!this.isDraggingCamera) return;
       const dx = e.clientX - this.prevMousePos.x;
       const dy = e.clientY - this.prevMousePos.y;
       this.cameraAngleH -= dx * 0.006;
-      this.cameraAngleV = Math.max(0.2, Math.min(1.2, this.cameraAngleV + dy * 0.005));
+      this.cameraAngleV = Math.max(
+        0.2,
+        Math.min(1.2, this.cameraAngleV + dy * 0.005),
+      );
       this.prevMousePos = { x: e.clientX, y: e.clientY };
     };
-    window.addEventListener('mousemove', this.boundMousemove);
+    window.addEventListener("mousemove", this.boundMousemove);
 
     this.boundMouseup = (e) => {
       this.isDraggingCamera = false;
-      const moveDist = Math.hypot(e.clientX - pointerDownScreen.x, e.clientY - pointerDownScreen.y);
+      const moveDist = Math.hypot(
+        e.clientX - pointerDownScreen.x,
+        e.clientY - pointerDownScreen.y,
+      );
       const elapsedMs = performance.now() - pointerDownScreen.time;
-      if (moveDist < 6 && elapsedMs < 400 && e.target === this.renderer?.domElement) {
+      if (
+        moveDist < 6 &&
+        elapsedMs < 400 &&
+        e.target === this.renderer?.domElement
+      ) {
         this.handleCanvasTapOrClick(e.clientX, e.clientY);
       }
     };
-    window.addEventListener('mouseup', this.boundMouseup);
+    window.addEventListener("mouseup", this.boundMouseup);
 
     // Zoom mouse wheel (diperluas hingga 34m untuk melihat benua Adisha)
     this.boundWheel = (e) => {
-      this.cameraDistance = Math.max(6.0, Math.min(34.0, this.cameraDistance + e.deltaY * 0.014));
+      this.cameraDistance = Math.max(
+        6.0,
+        Math.min(34.0, this.cameraDistance + e.deltaY * 0.014),
+      );
     };
-    this.container.addEventListener('wheel', this.boundWheel, { passive: true });
+    this.container.addEventListener("wheel", this.boundWheel, {
+      passive: true,
+    });
   }
 
   handleCanvasTapOrClick(clientX, clientY) {
@@ -1286,7 +1532,10 @@ export class Activity3DWorld {
 
     // 1. Cek apakah pemain mengklik salah satu 3D POI / NPC
     if (this.interactableMeshes.length > 0) {
-      const hits = this.raycaster.intersectObjects(this.interactableMeshes, true);
+      const hits = this.raycaster.intersectObjects(
+        this.interactableMeshes,
+        true,
+      );
       if (hits.length > 0) {
         let obj = hits[0].object;
         while (obj && !obj.userData?.poiId) {
@@ -1302,7 +1551,7 @@ export class Activity3DWorld {
           } else {
             this.autoWalkTarget = poi.pos.clone();
             this.autoWalkPoi = poi;
-            this.spawnFloatingRpgText(`🚶 Menuju ${poi.name}...`, '#38bdf8');
+            this.spawnFloatingRpgText(`🚶 Menuju ${poi.name}...`, "#38bdf8");
           }
           return;
         }
@@ -1322,13 +1571,13 @@ export class Activity3DWorld {
 
   teleportToZone(zoneKey) {
     const ZONE_COORDS = {
-      desa: { x: 0, z: 0, label: 'Alun-Alun Desa Adisha' },
-      hutan: { x: -24, z: -17, label: 'Hutan Pinus & Rimba Dha Mhai' },
-      tambang: { x: 22, z: -17, label: 'Bukit Tambang & Kawah Kristal' },
-      dermaga: { x: 18, z: 18, label: 'Dermaga Kolam Bintang' },
-      pratama: { x: -21, z: 19, label: 'Distrik Neon Kota Pratama' },
-      khulkhas: { x: 0, z: -37, label: 'Puncak Salju Khul\'Khas' },
-      draken: { x: 0, z: 35, label: 'Gerbang Kampus Draken' },
+      desa: { x: 0, z: 0, label: "Alun-Alun Desa Adisha" },
+      hutan: { x: -24, z: -17, label: "Hutan Pinus & Rimba Dha Mhai" },
+      tambang: { x: 22, z: -17, label: "Bukit Tambang & Kawah Kristal" },
+      dermaga: { x: 18, z: 18, label: "Dermaga Kolam Bintang" },
+      pratama: { x: -21, z: 19, label: "Distrik Neon Kota Pratama" },
+      khulkhas: { x: 0, z: -37, label: "Puncak Salju Khul'Khas" },
+      draken: { x: 0, z: 35, label: "Gerbang Kampus Draken" },
     };
     const dest = ZONE_COORDS[zoneKey] || ZONE_COORDS.desa;
     this.autoWalkTarget = null;
@@ -1338,13 +1587,13 @@ export class Activity3DWorld {
       this.localPlayerGroup.position.copy(this.localPlayerPos);
     }
     this.checkPoiProximity();
-    this.spawnFloatingRpgText(`⚡ Pindah ke ${dest.label}`, '#38bdf8');
+    this.spawnFloatingRpgText(`⚡ Pindah ke ${dest.label}`, "#38bdf8");
   }
 
   setupMobileControls() {
     // 1. Virtual Joystick Analog (Touch in bottom-left)
-    const joyBase = document.getElementById('activityJoystickBase');
-    const joyStick = document.getElementById('activityJoystickStick');
+    const joyBase = document.getElementById("activityJoystickBase");
+    const joyStick = document.getElementById("activityJoystickStick");
 
     if (joyBase && joyStick) {
       let touchId = null;
@@ -1360,7 +1609,9 @@ export class Activity3DWorld {
         startX = rect.left + rect.width / 2;
         startY = rect.top + rect.height / 2;
       };
-      joyBase.addEventListener('touchstart', this.boundTouchStart, { passive: true });
+      joyBase.addEventListener("touchstart", this.boundTouchStart, {
+        passive: true,
+      });
 
       this.boundTouchMove = (e) => {
         for (let i = 0; i < e.changedTouches.length; i++) {
@@ -1389,28 +1640,34 @@ export class Activity3DWorld {
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === touchId) {
             touchId = null;
-            joyStick.style.transform = 'translate(0px, 0px)';
+            joyStick.style.transform = "translate(0px, 0px)";
             this.joystickVector = { x: 0, y: 0 };
             break;
           }
         }
       };
 
-      window.addEventListener('touchmove', this.boundTouchMove, { passive: true });
-      window.addEventListener('touchend', this.boundTouchEnd, { passive: true });
-      window.addEventListener('touchcancel', this.boundTouchEnd, { passive: true });
+      window.addEventListener("touchmove", this.boundTouchMove, {
+        passive: true,
+      });
+      window.addEventListener("touchend", this.boundTouchEnd, {
+        passive: true,
+      });
+      window.addEventListener("touchcancel", this.boundTouchEnd, {
+        passive: true,
+      });
     }
 
     // 2. Tombol Aksi Sentuh Dinamis (Touch button in bottom-right)
-    const actionBtn = document.getElementById('activityTouchActionBtn');
+    const actionBtn = document.getElementById("activityTouchActionBtn");
     if (actionBtn) {
       this.boundActionBtn = actionBtn;
       this.boundActionClick = (e) => {
         e.preventDefault();
         this.triggerContextInteraction();
       };
-      actionBtn.addEventListener('pointerdown', this.boundActionClick);
-      actionBtn.addEventListener('click', this.boundActionClick);
+      actionBtn.addEventListener("pointerdown", this.boundActionClick);
+      actionBtn.addEventListener("click", this.boundActionClick);
     }
   }
 
@@ -1418,19 +1675,28 @@ export class Activity3DWorld {
     if (!this.options.socket) return;
     const socket = this.options.socket;
 
-    socket.emit('activity:join', {
+    socket.emit("activity:join", {
       channelId: this.options.channelId,
       user: this.options.user,
-      position: { x: this.localPlayerPos.x, z: this.localPlayerPos.z, rotation: this.facingAngle },
+      position: {
+        x: this.localPlayerPos.x,
+        z: this.localPlayerPos.z,
+        rotation: this.facingAngle,
+      },
     });
 
-    socket.on('activity:room_players', (playersList) => {
+    socket.on("activity:room_players", (playersList) => {
       if (!Array.isArray(playersList)) return;
       playersList.forEach((data) => {
         if (!data || data.userId === this.options.user.id) return;
         let player = this.players.get(data.userId);
         if (!player) {
-          player = this.createRemotePlayerAvatar(data.userId, data.username || 'Explorer', data.level || 1, data.avatar);
+          player = this.createRemotePlayerAvatar(
+            data.userId,
+            data.username || "Explorer",
+            data.level || 1,
+            data.avatar,
+          );
         }
         player.targetPos.set(data.x || 0, 0, data.z || 0);
         player.group.position.set(data.x || 0, 0, data.z || 0);
@@ -1440,12 +1706,17 @@ export class Activity3DWorld {
       this.updateOnlineVoiceHud();
     });
 
-    socket.on('activity:player_move', (data) => {
+    socket.on("activity:player_move", (data) => {
       if (data.userId === this.options.user.id) return;
       let player = this.players.get(data.userId);
       const isNew = !player;
       if (!player) {
-        player = this.createRemotePlayerAvatar(data.userId, data.username || 'Explorer', data.level || 1, data.avatar);
+        player = this.createRemotePlayerAvatar(
+          data.userId,
+          data.username || "Explorer",
+          data.level || 1,
+          data.avatar,
+        );
       }
       player.targetPos.set(data.x, 0, data.z);
       player.targetRot = Number(data.rotation) || 0;
@@ -1453,18 +1724,28 @@ export class Activity3DWorld {
       if (isNew) this.updateOnlineVoiceHud();
     });
 
-    socket.on('activity:player_action', (data) => {
+    socket.on("activity:player_action", (data) => {
       if (data.userId === this.options.user.id) return;
       const player = this.players.get(data.userId);
       if (player && data.resultText) {
-        const textSprite = this.createFloatingBillboard(data.resultText, '#38bdf8');
-        textSprite.position.copy(player.group.position).add(new THREE.Vector3(0, 2.2, 0));
+        const textSprite = this.createFloatingBillboard(
+          data.resultText,
+          "#38bdf8",
+        );
+        textSprite.position
+          .copy(player.group.position)
+          .add(new THREE.Vector3(0, 2.2, 0));
         this.scene.add(textSprite);
-        this.floatingTexts.push({ sprite: textSprite, vy: 1.4, life: 1.6, age: 0 });
+        this.floatingTexts.push({
+          sprite: textSprite,
+          vy: 1.4,
+          life: 1.6,
+          age: 0,
+        });
       }
     });
 
-    socket.on('activity:player_leave', (data) => {
+    socket.on("activity:player_leave", (data) => {
       const player = this.players.get(data.userId);
       if (player) {
         this.scene.remove(player.group);
@@ -1475,7 +1756,7 @@ export class Activity3DWorld {
   }
 
   updateOnlineVoiceHud() {
-    const el = document.getElementById('hudVoiceCount');
+    const el = document.getElementById("hudVoiceCount");
     if (el) {
       const count = this.players.size + 1;
       el.textContent = `${count} Online`;
@@ -1484,21 +1765,21 @@ export class Activity3DWorld {
 
   triggerContextInteraction() {
     if (!this.activePoi) {
-      this.playGatherAnimation('cheers');
-      this.spawnFloatingRpgText('✨ Desa Adisha Damai', '#f472b6');
+      this.playGatherAnimation("cheers");
+      this.spawnFloatingRpgText("✨ Desa Adisha Damai", "#f472b6");
       return;
     }
 
     const poi = this.activePoi;
 
-    if (poi.type === 'GATHER_CHOP') {
-      this.playGatherAnimation('chop');
-    } else if (poi.type === 'GATHER_MINE') {
-      this.playGatherAnimation('mine');
-    } else if (poi.type === 'GATHER_FISH') {
-      this.playGatherAnimation('fish');
+    if (poi.type === "GATHER_CHOP") {
+      this.playGatherAnimation("chop");
+    } else if (poi.type === "GATHER_MINE") {
+      this.playGatherAnimation("mine");
+    } else if (poi.type === "GATHER_FISH") {
+      this.playGatherAnimation("fish");
     } else {
-      this.playGatherAnimation('talk');
+      this.playGatherAnimation("talk");
     }
 
     if (this.options.onInteract) {
@@ -1510,7 +1791,7 @@ export class Activity3DWorld {
     }
 
     if (this.options.socket) {
-      this.options.socket.emit('activity:action', {
+      this.options.socket.emit("activity:action", {
         channelId: this.options.channelId,
         userId: this.options.user.id,
         username: this.options.user.username,
@@ -1525,12 +1806,12 @@ export class Activity3DWorld {
     this.currentAction = actionType;
     this.actionTimer = 1.2;
 
-    if (actionType === 'talk') {
-      this.playAuthenticClip('wave');
-    } else if (actionType === 'cheers') {
-      this.playAuthenticClip('cheers');
-    } else if (actionType === 'chop' || actionType === 'mine') {
-      this.playAuthenticClip('thinking');
+    if (actionType === "talk") {
+      this.playAuthenticClip("wave");
+    } else if (actionType === "cheers") {
+      this.playAuthenticClip("cheers");
+    } else if (actionType === "chop" || actionType === "mine") {
+      this.playAuthenticClip("thinking");
     }
   }
 
@@ -1563,7 +1844,9 @@ export class Activity3DWorld {
       const dx = this.autoWalkTarget.x - this.localPlayerPos.x;
       const dz = this.autoWalkTarget.z - this.localPlayerPos.z;
       const dist = Math.hypot(dx, dz);
-      const stopRadius = this.autoWalkPoi ? Math.max(1.8, this.autoWalkPoi.radius - 1.2) : 0.6;
+      const stopRadius = this.autoWalkPoi
+        ? Math.max(1.8, this.autoWalkPoi.radius - 1.2)
+        : 0.6;
       if (dist <= stopRadius) {
         const targetPoi = this.autoWalkPoi;
         this.autoWalkTarget = null;
@@ -1581,9 +1864,10 @@ export class Activity3DWorld {
 
     if (this.isMoving) {
       // Rotasikan input relatif terhadap orientasi horizontal kamera (atau sudut auto-walk)
-      const moveAngle = autoMoveAngle !== null
-        ? autoMoveAngle
-        : Math.atan2(inputX, inputZ) + this.cameraAngleH;
+      const moveAngle =
+        autoMoveAngle !== null
+          ? autoMoveAngle
+          : Math.atan2(inputX, inputZ) + this.cameraAngleH;
       this.moveVelocity.x = Math.sin(moveAngle) * baseSpeed * delta;
       this.moveVelocity.z = Math.cos(moveAngle) * baseSpeed * delta;
 
@@ -1601,9 +1885,12 @@ export class Activity3DWorld {
       this.localPlayerGroup.rotation.y = this.facingAngle;
 
       // Broadcast Socket.IO terbatasi (10 Hz)
-      if (this.options.socket && (performance.now() - this.lastNetworkBroadcast > 100)) {
+      if (
+        this.options.socket &&
+        performance.now() - this.lastNetworkBroadcast > 100
+      ) {
         this.lastNetworkBroadcast = performance.now();
-        this.options.socket.emit('activity:move', {
+        this.options.socket.emit("activity:move", {
           channelId: this.options.channelId,
           userId: this.options.user.id,
           username: this.options.user.username,
@@ -1615,9 +1902,12 @@ export class Activity3DWorld {
         });
       }
     } else {
-      if (this.options.socket && (performance.now() - this.lastNetworkBroadcast > 600)) {
+      if (
+        this.options.socket &&
+        performance.now() - this.lastNetworkBroadcast > 600
+      ) {
         this.lastNetworkBroadcast = performance.now();
-        this.options.socket.emit('activity:move', {
+        this.options.socket.emit("activity:move", {
           channelId: this.options.channelId,
           userId: this.options.user.id,
           username: this.options.user.username,
@@ -1633,18 +1923,18 @@ export class Activity3DWorld {
     // Animasi Prosedural Kaki/Tangan
     if (this.actionTimer > 0) {
       this.actionTimer -= delta;
-      if (this.actionTimer <= 0) this.currentAction = 'idle';
+      if (this.actionTimer <= 0) this.currentAction = "idle";
 
       // Aksi Gathering
-      if (this.currentAction === 'chop' || this.currentAction === 'mine') {
+      if (this.currentAction === "chop" || this.currentAction === "mine") {
         if (this.rightArm) {
           this.rightArm.rotation.x = Math.sin(elapsed * 18) * 1.2 - 0.5;
         }
-      } else if (this.currentAction === 'fish') {
+      } else if (this.currentAction === "fish") {
         if (this.rightArm) {
           this.rightArm.rotation.x = -1.1;
         }
-      } else if (this.currentAction === 'talk') {
+      } else if (this.currentAction === "talk") {
         if (this.rightArm) {
           this.rightArm.rotation.z = Math.sin(elapsed * 12) * 0.6 + 0.8;
         }
@@ -1661,10 +1951,12 @@ export class Activity3DWorld {
       if (this.rightArm) this.rightArm.rotation.x = armSwing;
 
       if (this.proxyAvatar) {
-        this.proxyAvatar.position.y = Math.abs(Math.sin(elapsed * strideFreq * 2)) * 0.08;
+        this.proxyAvatar.position.y =
+          Math.abs(Math.sin(elapsed * strideFreq * 2)) * 0.08;
       }
       if (this.authenticModel) {
-        this.authenticModel.position.y = Math.abs(Math.sin(elapsed * strideFreq * 2)) * 0.08;
+        this.authenticModel.position.y =
+          Math.abs(Math.sin(elapsed * strideFreq * 2)) * 0.08;
         this.authenticModel.rotation.z = Math.sin(elapsed * strideFreq) * 0.03;
       }
     } else {
@@ -1688,7 +1980,11 @@ export class Activity3DWorld {
     // Interpolasi posisi pemain lain
     this.players.forEach((p) => {
       p.group.position.lerp(p.targetPos, 0.18);
-      p.group.rotation.y = THREE.MathUtils.lerp(p.group.rotation.y, p.targetRot, 0.2);
+      p.group.rotation.y = THREE.MathUtils.lerp(
+        p.group.rotation.y,
+        p.targetRot,
+        0.2,
+      );
       if (p.isMoving) {
         const rSwing = Math.sin(elapsed * 10) * 0.5;
         if (p.leftLeg) p.leftLeg.rotation.x = rSwing;
@@ -1725,32 +2021,57 @@ export class Activity3DWorld {
   }
 
   updateTouchActionButtonUi(poi) {
-    const btn = document.getElementById('activityTouchActionBtn');
-    const label = document.getElementById('activityTouchActionLabel');
-    const icon = document.getElementById('activityTouchActionIcon');
+    const btn = document.getElementById("activityTouchActionBtn");
+    const label = document.getElementById("activityTouchActionLabel");
+    const icon = document.getElementById("activityTouchActionIcon");
     if (!btn || !label || !icon) return;
 
     if (poi) {
-      btn.classList.add('active-proximity');
+      btn.classList.add("active-proximity");
       icon.innerHTML = `<span style="font-size:20px;">${poi.icon}</span>`;
-      label.textContent = poi.actionLabel || 'Aksi';
+      label.textContent = poi.actionLabel || "Aksi";
     } else {
-      btn.classList.remove('active-proximity');
+      btn.classList.remove("active-proximity");
       icon.innerHTML = '<i class="fa-solid fa-sparkles"></i>';
-      label.textContent = 'Aksi Spasial';
+      label.textContent = "Aksi Spasial";
     }
   }
 
   updateCameraPosition() {
-    const cx = this.localPlayerPos.x + Math.sin(this.cameraAngleH) * Math.cos(this.cameraAngleV) * this.cameraDistance;
-    const cy = this.localPlayerPos.y + Math.sin(this.cameraAngleV) * this.cameraDistance;
-    const cz = this.localPlayerPos.z + Math.cos(this.cameraAngleH) * Math.cos(this.cameraAngleV) * this.cameraDistance;
+    const cx =
+      this.localPlayerPos.x +
+      Math.sin(this.cameraAngleH) *
+        Math.cos(this.cameraAngleV) *
+        this.cameraDistance;
+    const cy =
+      this.localPlayerPos.y + Math.sin(this.cameraAngleV) * this.cameraDistance;
+    const cz =
+      this.localPlayerPos.z +
+      Math.cos(this.cameraAngleH) *
+        Math.cos(this.cameraAngleV) *
+        this.cameraDistance;
 
-    this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, cx, 0.1);
-    this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, cy, 0.1);
-    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, cz, 0.1);
+    this.camera.position.x = THREE.MathUtils.lerp(
+      this.camera.position.x,
+      cx,
+      0.1,
+    );
+    this.camera.position.y = THREE.MathUtils.lerp(
+      this.camera.position.y,
+      cy,
+      0.1,
+    );
+    this.camera.position.z = THREE.MathUtils.lerp(
+      this.camera.position.z,
+      cz,
+      0.1,
+    );
 
-    this.camera.lookAt(this.localPlayerPos.x, this.localPlayerPos.y + 1.1, this.localPlayerPos.z);
+    this.camera.lookAt(
+      this.localPlayerPos.x,
+      this.localPlayerPos.y + 1.1,
+      this.localPlayerPos.z,
+    );
   }
 
   updateFloatingTexts(delta) {
@@ -1812,42 +2133,49 @@ export class Activity3DWorld {
     this.isRunning = false;
 
     if (this.boundResize) {
-      window.removeEventListener('resize', this.boundResize);
+      window.removeEventListener("resize", this.boundResize);
     }
     if (this.boundKeydown) {
-      window.removeEventListener('keydown', this.boundKeydown);
+      window.removeEventListener("keydown", this.boundKeydown);
     }
     if (this.boundKeyup) {
-      window.removeEventListener('keyup', this.boundKeyup);
+      window.removeEventListener("keyup", this.boundKeyup);
     }
     if (this.boundMousedown && this.container) {
-      this.container.removeEventListener('mousedown', this.boundMousedown);
+      this.container.removeEventListener("mousedown", this.boundMousedown);
     }
     if (this.boundMousemove) {
-      window.removeEventListener('mousemove', this.boundMousemove);
+      window.removeEventListener("mousemove", this.boundMousemove);
     }
     if (this.boundMouseup) {
-      window.removeEventListener('mouseup', this.boundMouseup);
+      window.removeEventListener("mouseup", this.boundMouseup);
     }
     if (this.boundWheel && this.container) {
-      this.container.removeEventListener('wheel', this.boundWheel);
+      this.container.removeEventListener("wheel", this.boundWheel);
     }
     if (this.boundTouchStart && this.boundJoyBase) {
-      this.boundJoyBase.removeEventListener('touchstart', this.boundTouchStart);
+      this.boundJoyBase.removeEventListener("touchstart", this.boundTouchStart);
     }
     if (this.boundTouchMove) {
-      window.removeEventListener('touchmove', this.boundTouchMove);
+      window.removeEventListener("touchmove", this.boundTouchMove);
     }
     if (this.boundTouchEnd) {
-      window.removeEventListener('touchend', this.boundTouchEnd);
-      window.removeEventListener('touchcancel', this.boundTouchEnd);
+      window.removeEventListener("touchend", this.boundTouchEnd);
+      window.removeEventListener("touchcancel", this.boundTouchEnd);
     }
     if (this.boundActionClick && this.boundActionBtn) {
-      this.boundActionBtn.removeEventListener('pointerdown', this.boundActionClick);
-      this.boundActionBtn.removeEventListener('click', this.boundActionClick);
+      this.boundActionBtn.removeEventListener(
+        "pointerdown",
+        this.boundActionClick,
+      );
+      this.boundActionBtn.removeEventListener("click", this.boundActionClick);
     }
 
-    if (this.renderer && this.renderer.domElement && this.renderer.domElement.parentNode) {
+    if (
+      this.renderer &&
+      this.renderer.domElement &&
+      this.renderer.domElement.parentNode
+    ) {
       this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);
     }
     this.floatingTexts.forEach((item) => {

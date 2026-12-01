@@ -3,7 +3,7 @@
 /**
  * @module raid
  * @description Subcommand /survival raid - Co-op raid system dengan party formation dan boss mechanics.
- * 
+ *
  * Fitur Utama:
  * - Party formation (up to 4 players)
  * - Boss HP pool shared
@@ -66,7 +66,13 @@ module.exports = {
 
       const rows = topSurvivors.map((s, idx) => {
         const medal =
-          idx === 0 ? "ðŸ¥‡" : idx === 1 ? "ðŸ¥ˆ" : idx === 2 ? "ðŸ¥‰" : `**#${idx + 1}**`;
+          idx === 0
+            ? "ðŸ¥‡"
+            : idx === 1
+              ? "ðŸ¥ˆ"
+              : idx === 2
+                ? "ðŸ¥‰"
+                : `**#${idx + 1}**`;
         return `${medal} **${s.username}** â€¢ \`${s.totalDamage.toLocaleString("id-ID")} Damage\``;
       });
 
@@ -142,7 +148,10 @@ module.exports = {
           new AttachmentBuilder(cardBuffer, { name: "world_boss.png" }),
         );
       } catch (err) {
-        logger.warn("[raid:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[raid:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const buttonsRow = new ActionRowBuilder().addComponents(
@@ -442,7 +451,3 @@ module.exports = {
     }
   },
 };
-
-
-
-

@@ -45,7 +45,7 @@ function renderGift(t) {
 }
 
 function renderTrophy(t) {
-  const gleamX = 42 + (t * 44);
+  const gleamX = 42 + t * 44;
   return wrapSvg(`
     <!-- Golden Pedestal Base -->
     <polygon points="40,104 88,104 82,92 46,92" fill="url(#gradient-amber)" stroke="${BRAND_PALETTE.goldDark}" stroke-width="2" />
@@ -101,7 +101,7 @@ function renderCrown(t) {
 }
 
 function renderMedal(t) {
-  const shine = (t * 360);
+  const shine = t * 360;
   return wrapSvg(`
     <!-- Ribbon V-Bands (Pink & Cyan) -->
     <polygon points="46,18 64,46 54,46 36,18" fill="${BRAND_PALETTE.nauraPink}" />

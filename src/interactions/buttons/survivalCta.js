@@ -7,7 +7,9 @@ const { buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
 const { logger } = require("../../managers/logger");
 const cacheManager = require("../../managers/cacheManager");
 const ui = require("../../config/ui");
-const { safeParseInventory } = require("../../survival/engines/inventoryHelper");
+const {
+  safeParseInventory,
+} = require("../../survival/engines/inventoryHelper");
 const {
   adaptSurvivalInteraction,
   stopMessageCollector,

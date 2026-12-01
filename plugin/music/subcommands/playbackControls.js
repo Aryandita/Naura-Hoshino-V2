@@ -123,11 +123,17 @@ module.exports = {
           }
         }
       } catch (err) {
-        logger.debug("[playbackControls:nowplaying] Operasi audio/voice gagal: " + (err?.message || err));
+        logger.debug(
+          "[playbackControls:nowplaying] Operasi audio/voice gagal: " +
+            (err?.message || err),
+        );
       }
 
       const playbackInfo = { position: player.position, equippedBanner };
-      const imageBuffer = await canvasWorkerPool.execute("renderNowPlaying", { trackInfo: track, playbackInfo });
+      const imageBuffer = await canvasWorkerPool.execute("renderNowPlaying", {
+        trackInfo: track,
+        playbackInfo,
+      });
       const attachment = new AttachmentBuilder(imageBuffer, {
         name: "nowplaying.png",
       });
@@ -496,7 +502,9 @@ module.exports = {
     const voteRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`btn_vote_skip_${guild.id}`)
-        .setLabel(`${ui.getEmoji("music_skip") || "⏭️"} Vote Skip (${currentVotes.size}/${requiredVotes})`)
+        .setLabel(
+          `${ui.getEmoji("music_skip") || "⏭️"} Vote Skip (${currentVotes.size}/${requiredVotes})`,
+        )
         .setStyle(ButtonStyle.Primary),
     );
 

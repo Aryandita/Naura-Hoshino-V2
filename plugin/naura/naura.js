@@ -77,7 +77,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("join-voice")
-        .setDescription("🎙️ Ajak Naura bergabung ke Voice Channel untuk sesi obrolan suara dua arah"),
+        .setDescription(
+          "🎙️ Ajak Naura bergabung ke Voice Channel untuk sesi obrolan suara dua arah",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -98,7 +100,8 @@ module.exports = {
       locale: "id",
       options: {
         getSubcommand: () => {
-          if (["room", "gallery", "talk", "play", "about"].includes(subcommand)) return subcommand;
+          if (["room", "gallery", "talk", "play", "about"].includes(subcommand))
+            return subcommand;
           return "about";
         },
         getUser: (name) => {
@@ -114,7 +117,8 @@ module.exports = {
           footerCategory: "naura",
           authorName: "Naura Companion",
           title: "Menyiapkan Sesi...",
-          loadingMessage: "Tunggu sebentar yaa, Naura lagi siapin semuanya buat kamu~ ✨",
+          loadingMessage:
+            "Tunggu sebentar yaa, Naura lagi siapin semuanya buat kamu~ ✨",
           footerText: ui.getFooter("naura", "id"),
         });
         replyMsg = await message.reply(loadingPayload);
@@ -140,7 +144,10 @@ module.exports = {
     const subcommand = interaction.options.getSubcommand();
     const user = interaction.user;
     const authorDisplayName =
-      interaction.member?.displayName || user?.displayName || user?.username || "Sahabat Naura";
+      interaction.member?.displayName ||
+      user?.displayName ||
+      user?.username ||
+      "Sahabat Naura";
     const isEn =
       interaction.locale?.startsWith("en") || interaction.localeLang === "en";
     const lang = isEn ? "en" : "id";
@@ -172,7 +179,9 @@ module.exports = {
         footerCategory: "naura",
         accentColorHex: "#38BDF8",
         authorName: "Naura Voice Companion",
-        title: isEn ? "🎙️ Duplex Voice Session Active!" : "🎙️ Sesi Suara Duplex Aktif!",
+        title: isEn
+          ? "🎙️ Duplex Voice Session Active!"
+          : "🎙️ Sesi Suara Duplex Aktif!",
         expression: "happy",
         description: isEn
           ? `Yay! Naura has joined <#${voiceChannel.id}>! Talk in voice or send a message to chat with Naura!`
@@ -185,7 +194,9 @@ module.exports = {
 
     if (subcommand === "leave-voice") {
       const voiceCompanionService = require("../../src/services/voiceCompanionService");
-      const leaveResult = await voiceCompanionService.leaveVoice(interaction.guild?.id);
+      const leaveResult = await voiceCompanionService.leaveVoice(
+        interaction.guild?.id,
+      );
 
       const payload = buildContainerV2({
         lang,
@@ -267,7 +278,10 @@ module.exports = {
       try {
         room = await UserRoom.findOne({ userId: targetUser.id });
       } catch (err) {
-        logger.error("[naura:execute] Operasi database gagal: " + (err?.message || err), err);
+        logger.error(
+          "[naura:execute] Operasi database gagal: " + (err?.message || err),
+          err,
+        );
       }
 
       if (!room) {
@@ -319,8 +333,11 @@ module.exports = {
     } else if (subcommand === "gallery") {
       const cacheManager = require("../../src/managers/cacheManager");
       const profile = await cacheManager.getUserProfile(user.id);
-      const isPremium =
-        Boolean(profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date());
+      const isPremium = Boolean(
+        profile?.isPremium &&
+        profile?.premiumUntil &&
+        new Date(profile.premiumUntil) > new Date(),
+      );
 
       const galleryPath = path.join(
         __dirname,
@@ -444,7 +461,11 @@ module.exports = {
           try {
             await cacheManager.incrementUserProfile(user.id, "reputation", 5);
           } catch (err) {
-            logger.error("[naura:execute] Mutasi saldo ekonomi/survival gagal: " + (err?.message || err), err);
+            logger.error(
+              "[naura:execute] Mutasi saldo ekonomi/survival gagal: " +
+                (err?.message || err),
+              err,
+            );
           }
           const newRep = rep + 5;
           return i.update(

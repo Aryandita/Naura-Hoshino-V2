@@ -1,7 +1,7 @@
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-import type { DemoConfig, Theme } from './define.ts';
+import type { DemoConfig, Theme } from "./define.ts";
 
 /**
  * The app's own config, found by absolute path rather than by a relative
@@ -25,9 +25,9 @@ const CONFIG_PATH = process.env.DEMO_CONFIG;
 
 if (!CONFIG_PATH) {
   throw new Error(
-    'DEMO_CONFIG is unset, so there is no app to film. Start a run with ' +
+    "DEMO_CONFIG is unset, so there is no app to film. Start a run with " +
       "the skill's own entry point (`scripts/demo`) rather than by calling " +
-      'playwright directly.'
+      "playwright directly.",
   );
 }
 
@@ -43,7 +43,7 @@ const demo = loaded.default;
  * it, including inside the app's repo for a team that commits scenes.
  */
 export const PROJECT =
-  process.env.DEMO_PROJECT ?? CONFIG_PATH.replace(/\/[^/]+$/, '');
+  process.env.DEMO_PROJECT ?? CONFIG_PATH.replace(/\/[^/]+$/, "");
 
 /**
  * Every number the studio is allowed to have an opinion about, in one place.
@@ -90,21 +90,21 @@ const SITE_URL = demo.site?.trim();
 
 if (SITE_URL && demo.build) {
   throw new Error(
-    'demo.config.ts: name either `site` (film a live URL) or `build` ' +
-      '(build and serve this repo), not both.'
+    "demo.config.ts: name either `site` (film a live URL) or `build` " +
+      "(build and serve this repo), not both.",
   );
 }
 
 if (!SITE_URL && !demo.build) {
   throw new Error(
-    'demo.config.ts: needs either `site` (film a live URL) or `build` ' +
-      '(build and serve this repo).'
+    "demo.config.ts: needs either `site` (film a live URL) or `build` " +
+      "(build and serve this repo).",
   );
 }
 
 if (SITE_URL && !/^https?:\/\//.test(SITE_URL)) {
   throw new Error(
-    `demo.config.ts: site must be an absolute http(s) URL, got "${SITE_URL}"`
+    `demo.config.ts: site must be an absolute http(s) URL, got "${SITE_URL}"`,
   );
 }
 
@@ -117,12 +117,12 @@ if (SITE_URL && !/^https?:\/\//.test(SITE_URL)) {
  */
 if (SITE_URL) {
   const { pathname, search, hash } = new URL(SITE_URL);
-  if (pathname !== '/' || search || hash) {
+  if (pathname !== "/" || search || hash) {
     throw new Error(
       `demo.config.ts: site must be an origin, got "${SITE_URL}".\n` +
         `  Use site: "${new URL(SITE_URL).origin}" and put the rest in an ` +
         `entry:\n` +
-        `    entries: { app: { path: "${pathname}${search}${hash}", ready: networkIdle() } }`
+        `    entries: { app: { path: "${pathname}${search}${hash}", ready: networkIdle() } }`,
     );
   }
 }
@@ -137,9 +137,9 @@ function must<T>(value: T | undefined, field: string): T {
   return value;
 }
 
-must(demo.name, 'name');
-must(demo.clock?.timezone, 'clock.timezone');
-must(demo.entries?.app, 'entries.app');
+must(demo.name, "name");
+must(demo.clock?.timezone, "clock.timezone");
+must(demo.entries?.app, "entries.app");
 
 /**
  * What `build` mode needs and `site` mode does not. A live URL has nothing to
@@ -147,10 +147,10 @@ must(demo.entries?.app, 'entries.app');
  * be pinned to, so asking for any of it would be asking for a lie.
  */
 if (!SITE) {
-  must(demo.build?.command, 'build.command');
-  must(demo.build?.output, 'build.output');
-  must(demo.clock?.anchor, 'clock.anchor');
-  must(demo.mock, 'mock');
+  must(demo.build?.command, "build.command");
+  must(demo.build?.output, "build.output");
+  must(demo.clock?.anchor, "clock.anchor");
+  must(demo.mock, "mock");
 }
 
 /**
@@ -162,7 +162,7 @@ if (!SITE) {
  * one was typed is a path nobody can find twice.
  */
 /** Where the engine itself lives, for the one place that has to spawn a sibling. */
-export const ENGINE_DIR = fileURLToPath(new URL('../', import.meta.url));
+export const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
 /**
  * The repo being filmed, in `build` mode. `scripts/demo` reads it from the
@@ -196,9 +196,9 @@ export const VIDEO_SCALE = Number(process.env.DEMO_VIDEO_SCALE ?? 1);
 export const STILL_SCALE = Number(process.env.DEMO_STILL_SCALE ?? 2);
 
 /** The zone every seeded instant is stated in, and the page is pinned to. */
-export const TZ = demo.clock?.timezone ?? 'UTC';
+export const TZ = demo.clock?.timezone ?? "UTC";
 
-export const LOCALE = demo.clock?.locale ?? 'en-US';
+export const LOCALE = demo.clock?.locale ?? "en-US";
 
 /**
  * Whether the page's own clock is frozen.
@@ -231,7 +231,7 @@ export const ANCHOR = demo.clock?.anchor
  * the stage, and `DEMO_FPS` overrides for anyone who has measured otherwise.
  */
 export const FPS = Number(
-  process.env.DEMO_FPS ?? (STAGE.width * VIDEO_SCALE >= 3840 ? 30 : 60)
+  process.env.DEMO_FPS ?? (STAGE.width * VIDEO_SCALE >= 3840 ? 30 : 60),
 );
 
 /**
@@ -250,7 +250,7 @@ export const VIDEO = {
 } as const;
 
 /** VP9 at 4K costs more time than it is worth unless somebody asks. */
-export const WEBM = process.env.DEMO_WEBM === '1';
+export const WEBM = process.env.DEMO_WEBM === "1";
 
 /**
  * Whether to stitch the tour at all. Purely a run-time choice: the tour is a
@@ -258,7 +258,7 @@ export const WEBM = process.env.DEMO_WEBM === '1';
  * does not want to rebuild it.
  */
 export const TOUR = process.env.DEMO_TOUR
-  ? process.env.DEMO_TOUR !== '0'
+  ? process.env.DEMO_TOUR !== "0"
   : true;
 
 /**
@@ -281,9 +281,9 @@ export function tourIndex(scene: string): number {
  * `demo.config.ts`) and nothing else has to change.
  */
 export const THEMES = (
-  process.env.DEMO_THEMES ?? (demo.themes ?? ['dark']).join(',')
+  process.env.DEMO_THEMES ?? (demo.themes ?? ["dark"]).join(",")
 )
-  .split(',')
+  .split(",")
   .map((theme) => theme.trim())
   .filter(Boolean) as Theme[];
 
@@ -305,7 +305,7 @@ export const BASE_URL = SITE ?? `http://localhost:${PORT}`;
  * absolute, resolved from `APP_ROOT` rather than `process.cwd()` — see the
  * comment on `APP_ROOT` for why that distinction is load-bearing.
  */
-export const OUT_DIR = process.env.DEMO_OUT ?? join(PROJECT, 'demo-out');
+export const OUT_DIR = process.env.DEMO_OUT ?? join(PROJECT, "demo-out");
 
 /**
  * Inside the output directory, so `DEMO_OUT` isolates a whole run.
@@ -316,7 +316,7 @@ export const OUT_DIR = process.env.DEMO_OUT ?? join(PROJECT, 'demo-out');
  * the victim reported a missing-file error that pointed nowhere near the
  * cause. One knob now moves everything a run writes.
  */
-export const FRAME_DIR = join(OUT_DIR, '.frames');
+export const FRAME_DIR = join(OUT_DIR, ".frames");
 
 /**
  * One worker at 4K, two below it.
@@ -329,7 +329,7 @@ export const FRAME_DIR = join(OUT_DIR, '.frames');
  * field: it is a consequence of the stage, not a fact about the app.
  */
 export const WORKERS = Number(
-  process.env.DEMO_WORKERS ?? (STAGE.width * VIDEO_SCALE >= 3840 ? 1 : 2)
+  process.env.DEMO_WORKERS ?? (STAGE.width * VIDEO_SCALE >= 3840 ? 1 : 2),
 );
 
 /** Prints every main-frame navigation and page error — see `stage.ts`. */
@@ -339,4 +339,4 @@ export const TRACE_NAV = Boolean(process.env.DEMO_TRACE_NAV);
 export const TRACE_FRAMES = Boolean(process.env.DEMO_TRACE_FRAMES);
 
 /** Off films silent rather than downloading the voice model behind anyone's back. */
-export const VOICE_ENABLED = process.env.DEMO_VOICE !== '0';
+export const VOICE_ENABLED = process.env.DEMO_VOICE !== "0";

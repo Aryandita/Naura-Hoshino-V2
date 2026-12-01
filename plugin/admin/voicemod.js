@@ -3,16 +3,16 @@
 /**
  * @module VoiceModCommand
  * @description Alat moderasi khusus untuk Voice Channel.
- * 
+ *
  * Fitur Utama:
  * - Server Mute: Bisukan user di voice channel (tidak bisa bicara)
  * - Server Unmute: Lepas mute dari user
  * - Voice Kick: Disconnect paksa user dari voice channel
  * - Voice Move: Pindahkan user ke voice channel lain
- * 
+ *
  * Permission: MuteMembers | MoveMembers
  * Subcommand: true (bagian dari /admin command group)
- * 
+ *
  * Catatan Penting:
  * - Bot harus memiliki role lebih tinggi dari target user
  * - Target user harus sedang berada di voice channel
@@ -54,7 +54,9 @@ const MOVE_REASON = "Dipindahkan oleh moderator";
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("voicemod")
-    .setDescription("\ud83c\udf99\ufe0f Alat moderasi khusus untuk Voice Channel.")
+    .setDescription(
+      "\ud83c\udf99\ufe0f Alat moderasi khusus untuk Voice Channel.",
+    )
     .setDefaultMemberPermissions(
       PermissionsBitField.Flags.MuteMembers |
         PermissionsBitField.Flags.MoveMembers,
@@ -98,38 +100,36 @@ module.exports = {
           opt.setName("alasan").setDescription("Alasan").setRequired(false),
         ),
     )
-    .addSubcommand(
-      (sub) =>
-        sub
-          .setName("move")
-          .setDescription("Pindahkan user ke Voice Channel lain.")
-          .addUserOption((opt) =>
-            opt
-              .setName("user")
-              .setDescription("User yang akan dipindahkan")
-              .setRequired(true),
-          )
-          .addChannelOption((opt) =>
-            opt
-              .setName("channel")
-              .setDescription("Voice Channel tujuan")
-              .setRequired(true)
-              .addChannelTypes(GUILD_VOICE_CHANNEL_TYPE),
-          ),
+    .addSubcommand((sub) =>
+      sub
+        .setName("move")
+        .setDescription("Pindahkan user ke Voice Channel lain.")
+        .addUserOption((opt) =>
+          opt
+            .setName("user")
+            .setDescription("User yang akan dipindahkan")
+            .setRequired(true),
+        )
+        .addChannelOption((opt) =>
+          opt
+            .setName("channel")
+            .setDescription("Voice Channel tujuan")
+            .setRequired(true)
+            .addChannelTypes(GUILD_VOICE_CHANNEL_TYPE),
+        ),
     ),
 
   /**
    * Main executor untuk command /admin voicemod
    * Router ke handler berdasarkan subcommand (mute/unmute/kick/move).
-   * 
+   *
    * @param {import("discord.js").ChatInputCommandInteraction} interaction - Discord interaction object
    * @returns {Promise<void>}
    */
   async execute(interaction) {
     const subcommand = interaction.options.getSubcommand();
     const user = interaction.options.getUser("user");
-    const reason =
-      interaction.options.getString("alasan") || DEFAULT_REASON;
+    const reason = interaction.options.getString("alasan") || DEFAULT_REASON;
 
     // Fetch member dari guild, return error jika tidak ditemukan
     const member = await interaction.guild.members
@@ -180,10 +180,7 @@ module.exports = {
         actionDesc = `Berhasil menendang **${user.username}** dari Voice Channel.\n> **Alasan:** ${reason}`;
       } else if (subcommand === "move") {
         const targetChannel = interaction.options.getChannel("channel");
-        await member.voice.setChannel(
-          targetChannel,
-          MOVE_REASON,
-        );
+        await member.voice.setChannel(targetChannel, MOVE_REASON);
         actionTitle = "Pindah Voice Berhasil";
         actionDesc = `Berhasil memindahkan **${user.username}** ke channel **${targetChannel.name}**.`;
       }

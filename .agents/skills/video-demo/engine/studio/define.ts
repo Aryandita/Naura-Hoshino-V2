@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test';
+import type { Page } from "@playwright/test";
 
-import type { Ready } from './ready.ts';
+import type { Ready } from "./ready.ts";
 
 /**
  * The whole of what the studio is allowed to know about an app.
@@ -12,7 +12,7 @@ import type { Ready } from './ready.ts';
  * type by hand.
  */
 
-export type Theme = 'light' | 'dark';
+export type Theme = "light" | "dark";
 
 /** What `mock` is told, so it can answer the way the entry being filmed needs. */
 export type MockContext = {
@@ -101,7 +101,7 @@ export type DemoConfig<Server = unknown> = {
    */
   storage?: (
     theme: Theme,
-    overrides?: Record<string, unknown>
+    overrides?: Record<string, unknown>,
   ) => Record<string, string>;
   /** `app` is the entry a scene opens when it does not say otherwise. */
   entries: Record<string, Entry> & { app: Entry };
@@ -138,7 +138,7 @@ export type DemoConfig<Server = unknown> = {
 };
 
 export function defineDemo<Server = unknown>(
-  config: DemoConfig<Server>
+  config: DemoConfig<Server>,
 ): DemoConfig<Server> {
   return config;
 }

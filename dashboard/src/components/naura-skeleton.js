@@ -1,24 +1,24 @@
 /**
  * naura-skeleton.js - Reusable Skeleton Loading Web Component
- * 
+ *
  * Usage:
  *   <naura-skeleton type="card" count="3"></naura-skeleton>
  *   <naura-skeleton type="stat" count="4"></naura-skeleton>
  *   <naura-skeleton type="table" count="5"></naura-skeleton>
  *   <naura-skeleton type="text" width="80%"></naura-skeleton>
  *   <naura-skeleton type="circle" size="48px"></naura-skeleton>
- * 
+ *
  * Types: card, stat, table, feed, text, circle, avatar
  */
 
 class NauraSkeleton extends HTMLElement {
   static get observedAttributes() {
-    return ['type', 'count', 'width', 'height', 'size'];
+    return ["type", "count", "width", "height", "size"];
   }
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: "open" });
   }
 
   connectedCallback() {
@@ -30,31 +30,31 @@ class NauraSkeleton extends HTMLElement {
   }
 
   render() {
-    const type = this.getAttribute('type') || 'card';
-    const count = parseInt(this.getAttribute('count') || '1', 10);
-    const width = this.getAttribute('width') || '';
-    const size = this.getAttribute('size') || '';
+    const type = this.getAttribute("type") || "card";
+    const count = parseInt(this.getAttribute("count") || "1", 10);
+    const width = this.getAttribute("width") || "";
+    const size = this.getAttribute("size") || "";
 
-    let skeletonHtml = '';
+    let skeletonHtml = "";
 
     switch (type) {
-      case 'card':
+      case "card":
         skeletonHtml = this.renderCardSkeleton(count);
         break;
-      case 'stat':
+      case "stat":
         skeletonHtml = this.renderStatSkeleton(count);
         break;
-      case 'table':
+      case "table":
         skeletonHtml = this.renderTableSkeleton(count);
         break;
-      case 'feed':
+      case "feed":
         skeletonHtml = this.renderFeedSkeleton(count);
         break;
-      case 'text':
+      case "text":
         skeletonHtml = this.renderTextSkeleton(width);
         break;
-      case 'circle':
-      case 'avatar':
+      case "circle":
+      case "avatar":
         skeletonHtml = this.renderCircleSkeleton(size);
         break;
       default:
@@ -278,14 +278,16 @@ class NauraSkeleton extends HTMLElement {
         }
       </style>
 
-      <div class="skeleton-container ${type === 'stat' ? 'skeleton-container--grid' : ''}">
+      <div class="skeleton-container ${type === "stat" ? "skeleton-container--grid" : ""}">
         ${skeletonHtml}
       </div>
     `;
   }
 
   renderCardSkeleton(count) {
-    return Array.from({ length: count }).map(() => `
+    return Array.from({ length: count })
+      .map(
+        () => `
       <div class="skeleton-box skeleton-card">
         <div class="skeleton-card__header">
           <div class="skeleton-box skeleton-card__icon"></div>
@@ -294,11 +296,15 @@ class NauraSkeleton extends HTMLElement {
         <div class="skeleton-box skeleton-card__line"></div>
         <div class="skeleton-box skeleton-card__line skeleton-card__line--short"></div>
       </div>
-    `).join('');
+    `,
+      )
+      .join("");
   }
 
   renderStatSkeleton(count) {
-    return Array.from({ length: count }).map(() => `
+    return Array.from({ length: count })
+      .map(
+        () => `
       <div class="skeleton-box skeleton-stat">
         <div class="skeleton-stat__top">
           <div class="skeleton-box skeleton-stat__icon"></div>
@@ -307,11 +313,15 @@ class NauraSkeleton extends HTMLElement {
         <div class="skeleton-box skeleton-stat__value"></div>
         <div class="skeleton-box skeleton-stat__label"></div>
       </div>
-    `).join('');
+    `,
+      )
+      .join("");
   }
 
   renderTableSkeleton(count) {
-    return Array.from({ length: count }).map(() => `
+    return Array.from({ length: count })
+      .map(
+        () => `
       <div class="skeleton-box skeleton-table-row">
         <div class="skeleton-box skeleton-table__avatar"></div>
         <div class="skeleton-table__content">
@@ -320,11 +330,15 @@ class NauraSkeleton extends HTMLElement {
         </div>
         <div class="skeleton-box skeleton-table__action"></div>
       </div>
-    `).join('');
+    `,
+      )
+      .join("");
   }
 
   renderFeedSkeleton(count) {
-    return Array.from({ length: count }).map(() => `
+    return Array.from({ length: count })
+      .map(
+        () => `
       <div class="skeleton-box skeleton-feed-item">
         <div class="skeleton-box skeleton-feed__avatar"></div>
         <div class="skeleton-feed__content">
@@ -333,20 +347,22 @@ class NauraSkeleton extends HTMLElement {
         </div>
         <div class="skeleton-box skeleton-feed__meta"></div>
       </div>
-    `).join('');
+    `,
+      )
+      .join("");
   }
 
   renderTextSkeleton(width) {
-    const style = width ? `width: ${width};` : 'width: 80%;';
+    const style = width ? `width: ${width};` : "width: 80%;";
     return `<div class="skeleton-box skeleton-text" style="${style}"></div>`;
   }
 
   renderCircleSkeleton(size) {
-    const dimension = size || '48px';
+    const dimension = size || "48px";
     return `<div class="skeleton-box skeleton-circle" style="width: ${dimension}; height: ${dimension};"></div>`;
   }
 }
 
-customElements.define('naura-skeleton', NauraSkeleton);
+customElements.define("naura-skeleton", NauraSkeleton);
 
 export { NauraSkeleton };

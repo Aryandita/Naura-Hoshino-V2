@@ -132,7 +132,8 @@ module.exports = {
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Aksi Ditolak",
-            description: "Kamu tidak dapat memberikan poin reputasi kepada diri sendiri.",
+            description:
+              "Kamu tidak dapat memberikan poin reputasi kepada diri sendiri.",
             footerText: ui.getFooter("utility"),
           }),
         );

@@ -13,14 +13,18 @@ function findIndicatorBtn(message) {
     const children = comp.components || comp.data?.components;
     if (Array.isArray(children)) {
       for (const child of children) {
-        const customId = child.customId || child.custom_id || child.data?.custom_id;
+        const customId =
+          child.customId || child.custom_id || child.data?.custom_id;
         if (customId === "help_page_indicator") {
           return child;
         }
         const subChildren = child.components || child.data?.components;
         if (Array.isArray(subChildren)) {
           for (const subChild of subChildren) {
-            const subCustomId = subChild.customId || subChild.custom_id || subChild.data?.custom_id;
+            const subCustomId =
+              subChild.customId ||
+              subChild.custom_id ||
+              subChild.data?.custom_id;
             if (subCustomId === "help_page_indicator") {
               return subChild;
             }
@@ -41,7 +45,9 @@ function getCurrentState(interaction) {
       : HELP_CATEGORY_KEYS;
   const message = interaction.message || interaction;
   const indicatorBtn = findIndicatorBtn(message);
-  const label = indicatorBtn ? (indicatorBtn.label || indicatorBtn.data?.label || "") : "";
+  const label = indicatorBtn
+    ? indicatorBtn.label || indicatorBtn.data?.label || ""
+    : "";
   if (label) {
     const subPageMatch = label.match(/(\d+)\/(\d+)\s*\(([^)]+)\)/i);
     if (subPageMatch) {
@@ -53,7 +59,9 @@ function getCurrentState(interaction) {
         if (catKeyRaw.includes("util")) {
           foundIndex = categoryKeys.indexOf("utility");
         } else {
-          foundIndex = categoryKeys.findIndex((k) => catKeyRaw.includes(k) || k.includes(catKeyRaw));
+          foundIndex = categoryKeys.findIndex(
+            (k) => catKeyRaw.includes(k) || k.includes(catKeyRaw),
+          );
         }
       }
       const isUtility = foundIndex === categoryKeys.indexOf("utility");
@@ -70,7 +78,13 @@ function getCurrentState(interaction) {
       currentIndex = parseInt(match[1], 10) - 1;
     }
   }
-  return { currentIndex, currentSubPage, isUtility: false, isSubPaged: false, totalSubPages: 1 };
+  return {
+    currentIndex,
+    currentSubPage,
+    isUtility: false,
+    isSubPaged: false,
+    totalSubPages: 1,
+  };
 }
 
 module.exports = [
@@ -145,7 +159,10 @@ module.exports = [
       let targetIndex = state.currentIndex;
       let targetSubPage = 0;
 
-      if ((state.isSubPaged || state.isUtility) && state.currentSubPage < state.totalSubPages - 1) {
+      if (
+        (state.isSubPaged || state.isUtility) &&
+        state.currentSubPage < state.totalSubPages - 1
+      ) {
         targetSubPage = state.currentSubPage + 1;
       } else if (state.currentIndex === -1) {
         targetIndex = 0;
@@ -154,10 +171,7 @@ module.exports = [
           typeof getHelpCategoryKeys === "function"
             ? getHelpCategoryKeys()
             : HELP_CATEGORY_KEYS;
-        targetIndex = Math.min(
-          categoryKeys.length - 1,
-          state.currentIndex + 1,
-        );
+        targetIndex = Math.min(categoryKeys.length - 1, state.currentIndex + 1);
       }
 
       const payload = buildHelpPayload({

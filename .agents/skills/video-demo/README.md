@@ -16,7 +16,7 @@ Install the skill
 npx skills add nilbuild/video-demo
 ```
 
-Then ask your agent 
+Then ask your agent
 
 ```bash
 /video-demo [explain what to recorded]

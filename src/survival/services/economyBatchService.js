@@ -55,13 +55,28 @@ class EconomyBatchService {
       if (!r.userId || isNaN(r.amount) || r.amount <= 0) continue;
 
       const curr = String(r.currency).toLowerCase();
-      if (curr.includes("frag") || curr === "sc" || curr === "nsf" || curr === "star") {
+      if (
+        curr.includes("frag") ||
+        curr === "sc" ||
+        curr === "nsf" ||
+        curr === "star"
+      ) {
         totals.sukamajuCoins += r.amount;
         validRows.push({ ...r, normalizedCurrency: "sukamajuCoins" });
-      } else if (curr.includes("coin") || curr === "pd" || curr === "nc" || curr === "uang") {
+      } else if (
+        curr.includes("coin") ||
+        curr === "pd" ||
+        curr === "nc" ||
+        curr === "uang"
+      ) {
         totals.pratamaDollars += r.amount;
         validRows.push({ ...r, normalizedCurrency: "pratamaDollars" });
-      } else if (curr.includes("coupon") || curr === "kupon" || curr === "vb" || curr === "voucher") {
+      } else if (
+        curr.includes("coupon") ||
+        curr === "kupon" ||
+        curr === "vb" ||
+        curr === "voucher"
+      ) {
         totals.scholarshipVouchers += r.amount;
         validRows.push({ ...r, normalizedCurrency: "scholarshipVouchers" });
       } else {
@@ -110,23 +125,42 @@ class EconomyBatchService {
 
     for (const row of validRows) {
       try {
-        if (row.normalizedCurrency === "sukamajuCoins" || row.normalizedCurrency === "starFragments") {
-          await cacheManager.incrementUserSurvival(row.userId, { sukamajuCoins: row.amount });
+        if (
+          row.normalizedCurrency === "sukamajuCoins" ||
+          row.normalizedCurrency === "starFragments"
+        ) {
+          await cacheManager.incrementUserSurvival(row.userId, {
+            sukamajuCoins: row.amount,
+          });
           totals.sukamajuCoins += row.amount;
-        } else if (row.normalizedCurrency === "pratamaDollars" || row.normalizedCurrency === "coins") {
-          await cacheManager.incrementUserProfile(row.userId, { economy_wallet: row.amount });
+        } else if (
+          row.normalizedCurrency === "pratamaDollars" ||
+          row.normalizedCurrency === "coins"
+        ) {
+          await cacheManager.incrementUserProfile(row.userId, {
+            economy_wallet: row.amount,
+          });
           totals.pratamaDollars += row.amount;
-        } else if (row.normalizedCurrency === "scholarshipVouchers" || row.normalizedCurrency === "coupons") {
-          await cacheManager.incrementUserSurvival(row.userId, { scholarshipVouchers: row.amount });
+        } else if (
+          row.normalizedCurrency === "scholarshipVouchers" ||
+          row.normalizedCurrency === "coupons"
+        ) {
+          await cacheManager.incrementUserSurvival(row.userId, {
+            scholarshipVouchers: row.amount,
+          });
           totals.scholarshipVouchers += row.amount;
         }
         processed++;
-        
+
         if (processed % 100 === 0) {
-          logger.info(`[EconomyBatch] Progress: ${processed}/${validRows.length} users processed...`);
+          logger.info(
+            `[EconomyBatch] Progress: ${processed}/${validRows.length} users processed...`,
+          );
         }
       } catch (err) {
-        logger.error(`[EconomyBatch] Gagal menambahkan saldo ke user ${row.userId}: ${err.message}`);
+        logger.error(
+          `[EconomyBatch] Gagal menambahkan saldo ke user ${row.userId}: ${err.message}`,
+        );
         failedUsers.push(row.userId);
       }
     }

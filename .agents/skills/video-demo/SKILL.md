@@ -97,23 +97,26 @@ Each of these cost a run or a user's patience.
    on a scene — twenty seconds instead of four minutes; drop it for the run
    that produces the corpus.
 10. Full run with `DEMO_TRACE_FRAMES=1`, then `scripts/gaps.mjs` and open
-   `demo-out/index.html`. Report the capture table and any slow clips.
+    `demo-out/index.html`. Report the capture table and any slow clips.
 
 ## A scene
 
 ```ts
-scene('tasks', { title: 'Your to-dos, beside your calendar', blurb: '...' },
+scene(
+  "tasks",
+  { title: "Your to-dos, beside your calendar", blurb: "..." },
   async ({ actor, page, shot }) => {
-    await actor.click(page.getByRole('radio', { name: 'Today' }));
+    await actor.click(page.getByRole("radio", { name: "Today" }));
     await actor.settle();
     await actor.spotlight(
-      row('Send Sam the feedback'),
-      'And this one is from yesterday that I never got to, so it is flagged.',
-      { scale: 1.8, stay: true }
+      row("Send Sam the feedback"),
+      "And this one is from yesterday that I never got to, so it is flagged.",
+      { scale: 1.8, stay: true },
     );
-    await shot('overdue');
+    await shot("overdue");
     await actor.unfocus();
-  });
+  },
+);
 ```
 
 `spotlight` takes the narration mark, then moves camera and cursor over the

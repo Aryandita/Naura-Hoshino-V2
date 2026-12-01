@@ -15,7 +15,10 @@ class MetricsManager {
         redisManager.hIncrBy("metrics:commands", "total", 1);
       }
     } catch (err) {
-      logger.warn("[metricsManager:logCommand] Operasi cache Redis gagal: " + (err?.message || err));
+      logger.warn(
+        "[metricsManager:logCommand] Operasi cache Redis gagal: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -34,7 +37,10 @@ class MetricsManager {
         redisManager.hIncrBy("metrics:components", "total", 1);
       }
     } catch (err) {
-      logger.warn("[metricsManager:logComponent] Operasi cache Redis gagal: " + (err?.message || err));
+      logger.warn(
+        "[metricsManager:logComponent] Operasi cache Redis gagal: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -50,7 +56,10 @@ class MetricsManager {
         redisManager.hIncrBy("metrics:errors", "total", 1);
       }
     } catch (err) {
-      logger.warn("[metricsManager:logError] Operasi cache Redis gagal: " + (err?.message || err));
+      logger.warn(
+        "[metricsManager:logError] Operasi cache Redis gagal: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -62,7 +71,8 @@ class MetricsManager {
     const mem = process.memoryUsage();
     const heapUsedMB = Math.round(mem.heapUsed / 1024 / 1024);
     const heapTotalMB = Math.round(mem.heapTotal / 1024 / 1024);
-    const usagePct = heapTotalMB > 0 ? Math.round((heapUsedMB / heapTotalMB) * 100) : 0;
+    const usagePct =
+      heapTotalMB > 0 ? Math.round((heapUsedMB / heapTotalMB) * 100) : 0;
     return {
       uptime: process.uptime(),
       memory: {
@@ -99,4 +109,3 @@ class MetricsManager {
 }
 
 module.exports = new MetricsManager();
-

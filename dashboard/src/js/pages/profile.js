@@ -411,15 +411,13 @@ class ProfilePage {
     document
       .getElementById("profileBtnRefresh")
       ?.addEventListener("click", () => this.fetchProfileData());
-    document
-      .getElementById("profileBtnEdit")
-      ?.addEventListener("click", () =>
-        NauraOS.showToast({
-          title: "Edit Profil",
-          message: "Coming soon",
-          type: "info",
-        }),
-      );
+    document.getElementById("profileBtnEdit")?.addEventListener("click", () =>
+      NauraOS.showToast({
+        title: "Edit Profil",
+        message: "Coming soon",
+        type: "info",
+      }),
+    );
     document
       .getElementById("profileBtnViewPortfolio")
       ?.addEventListener("click", () => (window.location.href = "/portfolio"));

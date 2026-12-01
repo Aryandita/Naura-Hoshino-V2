@@ -48,7 +48,11 @@ test("lifecycleManager - setMaintenanceMode toggles maintenance state and presen
   };
 
   // Turn ON maintenance mode
-  await lifecycleManager.setMaintenanceMode(mockClient, true, "Testing maintenance");
+  await lifecycleManager.setMaintenanceMode(
+    mockClient,
+    true,
+    "Testing maintenance",
+  );
   assert.equal(lifecycleManager.isMaintenanceMode(), true);
   assert.equal(mockClient.isMaintenance, true);
   assert.equal(mockClient.maintenanceReason, "Testing maintenance");
@@ -97,10 +101,24 @@ test("lifecycleManager - gracefulTeardown deduplicates concurrent calls and dest
     musicManager: {
       poru: {
         players: new Map([
-          ["p1", { destroy: () => { playerDestroyed = true; } }],
+          [
+            "p1",
+            {
+              destroy: () => {
+                playerDestroyed = true;
+              },
+            },
+          ],
         ]),
         nodes: new Map([
-          ["node-lavalink-1", { destroy: () => { nodeDestroyed = true; } }],
+          [
+            "node-lavalink-1",
+            {
+              destroy: () => {
+                nodeDestroyed = true;
+              },
+            },
+          ],
         ]),
       },
     },
@@ -108,8 +126,14 @@ test("lifecycleManager - gracefulTeardown deduplicates concurrent calls and dest
   };
 
   // Panggil dua kali secara konkuren
-  const promise1 = lifecycleManager.gracefulTeardown(mockClient, { mode: "shutdown", reason: "Test concurrent" });
-  const promise2 = lifecycleManager.gracefulTeardown(mockClient, { mode: "shutdown", reason: "Test concurrent" });
+  const promise1 = lifecycleManager.gracefulTeardown(mockClient, {
+    mode: "shutdown",
+    reason: "Test concurrent",
+  });
+  const promise2 = lifecycleManager.gracefulTeardown(mockClient, {
+    mode: "shutdown",
+    reason: "Test concurrent",
+  });
 
   // Harus mengembalikan promise yang sama
   assert.equal(promise1, promise2);
@@ -118,4 +142,3 @@ test("lifecycleManager - gracefulTeardown deduplicates concurrent calls and dest
   assert.equal(nodeDestroyed, true);
   assert.equal(playerDestroyed, true);
 });
-

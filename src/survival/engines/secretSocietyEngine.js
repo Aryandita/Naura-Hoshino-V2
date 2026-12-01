@@ -5,7 +5,12 @@ const cacheManager = require("../../managers/cacheManager");
 
 const SOCIETIES = [
   { id: "shadow_order", name: "Ordo Bayangan", theme: "stealth", minLevel: 25 },
-  { id: "starlight_circle", name: "Lingkaran Cahaya Bintang", theme: "magic", minLevel: 30 },
+  {
+    id: "starlight_circle",
+    name: "Lingkaran Cahaya Bintang",
+    theme: "magic",
+    minLevel: 30,
+  },
   { id: "iron_pact", name: "Pakta Besi", theme: "combat", minLevel: 20 },
 ];
 
@@ -19,7 +24,11 @@ class SecretSocietyEngine {
       const level = profile?.leveling_level || 0;
 
       if (level < society.minLevel) {
-        return { eligible: false, reason: "LEVEL_TOO_LOW", requiredLevel: society.minLevel };
+        return {
+          eligible: false,
+          reason: "LEVEL_TOO_LOW",
+          requiredLevel: society.minLevel,
+        };
       }
 
       const survival = await cacheManager.getUserSurvival(userId);
@@ -43,7 +52,9 @@ class SecretSocietyEngine {
       const societies = survival?.secretSocieties || [];
       societies.push(societyId);
 
-      await cacheManager.updateUserSurvival(userId, { secretSocieties: societies });
+      await cacheManager.updateUserSurvival(userId, {
+        secretSocieties: societies,
+      });
       logger.info(`[SecretSociety] ${userId} initiated into ${societyId}`);
       return { ok: true, society: check.society };
     } catch (error) {

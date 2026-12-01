@@ -1,13 +1,13 @@
 /**
  * theme-engine.js - Multi-Theme Engine with CSS Container Queries
- * 
+ *
  * Features:
  * - 6 themes: midnight, sakura, cyber-neon, emerald-nature, light-horizon, oled
  * - 3 density modes: compact, comfortable, spacious
  * - Automatic system preference detection
  * - Persistent user preference via localStorage
  * - A11y live announcer for screen readers
- * 
+ *
  * Usage:
  *   import { ThemeEngine } from './theme-engine.js';
  *   const theme = new ThemeEngine();
@@ -17,19 +17,34 @@
 class ThemeEngine {
   constructor() {
     this.themes = [
-      { id: 'midnight', label: 'Midnight', icon: 'fa-moon', dark: true },
-      { id: 'sakura', label: 'Sakura', icon: 'fa-fan', dark: true },
-      { id: 'cyber-neon', label: 'Cyber Neon', icon: 'fa-bolt', dark: true },
-      { id: 'emerald-nature', label: 'Emerald Wilds', icon: 'fa-leaf', dark: true },
-      { id: 'light-horizon', label: 'Light Horizon', icon: 'fa-sun', dark: false },
-      { id: 'oled', label: 'OLED Black', icon: 'fa-circle-half-stroke', dark: true },
+      { id: "midnight", label: "Midnight", icon: "fa-moon", dark: true },
+      { id: "sakura", label: "Sakura", icon: "fa-fan", dark: true },
+      { id: "cyber-neon", label: "Cyber Neon", icon: "fa-bolt", dark: true },
+      {
+        id: "emerald-nature",
+        label: "Emerald Wilds",
+        icon: "fa-leaf",
+        dark: true,
+      },
+      {
+        id: "light-horizon",
+        label: "Light Horizon",
+        icon: "fa-sun",
+        dark: false,
+      },
+      {
+        id: "oled",
+        label: "OLED Black",
+        icon: "fa-circle-half-stroke",
+        dark: true,
+      },
     ];
 
-    this.densities = ['compact', 'comfortable', 'spacious'];
-    
-    this.currentTheme = this.getSavedTheme() || 'midnight';
-    this.currentDensity = this.getSavedDensity() || 'comfortable';
-    
+    this.densities = ["compact", "comfortable", "spacious"];
+
+    this.currentTheme = this.getSavedTheme() || "midnight";
+    this.currentDensity = this.getSavedDensity() || "comfortable";
+
     this.init();
   }
 
@@ -40,11 +55,11 @@ class ThemeEngine {
 
     // Listen for system preference changes
     if (window.matchMedia) {
-      const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      darkModeQuery.addEventListener('change', (e) => {
+      const darkModeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      darkModeQuery.addEventListener("change", (e) => {
         if (!this.getSavedTheme()) {
           // Only auto-switch if user hasn't set a preference
-          this.applyTheme(e.matches ? 'midnight' : 'light-horizon', true);
+          this.applyTheme(e.matches ? "midnight" : "light-horizon", true);
         }
       });
     }
@@ -55,7 +70,7 @@ class ThemeEngine {
 
   getSavedTheme() {
     try {
-      return localStorage.getItem('naura_theme');
+      return localStorage.getItem("naura_theme");
     } catch {
       return null;
     }
@@ -63,7 +78,7 @@ class ThemeEngine {
 
   getSavedDensity() {
     try {
-      return localStorage.getItem('naura_density');
+      return localStorage.getItem("naura_density");
     } catch {
       return null;
     }
@@ -71,7 +86,7 @@ class ThemeEngine {
 
   saveTheme(themeId) {
     try {
-      localStorage.setItem('naura_theme', themeId);
+      localStorage.setItem("naura_theme", themeId);
     } catch {
       // localStorage not available
     }
@@ -79,7 +94,7 @@ class ThemeEngine {
 
   saveDensity(density) {
     try {
-      localStorage.setItem('naura_density', density);
+      localStorage.setItem("naura_density", density);
     } catch {
       // localStorage not available
     }
@@ -87,7 +102,7 @@ class ThemeEngine {
 
   applyTheme(themeId, announce = true) {
     // Validate theme
-    const theme = this.themes.find(t => t.id === themeId);
+    const theme = this.themes.find((t) => t.id === themeId);
     if (!theme) {
       console.warn(`[ThemeEngine] Unknown theme: ${themeId}`);
       return;
@@ -95,16 +110,16 @@ class ThemeEngine {
 
     // Handle special cases
     let effectiveTheme = themeId;
-    if (themeId === 'light') effectiveTheme = 'light-horizon';
-    if (themeId === 'dark') effectiveTheme = 'midnight';
+    if (themeId === "light") effectiveTheme = "light-horizon";
+    if (themeId === "dark") effectiveTheme = "midnight";
 
     // Apply to document
-    if (effectiveTheme === 'midnight') {
-      document.documentElement.removeAttribute('data-theme');
-      document.body.removeAttribute('data-theme');
+    if (effectiveTheme === "midnight") {
+      document.documentElement.removeAttribute("data-theme");
+      document.body.removeAttribute("data-theme");
     } else {
-      document.documentElement.setAttribute('data-theme', effectiveTheme);
-      document.body.setAttribute('data-theme', effectiveTheme);
+      document.documentElement.setAttribute("data-theme", effectiveTheme);
+      document.body.setAttribute("data-theme", effectiveTheme);
     }
 
     this.currentTheme = effectiveTheme;
@@ -119,7 +134,10 @@ class ThemeEngine {
     }
 
     // Dispatch event
-    this.dispatchEvent('themechange', { theme: effectiveTheme, themeData: theme });
+    this.dispatchEvent("themechange", {
+      theme: effectiveTheme,
+      themeData: theme,
+    });
   }
 
   applyDensity(density, announce = true) {
@@ -128,8 +146,8 @@ class ThemeEngine {
       return;
     }
 
-    document.documentElement.setAttribute('data-density', density);
-    document.body.setAttribute('data-density', density);
+    document.documentElement.setAttribute("data-density", density);
+    document.body.setAttribute("data-density", density);
 
     this.currentDensity = density;
     this.saveDensity(density);
@@ -143,7 +161,7 @@ class ThemeEngine {
     }
 
     // Dispatch event
-    this.dispatchEvent('densitychange', { density });
+    this.dispatchEvent("densitychange", { density });
   }
 
   setTheme(themeId) {
@@ -155,20 +173,23 @@ class ThemeEngine {
   }
 
   toggleDarkLight() {
-    const currentIsLight = this.currentTheme === 'light-horizon';
+    const currentIsLight = this.currentTheme === "light-horizon";
     if (currentIsLight) {
       // Switch to last dark theme or default
-      const lastDark = localStorage.getItem('naura_last_dark_theme') || 'midnight';
+      const lastDark =
+        localStorage.getItem("naura_last_dark_theme") || "midnight";
       this.applyTheme(lastDark, true);
     } else {
       // Save current dark theme and switch to light
-      localStorage.setItem('naura_last_dark_theme', this.currentTheme);
-      this.applyTheme('light-horizon', true);
+      localStorage.setItem("naura_last_dark_theme", this.currentTheme);
+      this.applyTheme("light-horizon", true);
     }
   }
 
   cycleTheme() {
-    const currentIndex = this.themes.findIndex(t => t.id === this.currentTheme);
+    const currentIndex = this.themes.findIndex(
+      (t) => t.id === this.currentTheme,
+    );
     const nextIndex = (currentIndex + 1) % this.themes.length;
     this.applyTheme(this.themes[nextIndex].id, true);
   }
@@ -180,7 +201,9 @@ class ThemeEngine {
   }
 
   getCurrentTheme() {
-    return this.themes.find(t => t.id === this.currentTheme) || this.themes[0];
+    return (
+      this.themes.find((t) => t.id === this.currentTheme) || this.themes[0]
+    );
   }
 
   getCurrentDensity() {
@@ -194,53 +217,69 @@ class ThemeEngine {
 
   updateThemeControls() {
     // Update theme switcher pill
-    const pill = document.getElementById('themeSwitcherPill');
+    const pill = document.getElementById("themeSwitcherPill");
     if (pill) {
       const theme = this.getCurrentTheme();
       pill.innerHTML = `<i class="fa-solid ${theme.icon}"></i> <span>${theme.label}</span>`;
-      pill.setAttribute('aria-label', `Current theme: ${theme.label}. Click to change.`);
+      pill.setAttribute(
+        "aria-label",
+        `Current theme: ${theme.label}. Click to change.`,
+      );
     }
 
     // Update dark/light toggle
-    const dlBtn = document.getElementById('themeDarkLightToggle');
+    const dlBtn = document.getElementById("themeDarkLightToggle");
     if (dlBtn) {
-      const isLight = this.currentTheme === 'light-horizon';
-      dlBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-      dlBtn.setAttribute('title', isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode');
-      dlBtn.innerHTML = `<i class="fa-solid ${isLight ? 'fa-moon' : 'fa-sun'}"></i> <span>${isLight ? 'Dark' : 'Light'}</span>`;
+      const isLight = this.currentTheme === "light-horizon";
+      dlBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
+      dlBtn.setAttribute(
+        "title",
+        isLight ? "Switch to Dark Mode" : "Switch to Light Mode",
+      );
+      dlBtn.innerHTML = `<i class="fa-solid ${isLight ? "fa-moon" : "fa-sun"}"></i> <span>${isLight ? "Dark" : "Light"}</span>`;
     }
   }
 
   updateDensityControls() {
-    const densityBtn = document.getElementById('densitySwitcherPill');
+    const densityBtn = document.getElementById("densitySwitcherPill");
     if (densityBtn) {
-      const icons = { compact: 'fa-compress', comfortable: 'fa-arrows-alt', spacious: 'fa-expand' };
+      const icons = {
+        compact: "fa-compress",
+        comfortable: "fa-arrows-alt",
+        spacious: "fa-expand",
+      };
       densityBtn.innerHTML = `<i class="fa-solid ${icons[this.currentDensity]}"></i> <span>${this.currentDensity.charAt(0).toUpperCase() + this.currentDensity.slice(1)}</span>`;
-      densityBtn.setAttribute('aria-label', `Current density: ${this.currentDensity}. Click to change.`);
+      densityBtn.setAttribute(
+        "aria-label",
+        `Current density: ${this.currentDensity}. Click to change.`,
+      );
     }
   }
 
   initAnnouncer() {
-    if (!document.getElementById('a11yLiveAnnouncer')) {
-      const announcer = document.createElement('div');
-      announcer.id = 'a11yLiveAnnouncer';
-      announcer.className = 'sr-only';
-      announcer.setAttribute('aria-live', 'polite');
-      announcer.setAttribute('aria-atomic', 'true');
-      announcer.style.cssText = 'position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;';
+    if (!document.getElementById("a11yLiveAnnouncer")) {
+      const announcer = document.createElement("div");
+      announcer.id = "a11yLiveAnnouncer";
+      announcer.className = "sr-only";
+      announcer.setAttribute("aria-live", "polite");
+      announcer.setAttribute("aria-atomic", "true");
+      announcer.style.cssText =
+        "position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;";
       document.body.appendChild(announcer);
     }
   }
 
   announce(message) {
-    const announcer = document.getElementById('a11yLiveAnnouncer');
+    const announcer = document.getElementById("a11yLiveAnnouncer");
     if (announcer) {
       announcer.textContent = message;
     }
   }
 
   dispatchEvent(eventName, detail) {
-    document.dispatchEvent(new CustomEvent(eventName, { detail, bubbles: true }));
+    document.dispatchEvent(
+      new CustomEvent(eventName, { detail, bubbles: true }),
+    );
   }
 
   // Get all available themes
@@ -258,7 +297,7 @@ class ThemeEngine {
 const themeEngine = new ThemeEngine();
 
 // Expose globally
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   window.nauraTheme = themeEngine;
   window.setDashboardTheme = (themeId) => themeEngine.setTheme(themeId);
 }

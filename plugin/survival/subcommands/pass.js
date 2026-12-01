@@ -3,7 +3,7 @@
 /**
  * @module pass
  * @description Subcommand /survival pass - Seasonal Star Path (Battle Pass) dengan sistem klaim tier dan Star Pass premium.
- * 
+ *
  * Fitur Utama:
  * - Progress tracking per tier berdasarkan survival XP
  * - Dual track rewards: Free track dan Star Pass (premium) track
@@ -14,14 +14,15 @@
  * - Fresh state reload sebelum setiap claim untuk mencegah race condition
  */
 
-
 const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
   MessageFlags,
 } = require("discord.js");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const cacheManager = require("../../../src/managers/cacheManager");
@@ -52,7 +53,8 @@ module.exports = {
         ...buildContainerV2({
           authorName: "Naura Wilds",
           title: "Belum Memiliki Karakter",
-          description: "Kamu belum memiliki profil petualang di Naura Wilds. Ketik `/survival profile info` untuk memulai!",
+          description:
+            "Kamu belum memiliki profil petualang di Naura Wilds. Ketik `/survival profile info` untuk memulai!",
           expression: "confused",
           buttonsRow: [survivalUI.buildSurvivalActionRow("profile", user.id)],
           footerText: ui.getFooter("survival"),
@@ -71,7 +73,9 @@ module.exports = {
       : Array.isArray(survival.season_claims)
         ? survival.season_claims
         : [];
-    let hasPremiumPass = Boolean(initRpgState.has_star_pass || survival.has_star_pass);
+    let hasPremiumPass = Boolean(
+      initRpgState.has_star_pass || survival.has_star_pass,
+    );
 
     const rewards = seasonPassEngine.getTierRewards(progress.tier);
 
@@ -112,7 +116,10 @@ module.exports = {
           .setLabel(`Klaim Star Pass (T${progress.tier})`)
           .setEmoji("⭐")
           .setStyle(ButtonStyle.Primary)
-          .setDisabled(!hasPremiumPass || claimedTiers.includes(`premium_${progress.tier}`)),
+          .setDisabled(
+            !hasPremiumPass ||
+              claimedTiers.includes(`premium_${progress.tier}`),
+          ),
         new ButtonBuilder()
           .setCustomId("btn_pass_preview")
           .setLabel("Preview Manfaat")
@@ -155,14 +162,17 @@ module.exports = {
     });
 
     collector.on("collect", async (i) => {
-      const freshSurvival = (await cacheManager.getUserSurvival(user.id)) || survival;
+      const freshSurvival =
+        (await cacheManager.getUserSurvival(user.id)) || survival;
       const freshState = freshSurvival.rpg_state || {};
       const freshClaims = Array.isArray(freshState.season_claims)
         ? freshState.season_claims
         : Array.isArray(freshSurvival.season_claims)
           ? freshSurvival.season_claims
           : [];
-      const freshPrem = Boolean(freshState.has_star_pass || freshSurvival.has_star_pass);
+      const freshPrem = Boolean(
+        freshState.has_star_pass || freshSurvival.has_star_pass,
+      );
       const freshXp = freshSurvival.survival_xp || freshSurvival.exp || 0;
 
       if (i.customId === "btn_pass_claim_free") {
@@ -174,16 +184,26 @@ module.exports = {
         });
 
         if (!claimResult.ok) {
-          return i.reply({ content: `❌ ${claimResult.error}`, flags: MessageFlags.Ephemeral });
+          return i.reply({
+            content: `❌ ${claimResult.error}`,
+            flags: MessageFlags.Ephemeral,
+          });
         }
 
-        const mutRes = await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
-          const s = state || {};
-          s.season_claims = claimResult.updatedClaims;
-          return s;
-        });
+        const mutRes = await cacheManager.mutateUserSurvivalJson(
+          user.id,
+          "rpg_state",
+          (state) => {
+            const s = state || {};
+            s.season_claims = claimResult.updatedClaims;
+            return s;
+          },
+        );
         if (!mutRes?.ok) {
-          return i.reply({ content: "❌ Gagal menyimpan klaim tier.", flags: MessageFlags.Ephemeral });
+          return i.reply({
+            content: "❌ Gagal menyimpan klaim tier.",
+            flags: MessageFlags.Ephemeral,
+          });
         }
 
         let totalFrag = 0;
@@ -191,10 +211,18 @@ module.exports = {
           if (r.type === "fragments") totalFrag += r.amount;
         });
         if (totalFrag > 0) {
-          await cacheManager.incrementUserSurvival(user.id, "starFragments", totalFrag);
+          await cacheManager.incrementUserSurvival(
+            user.id,
+            "starFragments",
+            totalFrag,
+          );
         }
 
-        return i.update(buildPayload(`🎉 **Sukses!** Kamu berhasil mengklaim hadiah gratis Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`));
+        return i.update(
+          buildPayload(
+            `🎉 **Sukses!** Kamu berhasil mengklaim hadiah gratis Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`,
+          ),
+        );
       }
 
       if (i.customId === "btn_pass_claim_prem") {
@@ -207,16 +235,26 @@ module.exports = {
         });
 
         if (!claimResult.ok) {
-          return i.reply({ content: `❌ ${claimResult.error}`, flags: MessageFlags.Ephemeral });
+          return i.reply({
+            content: `❌ ${claimResult.error}`,
+            flags: MessageFlags.Ephemeral,
+          });
         }
 
-        const mutRes = await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
-          const s = state || {};
-          s.season_claims = claimResult.updatedClaims;
-          return s;
-        });
+        const mutRes = await cacheManager.mutateUserSurvivalJson(
+          user.id,
+          "rpg_state",
+          (state) => {
+            const s = state || {};
+            s.season_claims = claimResult.updatedClaims;
+            return s;
+          },
+        );
         if (!mutRes?.ok) {
-          return i.reply({ content: "❌ Gagal menyimpan klaim Star Pass.", flags: MessageFlags.Ephemeral });
+          return i.reply({
+            content: "❌ Gagal menyimpan klaim Star Pass.",
+            flags: MessageFlags.Ephemeral,
+          });
         }
 
         let totalFrag = 0;
@@ -226,10 +264,24 @@ module.exports = {
           if (r.type === "coupons") totalCpn += r.amount;
         });
 
-        if (totalFrag > 0) await cacheManager.incrementUserSurvival(user.id, "starFragments", totalFrag);
-        if (totalCpn > 0) await cacheManager.incrementUserSurvival(user.id, "coupons", totalCpn);
+        if (totalFrag > 0)
+          await cacheManager.incrementUserSurvival(
+            user.id,
+            "starFragments",
+            totalFrag,
+          );
+        if (totalCpn > 0)
+          await cacheManager.incrementUserSurvival(
+            user.id,
+            "coupons",
+            totalCpn,
+          );
 
-        return i.update(buildPayload(`⭐ **Sukses!** Kamu berhasil mengklaim hadiah Star Pass Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`));
+        return i.update(
+          buildPayload(
+            `⭐ **Sukses!** Kamu berhasil mengklaim hadiah Star Pass Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`,
+          ),
+        );
       }
 
       if (i.customId === "btn_pass_preview") {
@@ -252,7 +304,10 @@ module.exports = {
         const previewCard = survivalUI.buildPremiumPreviewCard({
           user,
           currentTier: freshPrem ? "tier1" : "none",
-          buttonsRow: [previewRow, survivalUI.buildSurvivalActionRow("profile", user.id)],
+          buttonsRow: [
+            previewRow,
+            survivalUI.buildSurvivalActionRow("profile", user.id),
+          ],
         });
         return i.update(previewCard);
       }
@@ -269,21 +324,34 @@ module.exports = {
           });
         }
 
-        const debitRes = await cacheManager.debitUserSurvival(user.id, "coupons", STAR_PASS_COST_COUPONS);
+        const debitRes = await cacheManager.debitUserSurvival(
+          user.id,
+          "coupons",
+          STAR_PASS_COST_COUPONS,
+        );
         if (!debitRes?.ok) {
           return i.reply({
-            content: "❌ Gagal memotong Voucher Beasiswa (VB). Saldo tidak mencukupi.",
+            content:
+              "❌ Gagal memotong Voucher Beasiswa (VB). Saldo tidak mencukupi.",
             flags: MessageFlags.Ephemeral,
           });
         }
-        await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
-          const s = state || {};
-          s.has_star_pass = true;
-          return s;
-        });
+        await cacheManager.mutateUserSurvivalJson(
+          user.id,
+          "rpg_state",
+          (state) => {
+            const s = state || {};
+            s.has_star_pass = true;
+            return s;
+          },
+        );
 
         hasPremiumPass = true;
-        return i.update(buildPayload(`${ui.getEmoji("ai_sparkle") || "✨"} **Selamat!** Star Pass kamu telah aktif! Nikmati hadiah ganda dan kosmetik eksklusif!`));
+        return i.update(
+          buildPayload(
+            `${ui.getEmoji("ai_sparkle") || "✨"} **Selamat!** Star Pass kamu telah aktif! Nikmati hadiah ganda dan kosmetik eksklusif!`,
+          ),
+        );
       }
     });
 

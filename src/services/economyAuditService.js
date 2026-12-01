@@ -40,12 +40,16 @@ class EconomyAuditService {
     guildId = null,
   }) {
     if (!targetUserId || !currency || !action) {
-      logger.warn("[EconomyAuditService] Parameter tidak lengkap untuk mencatat audit.");
+      logger.warn(
+        "[EconomyAuditService] Parameter tidak lengkap untuk mencatat audit.",
+      );
       return null;
     }
 
     const parsedAmount = Number(amount);
-    const parsedBefore = Number(balanceBefore !== undefined ? balanceBefore : 0);
+    const parsedBefore = Number(
+      balanceBefore !== undefined ? balanceBefore : 0,
+    );
     const parsedAfter = Number(balanceAfter !== undefined ? balanceAfter : 0);
 
     if (
@@ -56,11 +60,17 @@ class EconomyAuditService {
       !Number.isFinite(parsedAfter) ||
       parsedAfter < 0
     ) {
-      logger.warn("[EconomyAuditService] Nominal atau saldo audit tidak valid.");
+      logger.warn(
+        "[EconomyAuditService] Nominal atau saldo audit tidak valid.",
+      );
       return null;
     }
 
-    const transactionId = "TX-" + Date.now() + "-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+    const transactionId =
+      "TX-" +
+      Date.now() +
+      "-" +
+      crypto.randomBytes(4).toString("hex").toUpperCase();
 
     try {
       const logEntry = await EconomyAuditLog.create({
@@ -80,7 +90,10 @@ class EconomyAuditService {
 
       return logEntry;
     } catch (err) {
-      logger.error("[EconomyAuditService] Gagal mencatat log ekonomi ke MongoDB: " + (err?.message || err));
+      logger.error(
+        "[EconomyAuditService] Gagal mencatat log ekonomi ke MongoDB: " +
+          (err?.message || err),
+      );
       return null;
     }
   }
@@ -95,7 +108,10 @@ class EconomyAuditService {
     if (!targetUserId) return [];
     const numLimit = Number(limit);
     if (numLimit === 0) return [];
-    const safeLimit = Math.min(Math.max(1, Number.isFinite(numLimit) ? Math.floor(numLimit) : 10), 50);
+    const safeLimit = Math.min(
+      Math.max(1, Number.isFinite(numLimit) ? Math.floor(numLimit) : 10),
+      50,
+    );
 
     try {
       return await EconomyAuditLog.find({ targetUserId })
@@ -103,7 +119,10 @@ class EconomyAuditService {
         .limit(safeLimit)
         .lean();
     } catch (err) {
-      logger.error("[EconomyAuditService] Gagal membaca log ekonomi: " + (err?.message || err));
+      logger.error(
+        "[EconomyAuditService] Gagal membaca log ekonomi: " +
+          (err?.message || err),
+      );
       return [];
     }
   }

@@ -72,11 +72,14 @@ function buildPollActionRows(options, messageId, disableVoting = false) {
 
 module.exports = {
   name: "poll",
-  description: "Sistem pemungutan suara interaktif dan ekspor diagram grafik visual.",
+  description:
+    "Sistem pemungutan suara interaktif dan ekspor diagram grafik visual.",
 
   data: new SlashCommandBuilder()
     .setName("poll")
-    .setDescription("📊 Sistem voting interaktif dan visualisasi grafik perolehan suara.")
+    .setDescription(
+      "📊 Sistem voting interaktif dan visualisasi grafik perolehan suara.",
+    )
     .addSubcommand((sub) =>
       sub
         .setName("create")
@@ -114,7 +117,9 @@ module.exports = {
         .addBooleanOption((opt) =>
           opt
             .setName("multi_vote")
-            .setDescription("Boleh memilih lebih dari satu opsi? (Default: False)")
+            .setDescription(
+              "Boleh memilih lebih dari satu opsi? (Default: False)",
+            )
             .setRequired(false),
         )
         .addIntegerOption((opt) =>
@@ -127,7 +132,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("results")
-        .setDescription("Lihat dan ekspor kartu grafik visual hasil perolehan suara polling")
+        .setDescription(
+          "Lihat dan ekspor kartu grafik visual hasil perolehan suara polling",
+        )
         .addStringOption((opt) =>
           opt
             .setName("message_id")
@@ -202,7 +209,8 @@ module.exports = {
         logger.error("[Poll] Gagal merender grafik diagram polling:", err);
         const errContainer = buildErrorContainerV2({
           title: "Gagal Merender Grafik",
-          errorMessage: "Terjadi gangguan saat memproses diagram batang grafis polling.",
+          errorMessage:
+            "Terjadi gangguan saat memproses diagram batang grafis polling.",
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply({ ...errContainer });
@@ -440,13 +448,16 @@ module.exports = {
             try {
               global.__nauraPollDebounceTimers.delete(messageId);
 
-              const chartBuffer = await canvasWorkerPool.runTask("renderPollChart", {
-                question,
-                options,
-                votes: pollState.votes,
-                totalVotes: pollState.totalVotes,
-                author: interaction.user,
-              });
+              const chartBuffer = await canvasWorkerPool.runTask(
+                "renderPollChart",
+                {
+                  question,
+                  options,
+                  votes: pollState.votes,
+                  totalVotes: pollState.totalVotes,
+                  author: interaction.user,
+                },
+              );
 
               if (global.__nauraPollChartCache) {
                 global.__nauraPollChartCache.set(messageId, {
@@ -465,7 +476,10 @@ module.exports = {
                 })
                 .catch(() => {});
             } catch (err) {
-              logger.error("[Poll] Gagal merender diagram polling debounced:", err);
+              logger.error(
+                "[Poll] Gagal merender diagram polling debounced:",
+                err,
+              );
             }
           }, 5000);
 

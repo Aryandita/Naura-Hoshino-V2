@@ -179,7 +179,10 @@ async function drawBossCard(bossData) {
     ctx.fillText(`⚔️ DPS Strike: ${dpsCount} petualang`, 55, cardY + 125);
     ctx.fillText(`🔮 Buffers: ${buffersCount} petualang`, 55, cardY + 155);
 
-    const pool = bossData.rewardsPool || { sukamajuCoins: 5000, scholarshipVouchers: 30 };
+    const pool = bossData.rewardsPool || {
+      sukamajuCoins: 5000,
+      scholarshipVouchers: 30,
+    };
     ctx.font = 'bold 12px "Orbitron", "EmojiFont"';
     ctx.fillStyle = "#FFD700";
     ctx.fillText(

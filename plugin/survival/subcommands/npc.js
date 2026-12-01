@@ -3,7 +3,7 @@
 /**
  * @module npc
  * @description Subcommand /survival npc - Interaksi dengan NPC penduduk desa dengan dialog dan friendship system.
- * 
+ *
  * Fitur Utama:
  * - NPC location-based availability
  * - Dialog tree dengan pilihan respons
@@ -107,7 +107,10 @@ async function composeGreeting(ctx) {
     const response = await geminiClient.generate({ parts: [{ text: prompt }] });
     if (response) return response;
   } catch (error) {
-    logger.debug("[npc:composeGreeting] Subrutin AI atau memori gagal: " + (error?.message || error));
+    logger.debug(
+      "[npc:composeGreeting] Subrutin AI atau memori gagal: " +
+        (error?.message || error),
+    );
   }
   return fallback;
 }
@@ -218,10 +221,19 @@ module.exports = {
         });
 
         // Check first encounter story scene
-        const firstEncounter = await storyIntegration.checkFirstEncounter(user.id, currentNpcId);
-        if (firstEncounter && (firstEncounter.type === "first_encounter" || firstEncounter.type === "vn_scene")) {
+        const firstEncounter = await storyIntegration.checkFirstEncounter(
+          user.id,
+          currentNpcId,
+        );
+        if (
+          firstEncounter &&
+          (firstEncounter.type === "first_encounter" ||
+            firstEncounter.type === "vn_scene")
+        ) {
           // Render VN scene untuk first encounter
-          const vnPayload = await storyIntegration.renderStoryScene(firstEncounter.scene);
+          const vnPayload = await storyIntegration.renderStoryScene(
+            firstEncounter.scene,
+          );
           lastPayloadBuilder = () => vnPayload;
           return i.editReply(vnPayload);
         }
@@ -233,8 +245,14 @@ module.exports = {
           : 0;
 
         // Get NPC current state dari schedule engine
-        const npcState = npcScheduleEngine.getNpcStateAtTime(currentNpcId, inGameHour);
-        const appearanceDesc = npcScheduleEngine.getAppearanceDescription(currentNpcId, npcState.portraitVariant);
+        const npcState = npcScheduleEngine.getNpcStateAtTime(
+          currentNpcId,
+          inGameHour,
+        );
+        const appearanceDesc = npcScheduleEngine.getAppearanceDescription(
+          currentNpcId,
+          npcState.portraitVariant,
+        );
 
         let aiDialog = await composeGreeting({
           npc,
@@ -249,7 +267,10 @@ module.exports = {
         });
 
         // Enhance dengan contextual dialog jika tersedia
-        const contextualDialog = npcScheduleEngine.getContextualDialog(currentNpcId, inGameHour);
+        const contextualDialog = npcScheduleEngine.getContextualDialog(
+          currentNpcId,
+          inGameHour,
+        );
         if (contextualDialog) {
           aiDialog = contextualDialog;
         }
@@ -258,11 +279,16 @@ module.exports = {
         let portrait = null;
 
         // Cek apakah NPC ini punya schedule yang didefinisikan
-        const hasSchedule = npcScheduleEngine.schedules && npcScheduleEngine.schedules[currentNpcId];
+        const hasSchedule =
+          npcScheduleEngine.schedules &&
+          npcScheduleEngine.schedules[currentNpcId];
 
         if (hasSchedule && npcState.portraitVariant) {
           // Hanya ambil variant portrait jika NPC memang punya schedule
-          portrait = npcScheduleEngine.getPortraitPath(currentNpcId, npcState.portraitVariant);
+          portrait = npcScheduleEngine.getPortraitPath(
+            currentNpcId,
+            npcState.portraitVariant,
+          );
         }
 
         // Selalu fallback ke base portrait dari config npcs.js
@@ -281,13 +307,11 @@ module.exports = {
         // Jika tidak ada portrait sama sekali, iconURL tetap null (header tanpa icon)
 
         // Build description dengan activity info
-        const activityInfo = npcState.isAvailable 
+        const activityInfo = npcState.isAvailable
           ? `\n📍 *Sedang ${npcState.activity} di ${npcState.location}*`
           : `\n💤 *Tidak tersedia saat ini*`;
 
-        const appearanceInfo = appearanceDesc 
-          ? `\n👔 *${appearanceDesc}*`
-          : "";
+        const appearanceInfo = appearanceDesc ? `\n👔 *${appearanceDesc}*` : "";
 
         const description = [
           `*${npc.personality}*`,
@@ -300,7 +324,9 @@ module.exports = {
           `-# ${t("npc.gift_left")}: ${Math.max(0, MAX_DAILY_GIFTS - giftsToday)}/${MAX_DAILY_GIFTS}`,
           "",
           `${e("chirping", "\uD83D\uDCAC")} **${npc.name}:** "${aiDialog}"`,
-        ].filter(line => line !== "").join("\n");
+        ]
+          .filter((line) => line !== "")
+          .join("\n");
 
         lastPayloadBuilder = () =>
           buildContainerV2({
@@ -331,9 +357,10 @@ module.exports = {
 
       if (i.customId.startsWith("vn_choice_")) {
         const choiceIndex = parseInt(i.customId.replace("vn_choice_", ""), 10);
-        const firstMeetScene = storyIntegration.getFirstEncounterScene(currentNpcId);
+        const firstMeetScene =
+          storyIntegration.getFirstEncounterScene(currentNpcId);
         const choice = firstMeetScene?.choices?.[choiceIndex];
-        
+
         let bonusAfeksi = 0;
         const [npcData] = await UserNPC.findOrCreate({
           where: { userId: user.id, npcId: currentNpcId },
@@ -341,7 +368,10 @@ module.exports = {
 
         if (choice?.effect?.affection) {
           bonusAfeksi = choice.effect.affection;
-          npcData.affection = Math.min(100, Math.max(0, (npcData.affection || 0) + bonusAfeksi));
+          npcData.affection = Math.min(
+            100,
+            Math.max(0, (npcData.affection || 0) + bonusAfeksi),
+          );
           await npcData.save({ fields: ["affection"] });
         }
 
@@ -383,7 +413,10 @@ module.exports = {
       try {
         await response.edit(lastPayloadBuilder());
       } catch (error) {
-        logger.debug("[npc:execute] Galat pada rutinitas aplikasi: " + (error?.message || error));
+        logger.debug(
+          "[npc:execute] Galat pada rutinitas aplikasi: " +
+            (error?.message || error),
+        );
       }
     });
   },

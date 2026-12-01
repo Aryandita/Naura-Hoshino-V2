@@ -14,7 +14,7 @@ module.exports = {
       // ═══════════════════════════════════════════════════════════════════
       // 🕐 TIME-AWARE ACTIVITY SYSTEM
       // ═══════════════════════════════════════════════════════════════════
-      
+
       const getTimePeriod = () => {
         const hour = new Date().getHours();
         if (hour >= 5 && hour < 10) return "morning";
@@ -25,26 +25,26 @@ module.exports = {
 
       const getFilteredActivities = () => {
         const timePeriod = getTimePeriod();
-        const filtered = activities.filter(activity => {
+        const filtered = activities.filter((activity) => {
           if (!activity.timePeriod) return true;
           return activity.timePeriod === timePeriod;
         });
-        
+
         return filtered.sort((a, b) => (b.priority || 0) - (a.priority || 0));
       };
 
       // ═══════════════════════════════════════════════════════════════════
       // 📊 DYNAMIC PLACEHOLDER CACHE SYSTEM
       // ═══════════════════════════════════════════════════════════════════
-      
+
       const placeholderCache = new Map();
       const CACHE_TTL = 60000;
 
       const getCachedValue = async (key, fetcher, ttl = CACHE_TTL) => {
         const cached = placeholderCache.get(key);
         const now = Date.now();
-        
-        if (cached && (now - cached.timestamp) < ttl) {
+
+        if (cached && now - cached.timestamp < ttl) {
           return cached.value;
         }
 
@@ -53,7 +53,9 @@ module.exports = {
           placeholderCache.set(key, { value, timestamp: now });
           return value;
         } catch (err) {
-          logger.debug(`[PRESENCE] Cache fetch failed for ${key}: ${err.message}`);
+          logger.debug(
+            `[PRESENCE] Cache fetch failed for ${key}: ${err.message}`,
+          );
           return cached?.value || "N/A";
         }
       };
@@ -122,14 +124,18 @@ module.exports = {
             );
           }
         } catch (e) {
-          logger.error("[presenceRotation:execute] Operasi database gagal: " + (e?.message || e), e);
+          logger.error(
+            "[presenceRotation:execute] Operasi database gagal: " +
+              (e?.message || e),
+            e,
+          );
         }
       })();
 
       // ═══════════════════════════════════════════════════════════════════
       // 🎵 SPOTIFY INTEGRATION - AUTO-DETECT CURRENT TRACK
       // ═══════════════════════════════════════════════════════════════════
-      
+
       const getCurrentTrackInfo = async () => {
         if (!client.musicManager || !client.musicManager.poru) {
           return null;
@@ -137,7 +143,7 @@ module.exports = {
 
         try {
           const players = client.musicManager.poru.players;
-          
+
           for (const [, player] of players) {
             if (player.isPlaying && !player.isPaused && player.current) {
               const track = player.current;
@@ -150,7 +156,9 @@ module.exports = {
             }
           }
         } catch (err) {
-          logger.debug(`[PRESENCE] Failed to get current track: ${err.message}`);
+          logger.debug(
+            `[PRESENCE] Failed to get current track: ${err.message}`,
+          );
         }
 
         return null;
@@ -161,9 +169,10 @@ module.exports = {
           return null;
         }
 
-        const playlistKey = spotifyConfig.timeBasedPlaylists?.[timePeriod] || "chill";
+        const playlistKey =
+          spotifyConfig.timeBasedPlaylists?.[timePeriod] || "chill";
         const playlistUrl = spotifyConfig.playlists[playlistKey];
-        
+
         return {
           key: playlistKey,
           url: playlistUrl,
@@ -180,12 +189,16 @@ module.exports = {
         if (result.includes("{current_track}")) {
           if (currentTrack) {
             const displayText = `${currentTrack.title} - ${currentTrack.author}`;
-            const truncated = displayText.length > 40 
-              ? displayText.substring(0, 37) + "..." 
-              : displayText;
+            const truncated =
+              displayText.length > 40
+                ? displayText.substring(0, 37) + "..."
+                : displayText;
             result = result.replace(/{current_track}/g, truncated);
           } else {
-            result = result.replace(/{current_track}/g, "Tidak ada musik diputar");
+            result = result.replace(
+              /{current_track}/g,
+              "Tidak ada musik diputar",
+            );
           }
         }
 
@@ -203,7 +216,7 @@ module.exports = {
       // ═══════════════════════════════════════════════════════════════════
       // 🔄 ADVANCED PLACEHOLDER RESOLVER
       // ═══════════════════════════════════════════════════════════════════
-      
+
       const resolveAdvancedPlaceholders = async (str, context) => {
         if (!str) return str;
 
@@ -211,7 +224,10 @@ module.exports = {
         const { lavalinkStatus, playingTracks, currentPrefix } = context;
 
         result = result
-          .replace(/{servers}/g, client.guilds.cache.size.toLocaleString("id-ID"))
+          .replace(
+            /{servers}/g,
+            client.guilds.cache.size.toLocaleString("id-ID"),
+          )
           .replace(
             /{users}/g,
             client.guilds.cache
@@ -226,50 +242,69 @@ module.exports = {
           .replace(/{playing_tracks}/g, playingTracks);
 
         const advancedReplacements = {
-          '{vip_active}': async () => {
+          "{vip_active}": async () => {
             const UserProfile = require("../../models/UserProfile");
             const { Op } = require("sequelize");
-            const count = await UserProfile.count({ 
-              where: { 
+            const count = await UserProfile.count({
+              where: {
                 premiumUntil: { [Op.gt]: new Date() },
                 isPremium: true,
-              } 
+              },
             });
-            return count.toLocaleString('id-ID');
+            return count.toLocaleString("id-ID");
           },
-          '{online_voice}': async () => {
+          "{online_voice}": async () => {
             if (!client.voice || !client.voice.adapters) return "0";
-            return client.voice.adapters.size.toLocaleString('id-ID');
+            return client.voice.adapters.size.toLocaleString("id-ID");
           },
-          '{active_guilds_today}': async () => {
+          "{active_guilds_today}": async () => {
             const today = new Date();
             today.setHours(0, 0, 0, 0);
             const GuildSettings = require("../../models/GuildSettings");
             const { Op } = require("sequelize");
             const count = await GuildSettings.count({
-              where: { createdAt: { [Op.gte]: today } }
+              where: { createdAt: { [Op.gte]: today } },
             });
-            return count.toLocaleString('id-ID');
+            return count.toLocaleString("id-ID");
           },
-          '{commands_hour}': async () => {
-            return getCachedValue('commands_hour', async () => {
-              const hour = new Date().getHours();
-              const key = `cmd_hour_${hour}`;
-              const count = placeholderCache.get(key)?.value || Math.floor(Math.random() * 500) + 100;
-              placeholderCache.set(key, { value: count, timestamp: Date.now() });
-              return count.toLocaleString('id-ID');
-            }, 300000);
-          }
+          "{commands_hour}": async () => {
+            return getCachedValue(
+              "commands_hour",
+              async () => {
+                const hour = new Date().getHours();
+                const key = `cmd_hour_${hour}`;
+                const count =
+                  placeholderCache.get(key)?.value ||
+                  Math.floor(Math.random() * 500) + 100;
+                placeholderCache.set(key, {
+                  value: count,
+                  timestamp: Date.now(),
+                });
+                return count.toLocaleString("id-ID");
+              },
+              300000,
+            );
+          },
         };
 
-        for (const [placeholder, resolver] of Object.entries(advancedReplacements)) {
+        for (const [placeholder, resolver] of Object.entries(
+          advancedReplacements,
+        )) {
           if (result.includes(placeholder)) {
             try {
               const value = await resolver();
-              result = result.replace(new RegExp(placeholder.replace(/[{}]/g, '\\$&'), 'g'), value);
+              result = result.replace(
+                new RegExp(placeholder.replace(/[{}]/g, "\\$&"), "g"),
+                value,
+              );
             } catch (err) {
-              logger.debug(`[PRESENCE] Failed to resolve ${placeholder}: ${err.message}`);
-              result = result.replace(new RegExp(placeholder.replace(/[{}]/g, '\\$&'), 'g'), 'N/A');
+              logger.debug(
+                `[PRESENCE] Failed to resolve ${placeholder}: ${err.message}`,
+              );
+              result = result.replace(
+                new RegExp(placeholder.replace(/[{}]/g, "\\$&"), "g"),
+                "N/A",
+              );
             }
           }
         }
@@ -280,7 +315,7 @@ module.exports = {
       // ═══════════════════════════════════════════════════════════════════
       // 🎯 MAIN PRESENCE UPDATE FUNCTION
       // ═══════════════════════════════════════════════════════════════════
-      
+
       const updatePresence = async () => {
         if (!client.user) return;
         if (client.isMaintenance) return;
@@ -308,7 +343,8 @@ module.exports = {
 
         let currentPrefix = env.PREFIX || "n!";
         if (guildPrefixes.length > 0) {
-          currentPrefix = guildPrefixes[prefixCycleIndex % guildPrefixes.length];
+          currentPrefix =
+            guildPrefixes[prefixCycleIndex % guildPrefixes.length];
           prefixCycleIndex++;
         }
 
@@ -317,13 +353,22 @@ module.exports = {
         const spotifyPlaylist = getSpotifyPlaylistForTimePeriod(timePeriod);
 
         const baseContext = { lavalinkStatus, playingTracks, currentPrefix };
-        let finalName = await resolveAdvancedPlaceholders(activity.name, baseContext);
-        let finalState = await resolveAdvancedPlaceholders(activity.state, baseContext);
+        let finalName = await resolveAdvancedPlaceholders(
+          activity.name,
+          baseContext,
+        );
+        let finalState = await resolveAdvancedPlaceholders(
+          activity.state,
+          baseContext,
+        );
 
         const spotifyContext = { currentTrack, spotifyPlaylist };
         finalName = await resolveSpotifyPlaceholder(finalName, spotifyContext);
-        finalState = await resolveSpotifyPlaceholder(finalState, spotifyContext);
-        
+        finalState = await resolveSpotifyPlaceholder(
+          finalState,
+          spotifyContext,
+        );
+
         const targetStatus = isSystemLagging
           ? "dnd"
           : activity.status || "online";
@@ -348,9 +393,13 @@ module.exports = {
       const presenceTimer = setInterval(updatePresence, 15000);
       if (presenceTimer.unref) presenceTimer.unref();
 
-      logger.system("[PRESENCE] Rotasi status Time-Aware dengan Spotify Integration berhasil diaktifkan.");
+      logger.system(
+        "[PRESENCE] Rotasi status Time-Aware dengan Spotify Integration berhasil diaktifkan.",
+      );
     } else {
-      logger.warn("[PRESENCE] Tidak ada daftar status yang ditemukan di konfigurasi bot-activity.js.");
+      logger.warn(
+        "[PRESENCE] Tidak ada daftar status yang ditemukan di konfigurasi bot-activity.js.",
+      );
     }
   },
 };

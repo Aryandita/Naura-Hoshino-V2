@@ -56,7 +56,11 @@ function getVectorArt(item) {
     `;
   }
 
-  if (icon.includes("sword") || icon.includes("blade") || icon.includes("rapier")) {
+  if (
+    icon.includes("sword") ||
+    icon.includes("blade") ||
+    icon.includes("rapier")
+  ) {
     return `
       <!-- Bilah Pedang Presisi -->
       <path d="M64 20 L72 32 L70 82 L64 90 L58 82 L56 32 Z" fill="url(#bladeGrad)" stroke="${color}" stroke-width="2" filter="url(#glowFilter)" />
@@ -89,7 +93,11 @@ function getVectorArt(item) {
     `;
   }
 
-  if (icon.includes("wand") || icon.includes("staff") || icon.includes("scepter")) {
+  if (
+    icon.includes("wand") ||
+    icon.includes("staff") ||
+    icon.includes("scepter")
+  ) {
     return `
       <!-- Tongkat Sihir Magitech -->
       <rect x="62" y="38" width="4" height="74" rx="2" fill="#2d3748" stroke="#4a5568" stroke-width="1" />
@@ -100,7 +108,12 @@ function getVectorArt(item) {
     `;
   }
 
-  if (icon.includes("spear") || icon.includes("trident") || icon.includes("lance") || icon.includes("polearm")) {
+  if (
+    icon.includes("spear") ||
+    icon.includes("trident") ||
+    icon.includes("lance") ||
+    icon.includes("polearm")
+  ) {
     return `
       <!-- Tombak & Trident Tempur -->
       <line x1="64" y1="42" x2="64" y2="114" stroke="#4a5568" stroke-width="4" stroke-linecap="round" />
@@ -121,7 +134,12 @@ function getVectorArt(item) {
   }
 
   // 2. KATEGORI PERLENGKAPAN & ZIRAH (ARMOR)
-  if (icon.includes("chest") || icon.includes("tunic") || icon.includes("vest") || icon.includes("exosuit")) {
+  if (
+    icon.includes("chest") ||
+    icon.includes("tunic") ||
+    icon.includes("vest") ||
+    icon.includes("exosuit")
+  ) {
     return `
       <!-- Pelindung Dada Zirah / Chestplate -->
       <path d="M42 34 L54 28 L64 34 L74 28 L86 34 L82 72 L64 88 L46 72 Z" fill="url(#armorGrad)" stroke="${color}" stroke-width="2" filter="url(#glowFilter)" />
@@ -131,7 +149,12 @@ function getVectorArt(item) {
     `;
   }
 
-  if (icon.includes("helm") || icon.includes("cap") || icon.includes("crown") || icon.includes("hood")) {
+  if (
+    icon.includes("helm") ||
+    icon.includes("cap") ||
+    icon.includes("crown") ||
+    icon.includes("hood")
+  ) {
     return `
       <!-- Helm Tempur & Pelindung Kepala -->
       <path d="M40 50 C40 30, 88 30, 88 50 L86 78 L78 84 L50 84 L42 78 Z" fill="url(#armorGrad)" stroke="${color}" stroke-width="2" filter="url(#glowFilter)" />
@@ -150,7 +173,11 @@ function getVectorArt(item) {
     `;
   }
 
-  if (icon.includes("boots") || icon.includes("treads") || icon.includes("greaves")) {
+  if (
+    icon.includes("boots") ||
+    icon.includes("treads") ||
+    icon.includes("greaves")
+  ) {
     return `
       <!-- Sepatu Tempur / Exo-Boots -->
       <path d="M48 38 L62 38 L62 68 L76 74 L76 88 L44 88 L44 68 Z" fill="url(#armorGrad)" stroke="${color}" stroke-width="2" filter="url(#glowFilter)" />
@@ -221,7 +248,11 @@ function getVectorArt(item) {
   }
 
   // 4. KATEGORI KONSUMSI & MAKANAN (CONSUMABLES)
-  if (icon.includes("potion") || icon.includes("elixir") || icon.includes("tonic")) {
+  if (
+    icon.includes("potion") ||
+    icon.includes("elixir") ||
+    icon.includes("tonic")
+  ) {
     return `
       <!-- Botol Ramuan Alkimia -->
       <path d="M58 32 L70 32 L70 42 L84 64 C88 74, 84 88, 76 94 C68 98, 60 98, 52 94 C44 88, 40 74, 44 64 L58 42 Z" fill="#1a202c" stroke="${color}" stroke-width="2" filter="url(#glowFilter)" />
@@ -243,7 +274,12 @@ function getVectorArt(item) {
     `;
   }
 
-  if (icon.includes("food") || icon.includes("bread") || icon.includes("ramen") || icon.includes("meat")) {
+  if (
+    icon.includes("food") ||
+    icon.includes("bread") ||
+    icon.includes("ramen") ||
+    icon.includes("meat")
+  ) {
     return `
       <!-- Sajian Kuliner Hangat / Ramen -->
       <path d="M36 60 C36 88, 92 88, 92 60 Z" fill="#1e293b" stroke="${color}" stroke-width="2" filter="url(#glowFilter)" />
@@ -347,7 +383,12 @@ function getVectorArt(item) {
     `;
   }
 
-  if (icon.includes("ticket") || icon.includes("coupon") || icon.includes("voucher") || icon.includes("pass")) {
+  if (
+    icon.includes("ticket") ||
+    icon.includes("coupon") ||
+    icon.includes("voucher") ||
+    icon.includes("pass")
+  ) {
     return `
       <!-- Tiket Hologram / Kupon Gacha Emas -->
       <rect x="36" y="44" width="56" height="40" rx="6" fill="#1e293b" stroke="${color}" stroke-width="2" filter="url(#glowFilter)" />
@@ -474,7 +515,9 @@ function buildItemSvg(item) {
 }
 
 // Jalankan pembuatan aset
-console.log("=== MEMBUAT ASET GAMBAR SVG UNTUK 123 ITEM NAURA WILDS (5-TIER) ===");
+console.log(
+  "=== MEMBUAT ASET GAMBAR SVG UNTUK 123 ITEM NAURA WILDS (5-TIER) ===",
+);
 
 const activeIds = new Set(BALANCED_ITEMS_CATALOG.map((i) => `${i.id}.svg`));
 

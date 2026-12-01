@@ -3,7 +3,17 @@
 const { createCanvas, loadImage, runWithLimit } = require("./canvasRuntime");
 const { logger } = require("../managers/logger");
 
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -69,7 +79,17 @@ async function renderDailyCard(payload = {}) {
     ctx.fillRect(0, 0, W, H);
 
     // Outer Border
-    drawRoundedRect(ctx, 10, 10, W - 20, H - 20, 18, null, "rgba(255, 255, 255, 0.08)", 1.5);
+    drawRoundedRect(
+      ctx,
+      10,
+      10,
+      W - 20,
+      H - 20,
+      18,
+      null,
+      "rgba(255, 255, 255, 0.08)",
+      1.5,
+    );
 
     // 2. Avatar Section (Kiri)
     const avatarX = 40;
@@ -82,19 +102,38 @@ async function renderDailyCard(payload = {}) {
         const img = await loadImage(avatarURL);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+        ctx.arc(
+          avatarX + avatarSize / 2,
+          avatarY + avatarSize / 2,
+          avatarSize / 2,
+          0,
+          Math.PI * 2,
+        );
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(img, avatarX, avatarY, avatarSize, avatarSize);
         ctx.restore();
         avatarDrawn = true;
       } catch (err) {
-        logger.warn("[dailyCanvas:renderDailyCard] Avatar fallback: " + (err?.message || err));
+        logger.warn(
+          "[dailyCanvas:renderDailyCard] Avatar fallback: " +
+            (err?.message || err),
+        );
       }
     }
 
     if (!avatarDrawn) {
-      drawRoundedRect(ctx, avatarX, avatarY, avatarSize, avatarSize, 45, "#1e293b", "#38bdf8", 2);
+      drawRoundedRect(
+        ctx,
+        avatarX,
+        avatarY,
+        avatarSize,
+        avatarSize,
+        45,
+        "#1e293b",
+        "#38bdf8",
+        2,
+      );
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 32px sans-serif";
       ctx.textAlign = "center";
@@ -105,8 +144,16 @@ async function renderDailyCard(payload = {}) {
     // Avatar Glow Ring
     ctx.save();
     ctx.beginPath();
-    ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2 + 4, 0, Math.PI * 2);
-    ctx.strokeStyle = claimed ? "rgba(34, 197, 94, 0.5)" : "rgba(245, 197, 24, 0.5)";
+    ctx.arc(
+      avatarX + avatarSize / 2,
+      avatarY + avatarSize / 2,
+      avatarSize / 2 + 4,
+      0,
+      Math.PI * 2,
+    );
+    ctx.strokeStyle = claimed
+      ? "rgba(34, 197, 94, 0.5)"
+      : "rgba(245, 197, 24, 0.5)";
     ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
@@ -124,14 +171,34 @@ async function renderDailyCard(payload = {}) {
     // Status Pill
     const statusText = claimed ? "✓ KLAIM BERHASIL" : "⚡ SIAP KLAIM";
     const statusColor = claimed ? "#22c55e" : "#f59e0b";
-    drawRoundedRect(ctx, infoX, 98, 120, 24, 6, "rgba(0, 0, 0, 0.4)", statusColor, 1);
+    drawRoundedRect(
+      ctx,
+      infoX,
+      98,
+      120,
+      24,
+      6,
+      "rgba(0, 0, 0, 0.4)",
+      statusColor,
+      1,
+    );
     ctx.fillStyle = statusColor;
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.fillText(statusText, infoX + 10, 114);
 
     // Streak Pill
     const streakText = `🔥 Streak: ${streak} Hari`;
-    drawRoundedRect(ctx, infoX + 130, 98, 125, 24, 6, "rgba(239, 68, 68, 0.15)", "#f87171", 1);
+    drawRoundedRect(
+      ctx,
+      infoX + 130,
+      98,
+      125,
+      24,
+      6,
+      "rgba(239, 68, 68, 0.15)",
+      "#f87171",
+      1,
+    );
     ctx.fillStyle = "#fca5a5";
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.fillText(streakText, infoX + 140, 114);
@@ -141,7 +208,17 @@ async function renderDailyCard(payload = {}) {
     const boxY = 40;
     const boxW = 310;
     const boxH = 95;
-    drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 12, "rgba(15, 23, 42, 0.7)", "rgba(245, 197, 24, 0.3)", 1);
+    drawRoundedRect(
+      ctx,
+      boxX,
+      boxY,
+      boxW,
+      boxH,
+      12,
+      "rgba(15, 23, 42, 0.7)",
+      "rgba(245, 197, 24, 0.3)",
+      1,
+    );
 
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 12px InterBold, sans-serif";
@@ -158,7 +235,17 @@ async function renderDailyCard(payload = {}) {
     // 5. Mission Progress Section (Bawah)
     const misY = 160;
     const misW = W - 80;
-    drawRoundedRect(ctx, 40, misY, misW, 90, 12, "rgba(15, 23, 42, 0.6)", "rgba(255, 255, 255, 0.08)", 1);
+    drawRoundedRect(
+      ctx,
+      40,
+      misY,
+      misW,
+      90,
+      12,
+      "rgba(15, 23, 42, 0.6)",
+      "rgba(255, 255, 255, 0.08)",
+      1,
+    );
 
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 12px InterBold, sans-serif";
@@ -173,7 +260,10 @@ async function renderDailyCard(payload = {}) {
     const barY = misY + 62;
     const barW = misW - 32;
     const barH = 12;
-    const pct = Math.min(1, Math.max(0, missionTotal > 0 ? missionProgress / missionTotal : 1));
+    const pct = Math.min(
+      1,
+      Math.max(0, missionTotal > 0 ? missionProgress / missionTotal : 1),
+    );
 
     drawRoundedRect(ctx, barX, barY, barW, barH, 6, "rgba(255, 255, 255, 0.1)");
     if (pct > 0) {
@@ -187,13 +277,21 @@ async function renderDailyCard(payload = {}) {
     ctx.fillStyle = "#94a3b8";
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(`${missionProgress} / ${missionTotal}`, barX + barW, misY + 50);
+    ctx.fillText(
+      `${missionProgress} / ${missionTotal}`,
+      barX + barW,
+      misY + 50,
+    );
     ctx.textAlign = "left";
 
     // Footer Watermark
     ctx.fillStyle = "rgba(148, 163, 184, 0.4)";
     ctx.font = "10px Inter, sans-serif";
-    ctx.fillText("NAURA HOSHINO V2 • DAILY MISSION & STREAK MATRIX", 40, H - 18);
+    ctx.fillText(
+      "NAURA HOSHINO V2 • DAILY MISSION & STREAK MATRIX",
+      40,
+      H - 18,
+    );
 
     return canvas.toBuffer("image/png");
   });
@@ -202,4 +300,3 @@ async function renderDailyCard(payload = {}) {
 module.exports = {
   renderDailyCard,
 };
-

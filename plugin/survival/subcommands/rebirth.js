@@ -3,14 +3,13 @@
 /**
  * @module rebirth
  * @description Subcommand /survival rebirth - Prestige system untuk reset progress dengan permanent bonuses.
- * 
+ *
  * Fitur Utama:
  * - Rebirth count tracking
  * - Permanent stat bonus per rebirth
  * - Reset confirmation dialog
  * - Legacy title unlock
  */
-
 
 const { ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
 

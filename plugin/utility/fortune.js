@@ -13,9 +13,7 @@ const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
 const cacheManager = require("../../src/managers/cacheManager");
 const geminiClient = require("../../src/ai/geminiClient");
 const ui = require("../../src/config/ui");
-const {
-  buildContainerV2,
-} = require("../../src/utils/NauraContainerBuilder");
+const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 
 const FORTUNE_TIERS = [
   {
@@ -191,7 +189,10 @@ module.exports = {
       });
       if (response) aiWisdom = response.trim();
     } catch (err) {
-      logger.debug("[fortune:execute] Galat pada rutinitas aplikasi: " + (err?.message || err));
+      logger.debug(
+        "[fortune:execute] Galat pada rutinitas aplikasi: " +
+          (err?.message || err),
+      );
     }
 
     // Simpan status buff ke rpg_state
@@ -261,11 +262,16 @@ module.exports = {
         prediction: aiWisdom,
       });
       if (cardBuf) {
-        files.push(new AttachmentBuilder(cardBuf, { name: "fortune_card.png" }));
+        files.push(
+          new AttachmentBuilder(cardBuf, { name: "fortune_card.png" }),
+        );
         payload.image = { url: "attachment://fortune_card.png" };
       }
     } catch (err) {
-      logger.warn("[fortune:execute] Render visual canvas gagal: " + (err?.message || err));
+      logger.warn(
+        "[fortune:execute] Render visual canvas gagal: " +
+          (err?.message || err),
+      );
     }
 
     return interaction.editReply({ ...payload, files });

@@ -66,9 +66,7 @@ async function drawNowPlayingCard(trackInfo, playbackInfo) {
   }
 
   // Neon Glow Line at the bottom
-  ctx.strokeStyle = isVIP
-    ? "rgba(255, 215, 0, 0.8)"
-    : `${accentColor}80`;
+  ctx.strokeStyle = isVIP ? "rgba(255, 215, 0, 0.8)" : `${accentColor}80`;
   ctx.lineWidth = 4;
   ctx.shadowBlur = 10;
   ctx.shadowColor = accentGlow;
@@ -135,9 +133,7 @@ async function drawNowPlayingCard(trackInfo, playbackInfo) {
   // Draw Thumbnail Box with Tinted Shadow & Glow
   ctx.save();
   ctx.shadowBlur = 20;
-  ctx.shadowColor = isVIP
-    ? "rgba(255, 215, 0, 0.4)"
-    : `${accentColor}55`;
+  ctx.shadowColor = isVIP ? "rgba(255, 215, 0, 0.4)" : `${accentColor}55`;
 
   if (artLoaded && albumArt) {
     drawImageCover(ctx, albumArt, 40, 45, 200, 200, 16);

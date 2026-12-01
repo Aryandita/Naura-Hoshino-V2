@@ -14,12 +14,12 @@ class CircuitBreaker {
     this.failureThreshold = options.failureThreshold || 5;
     this.resetTimeout = options.resetTimeout || 60000;
     this.halfOpenMaxAttempts = options.halfOpenMaxAttempts || 3;
-    
+
     this.state = STATE.CLOSED;
     this.failureCount = 0;
     this.lastFailureTime = null;
     this.halfOpenAttempts = 0;
-    
+
     this._stateChangeListeners = [];
   }
 
@@ -62,7 +62,10 @@ class CircuitBreaker {
 
     if (this.state === STATE.HALF_OPEN) {
       this.transitionTo(STATE.OPEN);
-    } else if (this.state === STATE.CLOSED && this.failureCount >= this.failureThreshold) {
+    } else if (
+      this.state === STATE.CLOSED &&
+      this.failureCount >= this.failureThreshold
+    ) {
       this.transitionTo(STATE.OPEN);
     }
   }
@@ -70,7 +73,7 @@ class CircuitBreaker {
   transitionTo(newState) {
     const oldState = this.state;
     this.state = newState;
-    
+
     if (newState === STATE.CLOSED) {
       this.failureCount = 0;
       this.halfOpenAttempts = 0;

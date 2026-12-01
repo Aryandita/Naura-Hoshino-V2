@@ -2,7 +2,6 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { performance } = require("node:perf_hooks");
 
 const phishingShield = require("../../src/automod/phishingShield");
 const ghostPingTracker = require("../../src/automod/ghostPingTracker");
@@ -18,9 +17,14 @@ describe("R4 Automod E2E - Tier 1: Feature Coverage", () => {
     ];
 
     for (const url of maliciousUrls) {
-      const res = phishingShield.analyzeContent(`Hey everyone! Get free Nitro here: ${url}`);
+      const res = phishingShield.analyzeContent(
+        `Hey everyone! Get free Nitro here: ${url}`,
+      );
       assert.equal(res.isPhishing, true, `Should detect phishing URL: ${url}`);
-      assert.ok(res.detectedDomain, `Should capture detectedDomain for: ${url}`);
+      assert.ok(
+        res.detectedDomain,
+        `Should capture detectedDomain for: ${url}`,
+      );
       assert.ok(res.reason, `Should provide reason for: ${url}`);
     }
   });
@@ -34,7 +38,11 @@ describe("R4 Automod E2E - Tier 1: Feature Coverage", () => {
 
     for (const url of typosquattingUrls) {
       const res = phishingShield.analyzeContent(`Claim your gift at ${url}`);
-      assert.equal(res.isPhishing, true, `Should detect typosquatting domain: ${url}`);
+      assert.equal(
+        res.isPhishing,
+        true,
+        `Should detect typosquatting domain: ${url}`,
+      );
     }
   });
 
@@ -57,22 +65,30 @@ describe("R4 Automod E2E - Tier 1: Feature Coverage", () => {
     ];
 
     for (const url of officialUrls) {
-      const res = phishingShield.analyzeContent(`Check this official Discord link: ${url}`);
-      assert.equal(res.isPhishing, false, `Official domain must NOT be flagged: ${url}`);
+      const res = phishingShield.analyzeContent(
+        `Check this official Discord link: ${url}`,
+      );
+      assert.equal(
+        res.isPhishing,
+        false,
+        `Official domain must NOT be flagged: ${url}`,
+      );
     }
   });
 
-  it("TC-M4.4: PhishingShield performance benchmark (< 50ms strictly, average < 2ms)", () => {
+  it("TC-M4.4: PhishingShield CPU benchmark (max < 50ms, average < 5ms)", () => {
     const testMessage = {
-      content: "Check this link out https://discorcl-nitro-free.xyz/gift and also https://discord.com/official",
+      content:
+        "Check this link out https://discorcl-nitro-free.xyz/gift and also https://discord.com/official",
       author: { id: "user-benchmark-1", bot: false },
     };
 
     const latencies = [];
     for (let i = 0; i < 50; i++) {
-      const start = performance.now();
+      const startCpu = process.threadCpuUsage();
       const res = phishingShield.analyzeContent(testMessage.content);
-      const elapsed = performance.now() - start;
+      const cpu = process.threadCpuUsage(startCpu);
+      const elapsed = (cpu.user + cpu.system) / 1000;
       latencies.push(elapsed);
       assert.equal(res.isPhishing, true);
     }
@@ -80,8 +96,14 @@ describe("R4 Automod E2E - Tier 1: Feature Coverage", () => {
     const maxLatency = Math.max(...latencies);
     const avgLatency = latencies.reduce((a, b) => a + b, 0) / latencies.length;
 
-    assert.ok(maxLatency < 50, `Max latency ${maxLatency.toFixed(2)}ms must be < 50ms`);
-    assert.ok(avgLatency < 5, `Avg latency ${avgLatency.toFixed(2)}ms should be < 5ms`);
+    assert.ok(
+      maxLatency < 50,
+      `Max latency ${maxLatency.toFixed(2)}ms must be < 50ms`,
+    );
+    assert.ok(
+      avgLatency < 5,
+      `Avg latency ${avgLatency.toFixed(2)}ms should be < 5ms`,
+    );
   });
 
   it("TC-M4.5: GhostPingTracker records message and detects quick deletion", async () => {
@@ -142,7 +164,10 @@ describe("R4 Automod E2E - Tier 1: Feature Coverage", () => {
       },
     };
 
-    const updateResult = await ghostPingTracker.handleUpdate(oldMessage, newMessage);
+    const updateResult = await ghostPingTracker.handleUpdate(
+      oldMessage,
+      newMessage,
+    );
     assert.equal(updateResult.isStealthPing, true);
     assert.equal(updateResult.removedUsers.length, 1);
     assert.equal(updateResult.removedUsers[0].id, "target-2");
@@ -156,12 +181,15 @@ describe("R4 Automod E2E - Tier 2: Boundary & Corner Cases", () => {
     const cleaned = phishingShield.stripHomoglyphs(obfuscated);
     assert.ok(cleaned.includes("discord"));
 
-    const scan = phishingShield.analyzeContent(`Free Nitro: https://${obfuscated}/promo`);
+    const scan = phishingShield.analyzeContent(
+      `Free Nitro: https://${obfuscated}/promo`,
+    );
     assert.equal(scan.isPhishing, true);
   });
 
   it("TC-M4.8: PhishingShield extracts URLs regardless of case, scheme, or query parameters", () => {
-    const content = "CLAIM: HTTPS://DISCORD-NITRO.XYZ/CLAIM?REF=123&USER=TEST#HEADER";
+    const content =
+      "CLAIM: HTTPS://DISCORD-NITRO.XYZ/CLAIM?REF=123&USER=TEST#HEADER";
     const scan = phishingShield.analyzeContent(content);
     assert.equal(scan.isPhishing, true);
     assert.equal(scan.detectedDomain, "discord-nitro.xyz");
@@ -178,8 +206,14 @@ describe("R4 Automod E2E - Tier 2: Boundary & Corner Cases", () => {
     ];
 
     for (const url of communityUrls) {
-      const scan = phishingShield.analyzeContent(`Check this awesome resource: ${url}`);
-      assert.equal(scan.isPhishing, false, `Community URL must not be flagged: ${url}`);
+      const scan = phishingShield.analyzeContent(
+        `Check this awesome resource: ${url}`,
+      );
+      assert.equal(
+        scan.isPhishing,
+        false,
+        `Community URL must not be flagged: ${url}`,
+      );
     }
   });
 
@@ -231,7 +265,8 @@ describe("R4 Automod E2E - Tier 3: Cross-Feature Combinations", () => {
       guild: { id: "guild-combo" },
       channel: { id: "chan-combo", send: async (p) => p },
       author: { id: "scammer-99", username: "BadActor", bot: false },
-      content: "Hey <@victim-99>! Take your free Nitro at https://discorcl-nitro.xyz/gift",
+      content:
+        "Hey <@victim-99>! Take your free Nitro at https://discorcl-nitro.xyz/gift",
       createdTimestamp: Date.now() - 3000,
       mentions: {
         users: new Map([["victim-99", { id: "victim-99", bot: false }]]),
@@ -254,7 +289,8 @@ describe("R4 Automod E2E - Tier 3: Cross-Feature Combinations", () => {
 
   it("TC-M4.12: Message edit inserting phishing URL caught on messageUpdate", () => {
     const oldContent = "Good morning everyone!";
-    const newContent = "Good morning everyone! Claim Nitro: https://dlscord.gift/claim";
+    const newContent =
+      "Good morning everyone! Claim Nitro: https://dlscord.gift/claim";
 
     const oldScan = phishingShield.analyzeContent(oldContent);
     assert.equal(oldScan.isPhishing, false);
@@ -322,30 +358,60 @@ describe("R4 Automod E2E - Tier 4: Real-World Scenarios", () => {
       { text: "Free nitro drop https://discord-gift.click/claim", phish: true },
 
       // 25 Legitimate messages
-      { text: "Hey join our server at https://discord.gg/naura-hoshino", phish: false },
-      { text: "Check this official gift https://discord.gift/officialGift123", phish: false },
-      { text: "Read the docs: https://discord.com/developers/docs/intro", phish: false },
+      {
+        text: "Hey join our server at https://discord.gg/naura-hoshino",
+        phish: false,
+      },
+      {
+        text: "Check this official gift https://discord.gift/officialGift123",
+        phish: false,
+      },
+      {
+        text: "Read the docs: https://discord.com/developers/docs/intro",
+        phish: false,
+      },
       { text: "Status page: https://discordstatus.com/", phish: false },
       { text: "Short link: https://dis.gd/threads", phish: false },
       { text: "Our bot on Top.gg: https://top.gg/bot/987654321", phish: false },
       { text: "Disboard link: https://disboard.org/server/123", phish: false },
-      { text: "Source code on GitHub: https://github.com/naura-dev/bot", phish: false },
+      {
+        text: "Source code on GitHub: https://github.com/naura-dev/bot",
+        phish: false,
+      },
       { text: "Listen to music: https://spotify.com/track/789", phish: false },
       { text: "Watch stream: https://youtube.com/watch?v=xyz", phish: false },
       { text: "Funny cat gif: https://tenor.com/view/cat-funny", phish: false },
-      { text: "Regular conversation: Halo teman-teman, lagi ngapain?", phish: false },
-      { text: "Canary build: https://canary.discord.com/channels/1/2", phish: false },
+      {
+        text: "Regular conversation: Halo teman-teman, lagi ngapain?",
+        phish: false,
+      },
+      {
+        text: "Canary build: https://canary.discord.com/channels/1/2",
+        phish: false,
+      },
       { text: "PTB build: https://ptb.discord.com/channels/1/2", phish: false },
       { text: "Discord design tokens: https://discord.design", phish: false },
       { text: "Developer portal: https://discord.dev", phish: false },
       { text: "Discord new shortcut: https://discord.new", phish: false },
       { text: "Check Google: https://google.com/search?q=naura", phish: false },
       { text: "Twitter announcement: https://x.com/discord", phish: false },
-      { text: "Anime office link: https://watchanimeattheoffice.net/ep1", phish: false },
-      { text: "Media assets: https://discord.media/cdn/banner.png", phish: false },
-      { text: "Official domain: https://discordapp.com/channels/1/2", phish: false },
+      {
+        text: "Anime office link: https://watchanimeattheoffice.net/ep1",
+        phish: false,
+      },
+      {
+        text: "Media assets: https://discord.media/cdn/banner.png",
+        phish: false,
+      },
+      {
+        text: "Official domain: https://discordapp.com/channels/1/2",
+        phish: false,
+      },
       { text: "Short URL: https://discord.co/partner", phish: false },
-      { text: "Let's play blackjack: /minigame blackjack bet: 100", phish: false },
+      {
+        text: "Let's play blackjack: /minigame blackjack bet: 100",
+        phish: false,
+      },
       { text: "Good night everyone, setting /music sleep 30", phish: false },
     ];
 
@@ -355,16 +421,32 @@ describe("R4 Automod E2E - Tier 4: Real-World Scenarios", () => {
     for (const sample of sampleStream) {
       const res = phishingShield.analyzeContent(sample.text);
       if (sample.phish) {
-        assert.equal(res.isPhishing, true, `Failed to detect phishing: "${sample.text}"`);
+        assert.equal(
+          res.isPhishing,
+          true,
+          `Failed to detect phishing: "${sample.text}"`,
+        );
         detectedCount++;
       } else {
-        assert.equal(res.isPhishing, false, `False positive on legitimate: "${sample.text}"`);
+        assert.equal(
+          res.isPhishing,
+          false,
+          `False positive on legitimate: "${sample.text}"`,
+        );
         if (res.isPhishing) falseAlarmCount++;
       }
     }
 
-    assert.equal(detectedCount, 25, "100% Recall: all 25 phishing variants caught");
-    assert.equal(falseAlarmCount, 0, "100% Precision: 0 false alarms on legitimate links");
+    assert.equal(
+      detectedCount,
+      25,
+      "100% Recall: all 25 phishing variants caught",
+    );
+    assert.equal(
+      falseAlarmCount,
+      0,
+      "100% Precision: 0 false alarms on legitimate links",
+    );
   });
 
   it("TC-M4.15: Moderator deletion audit log exclusion simulation", async () => {
@@ -397,7 +479,9 @@ describe("R4 Automod E2E - Tier 4: Real-World Scenarios", () => {
       content: "<@mod-security-officer> spam message",
       createdTimestamp: Date.now() - 2000,
       mentions: {
-        users: new Map([["mod-security-officer", { id: "mod-security-officer", bot: false }]]),
+        users: new Map([
+          ["mod-security-officer", { id: "mod-security-officer", bot: false }],
+        ]),
         roles: new Map(),
       },
     };

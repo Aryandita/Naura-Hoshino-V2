@@ -22,11 +22,18 @@ module.exports = [
       const selectedPalette = interaction.values[0];
       const userId = interaction.user.id;
 
-      await cacheManager.mutateUserProfileJson(userId, "activeBanners", (raw) => {
-        const banners = typeof raw === "string" ? JSON.parse(raw || "{}") : { ...(raw || {}) };
-        banners.profile_theme = selectedPalette;
-        return banners;
-      });
+      await cacheManager.mutateUserProfileJson(
+        userId,
+        "activeBanners",
+        (raw) => {
+          const banners =
+            typeof raw === "string"
+              ? JSON.parse(raw || "{}")
+              : { ...(raw || {}) };
+          banners.profile_theme = selectedPalette;
+          return banners;
+        },
+      );
 
       cacheManager.smartInvalidateUserCanvas(userId);
 

@@ -7,7 +7,11 @@ const incidentService = require("./incidentService");
 test("IncidentService - Global Maintenance Toggle", async () => {
   assert.equal(incidentService.isGlobalMaintenanceActive(), false);
 
-  await incidentService.setGlobalMaintenance(true, "Patch Darurat Database v2.3.1", "DevOwner");
+  await incidentService.setGlobalMaintenance(
+    true,
+    "Patch Darurat Database v2.3.1",
+    "DevOwner",
+  );
   assert.equal(incidentService.isGlobalMaintenanceActive(), true);
 
   const status = await incidentService.getGlobalMaintenance();
@@ -25,7 +29,11 @@ test("IncidentService - Module Kill-Switch", async () => {
 
   await incidentService.setModuleKillSwitch("music", true, "DevOwner");
   assert.equal(incidentService.isModuleKilled("music"), true);
-  assert.equal(incidentService.isModuleKilled("MUSIC"), true, "Pemeriksaan harus case-insensitive");
+  assert.equal(
+    incidentService.isModuleKilled("MUSIC"),
+    true,
+    "Pemeriksaan harus case-insensitive",
+  );
 
   const killedList = incidentService.listKilledModules();
   assert.ok(killedList.some((m) => m.module === "music"));
@@ -51,7 +59,10 @@ test("IncidentService - Doctor Diagnostic Execution", async () => {
 });
 
 test("IncidentService - Player Stuck-State Repair", async () => {
-  const res = await incidentService.repairPlayerState("user_stuck_999", "AdminJoko");
+  const res = await incidentService.repairPlayerState(
+    "user_stuck_999",
+    "AdminJoko",
+  );
   assert.ok(res.success);
   assert.equal(res.userId, "user_stuck_999");
   assert.equal(res.repairedBy, "AdminJoko");
@@ -88,14 +99,20 @@ test("IncidentService - Server Panic Lockdown & Restore", async () => {
   };
 
   // Aktifkan Panic Lockdown
-  const lockRes = await incidentService.activatePanicLockdown(mockGuild, "AdminAgus");
+  const lockRes = await incidentService.activatePanicLockdown(
+    mockGuild,
+    "AdminAgus",
+  );
   assert.ok(lockRes.success);
   assert.equal(lockRes.affectedChannels, 1);
   assert.equal(slowmodeApplied, 15, "Slowmode 15 detik harus dipasang");
   assert.ok(overwritesEdited > 0, "Permission harus diubah");
 
   // Pulihkan Server
-  const restoreRes = await incidentService.restorePanicLockdown(mockGuild, "AdminAgus");
+  const restoreRes = await incidentService.restorePanicLockdown(
+    mockGuild,
+    "AdminAgus",
+  );
   assert.ok(restoreRes.success);
   assert.equal(restoreRes.restoredChannels, 1);
   assert.equal(slowmodeApplied, 0, "Slowmode harus dinormalkan kembali ke 0");

@@ -179,7 +179,12 @@ function resolveLegacyItemId(id) {
  */
 function remapInventory(inventory) {
   if (!Array.isArray(inventory)) {
-    return { inventory: [], totalCompensationNsf: 0, migratedItems: 0, retiredCount: 0 };
+    return {
+      inventory: [],
+      totalCompensationNsf: 0,
+      migratedItems: 0,
+      retiredCount: 0,
+    };
   }
 
   const consolidated = new Map();

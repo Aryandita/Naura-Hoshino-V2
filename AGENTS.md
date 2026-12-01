@@ -4,7 +4,7 @@ Panduan ini berisi jebakan dan sumber kebenaran yang mudah terlewat. Untuk kebut
 
 ## Runtime dan entrypoint
 
-- Gunakan Node.js `>=24` dan CommonJS untuk bot/server Node (`require`, `module.exports`). Frontend Vite di `dashboard/src` dan `dashboard/mobile/src` adalah ESM.
+- Gunakan Node.js `>=24` dan CommonJS untuk bot/server Node (`require`, `module.exports`). Frontend Vite di `dashboard/src` adalah ESM.
 - Entry point produksi adalah `shard.js`; `index.js` membuat client per shard, memuat command/event, mendaftarkan service container, dan menjalankan dashboard hanya pada shard utama.
 - Konfigurasi environment hanya dibaca melalui `src/config/env.js`. Jangan menambah `process.env.*` di modul lain.
 - Jangan mengubah versi di tempat lain secara manual. `package.json` adalah SSOT versi; jalankan pemeriksaan paritas setelah perubahan versi.
@@ -18,10 +18,9 @@ npm run dev                    # ensure-build lalu bot dengan node --watch
 npm start                      # ensure-build, migrasi, warmup cache, lalu shard bot
 npm run start:no-migrate       # hanya bila melewati migrasi memang disengaja
 npm run db:migrate             # migrasi satu proses sebelum menjalankan shard
-npm run build                  # generate token CSS, build dashboard dan mobile
+npm run build                  # generate token CSS dan build dashboard
 npm run dashboard:dev          # build CSS lalu Vite dashboard
 npm run dashboard:build        # build dashboard production
-npm run mobile:build           # build mobile dashboard
 ```
 
 - `npm start` menjalankan `prestart`: `ensure-build.js`, `scripts/migrate.js`, lalu `scripts/warmup-cache.js`.

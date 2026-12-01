@@ -20,7 +20,9 @@ const {
   buildErrorContainerV2,
   buildLoadingContainerV2,
 } = require("../../src/utils/NauraContainerBuilder");
-const { createManagedCollector } = require("../../src/utils/interactionPipeline");
+const {
+  createManagedCollector,
+} = require("../../src/utils/interactionPipeline");
 const lifecycleManager = require("../../src/managers/lifecycleManager");
 
 function isOwner(userId) {
@@ -30,8 +32,12 @@ function isOwner(userId) {
 function buildMainPanelPayload(client, noticeText = null, disabled = false) {
   const health = lifecycleManager.getSystemHealth(client);
 
-  const pgStatus = health.databases.postgres ? "🟢 Postgres OK" : "🔴 Postgres Off";
-  const redisStatus = health.databases.redis ? "🟢 Redis OK" : "🟡 Redis Standby";
+  const pgStatus = health.databases.postgres
+    ? "🟢 Postgres OK"
+    : "🔴 Postgres Off";
+  const redisStatus = health.databases.redis
+    ? "🟢 Redis OK"
+    : "🟡 Redis Standby";
   const mongoStatus = health.databases.mongo ? "🟢 Mongo OK" : "⚪ Mongo Off";
 
   const maintBadge = health.isMaintenance
@@ -93,7 +99,9 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
 
 function buildConfirmationPayload(action) {
   const isRestart = action === "restart";
-  const title = isRestart ? "🔄 Konfirmasi Restart Bot" : "🛑 Konfirmasi Shutdown Bot";
+  const title = isRestart
+    ? "🔄 Konfirmasi Restart Bot"
+    : "🛑 Konfirmasi Shutdown Bot";
   const color = isRestart ? "#3B82F6" : "#EF4444";
 
   const description = [
@@ -114,7 +122,11 @@ function buildConfirmationPayload(action) {
       .setCustomId(`pwr_do_${action}`)
       .setLabel(isRestart ? "Ya, Restart Sekarang" : "Ya, Matikan Sekarang")
       .setStyle(isRestart ? ButtonStyle.Primary : ButtonStyle.Danger)
-      .setEmoji(ui.parseEmoji(isRestart ? "🔄" : "🛑") || { name: isRestart ? "🔄" : "🛑" }),
+      .setEmoji(
+        ui.parseEmoji(isRestart ? "🔄" : "🛑") || {
+          name: isRestart ? "🔄" : "🛑",
+        },
+      ),
     new ButtonBuilder()
       .setCustomId("pwr_cancel")
       .setLabel("Batal")
@@ -136,13 +148,15 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
   createManagedCollector(replyMessage, authorUser, {
     time: 120000,
     footerCategory: "core",
-    denyMessage: "Hanya Owner bot yang memiliki wewenang untuk mengelola siklus hidup Naura.",
+    denyMessage:
+      "Hanya Owner bot yang memiliki wewenang untuk mengelola siklus hidup Naura.",
     async onCollect(interaction) {
       if (!isOwner(interaction.user.id)) {
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Akses Ditolak",
-            description: "Hanya Owner bot yang memiliki wewenang untuk mengelola siklus hidup Naura.",
+            description:
+              "Hanya Owner bot yang memiliki wewenang untuk mengelola siklus hidup Naura.",
             footerText: ui.getFooter("core"),
           }),
           flags: MessageFlags.Ephemeral,
@@ -185,7 +199,9 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
         await lifecycleManager.setMaintenanceMode(
           client,
           newMaintState,
-          newMaintState ? `Pemeliharaan sistem oleh ${interaction.user.tag}` : "Normal",
+          newMaintState
+            ? `Pemeliharaan sistem oleh ${interaction.user.tag}`
+            : "Normal",
         );
         const mainPayload = buildMainPanelPayload(client);
         await interaction.editReply(mainPayload);
@@ -196,7 +212,8 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
         const loadingPayload = buildLoadingContainerV2({
           authorName: "Naura Lifecycle Manager",
           title: "Memulai Graceful Restart...",
-          loadingMessage: "Menyimpan data tertunda dan memulai ulang proses bot...",
+          loadingMessage:
+            "Menyimpan data tertunda dan memulai ulang proses bot...",
           withBanner: false,
           footerText: ui.getFooter("core"),
         });
@@ -217,7 +234,8 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
           accentColorHex: "#EF4444",
           authorName: "Naura Lifecycle Manager",
           title: "🛑 Bot Dinonaktifkan",
-          description: "Seluruh data telah disimpan ke database dan koneksi ditutup secara bersih. Naura Hoshino kini telah nonaktif.",
+          description:
+            "Seluruh data telah disimpan ke database dan koneksi ditutup secara bersih. Naura Hoshino kini telah nonaktif.",
           footerText: ui.getFooter("core"),
         });
         await interaction.update(shutdownSuccessPayload);
@@ -246,11 +264,15 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("power")
-    .setDescription("⚡ Pusat kendali siklus hidup bot (Restart, Shutdown, Maintenance - Owner Only)")
+    .setDescription(
+      "⚡ Pusat kendali siklus hidup bot (Restart, Shutdown, Maintenance - Owner Only)",
+    )
     .addSubcommand((sub) =>
       sub
         .setName("panel")
-        .setDescription("📊 Buka panel kendali daya interaktif dengan metrik kesehatan sistem."),
+        .setDescription(
+          "📊 Buka panel kendali daya interaktif dengan metrik kesehatan sistem.",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -265,7 +287,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("flush")
-        .setDescription("💾 Simpan seluruh data penyangga dan cache ke database tanpa restart."),
+        .setDescription(
+          "💾 Simpan seluruh data penyangga dan cache ke database tanpa restart.",
+        ),
     ),
   aliases: ["restart", "shutdown", "reboot", "maintenance"],
   category: "owner",
@@ -275,7 +299,8 @@ module.exports = {
       return interaction.reply({
         ...buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: "Perintah ini merupakan fasilitas sistem level tinggi yang dibatasi khusus untuk Owner bot.",
+          description:
+            "Perintah ini merupakan fasilitas sistem level tinggi yang dibatasi khusus untuk Owner bot.",
           footerText: ui.getFooter("core"),
         }),
         flags: MessageFlags.Ephemeral,
@@ -286,14 +311,20 @@ module.exports = {
 
     if (sub === "restart") {
       const confirmPayload = buildConfirmationPayload("restart");
-      const replyMsg = await interaction.reply({ ...confirmPayload, fetchReply: true });
+      const replyMsg = await interaction.reply({
+        ...confirmPayload,
+        fetchReply: true,
+      });
       attachPowerCollector(replyMsg, interaction.user, interaction.client);
       return;
     }
 
     if (sub === "shutdown") {
       const confirmPayload = buildConfirmationPayload("shutdown");
-      const replyMsg = await interaction.reply({ ...confirmPayload, fetchReply: true });
+      const replyMsg = await interaction.reply({
+        ...confirmPayload,
+        fetchReply: true,
+      });
       attachPowerCollector(replyMsg, interaction.user, interaction.client);
       return;
     }
@@ -313,7 +344,10 @@ module.exports = {
 
     // Default: Buka panel kontrol lengkap
     const mainPayload = buildMainPanelPayload(interaction.client);
-    const replyMsg = await interaction.reply({ ...mainPayload, fetchReply: true });
+    const replyMsg = await interaction.reply({
+      ...mainPayload,
+      fetchReply: true,
+    });
     attachPowerCollector(replyMsg, interaction.user, interaction.client);
   },
 
@@ -329,7 +363,11 @@ module.exports = {
       ?.toLowerCase();
 
     // Jika dipanggil via shortcut langsung: n!restart / n!reboot
-    if (invokedCommand === "restart" || invokedCommand === "reboot" || args[0] === "restart") {
+    if (
+      invokedCommand === "restart" ||
+      invokedCommand === "reboot" ||
+      args[0] === "restart"
+    ) {
       const confirmPayload = buildConfirmationPayload("restart");
       const replyMsg = await message.reply(confirmPayload);
       attachPowerCollector(replyMsg, message.author, client);

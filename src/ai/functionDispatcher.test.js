@@ -28,7 +28,6 @@ test("functionDispatcher - tools declaration schema", () => {
   assert.ok(toolNames.includes("check_stock_market"));
   assert.ok(toolNames.includes("appraise_loot_image"));
 
-
   for (const tool of tools) {
     assert.equal(tool.parameters.type, "OBJECT");
     assert.ok(tool.description.length > 10);

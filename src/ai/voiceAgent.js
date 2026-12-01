@@ -58,7 +58,10 @@ class VoiceAgent {
         const VoiceManager = require("../managers/voiceManager");
         VoiceManager.disconnect(gId);
       } catch (e) {
-        logger.debug("[voiceAgent:stopSession] Pembersihan koneksi/collector gagal: " + (e?.message || e));
+        logger.debug(
+          "[voiceAgent:stopSession] Pembersihan koneksi/collector gagal: " +
+            (e?.message || e),
+        );
       }
       this.activeVoiceSessions.delete(gId);
       logger.info(

@@ -29,7 +29,9 @@ class AmbientMusicGenerator {
    */
   async generateAmbientMusic(contextType, contextData = {}) {
     try {
-      logger.info(`[AmbientMusic:${this.generatorId}] Generating music for context: ${contextType}`);
+      logger.info(
+        `[AmbientMusic:${this.generatorId}] Generating music for context: ${contextType}`,
+      );
 
       const location = contextData.location || "village";
       const weather = contextData.weather || "clear";
@@ -54,7 +56,10 @@ class AmbientMusicGenerator {
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[AmbientMusic] Galat pada generator ${this.generatorId}:`, error);
+      logger.error(
+        `[AmbientMusic] Galat pada generator ${this.generatorId}:`,
+        error,
+      );
       return {
         generatorId: this.generatorId,
         generatorName: this.name,
@@ -74,7 +79,8 @@ class AmbientMusicGenerator {
    * @returns {string}
    */
   _detectMood(location, weather, timeOfDay) {
-    if (["dungeon", "boss_arena", "battlefield"].includes(location)) return "tense";
+    if (["dungeon", "boss_arena", "battlefield"].includes(location))
+      return "tense";
     if (["festival_grounds", "town_square"].includes(location)) return "epic";
     if (weather === "storm" || timeOfDay === "midnight") return "melancholy";
     return "peaceful";
@@ -82,10 +88,30 @@ class AmbientMusicGenerator {
 
   _generateSimulatedTrack(mood, location) {
     const tracks = {
-      peaceful: { title: `${location} Serenity`, mood: "calm", instruments: ["flute", "harp", "nature_sounds"], tempo: 70 },
-      tense: { title: `Danger in ${location}`, mood: "suspense", instruments: ["drums", "strings", "bass"], tempo: 120 },
-      epic: { title: `Glory of ${location}`, mood: "triumphant", instruments: ["orchestra", "choir", "percussion"], tempo: 140 },
-      melancholy: { title: `${location} Memories`, mood: "nostalgic", instruments: ["piano", "cello", "rain"], tempo: 60 },
+      peaceful: {
+        title: `${location} Serenity`,
+        mood: "calm",
+        instruments: ["flute", "harp", "nature_sounds"],
+        tempo: 70,
+      },
+      tense: {
+        title: `Danger in ${location}`,
+        mood: "suspense",
+        instruments: ["drums", "strings", "bass"],
+        tempo: 120,
+      },
+      epic: {
+        title: `Glory of ${location}`,
+        mood: "triumphant",
+        instruments: ["orchestra", "choir", "percussion"],
+        tempo: 140,
+      },
+      melancholy: {
+        title: `${location} Memories`,
+        mood: "nostalgic",
+        instruments: ["piano", "cello", "rain"],
+        tempo: 60,
+      },
     };
     return tracks[mood] || tracks.peaceful;
   }

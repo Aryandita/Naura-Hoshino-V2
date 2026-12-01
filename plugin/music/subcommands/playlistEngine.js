@@ -27,7 +27,11 @@ const playlistEngine = {
     }
 
     const profile = await cacheManager.getUserProfile(user.id);
-    const isPremium = Boolean(profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date());
+    const isPremium = Boolean(
+      profile?.isPremium &&
+      profile?.premiumUntil &&
+      new Date(profile.premiumUntil) > new Date(),
+    );
     const userPlaylistsCount = await UserPlaylist.count({
       where: { userId: user.id },
     });
@@ -57,7 +61,8 @@ const playlistEngine = {
         res &&
         (res.loadType === "PLAYLIST_LOADED" || res.loadType === "playlist")
       ) {
-        playlistName = res.playlistInfo?.name || res.name || "Imported Playlist";
+        playlistName =
+          res.playlistInfo?.name || res.name || "Imported Playlist";
         tracksToSave = res.tracks.map((t) => ({
           title: t.info.title || "Track",
           author: t.info.author || "Artist",
@@ -137,7 +142,11 @@ const playlistEngine = {
     }
 
     const profile = await cacheManager.getUserProfile(user.id);
-    const isPremium = Boolean(profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date());
+    const isPremium = Boolean(
+      profile?.isPremium &&
+      profile?.premiumUntil &&
+      new Date(profile.premiumUntil) > new Date(),
+    );
     const count = await UserPlaylist.count({ where: { userId: user.id } });
     if (!isPremium && count >= 3) {
       const errPayload = buildErrorContainerV2({
@@ -179,7 +188,8 @@ const playlistEngine = {
       tracks: tracksToSave,
     });
 
-    const durText = totalDurationMs > 0 ? ` (${formatDuration(totalDurationMs)})` : "";
+    const durText =
+      totalDurationMs > 0 ? ` (${formatDuration(totalDurationMs)})` : "";
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
       title: `${eSuccess} Antrean Berhasil Disimpan`,
@@ -359,14 +369,19 @@ const playlistEngine = {
       let hasDuration = false;
       const trackList = Array.isArray(p.tracks) ? p.tracks : [];
       for (const t of trackList) {
-        if (typeof t === "object" && t !== null && typeof t.length === "number") {
+        if (
+          typeof t === "object" &&
+          t !== null &&
+          typeof t.length === "number"
+        ) {
           totalDurationMs += t.length;
           hasDuration = true;
         }
       }
-      const durText = hasDuration && totalDurationMs > 0
-        ? ` (${formatDuration(totalDurationMs)})`
-        : "";
+      const durText =
+        hasDuration && totalDurationMs > 0
+          ? ` (${formatDuration(totalDurationMs)})`
+          : "";
       desc += `**${i + 1}.** ${p.name} (\`${trackList.length} Lagu\`${durText})\n*ID:* \`${p.id}\` • Putar: \`/music playlist query:${p.id}\` • Hapus: \`/music playlist aksi:delete query:${p.id}\`\n\n`;
     });
 
@@ -487,15 +502,21 @@ const playlistEngine = {
         try {
           const query =
             typeof trackItem === "object" && trackItem !== null
-              ? trackItem.uri || `${trackItem.title} ${trackItem.author || ""}`.trim()
+              ? trackItem.uri ||
+                `${trackItem.title} ${trackItem.author || ""}`.trim()
               : trackItem;
 
-          const configuredSearch = String(env.MUSIC_DEFAULT_SEARCH || "").toLowerCase();
+          const configuredSearch = String(
+            env.MUSIC_DEFAULT_SEARCH || "",
+          ).toLowerCase();
           // Default ytsearch: ytmsearch kosong di node yang tidak mengaktifkan
           // client MUSIC youtube-plugin (lihat catatan di playEngine.js).
-          const defaultSearch = ["ytsearch", "ytmsearch", "spsearch", "amsearch"].includes(
-            configuredSearch,
-          )
+          const defaultSearch = [
+            "ytsearch",
+            "ytmsearch",
+            "spsearch",
+            "amsearch",
+          ].includes(configuredSearch)
             ? configuredSearch
             : "ytsearch";
           const finalQuery = query.match(
@@ -514,7 +535,10 @@ const playlistEngine = {
             }
           }
         } catch (err) {
-          logger.debug("[playlistEngine:playplaylist] Operasi audio/voice gagal: " + (err?.message || err));
+          logger.debug(
+            "[playlistEngine:playplaylist] Operasi audio/voice gagal: " +
+              (err?.message || err),
+          );
         }
       }
       const syncPayload = buildContainerV2({
@@ -525,7 +549,9 @@ const playlistEngine = {
       });
       channel
         .send(syncPayload)
-        .then((m) => setTimeout(() => m.delete().catch(() => {}), 15000).unref?.())
+        .then((m) =>
+          setTimeout(() => m.delete().catch(() => {}), 15000).unref?.(),
+        )
         .catch(() => {});
     })();
   },

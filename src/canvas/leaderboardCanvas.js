@@ -2,7 +2,17 @@
 
 const { createCanvas, runWithLimit } = require("./canvasRuntime");
 
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -57,10 +67,30 @@ async function renderLeaderboard(payload = {}) {
     ctx.fillRect(0, 0, W, H);
 
     // Frame Border
-    drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 16, null, "rgba(255, 255, 255, 0.08)", 1.5);
+    drawRoundedRect(
+      ctx,
+      12,
+      12,
+      W - 24,
+      H - 24,
+      16,
+      null,
+      "rgba(255, 255, 255, 0.08)",
+      1.5,
+    );
 
     // Header Tag
-    drawRoundedRect(ctx, 36, 26, 120, 26, 6, "rgba(168, 85, 247, 0.2)", "#c084fc", 1);
+    drawRoundedRect(
+      ctx,
+      36,
+      26,
+      120,
+      26,
+      6,
+      "rgba(168, 85, 247, 0.2)",
+      "#c084fc",
+      1,
+    );
     ctx.fillStyle = "#e9d5ff";
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.fillText(category.toUpperCase(), 48, 43);
@@ -102,8 +132,10 @@ async function renderLeaderboard(payload = {}) {
       drawRoundedRect(ctx, 36, y, W - 72, itemH, 8, rankBg, borderCol, 1);
 
       // Rank Badge
-      const rankLabel = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
-      ctx.font = rank <= 3 ? "18px sans-serif" : "bold 14px InterBold, sans-serif";
+      const rankLabel =
+        rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+      ctx.font =
+        rank <= 3 ? "18px sans-serif" : "bold 14px InterBold, sans-serif";
       ctx.fillStyle = rankColor;
       ctx.textAlign = "center";
       ctx.fillText(rankLabel, 60, y + 26);
@@ -121,7 +153,15 @@ async function renderLeaderboard(payload = {}) {
       const scoreBarX = W - 320;
       const fillW = Math.max(6, scoreBarW * barPct);
 
-      drawRoundedRect(ctx, scoreBarX, y + 16, scoreBarW, 10, 5, "rgba(255, 255, 255, 0.08)");
+      drawRoundedRect(
+        ctx,
+        scoreBarX,
+        y + 16,
+        scoreBarW,
+        10,
+        5,
+        "rgba(255, 255, 255, 0.08)",
+      );
       if (fillW > 0) {
         drawRoundedRect(ctx, scoreBarX, y + 16, fillW, 10, 5, rankColor);
       }
@@ -136,7 +176,17 @@ async function renderLeaderboard(payload = {}) {
 
     // 3. Caller Rank Footer Bar
     const footerY = H - 58;
-    drawRoundedRect(ctx, 36, footerY, W - 72, 38, 8, "rgba(15, 23, 42, 0.8)", "rgba(56, 189, 248, 0.3)", 1);
+    drawRoundedRect(
+      ctx,
+      36,
+      footerY,
+      W - 72,
+      38,
+      8,
+      "rgba(15, 23, 42, 0.8)",
+      "rgba(56, 189, 248, 0.3)",
+      1,
+    );
 
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 12px InterBold, sans-serif";
@@ -145,17 +195,29 @@ async function renderLeaderboard(payload = {}) {
     if (callerRank) {
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 13px InterBold, sans-serif";
-      ctx.fillText(`${callerRank.username || "Kamu"} • Peringkat #${callerRank.rank || "-"}`, 180, footerY + 24);
+      ctx.fillText(
+        `${callerRank.username || "Kamu"} • Peringkat #${callerRank.rank || "-"}`,
+        180,
+        footerY + 24,
+      );
 
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 13px InterBold, sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(`${(callerRank.score || 0).toLocaleString()} Poin`, W - 56, footerY + 24);
+      ctx.fillText(
+        `${(callerRank.score || 0).toLocaleString()} Poin`,
+        W - 56,
+        footerY + 24,
+      );
       ctx.textAlign = "left";
     } else {
       ctx.fillStyle = "#94a3b8";
       ctx.font = "12px Inter, sans-serif";
-      ctx.fillText("Mainkan aktivitas untuk masuk ke leaderboard!", 180, footerY + 24);
+      ctx.fillText(
+        "Mainkan aktivitas untuk masuk ke leaderboard!",
+        180,
+        footerY + 24,
+      );
     }
 
     return canvas.toBuffer("image/png");

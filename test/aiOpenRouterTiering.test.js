@@ -7,9 +7,15 @@ const { normalizeAiResponse } = require("../src/adapters/aiBoundaryAdapter");
 
 describe("AI Tiering & OpenRouter Integration Suite", () => {
   it("aiEnsembleRouter memiliki circuit breaker dan telemetri openrouter", () => {
-    assert.ok(aiEnsembleRouter.breakers.openrouter, "Breaker openrouter harus terdaftar");
+    assert.ok(
+      aiEnsembleRouter.breakers.openrouter,
+      "Breaker openrouter harus terdaftar",
+    );
     const telemetry = aiEnsembleRouter.getTelemetry();
-    assert.ok(telemetry.providers.openrouter, "Telemetri harus menyertakan status openrouter");
+    assert.ok(
+      telemetry.providers.openrouter,
+      "Telemetri harus menyertakan status openrouter",
+    );
   });
 
   it("normalizeAiResponse dapat memproses format response openrouter", () => {
@@ -33,7 +39,10 @@ describe("AI Tiering & OpenRouter Integration Suite", () => {
     };
 
     const normalized = normalizeAiResponse("openrouter", mockOpenRouterPayload);
-    assert.strictEqual(normalized.content, "Halo! Aku Naura Hoshino siap membantumu hari ini!");
+    assert.strictEqual(
+      normalized.content,
+      "Halo! Aku Naura Hoshino siap membantumu hari ini!",
+    );
     assert.strictEqual(normalized.reasoning, "Memikirkan sapaan ramah...");
     assert.strictEqual(normalized.tokenUsage.promptTokens, 42);
     assert.strictEqual(normalized.tokenUsage.completionTokens, 15);
@@ -47,7 +56,11 @@ describe("AI Tiering & OpenRouter Integration Suite", () => {
       prompt: "Tolong jelaskan gambar ini",
     });
 
-    assert.strictEqual(res.isPremiumRestricted, true, "Harus ditandai restricted untuk free tier");
+    assert.strictEqual(
+      res.isPremiumRestricted,
+      true,
+      "Harus ditandai restricted untuk free tier",
+    );
     assert.strictEqual(res.text, "PREMIUM_VISION_REQUIRED");
   });
 
@@ -55,6 +68,9 @@ describe("AI Tiering & OpenRouter Integration Suite", () => {
     // Kita uji bahwa untuk VIP, guard isPremiumRestricted tidak memblokir
     // Mock _callGemini untuk menguji routing
     const origCallGemini = aiEnsembleRouter._callGemini;
+    const origConfigured = aiEnsembleRouter.isProviderConfigured;
+    aiEnsembleRouter.isProviderConfigured = (provider) =>
+      provider === "gemini" || origConfigured.call(aiEnsembleRouter, provider);
     aiEnsembleRouter._callGemini = async () => ({
       text: "Ini adalah gambar pemandangan yang indah!",
       provider: "gemini",
@@ -73,6 +89,7 @@ describe("AI Tiering & OpenRouter Integration Suite", () => {
       assert.strictEqual(res.text, "Ini adalah gambar pemandangan yang indah!");
     } finally {
       aiEnsembleRouter._callGemini = origCallGemini;
+      aiEnsembleRouter.isProviderConfigured = origConfigured;
     }
   });
 

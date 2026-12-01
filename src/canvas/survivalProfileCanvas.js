@@ -1,9 +1,14 @@
 "use strict";
 
-const { createCanvas, loadImage, logger, drawRoundedRect, drawRoundedProgressBar } = require("./helpers/canvasPrimitives");
+const {
+  createCanvas,
+  loadImage,
+  logger,
+  drawRoundedRect,
+  drawRoundedProgressBar,
+} = require("./helpers/canvasPrimitives");
 const leveling = require("../survival/engines/survivalLeveling");
 const { BOT_VERSION } = require("../config/version");
-
 
 // ==========================================
 // ðŸŽ® SURVIVAL RPG PROFILE CANVAS  -  V3
@@ -139,7 +144,10 @@ async function generateSurvivalProfileImage(
     ctx.drawImage(avaImg, AVA_CX - AVA_R, AVA_CY - AVA_R, AVA_R * 2, AVA_R * 2);
     ctx.restore();
   } catch (err) {
-    logger.warn("[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+    logger.warn(
+      "[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " +
+        (err?.message || err),
+    );
   }
 
   // ──────────────────────────────────────────
@@ -695,7 +703,10 @@ async function generateSurvivalProfileImage(
       );
       ctx.restore();
     } catch (err) {
-      logger.warn("[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 

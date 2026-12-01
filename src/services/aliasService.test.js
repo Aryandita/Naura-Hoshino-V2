@@ -34,7 +34,10 @@ describe("AliasService - Per-User Custom Command Aliases", () => {
 
   it("removeAlias menghapus alias yang sudah didaftarkan", async () => {
     await aliasService.setAlias("user_2", "lb", "leaderboard");
-    assert.strictEqual(await aliasService.resolveAlias("user_2", "lb"), "leaderboard");
+    assert.strictEqual(
+      await aliasService.resolveAlias("user_2", "lb"),
+      "leaderboard",
+    );
 
     const delRes = await aliasService.removeAlias("user_2", "lb");
     assert.strictEqual(delRes.success, true);

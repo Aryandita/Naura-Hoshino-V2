@@ -3,20 +3,20 @@
 /**
  * @module AdminCosmeticCommand
  * @description Manajemen aset kosmetik canvas (background & border) untuk profil user.
- * 
+ *
  * Fitur Utama:
  * - Tambah aset kosmetik baru ke database toko (background/border)
  * - Hapus aset kosmetik berdasarkan ID database
  * - List semua aset kosmetik yang terdaftar dengan metadata lengkap
- * 
+ *
  * Keamanan:
  * - Hanya dapat diakses oleh Bot Owner (OWNER_IDS di env config)
  * - Semua operasi ephemeral (hanya terlihat oleh executor)
- * 
+ *
  * Database:
  * - Menggunakan Sequelize model CanvasAsset (PostgreSQL/Supabase)
  * - Field: id, name, type, url, price, isPremiumOnly
- * 
+ *
  * Subcommand: true (bagian dari /admin command group)
  */
 
@@ -46,7 +46,9 @@ const LIST_TRUNCATE_LIMIT = 1990;
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("admincosmetic")
-    .setDescription("\ud83d\udd27 [OWNER] Manajemen penambahan/penghapusan aset kosmetik")
+    .setDescription(
+      "\ud83d\udd27 [OWNER] Manajemen penambahan/penghapusan aset kosmetik",
+    )
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand((subcommand) =>
       subcommand
@@ -104,7 +106,7 @@ module.exports = {
   /**
    * Main executor untuk command /admin admincosmetic
    * Router ke handler add/delete/list setelah validasi owner.
-   * 
+   *
    * @param {import("discord.js").ChatInputCommandInteraction} interaction - Discord interaction object
    * @returns {Promise<void>}
    */
@@ -192,7 +194,8 @@ module.exports = {
           .join("\n");
 
         // Truncate jika melebihi batas karakter Discord
-        if (text.length > MAX_LIST_TEXT_LENGTH) text = text.substring(0, LIST_TRUNCATE_LIMIT) + "...";
+        if (text.length > MAX_LIST_TEXT_LENGTH)
+          text = text.substring(0, LIST_TRUNCATE_LIMIT) + "...";
 
         return interaction.editReply(text);
       } catch (err) {

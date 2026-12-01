@@ -17,7 +17,9 @@ class VoiceCloneCompanion {
    * @returns {object} Payload siap kirim ke endpoint Fish Audio
    */
   static buildCloneRequestPayload(userId, customModelId, textToSpeak) {
-    logger.info(`[VoiceCloneCompanion] Mempersiapkan payload TTS kustom untuk user: ${userId}`);
+    logger.info(
+      `[VoiceCloneCompanion] Mempersiapkan payload TTS kustom untuk user: ${userId}`,
+    );
 
     return {
       reference_id: customModelId,

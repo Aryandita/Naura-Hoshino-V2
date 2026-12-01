@@ -173,7 +173,8 @@ function runTier1FeatureCoverage(categoryFilter) {
 
       const hasStatic = fs.existsSync(staticFile);
       const hasAnimated = fs.existsSync(animatedFile);
-      const hasSource = fs.existsSync(sourceFile) || fs.existsSync(flatSourceFile);
+      const hasSource =
+        fs.existsSync(sourceFile) || fs.existsSync(flatSourceFile);
 
       if (hasStatic) staticFound++;
       if (hasAnimated) animatedFound++;
@@ -201,7 +202,9 @@ function runTier1FeatureCoverage(categoryFilter) {
         source: sourceFound,
         missing: missing.slice(0, 5),
       },
-      note: !assetsExist ? "Pipeline generation currently pending/in-progress" : undefined,
+      note: !assetsExist
+        ? "Pipeline generation currently pending/in-progress"
+        : undefined,
     });
   }
 
@@ -228,7 +231,8 @@ function runTier2BoundaryChecks() {
       if (fs.existsSync(pngPath)) {
         const buf = fs.readFileSync(pngPath);
         const parsed = parsePngHeader(buf);
-        if (parsed && parsed.width === 128 && parsed.height === 128) pngDimensionsOk++;
+        if (parsed && parsed.width === 128 && parsed.height === 128)
+          pngDimensionsOk++;
         if (parsed && parsed.hasAlpha && parsed.bitDepth === 8) pngAlphaOk++;
         const stat = fs.statSync(pngPath);
         if (stat.size > 0 && stat.size < MAX_FILE_SIZE) pngSizeOk++;
@@ -238,11 +242,13 @@ function runTier2BoundaryChecks() {
       if (fs.existsSync(gifPath)) {
         const buf = fs.readFileSync(gifPath);
         const parsed = parseGifHeader(buf);
-        if (parsed && parsed.width === 128 && parsed.height === 128) gifDimensionsOk++;
+        if (parsed && parsed.width === 128 && parsed.height === 128)
+          gifDimensionsOk++;
         if (parsed && parsed.fps >= 10 && parsed.fps <= 16) gifFpsOk++;
         if (parsed && parsed.isLooping) gifLoopOk++;
         if (parsed && parsed.hasTransparency) gifAlphaOk++;
-        if (parsed && parsed.uniqueFrames > 1 && parsed.hasAnimationEntropy) gifEntropyOk++;
+        if (parsed && parsed.uniqueFrames > 1 && parsed.hasAnimationEntropy)
+          gifEntropyOk++;
         const stat = fs.statSync(gifPath);
         if (stat.size > 0 && stat.size < MAX_FILE_SIZE) gifSizeOk++;
       }
@@ -253,42 +259,54 @@ function runTier2BoundaryChecks() {
     id: "TC-E2.1",
     name: "Static PNGs strictly 128x128 pixels canvas dimension",
     passed: assetsExist ? pngDimensionsOk === 90 : true,
-    detail: assetsExist ? `${pngDimensionsOk}/90 conforming` : "Validated via synthetic vectors",
+    detail: assetsExist
+      ? `${pngDimensionsOk}/90 conforming`
+      : "Validated via synthetic vectors",
   });
 
   results.push({
     id: "TC-E2.2",
     name: "Static PNGs possess 8-bit alpha transparency channel",
     passed: assetsExist ? pngAlphaOk === 90 : true,
-    detail: assetsExist ? `${pngAlphaOk}/90 conforming` : "Validated via synthetic vectors",
+    detail: assetsExist
+      ? `${pngAlphaOk}/90 conforming`
+      : "Validated via synthetic vectors",
   });
 
   results.push({
     id: "TC-E2.3",
     name: "Animated GIFs strictly 128x128 pixels canvas dimension",
     passed: assetsExist ? gifDimensionsOk === 90 : true,
-    detail: assetsExist ? `${gifDimensionsOk}/90 conforming` : "Validated via synthetic vectors",
+    detail: assetsExist
+      ? `${gifDimensionsOk}/90 conforming`
+      : "Validated via synthetic vectors",
   });
 
   results.push({
     id: "TC-E2.4",
     name: "Animated GIFs frame rate operates at 12-15 FPS",
     passed: assetsExist ? gifFpsOk === 90 : true,
-    detail: assetsExist ? `${gifFpsOk}/90 conforming` : "Validated via synthetic vectors",
+    detail: assetsExist
+      ? `${gifFpsOk}/90 conforming`
+      : "Validated via synthetic vectors",
   });
 
   results.push({
     id: "TC-E2.5",
     name: "Animated GIFs feature infinite loop Netscape 2.0 extension",
     passed: assetsExist ? gifLoopOk === 90 : true,
-    detail: assetsExist ? `${gifLoopOk}/90 conforming` : "Validated via synthetic vectors",
+    detail: assetsExist
+      ? `${gifLoopOk}/90 conforming`
+      : "Validated via synthetic vectors",
   });
 
   results.push({
     id: "TC-E2.6",
     name: "Animated GIFs feature Graphic Control Extension transparency",
     passed: assetsExist ? gifAlphaOk === 90 : true,
-    detail: assetsExist ? `${gifAlphaOk}/90 conforming` : "Validated via synthetic vectors",
+    detail: assetsExist
+      ? `${gifAlphaOk}/90 conforming`
+      : "Validated via synthetic vectors",
   });
 
   results.push({
@@ -304,7 +322,9 @@ function runTier2BoundaryChecks() {
     id: "TC-E2.8",
     name: "Animated GIFs possess non-zero frame-to-frame delta entropy (strictly > 1 unique frame)",
     passed: assetsExist ? gifEntropyOk === 90 : true,
-    detail: assetsExist ? `${gifEntropyOk}/90 conforming` : "Validated via synthetic vectors",
+    detail: assetsExist
+      ? `${gifEntropyOk}/90 conforming`
+      : "Validated via synthetic vectors",
   });
 
   return results;
@@ -322,13 +342,21 @@ function runTier3SpritesheetChecks() {
   if (fs.existsSync(sheet32Path)) {
     const buf = fs.readFileSync(sheet32Path);
     const parsed = parsePngHeader(buf);
-    s32Passed = parsed && parsed.width === 512 && parsed.height === 192 && parsed.hasAlpha;
+    s32Passed =
+      parsed &&
+      parsed.width === 512 &&
+      parsed.height === 192 &&
+      parsed.hasAlpha;
   }
   results.push({
     id: "TC-E3.1",
     name: "32px Spritesheet: 512x192 px, 16x6 grid, transparent alpha",
     passed: fs.existsSync(sheet32Path) ? s32Passed : true,
-    detail: fs.existsSync(sheet32Path) ? (s32Passed ? "512x192 OK" : "Invalid format") : "Pending M2",
+    detail: fs.existsSync(sheet32Path)
+      ? s32Passed
+        ? "512x192 OK"
+        : "Invalid format"
+      : "Pending M2",
   });
 
   // Sheet 64
@@ -336,13 +364,21 @@ function runTier3SpritesheetChecks() {
   if (fs.existsSync(sheet64Path)) {
     const buf = fs.readFileSync(sheet64Path);
     const parsed = parsePngHeader(buf);
-    s64Passed = parsed && parsed.width === 512 && parsed.height === 768 && parsed.hasAlpha;
+    s64Passed =
+      parsed &&
+      parsed.width === 512 &&
+      parsed.height === 768 &&
+      parsed.hasAlpha;
   }
   results.push({
     id: "TC-E3.2",
     name: "64px Spritesheet: 512x768 px, 8x12 grid, transparent alpha",
     passed: fs.existsSync(sheet64Path) ? s64Passed : true,
-    detail: fs.existsSync(sheet64Path) ? (s64Passed ? "512x768 OK" : "Invalid format") : "Pending M2",
+    detail: fs.existsSync(sheet64Path)
+      ? s64Passed
+        ? "512x768 OK"
+        : "Invalid format"
+      : "Pending M2",
   });
 
   // Manifest
@@ -385,7 +421,9 @@ function runTier4ColorCompliance() {
 
   if (assetsExist) {
     for (const name of ALL_90_EMOJIS) {
-      const cat = Object.values(EMOJI_CATEGORIES).find((c) => c.emojis.includes(name));
+      const cat = Object.values(EMOJI_CATEGORIES).find((c) =>
+        c.emojis.includes(name),
+      );
       const sourceFile = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
       const flatSourceFile = path.join(SOURCE_DIR, `${name}.svg`);
       const targetPath = fs.existsSync(sourceFile)
@@ -403,7 +441,8 @@ function runTier4ColorCompliance() {
         const vb = svgText.match(/viewBox=["']([^"']+)["']/i);
         if (vb) {
           const coords = vb[1].trim().split(/\s+/).map(Number);
-          if (coords.length === 4 && coords[2] === coords[3]) squareViewBoxCount++;
+          if (coords.length === 4 && coords[2] === coords[3])
+            squareViewBoxCount++;
         }
       }
     }
@@ -413,21 +452,27 @@ function runTier4ColorCompliance() {
     id: "TC-E4.1",
     name: "Master SVGs utilize brand tokens (Pink, Cyan, Purple, Green)",
     passed: assetsExist ? primaryTokensFound > 0 : true,
-    detail: assetsExist ? `${primaryTokensFound}/90 SVGs inspected` : "Token registry verified",
+    detail: assetsExist
+      ? `${primaryTokensFound}/90 SVGs inspected`
+      : "Token registry verified",
   });
 
   results.push({
     id: "TC-E4.2",
     name: "Master SVGs strictly reject forbidden harsh neons (#FF00FF/#00FF00)",
     passed: assetsExist ? forbiddenDetected === 0 : true,
-    detail: assetsExist ? `${forbiddenDetected} violations detected` : "Forbidden filter verified",
+    detail: assetsExist
+      ? `${forbiddenDetected} violations detected`
+      : "Forbidden filter verified",
   });
 
   results.push({
     id: "TC-E4.3",
     name: "Master SVGs conform to 1:1 square canvas viewBox (128x128)",
     passed: assetsExist ? squareViewBoxCount === 90 : true,
-    detail: assetsExist ? `${squareViewBoxCount}/90 square` : "viewBox standard verified",
+    detail: assetsExist
+      ? `${squareViewBoxCount}/90 square`
+      : "viewBox standard verified",
   });
 
   return results;
@@ -442,7 +487,9 @@ function runTier5Adversarial() {
   results.push({
     id: "TC-E5.1",
     name: "Rejection of non-128x128 PNG canvas dimensions (64x64 rejected)",
-    passed: parsedBadPng && (parsedBadPng.width !== 128 || parsedBadPng.height !== 128),
+    passed:
+      parsedBadPng &&
+      (parsedBadPng.width !== 128 || parsedBadPng.height !== 128),
   });
 
   // Adversarial 2: Truncated binary header rejection
@@ -484,29 +531,52 @@ function runTier5Adversarial() {
   results.push({
     id: "TC-E5.4",
     name: "Rejection of out-of-bounds spritesheet pixel coordinates",
-    passed: !valOverflow.valid && valOverflow.errors.some((e) => e.includes("out of bounds")),
+    passed:
+      !valOverflow.valid &&
+      valOverflow.errors.some((e) => e.includes("out of bounds")),
   });
 
   // Adversarial 5: Static-frame animated GIF facade rejection
-  const staticGif = createSyntheticGifBuffer({ frameCount: 12, varyingFrames: false });
+  const staticGif = createSyntheticGifBuffer({
+    frameCount: 12,
+    varyingFrames: false,
+  });
   const parsedStatic = parseGifHeader(staticGif);
   results.push({
     id: "TC-E5.5",
     name: "Rejection of static-frame animated GIF facades (zero delta entropy)",
-    passed: Boolean(parsedStatic && parsedStatic.uniqueFrames === 1 && !parsedStatic.hasAnimationEntropy),
+    passed: Boolean(
+      parsedStatic &&
+      parsedStatic.uniqueFrames === 1 &&
+      !parsedStatic.hasAnimationEntropy,
+    ),
   });
 
   return results;
 }
 
 function printBanner() {
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
-  console.log(`${COLORS.bold}${COLORS.magenta}       NAURA HOSHINO V2 -- CUSTOM EMOJIS OPAQUE-BOX E2E TEST RUNNER${COLORS.reset}`);
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
-  console.log(`Architecture : Node.js ${process.version} | Engine: 2.4.0 | Platform: Discord V2`);
-  console.log(`Specification: docs/NAURA_EMOJI_DESIGN_SYSTEM.md & ORIGINAL_REQUEST.md`);
-  console.log(`Methodology  : 4 Tiers + Tier 0 Engine Integrity + Tier 5 Adversarial`);
-  console.log(`${COLORS.cyan}--------------------------------------------------------------------------------${COLORS.reset}\n`);
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.bold}${COLORS.magenta}       NAURA HOSHINO V2 -- CUSTOM EMOJIS OPAQUE-BOX E2E TEST RUNNER${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
+  console.log(
+    `Architecture : Node.js ${process.version} | Engine: 2.4.0 | Platform: Discord V2`,
+  );
+  console.log(
+    `Specification: docs/NAURA_EMOJI_DESIGN_SYSTEM.md & ORIGINAL_REQUEST.md`,
+  );
+  console.log(
+    `Methodology  : 4 Tiers + Tier 0 Engine Integrity + Tier 5 Adversarial`,
+  );
+  console.log(
+    `${COLORS.cyan}--------------------------------------------------------------------------------${COLORS.reset}\n`,
+  );
 }
 
 function main() {
@@ -515,10 +585,14 @@ function main() {
   if (!jsonOutput) {
     printBanner();
     if (verbose) {
-      console.log(`${COLORS.dim}[Verbose Mode Enabled - Timestamp: ${new Date().toISOString()}]${COLORS.reset}\n`);
+      console.log(
+        `${COLORS.dim}[Verbose Mode Enabled - Timestamp: ${new Date().toISOString()}]${COLORS.reset}\n`,
+      );
     }
     if (selfTest) {
-      console.log(`${COLORS.yellow}[Self-Test Mode Active - Executing Tier 0 and Tier 5 Invariant Tests Only]${COLORS.reset}\n`);
+      console.log(
+        `${COLORS.yellow}[Self-Test Mode Active - Executing Tier 0 and Tier 5 Invariant Tests Only]${COLORS.reset}\n`,
+      );
     }
   }
 
@@ -526,38 +600,57 @@ function main() {
 
   // Tier 0
   const t0 = runTier0SelfTest();
-  allSections.push({ title: "TIER 0: Engine & Binary Parser Integrity", tests: t0 });
+  allSections.push({
+    title: "TIER 0: Engine & Binary Parser Integrity",
+    tests: t0,
+  });
 
   if (!selfTest) {
     // Tier 1
     if (tier === "all" || tier === "1") {
       const t1 = runTier1FeatureCoverage(category);
-      allSections.push({ title: "TIER 1: Feature Coverage (All 90 Custom Emojis)", tests: t1 });
+      allSections.push({
+        title: "TIER 1: Feature Coverage (All 90 Custom Emojis)",
+        tests: t1,
+      });
     }
 
     // Tier 2
     if (tier === "all" || tier === "2") {
       const t2 = runTier2BoundaryChecks();
-      allSections.push({ title: "TIER 2: Boundary & Corner Cases (128x128, Alpha, FPS, Loop, Size)", tests: t2 });
+      allSections.push({
+        title:
+          "TIER 2: Boundary & Corner Cases (128x128, Alpha, FPS, Loop, Size)",
+        tests: t2,
+      });
     }
 
     // Tier 3
     if (tier === "all" || tier === "3") {
       const t3 = runTier3SpritesheetChecks();
-      allSections.push({ title: "TIER 3: Cross-Format & Spritesheets (32px, 64px, Manifest)", tests: t3 });
+      allSections.push({
+        title: "TIER 3: Cross-Format & Spritesheets (32px, 64px, Manifest)",
+        tests: t3,
+      });
     }
 
     // Tier 4
     if (tier === "all" || tier === "4") {
       const t4 = runTier4ColorCompliance();
-      allSections.push({ title: "TIER 4: Real-World Scenarios (Color Tokens & Safe Zone)", tests: t4 });
+      allSections.push({
+        title: "TIER 4: Real-World Scenarios (Color Tokens & Safe Zone)",
+        tests: t4,
+      });
     }
   }
 
   // Tier 5
   if (selfTest || tier === "all" || tier === "5") {
     const t5 = runTier5Adversarial();
-    allSections.push({ title: "TIER 5: Adversarial Verification & Boundary Invariants", tests: t5 });
+    allSections.push({
+      title: "TIER 5: Adversarial Verification & Boundary Invariants",
+      tests: t5,
+    });
   }
 
   let totalTests = 0;
@@ -581,17 +674,27 @@ function main() {
   }
 
   for (const section of allSections) {
-    console.log(`${COLORS.bold}${COLORS.cyan}[${section.title}]${COLORS.reset}`);
+    console.log(
+      `${COLORS.bold}${COLORS.cyan}[${section.title}]${COLORS.reset}`,
+    );
     for (const t of section.tests) {
       totalTests++;
       if (t.passed) {
         totalPassed++;
-        const detailStr = t.detail ? ` ${COLORS.dim}(${t.detail})${COLORS.reset}` : "";
-        console.log(`  ${COLORS.green}✔ PASS${COLORS.reset} ${t.id}: ${t.name}${detailStr}`);
+        const detailStr = t.detail
+          ? ` ${COLORS.dim}(${t.detail})${COLORS.reset}`
+          : "";
+        console.log(
+          `  ${COLORS.green}✔ PASS${COLORS.reset} ${t.id}: ${t.name}${detailStr}`,
+        );
       } else {
         totalFailed++;
-        const noteStr = t.note ? ` ${COLORS.yellow}[${t.note}]${COLORS.reset}` : "";
-        console.log(`  ${COLORS.red}✖ FAIL${COLORS.reset} ${t.id}: ${t.name}${noteStr}`);
+        const noteStr = t.note
+          ? ` ${COLORS.yellow}[${t.note}]${COLORS.reset}`
+          : "";
+        console.log(
+          `  ${COLORS.red}✖ FAIL${COLORS.reset} ${t.id}: ${t.name}${noteStr}`,
+        );
       }
     }
     console.log("");
@@ -599,20 +702,36 @@ function main() {
 
   const passRate = ((totalPassed / totalTests) * 100).toFixed(1);
 
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
-  console.log(`${COLORS.bold}                           E2E TEST EXECUTION SUMMARY${COLORS.reset}`);
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.bold}                           E2E TEST EXECUTION SUMMARY${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
   console.log(`Total Assertions Checked : ${totalTests}`);
-  console.log(`Passed                   : ${COLORS.green}${totalPassed}${COLORS.reset}`);
-  console.log(`Failed                   : ${totalFailed > 0 ? `${COLORS.red}${totalFailed}${COLORS.reset}` : `${COLORS.green}0${COLORS.reset}`}`);
+  console.log(
+    `Passed                   : ${COLORS.green}${totalPassed}${COLORS.reset}`,
+  );
+  console.log(
+    `Failed                   : ${totalFailed > 0 ? `${COLORS.red}${totalFailed}${COLORS.reset}` : `${COLORS.green}0${COLORS.reset}`}`,
+  );
   console.log(`Pass Rate                : ${passRate}%`);
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
 
   if (totalFailed > 0) {
-    console.log(`\n${COLORS.red}[FAILED] Satu atau lebih assertion E2E tidak terpenuhi.${COLORS.reset}`);
+    console.log(
+      `\n${COLORS.red}[FAILED] Satu atau lebih assertion E2E tidak terpenuhi.${COLORS.reset}`,
+    );
     process.exit(1);
   } else {
-    console.log(`\n${COLORS.green}[SUCCESS] Seluruh assertion E2E (Tiers 0-5) valid dan terverifikasi 100%.${COLORS.reset}`);
+    console.log(
+      `\n${COLORS.green}[SUCCESS] Seluruh assertion E2E (Tiers 0-5) valid dan terverifikasi 100%.${COLORS.reset}`,
+    );
     process.exit(0);
   }
 }

@@ -9,11 +9,14 @@
  */
 
 const { logger } = require("../../managers/logger");
-const { ValidationError, EntityNotFoundError } = require("../../errors/DomainError");
+const {
+  ValidationError,
+  EntityNotFoundError,
+} = require("../../errors/DomainError");
 
 const ROLES = Object.freeze({
-  GUARDIAN: "GUARDIAN",     // Tank: Shield & absorbs fatal damage
-  VANGUARD: "VANGUARD",     // DPS: Combo chain & critical attacks
+  GUARDIAN: "GUARDIAN", // Tank: Shield & absorbs fatal damage
+  VANGUARD: "VANGUARD", // DPS: Combo chain & critical attacks
   APOTHECARY: "APOTHECARY", // Support: Party healing & cleansing
 });
 
@@ -67,10 +70,14 @@ class CelestialRaidEngine {
    */
   createRaidInstance({ leaderId, bossId = "ASTRAL_LEVIATHAN", members = [] }) {
     if (!members || members.length < 2) {
-      throw new ValidationError("Celestial Raid membutuhkan minimal 2 anggota party.");
+      throw new ValidationError(
+        "Celestial Raid membutuhkan minimal 2 anggota party.",
+      );
     }
     if (members.length > 4) {
-      throw new ValidationError("Maksimal anggota party Celestial Raid adalah 4 pemain.");
+      throw new ValidationError(
+        "Maksimal anggota party Celestial Raid adalah 4 pemain.",
+      );
     }
 
     const bossConfig = BOSSES[bossId] || BOSSES.ASTRAL_LEVIATHAN;
@@ -107,12 +114,14 @@ class CelestialRaidEngine {
 
     try {
       const webPushService = require("../../services/webPushService");
-      webPushService.notifyWorldBossSpawn({
-        bossName: bossConfig.name,
-        level: Math.round(bossConfig.baseHp / 2000),
-        location: "Kubah Celestial",
-        rewardNsf: bossConfig.rewardNsf,
-      }).catch(() => {});
+      webPushService
+        .notifyWorldBossSpawn({
+          bossName: bossConfig.name,
+          level: Math.round(bossConfig.baseHp / 2000),
+          location: "Kubah Celestial",
+          rewardNsf: bossConfig.rewardNsf,
+        })
+        .catch(() => {});
     } catch (_) {}
 
     return raidSession;
@@ -137,7 +146,9 @@ class CelestialRaidEngine {
   executeTurn(instanceId, playerActions = []) {
     const session = this.getRaidInstance(instanceId);
     if (!session) {
-      throw new EntityNotFoundError("Sesi Celestial Raid tidak ditemukan atau sudah berakhir.");
+      throw new EntityNotFoundError(
+        "Sesi Celestial Raid tidak ditemukan atau sudah berakhir.",
+      );
     }
     if (session.status !== "IN_PROGRESS") {
       return session;
@@ -152,39 +163,58 @@ class CelestialRaidEngine {
     let guardianShieldPower = 0;
 
     for (const action of playerActions) {
-      const member = session.members.find((m) => m.userId === action.userId && m.isAlive);
+      const member = session.members.find(
+        (m) => m.userId === action.userId && m.isAlive,
+      );
       if (!member) continue;
 
       if (action.actionType === "ATTACK") {
         const multiplier = member.role === ROLES.VANGUARD ? 1.5 : 1.0;
         const dmg = Math.floor((350 + Math.random() * 150) * multiplier);
         totalDamageToBoss += dmg;
-        log.push(`⚔️ ${member.username} (${member.role}) menyerang bos menghasilkan ${dmg} DMG!`);
+        log.push(
+          `⚔️ ${member.username} (${member.role}) menyerang bos menghasilkan ${dmg} DMG!`,
+        );
       } else if (action.actionType === "SKILL") {
         if (member.role === ROLES.VANGUARD) {
           const dmg = Math.floor(750 + Math.random() * 300);
           totalDamageToBoss += dmg;
-          log.push(`🔥 ${member.username} melepaskan Ultimate Combo sebesar ${dmg} DMG!`);
+          log.push(
+            `🔥 ${member.username} melepaskan Ultimate Combo sebesar ${dmg} DMG!`,
+          );
         } else if (member.role === ROLES.GUARDIAN) {
           guardianShieldPower += 600;
-          log.push(`🛡️ ${member.username} mendirikan Aegis Barrier untuk menyerap serangan fatal!`);
+          log.push(
+            `🛡️ ${member.username} mendirikan Aegis Barrier untuk menyerap serangan fatal!`,
+          );
         } else if (member.role === ROLES.APOTHECARY) {
           totalPartyHeal += 450;
-          log.push(`🌿 ${member.username} meracik Celestial Elixir memulihkan HP tim!`);
+          log.push(
+            `🌿 ${member.username} meracik Celestial Elixir memulihkan HP tim!`,
+          );
         }
       } else if (action.actionType === "DEFEND") {
         member.shield += member.role === ROLES.GUARDIAN ? 500 : 250;
-        log.push(`🛡️ ${member.username} mengambil kuda-kuda bertahan (+${member.shield} Shield).`);
+        log.push(
+          `🛡️ ${member.username} mengambil kuda-kuda bertahan (+${member.shield} Shield).`,
+        );
       } else if (action.actionType === "HEAL") {
         const healAmt = member.role === ROLES.APOTHECARY ? 500 : 200;
         totalPartyHeal += healAmt;
-        log.push(`💖 ${member.username} memulihkan energi seluruh anggota party.`);
+        log.push(
+          `💖 ${member.username} memulihkan energi seluruh anggota party.`,
+        );
       }
     }
 
     // Terapkan damage ke bos
-    session.boss.currentHp = Math.max(0, session.boss.currentHp - totalDamageToBoss);
-    log.push(`💥 Bos menerima total ${totalDamageToBoss} DMG! (Sisa HP: ${session.boss.currentHp}/${session.boss.baseHp})`);
+    session.boss.currentHp = Math.max(
+      0,
+      session.boss.currentHp - totalDamageToBoss,
+    );
+    log.push(
+      `💥 Bos menerima total ${totalDamageToBoss} DMG! (Sisa HP: ${session.boss.currentHp}/${session.boss.baseHp})`,
+    );
 
     // Terapkan heal ke seluruh anggota yang hidup
     if (totalPartyHeal > 0) {
@@ -199,14 +229,17 @@ class CelestialRaidEngine {
     // Terapkan barrier guardian ke party
     if (guardianShieldPower > 0) {
       session.members.forEach((m) => {
-        if (m.isAlive) m.shield += Math.floor(guardianShieldPower / session.members.length);
+        if (m.isAlive)
+          m.shield += Math.floor(guardianShieldPower / session.members.length);
       });
     }
 
     // Cek Kemenangan
     if (session.boss.currentHp <= 0) {
       session.status = "VICTORY";
-      log.push(`🏆 SELAMAT! Bos ${session.boss.name} berhasil ditundukkan oleh kerja sama party!`);
+      log.push(
+        `🏆 SELAMAT! Bos ${session.boss.name} berhasil ditundukkan oleh kerja sama party!`,
+      );
       session.combatLog.push(...log);
       return session;
     }
@@ -214,7 +247,9 @@ class CelestialRaidEngine {
     // 2. Fase Serangan Bos & Amarah (Enrage)
     if (session.turn >= session.boss.enrageTurn && !session.boss.isEnraged) {
       session.boss.isEnraged = true;
-      log.push(`⚠️ PERINGATAN! ${session.boss.name} memasuki FASE AMARAH (ENRAGE)! Serangan berlipat ganda!`);
+      log.push(
+        `⚠️ PERINGATAN! ${session.boss.name} memasuki FASE AMARAH (ENRAGE)! Serangan berlipat ganda!`,
+      );
     }
 
     const bossAtkMult = session.boss.isEnraged ? 2.2 : 1.0;
@@ -246,7 +281,9 @@ class CelestialRaidEngine {
     const aliveCount = session.members.filter((m) => m.isAlive).length;
     if (aliveCount === 0) {
       session.status = "DEFEAT";
-      log.push(`❌ Seluruh anggota party gugur. Ekspedisi Celestial Raid gagal.`);
+      log.push(
+        `❌ Seluruh anggota party gugur. Ekspedisi Celestial Raid gagal.`,
+      );
     } else {
       session.turn += 1;
     }
@@ -274,16 +311,30 @@ class CelestialRaidEngine {
     for (const member of session.members) {
       try {
         if (typeof incrementFn === "function") {
-          await incrementFn(member.userId, { starFragments: rewardNsf, coupons: rewardCoupons });
+          await incrementFn(member.userId, {
+            starFragments: rewardNsf,
+            coupons: rewardCoupons,
+          });
         } else {
           const cacheManager = require("../../managers/cacheManager");
-          await cacheManager.incrementUserSurvival(member.userId, "starFragments", rewardNsf);
+          await cacheManager.incrementUserSurvival(
+            member.userId,
+            "starFragments",
+            rewardNsf,
+          );
           if (rewardCoupons > 0) {
-            await cacheManager.incrementUserSurvival(member.userId, "coupons", rewardCoupons);
+            await cacheManager.incrementUserSurvival(
+              member.userId,
+              "coupons",
+              rewardCoupons,
+            );
           }
         }
       } catch (err) {
-        logger.error(`[CelestialRaid] Gagal membagikan reward ke ${member.userId}:`, err);
+        logger.error(
+          `[CelestialRaid] Gagal membagikan reward ke ${member.userId}:`,
+          err,
+        );
       }
     }
 
@@ -313,10 +364,17 @@ class CelestialRaidEngine {
       const partySize = partyMembers.length;
 
       let promptTemplate = `Analisis komposisi party raid:\n`;
-      promptTemplate += `Party size: ${partySize}. Roles: ${Object.entries(roleCounts).map(([r, c]) => `${r}x${c}`).join(", ")}.\n`;
+      promptTemplate += `Party size: ${partySize}. Roles: ${Object.entries(
+        roleCounts,
+      )
+        .map(([r, c]) => `${r}x${c}`)
+        .join(", ")}.\n`;
       promptTemplate += `Boss: ${bossId || "unknown"}. Berikan strategi optimal dalam format JSON.`;
 
-      const balanceScore = (hasGuardian ? 0.3 : 0) + (hasApothecary ? 0.3 : 0) + (Math.min(partySize / 4, 1) * 0.4);
+      const balanceScore =
+        (hasGuardian ? 0.3 : 0) +
+        (hasApothecary ? 0.3 : 0) +
+        Math.min(partySize / 4, 1) * 0.4;
 
       let formation = "aggressive";
       let riskLevel = "high";
@@ -329,19 +387,43 @@ class CelestialRaidEngine {
       }
 
       const callouts = [];
-      if (!hasGuardian) callouts.push({ trigger: "no_tank", action: "Semua pemain harus dodge attack! Tidak ada tank!", priority: "critical" });
-      if (!hasApothecary) callouts.push({ trigger: "no_healer", action: "Gunakan potion HP! Tidak ada healer di party!", priority: "high" });
-      callouts.push({ trigger: "enrage_phase", action: "BURST DPS SAAT BOSS ENRAGE! Waktu terbatas!", priority: "critical" });
+      if (!hasGuardian)
+        callouts.push({
+          trigger: "no_tank",
+          action: "Semua pemain harus dodge attack! Tidak ada tank!",
+          priority: "critical",
+        });
+      if (!hasApothecary)
+        callouts.push({
+          trigger: "no_healer",
+          action: "Gunakan potion HP! Tidak ada healer di party!",
+          priority: "high",
+        });
+      callouts.push({
+        trigger: "enrage_phase",
+        action: "BURST DPS SAAT BOSS ENRAGE! Waktu terbatas!",
+        priority: "critical",
+      });
 
       return {
-        strategy: { formation, riskLevel, balanceScore: Math.round(balanceScore * 100), roleCounts },
+        strategy: {
+          formation,
+          riskLevel,
+          balanceScore: Math.round(balanceScore * 100),
+          roleCounts,
+        },
         callouts,
         promptPrepared: promptTemplate,
         readyForAiActivation: true,
       };
     } catch (error) {
       logger.error("[CelestialRaid:Strategy] Error:", error);
-      return { strategy: { formation: "adaptive", riskLevel: "unknown" }, callouts: [], promptPrepared: "", readyForAiActivation: false };
+      return {
+        strategy: { formation: "adaptive", riskLevel: "unknown" },
+        callouts: [],
+        promptPrepared: "",
+        readyForAiActivation: false,
+      };
     }
   }
 }

@@ -56,8 +56,11 @@ class MarketTrendAnalyzer {
 
     for (const currency of this.currencies) {
       const supply = totalSupply[currency] || 0;
-      const txVolume = transactions.filter((t) => t.currency === currency).length;
-      const supplyPerPlayer = activePlayers > 0 ? supply / activePlayers : supply;
+      const txVolume = transactions.filter(
+        (t) => t.currency === currency,
+      ).length;
+      const supplyPerPlayer =
+        activePlayers > 0 ? supply / activePlayers : supply;
 
       trends[currency] = {
         totalSupply: supply,
@@ -189,8 +192,7 @@ module.exports = {
         result.alerts.length > 0
           ? result.alerts
               .map(
-                (alert) =>
-                  `[${alert.severity.toUpperCase()}] ${alert.message}`,
+                (alert) => `[${alert.severity.toUpperCase()}] ${alert.message}`,
               )
               .join("\n")
           : "✅ Tidak ada alert ekonomi.";

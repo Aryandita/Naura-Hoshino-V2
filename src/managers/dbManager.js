@@ -1,11 +1,11 @@
 ﻿/**
  * @module dbManager
  * @description Database Connection Management untuk Naura Hoshino V2
- * 
+ *
  * Manajer koneksi database yang menghandle Sequelize ORM setup, model registration,
  * association definitions, migration execution, dan health monitoring. Mendukung
  * multiple database backends (PostgreSQL/Supabase, MySQL, SQLite fallback).
- * 
+ *
  * KEY FEATURES:
  * 1. Multi-Backend Support - PostgreSQL (Supabase), MySQL, SQLite fallback otomatis
  * 2. Exponential Backoff Retry - 3 percobaan dengan jeda 2s, 4s, 8s untuk koneksi
@@ -17,33 +17,33 @@
  * 8. Shard-Aware Migration - Hanya primary shard (SHARD_ID=0) yang jalankan migrasi
  * 9. Production Safe-Sync - alter: false di production untuk mencegah data loss
  * 10. Connection Status API - getDbStatus() untuk monitoring dan health endpoints
- * 
+ *
  * ARCHITECTURE NOTES:
  * - Config Source: src/config/database.js (sequelize instance, pool settings)
  * - Models Location: src/models/*.js (UserProfile, UserSurvival, GuildSettings, dll)
  * - Migrator: src/managers/dbMigrator.js (versioned migrations dengan tracking table)
  * - Supabase Integration: src/managers/supabaseManager.js untuk SDK client
  * - Environment Detection: NODE_ENV=production vs development untuk behavior berbeda
- * 
+ *
  * MIGRATION STRATEGY:
  * - Production: TIDAK auto-migrate saat boot. Wajib jalankan `npm run db:migrate` terpisah
  * - Development: Auto-migrate oleh primary shard (SHARD_ID=0 atau undefined)
  * - Reasoning: Mencegah multiple shards jalankan ALTER TABLE bersamaan (deadlock risk)
  * - Tracking: schema_migrations table mencatat versi yang sudah dijalankan
- * 
+ *
  * HEALTH MONITORING:
  * - Interval: 30000ms (30 detik)
  * - Method: sequelize.authenticate() dengan retry
  * - On Failure: Log alert + automatic reconnect attempt
  * - On Success: Reset isDbOnline flag + sync fallback data jika perlu
  * - Timer unref(): Mencegah event loop tetap hidup saat shutdown
- * 
+ *
  * FALLBACK BEHAVIOR:
  * - Trigger: Tidak ada DATABASE_URL atau kredensial Supabase/MySQL
  * - Action: Gunakan SQLite file ./naura_fallback.sqlite
  * - Warning: Ditampilkan di console dengan highlight kuning
  * - Sync: Data fallback dipindah ke production DB saat reconnect berhasil
- * 
+ *
  * @see {@link CacheManager} untuk caching layer di atas database
  * @see {@link RedisManager} untuk distributed caching dan pub/sub
  * @see {@link src/managers/dbMigrator.js} untuk migration system
@@ -90,7 +90,16 @@ async function dbRetryWithBackoff(fn, options = {}) {
           DB_BACKOFF_SEQUENCE_MS[attempt] ??
           DB_BACKOFF_SEQUENCE_MS[DB_BACKOFF_SEQUENCE_MS.length - 1];
         logger.warn(
-          "[DB] " + label + " gagal (percobaan " + (attempt + 1) + "/" + max + "), retry dalam " + delay + "ms: " + err.message,
+          "[DB] " +
+            label +
+            " gagal (percobaan " +
+            (attempt + 1) +
+            "/" +
+            max +
+            "), retry dalam " +
+            delay +
+            "ms: " +
+            err.message,
         );
         await dbSleep(delay);
       }
@@ -98,7 +107,6 @@ async function dbRetryWithBackoff(fn, options = {}) {
   }
   throw lastErr;
 }
-
 
 // === SECTION: MODULE EXPORTS ===
 // ==========================================
@@ -236,7 +244,10 @@ function setupAssociations() {
       });
     }
   } catch (e) {
-    logger.debug("[dbManager:setupAssociations] Galat pada rutinitas aplikasi: " + (e?.message || e));
+    logger.debug(
+      "[dbManager:setupAssociations] Galat pada rutinitas aplikasi: " +
+        (e?.message || e),
+    );
   }
 }
 setupAssociations();

@@ -51,7 +51,17 @@ async function translateText(text, targetLang = "id") {
  * @returns {Promise<{ translatedText: string, detectedSource: string, confidence: number, fromCache: boolean }>}
  */
 async function translateWithContext(text, targetLang = "id", contextData = {}) {
-  const preserveTerms = contextData.preserveTerms || ["NPC", "RPG", "AFK", "GG", "LOL", "HP", "MP", "ATK", "DEF"];
+  const preserveTerms = contextData.preserveTerms || [
+    "NPC",
+    "RPG",
+    "AFK",
+    "GG",
+    "LOL",
+    "HP",
+    "MP",
+    "ATK",
+    "DEF",
+  ];
 
   const cacheKey = `${text}:${targetLang}:ctx`;
   const fromCache = translationCache.has(cacheKey);

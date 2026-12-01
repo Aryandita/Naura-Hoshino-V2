@@ -41,7 +41,9 @@ class ClusterManager {
    */
   async fetchClientValues(client, property) {
     if (!client.shard) {
-      const val = property.split(".").reduce((curr, prop) => curr?.[prop], client);
+      const val = property
+        .split(".")
+        .reduce((curr, prop) => curr?.[prop], client);
       return [val];
     }
     return client.shard.fetchClientValues(property);

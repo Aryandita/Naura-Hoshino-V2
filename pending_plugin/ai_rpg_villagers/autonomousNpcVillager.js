@@ -12,7 +12,8 @@ class AutonomousNpcVillager {
   constructor(npcId, baseConfig = {}) {
     this.npcId = npcId;
     this.name = baseConfig.name || "Warga Desa";
-    this.personality = baseConfig.personality || "Ramah, pekerja keras, dan suka bercerita";
+    this.personality =
+      baseConfig.personality || "Ramah, pekerja keras, dan suka bercerita";
     this.dialogueTone = baseConfig.dialogueTone || "santai";
     this.currentMood = "neutral";
   }
@@ -26,7 +27,9 @@ class AutonomousNpcVillager {
    */
   async generateDynamicInteraction(userId, playerAction, contextData = {}) {
     try {
-      logger.info(`[AutonomousNPC:${this.npcId}] Menyiapkan interaksi dengan user ${userId}`);
+      logger.info(
+        `[AutonomousNPC:${this.npcId}] Menyiapkan interaksi dengan user ${userId}`,
+      );
 
       // Placeholder simulasi logika saat AI belum diaktifkan
       const weather = contextData.weather || "Cerah";
@@ -47,7 +50,10 @@ class AutonomousNpcVillager {
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[AutonomousNPC] Galat pada interaksi ${this.npcId}:`, error);
+      logger.error(
+        `[AutonomousNPC] Galat pada interaksi ${this.npcId}:`,
+        error,
+      );
       return {
         npcId: this.npcId,
         npcName: this.name,

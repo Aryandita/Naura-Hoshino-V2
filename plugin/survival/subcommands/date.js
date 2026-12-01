@@ -3,14 +3,13 @@
 /**
  * @module date
  * @description Subcommand /survival date - Date activity dengan NPC untuk meningkatkan relationship.
- * 
+ *
  * Fitur Utama:
  * - Date location selection
  * - Affection point gain
  * - Special dialog per NPC
  * - Gift preference matching
  */
-
 
 const {
   ActionRowBuilder,
@@ -294,7 +293,6 @@ module.exports = {
         buttonsRow: [survivalUI.buildSurvivalActionRow("survival_act_date")],
         footerText: ui.getFooter("survival"),
       });
-
 
       handled = true;
       await i.editReply({ ...successPayload, embeds: [] }).catch(() => {});

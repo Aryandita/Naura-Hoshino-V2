@@ -1,7 +1,10 @@
 "use strict";
 
 const { MessageFlags } = require("discord.js");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../utils/NauraContainerBuilder");
 const { inMemoryLocks } = require("../../utils/redisLockHelper");
 const redisManager = require("../../managers/redisManager");
 const env = require("../../config/env");
@@ -20,7 +23,8 @@ module.exports = [
     async handler(interaction) {
       if (!isOwner(interaction.user.id)) {
         return interaction.reply({
-          content: "⛔ Hanya Owner bot yang memiliki wewenang untuk membersihkan cache darurat.",
+          content:
+            "⛔ Hanya Owner bot yang memiliki wewenang untuk membersihkan cache darurat.",
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -37,7 +41,9 @@ module.exports = [
               redisCleared = true;
             }
           } catch (rErr) {
-            logger.warn(`[IncidentButtons] Flush Redis DB gagal: ${rErr.message}`);
+            logger.warn(
+              `[IncidentButtons] Flush Redis DB gagal: ${rErr.message}`,
+            );
           }
         }
 
@@ -47,7 +53,9 @@ module.exports = [
           title: "🧹 Cache Sistem Berhasil Dibersihkan",
           description: [
             "Seluruh temporary cache bot telah direset ke kondisi bersih:",
-            redisCleared ? "• Redis DB cache: **Cleared**" : "• In-memory temporary cache: **Refreshed**",
+            redisCleared
+              ? "• Redis DB cache: **Cleared**"
+              : "• In-memory temporary cache: **Refreshed**",
             "",
             "Query data berikutnya akan diambil segar dari basis data relasional / dokumen.",
           ].join("\n"),
@@ -74,7 +82,8 @@ module.exports = [
     async handler(interaction) {
       if (!isOwner(interaction.user.id)) {
         return interaction.reply({
-          content: "⛔ Hanya Owner bot yang memiliki wewenang untuk melepaskan mutex locks.",
+          content:
+            "⛔ Hanya Owner bot yang memiliki wewenang untuk melepaskan mutex locks.",
           flags: MessageFlags.Ephemeral,
         });
       }

@@ -22,7 +22,9 @@ const ui = require("../../../src/config/ui");
 const { BOT_VERSION } = require("../../../src/config/version");
 const { logger } = require("../../../src/managers/logger");
 const clusterManager = require("../../../src/managers/clusterManager");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const { msToTime } = require("../../../src/utils/time");
 const { e, createNavButtons } = require("../helpers/coreShared");
 
@@ -86,7 +88,9 @@ async function fetchShardCounts(client) {
       );
       totalUsers = userResults.reduce((acc, count) => acc + count, 0);
     } catch (err) {
-      logger.warn(`[core:handleStats] Cluster sharding operation failed: ${err?.message || err}`);
+      logger.warn(
+        `[core:handleStats] Cluster sharding operation failed: ${err?.message || err}`,
+      );
     }
   }
 
@@ -205,7 +209,9 @@ async function handleStats(interaction, client, lang) {
 
   // Add banner attachment
   if (statsBanner) {
-    payload.files = [new AttachmentBuilder(statsBanner, { name: "banner.png" })];
+    payload.files = [
+      new AttachmentBuilder(statsBanner, { name: "banner.png" }),
+    ];
   }
 
   // Send response

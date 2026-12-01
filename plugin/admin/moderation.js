@@ -30,7 +30,7 @@ const cacheManager = require("../../src/managers/cacheManager");
 /**
  * Mengambil ID channel audit log dari pengaturan guild.
  * Mencoba beberapa fallback key untuk kompatibilitas dengan konfigurasi lama.
- * 
+ *
  * @param {string} guildId - ID guild/server
  * @returns {Promise<string|null>} ID channel audit log atau null jika tidak ditemukan
  */
@@ -51,7 +51,7 @@ async function getAuditChannelId(guildId) {
 /**
  * Mengeksekusi operasi pembersihan pesan massal (purge) dengan progress tracking.
  * Fungsi ini menghapus pesan secara bertahap untuk menghindari rate limit Discord API.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {number} amount - Jumlah total pesan yang akan dihapus
  * @param {import("discord.js").User|null} targetUser - Filter user tertentu (opsional)
@@ -89,14 +89,11 @@ async function executePurge(interaction, amount, targetUser, guild) {
       }
 
       if (messages.size > 0) {
-        const deleted = await interaction.channel.bulkDelete(
-          messages,
-          true,
-        );
+        const deleted = await interaction.channel.bulkDelete(messages, true);
         deletedCount += deleted.size;
 
         if (deleted.size < messages.size) {
-          skippedOldCount += (messages.size - deleted.size);
+          skippedOldCount += messages.size - deleted.size;
           break;
         }
       }
@@ -126,13 +123,21 @@ async function executePurge(interaction, amount, targetUser, guild) {
         `Proses pembersihan riwayat pesan selesai dilaksanakan.`,
         ``,
         `🗑️ **Pesan Terhapus:** **${deletedCount}** pesan`,
-        targetUser ? `🎯 **Filter Pengguna:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)` : null,
-        skippedOldCount > 0 ? `⚠️ **Dilewati (>14 hari):** ${skippedOldCount} pesan` : null,
+        targetUser
+          ? `🎯 **Filter Pengguna:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`
+          : null,
+        skippedOldCount > 0
+          ? `⚠️ **Dilewati (>14 hari):** ${skippedOldCount} pesan`
+          : null,
         `📍 **Channel:** <#${interaction.channel.id}>`,
         `🛡️ **Moderator:** <@${interaction.user.id}>`,
         `⏱️ **Waktu Selesai:** <t:${Math.floor(Date.now() / 1000)}:R>`,
-        auditChannelId ? `\n-# 📝 Log moderasi terkirim ke <#${auditChannelId}>` : null,
-      ].filter(Boolean).join("\n"),
+        auditChannelId
+          ? `\n-# 📝 Log moderasi terkirim ke <#${auditChannelId}>`
+          : null,
+      ]
+        .filter(Boolean)
+        .join("\n"),
       footerText: ui.getFooter("core"),
     });
 
@@ -152,7 +157,7 @@ async function executePurge(interaction, amount, targetUser, guild) {
 /**
  * Mengeksekusi operasi penambahan/pencabutan role massal ke semua member server.
  * Memproses member secara berurutan dengan penanganan error yang aman.
- * 
+ *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction - Interaksi command
  * @param {import("discord.js").Role} targetRole - Role yang akan ditambahkan/dicabut
  * @param {"add"|"remove"} action - Aksi yang akan dilakukan
@@ -186,10 +191,16 @@ async function executeRoleAll(interaction, targetRole, action, members) {
         } else skipCount++;
       }
     } catch (e) {
-      if (e?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)) {
+      if (
+        e?.code &&
+        [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)
+      ) {
         // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
       } else {
-        logger.debug("[moderation:executeRoleAll] Pemanggilan Discord API gagal: " + (e?.message || e));
+        logger.debug(
+          "[moderation:executeRoleAll] Pemanggilan Discord API gagal: " +
+            (e?.message || e),
+        );
       }
     }
   }
@@ -381,11 +392,15 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("panic")
-        .setDescription("Karantina darurat server saat terjadi serbuan bot raid atau kekacauan massal")
+        .setDescription(
+          "Karantina darurat server saat terjadi serbuan bot raid atau kekacauan massal",
+        )
         .addStringOption((opt) =>
           opt
             .setName("aksi")
-            .setDescription("Aktifkan karantina darurat atau pulihkan izin semula")
+            .setDescription(
+              "Aktifkan karantina darurat atau pulihkan izin semula",
+            )
             .setRequired(true)
             .addChoices(
               { name: "Aktifkan Panic Lockdown", value: "enable" },
@@ -434,7 +449,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("nickname")
-        .setDescription("✏️ Paksa ganti atau reset nama panggilan (nickname) member.")
+        .setDescription(
+          "✏️ Paksa ganti atau reset nama panggilan (nickname) member.",
+        )
         .addUserOption((opt) =>
           opt
             .setName("user")
@@ -468,7 +485,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("voicemod")
-        .setDescription("🎙️ Moderasi Voice: Mute, Unmute, Deafen, atau Putus Sambungan.")
+        .setDescription(
+          "🎙️ Moderasi Voice: Mute, Unmute, Deafen, atau Putus Sambungan.",
+        )
         .addStringOption((opt) =>
           opt
             .setName("aksi")
@@ -544,7 +563,9 @@ module.exports = {
           expression: "warning",
           description: [
             `Anda akan menghapus **${amount} pesan** dari channel ini.`,
-            targetUser ? `🎯 **Filter:** Hanya pesan dari <@${targetUser.id}>` : "🎯 **Filter:** Semua pesan",
+            targetUser
+              ? `🎯 **Filter:** Hanya pesan dari <@${targetUser.id}>`
+              : "🎯 **Filter:** Semua pesan",
             "",
             "⚠️ **Peringatan:**",
             "- Pesan lebih dari 14 hari tidak bisa dihapus via bulk delete",
@@ -577,7 +598,8 @@ module.exports = {
               accentColorHex: ui.getColor("neutral") || "#64748B",
               title: "Pembersihan Dibatalkan",
               expression: "neutral",
-              description: "Operasi pembersihan pesan telah dibatalkan oleh Anda.",
+              description:
+                "Operasi pembersihan pesan telah dibatalkan oleh Anda.",
               footerText: ui.getFooter("core"),
             });
             return i.update(cancelPayload);
@@ -594,7 +616,8 @@ module.exports = {
               accentColorHex: ui.getColor("neutral") || "#64748B",
               title: "Waktu Konfirmasi Habis",
               expression: "neutral",
-              description: "Operasi pembersihan dibatalkan otomatis karena tidak ada konfirmasi dalam 30 detik.",
+              description:
+                "Operasi pembersihan dibatalkan otomatis karena tidak ada konfirmasi dalam 30 detik.",
               footerText: ui.getFooter("core"),
             });
             await interaction.editReply(timeoutPayload).catch(() => {});
@@ -655,9 +678,10 @@ module.exports = {
             const messages = await channel.messages.fetch({ limit: 100 });
             const orderedMessages = Array.from(messages.values()).reverse();
             const transcriptLines = orderedMessages.map(
-              (m) => `[${new Date(m.createdTimestamp).toISOString()}] ${m.author.tag}: ${m.content || "[attachment/embed]"}`
+              (m) =>
+                `[${new Date(m.createdTimestamp).toISOString()}] ${m.author.tag}: ${m.content || "[attachment/embed]"}`,
             );
-            
+
             const mongoManager = require("../../src/managers/mongoManager");
             if (mongoManager?.isReady) {
               const DisasterSnapshot = require("../../src/models/mongo/DisasterSnapshot");
@@ -690,7 +714,7 @@ module.exports = {
             description: [
               `${ui.getEmoji("radioactive") || "☢️"} **Channel berhasil di-nuke oleh ${interaction.user.username}**`,
               "",
-              transcriptSaved 
+              transcriptSaved
                 ? "📝 **Transcript tersimpan** - Gunakan `/recovery list-snapshots` untuk melihat backup."
                 : "⚠️ Transcript tidak tersimpan (MongoDB offline atau error).",
             ].join("\n"),
@@ -751,12 +775,15 @@ module.exports = {
       // Fetch members untuk preview jumlah
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const members = await interaction.guild.members.fetch();
-      
+
       let affectedCount = 0;
       for (const [, member] of members) {
         if (action === "add" && !member.roles.cache.has(targetRole.id)) {
           affectedCount++;
-        } else if (action === "remove" && member.roles.cache.has(targetRole.id)) {
+        } else if (
+          action === "remove" &&
+          member.roles.cache.has(targetRole.id)
+        ) {
           affectedCount++;
         }
       }
@@ -831,25 +858,35 @@ module.exports = {
             accentColorHex: ui.getColor("neutral") || "#64748B",
             title: "Waktu Konfirmasi Habis",
             expression: "neutral",
-            description: "Operasi role-all dibatalkan otomatis karena tidak ada konfirmasi dalam 60 detik.",
+            description:
+              "Operasi role-all dibatalkan otomatis karena tidak ada konfirmasi dalam 60 detik.",
             footerText: ui.getFooter("core"),
           });
           await interaction.editReply(timeoutPayload).catch(() => {});
         }
       });
     } else if (subcommand === "timeout") {
-      if (!interaction.member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
+      if (
+        !interaction.member.permissions.has(
+          PermissionsBitField.Flags.ModerateMembers,
+        )
+      ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
           description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Moderate Members** untuk melakukan timeout.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       const targetUser = interaction.options.getUser("user");
       const durationKey = interaction.options.getString("durasi");
-      const reason = interaction.options.getString("alasan") || "Tidak ada alasan yang diberikan.";
+      const reason =
+        interaction.options.getString("alasan") ||
+        "Tidak ada alasan yang diberikan.";
 
       if (targetUser.id === interaction.user.id) {
         const errPayload = buildErrorContainerV2({
@@ -857,7 +894,10 @@ module.exports = {
           description: `${ui.getEmoji("error") || "❌"} Anda tidak bisa membisukan diri sendiri.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       if (targetUser.id === interaction.client.user.id) {
@@ -866,12 +906,17 @@ module.exports = {
           description: `${ui.getEmoji("error") || "❌"} Naura tidak bisa membisukan diri sendiri!`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       await interaction.deferReply();
 
-      const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+      const targetMember = await interaction.guild.members
+        .fetch(targetUser.id)
+        .catch(() => null);
       if (!targetMember) {
         const errPayload = buildErrorContainerV2({
           title: "Member Tidak Ditemukan",
@@ -903,16 +948,21 @@ module.exports = {
 
       try {
         // Coba kirim notifikasi DM sebelum timeout
-        await targetUser.send({
-          ...buildContainerV2({
-            accentColorHex: "#F59E0B",
-            title: "Pemberitahuan Pembisuan Server",
-            description: `Anda telah dibisukan di server **${interaction.guild.name}**.\n\n⏱️ **Durasi:** ${durationInfo.label}\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
-            footerText: ui.getFooter("core"),
-          }),
-        }).catch(() => {});
+        await targetUser
+          .send({
+            ...buildContainerV2({
+              accentColorHex: "#F59E0B",
+              title: "Pemberitahuan Pembisuan Server",
+              description: `Anda telah dibisukan di server **${interaction.guild.name}**.\n\n⏱️ **Durasi:** ${durationInfo.label}\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
+              footerText: ui.getFooter("core"),
+            }),
+          })
+          .catch(() => {});
 
-        await targetMember.timeout(durationInfo.ms, `${reason} (Oleh: ${interaction.user.tag})`);
+        await targetMember.timeout(
+          durationInfo.ms,
+          `${reason} (Oleh: ${interaction.user.tag})`,
+        );
 
         const auditChannelId = await getAuditChannelId(interaction.guild.id);
 
@@ -928,8 +978,12 @@ module.exports = {
             `📝 **Alasan:** ${reason}`,
             `🛡️ **Moderator:** <@${interaction.user.id}>`,
             `📅 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-            auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
-          ].filter(Boolean).join("\n"),
+            auditChannelId
+              ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>`
+              : null,
+          ]
+            .filter(Boolean)
+            .join("\n"),
           footerText: ui.getFooter("core"),
         });
 
@@ -947,21 +1001,32 @@ module.exports = {
         await interaction.editReply(errPayload);
       }
     } else if (subcommand === "untimeout") {
-      if (!interaction.member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
+      if (
+        !interaction.member.permissions.has(
+          PermissionsBitField.Flags.ModerateMembers,
+        )
+      ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
           description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Moderate Members** untuk menghapus timeout.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       const targetUser = interaction.options.getUser("user");
-      const reason = interaction.options.getString("alasan") || "Status pembisuan dicabut oleh moderator.";
+      const reason =
+        interaction.options.getString("alasan") ||
+        "Status pembisuan dicabut oleh moderator.";
 
       await interaction.deferReply();
 
-      const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+      const targetMember = await interaction.guild.members
+        .fetch(targetUser.id)
+        .catch(() => null);
       if (!targetMember) {
         const errPayload = buildErrorContainerV2({
           title: "Member Tidak Ditemukan",
@@ -981,7 +1046,10 @@ module.exports = {
       }
 
       try {
-        await targetMember.timeout(null, `${reason} (Oleh: ${interaction.user.tag})`);
+        await targetMember.timeout(
+          null,
+          `${reason} (Oleh: ${interaction.user.tag})`,
+        );
 
         const auditChannelId = await getAuditChannelId(interaction.guild.id);
 
@@ -996,8 +1064,12 @@ module.exports = {
             `📝 **Alasan:** ${reason}`,
             `🛡️ **Moderator:** <@${interaction.user.id}>`,
             `📅 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-            auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
-          ].filter(Boolean).join("\n"),
+            auditChannelId
+              ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>`
+              : null,
+          ]
+            .filter(Boolean)
+            .join("\n"),
           footerText: ui.getFooter("core"),
         });
 
@@ -1013,17 +1085,26 @@ module.exports = {
         await interaction.editReply(errPayload);
       }
     } else if (subcommand === "kick") {
-      if (!interaction.member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
+      if (
+        !interaction.member.permissions.has(
+          PermissionsBitField.Flags.KickMembers,
+        )
+      ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
           description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Kick Members**.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       const targetUser = interaction.options.getUser("user");
-      const reason = interaction.options.getString("alasan") || "Tidak ada alasan yang diberikan.";
+      const reason =
+        interaction.options.getString("alasan") ||
+        "Tidak ada alasan yang diberikan.";
 
       if (targetUser.id === interaction.user.id) {
         const errPayload = buildErrorContainerV2({
@@ -1031,7 +1112,10 @@ module.exports = {
           description: `${ui.getEmoji("error") || "❌"} Anda tidak bisa mengeluarkan diri sendiri.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       if (targetUser.id === interaction.client.user.id) {
@@ -1040,17 +1124,25 @@ module.exports = {
           description: `${ui.getEmoji("error") || "❌"} Naura tidak bisa mengeluarkan diri sendiri!`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
-      const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+      const targetMember = await interaction.guild.members
+        .fetch(targetUser.id)
+        .catch(() => null);
       if (!targetMember) {
         const errPayload = buildErrorContainerV2({
           title: "Member Tidak Ditemukan",
           description: `${ui.getEmoji("error") || "❌"} Pengguna tersebut tidak berada di dalam server ini.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       if (!targetMember.kickable) {
@@ -1059,7 +1151,10 @@ module.exports = {
           description: `${ui.getEmoji("error") || "❌"} Naura tidak dapat mengeluarkan <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       const confirmRow = new ActionRowBuilder().addComponents(
@@ -1114,18 +1209,23 @@ module.exports = {
             description: `Tindakan pengeluaran terhadap <@${targetUser.id}> telah dibatalkan oleh Anda.`,
             footerText: ui.getFooter("core"),
           });
-          return i.update({ ...cancelPayload, components: cancelPayload.components });
+          return i.update({
+            ...cancelPayload,
+            components: cancelPayload.components,
+          });
         }
 
         try {
-          await targetUser.send({
-            ...buildContainerV2({
-              accentColorHex: "#F97316",
-              title: "Pemberitahuan Pengeluaran Server",
-              description: `Anda telah dikeluarkan (kick) dari server **${interaction.guild.name}**.\n\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
-              footerText: ui.getFooter("core"),
-            }),
-          }).catch(() => {});
+          await targetUser
+            .send({
+              ...buildContainerV2({
+                accentColorHex: "#F97316",
+                title: "Pemberitahuan Pengeluaran Server",
+                description: `Anda telah dikeluarkan (kick) dari server **${interaction.guild.name}**.\n\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
+                footerText: ui.getFooter("core"),
+              }),
+            })
+            .catch(() => {});
 
           await targetMember.kick(`${reason} (Oleh: ${interaction.user.tag})`);
 
@@ -1142,12 +1242,19 @@ module.exports = {
               `📝 **Alasan:** ${reason}`,
               `🛡️ **Moderator:** <@${interaction.user.id}>`,
               `⏱️ **Waktu Eksekusi:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-              auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
-            ].filter(Boolean).join("\n"),
+              auditChannelId
+                ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>`
+                : null,
+            ]
+              .filter(Boolean)
+              .join("\n"),
             footerText: ui.getFooter("core"),
           });
 
-          await i.update({ ...responsePayload, components: responsePayload.components });
+          await i.update({
+            ...responsePayload,
+            components: responsePayload.components,
+          });
           await sendModLog(interaction.guild, responsePayload);
         } catch (err) {
           logger.error("[Kick Error]:", err);
@@ -1166,25 +1273,40 @@ module.exports = {
             accentColorHex: ui.getColor("neutral") || "#64748B",
             title: "Waktu Konfirmasi Habis",
             expression: "neutral",
-            description: "Operasi pengeluaran dibatalkan otomatis karena tidak ada respons.",
+            description:
+              "Operasi pengeluaran dibatalkan otomatis karena tidak ada respons.",
             footerText: ui.getFooter("core"),
           });
-          await interaction.editReply({ ...timeoutPayload, components: timeoutPayload.components }).catch(() => {});
+          await interaction
+            .editReply({
+              ...timeoutPayload,
+              components: timeoutPayload.components,
+            })
+            .catch(() => {});
         }
       });
     } else if (subcommand === "ban") {
-      if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
+      if (
+        !interaction.member.permissions.has(
+          PermissionsBitField.Flags.BanMembers,
+        )
+      ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
           description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Ban Members**.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       const targetUser = interaction.options.getUser("user");
       const deleteSeconds = interaction.options.getInteger("hapus_pesan") || 0;
-      const reason = interaction.options.getString("alasan") || "Tidak ada alasan yang diberikan.";
+      const reason =
+        interaction.options.getString("alasan") ||
+        "Tidak ada alasan yang diberikan.";
 
       if (targetUser.id === interaction.user.id) {
         const errPayload = buildErrorContainerV2({
@@ -1192,7 +1314,10 @@ module.exports = {
           description: `${ui.getEmoji("error") || "❌"} Anda tidak bisa memblokir diri sendiri.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       if (targetUser.id === interaction.client.user.id) {
@@ -1201,17 +1326,25 @@ module.exports = {
           description: `${ui.getEmoji("error") || "❌"} Naura tidak bisa memblokir diri sendiri!`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
-      const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+      const targetMember = await interaction.guild.members
+        .fetch(targetUser.id)
+        .catch(() => null);
       if (targetMember && !targetMember.bannable) {
         const errPayload = buildErrorContainerV2({
           title: "Hierarki Role Lebih Tinggi",
           description: `${ui.getEmoji("error") || "❌"} Naura tidak dapat memblokir <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       const confirmRow = new ActionRowBuilder().addComponents(
@@ -1267,18 +1400,23 @@ module.exports = {
             description: `Tindakan pemblokiran terhadap <@${targetUser.id}> telah dibatalkan oleh Anda.`,
             footerText: ui.getFooter("core"),
           });
-          return i.update({ ...cancelPayload, components: cancelPayload.components });
+          return i.update({
+            ...cancelPayload,
+            components: cancelPayload.components,
+          });
         }
 
         try {
-          await targetUser.send({
-            ...buildContainerV2({
-              accentColorHex: "#EF4444",
-              title: "Pemberitahuan Pemblokiran Server",
-              description: `Anda telah diblokir secara permanen dari server **${interaction.guild.name}**.\n\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
-              footerText: ui.getFooter("core"),
-            }),
-          }).catch(() => {});
+          await targetUser
+            .send({
+              ...buildContainerV2({
+                accentColorHex: "#EF4444",
+                title: "Pemberitahuan Pemblokiran Server",
+                description: `Anda telah diblokir secara permanen dari server **${interaction.guild.name}**.\n\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
+                footerText: ui.getFooter("core"),
+              }),
+            })
+            .catch(() => {});
 
           await interaction.guild.members.ban(targetUser.id, {
             deleteMessageSeconds: deleteSeconds,
@@ -1299,12 +1437,19 @@ module.exports = {
               `📝 **Alasan:** ${reason}`,
               `🛡️ **Moderator:** <@${interaction.user.id}>`,
               `⏱️ **Waktu Eksekusi:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-              auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
-            ].filter(Boolean).join("\n"),
+              auditChannelId
+                ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>`
+                : null,
+            ]
+              .filter(Boolean)
+              .join("\n"),
             footerText: ui.getFooter("core"),
           });
 
-          await i.update({ ...responsePayload, components: responsePayload.components });
+          await i.update({
+            ...responsePayload,
+            components: responsePayload.components,
+          });
           await sendModLog(interaction.guild, responsePayload);
         } catch (err) {
           logger.error("[Ban Error]:", err);
@@ -1323,31 +1468,46 @@ module.exports = {
             accentColorHex: ui.getColor("neutral") || "#64748B",
             title: "Waktu Konfirmasi Habis",
             expression: "neutral",
-            description: "Operasi pemblokiran dibatalkan otomatis karena tidak ada konfirmasi dalam 30 detik.",
+            description:
+              "Operasi pemblokiran dibatalkan otomatis karena tidak ada konfirmasi dalam 30 detik.",
             footerText: ui.getFooter("core"),
           });
-          await interaction.editReply({ ...timeoutPayload, components: timeoutPayload.components }).catch(() => {});
+          await interaction
+            .editReply({
+              ...timeoutPayload,
+              components: timeoutPayload.components,
+            })
+            .catch(() => {});
         }
       });
     } else if (subcommand === "unban") {
-      if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
+      if (
+        !interaction.member.permissions.has(
+          PermissionsBitField.Flags.BanMembers,
+        )
+      ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
           description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Ban Members** untuk membatalkan ban.`,
           footerText: ui.getFooter("core"),
         });
-        return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+          ...errPayload,
+          flags: MessageFlags.Ephemeral,
+        });
       }
 
       const targetUserId = interaction.options.getString("user_id").trim();
-      const reason = interaction.options.getString("alasan") || "Pemblokiran dibatalkan oleh moderator.";
+      const reason =
+        interaction.options.getString("alasan") ||
+        "Pemblokiran dibatalkan oleh moderator.";
 
       await interaction.deferReply();
 
       try {
         const unbannedUser = await interaction.guild.members.unban(
           targetUserId,
-          `${reason} (Oleh: ${interaction.user.tag})`
+          `${reason} (Oleh: ${interaction.user.tag})`,
         );
 
         const auditChannelId = await getAuditChannelId(interaction.guild.id);
@@ -1363,8 +1523,12 @@ module.exports = {
             `📝 **Alasan:** ${reason}`,
             `🛡️ **Moderator:** <@${interaction.user.id}>`,
             `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-            auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
-          ].filter(Boolean).join("\n"),
+            auditChannelId
+              ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>`
+              : null,
+          ]
+            .filter(Boolean)
+            .join("\n"),
           footerText: ui.getFooter("core"),
         });
 
@@ -1383,12 +1547,17 @@ module.exports = {
 
     if (subcommand === "panic") {
       if (
-        !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild) &&
-        !interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)
+        !interaction.member.permissions.has(
+          PermissionsBitField.Flags.ManageGuild,
+        ) &&
+        !interaction.member.permissions.has(
+          PermissionsBitField.Flags.Administrator,
+        )
       ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: "Anda memerlukan izin **Manage Guild** atau **Administrator** untuk mengelola status Panic Lockdown.",
+          description:
+            "Anda memerlukan izin **Manage Guild** atau **Administrator** untuk mengelola status Panic Lockdown.",
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({
@@ -1402,7 +1571,10 @@ module.exports = {
 
       try {
         if (action === "enable") {
-          const result = await incidentService.activatePanicLockdown(interaction.guild, interaction.user.tag);
+          const result = await incidentService.activatePanicLockdown(
+            interaction.guild,
+            interaction.user.tag,
+          );
           const responsePayload = buildContainerV2({
             accentColorHex: ui.getColor("danger") || "#EF4444",
             title: "🚨 Panic Lockdown Diaktifkan",
@@ -1413,7 +1585,10 @@ module.exports = {
           await interaction.editReply(responsePayload);
           await sendModLog(interaction.guild, responsePayload);
         } else {
-          const result = await incidentService.restorePanicLockdown(interaction.guild, interaction.user.tag);
+          const result = await incidentService.restorePanicLockdown(
+            interaction.guild,
+            interaction.user.tag,
+          );
           const responsePayload = buildContainerV2({
             accentColorHex: ui.getColor("success") || "#10B981",
             title: "✅ Panic Lockdown Dipulihkan",

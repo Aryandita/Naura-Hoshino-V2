@@ -19,7 +19,10 @@ module.exports = [
       const challengerId = parts[0];
       const targetId = parts[1];
 
-      if (interaction.user.id !== targetId && interaction.user.id !== challengerId) {
+      if (
+        interaction.user.id !== targetId &&
+        interaction.user.id !== challengerId
+      ) {
         return interaction.followUp({
           ...buildErrorContainerV2({
             title: "Akses Ditolak",
@@ -33,7 +36,9 @@ module.exports = [
       const isCancelling = interaction.user.id === challengerId;
       const declinePayload = buildContainerV2({
         accentColorHex: ui.getColor("neutral") || "#64748B",
-        title: isCancelling ? "🏳️ Tantangan Dibatalkan" : "🏳️ Tantangan Ditolak",
+        title: isCancelling
+          ? "🏳️ Tantangan Dibatalkan"
+          : "🏳️ Tantangan Ditolak",
         expression: "neutral",
         description: isCancelling
           ? `<@${challengerId}> telah membatalkan tantangan duel kepada <@${targetId}>.`
@@ -83,8 +88,12 @@ module.exports = [
         const losePower = challengerWins ? tgPower : chPower;
 
         // Hadiah partisipasi persahabatan duel
-        await cacheManager.incrementUserSurvival(winnerId, "sukamajuCoins", 25).catch(() => {});
-        await cacheManager.incrementUserSurvival(loserId, "sukamajuCoins", 5).catch(() => {});
+        await cacheManager
+          .incrementUserSurvival(winnerId, "sukamajuCoins", 25)
+          .catch(() => {});
+        await cacheManager
+          .incrementUserSurvival(loserId, "sukamajuCoins", 5)
+          .catch(() => {});
 
         const resultPayload = buildContainerV2({
           accentColorHex: ui.getColor("success") || "#10B981",
@@ -112,7 +121,8 @@ module.exports = [
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Gagal Memproses Duel",
-            errorMessage: "Terjadi kesalahan sistem saat memproses pertarungan duel.",
+            errorMessage:
+              "Terjadi kesalahan sistem saat memproses pertarungan duel.",
             expression: "sad",
           }),
         );

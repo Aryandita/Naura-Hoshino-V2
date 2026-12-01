@@ -261,7 +261,35 @@ test("Anime Search - matches both English and Romaji titles accurately", () => {
   );
 });
 
-test("Anime Search - searchAnime contract compliance", async () => {
+test("Anime Search - searchAnime contract compliance", async (t) => {
+  const axios = require("axios");
+  const originalAdapter = axios.defaults.adapter;
+  t.after(() => {
+    axios.defaults.adapter = originalAdapter;
+  });
+  axios.defaults.adapter = async (config) => {
+    if (new URL(config.url).hostname !== "api.jikan.moe") {
+      throw new Error("Provider unavailable in this fixture");
+    }
+    return {
+      status: 200,
+      data: {
+        data: [
+          {
+            title: "Naruto",
+            url: "https://myanimelist.net/anime/20/Naruto",
+            images: {
+              jpg: {
+                image_url:
+                  "https://cdn.myanimelist.net/images/anime/13/17405.jpg",
+              },
+            },
+            genres: [{ name: "Action" }],
+          },
+        ],
+      },
+    };
+  };
   const result = await anime.searchAnime("Naruto");
   assert.ok(result, "searchAnime('Naruto') must return a result");
   assert.ok(typeof result.title === "string", "Title must be a string");

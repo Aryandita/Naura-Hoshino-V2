@@ -559,7 +559,9 @@ const displayShutdownScreen = ({
   user = "System",
 } = {}) => {
   const isRestart = mode.toLowerCase() === "restart";
-  const titleText = isRestart ? "NAURA RESTART SEQUENCE" : "NAURA GRACEFUL SHUTDOWN";
+  const titleText = isRestart
+    ? "NAURA RESTART SEQUENCE"
+    : "NAURA GRACEFUL SHUTDOWN";
   const color = isRestart ? C.sky : C.err;
   const borderColor = isRestart ? C.cyan : C.err;
   const L = [];
@@ -575,7 +577,11 @@ const displayShutdownScreen = ({
   L.push(hLine(SL, SR, HL, borderColor));
   L.push(blank());
 
-  const h = secHead(isRestart ? "🔄" : "🛑", titleText, isRestart ? C.gold : C.err);
+  const h = secHead(
+    isRestart ? "🔄" : "🛑",
+    titleText,
+    isRestart ? C.gold : C.err,
+  );
   L.push(row(h.content, h.vis));
 
   const d1 = dual(
@@ -627,14 +633,18 @@ const displayMaintenanceScreen = ({
 
   const h = secHead(
     enabled ? "🛠️" : "✨",
-    enabled ? "MODE PEMELIHARAAN SISTEM DIAKTIFKAN" : "MODE PEMELIHARAAN DINONAKTIFKAN",
+    enabled
+      ? "MODE PEMELIHARAAN SISTEM DIAKTIFKAN"
+      : "MODE PEMELIHARAAN DINONAKTIFKAN",
     enabled ? C.gold : C.ok,
   );
   L.push(row(h.content, h.vis));
 
   const d1 = dual(
     "Status Akses",
-    enabled ? `${C.warn}${C.b}HANYA OWNER${C.r}` : `${C.ok}${C.b}NORMAL (PUBLIK)${C.r}`,
+    enabled
+      ? `${C.warn}${C.b}HANYA OWNER${C.r}`
+      : `${C.ok}${C.b}NORMAL (PUBLIK)${C.r}`,
     "Waktu",
     `${C.g2}${nowStr()}${C.r}`,
   );
@@ -645,7 +655,9 @@ const displayMaintenanceScreen = ({
     "Alasan",
     `${C.gold}${safeReason}${C.r}`,
     "Gateway Status",
-    enabled ? `${C.err}DND (Maintenance)${C.r}` : `${C.ok}Online (Rotasi)${C.r}`,
+    enabled
+      ? `${C.err}DND (Maintenance)${C.r}`
+      : `${C.ok}Online (Rotasi)${C.r}`,
   );
   L.push(row(d2.content, d2.vis));
 

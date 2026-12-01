@@ -9,51 +9,57 @@ later, looking like a broken scene rather than a bad config.
 This is the config the reference demo films from, trimmed:
 
 ```ts
-import { defineDemo } from './studio/define.ts';
-import { all, attribute, networkIdle, tallerThan, visible } from './studio/ready.ts';
+import { defineDemo } from "./studio/define.ts";
+import {
+  all,
+  attribute,
+  networkIdle,
+  tallerThan,
+  visible,
+} from "./studio/ready.ts";
 
 export default defineDemo({
-  name: 'calendar',
+  name: "calendar",
   build: {
-    command: 'VITE_API_URL=/api pnpm run build',
-    output: 'build/client',
-    forbid: [/https?:\/\/localhost:8585/, 'api.example.com'],
+    command: "VITE_API_URL=/api pnpm run build",
+    output: "build/client",
+    forbid: [/https?:\/\/localhost:8585/, "api.example.com"],
   },
   stage: { width: 1920, height: 1080 },
   clock: {
-    anchor: '2026-09-16T09:00:00.000Z',
-    timezone: 'Europe/London',
-    locale: 'en-US',
+    anchor: "2026-09-16T09:00:00.000Z",
+    timezone: "Europe/London",
+    locale: "en-US",
   },
-  themes: ['dark'],
+  themes: ["dark"],
   storage: (theme, overrides) => ({
-    'calendar:preferences': JSON.stringify({
+    "calendar:preferences": JSON.stringify({
       theme,
       weekStartsOn: 1,
-      hourCycle: '12',
+      hourCycle: "12",
       accountMenuSeen: true,
       ...overrides,
     }),
   }),
   entries: {
     app: {
-      path: '/',
+      path: "/",
       ready: all(
-        visible('time-grid'),
-        attribute('time-grid', 'data-loaded', 'true'),
-        attribute('calendars-button', 'data-loaded', 'true'),
-        tallerThan('time-grid', 900)
+        visible("time-grid"),
+        attribute("time-grid", "data-loaded", "true"),
+        attribute("calendars-button", "data-loaded", "true"),
+        tallerThan("time-grid", 900),
       ),
     },
     public: {
-      path: '/@pat',
+      path: "/@pat",
       signedIn: false,
       ready: networkIdle(),
     },
   },
-  mock: (page, ctx) => import('./mock.ts').then((made) => made.mock(page, ctx)),
-  voice: { name: 'af_heart', speed: 1, saidAs: [[/\blive\b/gi, 'liv']] },
-  tour: ['week', 'views', 'create', 'editor', 'tasks', 'assistant'],
+  mock: (page, ctx) => import("./mock.ts").then((made) => made.mock(page, ctx)),
+  voice: { name: "af_heart", speed: 1, saidAs: [[/\blive\b/gi, "liv"]] },
+  tour: ["week", "views", "create", "editor", "tasks", "assistant"],
 });
 ```
 
@@ -111,7 +117,7 @@ output as static files, never a dev server.
   output. This exists because of a real failure: a build picked up a sibling
   `.env` with a real API host baked into it, every request went cross-origin,
   CORS blocked all of them, and the app sat on its login screen through 54
-  scenes before anyone noticed the *bundle*, not the scenes, was the problem.
+  scenes before anyone noticed the _bundle_, not the scenes, was the problem.
   Put your production API's hostname here, never `localhost`, and the engine
   greps the built output for it before filming anything. Confirm it actually
   isn't there once, by hand, before trusting `forbid` to keep catching it.
@@ -168,7 +174,7 @@ had no reason to open. An app with no `storage` at all makes a scene's
 
 Most apps read a theme preference from `localStorage` synchronously in a
 boot script, before the framework mounts, specifically so a dark-theme user
-never sees one white frame. That means the *engine* has to seed the same key
+never sees one white frame. That means the _engine_ has to seed the same key
 before the page's very first script runs — an `addInitScript`, not a
 post-load `page.evaluate` — or every themed scene opens on a flash of the
 wrong theme, which a recorder catches on every run. Find the key by reading
@@ -185,30 +191,30 @@ entries for every other surface a scene touches.
 ```ts
 type Entry = {
   path: string;
-  ready: Ready;       // from ready.ts — see below
+  ready: Ready; // from ready.ts — see below
   signedIn?: boolean; // default true
 };
 ```
 
 **"Visible" is never enough on its own**, which is why `ready` is a
 composable predicate rather than a single `waitForSelector`. Two failures
-hide behind "the element is on screen": *data still in flight* (the shell
+hide behind "the element is on screen": _data still in flight_ (the shell
 painted, the week's events are still an in-flight fetch, and a scene
 reaching for a chip races the read and fails roughly a third of the time —
-too rarely to catch in one run, often enough to be a flake) and *geometry
-that hasn't settled* (anything sized by a `ResizeObserver` reports a height
+too rarely to catch in one run, often enough to be a flake) and _geometry
+that hasn't settled_ (anything sized by a `ResizeObserver` reports a height
 of zero, or mid-transition, for a frame or two after mounting, so a scene
 measuring a slot in that window aims at the wrong pixel).
 
 `ready.ts` gives you predicates to compose with `all(...)`:
 
-| predicate | for |
-| --- | --- |
-| `visible(testId)` | on screen — the floor, rarely enough alone |
-| `attribute(testId, name, value)` | the app telling you directly (`data-loaded="true"`) — prefer this over guessing |
-| `tallerThan(testId, px)` / `widerThan(testId, px)` | geometry that settles a `ResizeObserver` tick late |
-| `text(testId, pattern)` | content that only exists once a fetch lands |
-| `networkIdle()` | last resort — see below |
+| predicate                                          | for                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `visible(testId)`                                  | on screen — the floor, rarely enough alone                                      |
+| `attribute(testId, name, value)`                   | the app telling you directly (`data-loaded="true"`) — prefer this over guessing |
+| `tallerThan(testId, px)` / `widerThan(testId, px)` | geometry that settles a `ResizeObserver` tick late                              |
+| `text(testId, pattern)`                            | content that only exists once a fetch lands                                     |
+| `networkIdle()`                                    | last resort — see below                                                         |
 
 If your app has no `data-loaded`-style attribute, add one — cheaper and more
 honest than a suite of timing heuristics, usually a one-line change to the
@@ -277,7 +283,7 @@ turns it off. That is a property of the run, not of the demo.
 ## Two things about how this file is loaded
 
 **It's loaded straight into Node under type stripping, not compiled by a
-bundler.** That erases *type annotations* only — it doesn't transform syntax
+bundler.** That erases _type annotations_ only — it doesn't transform syntax
 with runtime meaning beyond its type. So this file (and anything it imports
 for the config) cannot use `enum` (compiles to a runtime object),
 `namespace`/`module` blocks holding values, or parameter properties

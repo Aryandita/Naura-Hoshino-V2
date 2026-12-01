@@ -38,7 +38,9 @@ function normalizePollData(payload = {}) {
   for (let i = 0; i < rawOptions.length; i++) {
     const item = rawOptions[i];
     if (typeof item === "object" && item !== null) {
-      optionTexts.push(item.label || item.text || item.name || `Pilihan ${i + 1}`);
+      optionTexts.push(
+        item.label || item.text || item.name || `Pilihan ${i + 1}`,
+      );
       if (typeof item.count === "number") counts[i] = item.count;
     } else {
       optionTexts.push(String(item || `Pilihan ${i + 1}`));
@@ -76,7 +78,9 @@ function normalizePollData(payload = {}) {
   }
 
   const computedTotal = counts.reduce((acc, val) => acc + val, 0);
-  const total = Number.isFinite(payload.totalVotes) ? payload.totalVotes : computedTotal;
+  const total = Number.isFinite(payload.totalVotes)
+    ? payload.totalVotes
+    : computedTotal;
   const maxVotes = Math.max(0, ...counts);
 
   const authorName =
@@ -170,7 +174,11 @@ async function renderPollChart(payload = {}) {
   ctx.fillStyle = "#38BDF8";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(badgeText, contentX + badgeWidth / 2, headerTop + badgeHeight / 2);
+  ctx.fillText(
+    badgeText,
+    contentX + badgeWidth / 2,
+    headerTop + badgeHeight / 2,
+  );
 
   // Pertanyaan Polling
   const questionY = headerTop + 48;
@@ -193,7 +201,12 @@ async function renderPollChart(payload = {}) {
 
   // Garis pemisah header
   const dividerY = subY + 16;
-  const divGrad = ctx.createLinearGradient(contentX, dividerY, contentX + cardWidth - 60, dividerY);
+  const divGrad = ctx.createLinearGradient(
+    contentX,
+    dividerY,
+    contentX + cardWidth - 60,
+    dividerY,
+  );
   divGrad.addColorStop(0, "rgba(56, 189, 248, 0.4)");
   divGrad.addColorStop(0.5, "rgba(148, 163, 184, 0.15)");
   divGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
@@ -240,7 +253,11 @@ async function renderPollChart(payload = {}) {
     ctx.textAlign = "right";
     ctx.font = 'bold 15px "InterBold", "Inter", sans-serif';
     ctx.fillStyle = isWinner ? "#FDE047" : "#CBD5E1";
-    ctx.fillText(`${count} suara (${percentage}%)`, contentX + maxBarWidth, labelY);
+    ctx.fillText(
+      `${count} suara (${percentage}%)`,
+      contentX + maxBarWidth,
+      labelY,
+    );
 
     // Track Latar Belakang Batang (Abu-abu gelap transparan)
     ctx.save();
@@ -320,7 +337,11 @@ async function renderPollChart(payload = {}) {
   ctx.textBaseline = "middle";
   ctx.font = '12px "Inter", sans-serif';
   ctx.fillStyle = "#475569";
-  ctx.fillText("Naura Hoshino V2 • Smart Visual Poll Engine", width / 2, footerY);
+  ctx.fillText(
+    "Naura Hoshino V2 • Smart Visual Poll Engine",
+    width / 2,
+    footerY,
+  );
 
   return canvas.toBuffer("image/png");
 }

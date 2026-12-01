@@ -18,7 +18,13 @@ function wrapSvg(innerContent, viewBox = "0 0 128 128") {
 /**
  * Menggambar bintang 4-sudut (anime sparkle)
  */
-function drawSparkle(cx, cy, size, color = BRAND_PALETTE.cyberCyan, rotDeg = 0) {
+function drawSparkle(
+  cx,
+  cy,
+  size,
+  color = BRAND_PALETTE.cyberCyan,
+  rotDeg = 0,
+) {
   const r = size;
   const inR = size * 0.22;
   const rot = rotDeg ? `transform="rotate(${rotDeg} ${cx} ${cy})"` : "";
@@ -30,7 +36,9 @@ function drawSparkle(cx, cy, size, color = BRAND_PALETTE.cyberCyan, rotDeg = 0) 
  */
 function drawBaseHead(bounceY = 0, extraGlow = null) {
   const cy = 64 + bounceY;
-  const glow = extraGlow ? `filter="url(#${extraGlow})"` : `filter="url(#glow-pink)"`;
+  const glow = extraGlow
+    ? `filter="url(#${extraGlow})"`
+    : `filter="url(#glow-pink)"`;
   return `
     <!-- Base Head Shadow & Glow -->
     <circle cx="64" cy="${cy}" r="40" fill="url(#gradient-skin)" ${glow} />

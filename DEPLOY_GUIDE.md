@@ -10,19 +10,20 @@ Dokumen ini disusun khusus untuk deployment Naura Hoshino V2 pada **Pterodactyl 
 
 Pastikan server Pterodactyl Anda memenuhi konfigurasi berikut:
 
-| Pengaturan | Nilai / Spesifikasi | Keterangan |
-| :--- | :--- | :--- |
-| **Pterodactyl Egg** | Generic NodeJS / DiscordJS | Menggunakan runtime JavaScript resmi |
-| **Docker Image** | `ghcr.io/parkervcp/yolks:nodejs_24` | Wajib Node.js versi 24 ke atas |
-| **Startup Command** | `npm start` *(Rekomendasi)* atau `node shard.js` | Menjalankan Sharding Manager otomatis |
-| **RAM Alokasi** | Minimal 1024 MB (1 GB), Rekomendasi 2048 MB (2 GB) | Untuk canvas worker pool, dashboard, dan audio cluster |
-| **Storage Alokasi** | Minimal 1500 MB (1.5 GB) | Menyimpan aset visual, model 3D Avatar, dan dependensi |
+| Pengaturan          | Nilai / Spesifikasi                                | Keterangan                                             |
+| :------------------ | :------------------------------------------------- | :----------------------------------------------------- |
+| **Pterodactyl Egg** | Generic NodeJS / DiscordJS                         | Menggunakan runtime JavaScript resmi                   |
+| **Docker Image**    | `ghcr.io/parkervcp/yolks:nodejs_24`                | Wajib Node.js versi 24 ke atas                         |
+| **Startup Command** | `npm start` _(Rekomendasi)_ atau `node shard.js`   | Menjalankan Sharding Manager otomatis                  |
+| **RAM Alokasi**     | Minimal 1024 MB (1 GB), Rekomendasi 2048 MB (2 GB) | Untuk canvas worker pool, dashboard, dan audio cluster |
+| **Storage Alokasi** | Minimal 1500 MB (1.5 GB)                           | Menyimpan aset visual, model 3D Avatar, dan dependensi |
 
 ---
 
 ## 🚀 2. Langkah-Langkah Deployment
 
 ### Langkah 1: Unggah & Ekstrak Berkas Arsip
+
 1. Buka server bot Anda di **Pterodactyl Panel**.
 2. Masuk ke tab **File Manager**.
 3. Pastikan direktori root server bersih (`/home/container/`).
@@ -32,6 +33,7 @@ Pastikan server Pterodactyl Anda memenuhi konfigurasi berikut:
 7. Anda dapat menghapus berkas zip setelah proses ekstrak selesai untuk menghemat storage.
 
 ### Langkah 2: Konfigurasi File Lingkungan (.env)
+
 1. Di File Manager, cari file `.env`:
    - Jika belum ada, buat salinan dari `.env.example` lalu ubah namanya menjadi `.env`.
 2. Buka dan edit file `.env` di editor panel Pterodactyl:
@@ -47,11 +49,12 @@ Pastikan server Pterodactyl Anda memenuhi konfigurasi berikut:
      - `REDIS_URL`: URL Redis server (kosongkan jika menggunakan memori fallback bawaan)
    - **Audio Lavalink v4:**
      - `LAVALINK_HOST`, `LAVALINK_PORT`, `LAVALINK_PASSWORD`
-   - **Web Dashboard Port:**
-     - `DASHBOARD_PORT`: Sesuaikan dengan port yang dialokasikan oleh panel Pterodactyl pada tab **Network / Allocations**.
 3. Simpan perubahan file `.env`.
 
+Dashboard memakai `SERVER_PORT` dari alokasi utama Pterodactyl, lalu `PORT` pada hosting lain. Saat keduanya kosong, dashboard memakai port lokal 3000. Port dashboard tidak perlu ditulis di `.env`. Entri lama `DASHBOARD_PORT` diabaikan.
+
 ### Langkah 3: Konfigurasi Startup di Panel
+
 1. Buka tab **Startup** di menu panel sebelah kiri.
 2. Periksa kolom **Startup Command**:
    ```bash
@@ -60,6 +63,7 @@ Pastikan server Pterodactyl Anda memenuhi konfigurasi berikut:
 3. Pastikan kolom **Docker Image** memilih tag **NodeJS 24** (`ghcr.io/parkervcp/yolks:nodejs_24`).
 
 ### Langkah 4: Menyalakan Bot (Console)
+
 1. Buka tab **Console** di panel Pterodactyl.
 2. Klik tombol **Start** hijau.
 3. Node package manager akan secara otomatis:

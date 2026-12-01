@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const tradeEngine = require("./tradeEngine");
 const landEngine = require("../survival/engines/landEngine");
 
-describe("Discord Activity, Web Push & Caravan Ambush System", () => {
+describe("Web Push, Spatial Audio & Caravan Ambush System", () => {
   it("tradeEngine broadcastAmbushAlert formats and triggers cleanly without throwing", async () => {
     const alertData = {
       caravanId: "crv_test_push_101",
@@ -21,7 +21,7 @@ describe("Discord Activity, Web Push & Caravan Ambush System", () => {
     });
   });
 
-  it("landEngine generates valid spatial proximity data for Activity webview", async () => {
+  it("landEngine generates valid spatial proximity data for Naura Wilds", async () => {
     const listener = { x: 3, y: 3 };
     const speaker = { x: 4, y: 4 };
 
@@ -37,7 +37,10 @@ describe("Discord Activity, Web Push & Caravan Ambush System", () => {
     const listener = { x: 1, y: 1 };
     const farSpeaker = { x: 8, y: 8 };
 
-    const proximity = landEngine.calculateSpatialProximity(listener, farSpeaker);
+    const proximity = landEngine.calculateSpatialProximity(
+      listener,
+      farSpeaker,
+    );
     assert.strictEqual(proximity.audible, false);
     assert.strictEqual(proximity.volume, 0);
   });

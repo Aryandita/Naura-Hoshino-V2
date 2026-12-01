@@ -28,8 +28,16 @@ test("ServiceContainer - Registrasi Singleton Factory", () => {
   const instance1 = container.resolve("database");
   const instance2 = container.resolve("database");
 
-  assert.equal(factoryExecutions, 1, "Factory singleton hanya boleh dieksekusi satu kali.");
-  assert.equal(instance1, instance2, "Instance kedua harus merujuk pada objek singleton yang sama.");
+  assert.equal(
+    factoryExecutions,
+    1,
+    "Factory singleton hanya boleh dieksekusi satu kali.",
+  );
+  assert.equal(
+    instance1,
+    instance2,
+    "Instance kedua harus merujuk pada objek singleton yang sama.",
+  );
 });
 
 test("ServiceContainer - Registrasi Transient Factory", () => {
@@ -44,7 +52,11 @@ test("ServiceContainer - Registrasi Transient Factory", () => {
   const logger1 = container.resolve("logger");
   const logger2 = container.resolve("logger");
 
-  assert.notEqual(logger1, logger2, "Transient harus menghasilkan instance baru tiap kali di-resolve.");
+  assert.notEqual(
+    logger1,
+    logger2,
+    "Transient harus menghasilkan instance baru tiap kali di-resolve.",
+  );
   assert.equal(logger1.id, 1);
   assert.equal(logger2.id, 2);
 });
@@ -73,12 +85,9 @@ test("ServiceContainer - Error Layanan Belum Terdaftar", () => {
   const container = new ServiceContainer();
 
   assert.equal(container.has("nonExistentService"), false);
-  assert.throws(
-    () => {
-      container.resolve("nonExistentService");
-    },
-    /(?:belum terdaftar di container|is not registered in the container)/,
-  );
+  assert.throws(() => {
+    container.resolve("nonExistentService");
+  }, /(?:belum terdaftar di container|is not registered in the container)/);
 });
 
 test("ServiceContainer - Lifecycle Hooks (init & dispose)", async () => {

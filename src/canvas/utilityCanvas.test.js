@@ -104,8 +104,14 @@ describe("Smart Utilities - Code Canvas & Syntax Tokenizer", () => {
         title: `test-${theme}.jsx`,
       });
 
-      assert.ok(Buffer.isBuffer(buffer), `Buffer should be valid for theme ${theme}`);
-      assert.ok(buffer.length > 5000, `Buffer size should be realistic for theme ${theme}`);
+      assert.ok(
+        Buffer.isBuffer(buffer),
+        `Buffer should be valid for theme ${theme}`,
+      );
+      assert.ok(
+        buffer.length > 5000,
+        `Buffer size should be realistic for theme ${theme}`,
+      );
 
       // Validasi tanda tangan PNG (Magic bytes: 89 50 4E 47 0D 0A 1A 0A)
       assert.equal(buffer[0], 0x89);
@@ -238,7 +244,13 @@ describe("Smart Utilities - Weather Infographic Canvas Card", () => {
       forecast: [
         { dayName: "Besok", minTemp: 24, maxTemp: 32, code: 61, rainProb: 65 },
         { dayName: "Lusa", minTemp: 23, maxTemp: 31, code: 3, rainProb: 30 },
-        { dayName: "Hari ke-3", minTemp: 25, maxTemp: 33, code: 1, rainProb: 15 },
+        {
+          dayName: "Hari ke-3",
+          minTemp: 25,
+          maxTemp: 33,
+          code: 1,
+          rainProb: 15,
+        },
       ],
     });
 
@@ -327,7 +339,8 @@ describe("Smart Utilities - Anime & Movie Showcase Cards", () => {
       genres: "Adventure, Drama, Fantasy",
       studio: "Madhouse",
       seasonYear: "Fall 2023",
-      synopsis: "Petualangan Frieren seorang penyihir elf setelah mengalahkan Raja Iblis.",
+      synopsis:
+        "Petualangan Frieren seorang penyihir elf setelah mengalahkan Raja Iblis.",
       sourceName: "MyAnimeList",
     });
 
@@ -344,7 +357,8 @@ describe("Smart Utilities - Anime & Movie Showcase Cards", () => {
       genres: "Action, Sci-Fi, Thriller",
       director: "Christopher Nolan",
       actors: "Leonardo DiCaprio, Joseph Gordon-Levitt",
-      synopsis: "Seorang pencuri yang mencuri rahasia perusahaan melalui penggunaan teknologi berbagi mimpi.",
+      synopsis:
+        "Seorang pencuri yang mencuri rahasia perusahaan melalui penggunaan teknologi berbagi mimpi.",
       sourceName: "IMDb / OMDB",
     });
 
@@ -383,7 +397,8 @@ describe("Smart Utilities - Anime & Movie Showcase Cards", () => {
       genres: "Adventure, Fantasy, Slice of Life",
       studio: "C2C",
       seasonYear: "FALL 2020",
-      synopsis: "Inspired by her favorite book, Elaina ventures out to see the world...",
+      synopsis:
+        "Inspired by her favorite book, Elaina ventures out to see the world...",
       sourceName: "AniList",
     });
 
@@ -399,13 +414,17 @@ describe("Smart Utilities - Canvas Worker Pool Integration", () => {
   });
 
   it("canvasWorkerPool processes 'renderCarbon' task asynchronously", async () => {
-    const buffer = await canvasWorkerPool.runTask("renderCarbon", {
-      code: "const universe = 42;\nconsole.log(universe);",
-      language: "javascript",
-      theme: "one-dark",
-      showLineNumbers: true,
-      title: "universe.js",
-    }, 60000);
+    const buffer = await canvasWorkerPool.runTask(
+      "renderCarbon",
+      {
+        code: "const universe = 42;\nconsole.log(universe);",
+        language: "javascript",
+        theme: "one-dark",
+        showLineNumbers: true,
+        title: "universe.js",
+      },
+      60000,
+    );
 
     assert.ok(Buffer.isBuffer(buffer));
     assert.ok(buffer.length > 3000);
@@ -559,6 +578,3 @@ describe("Smart Utilities - Canvas Worker Pool Integration", () => {
     assert.equal(buffer[0], 0x89);
   });
 });
-
-
-

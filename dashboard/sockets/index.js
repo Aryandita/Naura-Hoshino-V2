@@ -21,7 +21,7 @@ const { getSystemMetrics } = require("../utils/systemMetrics");
 const STATS_INTERVAL_MS = 3000;
 const MUSIC_INTERVAL_MS = 2000;
 
-/** Pelacak pemain aktif di ruang Discord Activity per-channel */
+/** Pelacak pemain aktif di ruang Naura Wilds */
 const activityRooms = new Map();
 
 /** Susun potret keadaan pemutar musik satu guild. */
@@ -167,7 +167,14 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
         current: client.shard ? client.shard.ids[0] : 0,
         total: client.shard ? client.shard.count : 1,
       },
-      shardsList: (shardStats.size > 0 ? [...shardStats.entries()].map(([id, s]) => ({ id, status: "online", ping: s.ping || avgPing })) : [{ id: 0, status: "online", ping: avgPing }]),
+      shardsList:
+        shardStats.size > 0
+          ? [...shardStats.entries()].map(([id, s]) => ({
+              id,
+              status: "online",
+              ping: s.ping || avgPing,
+            }))
+          : [{ id: 0, status: "online", ping: avgPing }],
       dbStatus: getDbStatus(),
       mongoStatus: mongoManager ? mongoManager.getStatus() : null,
       redisStatus: !!(redisManager.client && redisManager.client.isReady),
@@ -198,8 +205,13 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
     logger.info(`[SOCKET] Ada yang terhubung ke dashboard: ${socket.id}`);
 
     socket.on("join_room", (room) => {
-      if (typeof room === "string" && (room.startsWith("dashboard:") || room === "home" || room === "status")) {
-        const canonicalRoom = room.startsWith("dashboard:") ? room : `dashboard:${room}`;
+      if (
+        typeof room === "string" &&
+        (room.startsWith("dashboard:") || room === "home" || room === "status")
+      ) {
+        const canonicalRoom = room.startsWith("dashboard:")
+          ? room
+          : `dashboard:${room}`;
         socket.join(canonicalRoom);
       }
     });
@@ -222,7 +234,8 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       );
       if (isLimited) {
         return socket.emit("music_error", {
-          message: "Terlalu cepat mengontrol pemutar musik. Tunggu sebentar ya!",
+          message:
+            "Terlalu cepat mengontrol pemutar musik. Tunggu sebentar ya!",
         });
       }
 
@@ -403,9 +416,20 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       try {
         const UserSurvival = require("../../src/models/UserSurvival");
         const topPlayers = await UserSurvival.findAll({
-          order: [["survival_level", "DESC"], ["survival_xp", "DESC"], ["starFragments", "DESC"]],
+          order: [
+            ["survival_level", "DESC"],
+            ["survival_xp", "DESC"],
+            ["starFragments", "DESC"],
+          ],
           limit: 10,
-          attributes: ["userId", "survival_level", "survival_xp", "starFragments", "hp", "stamina"],
+          attributes: [
+            "userId",
+            "survival_level",
+            "survival_xp",
+            "starFragments",
+            "hp",
+            "stamina",
+          ],
         });
         const mapped = topPlayers.map((p) => ({
           userId: p.userId,
@@ -430,9 +454,14 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       socket.join(`jam:${roomId}`);
     });
 
-    socket.on("jam:step_toggle", ({ roomId = "global", inst, step, active } = {}) => {
-      socket.to(`jam:${roomId}`).emit("jam:step_toggle", { inst, step, active });
-    });
+    socket.on(
+      "jam:step_toggle",
+      ({ roomId = "global", inst, step, active } = {}) => {
+        socket
+          .to(`jam:${roomId}`)
+          .emit("jam:step_toggle", { inst, step, active });
+      },
+    );
 
     socket.on("jam:note_play", ({ roomId = "global", note, wave } = {}) => {
       socket.to(`jam:${roomId}`).emit("jam:note_play", { note, wave });
@@ -452,7 +481,8 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       if (sessionUser && sessionUser.id) {
         return {
           userId: String(sessionUser.id),
-          username: sessionUser.globalName || sessionUser.username || "Petualang",
+          username:
+            sessionUser.globalName || sessionUser.username || "Petualang",
           avatar: sessionUser.avatar
             ? `https://cdn.discordapp.com/avatars/${sessionUser.id}/${sessionUser.avatar}.png`
             : null,
@@ -460,8 +490,12 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
         };
       }
       const rawId = fallbackUser?.id ? String(fallbackUser.id) : socket.id;
-      const safeId = rawId.startsWith("guest_") ? rawId : `guest_${rawId.slice(0, 12)}`;
-      const safeUsername = String(fallbackUser?.username || "Tamu Adisha").slice(0, 32);
+      const safeId = rawId.startsWith("guest_")
+        ? rawId
+        : `guest_${rawId.slice(0, 12)}`;
+      const safeUsername = String(
+        fallbackUser?.username || "Tamu Adisha",
+      ).slice(0, 32);
       return {
         userId: safeId,
         username: safeUsername,
@@ -470,94 +504,120 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       };
     }
 
-    // --- 3D Discord Embedded Activity Sanctuary Events ---
-    socket.on("activity:join", ({ channelId = "global_sanctuary", user, position } = {}) => {
-      const authUser = resolveSocketUser(user);
-      const room = `activity:${channelId}`;
-      socket.join(room);
-      socket.activityChannelId = channelId;
-      socket.activityUser = authUser;
+    // --- Naura Wilds multiplayer events ---
+    socket.on(
+      "activity:join",
+      ({ channelId = "global_sanctuary", user, position } = {}) => {
+        const authUser = resolveSocketUser(user);
+        const room = `activity:${channelId}`;
+        socket.join(room);
+        socket.activityChannelId = channelId;
+        socket.activityUser = authUser;
 
-      if (!activityRooms.has(channelId)) {
-        activityRooms.set(channelId, new Map());
-      }
-      const roomPlayers = activityRooms.get(channelId);
+        if (!activityRooms.has(channelId)) {
+          activityRooms.set(channelId, new Map());
+        }
+        const roomPlayers = activityRooms.get(channelId);
 
-      const playerData = {
-        userId: authUser.userId,
-        username: authUser.username,
-        avatar: authUser.avatar,
-        level: user?.level || 1,
-        x: position?.x || 0,
-        z: position?.z || 0,
-        rotation: position?.rotation || 0,
-        isMoving: false,
-        action: "idle",
-      };
-      roomPlayers.set(socket.id, playerData);
+        const playerData = {
+          userId: authUser.userId,
+          username: authUser.username,
+          avatar: authUser.avatar,
+          level: user?.level || 1,
+          x: position?.x || 0,
+          z: position?.z || 0,
+          rotation: position?.rotation || 0,
+          isMoving: false,
+          action: "idle",
+        };
+        roomPlayers.set(socket.id, playerData);
 
-      // Kirim daftar pemain yang sudah ada di room kepada pemain baru
-      const existingPlayers = Array.from(roomPlayers.values()).filter(
-        (p) => p.userId !== playerData.userId,
-      );
-      socket.emit("activity:room_players", existingPlayers);
+        // Kirim daftar pemain yang sudah ada di room kepada pemain baru
+        const existingPlayers = Array.from(roomPlayers.values()).filter(
+          (p) => p.userId !== playerData.userId,
+        );
+        socket.emit("activity:room_players", existingPlayers);
 
-      // Siarkan kehadiran pemain baru ke pemain lain di room
-      socket.to(room).emit("activity:player_move", playerData);
-    });
+        // Siarkan kehadiran pemain baru ke pemain lain di room
+        socket.to(room).emit("activity:player_move", playerData);
+      },
+    );
 
-    socket.on("activity:move", ({ channelId = "global_sanctuary", x, z, rotation, isMoving, action } = {}) => {
-      const authUser = resolveSocketUser(socket.activityUser);
-      const room = `activity:${channelId}`;
-      const roomPlayers = activityRooms.get(channelId);
-      if (roomPlayers && roomPlayers.has(socket.id)) {
-        const p = roomPlayers.get(socket.id);
-        p.x = Number(x) || 0;
-        p.z = Number(z) || 0;
-        p.rotation = Number(rotation) || 0;
-        p.isMoving = !!isMoving;
-        p.action = action || "idle";
-      }
+    socket.on(
+      "activity:move",
+      ({
+        channelId = "global_sanctuary",
+        x,
+        z,
+        rotation,
+        isMoving,
+        action,
+      } = {}) => {
+        const authUser = resolveSocketUser(socket.activityUser);
+        const room = `activity:${channelId}`;
+        const roomPlayers = activityRooms.get(channelId);
+        if (roomPlayers && roomPlayers.has(socket.id)) {
+          const p = roomPlayers.get(socket.id);
+          p.x = Number(x) || 0;
+          p.z = Number(z) || 0;
+          p.rotation = Number(rotation) || 0;
+          p.isMoving = !!isMoving;
+          p.action = action || "idle";
+        }
 
-      socket.to(room).emit("activity:player_move", {
-        userId: authUser.userId,
-        username: authUser.username,
-        avatar: authUser.avatar,
-        level: 1,
-        x: Number(x) || 0,
-        z: Number(z) || 0,
-        rotation: Number(rotation) || 0,
-        isMoving: !!isMoving,
-        action: action || "idle",
-      });
-    });
+        socket.to(room).emit("activity:player_move", {
+          userId: authUser.userId,
+          username: authUser.username,
+          avatar: authUser.avatar,
+          level: 1,
+          x: Number(x) || 0,
+          z: Number(z) || 0,
+          rotation: Number(rotation) || 0,
+          isMoving: !!isMoving,
+          action: action || "idle",
+        });
+      },
+    );
 
-    socket.on("activity:action", ({ channelId = "global_sanctuary", actionType, targetName, resultText } = {}) => {
-      const authUser = resolveSocketUser(socket.activityUser);
-      const room = `activity:${channelId}`;
-      socket.to(room).emit("activity:player_action", {
-        userId: authUser.userId,
-        username: authUser.username,
+    socket.on(
+      "activity:action",
+      ({
+        channelId = "global_sanctuary",
         actionType,
         targetName,
         resultText,
-        timestamp: Date.now(),
-      });
-    });
-
-    socket.on("activity:chat", ({ channelId = "global_sanctuary", message } = {}) => {
-      const authUser = resolveSocketUser(socket.activityUser);
-      const room = `activity:${channelId}`;
-      const safeMessage = String(message || "").trim().slice(0, 100);
-      if (safeMessage) {
-        socket.to(room).emit("activity:player_chat", {
+      } = {}) => {
+        const authUser = resolveSocketUser(socket.activityUser);
+        const room = `activity:${channelId}`;
+        socket.to(room).emit("activity:player_action", {
           userId: authUser.userId,
           username: authUser.username,
-          message: safeMessage,
+          actionType,
+          targetName,
+          resultText,
           timestamp: Date.now(),
         });
-      }
-    });
+      },
+    );
+
+    socket.on(
+      "activity:chat",
+      ({ channelId = "global_sanctuary", message } = {}) => {
+        const authUser = resolveSocketUser(socket.activityUser);
+        const room = `activity:${channelId}`;
+        const safeMessage = String(message || "")
+          .trim()
+          .slice(0, 100);
+        if (safeMessage) {
+          socket.to(room).emit("activity:player_chat", {
+            userId: authUser.userId,
+            username: authUser.username,
+            message: safeMessage,
+            timestamp: Date.now(),
+          });
+        }
+      },
+    );
 
     // --- Town Square Live Multiplayer Avatar Radar (#12) ---
     socket.on("town:join", ({ location = "desa_sukamaju", user } = {}) => {
@@ -594,9 +654,11 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
           }
         }
         const uid = socket.activityUser?.id || socket.id;
-        socket.to(`activity:${socket.activityChannelId}`).emit("activity:player_leave", {
-          userId: uid,
-        });
+        socket
+          .to(`activity:${socket.activityChannelId}`)
+          .emit("activity:player_leave", {
+            userId: uid,
+          });
       }
       if (socket.townLocation && socket.townUser) {
         socket.to(`town:${socket.townLocation}`).emit("town:avatar_leave", {

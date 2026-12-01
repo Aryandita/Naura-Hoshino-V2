@@ -16,14 +16,18 @@ module.exports = [
     async handler(interaction, client) {
       if (!isOwner(interaction.user.id)) {
         return interaction.reply({
-          content: "⛔ Hanya pengembang atau owner bot yang dapat membalas laporan pengguna.",
+          content:
+            "⛔ Hanya pengembang atau owner bot yang dapat membalas laporan pengguna.",
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      const reportId = interaction.customId.replace("modal_owner_reply_", "").trim();
+      const reportId = interaction.customId
+        .replace("modal_owner_reply_", "")
+        .trim();
       const replyText = interaction.fields.getTextInputValue("reply_content");
-      const repliedBy = interaction.user.globalName || interaction.user.username;
+      const repliedBy =
+        interaction.user.globalName || interaction.user.username;
 
       const result = await reportService.replyToReport(
         reportId,

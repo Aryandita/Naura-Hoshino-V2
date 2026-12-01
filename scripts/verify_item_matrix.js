@@ -13,7 +13,9 @@ const {
   SPECIALS,
 } = require("../src/survival/data/items_catalog");
 
-console.log("=== VERIFIKASI MATRIKS ITEM RESMI NAURA WILDS (5 TIER / 6 KATEGORI) ===");
+console.log(
+  "=== VERIFIKASI MATRIKS ITEM RESMI NAURA WILDS (5 TIER / 6 KATEGORI) ===",
+);
 
 // 1. Total Count
 const expectedTotal = 123;
@@ -75,14 +77,22 @@ for (const item of BALANCED_ITEMS_CATALOG) {
   tierCounts[item.tier] += 1;
 
   // Cek properti wajib
-  if (!item.name || !item.description || !item.price || !item.image || !item.emoji) {
+  if (
+    !item.name ||
+    !item.description ||
+    !item.price ||
+    !item.image ||
+    !item.emoji
+  ) {
     console.error(`FAIL: Item ${item.id} tidak memiliki properti lengkap!`);
     process.exit(1);
   }
 
   // Cek larangan em dash
   if (item.name.includes("\u2014") || item.description.includes("\u2014")) {
-    console.error(`FAIL: Item ${item.id} mengandung karakter terlarang em dash!`);
+    console.error(
+      `FAIL: Item ${item.id} mengandung karakter terlarang em dash!`,
+    );
     process.exit(1);
   }
 }

@@ -16,7 +16,11 @@ describe("Survival Command Center Hub (Components V2)", () => {
     try {
       let result = null;
       const mockInteraction = {
-        user: { id: "user_unstarted_123", username: "Newbie", displayAvatarURL: () => "https://example.com/avatar.png" },
+        user: {
+          id: "user_unstarted_123",
+          username: "Newbie",
+          displayAvatarURL: () => "https://example.com/avatar.png",
+        },
         localeLang: "id",
         deferred: true,
         replied: false,
@@ -106,7 +110,7 @@ describe("Survival Command Center Hub (Components V2)", () => {
   it("routes prefix command n!survival with empty args to hub", async () => {
     const origGetProfile = cacheManager.getUserProfile;
     const origGetSurvival = cacheManager.getUserSurvival;
-    
+
     cacheManager.getUserProfile = async () => ({
       inventory: JSON.stringify([{ id: "survival_started" }]),
       cash: 10000,
@@ -122,7 +126,11 @@ describe("Survival Command Center Hub (Components V2)", () => {
     try {
       let capturedPayload = null;
       const mockMessage = {
-        author: { id: "user_prefix_789", username: "PrefixTester", displayAvatarURL: () => "https://example.com/avatar.png" },
+        author: {
+          id: "user_prefix_789",
+          username: "PrefixTester",
+          displayAvatarURL: () => "https://example.com/avatar.png",
+        },
         channel: { send: async () => {} },
         reply: async (payload) => {
           capturedPayload = payload;

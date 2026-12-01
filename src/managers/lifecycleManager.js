@@ -25,7 +25,10 @@ try {
   isMainThread = wt.isMainThread;
   parentPort = wt.parentPort;
 } catch (err) {
-  logger.debug("[LifecycleManager] Worker threads tidak tersedia: " + (err?.message || err));
+  logger.debug(
+    "[LifecycleManager] Worker threads tidak tersedia: " +
+      (err?.message || err),
+  );
 }
 
 function sendToParent(msg, client = null) {
@@ -46,15 +49,25 @@ function sendToParent(msg, client = null) {
       process.send(msg);
       return true;
     } catch (err) {
-      logger.debug("[LifecycleManager] Gagal mengirim pesan via process.send: " + (err?.message || err));
+      logger.debug(
+        "[LifecycleManager] Gagal mengirim pesan via process.send: " +
+          (err?.message || err),
+      );
     }
   }
-  if (!isMainThread && parentPort && typeof parentPort.postMessage === "function") {
+  if (
+    !isMainThread &&
+    parentPort &&
+    typeof parentPort.postMessage === "function"
+  ) {
     try {
       parentPort.postMessage(msg);
       return true;
     } catch (err) {
-      logger.debug("[LifecycleManager] Gagal mengirim pesan via parentPort: " + (err?.message || err));
+      logger.debug(
+        "[LifecycleManager] Gagal mengirim pesan via parentPort: " +
+          (err?.message || err),
+      );
     }
   }
   return false;
@@ -77,9 +90,16 @@ function getSystemHealth(client) {
   let postgresConnected = false;
   try {
     const { sequelize } = require("./dbManager");
-    postgresConnected = Boolean(sequelize && sequelize.connectionManager && !sequelize.connectionManager.closed);
+    postgresConnected = Boolean(
+      sequelize &&
+      sequelize.connectionManager &&
+      !sequelize.connectionManager.closed,
+    );
   } catch (err) {
-    logger.debug("[LifecycleManager] Gagal memeriksa status PostgreSQL: " + (err?.message || err));
+    logger.debug(
+      "[LifecycleManager] Gagal memeriksa status PostgreSQL: " +
+        (err?.message || err),
+    );
   }
 
   let redisConnected = false;
@@ -87,7 +107,10 @@ function getSystemHealth(client) {
     const redisManager = require("./redisManager");
     redisConnected = Boolean(redisManager && redisManager.isReady);
   } catch (err) {
-    logger.debug("[LifecycleManager] Gagal memeriksa status Redis: " + (err?.message || err));
+    logger.debug(
+      "[LifecycleManager] Gagal memeriksa status Redis: " +
+        (err?.message || err),
+    );
   }
 
   let mongoConnected = false;
@@ -95,7 +118,10 @@ function getSystemHealth(client) {
     const mongoManager = require("./mongoManager");
     mongoConnected = Boolean(mongoManager && mongoManager.isReady);
   } catch (err) {
-    logger.debug("[LifecycleManager] Gagal memeriksa status MongoDB: " + (err?.message || err));
+    logger.debug(
+      "[LifecycleManager] Gagal memeriksa status MongoDB: " +
+        (err?.message || err),
+    );
   }
 
   let pendingWrites = 0;
@@ -103,7 +129,10 @@ function getSystemHealth(client) {
     const cacheManager = require("./cacheManager");
     pendingWrites = cacheManager.pendingWrites || 0;
   } catch (err) {
-    logger.debug("[LifecycleManager] Gagal mengambil pending writes: " + (err?.message || err));
+    logger.debug(
+      "[LifecycleManager] Gagal mengambil pending writes: " +
+        (err?.message || err),
+    );
   }
 
   let aiCircuitBreakers = {};
@@ -113,7 +142,10 @@ function getSystemHealth(client) {
       aiCircuitBreakers = aiRouter.getCircuitBreakerMetrics();
     }
   } catch (err) {
-    logger.debug("[LifecycleManager] Gagal mengambil AI circuit breaker metrics: " + (err?.message || err));
+    logger.debug(
+      "[LifecycleManager] Gagal mengambil AI circuit breaker metrics: " +
+        (err?.message || err),
+    );
   }
 
   let dbPoolMetrics = {};
@@ -123,7 +155,10 @@ function getSystemHealth(client) {
       dbPoolMetrics = getPoolMetrics();
     }
   } catch (err) {
-    logger.debug("[LifecycleManager] Gagal mengambil database pool metrics: " + (err?.message || err));
+    logger.debug(
+      "[LifecycleManager] Gagal mengambil database pool metrics: " +
+        (err?.message || err),
+    );
   }
 
   // Audio stats
@@ -137,7 +172,9 @@ function getSystemHealth(client) {
     }
     if (poru.nodes) {
       totalNodes = poru.nodes.size || 0;
-      connectedNodes = [...poru.nodes.values()].filter((n) => n.isConnected).length;
+      connectedNodes = [...poru.nodes.values()].filter(
+        (n) => n.isConnected,
+      ).length;
     }
   }
 
@@ -169,9 +206,15 @@ function getSystemHealth(client) {
       clusterId: client?.cluster?.id != null ? client.cluster.id : null,
       guildCount: client?.guilds?.cache?.size || 0,
       userCount: client?.guilds?.cache
-        ? (typeof client.guilds.cache.reduce === "function"
-            ? client.guilds.cache.reduce((acc, g) => acc + (g.memberCount || 0), 0)
-            : [...client.guilds.cache.values()].reduce((acc, g) => acc + (g.memberCount || 0), 0))
+        ? typeof client.guilds.cache.reduce === "function"
+          ? client.guilds.cache.reduce(
+              (acc, g) => acc + (g.memberCount || 0),
+              0,
+            )
+          : [...client.guilds.cache.values()].reduce(
+              (acc, g) => acc + (g.memberCount || 0),
+              0,
+            )
         : 0,
     },
     isMaintenance,
@@ -203,7 +246,9 @@ async function flushAllData() {
     if (cacheManager) {
       flushedWrites = cacheManager.pendingWrites || 0;
       if (typeof cacheManager.flushAll === "function") {
-        logger.info(`[Lifecycle] Menyimpan ${flushedWrites} antrean cache ke PostgreSQL...`);
+        logger.info(
+          `[Lifecycle] Menyimpan ${flushedWrites} antrean cache ke PostgreSQL...`,
+        );
         await cacheManager.flushAll();
       }
     }
@@ -221,7 +266,11 @@ async function flushAllData() {
  * @param {boolean} enabled - Aktifkan atau nonaktifkan
  * @param {string} [reason] - Alasan pemeliharaan
  */
-function applyMaintenanceLocally(client, enabled, reason = "Pemeliharaan sistem berkala") {
+function applyMaintenanceLocally(
+  client,
+  enabled,
+  reason = "Pemeliharaan sistem berkala",
+) {
   isMaintenance = Boolean(enabled);
   maintenanceReason = reason;
 
@@ -245,7 +294,11 @@ function applyMaintenanceLocally(client, enabled, reason = "Pemeliharaan sistem 
         });
       } else {
         const botActivity = require("../config/bot-activity");
-        if (botActivity && botActivity.activities && botActivity.activities[0]) {
+        if (
+          botActivity &&
+          botActivity.activities &&
+          botActivity.activities[0]
+        ) {
           const act = botActivity.activities[0];
           client.user.setPresence({
             status: act.status || "online",
@@ -272,7 +325,11 @@ function applyMaintenanceLocally(client, enabled, reason = "Pemeliharaan sistem 
  * @param {boolean} enabled - Aktifkan atau nonaktifkan
  * @param {string} [reason] - Alasan pemeliharaan
  */
-async function setMaintenanceMode(client, enabled, reason = "Pemeliharaan sistem berkala") {
+async function setMaintenanceMode(
+  client,
+  enabled,
+  reason = "Pemeliharaan sistem berkala",
+) {
   applyMaintenanceLocally(client, enabled, reason);
 
   // 1. Sinkronisasi status ke Redis jika aktif
@@ -280,11 +337,14 @@ async function setMaintenanceMode(client, enabled, reason = "Pemeliharaan sistem
     const redisManager = require("./redisManager");
     if (redisManager && redisManager.isReady && redisManager.client) {
       if (isMaintenance) {
-        await redisManager.client.set("system:maintenance", JSON.stringify({
-          active: true,
-          reason: maintenanceReason,
-          activatedAt: new Date().toISOString(),
-        }));
+        await redisManager.client.set(
+          "system:maintenance",
+          JSON.stringify({
+            active: true,
+            reason: maintenanceReason,
+            activatedAt: new Date().toISOString(),
+          }),
+        );
       } else {
         await redisManager.client.del("system:maintenance");
       }
@@ -292,11 +352,14 @@ async function setMaintenanceMode(client, enabled, reason = "Pemeliharaan sistem
   } catch (_) {}
 
   // 2. Broadcast ke Sharding/Cluster Manager agar seluruh shard lain tersinkronisasi
-  sendToParent({
-    type: "MAINTENANCE_SYNC",
-    enabled: isMaintenance,
-    reason: maintenanceReason,
-  }, client);
+  sendToParent(
+    {
+      type: "MAINTENANCE_SYNC",
+      enabled: isMaintenance,
+      reason: maintenanceReason,
+    },
+    client,
+  );
 
   return isMaintenance;
 }
@@ -309,7 +372,10 @@ async function setMaintenanceMode(client, enabled, reason = "Pemeliharaan sistem
  * @param {string} [options.reason="Permintaan sistem"] - Alasan
  * @param {string} [options.user="System"] - User pelaksana
  */
-function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sistem", user = "System" } = {}) {
+function gracefulTeardown(
+  client,
+  { mode = "shutdown", reason = "Permintaan sistem", user = "System" } = {},
+) {
   if (teardownPromise) {
     return teardownPromise;
   }
@@ -326,15 +392,21 @@ function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sist
       if (typeof displayShutdownScreen === "function") {
         displayShutdownScreen({ mode, reason, user });
       } else {
-        logger.system(`\n[LIFECYCLE] Memulai urutan graceful teardown (Mode: ${mode.toUpperCase()})...\n`);
+        logger.system(
+          `\n[LIFECYCLE] Memulai urutan graceful teardown (Mode: ${mode.toUpperCase()})...\n`,
+        );
       }
     } catch (_) {
-      logger.system(`\n[LIFECYCLE] Memulai urutan graceful teardown (Mode: ${mode.toUpperCase()})...\n`);
+      logger.system(
+        `\n[LIFECYCLE] Memulai urutan graceful teardown (Mode: ${mode.toUpperCase()})...\n`,
+      );
     }
 
     const TIMEOUT_MS = 12000;
     const watchdog = setTimeout(() => {
-      logger.error(`[Lifecycle] Teardown melebihi batas waktu ${TIMEOUT_MS}ms. Memaksa keluar.`);
+      logger.error(
+        `[Lifecycle] Teardown melebihi batas waktu ${TIMEOUT_MS}ms. Memaksa keluar.`,
+      );
       process.exit(1);
     }, TIMEOUT_MS);
     if (watchdog.unref) watchdog.unref();
@@ -370,7 +442,9 @@ function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sist
     // 3. Putus audio cluster Lavalink & bebaskan voice channel
     try {
       if (client && client.musicManager && client.musicManager.poru) {
-        logger.info("[3/7] Menghancurkan Lavalink node & pemutar audio aktif...");
+        logger.info(
+          "[3/7] Menghancurkan Lavalink node & pemutar audio aktif...",
+        );
         if (client.musicManager.poru.players) {
           for (const player of client.musicManager.poru.players.values()) {
             try {
@@ -379,9 +453,12 @@ function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sist
           }
         }
         if (client.musicManager.poru.nodes) {
-          const nodeList = typeof client.musicManager.poru.nodes.values === "function"
-            ? Array.from(client.musicManager.poru.nodes.values())
-            : (Array.isArray(client.musicManager.poru.nodes) ? client.musicManager.poru.nodes : []);
+          const nodeList =
+            typeof client.musicManager.poru.nodes.values === "function"
+              ? Array.from(client.musicManager.poru.nodes.values())
+              : Array.isArray(client.musicManager.poru.nodes)
+                ? client.musicManager.poru.nodes
+                : [];
           for (const node of nodeList) {
             try {
               if (typeof node.destroy === "function") node.destroy();
@@ -413,7 +490,10 @@ function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sist
         if (dashboard.io && typeof dashboard.io.close === "function") {
           dashboard.io.close();
         }
-        if (dashboard.webServer && typeof dashboard.webServer.close === "function") {
+        if (
+          dashboard.webServer &&
+          typeof dashboard.webServer.close === "function"
+        ) {
           dashboard.webServer.close();
         }
       }
@@ -423,7 +503,9 @@ function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sist
 
     // 6. Jalankan Service Container disposals
     try {
-      logger.info("[6/7] Menjalankan lifecycle dispose pada Service Container...");
+      logger.info(
+        "[6/7] Menjalankan lifecycle dispose pada Service Container...",
+      );
       await container.dispose();
     } catch (err) {
       logger.warn(`[6/7] Gagal dispose container: ${err.message}`);
@@ -455,7 +537,9 @@ function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sist
     }
 
     clearTimeout(watchdog);
-    logger.success(`[Lifecycle] Seluruh komponen telah dinonaktifkan dengan aman. Mode: ${mode.toUpperCase()}.`);
+    logger.success(
+      `[Lifecycle] Seluruh komponen telah dinonaktifkan dengan aman. Mode: ${mode.toUpperCase()}.`,
+    );
   })();
 
   return teardownPromise;
@@ -466,7 +550,10 @@ function gracefulTeardown(client, { mode = "shutdown", reason = "Permintaan sist
  * @param {object} client - Discord Client
  * @param {object} [params]
  */
-function executeShutdown(client, { user = "Owner", reason = "Shutdown manual via Discord" } = {}) {
+function executeShutdown(
+  client,
+  { user = "Owner", reason = "Shutdown manual via Discord" } = {},
+) {
   if (shutdownPromise) return shutdownPromise;
 
   shutdownPromise = (async () => {
@@ -488,17 +575,27 @@ function executeShutdown(client, { user = "Owner", reason = "Shutdown manual via
  * @param {object} client - Discord Client
  * @param {object} [params]
  */
-function executeRestart(client, { user = "Owner", reason = "Restart manual via Discord" } = {}) {
+function executeRestart(
+  client,
+  { user = "Owner", reason = "Restart manual via Discord" } = {},
+) {
   if (restartPromise) return restartPromise;
 
   restartPromise = (async () => {
     await gracefulTeardown(client, { mode: "restart", reason, user });
 
     // Kasus A: Jika dijalankan di bawah ShardingManager / ClusterManager (process atau worker-thread)
-    const isManaged = Boolean(client?.cluster || client?.shard || typeof process.send === "function" || !isMainThread);
+    const isManaged = Boolean(
+      client?.cluster ||
+      client?.shard ||
+      typeof process.send === "function" ||
+      !isMainThread,
+    );
     const sent = sendToParent({ type: "MANAGER_RESTART" }, client);
     if (sent || isManaged) {
-      logger.system("[Lifecycle] Sinyal restart dikirim ke cluster/shard manager.");
+      logger.system(
+        "[Lifecycle] Sinyal restart dikirim ke cluster/shard manager.",
+      );
       setTimeout(() => {
         if (isMainThread) {
           process.exit(0);
@@ -509,7 +606,9 @@ function executeRestart(client, { user = "Owner", reason = "Restart manual via D
 
     // Kasus B: Standalone mode (hanya jika standalone proses utama tanpa parent IPC)
     if (isMainThread) {
-      logger.system("[Lifecycle] Meluncurkan proses Node.js baru secara independen...");
+      logger.system(
+        "[Lifecycle] Meluncurkan proses Node.js baru secara independen...",
+      );
       const child = spawn(process.argv[0], process.argv.slice(1), {
         detached: true,
         stdio: "inherit",
@@ -521,7 +620,9 @@ function executeRestart(client, { user = "Owner", reason = "Restart manual via D
         process.exit(0);
       }, 500);
     } else {
-      logger.warn("[Lifecycle] Melewati spawn detached process karena berjalan di dalam worker thread.");
+      logger.warn(
+        "[Lifecycle] Melewati spawn detached process karena berjalan di dalam worker thread.",
+      );
     }
   })();
 

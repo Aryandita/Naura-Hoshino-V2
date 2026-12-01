@@ -130,7 +130,11 @@ class CaravanEngine {
    * @param {number} [params.customRoll]
    * @returns {{survived: boolean, wasAmbushed: boolean, lootLossPercent: number, defenseScore: number}}
    */
-  static resolveAmbush({ modeKey = "standard", mercenaryKey = null, customRoll = null }) {
+  static resolveAmbush({
+    modeKey = "standard",
+    mercenaryKey = null,
+    customRoll = null,
+  }) {
     const risk = this.calculateCaravanRisk(modeKey, mercenaryKey);
     const merc = mercenaryKey ? MERCENARY_ROSTER[mercenaryKey] : null;
     const defenseScore = 100 + (merc ? merc.defenseBonus : 0);
@@ -172,7 +176,9 @@ class CaravanEngine {
 
     let penalty = 0;
     if (ambushResult.wasAmbushed) {
-      penalty = Math.floor(initialExpected * (ambushResult.lootLossPercent / 100));
+      penalty = Math.floor(
+        initialExpected * (ambushResult.lootLossPercent / 100),
+      );
     }
 
     const netPayout = Math.max(0, initialExpected - penalty);

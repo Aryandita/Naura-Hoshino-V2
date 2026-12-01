@@ -155,16 +155,22 @@ test("tidak ada sisa pola Number(x) ?? pada vital di seluruh dasbor", () => {
 });
 
 test("portfolio.js tidak lagi memaksa vital 0 menjadi 100", () => {
-  const abs = path.join(__dirname, "..", "..", "dashboard", "routes", "portfolio.js");
+  const abs = path.join(
+    __dirname,
+    "..",
+    "..",
+    "dashboard",
+    "routes",
+    "portfolio.js",
+  );
   const code = fs
     .readFileSync(abs, "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\/\/[^\n]*/g, "");
 
   // `(survival && survival.hp) || 100` membuat hp 0 (pingsan) tampil 100.
-  const offenders = code.match(
-    /(?:survival\s*&&\s*survival\s*\.\s*\w+)\s*\|\|\s*\d+/g,
-  ) || [];
+  const offenders =
+    code.match(/(?:survival\s*&&\s*survival\s*\.\s*\w+)\s*\|\|\s*\d+/g) || [];
   assert.deepEqual(
     offenders,
     [],
@@ -179,7 +185,10 @@ test("sharedNav memuat helper vital sebelum authManager", () => {
   const vitalAt = source.indexOf("/shared/vitalPercent.js");
   const authAt = source.indexOf("/src/js/authManager.js");
 
-  assert.ok(vitalAt > -1, "sharedNav.js harus menyuntik /shared/vitalPercent.js");
+  assert.ok(
+    vitalAt > -1,
+    "sharedNav.js harus menyuntik /shared/vitalPercent.js",
+  );
   assert.ok(authAt > -1, "sharedNav.js harus menyuntik /src/js/authManager.js");
   assert.ok(
     vitalAt < authAt,

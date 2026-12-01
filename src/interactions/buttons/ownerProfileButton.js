@@ -1,8 +1,14 @@
 "use strict";
 
 const { MessageFlags } = require("discord.js");
-const { buildErrorContainerV2, buildContainerV2 } = require("../../utils/NauraContainerBuilder");
-const { isOwner, buildOwnerPanelPayload } = require("../../utils/ownerPanelHelper");
+const {
+  buildErrorContainerV2,
+  buildContainerV2,
+} = require("../../utils/NauraContainerBuilder");
+const {
+  isOwner,
+  buildOwnerPanelPayload,
+} = require("../../utils/ownerPanelHelper");
 const cacheManager = require("../../managers/cacheManager");
 const leveling = require("../../survival/engines/survivalLeveling");
 const ui = require("../../config/ui");
@@ -35,7 +41,8 @@ module.exports = [
     async handler(interaction) {
       if (!isOwner(interaction.user.id)) {
         return interaction.reply({
-          content: "⛔ Perintah pemulihan instan hanya dapat digunakan oleh Bot Owner.",
+          content:
+            "⛔ Perintah pemulihan instan hanya dapat digunakan oleh Bot Owner.",
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -55,7 +62,10 @@ module.exports = [
           );
         }
 
-        const maxHp = leveling.calculateMaxHp(survival, survival.rpg_state?.class_bonus?.hp || 0);
+        const maxHp = leveling.calculateMaxHp(
+          survival,
+          survival.rpg_state?.class_bonus?.hp || 0,
+        );
         const updatedRpgState = {
           ...(survival.rpg_state || {}),
           sick: false,

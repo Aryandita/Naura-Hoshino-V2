@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
-import { cp, readFile, readdir, rm, stat } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { spawn } from "node:child_process";
+import { cp, readFile, readdir, rm, stat } from "node:fs/promises";
+import { join, relative } from "node:path";
 
-import { APP_ROOT, PROJECT, SITE, demo } from './studio/config.ts';
+import { APP_ROOT, PROJECT, SITE, demo } from "./studio/config.ts";
 
 /**
  * Builds the app fresh, then puts the result somewhere private.
@@ -29,11 +29,11 @@ if (SITE) {
 }
 
 /**
-   * The pinned copy lives in the workspace, not beside the engine: the engine
-   * is one shared clone and two projects filming at once would otherwise
-   * overwrite each other's bundle.
-   */
-const PINNED = join(PROJECT, '.build');
+ * The pinned copy lives in the workspace, not beside the engine: the engine
+ * is one shared clone and two projects filming at once would otherwise
+ * overwrite each other's bundle.
+ */
+const PINNED = join(PROJECT, ".build");
 const OUTPUT = join(APP_ROOT, demo.build.output);
 
 function runBuild(command) {
@@ -41,11 +41,11 @@ function runBuild(command) {
     const child = spawn(command, {
       shell: true,
       cwd: APP_ROOT,
-      stdio: 'inherit',
+      stdio: "inherit",
     });
-    child.on('error', reject);
-    child.on('close', (code) =>
-      code === 0 ? resolve() : reject(new Error(`build exited ${code}`))
+    child.on("error", reject);
+    child.on("close", (code) =>
+      code === 0 ? resolve() : reject(new Error(`build exited ${code}`)),
     );
   });
 }
@@ -58,8 +58,8 @@ async function jsFiles(dir) {
       if (entry.isDirectory()) {
         return jsFiles(full);
       }
-      return entry.name.endsWith('.js') ? [full] : [];
-    })
+      return entry.name.endsWith(".js") ? [full] : [];
+    }),
   );
   return found.flat();
 }
@@ -70,19 +70,19 @@ async function readAssets() {
   return Promise.all(
     files.map(async (file) => ({
       file,
-      text: await readFile(file, 'utf8').catch(() => ''),
-    }))
+      text: await readFile(file, "utf8").catch(() => ""),
+    })),
   );
 }
 
 process.stdout.write(`demo: building (${demo.build.command})\n`);
 await runBuild(demo.build.command);
 
-const built = await stat(join(OUTPUT, 'index.html')).catch(() => null);
+const built = await stat(join(OUTPUT, "index.html")).catch(() => null);
 if (!built) {
   process.stderr.write(
     `demo: build finished but ${OUTPUT} has no index.html.\n` +
-      '      check build.output in demo/demo.config.ts.\n'
+      "      check build.output in demo/demo.config.ts.\n",
   );
   process.exit(1);
 }
@@ -98,7 +98,7 @@ const assets = await readAssets();
  * whole job is a clear message about a misconfigured build.
  */
 const hit = (rule, text) =>
-  typeof rule === 'string' ? text.includes(rule) : rule.test(text);
+  typeof rule === "string" ? text.includes(rule) : rule.test(text);
 
 for (const rule of demo.build.forbid ?? []) {
   const found = assets.find((asset) => hit(rule, asset.text));
@@ -109,11 +109,11 @@ for (const rule of demo.build.forbid ?? []) {
   process.stderr.write(
     `demo: the pinned build matches a forbidden rule: ${String(rule)}\n` +
       `      found in: ${relative(PINNED, found.file)}\n` +
-      '      This usually means the build ran without the same-origin API\n' +
-      '      base, so every request would go cross-origin, miss the mocks,\n' +
-      '      and leave the app on its login screen while scene after scene\n' +
-      '      fails looking for content. Check build.command in\n' +
-      '      demo/demo.config.ts.\n'
+      "      This usually means the build ran without the same-origin API\n" +
+      "      base, so every request would go cross-origin, miss the mocks,\n" +
+      "      and leave the app on its login screen while scene after scene\n" +
+      "      fails looking for content. Check build.command in\n" +
+      "      demo/demo.config.ts.\n",
   );
   process.exit(1);
 }

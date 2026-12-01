@@ -66,13 +66,13 @@ function traverseDir(dir) {
 }
 
 function stripComments(code) {
-  return code
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\/\/.*/g, "");
+  return code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
 }
 
 function checkCrossModuleMethods() {
-  console.log("Checking cross-module method integrity across critical services...");
+  console.log(
+    "Checking cross-module method integrity across critical services...",
+  );
 
   let criticalModules = {};
   try {
@@ -80,17 +80,31 @@ function checkCrossModuleMethods() {
       cacheManager: require(path.join(rootDir, "src/managers/cacheManager")),
       redisManager: require(path.join(rootDir, "src/managers/redisManager")),
       mongoManager: require(path.join(rootDir, "src/managers/mongoManager")),
-      languageManager: require(path.join(rootDir, "src/managers/languageManager")),
+      languageManager: require(
+        path.join(rootDir, "src/managers/languageManager"),
+      ),
       ui: require(path.join(rootDir, "src/config/ui")),
-      duelEngine: require(path.join(rootDir, "src/survival/engines/duelEngine")),
-      petActions: require(path.join(rootDir, "src/survival/helpers/petActions")),
+      duelEngine: require(
+        path.join(rootDir, "src/survival/engines/duelEngine"),
+      ),
+      petActions: require(
+        path.join(rootDir, "src/survival/helpers/petActions"),
+      ),
       geminiClient: require(path.join(rootDir, "src/ai/geminiClient")),
-      tempVoiceRegistry: require(path.join(rootDir, "src/managers/tempVoiceRegistry")),
-      canvasWorkerPool: require(path.join(rootDir, "src/canvas/canvasWorkerPool")),
-      lavalinkClusterManager: require(path.join(rootDir, "src/managers/lavalinkClusterManager")),
+      tempVoiceRegistry: require(
+        path.join(rootDir, "src/managers/tempVoiceRegistry"),
+      ),
+      canvasWorkerPool: require(
+        path.join(rootDir, "src/canvas/canvasWorkerPool"),
+      ),
+      lavalinkClusterManager: require(
+        path.join(rootDir, "src/managers/lavalinkClusterManager"),
+      ),
     };
   } catch (err) {
-    console.error(`[WARN] Gagal memuat modul kritis untuk pemindaian metode: ${err.message}`);
+    console.error(
+      `[WARN] Gagal memuat modul kritis untuk pemindaian metode: ${err.message}`,
+    );
     return;
   }
 
@@ -133,7 +147,11 @@ function checkCrossModuleMethods() {
     for (const ent of entries) {
       const fullPath = path.join(fullDir, ent.name);
       if (ent.isDirectory()) {
-        if (ent.name !== "node_modules" && ent.name !== ".git" && ent.name !== "dist") {
+        if (
+          ent.name !== "node_modules" &&
+          ent.name !== ".git" &&
+          ent.name !== "dist"
+        ) {
           walk(path.relative(rootDir, fullPath));
         }
       } else if (ent.name.endsWith(".js") && !ent.name.endsWith(".test.js")) {
@@ -161,11 +179,13 @@ for (const d of directoriesToCheck) {
 checkCrossModuleMethods();
 
 if (hasError) {
-  console.error("\nFAILED: Module resolution or method export errors detected.");
+  console.error(
+    "\nFAILED: Module resolution or method export errors detected.",
+  );
   process.exit(1);
 } else {
-  console.log("OK: All local requires and critical methods resolved successfully.");
+  console.log(
+    "OK: All local requires and critical methods resolved successfully.",
+  );
   process.exit(0);
 }
-
-

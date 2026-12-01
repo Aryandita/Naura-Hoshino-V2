@@ -22,7 +22,11 @@ test("FishAudioService - isConfigured and Cache Key Generation", () => {
   const key3 = fishAudioService._getCacheKey("Lain Teks", "voice_1", "mp3");
 
   assert.equal(key1, key2, "Hash cache key harus konsisten dan deterministik");
-  assert.notEqual(key1, key3, "Hash teks berbeda harus menghasilkan key berbeda");
+  assert.notEqual(
+    key1,
+    key3,
+    "Hash teks berbeda harus menghasilkan key berbeda",
+  );
   assert.ok(key1.startsWith("fish_audio:"));
 });
 

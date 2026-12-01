@@ -24,8 +24,8 @@ function levenshteinDistance(a, b) {
       } else {
         matrix[i][j] = Math.min(
           matrix[i - 1][j - 1] + 1, // substitution
-          matrix[i][j - 1] + 1,     // insertion
-          matrix[i - 1][j] + 1,     // deletion
+          matrix[i][j - 1] + 1, // insertion
+          matrix[i - 1][j] + 1, // deletion
         );
       }
     }
@@ -42,7 +42,8 @@ function levenshteinDistance(a, b) {
  * @returns {{ name: string, distance: number } | null}
  */
 function findClosestCommand(query, commandList, maxDistance = 2) {
-  if (!query || !Array.isArray(commandList) || commandList.length === 0) return null;
+  if (!query || !Array.isArray(commandList) || commandList.length === 0)
+    return null;
   const cleanQuery = query.toLowerCase().trim();
 
   let closest = null;

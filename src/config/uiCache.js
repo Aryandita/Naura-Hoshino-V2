@@ -14,7 +14,7 @@ class LRUCache {
     this.ttlMs = ttlMs;
     this.cache = new Map();
     this.stats = { hits: 0, misses: 0 };
-    
+
     // Cleanup expired entries every 60 seconds
     this.cleanupInterval = setInterval(() => this._cleanup(), 60000);
     if (this.cleanupInterval.unref) {
@@ -29,19 +29,19 @@ class LRUCache {
    */
   get(key) {
     const entry = this.cache.get(key);
-    
+
     if (!entry) {
       this.stats.misses++;
       return undefined;
     }
-    
+
     // Check TTL
     if (Date.now() - entry.timestamp > this.ttlMs) {
       this.cache.delete(key);
       this.stats.misses++;
       return undefined;
     }
-    
+
     // Move to end (most recently used)
     this.cache.delete(key);
     this.cache.set(key, entry);
@@ -63,7 +63,7 @@ class LRUCache {
       const firstKey = this.cache.keys().next().value;
       this.cache.delete(firstKey);
     }
-    
+
     this.cache.set(key, {
       value,
       timestamp: Date.now(),
@@ -88,7 +88,7 @@ class LRUCache {
       hits: this.stats.hits,
       misses: this.stats.misses,
       size: this.cache.size,
-      hitRate: total > 0 ? (this.stats.hits / total * 100).toFixed(2) : 0,
+      hitRate: total > 0 ? ((this.stats.hits / total) * 100).toFixed(2) : 0,
     };
   }
 

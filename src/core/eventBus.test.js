@@ -12,7 +12,10 @@ test("EventBus - In-Memory Local Emission (Tier 1)", () => {
     receivedData = data;
   });
 
-  const emitted = eventBus.emit("test:event", { message: "halo dunia", value: 42 });
+  const emitted = eventBus.emit("test:event", {
+    message: "halo dunia",
+    value: 42,
+  });
   assert.equal(emitted, true);
   assert.deepEqual(receivedData, { message: "halo dunia", value: 42 });
   eventBus.clear();
@@ -53,19 +56,23 @@ test("EventBus - Broadcast helper and Redis bridge integration (Tier 2)", async 
   });
 
   // Echo test: message from same origin must be ignored
-  subscriberCallback(JSON.stringify({
-    origin: eventBus.origin,
-    event: "remote:action",
-    data: { shouldIgnore: true },
-  }));
+  subscriberCallback(
+    JSON.stringify({
+      origin: eventBus.origin,
+      event: "remote:action",
+      data: { shouldIgnore: true },
+    }),
+  );
   assert.equal(remoteReceived, null);
 
   // Message from remote origin must be received
-  subscriberCallback(JSON.stringify({
-    origin: "proc-remote-9999",
-    event: "remote:action",
-    data: { ok: true, remoteVal: 100 },
-  }));
+  subscriberCallback(
+    JSON.stringify({
+      origin: "proc-remote-9999",
+      event: "remote:action",
+      data: { ok: true, remoteVal: 100 },
+    }),
+  );
   assert.notEqual(remoteReceived, null);
   assert.deepEqual(remoteReceived.data, { ok: true, remoteVal: 100 });
   assert.equal(remoteReceived.metadata.fromRemote, true);

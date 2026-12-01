@@ -41,7 +41,10 @@ class MinecraftBridgeService {
   /**
    * Buat kode verifikasi 6 digit kriptografis untuk penautan akun in-game.
    */
-  static async generateLinkCode(userId, mcUsername) { if(!/^[A-Za-z0-9_]{3,16}$/.test(String(mcUsername||""))){ throw new Error("Invalid Minecraft username"); }
+  static async generateLinkCode(userId, mcUsername) {
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(String(mcUsername || ""))) {
+      throw new Error("Invalid Minecraft username");
+    }
     const cleanCode = crypto.randomInt(100000, 1000000).toString();
     const now = Date.now();
     codeIssuedAtMap.set(cleanCode, { userId, mcUsername, issuedAt: now });
@@ -84,7 +87,10 @@ class MinecraftBridgeService {
       const raw = await redisManager.get(`mc:link:code:${cleanCode}`);
       if (raw) {
         const data = JSON.parse(raw);
-        if (!data.issuedAt || Date.now() - Number(data.issuedAt) <= CODE_TTL_MS) {
+        if (
+          !data.issuedAt ||
+          Date.now() - Number(data.issuedAt) <= CODE_TTL_MS
+        ) {
           userId = data.userId;
           redisHit = true;
         }
@@ -113,7 +119,9 @@ class MinecraftBridgeService {
 
         if (isExpired && !redisHit) {
           candidate.verificationCode = null;
-          await candidate.save({ fields: ["verificationCode"] }).catch(() => {});
+          await candidate
+            .save({ fields: ["verificationCode"] })
+            .catch(() => {});
           codeIssuedAtMap.delete(cleanCode);
           return null;
         }
@@ -142,8 +150,13 @@ class MinecraftBridgeService {
       let bonusGranted = false;
       if (!alreadyRewarded) {
         try {
-          await currency.reward("starFragments", { userId: link.userId }, FIRST_LINK_BONUS);
-          link.totalSyncRewards = (Number(link.totalSyncRewards) || 0) + FIRST_LINK_BONUS;
+          await currency.reward(
+            "starFragments",
+            { userId: link.userId },
+            FIRST_LINK_BONUS,
+          );
+          link.totalSyncRewards =
+            (Number(link.totalSyncRewards) || 0) + FIRST_LINK_BONUS;
           saveFields.push("totalSyncRewards");
           bonusGranted = true;
         } catch (err) {
@@ -160,7 +173,9 @@ class MinecraftBridgeService {
       try {
         await redisManager.del(`mc:link:code:${cleanCode}`);
       } catch (err) {
-        logger.debug(`[MinecraftBridge] Redis del gagal: ${err?.message || err}`);
+        logger.debug(
+          `[MinecraftBridge] Redis del gagal: ${err?.message || err}`,
+        );
       }
 
       return link;
@@ -170,7 +185,10 @@ class MinecraftBridgeService {
   /**
    * Verifikasi paksa oleh Administrator Discord tanpa memerlukan kode in-game.
    */
-  static async adminVerifyAccount(userId, mcUsername) { if(!/^[A-Za-z0-9_]{3,16}$/.test(String(mcUsername||""))){ throw new Error("Invalid Minecraft username"); }
+  static async adminVerifyAccount(userId, mcUsername) {
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(String(mcUsername || ""))) {
+      throw new Error("Invalid Minecraft username");
+    }
     return withUserLock(userId, async () => {
       const [link, created] = await MinecraftLink.findOrCreate({
         where: { userId },
@@ -183,7 +201,8 @@ class MinecraftBridgeService {
       });
 
       const alreadyRewarded =
-        !created && Boolean(link.isVerified || Number(link.totalSyncRewards) > 0);
+        !created &&
+        Boolean(link.isVerified || Number(link.totalSyncRewards) > 0);
 
       link.mcUsername = mcUsername;
       link.isVerified = true;
@@ -200,7 +219,8 @@ class MinecraftBridgeService {
       if (!alreadyRewarded) {
         try {
           await currency.reward("starFragments", { userId }, FIRST_LINK_BONUS);
-          link.totalSyncRewards = (Number(link.totalSyncRewards) || 0) + FIRST_LINK_BONUS;
+          link.totalSyncRewards =
+            (Number(link.totalSyncRewards) || 0) + FIRST_LINK_BONUS;
           saveFields.push("totalSyncRewards");
           bonusGranted = true;
         } catch (err) {
@@ -251,7 +271,8 @@ class MinecraftBridgeService {
 
       // Perbarui timestamp terlebih dahulu sebelum distribusi mata uang
       link.lastSyncedAt = new Date();
-      link.totalSyncRewards = (Number(link.totalSyncRewards) || 0) + rewardFrags;
+      link.totalSyncRewards =
+        (Number(link.totalSyncRewards) || 0) + rewardFrags;
       await link.save({ fields: ["lastSyncedAt", "totalSyncRewards"] });
 
       await currency.reward("starFragments", { userId }, rewardFrags);

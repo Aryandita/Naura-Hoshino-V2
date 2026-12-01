@@ -119,13 +119,17 @@ function buildLavalinkStatus(musicManager, dot, online, offline) {
       const status = node.isConnected
         ? `${online} Online (Active)`
         : `${offline} Offline (Inactive)`;
-      nodeLines.push(`${dot} **${node.name || `Naura Node ${index}`}:** ${status}`);
+      nodeLines.push(
+        `${dot} **${node.name || `Naura Node ${index}`}:** ${status}`,
+      );
       index++;
     });
 
     return "\n" + nodeLines.join("\n");
   } catch (err) {
-    logger.debug(`[core:handlePing] Audio operation failed: ${err?.message || err}`);
+    logger.debug(
+      `[core:handlePing] Audio operation failed: ${err?.message || err}`,
+    );
     return `${offline} Error`;
   }
 }
@@ -152,7 +156,8 @@ async function handlePing(interaction, client, lang) {
   const loadingPayload = buildLoadingContainerV2({
     authorName: "Naura Latency Diagnostic",
     title: "Measuring Latency...",
-    loadingMessage: lang.PING_LOADING || "Contacting shards and Discord gateway...",
+    loadingMessage:
+      lang.PING_LOADING || "Contacting shards and Discord gateway...",
     footerText: `Preparing diagnostics for ${interaction.user.username}`,
     withBanner: true,
   });
@@ -169,7 +174,8 @@ async function handlePing(interaction, client, lang) {
     sent?.createdTimestamp && interaction?.createdTimestamp
       ? Math.max(0, sent.createdTimestamp - interaction.createdTimestamp)
       : 0;
-  const websocketLatency = client.ws?.ping != null ? Math.round(client.ws.ping) : 0;
+  const websocketLatency =
+    client.ws?.ping != null ? Math.round(client.ws.ping) : 0;
 
   // Measure event loop delay
   const loopStart = Date.now();
@@ -178,15 +184,27 @@ async function handlePing(interaction, client, lang) {
 
   // Check database connections
   const dbResult = await measureLatency(() => sequelize.query("SELECT 1"));
-  const dbPing = formatPingStatus(dbResult.success, dbResult.latency, online, offline);
+  const dbPing = formatPingStatus(
+    dbResult.success,
+    dbResult.latency,
+    online,
+    offline,
+  );
 
   // Check Redis cache
   let redisPing = `${offline} Offline`;
   try {
     const redisManager = require("../../../src/managers/redisManager");
     if (redisManager.client?.isReady) {
-      const redisResult = await measureLatency(() => redisManager.client.ping());
-      redisPing = formatPingStatus(redisResult.success, redisResult.latency, online, offline);
+      const redisResult = await measureLatency(() =>
+        redisManager.client.ping(),
+      );
+      redisPing = formatPingStatus(
+        redisResult.success,
+        redisResult.latency,
+        online,
+        offline,
+      );
     }
   } catch {
     redisPing = `${offline} Error`;
@@ -200,14 +218,24 @@ async function handlePing(interaction, client, lang) {
       const mongoResult = await measureLatency(() =>
         mongoose.connection.db.admin().ping(),
       );
-      mongoPing = formatPingStatus(mongoResult.success, mongoResult.latency, online, offline);
+      mongoPing = formatPingStatus(
+        mongoResult.success,
+        mongoResult.latency,
+        online,
+        offline,
+      );
     }
   } catch {
     mongoPing = `${offline} Error`;
   }
 
   // Check Lavalink nodes
-  const lavalinkStr = buildLavalinkStatus(client.musicManager, dot, online, offline);
+  const lavalinkStr = buildLavalinkStatus(
+    client.musicManager,
+    dot,
+    online,
+    offline,
+  );
 
   // Check external services in parallel
   const externalChecks = await Promise.all(

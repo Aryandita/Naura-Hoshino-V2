@@ -4,16 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profil Petualang | Naura OS</title>
-    <meta name="description" content="Profil petualang Naura Wilds: vitalitas, inventaris, pencapaian, statistik, dan riwayat perjalanan." />
+    <meta
+      name="description"
+      content="Profil petualang Naura Wilds: vitalitas, inventaris, pencapaian, statistik, dan riwayat perjalanan."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Profil petualang Naura Wilds: vitalitas, inventaris, pencapaian, statistik, dan riwayat perjalanan." />
+    <meta
+      property="og:description"
+      content="Profil petualang Naura Wilds: vitalitas, inventaris, pencapaian, statistik, dan riwayat perjalanan."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
-    <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
     <link rel="stylesheet" href="/src/css/naura-os.css" />
     <script src="/socket.io/socket.io.js"></script>
   </head>
@@ -23,15 +34,41 @@
     <div class="app-shell">
       <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-      <aside class="sidebar" id="sidebar" aria-label="Navigasi utama" role="navigation">
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="Navigasi utama"
+        role="navigation"
+      >
         <div class="sidebar-header">
           <div class="header-brand">
             <div class="header-brand-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-10 10c0 6.5 10 14 10 14s10-7.5 10-14a10 10 0 0 0-10-10z"/><path d="M12 6v4"/><path d="M12 14h.01"/></svg>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 2a10 10 0 0 0-10 10c0 6.5 10 14 10 14s10-7.5 10-14a10 10 0 0 0-10-10z"
+                />
+                <path d="M12 6v4" />
+                <path d="M12 14h.01" />
+              </svg>
             </div>
             <span class="header-brand-text">Naura Hoshino</span>
           </div>
-          <button type="button" class="btn btn-icon-only btn-ghost" id="sidebarCollapseBtn" aria-label="Toggle sidebar compact" title="Ciutkan Sidebar (Ctrl+B)">
+          <button
+            type="button"
+            class="btn btn-icon-only btn-ghost"
+            id="sidebarCollapseBtn"
+            aria-label="Toggle sidebar compact"
+            title="Ciutkan Sidebar (Ctrl+B)"
+          >
             <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
           </button>
         </div>
@@ -45,21 +82,32 @@
           <div class="nav-section">
             <span class="nav-section-title">Overview</span>
             <a href="/" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gauge-high"></i
+              ></span>
               <span class="nav-item-label">Dashboard</span>
             </a>
             <a href="/lounge" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--ui-primary);"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i
+                  class="fa-solid fa-wand-magic-sparkles"
+                  style="color: var(--ui-primary)"
+                ></i
+              ></span>
               <span class="nav-item-label">3D AI Lounge</span>
               <span class="nav-item-badge">31 Anim</span>
             </a>
             <a href="/status" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-signal"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-signal"></i
+              ></span>
               <span class="nav-item-label">Live Status</span>
               <span class="nav-item-badge">Live</span>
             </a>
             <a href="/feed" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-rss"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-rss"></i
+              ></span>
               <span class="nav-item-label">Activity Feed</span>
             </a>
           </div>
@@ -68,23 +116,33 @@
           <div class="nav-section">
             <span class="nav-section-title">Community</span>
             <a href="/leaderboard" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-trophy"></i
+              ></span>
               <span class="nav-item-label">Leaderboard</span>
             </a>
             <a href="/economy" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-coins"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-coins"></i
+              ></span>
               <span class="nav-item-label">Economy</span>
             </a>
             <a href="/clan" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-users-rays"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-users-rays"></i
+              ></span>
               <span class="nav-item-label">Sindikat & Klan</span>
             </a>
             <a href="/marketplace" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-shop"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-shop"></i
+              ></span>
               <span class="nav-item-label">Pasar Galaksi</span>
             </a>
             <a href="/topology" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-network-wired"></i
+              ></span>
               <span class="nav-item-label">Guild Topology</span>
             </a>
           </div>
@@ -93,19 +151,27 @@
           <div class="nav-section">
             <span class="nav-section-title">Media & Audio</span>
             <a href="/music" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-music"></i
+              ></span>
               <span class="nav-item-label">Music Hub</span>
             </a>
             <a href="/soundboard" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-sliders"></i
+              ></span>
               <span class="nav-item-label">Soundboard</span>
             </a>
             <a href="/jam" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-guitar"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-guitar"></i
+              ></span>
               <span class="nav-item-label">Jam Session</span>
             </a>
             <a href="/karaoke" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-microphone"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-microphone"></i
+              ></span>
               <span class="nav-item-label">Karaoke</span>
             </a>
           </div>
@@ -114,23 +180,33 @@
           <div class="nav-section">
             <span class="nav-section-title">Naura Wilds RPG</span>
             <a href="/world" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-earth-asia"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-earth-asia"></i
+              ></span>
               <span class="nav-item-label">World Map</span>
             </a>
             <a href="/survival-map" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-map"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-map"></i
+              ></span>
               <span class="nav-item-label">Survival Map</span>
             </a>
             <a href="/inventory" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-backpack"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-backpack"></i
+              ></span>
               <span class="nav-item-label">Tas & Ransel</span>
             </a>
             <a href="/arcade" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gamepad"></i
+              ></span>
               <span class="nav-item-label">Retro Arcade</span>
             </a>
             <a href="/activity" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-bolt"></i
+              ></span>
               <span class="nav-item-label">Activity Hub</span>
             </a>
           </div>
@@ -139,27 +215,39 @@
           <div class="nav-section">
             <span class="nav-section-title">Configuration</span>
             <a href="/settings" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gears"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gears"></i
+              ></span>
               <span class="nav-item-label">Settings</span>
             </a>
             <a href="/welcomer" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-palette"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-palette"></i
+              ></span>
               <span class="nav-item-label">Welcomer Card</span>
             </a>
             <a href="/builder" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-wand-magic-sparkles"></i
+              ></span>
               <span class="nav-item-label">Embed Builder</span>
             </a>
             <a href="/automations" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-robot"></i
+              ></span>
               <span class="nav-item-label">Automations</span>
             </a>
             <a href="/tickets" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-ticket"></i
+              ></span>
               <span class="nav-item-label">Tickets</span>
             </a>
             <a href="/admin" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-screwdriver-wrench"></i
+              ></span>
               <span class="nav-item-label">Admin God Mode</span>
             </a>
           </div>
@@ -167,29 +255,87 @@
           <!-- More -->
           <div class="nav-section">
             <span class="nav-section-title">More</span>
-            <a href="/profile" class="nav-item active" aria-current="page" style="color: var(--ui-primary);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--ui-primary);"><i class="fa-solid fa-id-card"></i></span>
-              <span class="nav-item-label" style="color: var(--ui-primary);">Profil Petualang</span>
+            <a
+              href="/profile"
+              class="nav-item active"
+              aria-current="page"
+              style="color: var(--ui-primary)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--ui-primary)"
+                ><i class="fa-solid fa-id-card"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--ui-primary)"
+                >Profil Petualang</span
+              >
             </a>
-            <a href="/achievements" class="nav-item" style="color: var(--color-warning);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--color-warning);"><i class="fa-solid fa-trophy"></i></span>
-              <span class="nav-item-label" style="color: var(--color-warning);">Ruang Trofi</span>
+            <a
+              href="/achievements"
+              class="nav-item"
+              style="color: var(--color-warning)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--color-warning)"
+                ><i class="fa-solid fa-trophy"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--color-warning)"
+                >Ruang Trofi</span
+              >
             </a>
-            <a href="/portfolio" class="nav-item" style="color: var(--color-success);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--color-success);"><i class="fa-solid fa-id-badge"></i></span>
-              <span class="nav-item-label" style="color: var(--color-success);">Creator Portfolio</span>
+            <a
+              href="/portfolio"
+              class="nav-item"
+              style="color: var(--color-success)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--color-success)"
+                ><i class="fa-solid fa-id-badge"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--color-success)"
+                >Creator Portfolio</span
+              >
             </a>
           </div>
         </nav>
 
         <div class="sidebar-footer">
-          <div class="sidebar-user" id="sidebarUser" role="button" tabindex="0" aria-label="Buka profil" onclick="window.location.href='/profile'">
-            <img src="/assets/core/avatar.png" alt="" class="sidebar-user-avatar" id="sidebarAvatar" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'" />
+          <div
+            class="sidebar-user"
+            id="sidebarUser"
+            role="button"
+            tabindex="0"
+            aria-label="Buka profil"
+            onclick="window.location.href = '/profile'"
+          >
+            <img
+              src="/assets/core/avatar.png"
+              alt=""
+              class="sidebar-user-avatar"
+              id="sidebarAvatar"
+              onerror="
+                this.src =
+                  'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'
+              "
+            />
             <div class="sidebar-user-info">
               <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
-              <div class="sidebar-user-role" id="sidebarUserRole">Klik untuk login</div>
+              <div class="sidebar-user-role" id="sidebarUserRole">
+                Klik untuk login
+              </div>
             </div>
-            <a href="/login?redirect=/profile" title="Login Akun" class="sidebar-login-link" id="sidebarLoginBtn" aria-label="Login dengan Discord">
+            <a
+              href="/login?redirect=/profile"
+              title="Login Akun"
+              class="sidebar-login-link"
+              id="sidebarLoginBtn"
+              aria-label="Login dengan Discord"
+            >
               <i class="fa-brands fa-discord" aria-hidden="true"></i>
             </a>
           </div>
@@ -199,7 +345,14 @@
       <main class="main-content" role="main">
         <header class="app-header" role="banner">
           <div class="header-left">
-            <button type="button" class="btn btn-icon-only btn-ghost" id="hamburgerBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost"
+              id="hamburgerBtn"
+              aria-label="Buka menu navigasi"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            >
               <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
             <div>
@@ -213,21 +366,53 @@
           </div>
 
           <div class="header-right">
-            <button type="button" class="btn btn-icon-only btn-ghost tooltip" id="themeToggle" data-tooltip="Ganti Tema (T)" aria-label="Ganti Tema">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost tooltip"
+              id="themeToggle"
+              data-tooltip="Ganti Tema (T)"
+              aria-label="Ganti Tema"
+            >
               <i class="fa-solid fa-palette" aria-hidden="true"></i>
             </button>
-            <button type="button" class="btn btn-icon-only btn-ghost tooltip" id="densityToggle" data-tooltip="Ganti Densitas" aria-label="Ganti Densitas">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost tooltip"
+              id="densityToggle"
+              data-tooltip="Ganti Densitas"
+              aria-label="Ganti Densitas"
+            >
               <i class="fa-solid fa-grip-lines" aria-hidden="true"></i>
             </button>
-            <div class="wallet-badge" id="headerWallet" title="Naura Coins" role="status" aria-live="polite">
+            <div
+              class="wallet-badge"
+              id="headerWallet"
+              title="Naura Coins"
+              role="status"
+              aria-live="polite"
+            >
               <i class="fa-solid fa-coins" aria-hidden="true"></i>
               <span id="walletAmount">0</span>
             </div>
-            <a href="/auth/discord" class="btn btn-primary btn-sm" id="headerAuthBtn" title="Login dengan Discord">
+            <a
+              href="/auth/discord"
+              class="btn btn-primary btn-sm"
+              id="headerAuthBtn"
+              title="Login dengan Discord"
+            >
               <i class="fa-brands fa-discord" aria-hidden="true"></i>
               <span id="headerAuthLabel">Login</span>
             </a>
-            <img src="/assets/core/avatar.png" alt="" class="header-avatar" id="headerAvatar" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'" />
+            <img
+              src="/assets/core/avatar.png"
+              alt=""
+              class="header-avatar"
+              id="headerAvatar"
+              onerror="
+                this.src =
+                  'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'
+              "
+            />
           </div>
         </header>
 
@@ -235,78 +420,277 @@
           <div class="page-header-bar animate-slide-up">
             <div>
               <h1 class="page-heading">
-                <span class="page-heading-icon" style="background: var(--ui-primary-glow); border: 1px solid var(--hairline-brand);">
-                  <i class="fa-solid fa-id-card" style="color: var(--ui-primary);"></i>
+                <span
+                  class="page-heading-icon"
+                  style="
+                    background: var(--ui-primary-glow);
+                    border: 1px solid var(--hairline-brand);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-id-card"
+                    style="color: var(--ui-primary)"
+                  ></i>
                 </span>
                 Profil Petualang
               </h1>
-              <p class="page-sub">Vitalitas, Inventaris, Pencapaian, Statistik, & Riwayat Perjalanan</p>
+              <p class="page-sub">
+                Vitalitas, Inventaris, Pencapaian, Statistik, & Riwayat
+                Perjalanan
+              </p>
             </div>
-            <div style="display:flex; align-items:center; gap:var(--space-3); flex-shrink:0;">
-              <div style="display:flex; gap:var(--space-2);">
-                <button type="button" class="btn btn-ghost btn-sm" id="profileBtnRefresh" aria-label="Segarkan profil">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: var(--space-3);
+                flex-shrink: 0;
+              "
+            >
+              <div style="display: flex; gap: var(--space-2)">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  id="profileBtnRefresh"
+                  aria-label="Segarkan profil"
+                >
                   <i class="fa-solid fa-rotate" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="btn btn-primary btn-sm" id="profileBtnEdit" aria-label="Edit profil">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  id="profileBtnEdit"
+                  aria-label="Edit profil"
+                >
                   <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
                 </button>
               </div>
-              <div style="width:36px; height:36px; border-radius:var(--radius-full); background:var(--ui-primary-glow); border:1px solid var(--hairline-brand); display:flex; align-items:center; justify-content:center;">
-                <span style="width:10px; height:10px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 10px var(--ui-primary-glow); animation:badge-pulse 2s var(--ease-in-out) infinite;"></span>
+              <div
+                style="
+                  width: 36px;
+                  height: 36px;
+                  border-radius: var(--radius-full);
+                  background: var(--ui-primary-glow);
+                  border: 1px solid var(--hairline-brand);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <span
+                  style="
+                    width: 10px;
+                    height: 10px;
+                    border-radius: var(--radius-full);
+                    background: var(--ui-primary);
+                    box-shadow: 0 0 10px var(--ui-primary-glow);
+                    animation: badge-pulse 2s var(--ease-in-out) infinite;
+                  "
+                ></span>
               </div>
             </div>
           </div>
 
           <!-- Profile Header Card -->
-          <section aria-labelledby="profileHeaderTitle" class="animate-slide-up stagger-1" style="margin-top:var(--space-6);">
-            <article class="card" style="background:linear-gradient(135deg, var(--bg-layer) 0%, var(--bg-elevated) 100%); border-color:var(--hairline-brand); overflow:hidden;">
-              <div style="position:absolute; top:0; left:0; right:0; height:6px; background:linear-gradient(90deg, var(--ui-primary), var(--accent-cyan), var(--color-success));"></div>
-              <div style="padding:var(--space-6); display:grid; grid-template-columns:180px 1fr auto; gap:var(--space-6); align-items:start;">
+          <section
+            aria-labelledby="profileHeaderTitle"
+            class="animate-slide-up stagger-1"
+            style="margin-top: var(--space-6)"
+          >
+            <article
+              class="card"
+              style="
+                background: linear-gradient(
+                  135deg,
+                  var(--bg-layer) 0%,
+                  var(--bg-elevated) 100%
+                );
+                border-color: var(--hairline-brand);
+                overflow: hidden;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  top: 0;
+                  left: 0;
+                  right: 0;
+                  height: 6px;
+                  background: linear-gradient(
+                    90deg,
+                    var(--ui-primary),
+                    var(--accent-cyan),
+                    var(--color-success)
+                  );
+                "
+              ></div>
+              <div
+                style="
+                  padding: var(--space-6);
+                  display: grid;
+                  grid-template-columns: 180px 1fr auto;
+                  gap: var(--space-6);
+                  align-items: start;
+                "
+              >
                 <!-- Avatar -->
-                <div style="display:flex; flex-direction:column; align-items:center; gap:var(--space-3);">
-                  <div class="profile-avatar-wrapper" style="position:relative; width:140px; height:140px;">
-                    <img id="profileAvatar" src="/assets/core/avatar.png" alt="" style="width:100%; height:100%; border-radius:var(--radius-2xl); border:3px solid var(--hairline-brand); object-fit:cover; box-shadow:0 0 32px var(--ui-primary-glow);" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 140 140%22><circle cx=%2270%22 cy=%2270%22 r=%2270%22 fill=%22%23f472b6%22/><text x=%2270%22 y=%2285%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2256%22>N</text></svg>'" />
-                    <button type="button" class="btn btn-icon-only btn-primary" id="profileBtnChangeAvatar" aria-label="Ganti avatar" style="position:absolute; bottom:var(--space-2); right:var(--space-2); width:40px; height:40px; box-shadow:0 4px 16px var(--ui-primary-glow);">
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: var(--space-3);
+                  "
+                >
+                  <div
+                    class="profile-avatar-wrapper"
+                    style="position: relative; width: 140px; height: 140px"
+                  >
+                    <img
+                      id="profileAvatar"
+                      src="/assets/core/avatar.png"
+                      alt=""
+                      style="
+                        width: 100%;
+                        height: 100%;
+                        border-radius: var(--radius-2xl);
+                        border: 3px solid var(--hairline-brand);
+                        object-fit: cover;
+                        box-shadow: 0 0 32px var(--ui-primary-glow);
+                      "
+                      onerror="
+                        this.src =
+                          'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 140 140%22><circle cx=%2270%22 cy=%2270%22 r=%2270%22 fill=%22%23f472b6%22/><text x=%2270%22 y=%2285%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2256%22>N</text></svg>'
+                      "
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-icon-only btn-primary"
+                      id="profileBtnChangeAvatar"
+                      aria-label="Ganti avatar"
+                      style="
+                        position: absolute;
+                        bottom: var(--space-2);
+                        right: var(--space-2);
+                        width: 40px;
+                        height: 40px;
+                        box-shadow: 0 4px 16px var(--ui-primary-glow);
+                      "
+                    >
                       <i class="fa-solid fa-camera" aria-hidden="true"></i>
                     </button>
                   </div>
-                  <div style="display:flex; flex-direction:column; align-items:center; gap:var(--space-1); text-align:center;">
-                    <h2 id="profileName" style="font-family:var(--font-heading); font-size:var(--text-h2); font-weight:700; color:var(--ink);">Petualang</h2>
-                    <div id="profileTag" style="font-size:var(--text-sm); color:var(--text-muted); font-family:var(--font-mono);">#0000</div>
-                    <div style="display:flex; gap:var(--space-2); margin-top:var(--space-2);" id="profileBadges">
-                      <span class="badge badge-primary" style="font-size:var(--text-xs);">Petualang Baru</span>
-                      <span class="badge badge-info" style="font-size:var(--text-xs);">Level 1</span>
+                  <div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: var(--space-1);
+                      text-align: center;
+                    "
+                  >
+                    <h2
+                      id="profileName"
+                      style="
+                        font-family: var(--font-heading);
+                        font-size: var(--text-h2);
+                        font-weight: 700;
+                        color: var(--ink);
+                      "
+                    >
+                      Petualang
+                    </h2>
+                    <div
+                      id="profileTag"
+                      style="
+                        font-size: var(--text-sm);
+                        color: var(--text-muted);
+                        font-family: var(--font-mono);
+                      "
+                    >
+                      #0000
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        gap: var(--space-2);
+                        margin-top: var(--space-2);
+                      "
+                      id="profileBadges"
+                    >
+                      <span
+                        class="badge badge-primary"
+                        style="font-size: var(--text-xs)"
+                        >Petualang Baru</span
+                      >
+                      <span
+                        class="badge badge-info"
+                        style="font-size: var(--text-xs)"
+                        >Level 1</span
+                      >
                     </div>
                   </div>
-                  <div style="display:flex; gap:var(--space-2); margin-top:var(--space-2);">
-                    <button type="button" class="btn btn-primary btn-sm" id="profileBtnViewPortfolio">
-                      <i class="fa-solid fa-id-badge" aria-hidden="true"></i> Portfolio
+                  <div
+                    style="
+                      display: flex;
+                      gap: var(--space-2);
+                      margin-top: var(--space-2);
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      id="profileBtnViewPortfolio"
+                    >
+                      <i class="fa-solid fa-id-badge" aria-hidden="true"></i>
+                      Portfolio
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="profileBtnShare">
-                      <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Bagikan
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      id="profileBtnShare"
+                    >
+                      <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                      Bagikan
                     </button>
                   </div>
                 </div>
 
                 <!-- Main Info -->
-                <div style="min-width:0;">
-                  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:var(--space-4); margin-bottom:var(--space-6);">
-                    <div class="stat-card" style="padding:var(--space-4);">
+                <div style="min-width: 0">
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: repeat(
+                        auto-fit,
+                        minmax(200px, 1fr)
+                      );
+                      gap: var(--space-4);
+                      margin-bottom: var(--space-6);
+                    "
+                  >
+                    <div class="stat-card" style="padding: var(--space-4)">
                       <div class="stat-label">Level</div>
-                      <div class="stat-value" id="profileLevel" style="font-size:clamp(2rem, 5vw, 3rem);">1</div>
+                      <div
+                        class="stat-value"
+                        id="profileLevel"
+                        style="font-size: clamp(2rem, 5vw, 3rem)"
+                      >
+                        1
+                      </div>
                       <div class="stat-delta" id="profileXp">0 / 100 XP</div>
                     </div>
-                    <div class="stat-card" style="padding:var(--space-4);">
+                    <div class="stat-card" style="padding: var(--space-4)">
                       <div class="stat-label">Total XP</div>
                       <div class="stat-value" id="profileTotalXp">0</div>
                       <div class="stat-delta">XP kumulatif</div>
                     </div>
-                    <div class="stat-card" style="padding:var(--space-4);">
+                    <div class="stat-card" style="padding: var(--space-4)">
                       <div class="stat-label">Hari Aktif</div>
                       <div class="stat-value" id="profileDaysActive">0</div>
                       <div class="stat-delta">Sejak bergabung</div>
                     </div>
-                    <div class="stat-card" style="padding:var(--space-4);">
+                    <div class="stat-card" style="padding: var(--space-4)">
                       <div class="stat-label">Peringkat Global</div>
                       <div class="stat-value" id="profileGlobalRank">#-</div>
                       <div class="stat-delta">Leaderboard</div>
@@ -314,91 +698,254 @@
                   </div>
 
                   <!-- Vitals -->
-                  <div style="margin-bottom:var(--space-6);">
-                    <h3 style="font-family:var(--font-heading); font-size:var(--text-sm); font-weight:600; color:var(--text-primary); margin-bottom:var(--space-3); display:flex; align-items:center; gap:var(--space-2);">
-                      <i class="fa-solid fa-heart-pulse" style="color:var(--color-success);"></i> Vitalitas
+                  <div style="margin-bottom: var(--space-6)">
+                    <h3
+                      style="
+                        font-family: var(--font-heading);
+                        font-size: var(--text-sm);
+                        font-weight: 600;
+                        color: var(--text-primary);
+                        margin-bottom: var(--space-3);
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-2);
+                      "
+                    >
+                      <i
+                        class="fa-solid fa-heart-pulse"
+                        style="color: var(--color-success)"
+                      ></i>
+                      Vitalitas
                     </h3>
-                    <div class="vitals-group" style="display:flex; flex-direction:column; gap:var(--space-3);">
+                    <div
+                      class="vitals-group"
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: var(--space-3);
+                      "
+                    >
                       <div class="vital-row">
                         <div class="vital-icon" aria-hidden="true">❤️</div>
                         <div class="vital-label">HP</div>
-                        <div class="vital-bar-track" style="flex:1;">
-                          <div class="vital-bar-fill" id="profileVitalHp" style="width:100%; background:linear-gradient(90deg, var(--color-success), #6ee7b7);"></div>
+                        <div class="vital-bar-track" style="flex: 1">
+                          <div
+                            class="vital-bar-fill"
+                            id="profileVitalHp"
+                            style="
+                              width: 100%;
+                              background: linear-gradient(
+                                90deg,
+                                var(--color-success),
+                                #6ee7b7
+                              );
+                            "
+                          ></div>
                         </div>
-                        <div class="vital-value" id="profileVitalHpVal">100%</div>
+                        <div class="vital-value" id="profileVitalHpVal">
+                          100%
+                        </div>
                       </div>
                       <div class="vital-row">
                         <div class="vital-icon" aria-hidden="true">💧</div>
                         <div class="vital-label">Hidrasi</div>
-                        <div class="vital-bar-track" style="flex:1;">
-                          <div class="vital-bar-fill" id="profileVitalHydration" style="width:100%; background:linear-gradient(90deg, var(--accent-cyan), #67e8f9);"></div>
+                        <div class="vital-bar-track" style="flex: 1">
+                          <div
+                            class="vital-bar-fill"
+                            id="profileVitalHydration"
+                            style="
+                              width: 100%;
+                              background: linear-gradient(
+                                90deg,
+                                var(--accent-cyan),
+                                #67e8f9
+                              );
+                            "
+                          ></div>
                         </div>
-                        <div class="vital-value" id="profileVitalHydrationVal">100%</div>
+                        <div class="vital-value" id="profileVitalHydrationVal">
+                          100%
+                        </div>
                       </div>
                       <div class="vital-row">
                         <div class="vital-icon" aria-hidden="true">🍖</div>
                         <div class="vital-label">Kenyang</div>
-                        <div class="vital-bar-track" style="flex:1;">
-                          <div class="vital-bar-fill" id="profileVitalSatiation" style="width:100%; background:linear-gradient(90deg, var(--color-warning), #fcd34d);"></div>
+                        <div class="vital-bar-track" style="flex: 1">
+                          <div
+                            class="vital-bar-fill"
+                            id="profileVitalSatiation"
+                            style="
+                              width: 100%;
+                              background: linear-gradient(
+                                90deg,
+                                var(--color-warning),
+                                #fcd34d
+                              );
+                            "
+                          ></div>
                         </div>
-                        <div class="vital-value" id="profileVitalSatiationVal">100%</div>
+                        <div class="vital-value" id="profileVitalSatiationVal">
+                          100%
+                        </div>
                       </div>
                       <div class="vital-row">
                         <div class="vital-icon" aria-hidden="true">⚡</div>
                         <div class="vital-label">Energi</div>
-                        <div class="vital-bar-track" style="flex:1;">
-                          <div class="vital-bar-fill" id="profileVitalEnergy" style="width:100%; background:linear-gradient(90deg, var(--color-maintenance), #c4b5fd);"></div>
+                        <div class="vital-bar-track" style="flex: 1">
+                          <div
+                            class="vital-bar-fill"
+                            id="profileVitalEnergy"
+                            style="
+                              width: 100%;
+                              background: linear-gradient(
+                                90deg,
+                                var(--color-maintenance),
+                                #c4b5fd
+                              );
+                            "
+                          ></div>
                         </div>
-                        <div class="vital-value" id="profileVitalEnergyVal">100%</div>
+                        <div class="vital-value" id="profileVitalEnergyVal">
+                          100%
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   <!-- Currencies -->
-                  <div style="margin-bottom:var(--space-6);">
-                    <h3 style="font-family:var(--font-heading); font-size:var(--text-sm); font-weight:600; color:var(--text-primary); margin-bottom:var(--space-3); display:flex; align-items:center; gap:var(--space-2);">
-                      <i class="fa-solid fa-coins" style="color:var(--color-warning);"></i> Mata Uang
+                  <div style="margin-bottom: var(--space-6)">
+                    <h3
+                      style="
+                        font-family: var(--font-heading);
+                        font-size: var(--text-sm);
+                        font-weight: 600;
+                        color: var(--text-primary);
+                        margin-bottom: var(--space-3);
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-2);
+                      "
+                    >
+                      <i
+                        class="fa-solid fa-coins"
+                        style="color: var(--color-warning)"
+                      ></i>
+                      Mata Uang
                     </h3>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:var(--space-3);">
-                      <div class="stat-card" style="padding:var(--space-3); text-align:center;">
+                    <div
+                      style="
+                        display: grid;
+                        grid-template-columns: repeat(
+                          auto-fit,
+                          minmax(140px, 1fr)
+                        );
+                        gap: var(--space-3);
+                      "
+                    >
+                      <div
+                        class="stat-card"
+                        style="padding: var(--space-3); text-align: center"
+                      >
                         <div class="stat-label">NC</div>
-                        <div class="stat-value text-warning" id="profileNC">0</div>
+                        <div class="stat-value text-warning" id="profileNC">
+                          0
+                        </div>
                       </div>
-                      <div class="stat-card" style="padding:var(--space-3); text-align:center;">
+                      <div
+                        class="stat-card"
+                        style="padding: var(--space-3); text-align: center"
+                      >
                         <div class="stat-label">Bank</div>
-                        <div class="stat-value text-success" id="profileBank">0</div>
+                        <div class="stat-value text-success" id="profileBank">
+                          0
+                        </div>
                       </div>
-                      <div class="stat-card" style="padding:var(--space-3); text-align:center;">
+                      <div
+                        class="stat-card"
+                        style="padding: var(--space-3); text-align: center"
+                      >
                         <div class="stat-label">VP</div>
-                        <div class="stat-value" style="color:var(--premium-voter);" id="profileVP">0</div>
+                        <div
+                          class="stat-value"
+                          style="color: var(--premium-voter)"
+                          id="profileVP"
+                        >
+                          0
+                        </div>
                       </div>
-                      <div class="stat-card" style="padding:var(--space-3); text-align:center;">
+                      <div
+                        class="stat-card"
+                        style="padding: var(--space-3); text-align: center"
+                      >
                         <div class="stat-label">BP</div>
-                        <div class="stat-value" style="color:var(--premium-friends);" id="profileBP">0</div>
+                        <div
+                          class="stat-value"
+                          style="color: var(--premium-friends)"
+                          id="profileBP"
+                        >
+                          0
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <!-- Sidebar Actions -->
-                <div style="display:flex; flex-direction:column; gap:var(--space-2); min-width:160px;">
-                  <button type="button" class="btn btn-primary" id="profileBtnDaily">
-                    <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Daily Reward
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: var(--space-2);
+                    min-width: 160px;
+                  "
+                >
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="profileBtnDaily"
+                  >
+                    <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+                    Daily Reward
                   </button>
-                  <button type="button" class="btn btn-ghost" id="profileBtnWork">
-                    <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Work
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="profileBtnWork"
+                  >
+                    <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                    Work
                   </button>
-                  <button type="button" class="btn btn-ghost" id="profileBtnInventory">
-                    <i class="fa-solid fa-backpack" aria-hidden="true"></i> Inventaris
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="profileBtnInventory"
+                  >
+                    <i class="fa-solid fa-backpack" aria-hidden="true"></i>
+                    Inventaris
                   </button>
-                  <button type="button" class="btn btn-ghost" id="profileBtnSkills">
-                    <i class="fa-solid fa-star" aria-hidden="true"></i> Keterampilan
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="profileBtnSkills"
+                  >
+                    <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    Keterampilan
                   </button>
-                  <button type="button" class="btn btn-ghost" id="profileBtnClan">
-                    <i class="fa-solid fa-users-rays" aria-hidden="true"></i> Klan
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="profileBtnClan"
+                  >
+                    <i class="fa-solid fa-users-rays" aria-hidden="true"></i>
+                    Klan
                   </button>
-                  <button type="button" class="btn btn-ghost" id="profileBtnSettings">
-                    <i class="fa-solid fa-gears" aria-hidden="true"></i> Pengaturan
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="profileBtnSettings"
+                  >
+                    <i class="fa-solid fa-gears" aria-hidden="true"></i>
+                    Pengaturan
                   </button>
                 </div>
               </div>
@@ -406,38 +953,231 @@
           </section>
 
           <!-- Tabs Section -->
-          <section aria-labelledby="profileTabsTitle" class="animate-slide-up stagger-2" style="margin-top:var(--space-6);">
-            <div class="card" style="overflow:hidden;">
-              <div style="display:flex; border-bottom:1px solid var(--hairline); overflow-x:auto; scrollbar-width:thin;" role="tablist" aria-label="Tab profil">
-                <button type="button" role="tab" aria-selected="true" class="btn btn-ghost profile-tab-btn active" data-tab="inventory" style="padding:var(--space-3) var(--space-5); border-radius:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; font-size:var(--text-sm); font-weight:500; color:var(--text-secondary); transition:all var(--spring-gentle);">
-                  <i class="fa-solid fa-backpack" aria-hidden="true" style="margin-right:var(--space-2);"></i> Inventaris
+          <section
+            aria-labelledby="profileTabsTitle"
+            class="animate-slide-up stagger-2"
+            style="margin-top: var(--space-6)"
+          >
+            <div class="card" style="overflow: hidden">
+              <div
+                style="
+                  display: flex;
+                  border-bottom: 1px solid var(--hairline);
+                  overflow-x: auto;
+                  scrollbar-width: thin;
+                "
+                role="tablist"
+                aria-label="Tab profil"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  class="btn btn-ghost profile-tab-btn active"
+                  data-tab="inventory"
+                  style="
+                    padding: var(--space-3) var(--space-5);
+                    border-radius: 0;
+                    border-bottom: 2px solid transparent;
+                    margin-bottom: -1px;
+                    white-space: nowrap;
+                    font-size: var(--text-sm);
+                    font-weight: 500;
+                    color: var(--text-secondary);
+                    transition: all var(--spring-gentle);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-backpack"
+                    aria-hidden="true"
+                    style="margin-right: var(--space-2)"
+                  ></i>
+                  Inventaris
                 </button>
-                <button type="button" role="tab" aria-selected="false" class="btn btn-ghost profile-tab-btn" data-tab="achievements" style="padding:var(--space-3) var(--space-5); border-radius:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; font-size:var(--text-sm); font-weight:500; color:var(--text-secondary); transition:all var(--spring-gentle);">
-                  <i class="fa-solid fa-trophy" aria-hidden="true" style="margin-right:var(--space-2);"></i> Pencapaian
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="btn btn-ghost profile-tab-btn"
+                  data-tab="achievements"
+                  style="
+                    padding: var(--space-3) var(--space-5);
+                    border-radius: 0;
+                    border-bottom: 2px solid transparent;
+                    margin-bottom: -1px;
+                    white-space: nowrap;
+                    font-size: var(--text-sm);
+                    font-weight: 500;
+                    color: var(--text-secondary);
+                    transition: all var(--spring-gentle);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-trophy"
+                    aria-hidden="true"
+                    style="margin-right: var(--space-2)"
+                  ></i>
+                  Pencapaian
                 </button>
-                <button type="button" role="tab" aria-selected="false" class="btn btn-ghost profile-tab-btn" data-tab="stats" style="padding:var(--space-3) var(--space-5); border-radius:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; font-size:var(--text-sm); font-weight:500; color:var(--text-secondary); transition:all var(--spring-gentle);">
-                  <i class="fa-solid fa-chart-bar" aria-hidden="true" style="margin-right:var(--space-2);"></i> Statistik
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="btn btn-ghost profile-tab-btn"
+                  data-tab="stats"
+                  style="
+                    padding: var(--space-3) var(--space-5);
+                    border-radius: 0;
+                    border-bottom: 2px solid transparent;
+                    margin-bottom: -1px;
+                    white-space: nowrap;
+                    font-size: var(--text-sm);
+                    font-weight: 500;
+                    color: var(--text-secondary);
+                    transition: all var(--spring-gentle);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-chart-bar"
+                    aria-hidden="true"
+                    style="margin-right: var(--space-2)"
+                  ></i>
+                  Statistik
                 </button>
-                <button type="button" role="tab" aria-selected="false" class="btn btn-ghost profile-tab-btn" data-tab="history" style="padding:var(--space-3) var(--space-5); border-radius:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; font-size:var(--text-sm); font-weight:500; color:var(--text-secondary); transition:all var(--spring-gentle);">
-                  <i class="fa-solid fa-clock-rotate-left" aria-hidden="true" style="margin-right:var(--space-2);"></i> Riwayat
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="btn btn-ghost profile-tab-btn"
+                  data-tab="history"
+                  style="
+                    padding: var(--space-3) var(--space-5);
+                    border-radius: 0;
+                    border-bottom: 2px solid transparent;
+                    margin-bottom: -1px;
+                    white-space: nowrap;
+                    font-size: var(--text-sm);
+                    font-weight: 500;
+                    color: var(--text-secondary);
+                    transition: all var(--spring-gentle);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-clock-rotate-left"
+                    aria-hidden="true"
+                    style="margin-right: var(--space-2)"
+                  ></i>
+                  Riwayat
                 </button>
-                <button type="button" role="tab" aria-selected="false" class="btn btn-ghost profile-tab-btn" data-tab="skills" style="padding:var(--space-3) var(--space-5); border-radius:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; font-size:var(--text-sm); font-weight:500; color:var(--text-secondary); transition:all var(--spring-gentle);">
-                  <i class="fa-solid fa-star" aria-hidden="true" style="margin-right:var(--space-2);"></i> Keterampilan
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="btn btn-ghost profile-tab-btn"
+                  data-tab="skills"
+                  style="
+                    padding: var(--space-3) var(--space-5);
+                    border-radius: 0;
+                    border-bottom: 2px solid transparent;
+                    margin-bottom: -1px;
+                    white-space: nowrap;
+                    font-size: var(--text-sm);
+                    font-weight: 500;
+                    color: var(--text-secondary);
+                    transition: all var(--spring-gentle);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-star"
+                    aria-hidden="true"
+                    style="margin-right: var(--space-2)"
+                  ></i>
+                  Keterampilan
                 </button>
-                <button type="button" role="tab" aria-selected="false" class="btn btn-ghost profile-tab-btn" data-tab="clan" style="padding:var(--space-3) var(--space-5); border-radius:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; font-size:var(--text-sm); font-weight:500; color:var(--text-secondary); transition:all var(--spring-gentle);">
-                  <i class="fa-solid fa-users-rays" aria-hidden="true" style="margin-right:var(--space-2);"></i> Klan
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="btn btn-ghost profile-tab-btn"
+                  data-tab="clan"
+                  style="
+                    padding: var(--space-3) var(--space-5);
+                    border-radius: 0;
+                    border-bottom: 2px solid transparent;
+                    margin-bottom: -1px;
+                    white-space: nowrap;
+                    font-size: var(--text-sm);
+                    font-weight: 500;
+                    color: var(--text-secondary);
+                    transition: all var(--spring-gentle);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-users-rays"
+                    aria-hidden="true"
+                    style="margin-right: var(--space-2)"
+                  ></i>
+                  Klan
                 </button>
               </div>
 
               <!-- Inventory Tab -->
-              <div role="tabpanel" id="tab-inventory" class="profile-tab-panel" style="display:block; animation:fade-in var(--spring-gentle); padding:var(--space-6);">
-                <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); flex-wrap:wrap; gap:var(--space-3);">
-                  <h3 style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                    <i class="fa-solid fa-backpack" style="color:var(--ui-primary);"></i> Tas & Ransel
+              <div
+                role="tabpanel"
+                id="tab-inventory"
+                class="profile-tab-panel"
+                style="
+                  display: block;
+                  animation: fade-in var(--spring-gentle);
+                  padding: var(--space-6);
+                "
+              >
+                <header
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: var(--space-4);
+                    flex-wrap: wrap;
+                    gap: var(--space-3);
+                  "
+                >
+                  <h3
+                    style="
+                      font-family: var(--font-heading);
+                      font-size: var(--text-h3);
+                      font-weight: 600;
+                      color: var(--ink);
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-backpack"
+                      style="color: var(--ui-primary)"
+                    ></i>
+                    Tas & Ransel
                   </h3>
-                  <div style="display:flex; gap:var(--space-2);">
-                    <input type="text" id="invSearch" placeholder="Cari item&hellip;" class="form-input" style="width:200px; padding:var(--space-1) var(--space-3); font-size:var(--text-xs);" aria-label="Cari item">
-                    <select id="invFilter" class="form-select" style="width:auto; min-width:160px;" aria-label="Filter item">
+                  <div style="display: flex; gap: var(--space-2)">
+                    <input
+                      type="text"
+                      id="invSearch"
+                      placeholder="Cari item&hellip;"
+                      class="form-input"
+                      style="
+                        width: 200px;
+                        padding: var(--space-1) var(--space-3);
+                        font-size: var(--text-xs);
+                      "
+                      aria-label="Cari item"
+                    />
+                    <select
+                      id="invFilter"
+                      class="form-select"
+                      style="width: auto; min-width: 160px"
+                      aria-label="Filter item"
+                    >
                       <option value="all">Semua</option>
                       <option value="consumable">Konsumsi</option>
                       <option value="equipment">Peralatan</option>
@@ -445,7 +1185,12 @@
                       <option value="quest">Quest</option>
                       <option value="special">Khusus</option>
                     </select>
-                    <select id="invSort" class="form-select" style="width:auto; min-width:140px;" aria-label="Urutkan">
+                    <select
+                      id="invSort"
+                      class="form-select"
+                      style="width: auto; min-width: 140px"
+                      aria-label="Urutkan"
+                    >
                       <option value="name">Nama A-Z</option>
                       <option value="quantity">Jumlah</option>
                       <option value="rarity">Kelangkaan</option>
@@ -453,36 +1198,84 @@
                     </select>
                   </div>
                 </header>
-                <div class="card" style="overflow:hidden;">
-                  <div style="overflow-x:auto;">
-                    <table class="data-table" style="width:100%; min-width:700px;">
+                <div class="card" style="overflow: hidden">
+                  <div style="overflow-x: auto">
+                    <table
+                      class="data-table"
+                      style="width: 100%; min-width: 700px"
+                    >
                       <thead>
                         <tr>
-                          <th scope="col" style="width:60px;">Item</th>
+                          <th scope="col" style="width: 60px">Item</th>
                           <th scope="col">Nama</th>
-                          <th scope="col" style="width:100px;">Tipe</th>
-                          <th scope="col" style="width:100px;">Kelangkaan</th>
-                          <th scope="col" style="width:100px;">Jumlah</th>
-                          <th scope="col" style="width:120px;">Nilai/Unit</th>
-                          <th scope="col" style="width:100px;">Total</th>
-                          <th scope="col" style="width:100px;">Aksi</th>
+                          <th scope="col" style="width: 100px">Tipe</th>
+                          <th scope="col" style="width: 100px">Kelangkaan</th>
+                          <th scope="col" style="width: 100px">Jumlah</th>
+                          <th scope="col" style="width: 120px">Nilai/Unit</th>
+                          <th scope="col" style="width: 100px">Total</th>
+                          <th scope="col" style="width: 100px">Aksi</th>
                         </tr>
                       </thead>
                       <tbody id="inventoryTable">
                         <tr>
-                          <td colspan="8" style="text-align:center; padding:var(--space-8); color:var(--text-muted);">Memuat inventaris&hellip;</td>
+                          <td
+                            colspan="8"
+                            style="
+                              text-align: center;
+                              padding: var(--space-8);
+                              color: var(--text-muted);
+                            "
+                          >
+                            Memuat inventaris&hellip;
+                          </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
-                  <div class="card-footer" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3);">
-                    <div style="font-size:var(--text-sm); color:var(--text-muted);" id="invSummary">0 item · 0 slot digunakan</div>
-                    <div style="display:flex; gap:var(--space-2);" id="invPagination">
-                      <button type="button" class="btn btn-ghost btn-sm" disabled aria-label="Halaman sebelumnya">
-                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                  <div
+                    class="card-footer"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                      flex-wrap: wrap;
+                      gap: var(--space-3);
+                    "
+                  >
+                    <div
+                      style="
+                        font-size: var(--text-sm);
+                        color: var(--text-muted);
+                      "
+                      id="invSummary"
+                    >
+                      0 item · 0 slot digunakan
+                    </div>
+                    <div
+                      style="display: flex; gap: var(--space-2)"
+                      id="invPagination"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        disabled
+                        aria-label="Halaman sebelumnya"
+                      >
+                        <i
+                          class="fa-solid fa-chevron-left"
+                          aria-hidden="true"
+                        ></i>
                       </button>
-                      <button type="button" class="btn btn-ghost btn-sm" disabled aria-label="Halaman berikutnya">
-                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        disabled
+                        aria-label="Halaman berikutnya"
+                      >
+                        <i
+                          class="fa-solid fa-chevron-right"
+                          aria-hidden="true"
+                        ></i>
                       </button>
                     </div>
                   </div>
@@ -490,13 +1283,50 @@
               </div>
 
               <!-- Achievements Tab -->
-              <div role="tabpanel" id="tab-achievements" class="profile-tab-panel" style="display:none; animation:fade-in var(--spring-gentle); padding:var(--space-6);">
-                <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); flex-wrap:wrap; gap:var(--space-3);">
-                  <h3 style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                    <i class="fa-solid fa-trophy" style="color:var(--color-warning);"></i> Pencapaian
+              <div
+                role="tabpanel"
+                id="tab-achievements"
+                class="profile-tab-panel"
+                style="
+                  display: none;
+                  animation: fade-in var(--spring-gentle);
+                  padding: var(--space-6);
+                "
+              >
+                <header
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: var(--space-4);
+                    flex-wrap: wrap;
+                    gap: var(--space-3);
+                  "
+                >
+                  <h3
+                    style="
+                      font-family: var(--font-heading);
+                      font-size: var(--text-h3);
+                      font-weight: 600;
+                      color: var(--ink);
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-trophy"
+                      style="color: var(--color-warning)"
+                    ></i>
+                    Pencapaian
                   </h3>
-                  <div style="display:flex; gap:var(--space-2);">
-                    <select id="achFilter" class="form-select" style="width:auto; min-width:180px;" aria-label="Filter pencapaian">
+                  <div style="display: flex; gap: var(--space-2)">
+                    <select
+                      id="achFilter"
+                      class="form-select"
+                      style="width: auto; min-width: 180px"
+                      aria-label="Filter pencapaian"
+                    >
                       <option value="all">Semua</option>
                       <option value="unlocked">Terbuka</option>
                       <option value="locked">Terkunci</option>
@@ -504,16 +1334,49 @@
                     </select>
                   </div>
                 </header>
-                <div id="achievementsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--space-4);">
+                <div
+                  id="achievementsGrid"
+                  style="
+                    display: grid;
+                    grid-template-columns: repeat(
+                      auto-fill,
+                      minmax(280px, 1fr)
+                    );
+                    gap: var(--space-4);
+                  "
+                >
                   <!-- Achievements injected by JS -->
                 </div>
               </div>
 
               <!-- Stats Tab -->
-              <div role="tabpanel" id="tab-stats" class="profile-tab-panel" style="display:none; animation:fade-in var(--spring-gentle); padding:var(--space-6);">
-                <header style="margin-bottom:var(--space-4);">
-                  <h3 style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                    <i class="fa-solid fa-chart-bar" style="color:var(--accent-cyan);"></i> Statistik Detail
+              <div
+                role="tabpanel"
+                id="tab-stats"
+                class="profile-tab-panel"
+                style="
+                  display: none;
+                  animation: fade-in var(--spring-gentle);
+                  padding: var(--space-6);
+                "
+              >
+                <header style="margin-bottom: var(--space-4)">
+                  <h3
+                    style="
+                      font-family: var(--font-heading);
+                      font-size: var(--text-h3);
+                      font-weight: 600;
+                      color: var(--ink);
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-chart-bar"
+                      style="color: var(--accent-cyan)"
+                    ></i>
+                    Statistik Detail
                   </h3>
                 </header>
                 <div class="bento-grid">
@@ -522,25 +1385,45 @@
                       <div class="stat-meta">
                         <span class="stat-label">Combat</span>
                         <span class="stat-trend neutral">
-                          <i class="fa-solid fa-swords" style="color:var(--color-error);" aria-hidden="true"></i>
+                          <i
+                            class="fa-solid fa-swords"
+                            style="color: var(--color-error)"
+                            aria-hidden="true"
+                          ></i>
                         </span>
                       </div>
-                      <div class="stat-icon" style="background:rgba(239,68,68,0.15); color:var(--color-error);" aria-hidden="true">
+                      <div
+                        class="stat-icon"
+                        style="
+                          background: rgba(239, 68, 68, 0.15);
+                          color: var(--color-error);
+                        "
+                        aria-hidden="true"
+                      >
                         <i class="fa-solid fa-skull"></i>
                       </div>
                     </div>
                     <div class="stat-value" id="statKills">0</div>
-                    <div class="stat-delta">Kill / Death: <span id="statKD">0.00</span></div>
+                    <div class="stat-delta">
+                      Kill / Death: <span id="statKD">0.00</span>
+                    </div>
                   </article>
                   <article class="stat-card">
                     <div class="stat-top">
                       <div class="stat-meta">
                         <span class="stat-label">Gathering</span>
                         <span class="stat-trend positive">
-                          <i class="fa-solid fa-seedling" style="color:var(--color-success);" aria-hidden="true"></i>
+                          <i
+                            class="fa-solid fa-seedling"
+                            style="color: var(--color-success)"
+                            aria-hidden="true"
+                          ></i>
                         </span>
                       </div>
-                      <div class="stat-icon stat-icon--green" aria-hidden="true">
+                      <div
+                        class="stat-icon stat-icon--green"
+                        aria-hidden="true"
+                      >
                         <i class="fa-solid fa-leaf"></i>
                       </div>
                     </div>
@@ -552,10 +1435,17 @@
                       <div class="stat-meta">
                         <span class="stat-label">Crafting</span>
                         <span class="stat-trend neutral">
-                          <i class="fa-solid fa-hammer" style="color:var(--color-maintenance);" aria-hidden="true"></i>
+                          <i
+                            class="fa-solid fa-hammer"
+                            style="color: var(--color-maintenance)"
+                            aria-hidden="true"
+                          ></i>
                         </span>
                       </div>
-                      <div class="stat-icon stat-icon--violet" aria-hidden="true">
+                      <div
+                        class="stat-icon stat-icon--violet"
+                        aria-hidden="true"
+                      >
                         <i class="fa-solid fa-anvil"></i>
                       </div>
                     </div>
@@ -567,7 +1457,11 @@
                       <div class="stat-meta">
                         <span class="stat-label">Eksplorasi</span>
                         <span class="stat-trend positive">
-                          <i class="fa-solid fa-compass" style="color:var(--accent-cyan);" aria-hidden="true"></i>
+                          <i
+                            class="fa-solid fa-compass"
+                            style="color: var(--accent-cyan)"
+                            aria-hidden="true"
+                          ></i>
                         </span>
                       </div>
                       <div class="stat-icon stat-icon--cyan" aria-hidden="true">
@@ -582,10 +1476,21 @@
                       <div class="stat-meta">
                         <span class="stat-label">Dungeon</span>
                         <span class="stat-trend neutral">
-                          <i class="fa-solid fa-door-open" style="color:var(--color-warning);" aria-hidden="true"></i>
+                          <i
+                            class="fa-solid fa-door-open"
+                            style="color: var(--color-warning)"
+                            aria-hidden="true"
+                          ></i>
                         </span>
                       </div>
-                      <div class="stat-icon" style="background:var(--amber-dim); color:var(--color-warning);" aria-hidden="true">
+                      <div
+                        class="stat-icon"
+                        style="
+                          background: var(--amber-dim);
+                          color: var(--color-warning);
+                        "
+                        aria-hidden="true"
+                      >
                         <i class="fa-solid fa-dungeon"></i>
                       </div>
                     </div>
@@ -597,47 +1502,133 @@
                       <div class="stat-meta">
                         <span class="stat-label">PvP</span>
                         <span class="stat-trend neutral">
-                          <i class="fa-solid fa-user-ninja" style="color:var(--premium-friends);" aria-hidden="true"></i>
+                          <i
+                            class="fa-solid fa-user-ninja"
+                            style="color: var(--premium-friends)"
+                            aria-hidden="true"
+                          ></i>
                         </span>
                       </div>
-                      <div class="stat-icon" style="background:rgba(168,85,247,0.15); color:var(--premium-friends);" aria-hidden="true">
+                      <div
+                        class="stat-icon"
+                        style="
+                          background: rgba(168, 85, 247, 0.15);
+                          color: var(--premium-friends);
+                        "
+                        aria-hidden="true"
+                      >
                         <i class="fa-solid fa-fist-raised"></i>
                       </div>
                     </div>
                     <div class="stat-value" id="statPvPWins">0</div>
-                    <div class="stat-delta">Menang / Kalah: <span id="statPvPRatio">0/0</span></div>
+                    <div class="stat-delta">
+                      Menang / Kalah: <span id="statPvPRatio">0/0</span>
+                    </div>
                   </article>
                 </div>
 
                 <!-- Charts -->
-                <div class="bento-grid" style="margin-top:var(--space-6);">
-                  <article class="card" style="grid-column:span 8; display:flex; flex-direction:column;">
+                <div class="bento-grid" style="margin-top: var(--space-6)">
+                  <article
+                    class="card"
+                    style="
+                      grid-column: span 8;
+                      display: flex;
+                      flex-direction: column;
+                    "
+                  >
                     <div class="card-header">
-                      <div class="card-title" style="color:var(--accent-cyan);">Progress Level & XP (30 Hari)</div>
+                      <div class="card-title" style="color: var(--accent-cyan)">
+                        Progress Level & XP (30 Hari)
+                      </div>
                     </div>
-                    <div class="card-body" style="flex:1; min-height:250px;">
-                      <canvas id="profileXpChart" aria-label="Grafik progress XP 30 hari"></canvas>
+                    <div class="card-body" style="flex: 1; min-height: 250px">
+                      <canvas
+                        id="profileXpChart"
+                        aria-label="Grafik progress XP 30 hari"
+                      ></canvas>
                     </div>
                   </article>
-                  <article class="card" style="grid-column:span 4; display:flex; flex-direction:column;">
+                  <article
+                    class="card"
+                    style="
+                      grid-column: span 4;
+                      display: flex;
+                      flex-direction: column;
+                    "
+                  >
                     <div class="card-header">
-                      <div class="card-title" style="color:var(--color-success);">Distribusi Aktivitas</div>
+                      <div
+                        class="card-title"
+                        style="color: var(--color-success)"
+                      >
+                        Distribusi Aktivitas
+                      </div>
                     </div>
-                    <div class="card-body" style="flex:1; min-height:250px; display:flex; align-items:center; justify-content:center;">
-                      <canvas id="profileActivityChart" aria-label="Diagram distribusi aktivitas"></canvas>
+                    <div
+                      class="card-body"
+                      style="
+                        flex: 1;
+                        min-height: 250px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                    >
+                      <canvas
+                        id="profileActivityChart"
+                        aria-label="Diagram distribusi aktivitas"
+                      ></canvas>
                     </div>
                   </article>
                 </div>
               </div>
 
               <!-- History Tab -->
-              <div role="tabpanel" id="tab-history" class="profile-tab-panel" style="display:none; animation:fade-in var(--spring-gentle); padding:var(--space-6);">
-                <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); flex-wrap:wrap; gap:var(--space-3);">
-                  <h3 style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                    <i class="fa-solid fa-clock-rotate-left" style="color:var(--color-maintenance);"></i> Riwayat Aktivitas
+              <div
+                role="tabpanel"
+                id="tab-history"
+                class="profile-tab-panel"
+                style="
+                  display: none;
+                  animation: fade-in var(--spring-gentle);
+                  padding: var(--space-6);
+                "
+              >
+                <header
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: var(--space-4);
+                    flex-wrap: wrap;
+                    gap: var(--space-3);
+                  "
+                >
+                  <h3
+                    style="
+                      font-family: var(--font-heading);
+                      font-size: var(--text-h3);
+                      font-weight: 600;
+                      color: var(--ink);
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-clock-rotate-left"
+                      style="color: var(--color-maintenance)"
+                    ></i>
+                    Riwayat Aktivitas
                   </h3>
-                  <div style="display:flex; gap:var(--space-2);">
-                    <select id="histFilter" class="form-select" style="width:auto; min-width:180px;" aria-label="Filter riwayat">
+                  <div style="display: flex; gap: var(--space-2)">
+                    <select
+                      id="histFilter"
+                      class="form-select"
+                      style="width: auto; min-width: 180px"
+                      aria-label="Filter riwayat"
+                    >
                       <option value="all">Semua</option>
                       <option value="combat">Combat</option>
                       <option value="gather">Gathering</option>
@@ -649,9 +1640,12 @@
                     </select>
                   </div>
                 </header>
-                <div class="card" style="overflow:hidden;">
-                  <div style="overflow-x:auto;">
-                    <table class="data-table" style="width:100%; min-width:700px;">
+                <div class="card" style="overflow: hidden">
+                  <div style="overflow-x: auto">
+                    <table
+                      class="data-table"
+                      style="width: 100%; min-width: 700px"
+                    >
                       <thead>
                         <tr>
                           <th scope="col">Waktu</th>
@@ -664,19 +1658,64 @@
                       </thead>
                       <tbody id="historyTable">
                         <tr>
-                          <td colspan="6" style="text-align:center; padding:var(--space-8); color:var(--text-muted);">Memuat riwayat&hellip;</td>
+                          <td
+                            colspan="6"
+                            style="
+                              text-align: center;
+                              padding: var(--space-8);
+                              color: var(--text-muted);
+                            "
+                          >
+                            Memuat riwayat&hellip;
+                          </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
-                  <div class="card-footer" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3);">
-                    <div style="font-size:var(--text-sm); color:var(--text-muted);" id="histPaginationInfo">Menampilkan 0-0 dari 0</div>
-                    <div style="display:flex; gap:var(--space-2);" id="histPagination">
-                      <button type="button" class="btn btn-ghost btn-sm" disabled aria-label="Halaman sebelumnya">
-                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                  <div
+                    class="card-footer"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                      flex-wrap: wrap;
+                      gap: var(--space-3);
+                    "
+                  >
+                    <div
+                      style="
+                        font-size: var(--text-sm);
+                        color: var(--text-muted);
+                      "
+                      id="histPaginationInfo"
+                    >
+                      Menampilkan 0-0 dari 0
+                    </div>
+                    <div
+                      style="display: flex; gap: var(--space-2)"
+                      id="histPagination"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        disabled
+                        aria-label="Halaman sebelumnya"
+                      >
+                        <i
+                          class="fa-solid fa-chevron-left"
+                          aria-hidden="true"
+                        ></i>
                       </button>
-                      <button type="button" class="btn btn-ghost btn-sm" disabled aria-label="Halaman berikutnya">
-                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        disabled
+                        aria-label="Halaman berikutnya"
+                      >
+                        <i
+                          class="fa-solid fa-chevron-right"
+                          aria-hidden="true"
+                        ></i>
                       </button>
                     </div>
                   </div>
@@ -684,39 +1723,132 @@
               </div>
 
               <!-- Skills Tab -->
-              <div role="tabpanel" id="tab-skills" class="profile-tab-panel" style="display:none; animation:fade-in var(--spring-gentle); padding:var(--space-6);">
-                <header style="margin-bottom:var(--space-4);">
-                  <h3 style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                    <i class="fa-solid fa-star" style="color:var(--color-warning);"></i> Keterampilan & Talent
+              <div
+                role="tabpanel"
+                id="tab-skills"
+                class="profile-tab-panel"
+                style="
+                  display: none;
+                  animation: fade-in var(--spring-gentle);
+                  padding: var(--space-6);
+                "
+              >
+                <header style="margin-bottom: var(--space-4)">
+                  <h3
+                    style="
+                      font-family: var(--font-heading);
+                      font-size: var(--text-h3);
+                      font-weight: 600;
+                      color: var(--ink);
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-star"
+                      style="color: var(--color-warning)"
+                    ></i>
+                    Keterampilan & Talent
                   </h3>
                 </header>
-                <div id="skillsTree" style="display:flex; flex-direction:column; gap:var(--space-6);">
+                <div
+                  id="skillsTree"
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: var(--space-6);
+                  "
+                >
                   <!-- Skills injected by JS -->
                 </div>
               </div>
 
               <!-- Clan Tab -->
-              <div role="tabpanel" id="tab-clan" class="profile-tab-panel" style="display:none; animation:fade-in var(--spring-gentle); padding:var(--space-6);">
-                <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); flex-wrap:wrap; gap:var(--space-3);">
-                  <h3 style="font-family:var(--font-heading); font-size:var(--text-h3); font-weight:600; color:var(--ink); display:flex; align-items:center; gap:var(--space-2);">
-                    <i class="fa-solid fa-users-rays" style="color:var(--ui-primary);"></i> Klan & Sindikat
+              <div
+                role="tabpanel"
+                id="tab-clan"
+                class="profile-tab-panel"
+                style="
+                  display: none;
+                  animation: fade-in var(--spring-gentle);
+                  padding: var(--space-6);
+                "
+              >
+                <header
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: var(--space-4);
+                    flex-wrap: wrap;
+                    gap: var(--space-3);
+                  "
+                >
+                  <h3
+                    style="
+                      font-family: var(--font-heading);
+                      font-size: var(--text-h3);
+                      font-weight: 600;
+                      color: var(--ink);
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-users-rays"
+                      style="color: var(--ui-primary)"
+                    ></i>
+                    Klan & Sindikat
                   </h3>
-                  <button type="button" class="btn btn-primary" id="clanBtnCreate">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Buat Klan
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="clanBtnCreate"
+                  >
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Buat
+                    Klan
                   </button>
                 </header>
-                <div id="clanInfo" class="empty-state" style="border:none; background:transparent; padding:var(--space-8);">
-                  <div class="empty-state-icon" style="background:var(--ui-primary-glow); border-color:var(--hairline-brand); color:var(--ui-primary);">
-                    <i class="fa-solid fa-users-rays" style="font-size:2.5rem;"></i>
+                <div
+                  id="clanInfo"
+                  class="empty-state"
+                  style="
+                    border: none;
+                    background: transparent;
+                    padding: var(--space-8);
+                  "
+                >
+                  <div
+                    class="empty-state-icon"
+                    style="
+                      background: var(--ui-primary-glow);
+                      border-color: var(--hairline-brand);
+                      color: var(--ui-primary);
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-users-rays"
+                      style="font-size: 2.5rem"
+                    ></i>
                   </div>
                   <h3 class="empty-state-title">Belum Bergabung Klan</h3>
-                  <p class="empty-state-body">Gabung atau buat klan untuk bermain bersama, berbagi resource, dan berpartisipasi dalam perang klan.</p>
-                  <button type="button" class="btn btn-primary" style="margin-top:var(--space-4);" id="clanBtnBrowse">
-                    <i class="fa-solid fa-search" aria-hidden="true"></i> Telusuri Klan
+                  <p class="empty-state-body">
+                    Gabung atau buat klan untuk bermain bersama, berbagi
+                    resource, dan berpartisipasi dalam perang klan.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    style="margin-top: var(--space-4)"
+                    id="clanBtnBrowse"
+                  >
+                    <i class="fa-solid fa-search" aria-hidden="true"></i>
+                    Telusuri Klan
                   </button>
                 </div>
               </div>
-
             </div>
           </section>
         </div>
@@ -724,23 +1856,33 @@
 
       <nav class="mobile-nav" aria-label="Navigasi mobile">
         <a href="/" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-gauge-high"></i
+          ></span>
           <span>Dashboard</span>
         </a>
         <a href="/lounge" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-cube"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-cube"></i
+          ></span>
           <span>3D Lounge</span>
         </a>
         <a href="/music" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-music"></i
+          ></span>
           <span>Music</span>
         </a>
         <a href="/world" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-earth-asia"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-earth-asia"></i
+          ></span>
           <span>Wilds</span>
         </a>
         <a href="/settings" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gears"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-gears"></i
+          ></span>
           <span>Settings</span>
         </a>
       </nav>

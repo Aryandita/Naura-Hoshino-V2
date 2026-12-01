@@ -27,7 +27,12 @@ class GuildTaxEngine {
       const customRates = settings?.taxRates || {};
       const rate = Math.min(
         MAX_TAX_RATE,
-        Math.max(0, customRates[transactionType] ?? DEFAULT_TAX_RATES[transactionType] ?? 0)
+        Math.max(
+          0,
+          customRates[transactionType] ??
+            DEFAULT_TAX_RATES[transactionType] ??
+            0,
+        ),
       );
 
       const rawTax = Math.floor(amount * rate);
@@ -50,15 +55,27 @@ class GuildTaxEngine {
    * @param {string} currency
    * @returns {Promise<{ ok: boolean, taxCollected: number, reason?: string }>}
    */
-  static async collectTax(guildId, userId, transactionType, amount, currency = "sukamajuCoins") {
+  static async collectTax(
+    guildId,
+    userId,
+    transactionType,
+    amount,
+    currency = "sukamajuCoins",
+  ) {
     try {
-      const { taxAmount } = await this.calculateTax(guildId, transactionType, amount);
+      const { taxAmount } = await this.calculateTax(
+        guildId,
+        transactionType,
+        amount,
+      );
 
       if (taxAmount <= 0) {
         return { ok: true, taxCollected: 0 };
       }
 
-      await cacheManager.incrementUserSurvival(userId, { [currency]: -taxAmount });
+      await cacheManager.incrementUserSurvival(userId, {
+        [currency]: -taxAmount,
+      });
 
       const ServerTreasury = require("../../models/ServerTreasury");
       await ServerTreasury.create({
@@ -70,10 +87,15 @@ class GuildTaxEngine {
         description: `Tax ${transactionType}`,
       });
 
-      logger.info(`[GuildTax] Collected ${taxAmount} ${currency} from ${userId} for ${transactionType}`);
+      logger.info(
+        `[GuildTax] Collected ${taxAmount} ${currency} from ${userId} for ${transactionType}`,
+      );
       return { ok: true, taxCollected: taxAmount };
     } catch (error) {
-      logger.error(`[GuildTax] Collect error for guild ${guildId}, user ${userId}:`, error);
+      logger.error(
+        `[GuildTax] Collect error for guild ${guildId}, user ${userId}:`,
+        error,
+      );
       return { ok: false, taxCollected: 0, reason: "COLLECTION_FAILED" };
     }
   }
@@ -88,13 +110,19 @@ class GuildTaxEngine {
       const validatedRates = {};
       for (const [type, rate] of Object.entries(newRates)) {
         if (DEFAULT_TAX_RATES[type] !== undefined) {
-          validatedRates[type] = Math.min(MAX_TAX_RATE, Math.max(0, Number(rate)));
+          validatedRates[type] = Math.min(
+            MAX_TAX_RATE,
+            Math.max(0, Number(rate)),
+          );
         }
       }
 
       const GuildSettings = require("../../models/GuildSettings");
       await GuildSettings.upsert({ guildId, taxRates: validatedRates });
-      logger.info(`[GuildTax] Updated rates for guild ${guildId}:`, validatedRates);
+      logger.info(
+        `[GuildTax] Updated rates for guild ${guildId}:`,
+        validatedRates,
+      );
       return { ok: true, rates: validatedRates };
     } catch (error) {
       logger.error(`[GuildTax] Set rates error for guild ${guildId}:`, error);

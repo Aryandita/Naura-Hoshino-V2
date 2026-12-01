@@ -38,4 +38,10 @@ describe("AIManager - Multimodal Vision AI", () => {
       },
     );
   });
+  it("menolak Buffer tanpa isi", async () => {
+    await assert.rejects(
+      () => aiManager.chatVision({ imageBuffer: Buffer.alloc(0) }),
+      /Buffer gambar tidak valid atau kosong/i,
+    );
+  });
 });

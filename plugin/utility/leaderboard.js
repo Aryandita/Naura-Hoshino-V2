@@ -2,14 +2,19 @@
 
 const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
 const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
-const { renderLeaderboardPayload, LEADERBOARD_CATEGORIES } = require("../../src/services/leaderboardService");
+const {
+  renderLeaderboardPayload,
+  LEADERBOARD_CATEGORIES,
+} = require("../../src/services/leaderboardService");
 const { logger } = require("../../src/managers/logger");
 const ui = require("../../src/config/ui");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("leaderboard")
-    .setDescription("Lihat papan peringkat tertinggi para petualang di berbagai kategori")
+    .setDescription(
+      "Lihat papan peringkat tertinggi para petualang di berbagai kategori",
+    )
     .addStringOption((opt) =>
       opt
         .setName("kategori")
@@ -38,10 +43,14 @@ module.exports = {
       const payload = await renderLeaderboardPayload(category, page, client);
       if (page === 1) {
         try {
-          const { fetchLeaderboard } = require("../../src/services/leaderboardService");
+          const {
+            fetchLeaderboard,
+          } = require("../../src/services/leaderboardService");
           const lbData = await fetchLeaderboard(category, 1, 10);
           const entries = (lbData.items || []).map((it) => ({
-            username: it.username || `Petualang_${it.userId ? it.userId.slice(-4) : "1"}`,
+            username:
+              it.username ||
+              `Petualang_${it.userId ? it.userId.slice(-4) : "1"}`,
             score: it.score || 0,
           }));
           const cardBuf = await canvasWorkerPool.execute("renderLeaderboard", {
@@ -50,11 +59,16 @@ module.exports = {
             entries,
           });
           if (cardBuf) {
-            payload.files = [new AttachmentBuilder(cardBuf, { name: "leaderboard.png" })];
+            payload.files = [
+              new AttachmentBuilder(cardBuf, { name: "leaderboard.png" }),
+            ];
             payload.image = { url: "attachment://leaderboard.png" };
           }
         } catch (err) {
-          logger.warn("[leaderboard:execute] Render visual canvas gagal: " + (err?.message || err));
+          logger.warn(
+            "[leaderboard:execute] Render visual canvas gagal: " +
+              (err?.message || err),
+          );
         }
       }
       await interaction.reply(payload);

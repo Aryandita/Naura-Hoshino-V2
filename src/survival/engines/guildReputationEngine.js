@@ -47,12 +47,17 @@ class GuildReputationEngine {
       const tierChanged = oldTier.label !== newTier.label;
 
       if (tierChanged && points > 0) {
-        logger.info(`[GuildReputation] ${userId} in ${guildId} promoted to ${newTier.label}`);
+        logger.info(
+          `[GuildReputation] ${userId} in ${guildId} promoted to ${newTier.label}`,
+        );
       }
 
       return { ok: true, newReputation: newValue, tierChanged, newTier };
     } catch (error) {
-      logger.error(`[GuildReputation] Add error for ${userId} in ${guildId}:`, error);
+      logger.error(
+        `[GuildReputation] Add error for ${userId} in ${guildId}:`,
+        error,
+      );
       return { ok: false, newReputation: 0, tierChanged: false };
     }
   }
@@ -74,7 +79,11 @@ class GuildReputationEngine {
       return { reputation, tier, nextTier };
     } catch (error) {
       logger.error(`[GuildReputation] Get error for ${userId}:`, error);
-      return { reputation: 0, tier: REPUTATION_TIERS[0], nextTier: REPUTATION_TIERS[1] };
+      return {
+        reputation: 0,
+        tier: REPUTATION_TIERS[0],
+        nextTier: REPUTATION_TIERS[1],
+      };
     }
   }
 
@@ -92,14 +101,21 @@ class GuildReputationEngine {
         const key = `guild_reputation:${guildId}:${userId}`;
         const raw = await redisManager.get(key);
         if (raw) {
-          entries.push({ userId, reputation: parseInt(raw, 10), tier: this._getTier(parseInt(raw, 10)) });
+          entries.push({
+            userId,
+            reputation: parseInt(raw, 10),
+            tier: this._getTier(parseInt(raw, 10)),
+          });
         }
       }
 
       entries.sort((a, b) => b.reputation - a.reputation);
       return entries.slice(0, limit);
     } catch (error) {
-      logger.error(`[GuildReputation] Leaderboard error for ${guildId}:`, error);
+      logger.error(
+        `[GuildReputation] Leaderboard error for ${guildId}:`,
+        error,
+      );
       return [];
     }
   }
@@ -121,4 +137,8 @@ class GuildReputationEngine {
   }
 }
 
-module.exports = { GuildReputationEngine, REPUTATION_ACTIONS, REPUTATION_TIERS };
+module.exports = {
+  GuildReputationEngine,
+  REPUTATION_ACTIONS,
+  REPUTATION_TIERS,
+};

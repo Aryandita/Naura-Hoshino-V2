@@ -13,7 +13,10 @@ function makeManager(created) {
     client: {
       guilds: {
         cache: new Map([
-          ["guild-1", { channels: { cache: new Map([["vc-1", { id: "vc-1" }]]) } }],
+          [
+            "guild-1",
+            { channels: { cache: new Map([["vc-1", { id: "vc-1" }]]) } },
+          ],
         ]),
       },
     },
@@ -102,4 +105,3 @@ describe("socketClosed dengan mode 24/7", () => {
     assert.equal(created.length, 0);
   });
 });
-

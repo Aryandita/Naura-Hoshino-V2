@@ -16,7 +16,9 @@ class VisionLootAppraiser {
    * @returns {object} Struktur data item RPG terkonversi
    */
   static prepareAppraisalPayload(imageUrl, userId) {
-    logger.info(`[VisionLootAppraiser] Menyiapkan gambar untuk dianalisis: ${imageUrl}`);
+    logger.info(
+      `[VisionLootAppraiser] Menyiapkan gambar untuk dianalisis: ${imageUrl}`,
+    );
 
     const systemInstruction = [
       "Kamu adalah Penilai Artefak Kuno (Artifact Appraiser) di Naura Wilds.",
@@ -55,7 +57,8 @@ class VisionLootAppraiser {
         def: 8,
         durability: 50,
       },
-      loreDescription: "Benda unik dari dunia lain yang memancarkan energi kosmik samar.",
+      loreDescription:
+        "Benda unik dari dunia lain yang memancarkan energi kosmik samar.",
       estimatedValueNsf: 250,
     };
   }

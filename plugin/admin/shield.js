@@ -50,7 +50,9 @@ const VERIFICATION_NAMES = {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("shield")
-    .setDescription("Sistem pertahanan darurat Anti-Raid Panic Shield untuk server")
+    .setDescription(
+      "Sistem pertahanan darurat Anti-Raid Panic Shield untuk server",
+    )
     .setDefaultMemberPermissions(PermissionsBitField.Flags.Administrator)
     .addSubcommand((sub) =>
       sub
@@ -59,7 +61,9 @@ module.exports = {
         .addBooleanOption((opt) =>
           opt
             .setName("lockdown")
-            .setDescription("Kunci juga izin kirim pesan @everyone di channel ini?")
+            .setDescription(
+              "Kunci juga izin kirim pesan @everyone di channel ini?",
+            )
             .setRequired(false),
         )
         .addStringOption((opt) =>
@@ -72,7 +76,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("off")
-        .setDescription("Nonaktifkan mode darurat dan pulihkan keamanan server"),
+        .setDescription(
+          "Nonaktifkan mode darurat dan pulihkan keamanan server",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -81,12 +87,17 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+    if (
+      !interaction.member.permissions.has(
+        PermissionsBitField.Flags.Administrator,
+      )
+    ) {
       return interaction.reply(
         ephemeral(
           buildErrorContainerV2({
             title: "Akses Ditolak",
-            description: "Hanya Administrator server yang dapat mengontrol Anti-Raid Panic Shield.",
+            description:
+              "Hanya Administrator server yang dapat mengontrol Anti-Raid Panic Shield.",
             footerText: ui.getFooter("core"),
           }),
         ),
@@ -99,7 +110,8 @@ module.exports = {
         ephemeral(
           buildErrorContainerV2({
             title: "Izin Bot Kurang",
-            description: "Naura memerlukan izin **Manage Server** (ManageGuild) untuk mengatur tingkat verifikasi server.",
+            description:
+              "Naura memerlukan izin **Manage Server** (ManageGuild) untuk mengatur tingkat verifikasi server.",
             footerText: ui.getFooter("core"),
           }),
         ),
@@ -122,7 +134,8 @@ module.exports = {
             ephemeral(
               buildErrorContainerV2({
                 title: "Shield Sudah Aktif",
-                description: "Panic Shield sudah dalam kondisi aktif di server ini.",
+                description:
+                  "Panic Shield sudah dalam kondisi aktif di server ini.",
                 footerText: ui.getFooter("core"),
               }),
             ),
@@ -130,7 +143,9 @@ module.exports = {
         }
 
         const isLockdown = interaction.options.getBoolean("lockdown") || false;
-        const reason = interaction.options.getString("alasan") || "Aktivasi Darurat Anti-Raid";
+        const reason =
+          interaction.options.getString("alasan") ||
+          "Aktivasi Darurat Anti-Raid";
         const prevLevel = guild.verificationLevel;
 
         // Naikkan level verifikasi ke Very High (4)
@@ -143,11 +158,16 @@ module.exports = {
 
         if (isLockdown) {
           const everyoneRole = guild.roles.everyone;
-          await interaction.channel.permissionOverwrites.edit(everyoneRole, {
-            SendMessages: false,
-          }).catch((err) => {
-            logger.warn("[Shield] Gagal lockdown channel interaksi:", err.message);
-          });
+          await interaction.channel.permissionOverwrites
+            .edit(everyoneRole, {
+              SendMessages: false,
+            })
+            .catch((err) => {
+              logger.warn(
+                "[Shield] Gagal lockdown channel interaksi:",
+                err.message,
+              );
+            });
         }
 
         await updateGuildSetting(guild.id, (s) => {
@@ -166,11 +186,26 @@ module.exports = {
           accentColorHex: ui.getColor("error") || "#ef4444",
           title: "PANIC SHIELD DIAKTIFKAN",
           expression: "angry",
-          description: "Mode pertahanan darurat server telah diaktifkan! Tingkat verifikasi server dinaikkan ke level tertinggi untuk menyaring serangan serbuan raid.",
+          description:
+            "Mode pertahanan darurat server telah diaktifkan! Tingkat verifikasi server dinaikkan ke level tertinggi untuk menyaring serangan serbuan raid.",
           fields: [
-            { name: "Status Shield", value: "AKTIF (SIAGA TINGGI)", inline: true },
-            { name: "Level Verifikasi", value: "Very High (SMS / Phone)", inline: true },
-            { name: "Channel Lockdown", value: isLockdown ? "Ya (Channel Ini Dikunci)" : "Tidak (Hanya Filter Gabung)", inline: true },
+            {
+              name: "Status Shield",
+              value: "AKTIF (SIAGA TINGGI)",
+              inline: true,
+            },
+            {
+              name: "Level Verifikasi",
+              value: "Very High (SMS / Phone)",
+              inline: true,
+            },
+            {
+              name: "Channel Lockdown",
+              value: isLockdown
+                ? "Ya (Channel Ini Dikunci)"
+                : "Tidak (Hanya Filter Gabung)",
+              inline: true,
+            },
             { name: "Diaktifkan Oleh", value: `<@${author.id}>`, inline: true },
             { name: "Alasan", value: reason, inline: false },
           ],
@@ -197,23 +232,33 @@ module.exports = {
           );
         }
 
-        const restoreLevel = typeof currentShield.previousLevel === "number"
-          ? currentShield.previousLevel
-          : GuildVerificationLevel.Medium;
+        const restoreLevel =
+          typeof currentShield.previousLevel === "number"
+            ? currentShield.previousLevel
+            : GuildVerificationLevel.Medium;
 
-        await guild.setVerificationLevel(
-          restoreLevel,
-          `[Anti-Raid Shield OFF] Dinonaktifkan oleh ${author.tag}`,
-        ).catch((err) => {
-          logger.warn("[Shield] Gagal mengembalikan verification level:", err.message);
-        });
+        await guild
+          .setVerificationLevel(
+            restoreLevel,
+            `[Anti-Raid Shield OFF] Dinonaktifkan oleh ${author.tag}`,
+          )
+          .catch((err) => {
+            logger.warn(
+              "[Shield] Gagal mengembalikan verification level:",
+              err.message,
+            );
+          });
 
         if (currentShield.lockdown && currentShield.lockdownChannelId) {
-          const lockedChannel = guild.channels.cache.get(currentShield.lockdownChannelId);
+          const lockedChannel = guild.channels.cache.get(
+            currentShield.lockdownChannelId,
+          );
           if (lockedChannel) {
-            await lockedChannel.permissionOverwrites.edit(guild.roles.everyone, {
-              SendMessages: null,
-            }).catch(() => null);
+            await lockedChannel.permissionOverwrites
+              .edit(guild.roles.everyone, {
+                SendMessages: null,
+              })
+              .catch(() => null);
           }
         }
 
@@ -229,11 +274,20 @@ module.exports = {
           accentColorHex: ui.getColor("success") || "#10b981",
           title: "PANIC SHIELD DINONAKTIFKAN",
           expression: "success",
-          description: "Status darurat server telah dicabut. Tingkat keamanan dan izin channel telah dikembalikan ke kondisi normal.",
+          description:
+            "Status darurat server telah dicabut. Tingkat keamanan dan izin channel telah dikembalikan ke kondisi normal.",
           fields: [
             { name: "Status Shield", value: "NONAKTIF (NORMAL)", inline: true },
-            { name: "Level Verifikasi", value: VERIFICATION_NAMES[restoreLevel] || `${restoreLevel}`, inline: true },
-            { name: "Dinonaktifkan Oleh", value: `<@${author.id}>`, inline: true },
+            {
+              name: "Level Verifikasi",
+              value: VERIFICATION_NAMES[restoreLevel] || `${restoreLevel}`,
+              inline: true,
+            },
+            {
+              name: "Dinonaktifkan Oleh",
+              value: `<@${author.id}>`,
+              inline: true,
+            },
           ],
           footerText: ui.getFooter("core"),
         });
@@ -249,8 +303,8 @@ module.exports = {
 
         const statusContainer = buildContainerV2({
           accentColorHex: isActive
-            ? (ui.getColor("error") || "#ef4444")
-            : (ui.getColor("primary") || "#6366f1"),
+            ? ui.getColor("error") || "#ef4444"
+            : ui.getColor("primary") || "#6366f1",
           title: "Status Pertahanan Anti-Raid Shield",
           expression: isActive ? "serious" : "happy",
           description: isActive
@@ -264,7 +318,8 @@ module.exports = {
             },
             {
               name: "Tingkat Verifikasi",
-              value: VERIFICATION_NAMES[currentLevel] || `Level ${currentLevel}`,
+              value:
+                VERIFICATION_NAMES[currentLevel] || `Level ${currentLevel}`,
               inline: true,
             },
             {

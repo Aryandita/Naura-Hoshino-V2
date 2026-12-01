@@ -3,13 +3,12 @@
 /**
  * @module customDungeon
  * @description Subcommand /survival customDungeon - Custom dungeon builder dengan konfigurasi difficulty.
- * 
+ *
  * Fitur Utama:
  * - Dungeon parameter configuration
  * - Difficulty scaling options
  * - Custom loot table setup
  */
-
 
 const { MessageFlags } = require("discord.js");
 const {

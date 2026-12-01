@@ -4,12 +4,28 @@ const { logger } = require("../managers/logger");
 const redisManager = require("../managers/redisManager");
 
 const CHALLENGE_TEMPLATES = [
-  { type: "kill", description: "Kalahkan {count} monster di {location}", baseReward: 200 },
+  {
+    type: "kill",
+    description: "Kalahkan {count} monster di {location}",
+    baseReward: 200,
+  },
   { type: "craft", description: "Craft {count}x {item}", baseReward: 150 },
-  { type: "collect", description: "Kumpulkan {count}x {resource}", baseReward: 100 },
+  {
+    type: "collect",
+    description: "Kumpulkan {count}x {resource}",
+    baseReward: 100,
+  },
   { type: "visit", description: "Kunjungi {location}", baseReward: 175 },
-  { type: "social", description: "Kirim {count} pesan di server", baseReward: 75 },
-  { type: "trade", description: "Selesaikan {count} trade di market", baseReward: 250 },
+  {
+    type: "social",
+    description: "Kirim {count} pesan di server",
+    baseReward: 75,
+  },
+  {
+    type: "trade",
+    description: "Selesaikan {count} trade di market",
+    baseReward: 250,
+  },
 ];
 
 class DailyChallengeService {
@@ -30,9 +46,17 @@ class DailyChallengeService {
         }
       }
 
-      const template = CHALLENGE_TEMPLATES[Math.floor(Math.random() * CHALLENGE_TEMPLATES.length)];
+      const template =
+        CHALLENGE_TEMPLATES[
+          Math.floor(Math.random() * CHALLENGE_TEMPLATES.length)
+        ];
       const count = Math.floor(Math.random() * 10) + 3;
-      const locations = ["Desa Sukamaju", "Hutan Mistis", "Tambang Kristal", "Pelabuhan"];
+      const locations = [
+        "Desa Sukamaju",
+        "Hutan Mistis",
+        "Tambang Kristal",
+        "Pelabuhan",
+      ];
       const items = ["Health Potion", "Iron Sword", "Leather Armor"];
       const resources = ["herb_common", "ore_iron", "wood_log"];
 
@@ -42,12 +66,20 @@ class DailyChallengeService {
         type: template.type,
         description: template.description
           .replace("{count}", count)
-          .replace("{location}", locations[Math.floor(Math.random() * locations.length)])
+          .replace(
+            "{location}",
+            locations[Math.floor(Math.random() * locations.length)],
+          )
           .replace("{item}", items[Math.floor(Math.random() * items.length)])
-          .replace("{resource}", resources[Math.floor(Math.random() * resources.length)]),
+          .replace(
+            "{resource}",
+            resources[Math.floor(Math.random() * resources.length)],
+          ),
         target: count,
         reward: {
-          sukamajuCoins: Math.round(template.baseReward * (1 + Math.random() * 0.5)),
+          sukamajuCoins: Math.round(
+            template.baseReward * (1 + Math.random() * 0.5),
+          ),
           starFragments: Math.round(template.baseReward / 10),
         },
         createdAt: Date.now(),
@@ -58,7 +90,9 @@ class DailyChallengeService {
       const ttl = Math.ceil((challenge.expiresAt - Date.now()) / 1000);
       await redisManager.set(key, JSON.stringify(challenge), "EX", ttl);
 
-      logger.info(`[DailyChallenge] Generated for guild ${guildId}: ${challenge.description}`);
+      logger.info(
+        `[DailyChallenge] Generated for guild ${guildId}: ${challenge.description}`,
+      );
       return { ok: true, challenge };
     } catch (error) {
       logger.error(`[DailyChallenge] Generate error for ${guildId}:`, error);
@@ -84,12 +118,18 @@ class DailyChallengeService {
       challenge.completions[userId] = current;
 
       const ttl = Math.ceil((challenge.expiresAt - Date.now()) / 1000);
-      if (ttl <= 0) return { ok: false, completed: false, currentProgress: current };
+      if (ttl <= 0)
+        return { ok: false, completed: false, currentProgress: current };
 
       await redisManager.set(key, JSON.stringify(challenge), "EX", ttl);
 
       const completed = current >= challenge.target;
-      return { ok: true, completed, currentProgress: current, target: challenge.target };
+      return {
+        ok: true,
+        completed,
+        currentProgress: current,
+        target: challenge.target,
+      };
     } catch (error) {
       logger.error(`[DailyChallenge] Progress error:`, error);
       return { ok: false, completed: false, currentProgress: 0 };

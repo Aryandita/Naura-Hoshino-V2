@@ -1,7 +1,10 @@
 "use strict";
 
 const clanSubcommand = require("../../../plugin/survival/subcommands/clan");
-const { adaptSurvivalInteraction, stopMessageCollector } = require("../../survival/helpers/survivalContext");
+const {
+  adaptSurvivalInteraction,
+  stopMessageCollector,
+} = require("../../survival/helpers/survivalContext");
 
 module.exports = [
   {

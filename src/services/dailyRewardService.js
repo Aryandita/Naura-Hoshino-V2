@@ -27,7 +27,12 @@ class DailyRewardService {
     try {
       const survival = await cacheManager.getUserSurvival(userId);
       if (!survival) {
-        return { streak: 0, lastClaim: null, canClaim: true, nextReward: STREAK_REWARDS[0] };
+        return {
+          streak: 0,
+          lastClaim: null,
+          canClaim: true,
+          nextReward: STREAK_REWARDS[0],
+        };
       }
 
       const lastClaim = survival.dailyStreakLastClaim || null;
@@ -54,8 +59,13 @@ class DailyRewardService {
         }
       }
 
-      const rewardIndex = STREAK_REWARDS.findIndex((r) => r.day === effectiveStreak + 1);
-      const nextReward = rewardIndex !== -1 ? STREAK_REWARDS[rewardIndex] : STREAK_REWARDS[STREAK_REWARDS.length - 1];
+      const rewardIndex = STREAK_REWARDS.findIndex(
+        (r) => r.day === effectiveStreak + 1,
+      );
+      const nextReward =
+        rewardIndex !== -1
+          ? STREAK_REWARDS[rewardIndex]
+          : STREAK_REWARDS[STREAK_REWARDS.length - 1];
 
       return {
         streak: effectiveStreak,
@@ -96,13 +106,19 @@ class DailyRewardService {
       await cacheManager.updateUserSurvival(userId, patch);
 
       if (reward.sukamajuCoins > 0) {
-        await cacheManager.incrementUserSurvival(userId, { sukamajuCoins: reward.sukamajuCoins });
+        await cacheManager.incrementUserSurvival(userId, {
+          sukamajuCoins: reward.sukamajuCoins,
+        });
       }
       if (reward.starFragments > 0) {
-        await cacheManager.incrementUserSurvival(userId, { starFragments: reward.starFragments });
+        await cacheManager.incrementUserSurvival(userId, {
+          starFragments: reward.starFragments,
+        });
       }
 
-      logger.info(`[DailyReward] User ${userId} claimed day ${newStreak} reward`);
+      logger.info(
+        `[DailyReward] User ${userId} claimed day ${newStreak} reward`,
+      );
 
       return {
         ok: true,
@@ -126,10 +142,15 @@ class DailyRewardService {
         dailyStreakCount: resetTo,
         dailyStreakLastClaim: resetTo > 0 ? Date.now() : null,
       });
-      logger.info(`[DailyReward] Streak reset to ${resetTo} for user ${userId}`);
+      logger.info(
+        `[DailyReward] Streak reset to ${resetTo} for user ${userId}`,
+      );
       return { ok: true, newStreak: resetTo };
     } catch (error) {
-      logger.error(`[DailyReward] Error resetting streak for ${userId}:`, error);
+      logger.error(
+        `[DailyReward] Error resetting streak for ${userId}:`,
+        error,
+      );
       return { ok: false, reason: "INTERNAL_ERROR" };
     }
   }

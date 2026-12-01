@@ -33,25 +33,45 @@ module.exports = [
         if (selectedValue === "arcade" || selectedValue === "hub") {
           return arcade.showHub(interaction, interaction.user, lang);
         }
-        return arcade.playGame(interaction, interaction.user, lang, selectedValue);
+        return arcade.playGame(
+          interaction,
+          interaction.user,
+          lang,
+          selectedValue,
+        );
       }
 
       // Pilihan dropdown kategori fun
       if (category === "fun") {
         if (selectedValue === "fortune") {
-          return require("../../../plugin/utility/fortune").execute(interaction, client);
+          return require("../../../plugin/utility/fortune").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "coin") {
-          return require("../../../plugin/utility/coinflip").execute(interaction, client);
+          return require("../../../plugin/utility/coinflip").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "dice") {
-          return require("../../../plugin/utility/diceroll").execute(interaction, client);
+          return require("../../../plugin/utility/diceroll").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "meme") {
-          return require("../../../plugin/utility/meme").execute(interaction, client);
+          return require("../../../plugin/utility/meme").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "quote") {
-          return require("../../../plugin/utility/quote").execute(interaction, client);
+          return require("../../../plugin/utility/quote").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "8ball") {
           const modal = new ModalBuilder()
@@ -78,22 +98,35 @@ module.exports = [
             .setStyle(TextInputStyle.Short)
             .setRequired(true)
             .setMaxLength(100);
-          modal.addComponents(new ActionRowBuilder().addComponents(targetInput));
+          modal.addComponents(
+            new ActionRowBuilder().addComponents(targetInput),
+          );
           return interaction.showModal(modal);
         }
         if (selectedValue === "tod") {
           const arcade = require("../../../plugin/arcade/arcade");
-          return arcade.playGame(interaction, interaction.user, interaction.localeLang || "id", "tod");
+          return arcade.playGame(
+            interaction,
+            interaction.user,
+            interaction.localeLang || "id",
+            "tod",
+          );
         }
       }
 
       // Pilihan dropdown kategori utility tool
       if (category === "tool") {
         if (selectedValue === "calc") {
-          return require("../../../plugin/utility/calculator").execute(interaction, client);
+          return require("../../../plugin/utility/calculator").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "password") {
-          return require("../../../plugin/utility/password").execute(interaction, client);
+          return require("../../../plugin/utility/password").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "qr") {
           const modal = new ModalBuilder()
@@ -156,19 +189,34 @@ module.exports = [
       // Pilihan dropdown kategori AI
       if (category === "ai") {
         if (selectedValue === "story") {
-          return require("../../../plugin/ai/story-mode").execute(interaction, client);
+          return require("../../../plugin/ai/story-mode").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "voice") {
-          return require("../../../plugin/ai/voice").execute(interaction, client);
+          return require("../../../plugin/ai/voice").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "persona") {
-          return require("../../../plugin/ai/persona").execute(interaction, client);
+          return require("../../../plugin/ai/persona").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "sensei") {
-          return require("../../../plugin/ai/sensei").execute(interaction, client);
+          return require("../../../plugin/ai/sensei").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "mystery") {
-          return require("../../../plugin/ai/mystery").execute(interaction, client);
+          return require("../../../plugin/ai/mystery").execute(
+            interaction,
+            client,
+          );
         }
         if (selectedValue === "chat") {
           const modal = new ModalBuilder()
@@ -205,10 +253,12 @@ module.exports = [
         }
       }
 
-      return interaction.reply({
-        content: `Pilihan **${selectedValue}** berhasil diproses.`,
-        flags: MessageFlags.Ephemeral,
-      }).catch(() => {});
+      return interaction
+        .reply({
+          content: `Pilihan **${selectedValue}** berhasil diproses.`,
+          flags: MessageFlags.Ephemeral,
+        })
+        .catch(() => {});
     },
   },
 ];

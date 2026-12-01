@@ -47,4 +47,3 @@ test("EconomyAuditService - getRecentAudits mengembalikan array kosong dan bound
   const result = await economyAuditService.getRecentAudits("user123", 0);
   assert.deepEqual(result, []);
 });
-

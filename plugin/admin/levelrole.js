@@ -24,7 +24,11 @@
 // ============================================================================
 // DEPENDENCIES
 // ============================================================================
-const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  PermissionFlagsBits,
+  MessageFlags,
+} = require("discord.js");
 const {
   getRoleRewards,
   addRoleReward,
@@ -53,7 +57,9 @@ const INFO_COLOR = "#3B82F6";
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("levelrole")
-    .setDescription("Kelola hadiah role otomatis berbasis level dan pencapaian survival")
+    .setDescription(
+      "Kelola hadiah role otomatis berbasis level dan pencapaian survival",
+    )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
     .addSubcommand((sub) =>
       sub
@@ -99,7 +105,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("list")
-        .setDescription("Lihat semua konfigurasi role reward milestone di server ini"),
+        .setDescription(
+          "Lihat semua konfigurasi role reward milestone di server ini",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -108,7 +116,9 @@ module.exports = {
         .addUserOption((opt) =>
           opt
             .setName("target")
-            .setDescription("Anggota yang ingin disinkronkan (kosongkan untuk diri sendiri)")
+            .setDescription(
+              "Anggota yang ingin disinkronkan (kosongkan untuk diri sendiri)",
+            )
             .setRequired(false),
         ),
     ),
@@ -213,8 +223,11 @@ module.exports = {
       }
 
       if (sub === "sync") {
-        const targetUser = interaction.options.getUser("target") || interaction.user;
-        const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+        const targetUser =
+          interaction.options.getUser("target") || interaction.user;
+        const member = await interaction.guild.members
+          .fetch(targetUser.id)
+          .catch(() => null);
 
         if (!member) {
           return interaction.reply({

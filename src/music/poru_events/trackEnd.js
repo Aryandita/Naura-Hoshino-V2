@@ -31,7 +31,9 @@ module.exports = {
       const lyricsEngine = new LyricsManager(manager.client);
       lyricsEngine.clearLyrics(player.guildId);
     } catch (e) {
-      logger.debug("[trackEnd:execute] Operasi audio/voice gagal: " + (e?.message || e));
+      logger.debug(
+        "[trackEnd:execute] Operasi audio/voice gagal: " + (e?.message || e),
+      );
     }
   },
 };

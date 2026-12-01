@@ -100,7 +100,9 @@ function calculateHand(cards = [], isSplitHand = false) {
  * @returns {boolean}
  */
 function shouldDealerHit(handOrCards) {
-  const cards = Array.isArray(handOrCards) ? handOrCards : (handOrCards?.cards || []);
+  const cards = Array.isArray(handOrCards)
+    ? handOrCards
+    : handOrCards?.cards || [];
   const { score, isBust } = calculateHand(cards);
   if (isBust) return false;
   return score < 17;
@@ -113,7 +115,9 @@ function shouldDealerHit(handOrCards) {
  * @returns {{score: number, isBust: boolean, isBlackjack: boolean, isSoft: boolean, cards: Array}}
  */
 function dealerPlay(deck, dealerHand) {
-  const cards = [...(Array.isArray(dealerHand) ? dealerHand : (dealerHand?.cards || []))];
+  const cards = [
+    ...(Array.isArray(dealerHand) ? dealerHand : dealerHand?.cards || []),
+  ];
   while (shouldDealerHit(cards) && deck.length > 0) {
     cards.push(deck.pop());
   }
@@ -127,7 +131,9 @@ function dealerPlay(deck, dealerHand) {
  */
 function canDoubleDown(hand) {
   if (!hand || !Array.isArray(hand.cards)) return false;
-  return hand.cards.length === 2 && !hand.isDoubled && !hand.isStand && !hand.isBust;
+  return (
+    hand.cards.length === 2 && !hand.isDoubled && !hand.isStand && !hand.isBust
+  );
 }
 
 /**
@@ -137,7 +143,8 @@ function canDoubleDown(hand) {
  * @returns {boolean}
  */
 function canSplit(hand, currentHandsCount = 1) {
-  if (!hand || !Array.isArray(hand.cards) || hand.cards.length !== 2) return false;
+  if (!hand || !Array.isArray(hand.cards) || hand.cards.length !== 2)
+    return false;
   if (currentHandsCount !== 1) return false;
   const [c1, c2] = hand.cards;
   return c1.rank === c2.rank || (c1.value === 10 && c2.value === 10);
@@ -150,40 +157,78 @@ function canSplit(hand, currentHandsCount = 1) {
  * @returns {{outcome: string, payoutMultiplier: number, reason: string}}
  */
 function evaluateRound(playerHand, dealerHand) {
-  const pEval = playerHand.score !== undefined ? playerHand : calculateHand(playerHand.cards, playerHand.isSplitHand);
-  const dEval = dealerHand.score !== undefined ? dealerHand : calculateHand(dealerHand.cards);
+  const pEval =
+    playerHand.score !== undefined
+      ? playerHand
+      : calculateHand(playerHand.cards, playerHand.isSplitHand);
+  const dEval =
+    dealerHand.score !== undefined
+      ? dealerHand
+      : calculateHand(dealerHand.cards);
 
   // Player busted
   if (pEval.isBust) {
-    return { outcome: "BUST", payoutMultiplier: 0, reason: "Pemain melebihi 21 (Bust)" };
+    return {
+      outcome: "BUST",
+      payoutMultiplier: 0,
+      reason: "Pemain melebihi 21 (Bust)",
+    };
   }
 
   // Player natural blackjack
   if (pEval.isBlackjack) {
     if (dEval.isBlackjack) {
-      return { outcome: "PUSH", payoutMultiplier: 1, reason: "Seri! Keduanya memiliki Natural Blackjack" };
+      return {
+        outcome: "PUSH",
+        payoutMultiplier: 1,
+        reason: "Seri! Keduanya memiliki Natural Blackjack",
+      };
     }
-    return { outcome: "BLACKJACK", payoutMultiplier: 2.5, reason: "Natural Blackjack! Payout 3:2" };
+    return {
+      outcome: "BLACKJACK",
+      payoutMultiplier: 2.5,
+      reason: "Natural Blackjack! Payout 3:2",
+    };
   }
 
   // Dealer natural blackjack (player does not have natural blackjack)
   if (dEval.isBlackjack) {
-    return { outcome: "LOSE", payoutMultiplier: 0, reason: "Dealer memiliki Natural Blackjack" };
+    return {
+      outcome: "LOSE",
+      payoutMultiplier: 0,
+      reason: "Dealer memiliki Natural Blackjack",
+    };
   }
 
   // Dealer busted
   if (dEval.isBust) {
-    return { outcome: "WIN", payoutMultiplier: 2, reason: "Dealer melebihi 21 (Bust)!" };
+    return {
+      outcome: "WIN",
+      payoutMultiplier: 2,
+      reason: "Dealer melebihi 21 (Bust)!",
+    };
   }
 
   // Score comparison
   if (pEval.score > dEval.score) {
-    return { outcome: "WIN", payoutMultiplier: 2, reason: "Skor pemain lebih tinggi dari dealer" };
+    return {
+      outcome: "WIN",
+      payoutMultiplier: 2,
+      reason: "Skor pemain lebih tinggi dari dealer",
+    };
   }
   if (pEval.score === dEval.score) {
-    return { outcome: "PUSH", payoutMultiplier: 1, reason: "Skor seri (Push), modal taruhan dikembalikan" };
+    return {
+      outcome: "PUSH",
+      payoutMultiplier: 1,
+      reason: "Skor seri (Push), modal taruhan dikembalikan",
+    };
   }
-  return { outcome: "LOSE", payoutMultiplier: 0, reason: "Skor dealer lebih tinggi dari pemain" };
+  return {
+    outcome: "LOSE",
+    payoutMultiplier: 0,
+    reason: "Skor dealer lebih tinggi dari pemain",
+  };
 }
 
 /**
@@ -239,7 +284,9 @@ function formatCard(card) {
  * @returns {string}
  */
 function formatHand(handOrCards, hideHoleCard = false) {
-  const cards = Array.isArray(handOrCards) ? handOrCards : (handOrCards?.cards || []);
+  const cards = Array.isArray(handOrCards)
+    ? handOrCards
+    : handOrCards?.cards || [];
   if (cards.length === 0) return "*(Kosong)*";
 
   if (hideHoleCard) {

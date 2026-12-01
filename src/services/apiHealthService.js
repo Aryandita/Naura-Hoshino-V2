@@ -6,12 +6,38 @@ const axios = require("axios");
 const { getAllBreakers } = require("../utils/circuitBreaker");
 
 const API_ENDPOINTS = [
-  { name: "Open-Meteo (Weather)", url: "https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0", timeout: 5000 },
-  { name: "Jikan (Anime)", url: "https://api.jikan.moe/v4/anime?q=test&limit=1", timeout: 5000 },
-  { name: "AniList (Anime)", url: "https://graphql.anilist.co", method: "POST", body: { query: "{ Media(type: ANIME) { id } }" }, timeout: 5000 },
-  { name: "TVMaze (Movie)", url: "https://api.tvmaze.com/search/shows?q=test", timeout: 5000 },
-  { name: "Mojang (Minecraft)", url: "https://api.mojang.com/users/profiles/minecraft/Notch", timeout: 5000 },
-  { name: "Cobalt Directory", url: "https://instances.cobalt.best/api/instances", timeout: 6000 },
+  {
+    name: "Open-Meteo (Weather)",
+    url: "https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0",
+    timeout: 5000,
+  },
+  {
+    name: "Jikan (Anime)",
+    url: "https://api.jikan.moe/v4/anime?q=test&limit=1",
+    timeout: 5000,
+  },
+  {
+    name: "AniList (Anime)",
+    url: "https://graphql.anilist.co",
+    method: "POST",
+    body: { query: "{ Media(type: ANIME) { id } }" },
+    timeout: 5000,
+  },
+  {
+    name: "TVMaze (Movie)",
+    url: "https://api.tvmaze.com/search/shows?q=test",
+    timeout: 5000,
+  },
+  {
+    name: "Mojang (Minecraft)",
+    url: "https://api.mojang.com/users/profiles/minecraft/Notch",
+    timeout: 5000,
+  },
+  {
+    name: "Cobalt Directory",
+    url: "https://instances.cobalt.best/api/instances",
+    timeout: 6000,
+  },
 ];
 
 class ApiHealthService {
@@ -23,7 +49,7 @@ class ApiHealthService {
 
   async checkEndpoint(endpoint) {
     const start = Date.now();
-    
+
     try {
       const config = {
         timeout: endpoint.timeout,
@@ -48,7 +74,7 @@ class ApiHealthService {
       };
     } catch (error) {
       const latency = Date.now() - start;
-      
+
       return {
         name: endpoint.name,
         status: error.code === "ECONNABORTED" ? "timeout" : "unhealthy",
@@ -61,22 +87,22 @@ class ApiHealthService {
 
   async runHealthCheck() {
     logger.info("[ApiHealth] Starting health check for external APIs...");
-    
+
     const checks = API_ENDPOINTS.map((ep) => this.checkEndpoint(ep));
     this.results = await Promise.all(checks);
     this.lastCheck = new Date().toISOString();
 
     const healthy = this.results.filter((r) => r.status === "healthy").length;
     const total = this.results.length;
-    
+
     logger.info(`[ApiHealth] Check complete: ${healthy}/${total} APIs healthy`);
-    
+
     return this.getReport();
   }
 
   getReport() {
     const breakers = getAllBreakers();
-    
+
     return {
       timestamp: this.lastCheck,
       apis: this.results,
@@ -86,7 +112,8 @@ class ApiHealthService {
         healthy: this.results.filter((r) => r.status === "healthy").length,
         unhealthy: this.results.filter((r) => r.status !== "healthy").length,
         avgLatency: Math.round(
-          this.results.reduce((sum, r) => sum + r.latency, 0) / this.results.length,
+          this.results.reduce((sum, r) => sum + r.latency, 0) /
+            this.results.length,
         ),
       },
     };
@@ -94,15 +121,17 @@ class ApiHealthService {
 
   startPeriodicCheck(intervalMs = 300000) {
     if (this.checkInterval) clearInterval(this.checkInterval);
-    
+
     this.runHealthCheck();
     this.checkInterval = setInterval(() => {
       this.runHealthCheck().catch((err) => {
         logger.error("[ApiHealth] Periodic check failed:", err);
       });
     }, intervalMs).unref?.();
-    
-    logger.info(`[ApiHealth] Periodic health check started (interval: ${intervalMs}ms)`);
+
+    logger.info(
+      `[ApiHealth] Periodic health check started (interval: ${intervalMs}ms)`,
+    );
   }
 
   stopPeriodicCheck() {

@@ -6,7 +6,17 @@ const { logger } = require("../managers/logger");
 /**
  * Helper menggambar rounded rect
  */
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -111,23 +121,50 @@ async function renderMovieCard(payload) {
         ctx.restore();
 
         // Poster Border
-        drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 18, null, "rgba(245, 197, 24, 0.4)", 2);
+        drawRoundedRect(
+          ctx,
+          posterX,
+          posterY,
+          posterW,
+          posterH,
+          18,
+          null,
+          "rgba(245, 197, 24, 0.4)",
+          2,
+        );
         posterRendered = true;
       } catch (err) {
-        logger.warn("[movieCanvas:renderMovieCard] Poster load fallback: " + (err?.message || err));
+        logger.warn(
+          "[movieCanvas:renderMovieCard] Poster load fallback: " +
+            (err?.message || err),
+        );
       }
     }
 
     if (!posterRendered) {
       // Fallback Poster Art
-      drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 18, "#181424", "#f5c518", 2);
+      drawRoundedRect(
+        ctx,
+        posterX,
+        posterY,
+        posterW,
+        posterH,
+        18,
+        "#181424",
+        "#f5c518",
+        2,
+      );
       ctx.fillStyle = "#f5c518";
       ctx.font = "64px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("🎥", posterX + posterW / 2, posterY + 180);
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "bold 16px InterBold, sans-serif";
-      ctx.fillText("NAURA CINEMA SPOTLIGHT", posterX + posterW / 2, posterY + 240);
+      ctx.fillText(
+        "NAURA CINEMA SPOTLIGHT",
+        posterX + posterW / 2,
+        posterY + 240,
+      );
       ctx.textAlign = "left";
     }
 
@@ -136,7 +173,17 @@ async function renderMovieCard(payload) {
     const rightW = W - 390;
 
     // Header Source Pill
-    drawRoundedRect(ctx, rightX, 40, 160, 30, 8, "rgba(245, 197, 24, 0.15)", "#f5c518", 1);
+    drawRoundedRect(
+      ctx,
+      rightX,
+      40,
+      160,
+      30,
+      8,
+      "rgba(245, 197, 24, 0.15)",
+      "#f5c518",
+      1,
+    );
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 12px InterBold, sans-serif";
     ctx.fillText(`✦ ${sourceName.toUpperCase()}`, rightX + 16, 60);
@@ -152,7 +199,8 @@ async function renderMovieCard(payload) {
     const titleLines = wrapLines(ctx, title, rightW);
     if (titleLines.length > 1) {
       ctx.fillText(titleLines[0], rightX, 94);
-      const secondLine = titleLines.length > 2 ? titleLines[1] + "..." : titleLines[1];
+      const secondLine =
+        titleLines.length > 2 ? titleLines[1] + "..." : titleLines[1];
       ctx.fillText(secondLine, rightX, 118);
     } else {
       ctx.fillText(titleLines[0] || title, rightX, 106);
@@ -172,11 +220,17 @@ async function renderMovieCard(payload) {
       return matches ? matches[1] : null;
     };
     const cleanRating = parseRating(payload.rawRating) || parseRating(rating);
-    const ratingSource = sourceName && sourceName.includes("TVMaze") ? "TVMaze" : "IMDb";
-    const ratingLabel = cleanRating ? `${ratingSource} ★ ${cleanRating} / 10` : `${ratingSource} ★ N/A`;
+    const ratingSource =
+      sourceName && sourceName.includes("TVMaze") ? "TVMaze" : "IMDb";
+    const ratingLabel = cleanRating
+      ? `${ratingSource} ★ ${cleanRating} / 10`
+      : `${ratingSource} ★ N/A`;
 
     // Runtime Pill
-    const cleanRuntime = runtime && runtime !== "N/A" ? String(runtime).replace(/_/g, " ").trim() : "Durasi Standar";
+    const cleanRuntime =
+      runtime && runtime !== "N/A"
+        ? String(runtime).replace(/_/g, " ").trim()
+        : "Durasi Standar";
     const runtimeLabel = `⏱️ ${cleanRuntime}`;
 
     // Responsive Badges Strip (Anti-Overlap Layout Engine)
@@ -220,12 +274,25 @@ async function renderMovieCard(payload) {
     const requiredTotal = totalPillW + (measuredBadges.length - 1) * defaultGap;
     const badgeGap =
       requiredTotal > availableW
-        ? Math.max(5, Math.floor((availableW - totalPillW) / (measuredBadges.length - 1)))
+        ? Math.max(
+            5,
+            Math.floor((availableW - totalPillW) / (measuredBadges.length - 1)),
+          )
         : defaultGap;
 
     let curBadgeX = rightX;
     for (const b of measuredBadges) {
-      drawRoundedRect(ctx, curBadgeX, badgeY, b.pillW, 34, 10, b.bgColor, b.borderColor, 1);
+      drawRoundedRect(
+        ctx,
+        curBadgeX,
+        badgeY,
+        b.pillW,
+        34,
+        10,
+        b.bgColor,
+        b.borderColor,
+        1,
+      );
       ctx.fillStyle = b.textColor;
       ctx.font = b.font;
       const textX = curBadgeX + (b.pillW - b.textW) / 2;
@@ -235,7 +302,17 @@ async function renderMovieCard(payload) {
 
     // 5. Credits Box (Sutradara & Pemeran / Jaringan & Format Dinamis)
     const credY = badgeY + 48;
-    drawRoundedRect(ctx, rightX, credY, rightW, 76, 14, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.08)", 1);
+    drawRoundedRect(
+      ctx,
+      rightX,
+      credY,
+      rightW,
+      76,
+      14,
+      "rgba(15, 23, 42, 0.65)",
+      "rgba(255, 255, 255, 0.08)",
+      1,
+    );
 
     const isTvShow = Boolean(sourceName && sourceName.includes("TVMaze"));
     const dirLabel = isTvShow ? "📡 Jaringan: " : "🎬 Sutradara: ";
@@ -277,11 +354,24 @@ async function renderMovieCard(payload) {
 
     // 6. Genre Pills
     const genreY = credY + 88;
-    const genreList = String(genres).split(",").map((g) => g.trim()).slice(0, 4);
+    const genreList = String(genres)
+      .split(",")
+      .map((g) => g.trim())
+      .slice(0, 4);
     let currGenreX = rightX;
     genreList.forEach((g) => {
       const gWidth = Math.max(ctx.measureText(g).width + 28, 65);
-      drawRoundedRect(ctx, currGenreX, genreY, gWidth, 28, 8, "rgba(245, 197, 24, 0.12)", "rgba(245, 197, 24, 0.3)", 1);
+      drawRoundedRect(
+        ctx,
+        currGenreX,
+        genreY,
+        gWidth,
+        28,
+        8,
+        "rgba(245, 197, 24, 0.12)",
+        "rgba(245, 197, 24, 0.3)",
+        1,
+      );
       ctx.fillStyle = "#fde047";
       ctx.font = "bold 12px InterBold, sans-serif";
       ctx.fillText(g, currGenreX + 14, genreY + 19);
@@ -291,7 +381,17 @@ async function renderMovieCard(payload) {
     // 7. Synopsis Text Box
     const synY = genreY + 38;
     const synH = H - synY - 45;
-    drawRoundedRect(ctx, rightX, synY, rightW, synH, 14, "rgba(15, 23, 42, 0.55)", "rgba(255, 255, 255, 0.06)", 1);
+    drawRoundedRect(
+      ctx,
+      rightX,
+      synY,
+      rightW,
+      synH,
+      14,
+      "rgba(15, 23, 42, 0.55)",
+      "rgba(255, 255, 255, 0.06)",
+      1,
+    );
 
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "14px Inter, sans-serif";
@@ -303,7 +403,8 @@ async function renderMovieCard(payload) {
     });
 
     // Footer Watermark with Bot Avatar
-    const footerText = "NAURA HOSHINO CINEMA INTELLIGENCE • HOLLYWOOD & WORLD REGISTRY";
+    const footerText =
+      "NAURA HOSHINO CINEMA INTELLIGENCE • HOLLYWOOD & WORLD REGISTRY";
     ctx.font = "11px Inter, sans-serif";
     const avatarSize = 24;
     const footerGap = 8;
@@ -317,18 +418,29 @@ async function renderMovieCard(payload) {
         const avatarY = H - 20 - avatarSize / 2 - 3;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+        ctx.arc(
+          avatarX + avatarSize / 2,
+          avatarY + avatarSize / 2,
+          avatarSize / 2,
+          0,
+          Math.PI * 2,
+        );
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(avatarImg, avatarX, avatarY, avatarSize, avatarSize);
         ctx.restore();
         avatarDrawn = true;
       } catch (err) {
-        logger.warn("[movieCanvas:renderMovieCard] Avatar load failed: " + (err?.message || err));
+        logger.warn(
+          "[movieCanvas:renderMovieCard] Avatar load failed: " +
+            (err?.message || err),
+        );
       }
     }
 
-    const textX = avatarDrawn ? footerStartX + avatarSize + footerGap : footerStartX;
+    const textX = avatarDrawn
+      ? footerStartX + avatarSize + footerGap
+      : footerStartX;
     ctx.fillStyle = "rgba(148, 163, 184, 0.4)";
     ctx.fillText(footerText, textX, H - 20);
 

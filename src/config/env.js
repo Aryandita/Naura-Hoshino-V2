@@ -1,7 +1,15 @@
-try {
-  process.loadEnvFile();
-} catch (e) {
-  // Intentional: Lingkungan atau modul opsional dilewati
+const { SERVER_PORT: allocatedServerPort, PORT: allocatedPort } = process.env;
+const isolatedTests =
+  process.env.NODE_ENV === "test" && process.env.NAURA_ISOLATED_TESTS === "1";
+if (!isolatedTests) {
+  try {
+    process.loadEnvFile();
+    // Shard mewarisi environment induk. Singkirkan port yang hanya berasal dari .env.
+    if (allocatedServerPort === undefined) delete process.env.SERVER_PORT;
+    if (allocatedPort === undefined) delete process.env.PORT;
+  } catch {
+    // .env bersifat opsional bila hosting sudah menyediakan konfigurasi.
+  }
 }
 
 // Helper untuk membersihkan tanda kutip yang tidak sengaja terbawa dari panel Pterodactyl
@@ -17,6 +25,13 @@ const cleanEnv = (val) => {
     return "";
   }
   return cleaned;
+};
+
+const readPort = (value) => {
+  const raw = cleanEnv(value);
+  if (!/^\d+$/.test(raw ?? "")) return undefined;
+  const port = Number(raw);
+  return port > 0 && port <= 65535 ? port : undefined;
 };
 
 // ShardingManager discord.js mengisi SHARDS pada setiap proses anak berisi array
@@ -52,6 +67,7 @@ const BASE_VERSION = packageJson.version;
 const env = {
   // RUNTIME & DEBUG
   NODE_ENV: cleanEnv(process.env.NODE_ENV) || "development",
+  ISOLATED_TESTS: isolatedTests,
   DEBUG: process.env.DEBUG === "true",
   SKIP_DB_MIGRATE: cleanEnv(process.env.SKIP_DB_MIGRATE) || "",
 
@@ -70,12 +86,13 @@ const env = {
   GUILD_ID: cleanEnv(process.env.GUILD_ID),
   SENTRY_DSN: cleanEnv(process.env.SENTRY_DSN),
   DISCORD_PUBLIC_KEY: cleanEnv(process.env.DISCORD_PUBLIC_KEY),
-  OWNER_IDS: (process.env.OWNER_IDS || process.env.OWNER_ID)
-    ? (process.env.OWNER_IDS || process.env.OWNER_ID)
-        .split(",")
-        .map((id) => cleanEnv(id))
-        .filter(Boolean)
-    : [],
+  OWNER_IDS:
+    process.env.OWNER_IDS || process.env.OWNER_ID
+      ? (process.env.OWNER_IDS || process.env.OWNER_ID)
+          .split(",")
+          .map((id) => cleanEnv(id))
+          .filter(Boolean)
+      : [],
 
   // VERSION & PARTNERSHIP CONFIG (Single Source of Truth: package.json)
   BOT_VERSION: cleanEnv(process.env.BOT_VERSION) || BASE_VERSION,
@@ -143,6 +160,7 @@ const env = {
       ? false
       : true,
   USE_SQLITE:
+    isolatedTests ||
     cleanEnv(process.env.USE_SQLITE) === "true" ||
     cleanEnv(process.env.USE_SQLITE) === "1",
   USE_MYSQL:
@@ -155,7 +173,6 @@ const env = {
   // bila ingin memaksa angka per proses secara manual.
   DB_POOL_BUDGET: parseInt(process.env.DB_POOL_BUDGET) || 80,
   DB_POOL_MAX: parseInt(process.env.DB_POOL_MAX) || 0,
-
 
   // LAVALINK & AUDIO
   LAVA_NODES:
@@ -195,7 +212,8 @@ const env = {
   // OPENROUTER (Free Tier Gateway & Multi-Model Cascade)
   OPENROUTER_API_KEY: cleanEnv(process.env.OPENROUTER_API_KEY),
   OPENROUTER_MODEL: cleanEnv(process.env.OPENROUTER_MODEL) || "openrouter/free",
-  OPENROUTER_BASE_URL: cleanEnv(process.env.OPENROUTER_BASE_URL) || "https://openrouter.ai/api/v1",
+  OPENROUTER_BASE_URL:
+    cleanEnv(process.env.OPENROUTER_BASE_URL) || "https://openrouter.ai/api/v1",
 
   // VERBA API
   VERBA_API_KEY: cleanEnv(process.env.VERBA_API_KEY),
@@ -232,9 +250,11 @@ const env = {
   FFMPEG_PATH: cleanEnv(process.env.FFMPEG_PATH),
   OMDB_API_KEY: cleanEnv(process.env.OMDB_API_KEY),
   TMDB_API_KEY: cleanEnv(process.env.TMDB_API_KEY),
-  TMDB_BASE_URL: cleanEnv(process.env.TMDB_BASE_URL) || "https://api.themoviedb.org/3",
+  TMDB_BASE_URL:
+    cleanEnv(process.env.TMDB_BASE_URL) || "https://api.themoviedb.org/3",
   COBALT_API_URL: cleanEnv(process.env.COBALT_API_URL),
-  YTDLP_PINNED_VERSION: cleanEnv(process.env.YTDLP_PINNED_VERSION) || "2026.01.01",
+  YTDLP_PINNED_VERSION:
+    cleanEnv(process.env.YTDLP_PINNED_VERSION) || "2026.01.01",
   YTDLP_CHECKSUM_SHA256: cleanEnv(process.env.YTDLP_CHECKSUM_SHA256),
   RCON_CIPHER: cleanEnv(process.env.RCON_CIPHER) || "aes-256-gcm",
   MUSIXMATCH_API_KEY: cleanEnv(process.env.MUSIXMATCH_API_KEY),
@@ -253,9 +273,9 @@ const env = {
   ),
   TOPGG_TOKEN: cleanEnv(process.env.TOPGG_TOKEN || process.env.TOP_GG_TOKEN),
 
-  // WEB DASHBOARD & PORTS (Dynamic Pterodactyl Resolution)
+  // WEB DASHBOARD & PORTS
   DASHBOARD_PORT:
-    parseInt(process.env.DASHBOARD_PORT || process.env.SERVER_PORT) || 3000,
+    readPort(allocatedServerPort) ?? readPort(allocatedPort) ?? 3000,
   DASHBOARD_ORIGIN: cleanEnv(process.env.DASHBOARD_ORIGIN) || "",
   WEBHOOK_PORT: parseInt(process.env.WEBHOOK_PORT) || 3071,
   SESSION_SECRET: cleanEnv(process.env.SESSION_SECRET),
@@ -334,7 +354,11 @@ function validateEnv({ fatal = false } = {}) {
       "[CONFIG] VERBA_API_KEY tidak ditemukan di .env. Fallback ke Gemini akan digunakan.",
     );
   }
-  if (env.NODE_ENV === "production" && !env.MINECRAFT_WEBHOOK_SECRET) { console.warn("[CONFIG] MINECRAFT_WEBHOOK_SECRET wajib di production untuk endpoint /api/minecraft/verify."); }
+  if (env.NODE_ENV === "production" && !env.MINECRAFT_WEBHOOK_SECRET) {
+    console.warn(
+      "[CONFIG] MINECRAFT_WEBHOOK_SECRET wajib di production untuk endpoint /api/minecraft/verify.",
+    );
+  }
   if (!env.SESSION_SECRET) {
     console.warn(
       "[CONFIG] SESSION_SECRET tidak ditemukan di .env. Sesi Web Dashboard sebaiknya tidak memakai secret bawaan.",

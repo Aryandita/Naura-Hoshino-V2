@@ -44,7 +44,8 @@ const CATEGORY_METADATA = {
     id: "music",
     emoji: "🎵",
     label: "Musik & Audio",
-    description: "Pemutar lagu studio Lavalink, federasi Hi-Fi, dan filter audio",
+    description:
+      "Pemutar lagu studio Lavalink, federasi Hi-Fi, dan filter audio",
   },
   survival: {
     id: "survival",
@@ -74,7 +75,8 @@ const CATEGORY_METADATA = {
     id: "arcade",
     emoji: "🎮",
     label: "Naura Arcade",
-    description: "Pusat game interaktif, medali permainan (MP), hadiah harian, dan tantangan",
+    description:
+      "Pusat game interaktif, medali permainan (MP), hadiah harian, dan tantangan",
   },
   fun: {
     id: "fun",
@@ -86,7 +88,8 @@ const CATEGORY_METADATA = {
     id: "utility",
     emoji: "🧰",
     label: "Utilitas & Alat",
-    description: "Alat produktivitas, downloader, kalkulator, cuaca, dan profil",
+    description:
+      "Alat produktivitas, downloader, kalkulator, cuaca, dan profil",
   },
   premium: {
     id: "premium",
@@ -206,7 +209,11 @@ class CommandRegistry {
       } catch (_) {}
     }
 
-    if (targetClient && targetClient.commands && targetClient.commands.size > 0) {
+    if (
+      targetClient &&
+      targetClient.commands &&
+      targetClient.commands.size > 0
+    ) {
       this.populateFromClient(targetClient);
     } else if (client === undefined || client === null) {
       this.autoScanPluginDirectory();
@@ -224,7 +231,8 @@ class CommandRegistry {
   autoScanPluginDirectory(customPluginDir = null) {
     const path = require("node:path");
     const fs = require("node:fs");
-    const pluginDir = customPluginDir || path.resolve(__dirname, "../../plugin");
+    const pluginDir =
+      customPluginDir || path.resolve(__dirname, "../../plugin");
 
     if (!fs.existsSync(pluginDir)) return this;
 
@@ -268,11 +276,14 @@ class CommandRegistry {
           if (command.isSubcommand) continue;
 
           // Validate command structure
-          if (("data" in command || "name" in command) && ("execute" in command || "executePrefix" in command)) {
+          if (
+            ("data" in command || "name" in command) &&
+            ("execute" in command || "executePrefix" in command)
+          ) {
             const rawData =
               typeof command.data?.toJSON === "function"
                 ? command.data.toJSON()
-                : (command.data || command);
+                : command.data || command;
 
             const cmdName = (rawData.name || command.name).toLowerCase();
             const relPath = path.relative(pluginDir, filePath);
@@ -329,7 +340,7 @@ class CommandRegistry {
       const rawData =
         typeof cmdObj.data?.toJSON === "function"
           ? cmdObj.data.toJSON()
-          : (cmdObj.data || cmdObj);
+          : cmdObj.data || cmdObj;
 
       const name = (rawData.name || cmdObj.name || rawCmdName).toLowerCase();
       const rawCat = cmdObj.category || "utility";
@@ -354,7 +365,13 @@ class CommandRegistry {
       const rootOptions = [];
 
       if (Array.isArray(rawData.options)) {
-        this._processOptions(rawData.options, name, normalizedCat, subcommands, rootOptions);
+        this._processOptions(
+          rawData.options,
+          name,
+          normalizedCat,
+          subcommands,
+          rootOptions,
+        );
       }
 
       // Build syntax
@@ -442,7 +459,11 @@ class CommandRegistry {
               fullName: `${rootName} ${opt.name} ${nested.name}`,
               description: nested.description || "",
               options: subOpts,
-              syntax: this.formatSyntax(`${rootName} ${opt.name}`, nested.name, subOpts),
+              syntax: this.formatSyntax(
+                `${rootName} ${opt.name}`,
+                nested.name,
+                subOpts,
+              ),
             };
 
             subcommands.push(subItem);
@@ -606,7 +627,10 @@ class CommandRegistry {
 
     // Clean query
     let clean = query.trim().toLowerCase();
-    clean = clean.replace(/^\/+/, "").replace(/\s+\/+/g, " ").trim();
+    clean = clean
+      .replace(/^\/+/, "")
+      .replace(/\s+\/+/g, " ")
+      .trim();
     if (!clean) return null;
 
     const parts = clean.split(/\s+/);
@@ -664,7 +688,8 @@ class CommandRegistry {
       if (parts.length >= 2) {
         const subName = parts[1];
         const foundSub = rootEntry.subcommands.find(
-          (s) => s.name === subName || s.fullName === `${rootEntry.name} ${subName}`,
+          (s) =>
+            s.name === subName || s.fullName === `${rootEntry.name} ${subName}`,
         );
         if (foundSub) {
           return {
@@ -681,7 +706,9 @@ class CommandRegistry {
         }
 
         // Check for subcommand group
-        const groupSubs = rootEntry.subcommands.filter((s) => s.group === subName);
+        const groupSubs = rootEntry.subcommands.filter(
+          (s) => s.group === subName,
+        );
         if (groupSubs.length > 0) {
           return {
             type: "group",

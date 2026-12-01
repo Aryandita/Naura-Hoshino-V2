@@ -3,7 +3,7 @@
 /**
  * @module info
  * @description Subcommand /survival info - Kartu profil petualangan lengkap dengan statistik, gear, dan visual canvas.
- * 
+ *
  * Fitur Utama:
  * - Profil komprehensif: vitals, stat RPG, level, XP, lokasi, cuaca
  * - Canvas profile image generation (fallback ke background statis)
@@ -22,7 +22,6 @@
  * - Energy reset countdown tracker
  * - Quick action buttons (Ransel, Toko, Kumpul, Farm, Dungeon, Skill Tree)
  */
-
 
 // Kartu profil petualangan. Perhitungannya ada di plugin/survival/infoStats.js,
 // berkas ini fokus pada cara Naura menceritakan keadaan pemain.
@@ -120,7 +119,9 @@ module.exports = {
         lang: "id",
       });
 
-      const partnerName = stats.spouseInfo?.spouseName || (marriedNPCs.length > 0 ? marriedNPCs[0].npcId : null);
+      const partnerName =
+        stats.spouseInfo?.spouseName ||
+        (marriedNPCs.length > 0 ? marriedNPCs[0].npcId : null);
       const partnerDisplay = partnerName
         ? `${e("wedding_ring")} **${partnerName}** : Naura ikut senang lihat kalian bahagia!`
         : "Masih sendiri, dan itu sama sekali tidak apa-apa~";
@@ -168,7 +169,12 @@ module.exports = {
       let questLine = stats.mainObjective
         ? `${e("quest", "🎯")} **Objektif Utama:** Arc ${stats.mainObjective.arc}: ${stats.mainObjective.arcName} - Bab ${stats.mainObjective.chapter}: *${stats.mainObjective.title}*\n> Target: ${stats.mainObjective.challengeLabel} (Buka \`/survival story\`)`
         : `${e("quest")} **Petunjuk Naura:** ${stats.isRegistered ? "Belum ada quest baru, santai dulu sebentar." : "Daftar dulu ke Pak Kades lewat `/survival start` ya!"}`;
-      if (stats.isRegistered && !stats.mainObjective && !gear.axe && !gear.pickaxe) {
+      if (
+        stats.isRegistered &&
+        !stats.mainObjective &&
+        !gear.axe &&
+        !gear.pickaxe
+      ) {
         questLine = `${e("quest")} **Petunjuk Naura:** Kumpulkan bahan dengan tangan kosong lewat \`/survival collect\`, lalu tempa alat pertamamu!`;
       }
 
@@ -198,10 +204,17 @@ module.exports = {
           ? `> ${e("sparkle")} Berkah aktif: **${perkNames.length}** (${perkNames.slice(0, 4).join(", ")})`
           : `> ${e("sparkle")} Belum ada berkah khusus. Kumpulkan Voucher Beasiswa (VB) dulu, yuk!`;
 
-      const friendshipLines = stats.friendshipBuffs && stats.friendshipBuffs.length > 0
-        ? `\n💖 **Buff Persahabatan Penduduk:**\n` + stats.friendshipBuffs.slice(0, 3).map((b) => `> ${b.emoji} **${b.npcName}** (${b.levelTitle}): *${b.perkDesc}*`).join("\n")
-        : "";
-
+      const friendshipLines =
+        stats.friendshipBuffs && stats.friendshipBuffs.length > 0
+          ? `\n💖 **Buff Persahabatan Penduduk:**\n` +
+            stats.friendshipBuffs
+              .slice(0, 3)
+              .map(
+                (b) =>
+                  `> ${b.emoji} **${b.npcName}** (${b.levelTitle}): *${b.perkDesc}*`,
+              )
+              .join("\n")
+          : "";
 
       let files = [];
       let bannerAttachmentName;

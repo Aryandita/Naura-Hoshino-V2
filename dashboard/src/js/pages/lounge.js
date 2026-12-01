@@ -19,28 +19,29 @@ class LoungePage {
   }
 
   setupKeyboardShortcuts() {
-    document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+        return;
 
       switch (e.key.toLowerCase()) {
-        case 'f':
-          document.getElementById('loungeBtnFullscreen')?.click();
+        case "f":
+          document.getElementById("loungeBtnFullscreen")?.click();
           break;
-        case 's':
-          document.getElementById('loungeBtnSnapshot')?.click();
+        case "s":
+          document.getElementById("loungeBtnSnapshot")?.click();
           break;
-        case 'r':
-          document.getElementById('loungeBtnResetCam')?.click();
+        case "r":
+          document.getElementById("loungeBtnResetCam")?.click();
           break;
-        case 'h':
-          document.getElementById('loungeBtnHalo')?.click();
+        case "h":
+          document.getElementById("loungeBtnHalo")?.click();
           break;
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-          const anims = ['Idle', 'Wave', 'Thinking', 'Cheers', 'Shy'];
+        case "1":
+        case "2":
+        case "3":
+        case "4":
+        case "5":
+          const anims = ["Idle", "Wave", "Thinking", "Cheers", "Shy"];
           const idx = parseInt(e.key) - 1;
           if (anims[idx]) {
             window.nauraLounge3D?.setAnimation(anims[idx]);
@@ -51,6 +52,6 @@ class LoungePage {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   window.loungePage = new LoungePage();
 });

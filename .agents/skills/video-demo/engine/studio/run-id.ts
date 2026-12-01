@@ -1,7 +1,7 @@
-import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
+import { randomBytes } from "node:crypto";
+import { join } from "node:path";
 
-import { OUT_DIR } from './config.ts';
+import { OUT_DIR } from "./config.ts";
 
 /**
  * One identity per studio run, shared by every worker in it.
@@ -23,10 +23,10 @@ import { OUT_DIR } from './config.ts';
  * than colliding: the manifest would then come out short, which is loud, and
  * far better than two runs quietly deleting each other's work.
  */
-const ENV_KEY = 'DEMO_RUN_ID';
+const ENV_KEY = "DEMO_RUN_ID";
 
 export default function mintRunId(): void {
-  process.env[ENV_KEY] = randomBytes(6).toString('hex');
+  process.env[ENV_KEY] = randomBytes(6).toString("hex");
 }
 
 export function runId(): string {
@@ -35,12 +35,12 @@ export function runId(): string {
     return held;
   }
 
-  const minted = randomBytes(6).toString('hex');
+  const minted = randomBytes(6).toString("hex");
   process.env[ENV_KEY] = minted;
   return minted;
 }
 
 /** Where this run files its per-scene entries, before they become a manifest. */
 export function entryDir(): string {
-  return join(OUT_DIR, '.entries', runId());
+  return join(OUT_DIR, ".entries", runId());
 }

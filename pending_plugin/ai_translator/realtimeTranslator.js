@@ -13,7 +13,14 @@ class RealtimeTranslator {
     this.translatorId = translatorId;
     this.name = baseConfig.name || "AI Translator";
     this.supportedLanguages = baseConfig.supportedLanguages || [
-      "id", "en", "ja", "ko", "zh", "es", "fr", "de",
+      "id",
+      "en",
+      "ja",
+      "ko",
+      "zh",
+      "es",
+      "fr",
+      "de",
     ];
     this.defaultTargetLanguage = baseConfig.defaultTargetLanguage || "id";
     this.translationCache = new Map();
@@ -27,9 +34,16 @@ class RealtimeTranslator {
    * @param {object} contextData - Konteks channel dan percakapan
    * @returns {Promise<{ translatedText: string, detectedSource: string, confidence: number }>}
    */
-  async translateMessage(messageContent, sourceLang = null, targetLang = null, contextData = {}) {
+  async translateMessage(
+    messageContent,
+    sourceLang = null,
+    targetLang = null,
+    contextData = {},
+  ) {
     try {
-      logger.info(`[RealtimeTranslator:${this.translatorId}] Translating message`);
+      logger.info(
+        `[RealtimeTranslator:${this.translatorId}] Translating message`,
+      );
 
       const finalTarget = targetLang || this.defaultTargetLanguage;
       const channelContext = contextData.channelName || "general";
@@ -37,7 +51,8 @@ class RealtimeTranslator {
 
       let promptTemplate = `Terjemahkan pesan berikut ke bahasa ${finalTarget.toUpperCase()}:\n`;
       promptTemplate += `Pesan asli: "${messageContent.substring(0, 300)}"\n`;
-      if (sourceLang) promptTemplate += `Bahasa sumber: ${sourceLang.toUpperCase()}\n`;
+      if (sourceLang)
+        promptTemplate += `Bahasa sumber: ${sourceLang.toUpperCase()}\n`;
       else promptTemplate += `Deteksi bahasa sumber secara otomatis.\n`;
       promptTemplate += `Konteks: Percakapan di channel ${channelContext}. Pertahankan tone dan slang gaming.\n`;
       promptTemplate += `Format output JSON: { translation, detectedLanguage, confidence }.`;
@@ -51,7 +66,10 @@ class RealtimeTranslator {
         };
       }
 
-      const translationResult = this._simulateTranslation(messageContent, finalTarget);
+      const translationResult = this._simulateTranslation(
+        messageContent,
+        finalTarget,
+      );
 
       this.translationCache.set(cacheKey, translationResult);
 
@@ -64,7 +82,10 @@ class RealtimeTranslator {
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[RealtimeTranslator] Galat pada translator ${this.translatorId}:`, error);
+      logger.error(
+        `[RealtimeTranslator] Galat pada translator ${this.translatorId}:`,
+        error,
+      );
       return {
         translatorId: this.translatorId,
         translatorName: this.name,
@@ -93,7 +114,9 @@ class RealtimeTranslator {
     };
 
     return {
-      translatedText: simulatedTranslations[targetLang] || `[${targetLang}] ${content.substring(0, 50)}...`,
+      translatedText:
+        simulatedTranslations[targetLang] ||
+        `[${targetLang}] ${content.substring(0, 50)}...`,
       detectedSource: "auto",
       confidence: 0.85,
     };

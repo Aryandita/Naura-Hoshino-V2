@@ -15,7 +15,10 @@ describe("LyricsService - Pagination & Formatting", () => {
 
     assert.ok(pages.length > 1, "Harus menghasilkan lebih dari 1 halaman");
     for (const page of pages) {
-      assert.ok(page.length <= 450, "Panjang per halaman tidak boleh melebihi batas toleransi");
+      assert.ok(
+        page.length <= 450,
+        "Panjang per halaman tidak boleh melebihi batas toleransi",
+      );
     }
   });
 
@@ -23,7 +26,9 @@ describe("LyricsService - Pagination & Formatting", () => {
     const emptyPages = lyricsService.paginateLyrics("");
     assert.strictEqual(emptyPages.length, 1);
 
-    const shortPages = lyricsService.paginateLyrics("Satu baris lirik singkat.");
+    const shortPages = lyricsService.paginateLyrics(
+      "Satu baris lirik singkat.",
+    );
     assert.strictEqual(shortPages.length, 1);
     assert.strictEqual(shortPages[0], "Satu baris lirik singkat.");
   });

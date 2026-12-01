@@ -3,13 +3,12 @@
 /**
  * @module family
  * @description Subcommand /survival family - Sistem pernikahan dan keluarga dengan NPC companion.
- * 
+ *
  * Fitur Utama:
  * - Marriage proposal ke NPC (friendship level 4)
  * - Spouse benefits dan buff pasif
  * - Family home decoration
  */
-
 
 const { MessageFlags } = require("discord.js");
 // ============================================================================
@@ -116,7 +115,10 @@ module.exports = {
           description: "Terjadi kendala saat menyuapi buah hati.",
           footerText: ui.getFooter("survival"),
         });
-        return interaction.reply({ ...payload, flags: MessageFlags.IsComponentsV2 });
+        return interaction.reply({
+          ...payload,
+          flags: MessageFlags.IsComponentsV2,
+        });
       }
 
       const desc = [
@@ -129,7 +131,10 @@ module.exports = {
       ];
 
       if (feedRes.leveledUp) {
-        desc.push("", `🎉 **Selamat! ${child.name} naik ke Level ${feedRes.child.level} (${feedRes.child.stage})!**`);
+        desc.push(
+          "",
+          `🎉 **Selamat! ${child.name} naik ke Level ${feedRes.child.level} (${feedRes.child.stage})!**`,
+        );
       }
 
       const payload = buildSuccessContainerV2({
@@ -153,7 +158,10 @@ module.exports = {
           description: "Terjadi kendala saat membimbing buah hati.",
           footerText: ui.getFooter("survival"),
         });
-        return interaction.reply({ ...payload, flags: MessageFlags.IsComponentsV2 });
+        return interaction.reply({
+          ...payload,
+          flags: MessageFlags.IsComponentsV2,
+        });
       }
 
       const desc = [
@@ -165,7 +173,10 @@ module.exports = {
       ];
 
       if (teachRes.leveledUp) {
-        desc.push("", `🎉 **Selamat! ${child.name} naik ke Level ${teachRes.child.level} (${teachRes.child.stage})!**`);
+        desc.push(
+          "",
+          `🎉 **Selamat! ${child.name} naik ke Level ${teachRes.child.level} (${teachRes.child.stage})!**`,
+        );
       }
 
       const payload = buildSuccessContainerV2({
@@ -194,7 +205,10 @@ module.exports = {
           ].join("\n"),
           footerText: ui.getFooter("survival"),
         });
-        return interaction.reply({ ...payload, flags: MessageFlags.IsComponentsV2 });
+        return interaction.reply({
+          ...payload,
+          flags: MessageFlags.IsComponentsV2,
+        });
       }
 
       const payload = buildSuccessContainerV2({

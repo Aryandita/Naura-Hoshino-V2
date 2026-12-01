@@ -3,7 +3,7 @@
 /**
  * @module clan
  * @description Subcommand /survival clan - Manajemen klan: buat, gabung, kelola anggota, dan riset.
- * 
+ *
  * Fitur Utama:
  * - Clan creation dengan biaya
  * - Member role management (leader, officer, member)
@@ -55,7 +55,10 @@ function fail(interaction, message) {
   return interaction.editReply({ ...payload, embeds: [] });
 }
 
-function card(interaction, { color, title, description, expression, footer, buttonsRow }) {
+function card(
+  interaction,
+  { color, title, description, expression, footer, buttonsRow },
+) {
   const defaultButtons = buttonsRow || [
     survivalUI.buildSurvivalActionRow("town", interaction.user?.id || ""),
   ];
@@ -301,9 +304,15 @@ module.exports = {
       const outlawBountyEngine = require("../../../src/survival/engines/outlawBountyEngine");
       const wantedList = await outlawBountyEngine.getWantedBoard();
       const topWanted = wantedList.slice(0, 3);
-      const wantedLines = topWanted.length > 0
-        ? topWanted.map((b, i) => `> ${i + 1}. ${e("arcade_target", "🎯")} <@${b.targetUserId}> : ${nsfEmoji} **${(b.rewardNsf || 0).toLocaleString("id-ID")} SC** (*${b.reason || "Dicari"}*)`).join("\n")
-        : "> *Belum ada buronan aktif saat ini.*";
+      const wantedLines =
+        topWanted.length > 0
+          ? topWanted
+              .map(
+                (b, i) =>
+                  `> ${i + 1}. ${e("arcade_target", "🎯")} <@${b.targetUserId}> : ${nsfEmoji} **${(b.rewardNsf || 0).toLocaleString("id-ID")} SC** (*${b.reason || "Dicari"}*)`,
+              )
+              .join("\n")
+          : "> *Belum ada buronan aktif saat ini.*";
 
       const {
         ActionRowBuilder: BountyRowBuilder,
@@ -382,10 +391,16 @@ module.exports = {
       const hallData = await guildHallEngine.getHall(userClan.id);
       const files = [];
       try {
-        const hallBuf = await canvasWorkerPool.execute("renderGuildHall", hallData);
+        const hallBuf = await canvasWorkerPool.execute(
+          "renderGuildHall",
+          hallData,
+        );
         files.push(new AttachmentBuilder(hallBuf, { name: "guild_hall.png" }));
       } catch (err) {
-        logger.warn("[clan:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[clan:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const furnituresList =
@@ -404,7 +419,9 @@ module.exports = {
           ``,
           `-# 💡 *Gunakan \`/survival rpg clan aksi:coffee\` untuk minum kopi atau \`aksi:furniture\` untuk membeli perabot baru!*`,
         ].join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("town", interaction.user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("town", interaction.user.id),
+        ],
         footerText: ui.getFooter("survival"),
       });
 

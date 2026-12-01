@@ -3,7 +3,7 @@
 /**
  * @module collect
  * @description Subcommand /survival collect - Eksplorasi lokasi untuk mengumpulkan bahan alam dengan QTE mini-game.
- * 
+ *
  * Fitur Utama:
  * - Location selector UI (Hutan, Tambang, Laut, Desa) jika tidak ada argumen
  * - Validasi stamina/hunger/threshold minimum sebelum eksplorasi
@@ -15,7 +15,7 @@
  * - Post-exploration NPC talk option
  * - Automatic return to village ("desa") setelah eksplorasi selesai
  * - Background dinamis berdasarkan lokasi dan jam in-game
- * 
+ *
  * Alur Eksekusi:
  * 1. Jika no lokasi argumen -> tampilkan location selector buttons
  * 2. Validasi prisoner status, vitals minimum, gear requirement
@@ -24,7 +24,7 @@
  * 5. On collect: trigger QTE jika applicable, atau langsung grantLoot
  * 6. Success: tampilkan loot summary + talk button + gathering action row
  * 7. Fail/timeout: pulang ke desa dengan fail card
- * 
+ *
  * Timing Constants:
  * - CHOICE_MS: 15 detik untuk memilih aksi di lokasi
  * - QTE_MS: 5 detik untuk quick time event
@@ -65,7 +65,6 @@ const VITALS_MIN_THRESHOLD = 10;
 const ENCOUNTER_CHANCE = 0.1;
 const DELAY_BEFORE_LOOT_MS = 1500;
 
-
 // ============================================================================
 // HELPERS
 // ============================================================================
@@ -91,7 +90,10 @@ function e(name, fallback) {
  * @param {import('discord.js').User} user - User object untuk author name
  * @returns {object} Container V2 payload
  */
-function closingCard({ title, description, expression, colorKey, buttonsRow }, user) {
+function closingCard(
+  { title, description, expression, colorKey, buttonsRow },
+  user,
+) {
   return buildContainerV2({
     accentColorHex: ui.getColor(colorKey || "primary"),
     authorName: `Perjalanan ${user.displayName || user.username}`,
@@ -285,7 +287,10 @@ module.exports = {
 
     const presentNPCs = getPresentNPCs(survival.inGameHour || 6, lokasi);
 
-    const bgInfo = survivalUI.getSurvivalBackground(lokasi, survival.inGameHour || 6);
+    const bgInfo = survivalUI.getSurvivalBackground(
+      lokasi,
+      survival.inGameHour || 6,
+    );
     const files = bgInfo ? [bgInfo.attachment] : [];
     const bgName = bgInfo ? bgInfo.attachmentName : undefined;
 
@@ -346,13 +351,16 @@ module.exports = {
 
       if (!result.ok) {
         return source.editReply(
-          closingCard({
-            title: `${e("naura_cry")} Naura gagal mencatat hasilnya`,
-            description:
-              "Datamu belum bisa dibaca. Coba ulangi sebentar lagi ya, maaf banget!",
-            expression: "Cry",
-            colorKey: "error",
-          }, user),
+          closingCard(
+            {
+              title: `${e("naura_cry")} Naura gagal mencatat hasilnya`,
+              description:
+                "Datamu belum bisa dibaca. Coba ulangi sebentar lagi ya, maaf banget!",
+              expression: "Cry",
+              colorKey: "error",
+            },
+            user,
+          ),
         );
       }
 
@@ -372,36 +380,39 @@ module.exports = {
 
       const actionRow = survivalUI.buildSurvivalActionRow("gathering", user.id);
 
-      const payload = closingCard({
-        title: `${e("naura_cheers")} Eksplorasi berhasil!`,
-        description: [
-          result.bareStory ||
-            `Kamu menjelajah **${lokasi}** dan pulang membawa sesuatu!`,
-          "",
-          `**Yang kamu dapat:**`,
-          lootText,
-          "",
-          `**Tenaga yang terpakai:**`,
-          `> ${e("hunger")} Lapar -${result.cost.hunger} \u2022 ${e("thirst")} Haus -${result.cost.thirst}`,
-          `> ${e("stamina")} Stamina -${result.cost.stamina} \u2022 ${e("clock")} Waktu +${result.hours} jam`,
-          `> ${e("experience")} XP +${result.xp}`,
-          "",
-          `**Upah eksplorasi:**`,
-          `> ${currency.format(currency.FRAGMENT, result.nsf || 0)}`,
-          "",
-          `${result.timeState.emoji} Sekarang hari ke-**${result.day}**, pukul ${String(result.hour).padStart(2, "0")}:00 (${result.timeState.label}).`,
-          result.passedOut
-            ? `\n${e("sick")} Kamu sempat tumbang di jalan dan ditolong warga. Istirahat dulu ya!`
-            : "",
-          "",
-          "*Naura sudah antar kamu pulang ke desa.*",
-        ]
-          .filter(Boolean)
-          .join("\n"),
-        expression: "Cheers",
-        colorKey: "success",
-        buttonsRow: [talkRow, actionRow],
-      }, user);
+      const payload = closingCard(
+        {
+          title: `${e("naura_cheers")} Eksplorasi berhasil!`,
+          description: [
+            result.bareStory ||
+              `Kamu menjelajah **${lokasi}** dan pulang membawa sesuatu!`,
+            "",
+            `**Yang kamu dapat:**`,
+            lootText,
+            "",
+            `**Tenaga yang terpakai:**`,
+            `> ${e("hunger")} Lapar -${result.cost.hunger} \u2022 ${e("thirst")} Haus -${result.cost.thirst}`,
+            `> ${e("stamina")} Stamina -${result.cost.stamina} \u2022 ${e("clock")} Waktu +${result.hours} jam`,
+            `> ${e("experience")} XP +${result.xp}`,
+            "",
+            `**Upah eksplorasi:**`,
+            `> ${currency.format(currency.FRAGMENT, result.nsf || 0)}`,
+            "",
+            `${result.timeState.emoji} Sekarang hari ke-**${result.day}**, pukul ${String(result.hour).padStart(2, "0")}:00 (${result.timeState.label}).`,
+            result.passedOut
+              ? `\n${e("sick")} Kamu sempat tumbang di jalan dan ditolong warga. Istirahat dulu ya!`
+              : "",
+            "",
+            "*Naura sudah antar kamu pulang ke desa.*",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          expression: "Cheers",
+          colorKey: "success",
+          buttonsRow: [talkRow, actionRow],
+        },
+        user,
+      );
 
       const finalMsg = await source.editReply(payload);
 
@@ -426,13 +437,16 @@ module.exports = {
         } catch (err) {
           await btn
             .followUp({
-              ...closingCard({
-                title: `${e("naura_akward")} Warganya sedang sibuk`,
-                description:
-                  "Belum ada yang bisa diajak bicara sekarang. Coba lagi nanti ya!",
-                expression: "Akward",
-                colorKey: "warning",
-              }, user),
+              ...closingCard(
+                {
+                  title: `${e("naura_akward")} Warganya sedang sibuk`,
+                  description:
+                    "Belum ada yang bisa diajak bicara sekarang. Coba lagi nanti ya!",
+                  expression: "Akward",
+                  colorKey: "warning",
+                },
+                user,
+              ),
               flags: MessageFlags.Ephemeral,
             })
             .catch(() => {});
@@ -442,13 +456,16 @@ module.exports = {
 
     const finishFail = async (source, reason) => {
       await actions.goHome(user.id);
-      const failCard = closingCard({
-        title: `${e("naura_akward")} Sayang sekali...`,
-        description: `${reason}\n\n*Naura antar kamu pulang ke desa dulu, ya.*`,
-        expression: "Akward",
-        colorKey: "error",
-        buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],
-      }, user);
+      const failCard = closingCard(
+        {
+          title: `${e("naura_akward")} Sayang sekali...`,
+          description: `${reason}\n\n*Naura antar kamu pulang ke desa dulu, ya.*`,
+          expression: "Akward",
+          colorKey: "error",
+          buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],
+        },
+        user,
+      );
       return source.editReply(failCard);
     };
 
@@ -493,13 +510,16 @@ module.exports = {
         if (lokasi === "hutan")
           prompt = `${e("wood_mahogany")} **Pohon besar!** Ayunkan kapakmu dengan mantap!`;
 
-        const qtePayload = closingCard({
-          title: `${e("naura_shocked")} Cepat, ambil keputusan!`,
-          description: `${prompt}\n\nTekan tombol yang benar dalam **5 detik**! Naura ikut deg-degan~`,
-          expression: "Shocked",
-          colorKey: "warning",
-          buttonsRow: [new ActionRowBuilder().addComponents(buttons)],
-        }, user);
+        const qtePayload = closingCard(
+          {
+            title: `${e("naura_shocked")} Cepat, ambil keputusan!`,
+            description: `${prompt}\n\nTekan tombol yang benar dalam **5 detik**! Naura ikut deg-degan~`,
+            expression: "Shocked",
+            colorKey: "warning",
+            buttonsRow: [new ActionRowBuilder().addComponents(buttons)],
+          },
+          user,
+        );
 
         const qteMsg = await i.editReply(qtePayload);
 
@@ -531,12 +551,15 @@ module.exports = {
         return;
       }
 
-      const waitPayload = closingCard({
-        title: `${e("naura_thinking")} Sedang mencari...`,
-        description: "Naura ikut mengintip sekeliling. Sebentar ya~",
-        expression: "Thinking",
-        colorKey: "info",
-      }, user);
+      const waitPayload = closingCard(
+        {
+          title: `${e("naura_thinking")} Sedang mencari...`,
+          description: "Naura ikut mengintip sekeliling. Sebentar ya~",
+          expression: "Thinking",
+          colorKey: "info",
+        },
+        user,
+      );
       await i.editReply(waitPayload);
 
       setTimeout(() => {
@@ -549,13 +572,16 @@ module.exports = {
         await actions.goHome(user.id);
         await interaction
           .editReply(
-            closingCard({
-              title: `${e("naura_sleepy")} Kamu melamun kelamaan`,
-              description:
-                "Waktunya habis, jadi Naura antar kamu pulang ke desa dulu. Tidak ada tenaga yang terbuang, kok!",
-              expression: "Sleepy",
-              colorKey: "warning",
-            }, user),
+            closingCard(
+              {
+                title: `${e("naura_sleepy")} Kamu melamun kelamaan`,
+                description:
+                  "Waktunya habis, jadi Naura antar kamu pulang ke desa dulu. Tidak ada tenaga yang terbuang, kok!",
+                expression: "Sleepy",
+                colorKey: "warning",
+              },
+              user,
+            ),
           )
           .catch(() => {});
       }

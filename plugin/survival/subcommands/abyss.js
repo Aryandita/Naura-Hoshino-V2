@@ -3,7 +3,7 @@
 /**
  * @module abyss
  * @description Subcommand /survival abyss - Labirin Rogue-lite Prosedural 50 Lantai (The Neo-Abyss)
- * 
+ *
  * Fitur Utama:
  * - Memulai ekspedisi labirin prosedural dengan opsi taruhan wager
  * - Memilih jalur ruangan (3 pilihan) di setiap lantai
@@ -11,7 +11,7 @@
  * - Mekanisme keluar aman (leave) untuk mengamankan jarahan
  * - Kemenangan total setelah menaklukkan 50 lantai
  * - Button collector untuk interaksi real-time
- * 
+ *
  * @requires discord.js
  * @requires ../../../src/utils/NauraContainerBuilder
  * @requires ../../../src/utils/survivalUIHelper
@@ -174,13 +174,18 @@ module.exports = {
     let run = await abyssEngine.getRun(userId);
     let outcomeText = "";
 
-    if (!run || run.status === RUN_STATUS.DEFEATED || run.status === RUN_STATUS.VICTORY) {
+    if (
+      !run ||
+      run.status === RUN_STATUS.DEFEATED ||
+      run.status === RUN_STATUS.VICTORY
+    ) {
       const startResult = await handleStartRun(interaction, userId, wager);
       if (!startResult.success) return;
       run = startResult.run;
       outcomeText = startResult.outcomeText;
     } else if (action.startsWith(ACTIONS.ROOM_PREFIX)) {
-      const choiceIdx = parseInt(action.replace(ACTIONS.ROOM_PREFIX, ""), 10) - 1;
+      const choiceIdx =
+        parseInt(action.replace(ACTIONS.ROOM_PREFIX, ""), 10) - 1;
       const processRes = await abyssEngine.chooseRoom(userId, choiceIdx);
       run = processRes.run;
       outcomeText = processRes.outcome.log;
@@ -212,7 +217,7 @@ module.exports = {
  */
 async function handleLeave(interaction, userId) {
   const leaveRes = await abyssEngine.finishRun(userId);
-  
+
   if (!leaveRes.success) {
     return interaction.editReply({
       ...buildErrorContainerV2({
@@ -255,8 +260,12 @@ async function handleLeave(interaction, userId) {
  */
 async function handleStartRun(interaction, userId, wager) {
   const startRes = await abyssEngine.startRun(userId, {}, wager);
-  
-  if (startRes && startRes.success === false && startRes.reason === "INSUFFICIENT_FUNDS") {
+
+  if (
+    startRes &&
+    startRes.success === false &&
+    startRes.reason === "INSUFFICIENT_FUNDS"
+  ) {
     await interaction.editReply({
       ...buildErrorContainerV2({
         title: "Saldo SC Tidak Mencukupi",
@@ -267,9 +276,10 @@ async function handleStartRun(interaction, userId, wager) {
     return { success: false };
   }
 
-  const outcomeText = wager > 0
-    ? `🔥 *Kamu memasang taruhan High-Risk sebesar **${wager.toLocaleString("id-ID")} SC** dan melangkah masuk ke gerbang The Neo-Abyss Lantai 1!*`
-    : "🚀 *Kamu melangkah masuk ke dalam gerbang dimensi The Neo-Abyss Lantai 1!*";
+  const outcomeText =
+    wager > 0
+      ? `🔥 *Kamu memasang taruhan High-Risk sebesar **${wager.toLocaleString("id-ID")} SC** dan melangkah masuk ke gerbang The Neo-Abyss Lantai 1!*`
+      : "🚀 *Kamu melangkah masuk ke dalam gerbang dimensi The Neo-Abyss Lantai 1!*";
 
   return { success: true, run: startRes, outcomeText };
 }
@@ -294,7 +304,9 @@ async function handleDefeat(interaction, run, outcomeText) {
       "",
       `-# 💡 *Tingkatkan level karakter dan persenjataanmu sebelum menantang The Neo-Abyss kembali!*`,
     ].join("\n"),
-    buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
+    buttonsRow: [
+      survivalUI.buildSurvivalActionRow("combat", interaction.user.id),
+    ],
     footerText: ui.getFooter("survival"),
   });
 
@@ -310,7 +322,7 @@ async function handleDefeat(interaction, run, outcomeText) {
  */
 async function handleVictory(interaction, run, outcomeText) {
   const totalCoins = run.fragmentsCollected + VICTORY_BONUS_COINS;
-  
+
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getRarityColor("legendary"),
     authorName: "👑 Penakluk Legendaris Neo-Abyss",
@@ -321,7 +333,9 @@ async function handleVictory(interaction, run, outcomeText) {
       `💰 **Total Koin Masuk Tas:** \`+${totalCoins.toLocaleString("id-ID")} SC\``,
       "🏆 Gelar kehormatan dan hadiah musim telah berhasil diklaim!",
     ].join("\n"),
-    buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
+    buttonsRow: [
+      survivalUI.buildSurvivalActionRow("combat", interaction.user.id),
+    ],
     footerText: ui.getFooter("survival"),
   });
 
@@ -344,14 +358,16 @@ async function displayRoomSelection(interaction, run, outcomeText, userId) {
   const wagerMultiplier = abyssEngine.calculateWagerMultiplier(
     Math.max(0, run.currentFloor - 1),
   );
-  
-  const wagerDesc = run.wager > 0
-    ? `🔥 **Taruhan Wager:** \`${run.wager.toLocaleString("id-ID")} SC\` (Multiplier: \`${wagerMultiplier}x\`)\n`
-    : "";
 
-  const authorName = run.wager > 0
-    ? `🌀 The Neo-Abyss · Lantai ${run.currentFloor} / ${MAX_FLOORS} (Taruhan: ${run.wager.toLocaleString("id-ID")} SC)`
-    : `🌀 The Neo-Abyss · Lantai ${run.currentFloor} / ${MAX_FLOORS}`;
+  const wagerDesc =
+    run.wager > 0
+      ? `🔥 **Taruhan Wager:** \`${run.wager.toLocaleString("id-ID")} SC\` (Multiplier: \`${wagerMultiplier}x\`)\n`
+      : "";
+
+  const authorName =
+    run.wager > 0
+      ? `🌀 The Neo-Abyss · Lantai ${run.currentFloor} / ${MAX_FLOORS} (Taruhan: ${run.wager.toLocaleString("id-ID")} SC)`
+      : `🌀 The Neo-Abyss · Lantai ${run.currentFloor} / ${MAX_FLOORS}`;
 
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getRarityColor("epic"),
@@ -413,9 +429,10 @@ async function displayRoomSelection(interaction, run, outcomeText, userId) {
  */
 async function handleCollectorLeave(interaction, userId) {
   const leaveRes = await abyssEngine.finishRun(userId);
-  const wagerBonusText = leaveRes.wagerPayout > 0
-    ? `\n🔥 **Hasil Taruhan Wager (${leaveRes.wagerMultiplier}x):** +${leaveRes.wagerPayout.toLocaleString("id-ID")} SC!`
-    : "";
+  const wagerBonusText =
+    leaveRes.wagerPayout > 0
+      ? `\n🔥 **Hasil Taruhan Wager (${leaveRes.wagerMultiplier}x):** +${leaveRes.wagerPayout.toLocaleString("id-ID")} SC!`
+      : "";
 
   return interaction.followUp({
     ...buildContainerV2({
@@ -440,9 +457,10 @@ async function handleCollectorRoomChoice(interaction, userId, choiceIdx) {
   const processRes = await abyssEngine.chooseRoom(userId, choiceIdx);
   const nextRun = processRes.run;
 
-  const accentColor = nextRun.status === RUN_STATUS.DEFEATED
-    ? survivalUI.getColor("danger")
-    : survivalUI.getRarityColor("epic");
+  const accentColor =
+    nextRun.status === RUN_STATUS.DEFEATED
+      ? survivalUI.getColor("danger")
+      : survivalUI.getRarityColor("epic");
 
   return interaction.followUp({
     ...buildContainerV2({

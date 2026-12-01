@@ -37,15 +37,15 @@ means the only clock that matters is the one you pinned in `clock.anchor`.
 
 ## Route precedence is backwards from how you'd guess
 
-Playwright asks the *last-registered* handler first. Register a catch-all
+Playwright asks the _last-registered_ handler first. Register a catch-all
 before anything specific, or the specific one never gets a chance to run —
-worse, register a *specific* handler first and a broader one added later
+worse, register a _specific_ handler first and a broader one added later
 will silently shadow it.
 
 This is not a theoretical trap; it happened in this codebase. `**/api/v1/booking**`
 (the whole booking page: hours, days off, settings) was registered, and
 later `**/api/v1/booking/**` (one specific sub-route: creating and editing
-links) was added *after* it, intending to be more specific. But Playwright
+links) was added _after_ it, intending to be more specific. But Playwright
 tries the second-registered handler first regardless of which glob looks
 narrower, so as far as route matching is concerned both patterns match a
 request to `/api/v1/booking/links`, and whichever was registered later wins.
@@ -68,7 +68,7 @@ await page.route('**/api/v1/booking/**', (route) => /* one route */); // wins
 ```
 
 The failure this whole scheme exists to prevent: a request that matches
-*nothing* escapes to the static file server, which answers with a page of
+_nothing_ escapes to the static file server, which answers with a page of
 HTML instead of JSON. The app's `fetch` then tries to parse HTML as JSON,
 throws somewhere unrelated, and the scene fails with an error that names
 neither the missing route nor the real cause.
@@ -81,7 +81,7 @@ effect, and a scene does not end the moment it writes. The panel that just
 sent the request reads its own state back. The grid rehydrates the row by
 id. A sweep on an interval re-fetches the list. Every one of those reads the
 same in-memory store the write should have touched, and if the write went
-nowhere, each of those reads hands back the *old* value — so the viewer's own
+nowhere, each of those reads hands back the _old_ value — so the viewer's own
 change, which the UI showed optimistically a second earlier, appears to
 undo itself on screen, on film, for no reason a viewer of the finished asset
 could ever guess at.
@@ -94,14 +94,14 @@ scene has done so far:
 ```ts
 let links = createDemoSchedulingLinks(reference);
 
-await page.route('**/api/v1/scheduling/links**', (route) => {
+await page.route("**/api/v1/scheduling/links**", (route) => {
   const method = route.request().method();
-  if (method === 'POST') {
-    const made = { id: `slk_made_${links.length + 1}`, ...body, /* ... */ };
+  if (method === "POST") {
+    const made = { id: `slk_made_${links.length + 1}`, ...body /* ... */ };
     links = [made, ...links];
     return json(route, { link: made }, 201);
   }
-  if (method === 'DELETE') {
+  if (method === "DELETE") {
     links = links.filter((link) => link.id !== id);
     return json(route, {});
   }
@@ -128,7 +128,7 @@ anchor and days still ahead of it; a diary that starts at the anchor and has
 nothing before it reads as a freshly created account, not a calendar someone
 actually uses.
 
-Prefer a handful of *recurring* rules over hundreds of individually seeded
+Prefer a handful of _recurring_ rules over hundreds of individually seeded
 rows. A generator that expands "stand-up, weekdays, 9:30" across the visible
 range gives you a populated diary if a scene scrolls back or forward weeks,
 where a fixed list of thirty one-off events runs out the moment a scene goes
@@ -148,7 +148,7 @@ assistant or chat surface is different: the entire point of talking to a
 model is that the reply arrives a few words at a time, and `route.fulfill`
 hands back one complete body in one call. Fulfilling a streamed endpoint
 gives you a card that blinks into existence fully formed, which demonstrates
-a *different* product than the one you're filming.
+a _different_ product than the one you're filming.
 
 The fix is a real local HTTP server standing in for the streaming endpoint,
 writing the same event format (SSE, or whatever your app's transport is) a
@@ -156,9 +156,9 @@ few words and a `setTimeout` apart, and a route handler that hands the
 request to it with `route.continue({ url })` instead of `route.fulfill(...)`:
 
 ```ts
-await page.route('**/api/v1/assistant**', (route) => {
-  if (route.request().method() !== 'POST') {
-    return route.fulfill({ status: 200, body: '{}' });
+await page.route("**/api/v1/assistant**", (route) => {
+  if (route.request().method() !== "POST") {
+    return route.fulfill({ status: 200, body: "{}" });
   }
   return route.continue({ url: `http://127.0.0.1:${port}/turn` });
 });
@@ -171,5 +171,5 @@ no CORS, and no special-casing anywhere in the app to make this work. The
 one real constraint: the rewritten URL has to speak the same protocol
 (`http`, not `https`) the local stand-in server was actually opened with.
 
-Register the streaming route *after* your catch-all for the same reason as
+Register the streaming route _after_ your catch-all for the same reason as
 anything else specific: last registered, first asked.

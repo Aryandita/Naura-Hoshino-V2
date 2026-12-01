@@ -8,10 +8,10 @@ import {
   stat,
   symlink,
   writeFile,
-} from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+} from "node:fs/promises";
+import { homedir } from "node:os";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * Makes a workspace for one project, and touches nothing else.
@@ -28,9 +28,9 @@ import { fileURLToPath } from 'node:url';
  * build output, put there by the app's own build command.
  */
 
-const SKILL = fileURLToPath(new URL('../', import.meta.url));
-const TEMPLATE = join(SKILL, 'template/demo');
-const HOME = join(homedir(), '.video-demo');
+const SKILL = fileURLToPath(new URL("../", import.meta.url));
+const TEMPLATE = join(SKILL, "template/demo");
+const HOME = join(homedir(), ".video-demo");
 
 const argv = process.argv.slice(2);
 let site = null;
@@ -40,30 +40,30 @@ let force = false;
 
 for (let at = 0; at < argv.length; at += 1) {
   const arg = argv[at];
-  if (arg === '--site') {
+  if (arg === "--site") {
     site = argv[at + 1];
     at += 1;
-  } else if (arg.startsWith('--site=')) {
-    site = arg.slice('--site='.length);
-  } else if (arg === '--project') {
+  } else if (arg.startsWith("--site=")) {
+    site = arg.slice("--site=".length);
+  } else if (arg === "--project") {
     where = argv[at + 1];
     at += 1;
-  } else if (arg.startsWith('--project=')) {
-    where = arg.slice('--project='.length);
-  } else if (arg === '--force') {
+  } else if (arg.startsWith("--project=")) {
+    where = arg.slice("--project=".length);
+  } else if (arg === "--force") {
     force = true;
-  } else if (!arg.startsWith('-')) {
+  } else if (!arg.startsWith("-")) {
     target = arg;
   }
 }
 
 if (!site && !target) {
   process.stderr.write(
-    'scaffold: name what to film.\n\n' +
-      '  scaffold.mjs <appRoot>            build the repo at <appRoot> and film it\n' +
-      '  scaffold.mjs --site <url>         film a URL that is already live\n\n' +
-      '  --project <path>   put the workspace here instead of ~/.video-demo/<key>\n' +
-      '  --force            replace an existing workspace\n'
+    "scaffold: name what to film.\n\n" +
+      "  scaffold.mjs <appRoot>            build the repo at <appRoot> and film it\n" +
+      "  scaffold.mjs --site <url>         film a URL that is already live\n\n" +
+      "  --project <path>   put the workspace here instead of ~/.video-demo/<key>\n" +
+      "  --force            replace an existing workspace\n",
   );
   process.exit(1);
 }
@@ -78,15 +78,15 @@ async function keyFor(appRoot) {
     return new URL(site).host;
   }
 
-  const raw = await readFile(join(appRoot, 'package.json'), 'utf8').catch(
-    () => null
+  const raw = await readFile(join(appRoot, "package.json"), "utf8").catch(
+    () => null,
   );
   const named = raw ? JSON.parse(raw).name : null;
 
   return (named ?? basename(appRoot))
-    .replace(/^@/, '')
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^@/, "")
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 async function freeWorkspace(key, appRoot) {
@@ -97,7 +97,9 @@ async function freeWorkspace(key, appRoot) {
       return path;
     }
 
-    const origin = await readFile(join(path, '.origin'), 'utf8').catch(() => null);
+    const origin = await readFile(join(path, ".origin"), "utf8").catch(
+      () => null,
+    );
     const owner = origin ? JSON.parse(origin).appRoot : null;
     if (force || owner === appRoot || (!owner && site)) {
       return path;
@@ -126,23 +128,23 @@ const existing = await readdir(project).catch(() => null);
  * anybody's work, an install or a moved repo invalidates them, and a run that
  * fails because a symlink went stale reports something else entirely.
  */
-const reuse = Boolean(existing?.includes('demo.config.ts')) && !force;
+const reuse = Boolean(existing?.includes("demo.config.ts")) && !force;
 
-await mkdir(join(project, 'scenes'), { recursive: true });
+await mkdir(join(project, "scenes"), { recursive: true });
 
 /** The stubs, minus the ones a live URL has no use for. */
 if (!reuse) {
-await cp(join(TEMPLATE, 'ui.ts'), join(project, 'ui.ts'), { force: true });
-await cp(
-  join(TEMPLATE, 'scenes/smoke.scene.ts'),
-  join(project, 'scenes/smoke.scene.ts'),
-  { force: true }
-);
+  await cp(join(TEMPLATE, "ui.ts"), join(project, "ui.ts"), { force: true });
+  await cp(
+    join(TEMPLATE, "scenes/smoke.scene.ts"),
+    join(project, "scenes/smoke.scene.ts"),
+    { force: true },
+  );
 
-if (site) {
-  await writeFile(
-    join(project, 'demo.config.ts'),
-    `import { defineDemo } from 'video-demo/define';
+  if (site) {
+    await writeFile(
+      join(project, "demo.config.ts"),
+      `import { defineDemo } from 'video-demo/define';
 import { networkIdle } from 'video-demo/ready';
 
 /**
@@ -168,18 +170,23 @@ export default defineDemo({
     },
   },
 });
-`
-  );
-} else {
-  await cp(join(TEMPLATE, 'demo.config.ts'), join(project, 'demo.config.ts'), {
-    force: true,
-  });
-  await cp(join(TEMPLATE, 'mock.ts'), join(project, 'mock.ts'), { force: true });
-  // Empty, because seeded data is written per app and a stub would only be
-  // something to delete.
-  await mkdir(join(project, 'seed'), { recursive: true });
-}
-
+`,
+    );
+  } else {
+    await cp(
+      join(TEMPLATE, "demo.config.ts"),
+      join(project, "demo.config.ts"),
+      {
+        force: true,
+      },
+    );
+    await cp(join(TEMPLATE, "mock.ts"), join(project, "mock.ts"), {
+      force: true,
+    });
+    // Empty, because seeded data is written per app and a stub would only be
+    // something to delete.
+    await mkdir(join(project, "seed"), { recursive: true });
+  }
 }
 
 /**
@@ -195,16 +202,16 @@ export default defineDemo({
  * somewhere else entirely.
  */
 async function readTsconfig(dir) {
-  const raw = await readFile(join(dir, 'tsconfig.json'), 'utf8').catch(
-    () => null
+  const raw = await readFile(join(dir, "tsconfig.json"), "utf8").catch(
+    () => null,
   );
   if (!raw) {
     return null;
   }
   // Comments are legal in a tsconfig and not in JSON.
   const stripped = raw
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
   try {
     return JSON.parse(stripped);
   } catch {
@@ -223,8 +230,8 @@ async function appPaths() {
   }
 
   const layers = [own];
-  if (typeof own.extends === 'string' && own.extends.startsWith('.')) {
-    const parent = await readTsconfig(join(appRoot, own.extends, '..'));
+  if (typeof own.extends === "string" && own.extends.startsWith(".")) {
+    const parent = await readTsconfig(join(appRoot, own.extends, ".."));
     if (parent) {
       layers.unshift(parent);
     }
@@ -235,7 +242,7 @@ async function appPaths() {
     const paths = layer.compilerOptions?.paths ?? {};
     for (const [specifier, targets] of Object.entries(paths)) {
       out[specifier] = targets.map((target) =>
-        target.startsWith('.') ? resolve(appRoot, target) : target
+        target.startsWith(".") ? resolve(appRoot, target) : target,
       );
     }
   }
@@ -243,43 +250,52 @@ async function appPaths() {
 }
 
 await writeFile(
-  join(project, 'tsconfig.json'),
+  join(project, "tsconfig.json"),
   `${JSON.stringify(
     {
       compilerOptions: {
-        target: 'ES2022',
-        module: 'ESNext',
-        moduleResolution: 'bundler',
+        target: "ES2022",
+        module: "ESNext",
+        moduleResolution: "bundler",
         allowImportingTsExtensions: true,
         noEmit: true,
         strict: true,
         skipLibCheck: true,
-        types: ['node'],
-        baseUrl: '.',
+        types: ["node"],
+        baseUrl: ".",
         paths: {
           ...(await appPaths()),
-          'video-demo/*': [join(SKILL, 'engine/studio/*')],
+          "video-demo/*": [join(SKILL, "engine/studio/*")],
         },
       },
-      include: ['**/*.ts'],
-      exclude: ['node_modules', 'app', '.build', 'demo-out'],
+      include: ["**/*.ts"],
+      exclude: ["node_modules", "app", ".build", "demo-out"],
     },
     null,
-    2
-  )}\n`
+    2,
+  )}\n`,
 );
 
 /** `type: module` here, so nothing depends on what the app's package says. */
 await writeFile(
-  join(project, 'package.json'),
-  `${JSON.stringify({ name: `demo-${key}`, private: true, type: 'module' }, null, 2)}\n`
+  join(project, "package.json"),
+  `${JSON.stringify({ name: `demo-${key}`, private: true, type: "module" }, null, 2)}\n`,
 );
 
 async function link(from, to) {
-  const isDir = await stat(to).then((s) => s.isDirectory()).catch(() => true);
-  const type = process.platform === 'win32' ? (isDir ? 'junction' : 'file') : (isDir ? 'dir' : 'file');
+  const isDir = await stat(to)
+    .then((s) => s.isDirectory())
+    .catch(() => true);
+  const type =
+    process.platform === "win32"
+      ? isDir
+        ? "junction"
+        : "file"
+      : isDir
+        ? "dir"
+        : "file";
   await symlink(to, from, type).catch(async (error) => {
-    if (error.code !== 'EEXIST') {
+    if (error.code !== "EEXIST") {
       throw error;
     }
   });
@@ -301,23 +317,26 @@ async function link(from, to) {
  * loaded.
  */
 async function linkModules() {
-  const modules = join(project, 'node_modules');
+  const modules = join(project, "node_modules");
   await mkdir(modules, { recursive: true });
 
-  await link(join(modules, 'video-demo'), SKILL);
-  await link(join(modules, '@playwright'), join(SKILL, 'node_modules/@playwright'));
-  await link(join(modules, '.bin'), join(SKILL, 'node_modules/.bin'));
+  await link(join(modules, "video-demo"), SKILL);
+  await link(
+    join(modules, "@playwright"),
+    join(SKILL, "node_modules/@playwright"),
+  );
+  await link(join(modules, ".bin"), join(SKILL, "node_modules/.bin"));
 
   if (!appRoot) {
     return;
   }
 
-  const theirs = join(appRoot, 'node_modules');
+  const theirs = join(appRoot, "node_modules");
   const entries = await readdir(theirs).catch(() => []);
   let linked = 0;
 
   for (const entry of entries) {
-    if (entry === '.bin' || entry === 'video-demo' || entry === '@playwright') {
+    if (entry === ".bin" || entry === "video-demo" || entry === "@playwright") {
       continue;
     }
     const before = await stat(join(modules, entry)).catch(() => null);
@@ -337,7 +356,7 @@ async function linkModules() {
      * clean and the two behave the same.
      */
     const real = await realpath(join(theirs, entry)).catch(() =>
-      join(theirs, entry)
+      join(theirs, entry),
     );
     await link(join(modules, entry), real);
     linked += 1;
@@ -350,33 +369,33 @@ async function linkModules() {
 
 await linkModules();
 if (appRoot) {
-  await link(join(project, 'app'), appRoot);
+  await link(join(project, "app"), appRoot);
   await writeFile(
-    join(project, '.origin'),
-    `${JSON.stringify({ appRoot }, null, 2)}\n`
+    join(project, ".origin"),
+    `${JSON.stringify({ appRoot }, null, 2)}\n`,
   );
 }
 
 process.stdout.write(
-  `scaffold: ${project}${reuse ? ' (kept the config that was already here)' : ''}\n`
+  `scaffold: ${project}${reuse ? " (kept the config that was already here)" : ""}\n`,
 );
 process.stdout.write(
   site
     ? `  films ${new URL(site).origin}\n`
-    : `  films the build in ${appRoot}\n`
+    : `  films the build in ${appRoot}\n`,
 );
-process.stdout.write('\nnext:\n');
-process.stdout.write(`  1. fill in ${join(project, 'demo.config.ts')}\n`);
+process.stdout.write("\nnext:\n");
+process.stdout.write(`  1. fill in ${join(project, "demo.config.ts")}\n`);
 if (!site) {
-  process.stdout.write(`  2. write ${join(project, 'mock.ts')} and seed/\n`);
+  process.stdout.write(`  2. write ${join(project, "mock.ts")} and seed/\n`);
 }
 process.stdout.write(
-  `  ${site ? '2' : '3'}. film the smoke scene: DEMO_VOICE=0 ${join(SKILL, 'scripts/demo')} --grep smoke\n`
+  `  ${site ? "2" : "3"}. film the smoke scene: DEMO_VOICE=0 ${join(SKILL, "scripts/demo")} --grep smoke\n`,
 );
 
 if (where) {
   process.stdout.write(
-    '\nthis workspace is inside a repo, so add these to its .gitignore:\n' +
-      '  node_modules/\n  .build/\n  demo-out/\n'
+    "\nthis workspace is inside a repo, so add these to its .gitignore:\n" +
+      "  node_modules/\n  .build/\n  demo-out/\n",
   );
 }

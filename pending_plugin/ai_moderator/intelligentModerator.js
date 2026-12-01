@@ -31,7 +31,9 @@ class IntelligentModerator {
    */
   async analyzeMessage(userId, messageContent, messageContext = {}) {
     try {
-      logger.info(`[IntelligentMod:${this.moderatorId}] Analyzing message from user ${userId}`);
+      logger.info(
+        `[IntelligentMod:${this.moderatorId}] Analyzing message from user ${userId}`,
+      );
 
       const channelType = messageContext.channelType || "general";
       const recentMessages = messageContext.recentMessages || [];
@@ -44,7 +46,10 @@ class IntelligentModerator {
       promptTemplate += `Konteks budaya: ${this.culturalContext}. Perhatikan slang lokal dan candaan khas.\n`;
       promptTemplate += `Jawab dalam format JSON: { isToxic, type, confidence, reason }.`;
 
-      const analysisResult = this._simulateAnalysis(messageContent, userHistory.length);
+      const analysisResult = this._simulateAnalysis(
+        messageContent,
+        userHistory.length,
+      );
 
       return {
         moderatorId: this.moderatorId,
@@ -54,7 +59,10 @@ class IntelligentModerator {
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[IntelligentMod] Galat pada analisis ${this.moderatorId}:`, error);
+      logger.error(
+        `[IntelligentMod] Galat pada analisis ${this.moderatorId}:`,
+        error,
+      );
       return {
         moderatorId: this.moderatorId,
         moderatorName: this.name,
@@ -86,8 +94,8 @@ class IntelligentModerator {
     const spamPatterns = [/spam/i, /flood/i, /(.)\1{5,}/];
     const toxicPatterns = [/toxic/i, /bego/i, /bodoh/i];
 
-    const hasSpam = spamPatterns.some(p => p.test(content));
-    const hasToxic = toxicPatterns.some(p => p.test(content));
+    const hasSpam = spamPatterns.some((p) => p.test(content));
+    const hasToxic = toxicPatterns.some((p) => p.test(content));
 
     if (hasSpam) {
       return {
@@ -98,7 +106,10 @@ class IntelligentModerator {
       };
     }
 
-    if (hasToxic && violationCount >= this.violationThresholds[this.sensitivityLevel]) {
+    if (
+      hasToxic &&
+      violationCount >= this.violationThresholds[this.sensitivityLevel]
+    ) {
       return {
         isViolation: true,
         violationType: "toxicity",

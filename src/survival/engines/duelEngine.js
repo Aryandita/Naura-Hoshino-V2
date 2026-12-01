@@ -295,17 +295,23 @@ async function runDuel(attackerUser, defenderUser) {
   const maxRounds = 25;
 
   while (p1.hp > 0 && p2.hp > 0 && round <= maxRounds) {
-    const p1Action = (p1.skill && p1.stamina >= p1.skill.staminaCost)
-      ? useSkill(p1, p2)
-      : basicAttack(p1, p2);
-    combatLog.push(`Ronde ${round} (${p1.username}): ${p1Action.label || "menyerang"} -> ${p1Action.damage || 0} DMG`);
+    const p1Action =
+      p1.skill && p1.stamina >= p1.skill.staminaCost
+        ? useSkill(p1, p2)
+        : basicAttack(p1, p2);
+    combatLog.push(
+      `Ronde ${round} (${p1.username}): ${p1Action.label || "menyerang"} -> ${p1Action.damage || 0} DMG`,
+    );
 
     if (p2.hp <= 0) break;
 
-    const p2Action = (p2.skill && p2.stamina >= p2.skill.staminaCost)
-      ? useSkill(p2, p1)
-      : basicAttack(p2, p1);
-    combatLog.push(`Ronde ${round} (${p2.username}): ${p2Action.label || "menyerang"} -> ${p2Action.damage || 0} DMG`);
+    const p2Action =
+      p2.skill && p2.stamina >= p2.skill.staminaCost
+        ? useSkill(p2, p1)
+        : basicAttack(p2, p1);
+    combatLog.push(
+      `Ronde ${round} (${p2.username}): ${p2Action.label || "menyerang"} -> ${p2Action.damage || 0} DMG`,
+    );
 
     round++;
   }

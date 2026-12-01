@@ -6,7 +6,11 @@ const { getDbStatus } = require("../../../src/managers/dbManager");
 const redisManager = require("../../../src/managers/redisManager");
 const mongoManager = require("../../../src/managers/mongoManager");
 const { getSystemMetrics } = require("../../utils/systemMetrics");
-const { requireApiLogin, requireGuildManager, requireOwner } = require("../../middleware/auth");
+const {
+  requireApiLogin,
+  requireGuildManager,
+  requireOwner,
+} = require("../../middleware/auth");
 const { scanPluginDirectory, resolveUsername } = require("./helpers");
 
 let cachedOverviewSnapshot = null;
@@ -39,7 +43,9 @@ function register(router, client) {
             ? client.poru.nodes
             : [];
         lavalinkNodes = nodesList.length;
-        lavalinkConnected = nodesList.filter((node) => node && node.isConnected).length;
+        lavalinkConnected = nodesList.filter(
+          (node) => node && node.isConnected,
+        ).length;
       }
 
       const uptimeStr = client.uptime ? Math.floor(client.uptime / 1000) : 0;
@@ -74,7 +80,12 @@ function register(router, client) {
           lavalink: {
             nodes: lavalinkNodes,
             connected: lavalinkConnected,
-            status: lavalinkNodes === 0 ? "standby" : lavalinkConnected > 0 ? "connected" : "disconnected",
+            status:
+              lavalinkNodes === 0
+                ? "standby"
+                : lavalinkConnected > 0
+                  ? "connected"
+                  : "disconnected",
           },
         },
         timestamp: Date.now(),
@@ -121,7 +132,7 @@ function register(router, client) {
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      "Connection": "keep-alive",
+      Connection: "keep-alive",
     });
 
     const sendSnapshot = async () => {
@@ -142,7 +153,11 @@ function register(router, client) {
         try {
           registeredUsers = await UserProfile.count();
         } catch (_) {}
-        if (!registeredUsers && client.guilds?.cache && typeof client.guilds.cache.reduce === "function") {
+        if (
+          !registeredUsers &&
+          client.guilds?.cache &&
+          typeof client.guilds.cache.reduce === "function"
+        ) {
           registeredUsers = client.guilds.cache.reduce(
             (acc, guild) => acc + (guild.memberCount || 0),
             0,
@@ -157,7 +172,9 @@ function register(router, client) {
         let treasuryPoolNc = 0;
         let treasuryPoolNsf = 0;
         try {
-          const treasury = await ServerTreasury.findOne({ order: [["updatedAt", "DESC"]] });
+          const treasury = await ServerTreasury.findOne({
+            order: [["updatedAt", "DESC"]],
+          });
           if (treasury) {
             treasuryPoolNsf =
               Number(treasury.lotteryJackpot || 0) +
@@ -171,7 +188,8 @@ function register(router, client) {
         } catch (_) {}
 
         const sysMetrics = getSystemMetrics();
-        const realPing = client.ws && client.ws.ping > 0 ? client.ws.ping : latencyMs;
+        const realPing =
+          client.ws && client.ws.ping > 0 ? client.ws.ping : latencyMs;
 
         const snapshotPayload = JSON.stringify({
           timestamp: Date.now(),
@@ -262,7 +280,9 @@ function register(router, client) {
       } catch (_) {}
 
       const activeGuilds = client.guilds?.cache?.size || 0;
-      const uptimeSeconds = client.uptime ? Math.floor(client.uptime / 1000) : 0;
+      const uptimeSeconds = client.uptime
+        ? Math.floor(client.uptime / 1000)
+        : 0;
 
       let treasuryPoolNc = 0;
       let treasuryPoolNsf = 0;
@@ -278,7 +298,9 @@ function register(router, client) {
         }
         treasuryPoolNc = Number((await UserProfile.sum("economy_bank")) || 0);
         if (!treasuryPoolNsf) {
-          treasuryPoolNsf = Number((await UserSurvival.sum("starFragments")) || 0);
+          treasuryPoolNsf = Number(
+            (await UserSurvival.sum("starFragments")) || 0,
+          );
         }
       } catch (_) {}
 
@@ -467,8 +489,11 @@ function register(router, client) {
       const { getLockStats } = require("../../../src/utils/redisLockHelper");
 
       const cacheMetrics = cacheManager ? cacheManager.getFlushMetrics() : null;
-      const trafficSummary = trafficMonitor ? trafficMonitor.getSummary() : null;
-      const lockStats = typeof getLockStats === "function" ? getLockStats() : null;
+      const trafficSummary = trafficMonitor
+        ? trafficMonitor.getSummary()
+        : null;
+      const lockStats =
+        typeof getLockStats === "function" ? getLockStats() : null;
 
       const poruNodes = [];
       const poru = client.poru || client.musicManager?.poru;
@@ -510,7 +535,8 @@ function register(router, client) {
           time: formatTime(new Date(now.getTime() - 120000)),
           level: "INFO",
           color: "#22d3ee",
-          message: "LavalinkClusterManager: 3 node kluster siaga · Latency optimal dengan failover otomatis.",
+          message:
+            "LavalinkClusterManager: 3 node kluster siaga · Latency optimal dengan failover otomatis.",
         });
       }
 
@@ -714,7 +740,8 @@ function register(router, client) {
           connected: !!n.isConnected,
           isFallback: !!n.options?.isPrimaryFallback,
           players: n.players
-            ? n.players.size || (Array.isArray(n.players) ? n.players.length : 0)
+            ? n.players.size ||
+              (Array.isArray(n.players) ? n.players.length : 0)
             : 0,
         }));
       }
@@ -731,7 +758,8 @@ function register(router, client) {
           pingMs: client.ws ? client.ws.ping : 0,
           guildsCount: client.guilds ? client.guilds.cache.size : 0,
           usersCount:
-            client.guilds?.cache && typeof client.guilds.cache.reduce === "function"
+            client.guilds?.cache &&
+            typeof client.guilds.cache.reduce === "function"
               ? client.guilds.cache.reduce(
                   (acc, g) => acc + (g.memberCount || 0),
                   0,
@@ -899,10 +927,19 @@ function register(router, client) {
   // --- 10. Status History ---
   router.get("/status/history", requireApiLogin, async (req, res) => {
     try {
-      const services = ["bot", "database", "mongodb", "redis", "lavalink", "ai"];
+      const services = [
+        "bot",
+        "database",
+        "mongodb",
+        "redis",
+        "lavalink",
+        "ai",
+      ];
       const historyMap = {};
 
-      services.forEach((svcId) => { historyMap[svcId] = []; });
+      services.forEach((svcId) => {
+        historyMap[svcId] = [];
+      });
       historyMap.postgres = [];
       const incidents = [];
 
@@ -1005,8 +1042,17 @@ function register(router, client) {
       } catch (_) {}
 
       const stats = {
-        totalOnlineUsers: client.guilds ? client.guilds.cache.reduce((acc, g) => acc + (g.memberCount || 0), 0) : 0,
-        activeVoiceChannels: client.channels ? client.channels.cache.filter((c) => c.isVoiceBased && c.isVoiceBased()).size : 0,
+        totalOnlineUsers: client.guilds
+          ? client.guilds.cache.reduce(
+              (acc, g) => acc + (g.memberCount || 0),
+              0,
+            )
+          : 0,
+        activeVoiceChannels: client.channels
+          ? client.channels.cache.filter(
+              (c) => c.isVoiceBased && c.isVoiceBased(),
+            ).size
+          : 0,
         timestamp: Date.now(),
       };
 

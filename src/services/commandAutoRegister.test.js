@@ -15,14 +15,20 @@ test("CommandAutoRegister - autoScanPluginDirectory dynamically discovers reposi
 
   registry.autoScanPluginDirectory(pluginDir);
 
-  assert.ok(registry.getTotalCommandCount() > 0, "Harus menemukan setidaknya 1 command");
+  assert.ok(
+    registry.getTotalCommandCount() > 0,
+    "Harus menemukan setidaknya 1 command",
+  );
   assert.ok(registry.commands.has("core"), "Harus menemukan command core");
 
   const coreCmd = registry.commands.get("core");
   assert.ok(coreCmd);
   assert.equal(coreCmd.category, "core");
   assert.ok(Array.isArray(coreCmd.subcommands));
-  assert.ok(coreCmd.subcommands.length >= 5, "Command core harus memiliki banyak subcommand");
+  assert.ok(
+    coreCmd.subcommands.length >= 5,
+    "Command core harus memiliki banyak subcommand",
+  );
 
   const subNames = coreCmd.subcommands.map((s) => s.name);
   assert.ok(subNames.includes("ping"));
@@ -39,7 +45,10 @@ test("CommandAutoRegister - getCommandDetail introspects parameters and choices 
   assert.ok(langDetail, "Harus dapat menemukan subcommand core language");
   assert.equal(langDetail.type, "subcommand");
   assert.equal(langDetail.subcommand, "language");
-  assert.ok(langDetail.options.length > 0, "core language harus memiliki opsi lang");
+  assert.ok(
+    langDetail.options.length > 0,
+    "core language harus memiliki opsi lang",
+  );
   assert.equal(langDetail.options[0].name, "lang");
   assert.ok(langDetail.options[0].required, "Opsi lang wajib diisi");
 
@@ -71,7 +80,10 @@ test("CommandAutoRegister - dynamic categories are added to getCategoryKeys and 
   registry.buildRegistry(mockClient);
 
   const keys = registry.getCategoryKeys();
-  assert.ok(keys.includes("custom_realm"), "Kategori dinamis baru harus tercatat di keys");
+  assert.ok(
+    keys.includes("custom_realm"),
+    "Kategori dinamis baru harus tercatat di keys",
+  );
 
   const catData = registry.getCategory("custom_realm");
   assert.ok(catData);
@@ -115,7 +127,11 @@ test("CommandAutoRegister - buildHelpPayload renders dynamic command lists for c
   // Periksa bahwa komponen kontainer memuat daftar perintah dinamis
   const rootComp = helpMusicPage1.components[0];
   assert.ok(rootComp);
-  assert.ok(rootComp.components.some((c) => c.content && c.content.includes("music_cmd_")));
+  assert.ok(
+    rootComp.components.some(
+      (c) => c.content && c.content.includes("music_cmd_"),
+    ),
+  );
 
   // Halaman 2
   const helpMusicPage2 = buildHelpPayload({
@@ -145,7 +161,11 @@ test("CommandAutoRegister - getCurrentState in coreHelp handles dynamic subpaged
   };
 
   const state = getCurrentState(mockInteraction);
-  assert.equal(state.currentIndex, 1, "music adalah indeks ke-1 di HELP_CATEGORY_KEYS");
+  assert.equal(
+    state.currentIndex,
+    1,
+    "music adalah indeks ke-1 di HELP_CATEGORY_KEYS",
+  );
   assert.equal(state.currentSubPage, 1, "Halaman ke-2 adalah 0-indexed 1");
   assert.equal(state.isSubPaged, true);
   assert.equal(state.totalSubPages, 3);
@@ -163,8 +183,18 @@ test("CommandAutoRegister - buildHelpPayload handles dynamic non-standard catego
           name: "custom_quest",
           description: "Petualangan kustom di realm baru",
           options: [
-            { type: 1, name: "start", description: "Mulai petualangan", options: [] },
-            { type: 1, name: "abandon", description: "Batalkan petualangan", options: [] },
+            {
+              type: 1,
+              name: "start",
+              description: "Mulai petualangan",
+              options: [],
+            },
+            {
+              type: 1,
+              name: "abandon",
+              description: "Batalkan petualangan",
+              options: [],
+            },
           ],
         },
       },
@@ -174,7 +204,10 @@ test("CommandAutoRegister - buildHelpPayload handles dynamic non-standard catego
   commandRegistry.buildRegistry({ commands: mockCommands });
 
   const categoryKeys = commandRegistry.getCategoryKeys();
-  assert.ok(categoryKeys.includes("custom_realm"), "custom_realm harus terdaftar di categoryKeys");
+  assert.ok(
+    categoryKeys.includes("custom_realm"),
+    "custom_realm harus terdaftar di categoryKeys",
+  );
 
   // Overview payload must not crash and include custom_realm in selectOptions
   const overviewPayload = buildHelpPayload({
@@ -187,11 +220,17 @@ test("CommandAutoRegister - buildHelpPayload handles dynamic non-standard catego
   assert.ok(overviewPayload.flags);
 
   const containerComps = overviewPayload.components[0].components;
-  const selectRow = containerComps.find((c) => c.components && c.components[0]?.custom_id === "help_category_select");
+  const selectRow = containerComps.find(
+    (c) =>
+      c.components && c.components[0]?.custom_id === "help_category_select",
+  );
   assert.ok(selectRow, "Harus menyertakan select row kategori");
   const options = selectRow.components[0].options;
   const hasCustomRealm = options.some((opt) => opt.value === "custom_realm");
-  assert.ok(hasCustomRealm, "Dropdown select menu harus memiliki opsi custom_realm");
+  assert.ok(
+    hasCustomRealm,
+    "Dropdown select menu harus memiliki opsi custom_realm",
+  );
 
   // Category page for custom_realm
   const customIndex = categoryKeys.indexOf("custom_realm");
@@ -204,12 +243,19 @@ test("CommandAutoRegister - buildHelpPayload handles dynamic non-standard catego
   });
   assert.ok(customPayload);
   const customComps = customPayload.components[0].components;
-  const hasQuestCommand = customComps.some((c) => c.content && c.content.includes("custom_quest"));
-  assert.ok(hasQuestCommand, "Halaman kategori dinamis harus menampilkan perintah custom_quest");
+  const hasQuestCommand = customComps.some(
+    (c) => c.content && c.content.includes("custom_quest"),
+  );
+  assert.ok(
+    hasQuestCommand,
+    "Halaman kategori dinamis harus menampilkan perintah custom_quest",
+  );
 });
 
 test("CommandAutoRegister - select menu and button navigation support dynamic categories", async () => {
-  const [helpCategorySelectHandler] = require("../interactions/selects/coreHelp");
+  const [
+    helpCategorySelectHandler,
+  ] = require("../interactions/selects/coreHelp");
   const coreHelpButtons = require("../interactions/buttons/coreHelp");
   const helpLastHandler = coreHelpButtons.find((b) => b.id === "help_last");
 

@@ -33,7 +33,11 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
     ].join("\n");
 
     const parsed = manager.parseLRC(rawLrc);
-    assert.strictEqual(parsed.length, 3, "Harus mengabaikan baris tanpa timestamp");
+    assert.strictEqual(
+      parsed.length,
+      3,
+      "Harus mengabaikan baris tanpa timestamp",
+    );
 
     assert.strictEqual(parsed[0].text, "Hello world");
     assert.strictEqual(parsed[0].time, 500);
@@ -51,4 +55,3 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
     assert.strictEqual(manager.formatDur(360000), "6:00");
   });
 });
-

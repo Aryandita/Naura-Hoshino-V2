@@ -299,9 +299,13 @@ async function handleAutocomplete(interaction) {
     // Calculate dynamic timeout based on node latency
     let searchTimeout = 2200;
     try {
-      const { lavalinkClusterManager } = require("../../src/managers/lavalinkClusterManager");
+      const {
+        lavalinkClusterManager,
+      } = require("../../src/managers/lavalinkClusterManager");
       if (lavalinkClusterManager && poru && poru.nodes) {
-        const connectedNodes = [...poru.nodes.values()].filter((n) => n.connected);
+        const connectedNodes = [...poru.nodes.values()].filter(
+          (n) => n.connected,
+        );
         if (connectedNodes.length > 0) {
           let totalLatency = 0;
           let count = 0;
@@ -313,7 +317,10 @@ async function handleAutocomplete(interaction) {
             }
           }
           if (count > 0) {
-            searchTimeout = Math.min(3000, Math.max(1500, Math.round(totalLatency / count) * 2));
+            searchTimeout = Math.min(
+              3000,
+              Math.max(1500, Math.round(totalLatency / count) * 2),
+            );
           }
         }
       }
@@ -339,7 +346,9 @@ async function handleAutocomplete(interaction) {
           query: `ytsearch:${cleanQuery}`,
           requester: interaction.user,
         }),
-        new Promise((resolve) => setTimeout(() => resolve(null), Math.floor(searchTimeout / 2))),
+        new Promise((resolve) =>
+          setTimeout(() => resolve(null), Math.floor(searchTimeout / 2)),
+        ),
       ]);
     }
 
@@ -648,7 +657,9 @@ module.exports = {
         .addSubcommand((sub) =>
           sub
             .setName("profile")
-            .setDescription("Tampilkan kartu profil musik statistik personal kamu")
+            .setDescription(
+              "Tampilkan kartu profil musik statistik personal kamu",
+            )
             .addUserOption((opt) =>
               opt
                 .setName("target")
@@ -720,7 +731,10 @@ module.exports = {
     const sendReply = async (payload, autoDelete = false) => {
       const msg = await interaction.editReply(payload).catch(() => {});
       if (autoDelete && msg) {
-        setTimeout(() => interaction.deleteReply().catch(() => {}), 15000).unref?.();
+        setTimeout(
+          () => interaction.deleteReply().catch(() => {}),
+          15000,
+        ).unref?.();
       }
       return msg;
     };

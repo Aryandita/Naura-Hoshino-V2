@@ -3,14 +3,13 @@
 /**
  * @module heist
  * @description Subcommand /survival heist - Heist mission dengan planning phase dan execution mini-game.
- * 
+ *
  * Fitur Utama:
  * - Heist difficulty tiers
  * - Crew assembly requirement
  * - Stealth vs combat approach
  * - Loot splitting mechanic
  */
-
 
 const { MessageFlags } = require("discord.js");
 // ============================================================================

@@ -37,20 +37,28 @@ if (cleanupTimer.unref) cleanupTimer.unref();
  */
 function normalizeErrorString(str) {
   if (!str) return "";
-  return String(str)
-    // Strip Discord Snowflake IDs (17-20 digits)
-    .replace(/\b\d{17,20}\b/g, "[ID]")
-    // Strip ISO timestamps
-    .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?/gi, "[TIMESTAMP]")
-    // Strip Hex memory addresses
-    .replace(/0x[0-9a-fA-F]+/g, "[ADDR]")
-    // Strip UUIDs
-    .replace(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/gi, "[UUID]")
-    // Strip IPv4 addresses
-    .replace(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, "[IP]")
-    // Normalize whitespace
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    String(str)
+      // Strip Discord Snowflake IDs (17-20 digits)
+      .replace(/\b\d{17,20}\b/g, "[ID]")
+      // Strip ISO timestamps
+      .replace(
+        /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?/gi,
+        "[TIMESTAMP]",
+      )
+      // Strip Hex memory addresses
+      .replace(/0x[0-9a-fA-F]+/g, "[ADDR]")
+      // Strip UUIDs
+      .replace(
+        /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/gi,
+        "[UUID]",
+      )
+      // Strip IPv4 addresses
+      .replace(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, "[IP]")
+      // Normalize whitespace
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 /**
@@ -100,14 +108,20 @@ function formatTruncatedStack(err, maxChars = 1200) {
 function classifyError(err, type = "") {
   const errCode = String(err?.code || "");
   const errStatus = Number(err?.status || err?.statusCode || 0);
-  const errName = String(err?.name || (err instanceof Error ? err.constructor?.name : "") || "");
-  const errMsg = String(err?.message || (typeof err === "string" ? err : "") || "");
+  const errName = String(
+    err?.name || (err instanceof Error ? err.constructor?.name : "") || "",
+  );
+  const errMsg = String(
+    err?.message || (typeof err === "string" ? err : "") || "",
+  );
   const typeStr = String(type || "");
 
   // 1. AI 429 Quota Exhaustion / Rate Limits
   const isAiSource =
     /GoogleGenerativeAI|Groq|OpenAI|FishAudio|Gemini/i.test(errName) ||
-    /GoogleGenerativeAI|Groq|OpenAI|FishAudio|Gemini|GenerateContent/i.test(errMsg) ||
+    /GoogleGenerativeAI|Groq|OpenAI|FishAudio|Gemini|GenerateContent/i.test(
+      errMsg,
+    ) ||
     /AI|Gemini|Groq/i.test(typeStr);
 
   const isRateLimitOrQuota =
@@ -127,14 +141,17 @@ function classifyError(err, type = "") {
       badge: "[🧠 AI QUOTA 429]",
       accentColor: designTokens.STATUS.maintenance.int,
       accentColorHex: designTokens.STATUS.maintenance.hex,
-      summary: "Kuota atau rate limit API AI telah terlampaui (HTTP 429). Permintaan ke model AI ditahan sementara.",
+      summary:
+        "Kuota atau rate limit API AI telah terlampaui (HTTP 429). Permintaan ke model AI ditahan sementara.",
     };
   }
 
   // 2. Database & ORM Failures
   const isDatabase =
     /Sequelize|Mongo|Mongoose|Redis|ioredis|SQLITE/i.test(errName) ||
-    /Sequelize|Mongo|Mongoose|Redis|ioredis|SQLITE|database|deadlock/i.test(errMsg) ||
+    /Sequelize|Mongo|Mongoose|Redis|ioredis|SQLITE|database|deadlock/i.test(
+      errMsg,
+    ) ||
     /Database|Sequelize|Mongo|Redis/i.test(typeStr);
 
   if (isDatabase) {
@@ -144,15 +161,25 @@ function classifyError(err, type = "") {
       badge: "[🗄️ DATABASE]",
       accentColor: designTokens.STATUS.idle.int,
       accentColorHex: designTokens.STATUS.idle.hex,
-      summary: "Terjadi kegagalan koneksi, timeout, atau query pada database ekosistem.",
+      summary:
+        "Terjadi kegagalan koneksi, timeout, atau query pada database ekosistem.",
     };
   }
 
   // 3. Network & WebSocket / Gateway Disconnects
   const isNetwork =
-    ["ETIMEDOUT", "ECONNRESET", "ECONNREFUSED", "EPIPE", "ENOTFOUND", "EAI_AGAIN"].includes(errCode) ||
+    [
+      "ETIMEDOUT",
+      "ECONNRESET",
+      "ECONNREFUSED",
+      "EPIPE",
+      "ENOTFOUND",
+      "EAI_AGAIN",
+    ].includes(errCode) ||
     /ConnectTimeoutError|SocketError|WebSocketError/i.test(errName) ||
-    /WebSocket|Gateway|Lavalink|Poru|socket|read ETIMEDOUT|ECONNRESET|ECONNREFUSED/i.test(errMsg) ||
+    /WebSocket|Gateway|Lavalink|Poru|socket|read ETIMEDOUT|ECONNRESET|ECONNREFUSED/i.test(
+      errMsg,
+    ) ||
     /Shard|WebSocket|Gateway|Network/i.test(typeStr);
 
   if (isNetwork) {
@@ -162,7 +189,8 @@ function classifyError(err, type = "") {
       badge: "[🌐 NETWORK / GATEWAY]",
       accentColor: designTokens.STATUS.syncing.int,
       accentColorHex: designTokens.STATUS.syncing.hex,
-      summary: "Koneksi gateway Discord, socket audio, atau jaringan eksternal terputus / mengalami timeout.",
+      summary:
+        "Koneksi gateway Discord, socket audio, atau jaringan eksternal terputus / mengalami timeout.",
     };
   }
 
@@ -186,7 +214,8 @@ function classifyError(err, type = "") {
       badge: "[🔴 FATAL CRASH]",
       accentColor: designTokens.STATUS.dnd.int,
       accentColorHex: designTokens.STATUS.dnd.hex,
-      summary: "Terjadi kesalahan logika JavaScript fatal yang tidak tertangani.",
+      summary:
+        "Terjadi kesalahan logika JavaScript fatal yang tidak tertangani.",
     };
   }
 
@@ -350,7 +379,10 @@ async function dispatchCrashAlert({
         ...containerPayload,
       });
     } catch (webhookErr) {
-      logger.error("[Webhook] Failed to send error log to webhook.", webhookErr);
+      logger.error(
+        "[Webhook] Failed to send error log to webhook.",
+        webhookErr,
+      );
     }
   }
 
@@ -572,7 +604,11 @@ const setupErrorHandlers = (client) => {
   });
 
   // Attach Discord client listeners (avoid duplicate attachment)
-  if (client && typeof client.on === "function" && !client._errorHandlersAttached) {
+  if (
+    client &&
+    typeof client.on === "function" &&
+    !client._errorHandlersAttached
+  ) {
     client._errorHandlersAttached = true;
 
     client.on("error", (error) => {

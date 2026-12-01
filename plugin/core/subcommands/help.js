@@ -4,7 +4,9 @@ const {
   buildHelpPayload,
   handleCommandDetailHelp,
 } = require("../../../src/core/helpView");
-const { createManagedCollector } = require("../../../src/utils/interactionPipeline");
+const {
+  createManagedCollector,
+} = require("../../../src/utils/interactionPipeline");
 
 async function handleHelp(interaction, client, lang) {
   const query = interaction.options?.getString("command");
@@ -31,7 +33,10 @@ async function handleHelp(interaction, client, lang) {
     response = await interaction.editReply(payload);
   }
 
-  if (response && typeof response.createMessageComponentCollector === "function") {
+  if (
+    response &&
+    typeof response.createMessageComponentCollector === "function"
+  ) {
     createManagedCollector(response, interaction.user, {
       time: 120000,
       componentType: null,
@@ -46,7 +51,9 @@ async function handleHelp(interaction, client, lang) {
                 ? await response.fetch().catch(() => null)
                 : response;
             if (latestMsg) {
-              const { getCurrentState } = require("../../../src/interactions/buttons/coreHelp");
+              const {
+                getCurrentState,
+              } = require("../../../src/interactions/buttons/coreHelp");
               const state = getCurrentState({ message: latestMsg });
               catIndex = state.currentIndex;
               subPage = state.currentSubPage;
@@ -94,7 +101,10 @@ async function autocomplete(interaction, client) {
       if (Array.isArray(cmdData.data?.options)) {
         for (const opt of cmdData.data.options) {
           if (opt.type === 1) {
-            allChoices.push({ name: `/${cmdName} ${opt.name}`, value: `${cmdName} ${opt.name}` });
+            allChoices.push({
+              name: `/${cmdName} ${opt.name}`,
+              value: `${cmdName} ${opt.name}`,
+            });
           }
         }
       }

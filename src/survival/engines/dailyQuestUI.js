@@ -79,7 +79,12 @@ function renderEmptyQuest(lang = "id", streakInfo = null, tierInfo = null) {
  * @param {object} [tierInfo]
  * @returns {object}
  */
-function renderQuestCard(state, lang = "id", streakInfo = null, tierInfo = null) {
+function renderQuestCard(
+  state,
+  lang = "id",
+  streakInfo = null,
+  tierInfo = null,
+) {
   if (!state || !state.quest) {
     return renderEmptyQuest(lang, streakInfo, tierInfo);
   }
@@ -106,8 +111,10 @@ function renderQuestCard(state, lang = "id", streakInfo = null, tierInfo = null)
   const playerLvl = quest.playerLevel || tierInfo?.tier || 1;
 
   const rewardParts = [`💎 ${quest.reward?.starFragments || 0} NSF`];
-  if (quest.reward?.survivalXp) rewardParts.push(`🌟 +${quest.reward.survivalXp} XP`);
-  if (quest.reward?.coupons) rewardParts.push(`🎟️ +${quest.reward.coupons} Kupon`);
+  if (quest.reward?.survivalXp)
+    rewardParts.push(`🌟 +${quest.reward.survivalXp} XP`);
+  if (quest.reward?.coupons)
+    rewardParts.push(`🎟️ +${quest.reward.coupons} Kupon`);
 
   const descLines = [
     `${quest.emoji || "📜"} **${quest.title || "Daily Quest"}** \`[${tierBadge} ${tierName} • Lv. ${playerLvl}]\``,
@@ -118,13 +125,19 @@ function renderQuestCard(state, lang = "id", streakInfo = null, tierInfo = null)
   ];
 
   if (streakInfo && streakInfo.bonusPercent > 0) {
-    descLines.push(`🔥 Streak bonus: **+${streakInfo.bonusPercent}% NSF** (${streakInfo.bonusLabel})`);
+    descLines.push(
+      `🔥 Streak bonus: **+${streakInfo.bonusPercent}% NSF** (${streakInfo.bonusLabel})`,
+    );
   }
 
   descLines.push("");
 
   if (claimed) {
-    descLines.push(isEn ? "✅ Quest completed and claimed!" : "✅ Quest sudah selesai & diklaim!");
+    descLines.push(
+      isEn
+        ? "✅ Quest completed and claimed!"
+        : "✅ Quest sudah selesai & diklaim!",
+    );
   } else if (isComplete) {
     descLines.push(
       isEn
@@ -308,7 +321,10 @@ function renderWeeklyBoard(board, lang = "id") {
         ? "🎁 **Siap Diklaim!**"
         : `⏳ Progres: \`${q.progress || 0}/${q.target}\``;
 
-    const rewardParts = [`💎 ${q.reward.starFragments} NSF`, `🌟 +${q.reward.survivalXp} XP`];
+    const rewardParts = [
+      `💎 ${q.reward.starFragments} NSF`,
+      `🌟 +${q.reward.survivalXp} XP`,
+    ];
     if (q.reward.coupons) rewardParts.push(`🎟️ +${q.reward.coupons} Kupon`);
 
     descLines.push(
@@ -336,7 +352,9 @@ function renderWeeklyBoard(board, lang = "id") {
 
   descLines.push("───────────────────────────────");
   if (grandClaimed) {
-    descLines.push("🏆 **Peti Berkah Mingguan:** ✅ *Sudah Diklaim untuk pekan ini.*");
+    descLines.push(
+      "🏆 **Peti Berkah Mingguan:** ✅ *Sudah Diklaim untuk pekan ini.*",
+    );
   } else if (allQuestsClaimed) {
     descLines.push(
       "🏆 **Peti Berkah Mingguan SIAP DIBUKA!**",
@@ -366,7 +384,9 @@ function renderWeeklyBoard(board, lang = "id") {
 
   const buttonRows = [];
   while (actionButtons.length > 0) {
-    buttonRows.push(new ActionRowBuilder().addComponents(actionButtons.splice(0, 5)));
+    buttonRows.push(
+      new ActionRowBuilder().addComponents(actionButtons.splice(0, 5)),
+    );
   }
 
   return buildContainerV2({
@@ -399,9 +419,12 @@ function renderWeeklyClaimResult(result, lang = "id") {
 
   if (result.reward) {
     const rewards = [];
-    if (result.reward.starFragments) rewards.push(`💎 **+${result.reward.starFragments} SC**`);
-    if (result.reward.survivalXp) rewards.push(`🌟 **+${result.reward.survivalXp} XP**`);
-    if (result.reward.coupons) rewards.push(`🎟️ **+${result.reward.coupons} Voucher Beasiswa (VB)**`);
+    if (result.reward.starFragments)
+      rewards.push(`💎 **+${result.reward.starFragments} SC**`);
+    if (result.reward.survivalXp)
+      rewards.push(`🌟 **+${result.reward.survivalXp} XP**`);
+    if (result.reward.coupons)
+      rewards.push(`🎟️ **+${result.reward.coupons} Voucher Beasiswa (VB)**`);
     if (rewards.length > 0) {
       descLines.push("**Hadiah yang Diterima:**", rewards.join("\n"), "");
     }
@@ -425,7 +448,9 @@ function renderWeeklyClaimResult(result, lang = "id") {
       ? survivalUI.survivalColors.moss
       : survivalUI.survivalColors.danger,
     authorName: "NAURA WILDS • Weekly Quest Board",
-    title: result.ok ? "🎁 Hadiah Mingguan Berhasil Diambil!" : "❌ Gagal Klaim",
+    title: result.ok
+      ? "🎁 Hadiah Mingguan Berhasil Diambil!"
+      : "❌ Gagal Klaim",
     description: descLines.join("\n"),
     buttonsRow: [buttonRow],
     footerText: survivalUI.getFooter(),

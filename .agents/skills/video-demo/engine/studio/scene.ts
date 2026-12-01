@@ -1,18 +1,18 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
-import type { Page } from '@playwright/test';
-import { test } from '@playwright/test';
+import type { Page } from "@playwright/test";
+import { test } from "@playwright/test";
 
-import type { Actor } from './actor.ts';
-import type { ConfigServer } from './config.ts';
-import { ANCHOR, FRAME_DIR, OUT_DIR, STAGE } from './config.ts';
-import type { Theme } from './define.ts';
-import type { Clip } from './recorder.ts';
-import { Recorder } from './recorder.ts';
-import { entryDir } from './run-id.ts';
-import type { Preferences } from './stage.ts';
-import { openStage } from './stage.ts';
+import type { Actor } from "./actor.ts";
+import type { ConfigServer } from "./config.ts";
+import { ANCHOR, FRAME_DIR, OUT_DIR, STAGE } from "./config.ts";
+import type { Theme } from "./define.ts";
+import type { Clip } from "./recorder.ts";
+import { Recorder } from "./recorder.ts";
+import { entryDir } from "./run-id.ts";
+import type { Preferences } from "./stage.ts";
+import { openStage } from "./stage.ts";
 
 /**
  * What a scene is, and why one script produces both kinds of asset.
@@ -68,7 +68,7 @@ export type SceneEntry = SceneOptions & {
   scene: string;
   theme: Theme;
   stills: string[];
-  clip: Omit<Clip, 'mp4' | 'webm' | 'poster'> & {
+  clip: Omit<Clip, "mp4" | "webm" | "poster"> & {
     mp4: string;
     webm: string | null;
     poster: string;
@@ -78,7 +78,7 @@ export type SceneEntry = SceneOptions & {
 export function scene(
   name: string,
   options: SceneOptions,
-  body: (context: SceneContext) => Promise<void>
+  body: (context: SceneContext) => Promise<void>,
 ) {
   test(name, async ({ page }, info) => {
     const theme = info.project.name as Theme;
@@ -105,7 +105,7 @@ export function scene(
     stage.actor.onNarrate = (text) => recorder.mark(text);
     stage.actor.onMotion = (state) => recorder.motion(state);
 
-    const shot: SceneContext['shot'] = async (label) => {
+    const shot: SceneContext["shot"] = async (label) => {
       const file = label ? `${name}-${label}.png` : `${name}.png`;
 
       await recorder.pause();
@@ -123,7 +123,7 @@ export function scene(
       await stage.actor.settle();
       await page.screenshot({
         path: join(themeDir, file),
-        animations: 'disabled',
+        animations: "disabled",
       });
       stills.push(`${theme}/${file}`);
 
@@ -177,11 +177,11 @@ export function scene(
     await mkdir(entries, { recursive: true });
     await writeFile(
       join(entries, `${theme}-${name}.json`),
-      `${JSON.stringify(entry, null, 2)}\n`
+      `${JSON.stringify(entry, null, 2)}\n`,
     );
 
     info.annotations.push({
-      type: 'capture',
+      type: "capture",
       description:
         `${clip.frames} frames · ${clip.measured.toFixed(1)}fps · ` +
         `${clip.seconds.toFixed(1)}s · ${clip.spoken} line(s) spoken`,

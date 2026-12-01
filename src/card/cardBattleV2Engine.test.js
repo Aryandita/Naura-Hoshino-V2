@@ -31,7 +31,9 @@ test("CardBattleV2Engine - initializeBattle", () => {
   assert.equal(battle.turn, 1);
   assert.equal(battle.isFinished, false);
   assert.equal(battle.winnerUserId, null);
-  assert.ok(battle.activeUserId === "user_1" || battle.activeUserId === "user_2");
+  assert.ok(
+    battle.activeUserId === "user_1" || battle.activeUserId === "user_2",
+  );
 
   const f1 = battle.fighters.user_1;
   const f2 = battle.fighters.user_2;
@@ -76,7 +78,10 @@ test("CardBattleV2Engine - processAction GUARD & ATTACK with Shield Absorption",
   const state2 = CardBattleV2Engine.processAction(state1, "p2", "ATTACK");
 
   // Shield seharusnya berkurang atau menyerap damage
-  assert.ok(state2.fighters.p1.shield < initialShield || state2.fighters.p1.currentHp <= initialHp);
+  assert.ok(
+    state2.fighters.p1.shield < initialShield ||
+      state2.fighters.p1.currentHp <= initialHp,
+  );
 });
 
 test("CardBattleV2Engine - processAction SKILL with Energy Validation", () => {
@@ -97,14 +102,16 @@ test("CardBattleV2Engine - processAction SKILL with Energy Validation", () => {
 
   assert.throws(
     () => CardBattleV2Engine.processAction(battle, "p1", "SKILL"),
-    /Energi tidak cukup/
+    /Energi tidak cukup/,
   );
 
   // Berikan energi cukup
   battle.fighters.p1.energy = 4;
   const updatedState = CardBattleV2Engine.processAction(battle, "p1", "SKILL");
   assert.equal(updatedState.fighters.p1.energy, 0);
-  assert.ok(updatedState.fighters.p2.currentHp < updatedState.fighters.p2.maxHp);
+  assert.ok(
+    updatedState.fighters.p2.currentHp < updatedState.fighters.p2.maxHp,
+  );
 });
 
 test("CardBattleV2Engine - processAction Victory Trigger", () => {
@@ -127,7 +134,11 @@ test("CardBattleV2Engine - processAction Victory Trigger", () => {
   assert.equal(finalState.isFinished, true);
   assert.equal(finalState.winnerUserId, "p1");
   assert.equal(finalState.fighters.p2.currentHp, 0);
-  assert.ok(finalState.combatLogs[finalState.combatLogs.length - 1].includes("memenangkan duel"));
+  assert.ok(
+    finalState.combatLogs[finalState.combatLogs.length - 1].includes(
+      "memenangkan duel",
+    ),
+  );
 });
 
 test("CardBattleV2Engine - calculateElo and getRankTier", () => {

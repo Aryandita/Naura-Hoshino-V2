@@ -42,7 +42,11 @@ const os = require("node:os");
 const env = require("../config/env.js");
 const { logger } = require("../managers/logger.js");
 const redisManager = require("../managers/redisManager.js");
-const { SystemError, ExternalAPIError, ValidationError } = require("../errors/DomainError.js");
+const {
+  SystemError,
+  ExternalAPIError,
+  ValidationError,
+} = require("../errors/DomainError.js");
 
 // ============================================================================
 // CONSTANTS
@@ -97,7 +101,8 @@ const DEFAULT_LATENCY_MODE = "low";
 const TEMP_DIR_NAME = "naura-tts-audio";
 
 /** Litterbox Catbox API endpoint for temporary file hosting */
-const LITTERBOX_API_URL = "https://litterbox.catbox.moe/resources/internals/api.php";
+const LITTERBOX_API_URL =
+  "https://litterbox.catbox.moe/resources/internals/api.php";
 
 /** Litterbox file retention time */
 const LITTERBOX_RETENTION = "1h";
@@ -119,7 +124,8 @@ class CircuitBreaker {
    * @param {number} [options.cooldownMs=60000] - Cooldown period before half-open probe
    */
   constructor(options = {}) {
-    this.failureThreshold = options.failureThreshold || CIRCUIT_BREAKER_FAILURE_THRESHOLD;
+    this.failureThreshold =
+      options.failureThreshold || CIRCUIT_BREAKER_FAILURE_THRESHOLD;
     this.cooldownMs = options.cooldownMs || CIRCUIT_BREAKER_COOLDOWN_MS;
     this.state = "CLOSED";
     this.failureCount = 0;
@@ -159,7 +165,8 @@ class CircuitBreaker {
     this.totalRequests++;
     if (typeof latencyMs === "number" && latencyMs >= 0) {
       this.rollingLatencies.push(latencyMs);
-      if (this.rollingLatencies.length > LATENCY_SAMPLE_SIZE) this.rollingLatencies.shift();
+      if (this.rollingLatencies.length > LATENCY_SAMPLE_SIZE)
+        this.rollingLatencies.shift();
     }
   }
 
@@ -239,7 +246,10 @@ class FishAudioService {
       try {
         fs.mkdirSync(this.tempDir, { recursive: true });
       } catch (err) {
-        logger.debug("[fishAudioService:constructor] Operasi berkas/proses sistem gagal: " + (err?.message || err));
+        logger.debug(
+          "[fishAudioService:constructor] Operasi berkas/proses sistem gagal: " +
+            (err?.message || err),
+        );
       }
     }
     this.activeRequests = 0;
@@ -274,30 +284,72 @@ class FishAudioService {
   _findLocalAudio(text, options) {
     try {
       const aiDjManager = require("../managers/aiDjManager");
-      const genres = ["lofi", "anime", "rock", "edm", "kpop", "acoustic", "gaming", "stream", "pop_default"];
+      const genres = [
+        "lofi",
+        "anime",
+        "rock",
+        "edm",
+        "kpop",
+        "acoustic",
+        "gaming",
+        "stream",
+        "pop_default",
+      ];
       const langs = ["id", "en"];
-      
+
       for (const lang of langs) {
         for (const genre of genres) {
           for (let variant = 0; variant < 2; variant++) {
-            const audioPath = aiDjManager.getLocalDjAudioPath(genre, lang, variant);
+            const audioPath = aiDjManager.getLocalDjAudioPath(
+              genre,
+              lang,
+              variant,
+            );
             if (audioPath) {
               // Check if text contains key phrases from this template
               const textLower = text.toLowerCase();
               const genreKeywords = {
-                lofi: ["meredupkan", "rehat", "chill", "peaceful", "tranquility"],
+                lofi: [
+                  "meredupkan",
+                  "rehat",
+                  "chill",
+                  "peaceful",
+                  "tranquility",
+                ],
                 anime: ["kyaa", "gelombang anime", "jejepangan", "anime waves"],
-                rock: ["whoaaa", "distorsi", "adrenalin", "seatbelts", "blazing"],
+                rock: [
+                  "whoaaa",
+                  "distorsi",
+                  "adrenalin",
+                  "seatbelts",
+                  "blazing",
+                ],
                 edm: ["turn up the bass", "dentuman", "party vibes"],
                 kpop: ["k-pop", "stylish", "ritmis"],
-                acoustic: ["petikan", "hangat", "menyentuh", "warm", "heart-touching"],
-                gaming: ["petualangan", "soundtrack epik", "adventure", "grinding"],
+                acoustic: [
+                  "petikan",
+                  "hangat",
+                  "menyentuh",
+                  "warm",
+                  "heart-touching",
+                ],
+                gaming: [
+                  "petualangan",
+                  "soundtrack epik",
+                  "adventure",
+                  "grinding",
+                ],
                 stream: ["marathon", "siaran panjang", "fokus maksimal"],
-                pop_default: ["halo halo", "lagu spesial", "hello hello", "special song"]
+                pop_default: [
+                  "halo halo",
+                  "lagu spesial",
+                  "hello hello",
+                  "special song",
+                ],
               };
-              
+
               const keywords = genreKeywords[genre] || [];
-              if (keywords.some(kw => textLower.includes(kw))) {
+              if (keywords.some((kw) => textLower.includes(kw))) {
                 logger.debug(`[FishAudio] Found local audio: ${audioPath}`);
                 return fs.readFileSync(audioPath);
               }
@@ -318,12 +370,20 @@ class FishAudioService {
     );
     if (this.requestTimestamps.length >= this.maxRequestsPerWindow) {
       logger.warn("[FishAudio] Rate limit TTS tercapai (maks 6 req/10s).");
-      throw new ExternalAPIError("Rate limit TTS tercapai (maks 6 req/10s).", { service: "FishAudio", retryAfter: 10 });
+      throw new ExternalAPIError("Rate limit TTS tercapai (maks 6 req/10s).", {
+        service: "FishAudio",
+        retryAfter: 10,
+      });
     }
 
     if (this.activeRequests >= this.maxConcurrentRequests) {
-      logger.warn("[FishAudio] Concurrency limit tercapai (maks 2 paralel). Menolak request burst.");
-      throw new SystemError("Concurrency limit tercapai (maks 2 paralel). Menolak request burst.", { component: "FishAudio" });
+      logger.warn(
+        "[FishAudio] Concurrency limit tercapai (maks 2 paralel). Menolak request burst.",
+      );
+      throw new SystemError(
+        "Concurrency limit tercapai (maks 2 paralel). Menolak request burst.",
+        { component: "FishAudio" },
+      );
     }
 
     this.activeRequests++;
@@ -391,11 +451,15 @@ class FishAudioService {
       logger.debug(
         "[FishAudio] API Key belum dikonfigurasi di .env (FISH_AUDIO_API_KEY).",
       );
-      throw new SystemError("API Key Fish Audio belum dikonfigurasi.", { component: "FishAudioService" });
+      throw new SystemError("API Key Fish Audio belum dikonfigurasi.", {
+        component: "FishAudioService",
+      });
     }
 
     if (this.creditCooldownUntil && Date.now() < this.creditCooldownUntil) {
-      throw new ExternalAPIError("Saldo API Fish Audio habis (Cooldown).", { service: "FishAudio" });
+      throw new ExternalAPIError("Saldo API Fish Audio habis (Cooldown).", {
+        service: "FishAudio",
+      });
     }
 
     if (!text || typeof text !== "string" || text.trim().length === 0) {
@@ -414,13 +478,12 @@ class FishAudioService {
     const format = options.format || DEFAULT_AUDIO_FORMAT;
     const cacheKey = this._getCacheKey(cleanText, voiceId, format);
 
-
     // === LOCAL AUDIO PRIORITY ===
     // Check for pre-generated local audio before making API calls.
     // This eliminates rate limiting risk and provides zero-delay playback.
     if (options.useLocal !== false && options.genre && options.lang) {
       try {
-        const aiDjManager = require('../managers/aiDjManager');
+        const aiDjManager = require("../managers/aiDjManager");
         // `||` membuat variant 0 (indeks sah) ikut diacak. Pakai Number.isInteger
         // agar pemanggil yang meminta variant tertentu benar-benar mendapatkannya.
         const requestedVariant = Number(options.variant);
@@ -434,16 +497,19 @@ class FishAudioService {
           options.persona || "default",
         );
         if (localPath) {
-          const fs = require('fs');
-          logger.info(`[FishAudio] Using local pre-generated audio: ${require('path').basename(localPath)}`);
+          const fs = require("fs");
+          logger.info(
+            `[FishAudio] Using local pre-generated audio: ${require("path").basename(localPath)}`,
+          );
           return fs.readFileSync(localPath);
         }
       } catch (localErr) {
-        logger.debug(`[FishAudio] Local audio lookup failed, falling back to API: ${localErr.message}`);
+        logger.debug(
+          `[FishAudio] Local audio lookup failed, falling back to API: ${localErr.message}`,
+        );
       }
     }
     // === END LOCAL AUDIO PRIORITY ===
-
 
     try {
       if (redisManager.isReady && redisManager.client) {
@@ -483,7 +549,7 @@ class FishAudioService {
           headers: {
             Authorization: `Bearer ${env.FISH_AUDIO_API_KEY}`,
             "Content-Type": "application/json",
-            "model": DEFAULT_TTS_MODEL,
+            model: DEFAULT_TTS_MODEL,
           },
           body: JSON.stringify(payload),
         });
@@ -497,14 +563,19 @@ class FishAudioService {
                 "[FishAudio] Saldo API credit habis (HTTP 402 Insufficient Credit). Layanan TTS Fish Audio dinonaktifkan sementara selama 1 jam. Silakan isi saldo di https://fish.audio/app/developers.",
               );
             }
-            throw new ExternalAPIError("Saldo API credit habis (HTTP 402).", { service: "FishAudio" });
+            throw new ExternalAPIError("Saldo API credit habis (HTTP 402).", {
+              service: "FishAudio",
+            });
           }
 
           const errBody = await response.text().catch(() => "");
           logger.error(
             `[FishAudio] API Error HTTP ${response.status}: ${errBody}`,
           );
-          throw new ExternalAPIError(`API Error HTTP ${response.status}`, { service: "FishAudio", details: errBody });
+          throw new ExternalAPIError(`API Error HTTP ${response.status}`, {
+            service: "FishAudio",
+            details: errBody,
+          });
         }
 
         const arrayBuffer = await response.arrayBuffer();
@@ -540,10 +611,17 @@ class FishAudioService {
     } catch (err) {
       this.circuitBreaker.recordFailure(err);
       logger.error(`[FishAudio] Eksepsi saat generate speech: ${err.message}`);
-      if (err.name === "SystemError" || err.name === "ExternalAPIError" || err.name === "ValidationError") {
+      if (
+        err.name === "SystemError" ||
+        err.name === "ExternalAPIError" ||
+        err.name === "ValidationError"
+      ) {
         throw err;
       }
-      throw new ExternalAPIError(`Gagal menghubungi Fish Audio: ${err.message}`, { service: "FishAudio" });
+      throw new ExternalAPIError(
+        `Gagal menghubungi Fish Audio: ${err.message}`,
+        { service: "FishAudio" },
+      );
     }
   }
 
@@ -578,7 +656,9 @@ class FishAudioService {
       logger.error(
         `[FishAudio] Gagal menyimpan file sementara: ${err.message}`,
       );
-      throw new SystemError(`Gagal menyimpan file sementara: ${err.message}`, { component: "FishAudioService" });
+      throw new SystemError(`Gagal menyimpan file sementara: ${err.message}`, {
+        component: "FishAudioService",
+      });
     }
   }
 
@@ -619,7 +699,10 @@ class FishAudioService {
         logger.error(
           `[FishAudio] Gagal membuat voice clone: HTTP ${res.status} - ${errText}`,
         );
-        throw new ExternalAPIError(`Gagal membuat voice clone: HTTP ${res.status}`, { service: "FishAudio", details: errText });
+        throw new ExternalAPIError(
+          `Gagal membuat voice clone: HTTP ${res.status}`,
+          { service: "FishAudio", details: errText },
+        );
       }
 
       const json = await res.json();
@@ -633,7 +716,10 @@ class FishAudioService {
         `[FishAudio] Eksepsi saat membuat voice clone: ${err.message}`,
       );
       if (err.name === "ExternalAPIError") throw err;
-      throw new ExternalAPIError(`Eksepsi saat membuat voice clone: ${err.message}`, { service: "FishAudio" });
+      throw new ExternalAPIError(
+        `Eksepsi saat membuat voice clone: ${err.message}`,
+        { service: "FishAudio" },
+      );
     }
   }
 
@@ -654,9 +740,16 @@ class FishAudioService {
    *   phase: 2
    * });
    */
-  async broadcastVictoryAnnouncement({ client, federationName, bossName = "Celestial Chrono-Wyrm", phase = 1 }) {
+  async broadcastVictoryAnnouncement({
+    client,
+    federationName,
+    bossName = "Celestial Chrono-Wyrm",
+    phase = 1,
+  }) {
     const announcementText = `Perhatian seluruh petualang! Aliansi Federasi ${federationName} baru saja berhasil menumbangkan ${bossName} fase ke-${phase}! Kemenangan gemilang untuk seluruh server!`;
-    logger.info(`📢 [FishAudio] Menyiapkan victory announcement: "${announcementText}"`);
+    logger.info(
+      `📢 [FishAudio] Menyiapkan victory announcement: "${announcementText}"`,
+    );
 
     let audioBuffer = null;
     try {
@@ -671,10 +764,15 @@ class FishAudioService {
         try {
           if (player && player.isConnected && player.currentTrack) {
             broadcastedCount++;
-            logger.info(`[FishAudio] Menyiarkan intermezzo kemenangan ke guild ${guildId}`);
+            logger.info(
+              `[FishAudio] Menyiarkan intermezzo kemenangan ke guild ${guildId}`,
+            );
           }
         } catch (err) {
-          logger.debug("[fishAudioService:broadcastVictoryAnnouncement] Operasi audio/voice gagal: " + (err?.message || err));
+          logger.debug(
+            "[fishAudioService:broadcastVictoryAnnouncement] Operasi audio/voice gagal: " +
+              (err?.message || err),
+          );
         }
       }
     }
@@ -705,7 +803,9 @@ class FishAudioService {
       fd.append("time", LITTERBOX_RETENTION);
       fd.append("fileToUpload", blob, "naura_tts.mp3");
 
-      logger.info("[FishAudio] Mengunggah buffer audio ke Litterbox untuk stream Lavalink...");
+      logger.info(
+        "[FishAudio] Mengunggah buffer audio ke Litterbox untuk stream Lavalink...",
+      );
       const res = await fetch(LITTERBOX_API_URL, {
         method: "POST",
         body: fd,
@@ -716,10 +816,14 @@ class FishAudioService {
         logger.info(`[FishAudio] Berhasil mengunggah TTS ke: ${url}`);
         return url;
       } else {
-        logger.warn(`[FishAudio] Gagal mengunggah ke Litterbox: HTTP ${res.status}`);
+        logger.warn(
+          `[FishAudio] Gagal mengunggah ke Litterbox: HTTP ${res.status}`,
+        );
       }
     } catch (err) {
-      logger.warn(`[FishAudio] Eksepsi saat mengunggah ke Litterbox: ${err.message}`);
+      logger.warn(
+        `[FishAudio] Eksepsi saat mengunggah ke Litterbox: ${err.message}`,
+      );
     }
     return null;
   }
@@ -817,7 +921,9 @@ class FishAudioService {
           referenceId: options.referenceId,
         });
       } catch (err) {
-        logger.warn(`[FishAudio] Gagal menghasilkan Signature Greeting audio: ${err.message}`);
+        logger.warn(
+          `[FishAudio] Gagal menghasilkan Signature Greeting audio: ${err.message}`,
+        );
       }
     }
 
@@ -869,7 +975,9 @@ class FishAudioService {
         referenceId: customModelId,
       });
 
-      logger.info(`[FishAudio:VoiceClone] Generated for user ${userId} with model ${customModelId}`);
+      logger.info(
+        `[FishAudio:VoiceClone] Generated for user ${userId} with model ${customModelId}`,
+      );
       return {
         ok: true,
         audioBuffer,
@@ -891,42 +999,62 @@ class FishAudioService {
   /**
    * Get or generate cached DJ audio for a premium user.
    * Uses display name for personalization. Caches permanently on disk.
-   * 
+   *
    * @param {string} userId - Discord user ID
    * @param {string} displayName - User's current display name
    * @param {string} templateText - DJ script text with name already replaced
    * @param {object} options - TTS options (voice model, etc.)
    * @returns {Promise<Buffer|null>} Audio buffer or null on failure
    */
-  async getOrGeneratePremiumAudio(userId, displayName, templateText, options = {}) {
-    const premiumDir = path.join(process.cwd(), 'assets', 'audio', 'dj', 'premium');
-    
+  async getOrGeneratePremiumAudio(
+    userId,
+    displayName,
+    templateText,
+    options = {},
+  ) {
+    const premiumDir = path.join(
+      process.cwd(),
+      "assets",
+      "audio",
+      "dj",
+      "premium",
+    );
+
     const templateHash = crypto
-      .createHash('md5')
-      .update(String(templateText || ''))
-      .digest('hex');
+      .createHash("md5")
+      .update(String(templateText || ""))
+      .digest("hex");
     const textHashShort = templateHash.slice(0, 10);
-    const sanitizedName = displayName.replace(/[^a-zA-Z0-9\u00C0-\u024F\s]/g, '').trim().replace(/\s+/g, '_').substring(0, 20);
+    const sanitizedName = displayName
+      .replace(/[^a-zA-Z0-9\u00C0-\u024F\s]/g, "")
+      .trim()
+      .replace(/\s+/g, "_")
+      .substring(0, 20);
     const fileName = `${userId}_${sanitizedName}_${textHashShort}.mp3`;
     const filePath = path.join(premiumDir, fileName);
-    const manifestPath = path.join(premiumDir, 'manifest.json');
-    
+    const manifestPath = path.join(premiumDir, "manifest.json");
+
     if (!fs.existsSync(premiumDir)) {
       try {
         fs.mkdirSync(premiumDir, { recursive: true });
       } catch (err) {
-        logger.warn('[FishAudio] Failed to create premium audio directory: ' + err.message);
+        logger.warn(
+          "[FishAudio] Failed to create premium audio directory: " +
+            err.message,
+        );
         return null;
       }
     }
-    
+
     let manifest = {};
     if (fs.existsSync(manifestPath)) {
       try {
-        manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      } catch (e) { manifest = {}; }
+        manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+      } catch (e) {
+        manifest = {};
+      }
     }
-    
+
     const cacheKey = `${userId}_${textHashShort}`;
     const cachedEntry = manifest[cacheKey] || manifest[userId];
     if (
@@ -935,30 +1063,49 @@ class FishAudioService {
       cachedEntry.displayName === displayName &&
       fs.existsSync(filePath)
     ) {
-      logger.info('[FishAudio] Using cached premium audio for ' + displayName + ' (' + userId + ')');
+      logger.info(
+        "[FishAudio] Using cached premium audio for " +
+          displayName +
+          " (" +
+          userId +
+          ")",
+      );
       try {
         return fs.readFileSync(filePath);
       } catch (err) {
-        logger.warn('[FishAudio] Failed to read cached premium audio: ' + err.message);
+        logger.warn(
+          "[FishAudio] Failed to read cached premium audio: " + err.message,
+        );
       }
     }
-    
+
     if (!this.isConfigured()) {
-      logger.debug('[FishAudio] Cannot generate premium audio: API not configured');
+      logger.debug(
+        "[FishAudio] Cannot generate premium audio: API not configured",
+      );
       return null;
     }
-    
-    logger.info('[FishAudio] Generating premium audio for ' + displayName + ' (' + userId + ') - one-time generation');
+
+    logger.info(
+      "[FishAudio] Generating premium audio for " +
+        displayName +
+        " (" +
+        userId +
+        ") - one-time generation",
+    );
     try {
       const audioBuffer = await this.generateSpeech(templateText, options);
-      
+
       if (!audioBuffer) {
-        logger.warn('[FishAudio] Premium audio generation returned null for ' + displayName);
+        logger.warn(
+          "[FishAudio] Premium audio generation returned null for " +
+            displayName,
+        );
         return null;
       }
-      
+
       fs.writeFileSync(filePath, audioBuffer);
-      
+
       manifest[cacheKey] = {
         displayName: displayName,
         fileName: fileName,
@@ -966,11 +1113,16 @@ class FishAudioService {
         templateHash: templateHash,
       };
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-      
-      logger.info('[FishAudio] Premium audio cached: ' + fileName);
+
+      logger.info("[FishAudio] Premium audio cached: " + fileName);
       return audioBuffer;
     } catch (err) {
-      logger.error('[FishAudio] Failed to generate premium audio for ' + displayName + ': ' + err.message);
+      logger.error(
+        "[FishAudio] Failed to generate premium audio for " +
+          displayName +
+          ": " +
+          err.message,
+      );
       return null;
     }
   }

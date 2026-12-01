@@ -63,5 +63,8 @@ test("legacyItemResolver - Whole Inventory Remapping & Consolidation", () => {
   assert.equal(sword.amount, 1);
 
   // Retired items should not be in the inventory array
-  assert.equal(result.inventory.some((i) => i.id === "laptop_gaming"), false);
+  assert.equal(
+    result.inventory.some((i) => i.id === "laptop_gaming"),
+    false,
+  );
 });

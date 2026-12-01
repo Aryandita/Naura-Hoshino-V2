@@ -26,7 +26,10 @@ class AIMemory {
           memoryData = cached;
         }
       } catch (e) {
-        logger.warn("[aiMemory:getMemoryContext] Operasi cache Redis gagal: " + (e?.message || e));
+        logger.warn(
+          "[aiMemory:getMemoryContext] Operasi cache Redis gagal: " +
+            (e?.message || e),
+        );
       }
     }
 
@@ -70,7 +73,10 @@ class AIMemory {
           return `\n[Catatan Ingatan AI tentang User]: ${rawString}\n`;
         }
       } catch (e) {
-        logger.warn("[aiMemory:getMemoryContext] Operasi cache Redis gagal: " + (e?.message || e));
+        logger.warn(
+          "[aiMemory:getMemoryContext] Operasi cache Redis gagal: " +
+            (e?.message || e),
+        );
       }
     }
 
@@ -97,7 +103,9 @@ class AIMemory {
         );
       }
       if (memoryData.summary) {
-        lines.push(`- Riwayat/catatan obrolan sebelumnya: ${memoryData.summary}`);
+        lines.push(
+          `- Riwayat/catatan obrolan sebelumnya: ${memoryData.summary}`,
+        );
       }
     }
 
@@ -116,7 +124,10 @@ class AIMemory {
           }
         }
       } catch (err) {
-        logger.debug("[aiMemory:getMemoryContext] Subrutin AI atau memori gagal: " + (err?.message || err));
+        logger.debug(
+          "[aiMemory:getMemoryContext] Subrutin AI atau memori gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -207,7 +218,10 @@ class AIMemory {
             memoryType: "USER_FACT",
           });
         } catch (err) {
-          logger.debug("[aiMemory:extractAndSave] Subrutin AI atau memori gagal: " + (err?.message || err));
+          logger.debug(
+            "[aiMemory:extractAndSave] Subrutin AI atau memori gagal: " +
+              (err?.message || err),
+          );
         }
       }
     } catch (e) {
@@ -318,12 +332,17 @@ class AIMemory {
    */
   static async getUserPersona(userId) {
     if (!userId) return "default";
-    if (redisManager && (redisManager.isReady || typeof redisManager.getCache === "function")) {
+    if (
+      redisManager &&
+      (redisManager.isReady || typeof redisManager.getCache === "function")
+    ) {
       try {
         const cached = await redisManager.getCache(`ai:persona:${userId}`);
         if (cached && typeof cached === "string") return cached;
       } catch (e) {
-        logger.debug("[aiMemory:getUserPersona] Cache redis gagal: " + (e?.message || e));
+        logger.debug(
+          "[aiMemory:getUserPersona] Cache redis gagal: " + (e?.message || e),
+        );
       }
     }
     try {
@@ -349,11 +368,20 @@ class AIMemory {
     const validPersonas = ["default", "tsundere", "kuudere", "gamer", "butler"];
     const key = validPersonas.includes(personaKey) ? personaKey : "default";
 
-    if (redisManager && (redisManager.isReady || typeof redisManager.setCache === "function")) {
+    if (
+      redisManager &&
+      (redisManager.isReady || typeof redisManager.setCache === "function")
+    ) {
       try {
-        await redisManager.setCache(`ai:persona:${userId}`, key, MEMORY_TTL_SECONDS);
+        await redisManager.setCache(
+          `ai:persona:${userId}`,
+          key,
+          MEMORY_TTL_SECONDS,
+        );
       } catch (e) {
-        logger.debug("[aiMemory:setUserPersona] Cache redis gagal: " + (e?.message || e));
+        logger.debug(
+          "[aiMemory:setUserPersona] Cache redis gagal: " + (e?.message || e),
+        );
       }
     }
 
@@ -366,11 +394,13 @@ class AIMemory {
       }
       return true;
     } catch (err) {
-      logger.warn(`[AIMemory] Gagal menyimpan persona ke profil user ${userId}:`, err.message);
+      logger.warn(
+        `[AIMemory] Gagal menyimpan persona ke profil user ${userId}:`,
+        err.message,
+      );
       return false;
     }
   }
 }
 
 module.exports = AIMemory;
-

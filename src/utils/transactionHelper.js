@@ -39,9 +39,17 @@ async function executeAtomicPayment({
     currency === "economy_bank" ||
     currency === "pratamaDollars"
   ) {
-    debitRes = await cacheManager.debitUserProfile(userId, currency, safeAmount);
+    debitRes = await cacheManager.debitUserProfile(
+      userId,
+      currency,
+      safeAmount,
+    );
   } else {
-    debitRes = await cacheManager.debitUserSurvival(userId, currency, safeAmount);
+    debitRes = await cacheManager.debitUserSurvival(
+      userId,
+      currency,
+      safeAmount,
+    );
   }
 
   if (!debitRes || !debitRes.ok) {
@@ -67,9 +75,13 @@ async function executeAtomicPayment({
           currency === "economy_bank" ||
           currency === "pratamaDollars"
         ) {
-          await cacheManager.incrementUserProfile(userId, { [currency]: safeAmount });
+          await cacheManager.incrementUserProfile(userId, {
+            [currency]: safeAmount,
+          });
         } else {
-          await cacheManager.incrementUserSurvival(userId, { [currency]: safeAmount });
+          await cacheManager.incrementUserSurvival(userId, {
+            [currency]: safeAmount,
+          });
         }
       } catch (rollbackErr) {
         logger.error(

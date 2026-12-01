@@ -3,7 +3,7 @@
 /**
  * @module dailyQuest
  * @description Subcommand /survival dailyQuest - Quest harian dengan refresh otomatis dan reward streak.
- * 
+ *
  * Fitur Utama:
  * - Daily quest generation
  * - Streak bonus multiplier
@@ -11,8 +11,12 @@
  * - Reward claim system
  */
 
-
-const { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const {
+  MessageFlags,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+} = require("discord.js");
 // ============================================================================
 // CONSTANTS
 // ============================================================================
@@ -62,9 +66,9 @@ module.exports = {
         : false);
 
     if (!hasStarted) {
-      const { renderOnboardingPrompt } = require(
-        "../../../src/survival/engines/playerOnboardingEngine"
-      );
+      const {
+        renderOnboardingPrompt,
+      } = require("../../../src/survival/engines/playerOnboardingEngine");
       const payload = renderOnboardingPrompt(interaction.user, lang);
       if (interaction.deferred || interaction.replied) {
         return interaction.editReply(payload);
@@ -84,7 +88,8 @@ module.exports = {
         if (!result.ok) {
           const payload = survivalUI.buildActionResultCard({
             title: "Quest Masih Aktif",
-            description: result.message || "Kakak sudah memiliki quest harian aktif.",
+            description:
+              result.message || "Kakak sudah memiliki quest harian aktif.",
             type: "warning",
             buttonsRow: [
               new ActionRowBuilder().addComponents(
@@ -92,14 +97,17 @@ module.exports = {
                   .setCustomId("btn_dailyquest_view")
                   .setLabel("Lihat Quest")
                   .setStyle(ButtonStyle.Primary)
-                  .setEmoji("📜")
+                  .setEmoji("📜"),
               ),
             ],
           });
           if (interaction.deferred || interaction.replied) {
             return interaction.editReply(payload);
           }
-          return interaction.reply({ ...payload, flags: MessageFlags.Ephemeral });
+          return interaction.reply({
+            ...payload,
+            flags: MessageFlags.Ephemeral,
+          });
         }
 
         const streakInfo = await getStreakInfo(userId);
@@ -114,11 +122,13 @@ module.exports = {
           };
         }
         const survival = await cacheManager.getUserSurvival(userId);
-        const tier = result.tier || getTierByLevel(survival?.survival_level || 1);
+        const tier =
+          result.tier || getTierByLevel(survival?.survival_level || 1);
 
-        const payload = (questState && questState.quest)
-          ? renderQuestCard(questState, lang, streakInfo, tier)
-          : renderEmptyQuest(lang, streakInfo, tier);
+        const payload =
+          questState && questState.quest
+            ? renderQuestCard(questState, lang, streakInfo, tier)
+            : renderEmptyQuest(lang, streakInfo, tier);
         if (interaction.deferred || interaction.replied) {
           return interaction.editReply(payload);
         }
@@ -158,7 +168,7 @@ module.exports = {
             title: result.ok ? "Quest Selesai!" : "Gagal Klaim",
             milestoneAchieved: result.milestoneAchieved,
           },
-          lang
+          lang,
         );
 
         if (interaction.deferred || interaction.replied) {
@@ -177,7 +187,10 @@ module.exports = {
       }
 
       if (action.startsWith("claim_weekly")) {
-        const idx = parseInt(action.replace("claim_weekly", "").replace("_", ""), 10);
+        const idx = parseInt(
+          action.replace("claim_weekly", "").replace("_", ""),
+          10,
+        );
         const result = await claimWeeklyQuestReward(userId, idx);
         const payload = renderWeeklyClaimResult(result, lang);
         if (interaction.deferred || interaction.replied) {
@@ -205,7 +218,8 @@ module.exports = {
       console.error("[DailyQuest] Error:", error);
       const payload = survivalUI.buildActionResultCard({
         title: "Kesalahan Sistem",
-        description: "Maaf, terjadi kesalahan saat memproses quest harian. Coba lagi nanti.",
+        description:
+          "Maaf, terjadi kesalahan saat memproses quest harian. Coba lagi nanti.",
         type: "error",
       });
       if (interaction.deferred || interaction.replied) {

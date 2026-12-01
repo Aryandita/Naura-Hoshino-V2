@@ -46,7 +46,10 @@ async function cleanup(file) {
   try {
     await fs.unlink(file);
   } catch (e) {
-    logger.debug("[modmail:cleanup] Operasi berkas/proses sistem gagal: " + (e?.message || e));
+    logger.debug(
+      "[modmail:cleanup] Operasi berkas/proses sistem gagal: " +
+        (e?.message || e),
+    );
   }
 }
 
@@ -198,7 +201,9 @@ module.exports = {
     await interaction.reply(successPayload);
 
     try {
-      const settings = await cacheManager.getGuildSettings(interaction.guild.id);
+      const settings = await cacheManager.getGuildSettings(
+        interaction.guild.id,
+      );
       const logChannelId =
         settings && settings.settings && settings.settings.modmail
           ? settings.settings.modmail.logChannelId

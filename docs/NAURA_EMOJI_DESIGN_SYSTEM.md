@@ -74,30 +74,30 @@ Custom emoji Naura Hoshino V2 adalah perpanjangan visual dari kepribadian bot: *
 
 ### 2.1 Static Emoji (PNG)
 
-| Parameter | Spesifikasi |
-|-----------|-------------|
-| Format | PNG-24 (RGB + Alpha Channel) |
-| Ukuran Canvas | 128 x 128 pixels |
-| Safe Zone | 108 x 108 pixels (padding 10px tiap sisi) |
-| File Size | Maksimal 256 KB |
-| Color Profile | sRGB IEC61966-2.1 |
-| Bit Depth | 8-bit per channel (24-bit total + 8-bit alpha) |
-| Compression | Lossless (PNG Optimize / oxipng level 3-5) |
-| Metadata | Strip semua EXIF/IPTC kecuali copyright |
+| Parameter     | Spesifikasi                                    |
+| ------------- | ---------------------------------------------- |
+| Format        | PNG-24 (RGB + Alpha Channel)                   |
+| Ukuran Canvas | 128 x 128 pixels                               |
+| Safe Zone     | 108 x 108 pixels (padding 10px tiap sisi)      |
+| File Size     | Maksimal 256 KB                                |
+| Color Profile | sRGB IEC61966-2.1                              |
+| Bit Depth     | 8-bit per channel (24-bit total + 8-bit alpha) |
+| Compression   | Lossless (PNG Optimize / oxipng level 3-5)     |
+| Metadata      | Strip semua EXIF/IPTC kecuali copyright        |
 
 ### 2.2 Animated Emoji (GIF/APNG)
 
-| Parameter | Spesifikasi |
-|-----------|-------------|
-| Format | GIF89a atau APNG (prefer APNG jika support) |
-| Ukuran Canvas | 128 x 128 pixels |
-| Frame Rate | 10-15 FPS (standar: 12 FPS) |
-| Durasi Loop | 1-3 detik (ideal: 1.5-2s) |
-| Max Frames | 30 frames (untuk 2s @ 15 FPS) |
-| File Size | Maksimal 512 KB (target: <400 KB) |
-| Loop Count | Infinite (looping seamless) |
-| Dithering | Adaptive dithering untuk gradient halus |
-| Transparency | Binary alpha (GIF) atau full alpha (APNG) |
+| Parameter     | Spesifikasi                                 |
+| ------------- | ------------------------------------------- |
+| Format        | GIF89a atau APNG (prefer APNG jika support) |
+| Ukuran Canvas | 128 x 128 pixels                            |
+| Frame Rate    | 10-15 FPS (standar: 12 FPS)                 |
+| Durasi Loop   | 1-3 detik (ideal: 1.5-2s)                   |
+| Max Frames    | 30 frames (untuk 2s @ 15 FPS)               |
+| File Size     | Maksimal 512 KB (target: <400 KB)           |
+| Loop Count    | Infinite (looping seamless)                 |
+| Dithering     | Adaptive dithering untuk gradient halus     |
+| Transparency  | Binary alpha (GIF) atau full alpha (APNG)   |
 
 ### 2.3 Optimization Pipeline
 
@@ -129,52 +129,56 @@ apngopt input.apng output.apng
 
 ### 3.1 Primary Colors (Naura Core Identity)
 
-| Name | Hex Code | RGB | Usage |
-|------|----------|-----|-------|
-| **Naura Pink** | `#FFB6C1` | 255, 182, 193 | Base skin tone, primary warmth, cheeks |
-| **Cyber Cyan** | `#00FFFF` | 0, 255, 255 | Glow effects, eye highlights, tech accents |
-| **Dream Purple** | `#C084FC` | 192, 132, 252 | Secondary glow, magic effects, gradients |
-| **Nature Green** | `#22C55E` | 34, 197, 94 | Success states, nature elements, healing |
+| Name             | Hex Code  | RGB           | Usage                                      |
+| ---------------- | --------- | ------------- | ------------------------------------------ |
+| **Naura Pink**   | `#FFB6C1` | 255, 182, 193 | Base skin tone, primary warmth, cheeks     |
+| **Cyber Cyan**   | `#00FFFF` | 0, 255, 255   | Glow effects, eye highlights, tech accents |
+| **Dream Purple** | `#C084FC` | 192, 132, 252 | Secondary glow, magic effects, gradients   |
+| **Nature Green** | `#22C55E` | 34, 197, 94   | Success states, nature elements, healing   |
 
 ### 3.2 Secondary Colors (Supporting Palette)
 
-| Name | Hex Code | RGB | Usage |
-|------|----------|-----|-------|
-| **Soft Rose** | `#FFC0CB` | 255, 192, 203 | Lighter pink variant, highlights |
+| Name             | Hex Code  | RGB           | Usage                                |
+| ---------------- | --------- | ------------- | ------------------------------------ |
+| **Soft Rose**    | `#FFC0CB` | 255, 192, 203 | Lighter pink variant, highlights     |
 | **Deep Magenta** | `#FF69B4` | 255, 105, 180 | Emphasis, love/hearts, blush intense |
-| **Sky Blue** | `#87CEEB` | 135, 206, 235 | Calm states, info badges, water |
-| **Warm Amber** | `#FFD700` | 255, 215, 0 | Rewards, coins, achievements, stars |
-| **Alert Red** | `#FF6B6B` | 255, 107, 107 | Errors, warnings, damage, danger |
-| **Neutral Gray** | `#9CA3AF` | 156, 163, 175 | Disabled states, text secondary |
+| **Sky Blue**     | `#87CEEB` | 135, 206, 235 | Calm states, info badges, water      |
+| **Warm Amber**   | `#FFD700` | 255, 215, 0   | Rewards, coins, achievements, stars  |
+| **Alert Red**    | `#FF6B6B` | 255, 107, 107 | Errors, warnings, damage, danger     |
+| **Neutral Gray** | `#9CA3AF` | 156, 163, 175 | Disabled states, text secondary      |
 
 ### 3.3 Gradient Presets
 
 ```css
 /* Naura Skin Gradient */
-gradient-skin: linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 100%);
+gradient-skin: linear-gradient(135deg, #ffb6c1 0%, #ffc0cb 100%);
 
 /* Cyber Glow Gradient */
-gradient-cyber: radial-gradient(circle, #00FFFF 0%, rgba(0, 255, 255, 0) 70%);
+gradient-cyber: radial-gradient(circle, #00ffff 0%, rgba(0, 255, 255, 0) 70%);
 
 /* Magic Aura Gradient */
-gradient-magic: radial-gradient(circle, #C084FC 0%, rgba(192, 132, 252, 0) 70%);
+gradient-magic: radial-gradient(circle, #c084fc 0%, rgba(192, 132, 252, 0) 70%);
 
 /* Nature Vitality Gradient */
-gradient-nature: linear-gradient(135deg, #22C55E 0%, #4ADE80 100%);
+gradient-nature: linear-gradient(135deg, #22c55e 0%, #4ade80 100%);
 
 /* Warmth Blush Gradient */
-gradient-blush: radial-gradient(circle, #FF69B4 0%, rgba(255, 105, 180, 0.3) 60%);
+gradient-blush: radial-gradient(
+  circle,
+  #ff69b4 0%,
+  rgba(255, 105, 180, 0.3) 60%
+);
 ```
 
 ### 3.4 Shadow & Glow Colors
 
-| Type | Color | Opacity | Blur Radius | Usage |
-|------|-------|---------|-------------|-------|
-| Soft Glow Cyan | `#00FFFF` | 40% | 4-6px | Outer glow utama |
-| Soft Glow Pink | `#FFB6C1` | 30% | 3-5px | Secondary warmth glow |
-| Inner Shadow | `#000000` | 15% | 2px | Depth pada convex surfaces |
-| Drop Shadow | `#1F2937` | 25% | 3px | Subtle elevation |
-| Highlight | `#FFFFFF` | 60% | 1px | Specular reflection |
+| Type           | Color     | Opacity | Blur Radius | Usage                      |
+| -------------- | --------- | ------- | ----------- | -------------------------- |
+| Soft Glow Cyan | `#00FFFF` | 40%     | 4-6px       | Outer glow utama           |
+| Soft Glow Pink | `#FFB6C1` | 30%     | 3-5px       | Secondary warmth glow      |
+| Inner Shadow   | `#000000` | 15%     | 2px         | Depth pada convex surfaces |
+| Drop Shadow    | `#1F2937` | 25%     | 3px         | Subtle elevation           |
+| Highlight      | `#FFFFFF` | 60%     | 1px         | Specular reflection        |
 
 ### 3.5 Accessibility Contrast Ratios
 
@@ -194,24 +198,24 @@ Semua kombinasi warna foreground/background harus memenuhi **WCAG AA** (minimal 
 
 ### 4.1 Corner Radius Standards
 
-| Element Type | Corner Radius | Notes |
-|--------------|---------------|-------|
-| Face/Head Shape | 40-50% (circular) | Selalu circular atau oval lembut |
-| Body/Limb Shapes | 12-16px | Rounded rectangle feel |
-| UI Elements (buttons) | 8-12px | Consistent dengan Components V2 |
-| Icons/Symbols | 4-8px | Slightly rounded corners |
-| Particles/Sparkles | 50% (circular) | Always perfectly round |
-| Weapons/Tools | 6-10px | Softer edges for safety feel |
+| Element Type          | Corner Radius     | Notes                            |
+| --------------------- | ----------------- | -------------------------------- |
+| Face/Head Shape       | 40-50% (circular) | Selalu circular atau oval lembut |
+| Body/Limb Shapes      | 12-16px           | Rounded rectangle feel           |
+| UI Elements (buttons) | 8-12px            | Consistent dengan Components V2  |
+| Icons/Symbols         | 4-8px             | Slightly rounded corners         |
+| Particles/Sparkles    | 50% (circular)    | Always perfectly round           |
+| Weapons/Tools         | 6-10px            | Softer edges for safety feel     |
 
 ### 4.2 Stroke Width Guidelines
 
-| Context | Stroke Width | Color | Notes |
-|---------|--------------|-------|-------|
-| Main Silhouette | 0px (no stroke) | N/A | Gunakan fill + glow saja |
-| Internal Details | 1-2px | Darker shade of fill | Definisi fitur wajah/tubuh |
-| Glow Outline | 0px (blur only) | Glow color | Soft outer glow via filter |
-| Accent Lines | 1px | Neon cyan/pink | Tech details, circuit patterns |
-| Separators | 1px | Semi-transparent white | Layer division |
+| Context          | Stroke Width    | Color                  | Notes                          |
+| ---------------- | --------------- | ---------------------- | ------------------------------ |
+| Main Silhouette  | 0px (no stroke) | N/A                    | Gunakan fill + glow saja       |
+| Internal Details | 1-2px           | Darker shade of fill   | Definisi fitur wajah/tubuh     |
+| Glow Outline     | 0px (blur only) | Glow color             | Soft outer glow via filter     |
+| Accent Lines     | 1px             | Neon cyan/pink         | Tech details, circuit patterns |
+| Separators       | 1px             | Semi-transparent white | Layer division                 |
 
 ### 4.3 Silhouette Rules
 
@@ -244,6 +248,7 @@ Accessory Space: Top 20px for hats/hair/bows
 - **Geometric (30%):** Circuit patterns, hex grids, straight accent lines, tech symbols
 
 Contoh penerapan:
+
 - Wajah bulat organik + aksen garis sirkuit tipis di pipi
 - Daun natural dengan vein pattern berbentuk grid geometris
 - Potion bottle organic shape + label dengan border tech-style
@@ -254,15 +259,15 @@ Contoh penerapan:
 
 ### 5.1 Frame Rate & Timing
 
-| Animation Type | FPS | Duration | Frames | Use Case |
-|----------------|-----|----------|--------|----------|
-| Blink | 12 | 0.3s | 3-4 | Eye blink cycle |
-| Bounce | 12 | 0.8s | 9-10 | Happy/excited reaction |
-| Wave | 10 | 1.5s | 15 | Greeting gesture |
-| Pulse/Glow | 12 | 2.0s | 24 | Idle breathing effect |
-| Spin | 15 | 1.0s | 15 | Loading indicator |
-| Particle Burst | 15 | 0.6s | 9 | Sparkle/magic effect |
-| Float | 10 | 3.0s | 30 | Gentle hovering motion |
+| Animation Type | FPS | Duration | Frames | Use Case               |
+| -------------- | --- | -------- | ------ | ---------------------- |
+| Blink          | 12  | 0.3s     | 3-4    | Eye blink cycle        |
+| Bounce         | 12  | 0.8s     | 9-10   | Happy/excited reaction |
+| Wave           | 10  | 1.5s     | 15     | Greeting gesture       |
+| Pulse/Glow     | 12  | 2.0s     | 24     | Idle breathing effect  |
+| Spin           | 15  | 1.0s     | 15     | Loading indicator      |
+| Particle Burst | 15  | 0.6s     | 9      | Sparkle/magic effect   |
+| Float          | 10  | 3.0s     | 30     | Gentle hovering motion |
 
 ### 5.2 Easing Functions
 
@@ -288,23 +293,28 @@ spring(t) { return 1 - Math.cos(t * 4.5 * Math.PI) * Math.exp(-t * 6); }
 ### 5.3 Motion Principles
 
 **1. Anticipation (Persiapan)**
+
 - Sebelum bergerak, beri sedikit gerakan berlawanan arah
 - Contoh: Sebelum lompat ke atas, squish ke bawah 1-2 frame
 
 **2. Follow Through (Ikutan)**
+
 - Bagian sekunder (rambut, aksesoris) bergerak sedikit terlambat
 - Contoh: Kepala berhenti, rambut masih bergerak 2-3 frame lagi
 
 **3. Squash & Stretch (Kelenturan)**
+
 - Saat bergerak cepat, stretch vertikal/horizontal
 - Saat impact/bounce, squash sebentar sebelum kembali normal
 - Jaga volume konstan (stretch Y = squash X)
 
 **4. Arcs (Gerakan Melengkung)**
+
 - Gerakan natural mengikuti lintasan melengkung, bukan lurus
 - Contoh: Tangan melambai membentuk arc, bukan garis lurus
 
 **5. Timing & Spacing**
+
 - Cepat di tengah gerakan, lambat di awal/akhir (ease in/out)
 - More frames = slower, fewer frames = faster
 - Hold 2-3 frame di pose ekstrem untuk emphasis
@@ -319,6 +329,7 @@ Untuk animasi looping sempurna:
 4. **Phase Offset:** Untuk multi-part animation, offset timing agar tidak sync sempurna (lebih natural)
 
 **Testing Checklist:**
+
 - [ ] Loop terlihat seamless setelah 5+ siklus
 - [ ] Tidak ada visible "reset" moment
 - [ ] Motion blur konsisten (jika digunakan)
@@ -326,12 +337,12 @@ Untuk animasi looping sempurna:
 
 ### 5.5 Performance Budget
 
-| Metric | Target | Hard Limit |
-|--------|--------|------------|
-| File Size (animated) | <400 KB | 512 KB |
-| Frame Count | 15-20 | 30 |
-| Color Count (GIF) | 128 | 256 |
-| Canvas Size | 128x128 | 128x128 |
+| Metric                | Target      | Hard Limit |
+| --------------------- | ----------- | ---------- |
+| File Size (animated)  | <400 KB     | 512 KB     |
+| Frame Count           | 15-20       | 30         |
+| Color Count (GIF)     | 128         | 256        |
+| Canvas Size           | 128x128     | 128x128    |
 | Render Time (Discord) | <16ms/frame | 33ms/frame |
 
 ---
@@ -342,133 +353,133 @@ Untuk animasi looping sempurna:
 
 Ekspresi emosi dan reaksi dasar Naura. Semua emoji kategori ini menggunakan base wajah Naura yang konsisten.
 
-| No | Name | Type | Description Brief |
-|----|------|------|-------------------|
-| 1 | naura_happy | GIF | Senyum lebar, mata berbinar, sparkle |
-| 2 | naura_sad | GIF | Mata berkaca-kaca, mulut turun, rain effect |
-| 3 | naura_angry | GIF | Alis menukik, pipi merah, steam puff |
-| 4 | naura_surprised | GIF | Mata besar, mulut O, exclamation mark |
-| 5 | naura_love | GIF | Heart eyes, floating hearts, pink aura |
-| 6 | naura_thinking | GIF | Mata ke atas, tangan di dagu, thought bubble |
-| 7 | naura_wink | GIF | Satu mata tertutup, lidah keluar sedikit |
-| 8 | naura_cry | GIF | Air mata mengalir, bibir gemetar |
-| 9 | naura_laugh | GIF | Mata tertutup, mulut terbuka lebar, shake |
-| 10 | naura_shy | GIF | Pipi merah, jari bertemu, gaze down |
-| 11 | naura_excited | GIF | Lompat-lompat, bintang di mata, confetti |
-| 12 | naura_sleepy | GIF | Mata setengah tertutup, Zzz particles |
-| 13 | naura_confused | GIF | Kepala miring, question mark, spiral eyes |
-| 14 | naura_proud | GIF | Dada membusung, smirk, golden aura |
-| 15 | naura_scared | GIF | Mata mengecil, mulut bergelombang, sweat drop |
-| 16 | naura_determined | GIF | Mata menyala, alis tegas, fire aura |
-| 17 | naura_relaxed | GIF | Mata tertutup senyum, flower petals, sigh |
-| 18 | naura_embarrassed | GIF | Wajah merah total, tangan nutup muka |
-| 19 | naura_curious | GIF | Satu alis naik, kepala tilt, magnifying glass |
-| 20 | naura_celebrate | GIF | Party hat, confetti burst, wide grin |
+| No  | Name              | Type | Description Brief                             |
+| --- | ----------------- | ---- | --------------------------------------------- |
+| 1   | naura_happy       | GIF  | Senyum lebar, mata berbinar, sparkle          |
+| 2   | naura_sad         | GIF  | Mata berkaca-kaca, mulut turun, rain effect   |
+| 3   | naura_angry       | GIF  | Alis menukik, pipi merah, steam puff          |
+| 4   | naura_surprised   | GIF  | Mata besar, mulut O, exclamation mark         |
+| 5   | naura_love        | GIF  | Heart eyes, floating hearts, pink aura        |
+| 6   | naura_thinking    | GIF  | Mata ke atas, tangan di dagu, thought bubble  |
+| 7   | naura_wink        | GIF  | Satu mata tertutup, lidah keluar sedikit      |
+| 8   | naura_cry         | GIF  | Air mata mengalir, bibir gemetar              |
+| 9   | naura_laugh       | GIF  | Mata tertutup, mulut terbuka lebar, shake     |
+| 10  | naura_shy         | GIF  | Pipi merah, jari bertemu, gaze down           |
+| 11  | naura_excited     | GIF  | Lompat-lompat, bintang di mata, confetti      |
+| 12  | naura_sleepy      | GIF  | Mata setengah tertutup, Zzz particles         |
+| 13  | naura_confused    | GIF  | Kepala miring, question mark, spiral eyes     |
+| 14  | naura_proud       | GIF  | Dada membusung, smirk, golden aura            |
+| 15  | naura_scared      | GIF  | Mata mengecil, mulut bergelombang, sweat drop |
+| 16  | naura_determined  | GIF  | Mata menyala, alis tegas, fire aura           |
+| 17  | naura_relaxed     | GIF  | Mata tertutup senyum, flower petals, sigh     |
+| 18  | naura_embarrassed | GIF  | Wajah merah total, tangan nutup muka          |
+| 19  | naura_curious     | GIF  | Satu alis naik, kepala tilt, magnifying glass |
+| 20  | naura_celebrate   | GIF  | Party hat, confetti burst, wide grin          |
 
 ### B. Actions & Commands (15 Emojis)
 
 Ikon aksi terkait musik, playback, dan command bot.
 
-| No | Name | Type | Description Brief |
-|----|------|------|-------------------|
-| 1 | naura_play | GIF | Triangle play button dengan pulse glow |
-| 2 | naura_pause | GIF | Two bars dengan fade effect |
-| 3 | naura_skip | GIF | Double arrow kanan dengan speed lines |
-| 4 | naura_stop | GIF | Square dengan shrink animation |
-| 5 | naura_volume_up | GIF | Speaker dengan expanding waves |
-| 6 | naura_volume_down | GIF | Speaker dengan contracting waves |
-| 7 | naura_queue | PNG | Stack lines dengan number badge |
-| 8 | naura_shuffle | GIF | Crossed arrows dengan sparkle trail |
-| 9 | naura_repeat | GIF | Circular arrows dengan rotation |
-| 10 | naura_lyrics | PNG | Music note dengan text lines |
-| 11 | naura_radio | GIF | Radio tower dengan signal waves |
-| 12 | naura_mic | PNG | Microphone dengan sound wave |
-| 13 | naura_headphones | PNG | Headphones dengan music notes |
-| 14 | naura_equalizer | GIF | Bars bergerak naik-turun |
-| 15 | naura_disc | GIF | Vinyl disc spinning |
+| No  | Name              | Type | Description Brief                      |
+| --- | ----------------- | ---- | -------------------------------------- |
+| 1   | naura_play        | GIF  | Triangle play button dengan pulse glow |
+| 2   | naura_pause       | GIF  | Two bars dengan fade effect            |
+| 3   | naura_skip        | GIF  | Double arrow kanan dengan speed lines  |
+| 4   | naura_stop        | GIF  | Square dengan shrink animation         |
+| 5   | naura_volume_up   | GIF  | Speaker dengan expanding waves         |
+| 6   | naura_volume_down | GIF  | Speaker dengan contracting waves       |
+| 7   | naura_queue       | PNG  | Stack lines dengan number badge        |
+| 8   | naura_shuffle     | GIF  | Crossed arrows dengan sparkle trail    |
+| 9   | naura_repeat      | GIF  | Circular arrows dengan rotation        |
+| 10  | naura_lyrics      | PNG  | Music note dengan text lines           |
+| 11  | naura_radio       | GIF  | Radio tower dengan signal waves        |
+| 12  | naura_mic         | PNG  | Microphone dengan sound wave           |
+| 13  | naura_headphones  | PNG  | Headphones dengan music notes          |
+| 14  | naura_equalizer   | GIF  | Bars bergerak naik-turun               |
+| 15  | naura_disc        | GIF  | Vinyl disc spinning                    |
 
 ### C. RPG & Survival (20 Emojis)
 
 Item dan status untuk Naura Wilds survival system.
 
-| No | Name | Type | Description Brief |
-|----|------|------|-------------------|
-| 1 | naura_sword | PNG | Pedang kristal cyan dengan glow |
-| 2 | naura_shield | PNG | Perisai bundar dengan emblem daun |
-| 3 | naura_potion_hp | GIF | Botol merah dengan heart bubbles |
-| 4 | naura_potion_mp | GIF | Botol biru dengan star bubbles |
-| 5 | naura_coin_sc | GIF | Koin emas SC dengan shine effect |
-| 6 | naura_coin_pd | GIF | Koin perak PD dengan hologram |
-| 7 | naura_gem_vb | GIF | Permata ungu VB dengan inner glow |
-| 8 | naura_diamond_ba | GIF | Berlian rainbow BA dengan prismatic |
-| 9 | naura_heart_full | GIF | Heart merah penuh dengan pulse |
-| 10 | naura_heart_half | PNG | Heart setengah untuk low HP |
-| 11 | naura_energy | GIF | Lightning bolt kuning dengan zap |
-| 12 | naura_food | PNG | Bento box dengan steam |
-| 13 | naura_water | GIF | Tetesan air dengan ripple |
-| 14 | naura_fire | GIF | Api unggun dengan flicker |
-| 15 | naura_tree | PNG | Pohon cyber dengan neon veins |
-| 16 | naura_pickaxe | PNG | Pickaxe dengan durability bar |
-| 17 | naura_backpack | PNG | Tas inventory dengan pockets |
-| 18 | naura_map | PNG | Peta lipat dengan marker |
-| 19 | naura_treasure | GIF | Chest tertutup dengan sparkle |
-| 20 | naura_level_up | GIF | Arrow naik dengan star burst |
+| No  | Name             | Type | Description Brief                   |
+| --- | ---------------- | ---- | ----------------------------------- |
+| 1   | naura_sword      | PNG  | Pedang kristal cyan dengan glow     |
+| 2   | naura_shield     | PNG  | Perisai bundar dengan emblem daun   |
+| 3   | naura_potion_hp  | GIF  | Botol merah dengan heart bubbles    |
+| 4   | naura_potion_mp  | GIF  | Botol biru dengan star bubbles      |
+| 5   | naura_coin_sc    | GIF  | Koin emas SC dengan shine effect    |
+| 6   | naura_coin_pd    | GIF  | Koin perak PD dengan hologram       |
+| 7   | naura_gem_vb     | GIF  | Permata ungu VB dengan inner glow   |
+| 8   | naura_diamond_ba | GIF  | Berlian rainbow BA dengan prismatic |
+| 9   | naura_heart_full | GIF  | Heart merah penuh dengan pulse      |
+| 10  | naura_heart_half | PNG  | Heart setengah untuk low HP         |
+| 11  | naura_energy     | GIF  | Lightning bolt kuning dengan zap    |
+| 12  | naura_food       | PNG  | Bento box dengan steam              |
+| 13  | naura_water      | GIF  | Tetesan air dengan ripple           |
+| 14  | naura_fire       | GIF  | Api unggun dengan flicker           |
+| 15  | naura_tree       | PNG  | Pohon cyber dengan neon veins       |
+| 16  | naura_pickaxe    | PNG  | Pickaxe dengan durability bar       |
+| 17  | naura_backpack   | PNG  | Tas inventory dengan pockets        |
+| 18  | naura_map        | PNG  | Peta lipat dengan marker            |
+| 19  | naura_treasure   | GIF  | Chest tertutup dengan sparkle       |
+| 20  | naura_level_up   | GIF  | Arrow naik dengan star burst        |
 
 ### D. System & UI (15 Emojis)
 
 Indikator sistem, notifikasi, dan feedback UI.
 
-| No | Name | Type | Description Brief |
-|----|------|------|-------------------|
-| 1 | naura_settings | GIF | Gear icon dengan rotation |
-| 2 | naura_info | PNG | Circle i dengan soft glow |
-| 3 | naura_warning | GIF | Triangle ! dengan pulse yellow |
-| 4 | naura_error | GIF | Circle X dengan shake red |
-| 5 | naura_success | GIF | Checkmark dengan green burst |
-| 6 | naura_loading | GIF | Spinner dengan cyan trail |
-| 7 | naura_lock | PNG | Padlock tertutup dengan keyhole |
-| 8 | naura_unlock | GIF | Padlock terbuka dengan click |
-| 9 | naura_search | PNG | Magnifying glass dengan lens flare |
-| 10 | naura_menu | PNG | Hamburger menu dengan dots |
-| 11 | naura_close | PNG | X mark dengan fade |
-| 12 | naura_back | PNG | Arrow kiri dengan slide |
-| 13 | naura_next | PNG | Arrow kanan dengan slide |
-| 14 | naura_refresh | GIF | Circular arrow dengan spin |
-| 15 | naura_notification | GIF | Bell dengan ring vibration |
+| No  | Name               | Type | Description Brief                  |
+| --- | ------------------ | ---- | ---------------------------------- |
+| 1   | naura_settings     | GIF  | Gear icon dengan rotation          |
+| 2   | naura_info         | PNG  | Circle i dengan soft glow          |
+| 3   | naura_warning      | GIF  | Triangle ! dengan pulse yellow     |
+| 4   | naura_error        | GIF  | Circle X dengan shake red          |
+| 5   | naura_success      | GIF  | Checkmark dengan green burst       |
+| 6   | naura_loading      | GIF  | Spinner dengan cyan trail          |
+| 7   | naura_lock         | PNG  | Padlock tertutup dengan keyhole    |
+| 8   | naura_unlock       | GIF  | Padlock terbuka dengan click       |
+| 9   | naura_search       | PNG  | Magnifying glass dengan lens flare |
+| 10  | naura_menu         | PNG  | Hamburger menu dengan dots         |
+| 11  | naura_close        | PNG  | X mark dengan fade                 |
+| 12  | naura_back         | PNG  | Arrow kiri dengan slide            |
+| 13  | naura_next         | PNG  | Arrow kanan dengan slide           |
+| 14  | naura_refresh      | GIF  | Circular arrow dengan spin         |
+| 15  | naura_notification | GIF  | Bell dengan ring vibration         |
 
 ### E. Social & Community (10 Emojis)
 
 Interaksi sosial, reward, dan komunitas.
 
-| No | Name | Type | Description Brief |
-|----|------|------|-------------------|
-| 1 | naura_handshake | GIF | Dua tangan bersalaman dengan glow |
-| 2 | naura_gift | GIF | Kotak hadiah dengan ribbon unwrap |
-| 3 | naura_trophy | GIF | Piala emas dengan shine |
-| 4 | naura_star | GIF | Bintang 5 sudut dengan twinkle |
-| 5 | naura_crown | GIF | Mahkota raja dengan jewels |
-| 6 | naura_medal | PNG | Medali dengan ribbon |
-| 7 | naura_thumbs_up | GIF | Jempol dengan approve glow |
-| 8 | naura_clap | GIF | Tangan tepuk dengan particles |
-| 9 | naura_wave_hello | GIF | Tangan melambai dengan trail |
-| 10 | naura_vip_badge | GIF | Badge VIP dengan holographic |
+| No  | Name             | Type | Description Brief                 |
+| --- | ---------------- | ---- | --------------------------------- |
+| 1   | naura_handshake  | GIF  | Dua tangan bersalaman dengan glow |
+| 2   | naura_gift       | GIF  | Kotak hadiah dengan ribbon unwrap |
+| 3   | naura_trophy     | GIF  | Piala emas dengan shine           |
+| 4   | naura_star       | GIF  | Bintang 5 sudut dengan twinkle    |
+| 5   | naura_crown      | GIF  | Mahkota raja dengan jewels        |
+| 6   | naura_medal      | PNG  | Medali dengan ribbon              |
+| 7   | naura_thumbs_up  | GIF  | Jempol dengan approve glow        |
+| 8   | naura_clap       | GIF  | Tangan tepuk dengan particles     |
+| 9   | naura_wave_hello | GIF  | Tangan melambai dengan trail      |
+| 10  | naura_vip_badge  | GIF  | Badge VIP dengan holographic      |
 
 ### F. Special Naura Signatures (10 Emojis)
 
 Emoji eksklusif yang menjadi signature Naura Hoshino.
 
-| No | Name | Type | Description Brief |
-|----|------|------|-------------------|
-| 1 | naura_smile | GIF | Signature warm smile dengan heart |
-| 2 | naura_wave | GIF | Greeting wave dengan sparkle trail |
-| 3 | naura_sparkle | GIF | Full sparkle burst khas Naura |
-| 4 | naura_magic_cast | GIF | Tangan casting spell dengan circle |
-| 5 | naura_heart_hands | GIF | Dua tangan membentuk heart |
-| 6 | naura_peace_sign | GIF | Peace sign dengan wink |
-| 7 | naura_finger_heart | GIF | Korean finger heart dengan glow |
-| 8 | naura_salute | GIF | Hormat dengan respect aura |
-| 9 | naura_hug | GIF | Open arms hug dengan warmth |
-| 10 | naura_kiss | GIF | Blow kiss dengan floating heart |
+| No  | Name               | Type | Description Brief                  |
+| --- | ------------------ | ---- | ---------------------------------- |
+| 1   | naura_smile        | GIF  | Signature warm smile dengan heart  |
+| 2   | naura_wave         | GIF  | Greeting wave dengan sparkle trail |
+| 3   | naura_sparkle      | GIF  | Full sparkle burst khas Naura      |
+| 4   | naura_magic_cast   | GIF  | Tangan casting spell dengan circle |
+| 5   | naura_heart_hands  | GIF  | Dua tangan membentuk heart         |
+| 6   | naura_peace_sign   | GIF  | Peace sign dengan wink             |
+| 7   | naura_finger_heart | GIF  | Korean finger heart dengan glow    |
+| 8   | naura_salute       | GIF  | Hormat dengan respect aura         |
+| 9   | naura_hug          | GIF  | Open arms hug dengan warmth        |
+| 10  | naura_kiss         | GIF  | Blow kiss dengan floating heart    |
 
 ---
 
@@ -797,16 +808,17 @@ naura_{category}_{name}[_{variant}]
 
 ### 8.2 Category Codes
 
-| Category | Code | Example |
-|----------|------|---------|
-| Status & Reactions | `status` | `naura_status_happy` |
-| Actions & Commands | `action` | `naura_action_play` |
-| RPG & Survival | `rpg` | `naura_rpg_sword` |
-| System & UI | `system` | `naura_system_loading` |
-| Social & Community | `social` | `naura_social_trophy` |
+| Category           | Code      | Example                 |
+| ------------------ | --------- | ----------------------- |
+| Status & Reactions | `status`  | `naura_status_happy`    |
+| Actions & Commands | `action`  | `naura_action_play`     |
+| RPG & Survival     | `rpg`     | `naura_rpg_sword`       |
+| System & UI        | `system`  | `naura_system_loading`  |
+| Social & Community | `social`  | `naura_social_trophy`   |
 | Special Signatures | `special` | `naura_special_sparkle` |
 
 **Catatan:** Untuk simplicity, prefix category boleh dihilangkan jika nama sudah unik:
+
 - ✅ `naura_happy` (boleh, karena happy unik)
 - ✅ `naura_status_happy` (juga boleh, lebih eksplisit)
 - ❌ `happy_naura` (salah urutan)
@@ -815,12 +827,14 @@ naura_{category}_{name}[_{variant}]
 ### 8.3 Naming Best Practices
 
 **DO:**
+
 - Gunakan kata benda/kata sifat bahasa Inggris yang umum
 - Maksimal 3 kata setelah prefix (misal: `naura_potion_hp_large`)
 - Gunakan singkatan standar jika perlu (`hp`, `mp`, `sc`, `pd`, `vb`, `ba`)
 - Konsisten antar kategori (jangan `sword` di satu tempat, `blade` di tempat lain)
 
 **DON'T:**
+
 - Jangan gunakan angka kecuali untuk versi (`_v2`, bukan `_2`)
 - Hindari kata terlalu panjang (`celebration` → `celebrate`)
 - Jangan pakai spasi atau karakter khusus selain underscore
@@ -862,7 +876,7 @@ naura_happy_small    # Optimized untuk small size
 **Via Discord API (Bot):**
 
 ```javascript
-const { AttachmentBuilder } = require('discord.js');
+const { AttachmentBuilder } = require("discord.js");
 
 // Upload emoji via guild.emojis.create()
 async function uploadEmoji(guild, filePath, name) {
@@ -870,7 +884,7 @@ async function uploadEmoji(guild, filePath, name) {
     const emoji = await guild.emojis.create({
       attachment: filePath,
       name: name,
-      reason: 'Naura Emoji Design System v1.0'
+      reason: "Naura Emoji Design System v1.0",
     });
     console.log(`Uploaded: ${emoji.name} (${emoji.id})`);
     return emoji;
@@ -882,14 +896,14 @@ async function uploadEmoji(guild, filePath, name) {
 
 // Batch upload
 const emojis = [
-  { path: './assets/emojis/naura_happy.gif', name: 'naura_happy' },
-  { path: './assets/emojis/naura_sad.gif', name: 'naura_sad' },
+  { path: "./assets/emojis/naura_happy.gif", name: "naura_happy" },
+  { path: "./assets/emojis/naura_sad.gif", name: "naura_sad" },
   // ... more emojis
 ];
 
 for (const emoji of emojis) {
   await uploadEmoji(guild, emoji.path, emoji.name);
-  await new Promise(r => setTimeout(r, 1000)); // Rate limit respect
+  await new Promise((r) => setTimeout(r, 1000)); // Rate limit respect
 }
 ```
 
@@ -899,16 +913,16 @@ for (const emoji of emojis) {
 
 ```javascript
 // Static emoji
-const emoji = client.emojis.cache.find(e => e.name === 'naura_success');
+const emoji = client.emojis.cache.find((e) => e.name === "naura_success");
 await interaction.reply({
-  content: `${emoji} Operasi berhasil!`
+  content: `${emoji} Operasi berhasil!`,
 });
 
 // Dalam embed/components
 const container = buildContainerV2()
   .addHeader({
-    title: `${client.emojis.cache.find(e => e.name === 'naura_trophy')} Achievement Unlocked!`,
-    color: '#FFD700'
+    title: `${client.emojis.cache.find((e) => e.name === "naura_trophy")} Achievement Unlocked!`,
+    color: "#FFD700",
   })
   .build();
 ```
@@ -934,23 +948,23 @@ const emojiCache = new Map();
 
 function getEmoji(name) {
   if (emojiCache.has(name)) return emojiCache.get(name);
-  
-  const emoji = client.emojis.cache.find(e => e.name === name);
+
+  const emoji = client.emojis.cache.find((e) => e.name === name);
   if (emoji) {
     emojiCache.set(name, emoji.toString());
     return emoji.toString();
   }
-  
+
   // Fallback ke Unicode jika custom emoji tidak ditemukan
   const fallbacks = {
-    'naura_happy': '😊',
-    'naura_sad': '😢',
-    'naura_success': '✅',
-    'naura_error': '❌',
-    'naura_loading': '⏳'
+    naura_happy: "😊",
+    naura_sad: "😢",
+    naura_success: "✅",
+    naura_error: "❌",
+    naura_loading: "⏳",
   };
-  
-  return fallbacks[name] || '❔';
+
+  return fallbacks[name] || "❔";
 }
 
 module.exports = { getEmoji };
@@ -959,15 +973,18 @@ module.exports = { getEmoji };
 ### 9.3 Fallback Strategy
 
 **Tier 1: Custom Emoji (Preferred)**
+
 - Gunakan custom emoji jika tersedia di server
 - Cache emoji ID untuk performa
 
 **Tier 2: Unicode Emoji (Fallback)**
+
 - Jika custom emoji tidak ditemukan (bot belum upload, server berbeda)
 - Gunakan Unicode emoji yang paling mendekati
 - Daftar mapping di `emojiFallbacks.json`
 
 **Tier 3: Text Representation (Last Resort)**
+
 - Jika Unicode juga tidak support (edge case)
 - Gunakan text dalam bracket: `[HAPPY]`, `[SUCCESS]`
 - Log warning untuk tracking missing assets
@@ -977,13 +994,13 @@ module.exports = { getEmoji };
 ```javascript
 function resolveEmoji(name, guild) {
   // Tier 1: Custom emoji di guild ini
-  const customEmoji = guild.emojis.cache.find(e => e.name === name);
+  const customEmoji = guild.emojis.cache.find((e) => e.name === name);
   if (customEmoji) return customEmoji.toString();
-  
+
   // Tier 2: Unicode fallback
-  const unicodeMap = require('../config/emojiFallbacks.json');
+  const unicodeMap = require("../config/emojiFallbacks.json");
   if (unicodeMap[name]) return unicodeMap[name];
-  
+
   // Tier 3: Text placeholder
   logger.warn(`Emoji ${name} not found, using text fallback`);
   return `[${name.toUpperCase()}]`;
@@ -1009,12 +1026,16 @@ function resolveEmoji(name, guild) {
 // Test script: scripts/test-emojis.js
 async function testEmojis() {
   const expectedEmojis = [
-    'naura_happy', 'naura_sad', 'naura_play', 
-    'naura_sword', 'naura_success', 'naura_sparkle'
+    "naura_happy",
+    "naura_sad",
+    "naura_play",
+    "naura_sword",
+    "naura_success",
+    "naura_sparkle",
   ];
-  
+
   for (const name of expectedEmojis) {
-    const emoji = client.emojis.cache.find(e => e.name === name);
+    const emoji = client.emojis.cache.find((e) => e.name === name);
     if (!emoji) {
       console.error(`❌ Missing: ${name}`);
     } else {
@@ -1072,12 +1093,14 @@ assets/
 ### 10.2 File Naming Rules
 
 **Source Files:**
+
 ```
 {category}/{name}.{format}
 Example: status/naura_happy.psd
 ```
 
 **Export Files:**
+
 ```
 static/{name}.png
 animated/{name}.gif
@@ -1086,6 +1109,7 @@ Example: export/static/naura_sword.png
 ```
 
 **Sprite Sheets:**
+
 ```
 emoji_sheet_{size}.png
 emoji_manifest.json
@@ -1239,4 +1263,4 @@ Untuk pertanyaan, saran, atau kontribusi terkait emoji design system:
 
 ---
 
-*"Setiap emoji adalah senyuman kecil dari Naura untuk pengguna."* ✨
+_"Setiap emoji adalah senyuman kecil dari Naura untuk pengguna."_ ✨

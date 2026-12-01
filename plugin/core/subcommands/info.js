@@ -20,7 +20,9 @@ const path = require("node:path");
 const { AttachmentBuilder } = require("discord.js");
 const UserPet = require("../../../src/models/UserPet");
 const ui = require("../../../src/config/ui");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const { e, createNavButtons } = require("../helpers/coreShared");
 
 // ============================================================================
@@ -41,7 +43,10 @@ async function buildServerFields(guild, lang, emojis) {
 
   return [
     { name: `${emojis.id} Server ID`, value: `\`${guild.id}\`` },
-    { name: `${emojis.admin} Owner`, value: `${owner?.user?.tag || owner?.tag || "Unknown"}` },
+    {
+      name: `${emojis.admin} Owner`,
+      value: `${owner?.user?.tag || owner?.tag || "Unknown"}`,
+    },
     {
       name: `${emojis.clock} Created At`,
       value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:R>`,
@@ -147,14 +152,20 @@ async function handleInfo(interaction, client, lang) {
   if (interaction.guild) {
     // Server context
     const guild = interaction.guild;
-    const cleanTitle = (lang.INFO_SERVER_TITLE || "Server Info").replace(/^ℹ️?\s*/, "");
+    const cleanTitle = (lang.INFO_SERVER_TITLE || "Server Info").replace(
+      /^ℹ️?\s*/,
+      "",
+    );
 
     title = `${emojis.info} ${cleanTitle} - ${guild.name}`;
     thumbnailURL = guild.iconURL({ size: 512, dynamic: true });
     fields = await buildServerFields(guild, lang, emojis);
   } else {
     // DM/Bot context
-    const cleanTitle = (lang.INFO_BOT_TITLE || "Bot Info").replace(/^ℹ️?\s*/, "");
+    const cleanTitle = (lang.INFO_BOT_TITLE || "Bot Info").replace(
+      /^ℹ️?\s*/,
+      "",
+    );
 
     title = `${emojis.info} ${cleanTitle} - Naura Hoshino`;
     thumbnailURL = client.user?.displayAvatarURL?.({ size: 512 }) || null;
@@ -162,7 +173,9 @@ async function handleInfo(interaction, client, lang) {
   }
 
   // Load active pet if any
-  const { attachment: petAttachment, pet } = await loadActivePet(interaction.user.id);
+  const { attachment: petAttachment, pet } = await loadActivePet(
+    interaction.user.id,
+  );
 
   if (pet) {
     fields.push(buildPetField(pet, emojis.pet));

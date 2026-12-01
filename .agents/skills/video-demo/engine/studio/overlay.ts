@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page } from "@playwright/test";
 
 /**
  * The parts of a demo that are not the app: a cursor and a key hint.
@@ -27,7 +27,7 @@ export type OverlaySide = {
     px: number,
     py: number,
     scale: number,
-    ms: number
+    ms: number,
   ): { tx: number; ty: number; scale: number };
   still(tx: number, ty: number, scale: number): void;
 };
@@ -39,7 +39,7 @@ declare global {
 }
 
 function overlaySource() {
-  const ROOT_ID = 'demo-overlay';
+  const ROOT_ID = "demo-overlay";
 
   const css = `
 #${ROOT_ID} {
@@ -155,12 +155,12 @@ function overlaySource() {
       return;
     }
 
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.textContent = css;
 
-    const root = document.createElement('div');
+    const root = document.createElement("div");
     root.id = ROOT_ID;
-    root.setAttribute('aria-hidden', 'true');
+    root.setAttribute("aria-hidden", "true");
     root.innerHTML = `
       <div class="dc-hold"></div>
       <div class="dc">${ARROW}</div>
@@ -170,9 +170,9 @@ function overlaySource() {
 
     document.documentElement.append(style, root);
 
-    const cursor = root.querySelector('.dc') as HTMLElement;
-    const hold = root.querySelector('.dc-hold') as HTMLElement;
-    const keys = root.querySelector('.dc-keys') as HTMLElement;
+    const cursor = root.querySelector(".dc") as HTMLElement;
+    const hold = root.querySelector(".dc-hold") as HTMLElement;
+    const keys = root.querySelector(".dc-keys") as HTMLElement;
 
     function place(nx: number, ny: number) {
       const shift = `${nx}px ${ny}px`;
@@ -181,44 +181,44 @@ function overlaySource() {
     }
 
     addEventListener(
-      'mousemove',
+      "mousemove",
       (event) => place(event.clientX, event.clientY),
-      { capture: true, passive: true }
+      { capture: true, passive: true },
     );
 
     addEventListener(
-      'mousedown',
+      "mousedown",
       () => {
-        root.dataset.press = 'true';
+        root.dataset.press = "true";
       },
-      { capture: true, passive: true }
+      { capture: true, passive: true },
     );
 
     addEventListener(
-      'mouseup',
+      "mouseup",
       () => {
-        root.dataset.press = 'false';
+        root.dataset.press = "false";
       },
-      { capture: true, passive: true }
+      { capture: true, passive: true },
     );
 
     const api = {
       keys(combo: string | null) {
         if (!combo) {
-          keys.dataset.on = 'false';
+          keys.dataset.on = "false";
           return;
         }
         keys.replaceChildren(
-          ...combo.split('+').map((part) => {
-            const key = document.createElement('kbd');
+          ...combo.split("+").map((part) => {
+            const key = document.createElement("kbd");
             key.textContent = part;
             return key;
-          })
+          }),
         );
-        keys.dataset.on = 'true';
+        keys.dataset.on = "true";
       },
       visible(on: boolean) {
-        root.dataset.hidden = on ? 'false' : 'true';
+        root.dataset.hidden = on ? "false" : "true";
       },
       /**
        * Pushes in on a point, by scaling the body rather than the document.
@@ -267,7 +267,7 @@ function overlaySource() {
         const tx = Math.min(0, Math.max(-span * width, width / 2 - scale * px));
         const ty = Math.min(
           0,
-          Math.max(-span * height, height / 2 - scale * py)
+          Math.max(-span * height, height / 2 - scale * py),
         );
 
         /**
@@ -286,18 +286,18 @@ function overlaySource() {
          * motion is smooth and the frames a viewer actually pauses on are
          * sharp.
          */
-        app.style.willChange = 'transform';
-        app.style.transformOrigin = '0 0';
+        app.style.willChange = "transform";
+        app.style.transformOrigin = "0 0";
         app.style.transition = `transform ${ms}ms cubic-bezier(0.33, 0, 0.22, 1)`;
         app.style.transform =
-          scale === 1 ? 'none' : `translate(${tx}px, ${ty}px) scale(${scale})`;
+          scale === 1 ? "none" : `translate(${tx}px, ${ty}px) scale(${scale})`;
 
         app.addEventListener(
-          'transitionend',
+          "transitionend",
           () => {
-            app.style.willChange = 'auto';
+            app.style.willChange = "auto";
           },
-          { once: true }
+          { once: true },
         );
 
         return scale === 1 ? { tx: 0, ty: 0, scale: 1 } : { tx, ty, scale };
@@ -321,13 +321,11 @@ function overlaySource() {
       still(tx: number, ty: number, scale: number) {
         const app = document.body;
 
-        app.style.transition = 'none';
-        app.style.willChange = 'auto';
-        app.style.transformOrigin = '0 0';
+        app.style.transition = "none";
+        app.style.willChange = "auto";
+        app.style.transformOrigin = "0 0";
         app.style.transform =
-          scale === 1
-            ? 'none'
-            : `translate(${tx}px, ${ty}px) scale(${scale})`;
+          scale === 1 ? "none" : `translate(${tx}px, ${ty}px) scale(${scale})`;
 
         void app.offsetHeight;
       },
@@ -335,7 +333,7 @@ function overlaySource() {
         place(nx, ny);
       },
       drag(on: boolean) {
-        root.dataset.drag = on ? 'true' : 'false';
+        root.dataset.drag = on ? "true" : "false";
       },
     };
 
@@ -345,10 +343,10 @@ function overlaySource() {
   if (document.documentElement) {
     build();
   } else {
-    addEventListener('DOMContentLoaded', build, { once: true });
+    addEventListener("DOMContentLoaded", build, { once: true });
   }
 
-  addEventListener('DOMContentLoaded', build);
+  addEventListener("DOMContentLoaded", build);
 }
 
 export function installOverlay(page: Page) {

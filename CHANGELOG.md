@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.5.0] - 2026-11-06
 
 ### 🚀 Added
+
 - **AI Tiering Routing & OpenRouter Free Tier Cascade**:
   - Tiered routing engine in `src/ai/aiEnsembleRouter.js` and `src/ai/aiRouterManager.js` separating standard free users and VIP premium members.
   - OpenRouter Free Tier model cascade prioritizing `meta-llama/llama-3.3-70b-instruct:free`, with automated failover to `deepseek/deepseek-chat:free`, `qwen/qwen-2.5-72b-instruct:free`, and `mistralai/mistral-small-24b-instruct-2501:free`.
@@ -30,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Prevents 3-minute idle disconnects when 24/7 mode is enabled; instead parks the player in 0kbps passive mode after 30s alone and plays `standby.mp3` greeting via Lavalink when a listener returns.
 
 ### 🛡️ Bug Fixes & Stabilities
+
 - **DiscordAPIError 50035 Resolution on `/minecraft`**:
   - Resolved invalid form body errors on `/minecraft ping`, `/minecraft player`, and `/minecraft stats` by bundling `bannerAttachmentName` references and physical `AttachmentBuilder` buffers atomically inside `buildSuccessContainerV2`.
   - Added defensive guards for canvas worker timeouts and missing buffer fallbacks.
@@ -38,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Enhanced `src/services/aiDjTrackService.js` to resolve AI DJ voice intros as internal HTTP streams through Lavalink whenever a player is active, preventing session collisions and voice dropouts.
 
 ### 🚀 Core 2.5.0 Foundation (2026-11-04)
+
 - **Layered 3-Pillar Design System**:
   - Pilar 1: THEME_NAURA (Senja Ruang Ekskul) - Nuansa Cherry Blossom, hangat, dan ramah untuk persona inti Discord & profil.
   - Pilar 2: THEME_SURVIVAL (Jurnal Ekspedisi Dunia Adisha) - Nuansa petualangan Adisha, moss green, parchment, dan RPG lore.
@@ -51,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Penyelarasan nama dunia survival dari Sukamaju menjadi Adisha di seluruh dialog NPC, catalog, story scene, dan 4 bahasa locale (id, en, es, ja).
 
 ### 🛡️ Security & Performance
+
 - **Strix Security Hardening**:
   - Guest sessions capped ke 500 entri dengan TTL 30 menit.
   - Cooldown 1 jam pada berkat NPC Kades Tirto (`lastKadesBlessingAt`) via atomic mutation.
@@ -70,38 +74,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🚀 Added
 
 #### New Commands
+
 - **`/survival chronicle`** - Generate narasi sinematik dari peristiwa server
   - 5 gaya narasi: epic, mysterious, cheerful, dramatic, poetic
   - 6 tipe event: boss_defeat, festival, trade_milestone, dungeon_clear, clan_war, generic
   - Template-based narration tanpa AI API dependency
-  
 - **`/survival raidplan`** - Analisis komposisi party dan strategi raid optimal
   - Party composition analysis dengan role balance scoring
   - Strategy recommendations (formation, approach, risk level)
   - Battle phase planning dan callout system
-  
 - **`/economy analyze`** - Analisis tren ekonomi server dan rekomendasi balancing
   - Currency health assessment (SC/PD/VB/BA)
   - Inflasi/deflasi detection dengan alerts
   - Balancing recommendations (money sink/faucet)
 
 #### Features
+
 - **3D Animation Sequences** untuk NauraViewer dashboard
   - 9 animation modules: cafe, dance, nod, rpg, sit, social, turn, type, walk
   - Procedural animation system untuk Three.js/VRM avatar
   - Dynamic emotion-driven gesture system
-  
 - **E2E Test Suite** dengan Playwright
   - command.spec.js untuk slash command testing
   - login.spec.js untuk authentication flow
   - transaction.spec.js untuk economy operations
   - Page object models untuk maintainable tests
-  
 - **Multilingual Support Expansion**
   - Spanish (es.json) dengan full translation coverage
   - Japanese (ja.json) dengan full translation coverage
   - Expand dari 2 bahasa ke 4 bahasa (ID/EN/ES/JA)
-  
 - **29 New Survival Game Engines**
   - achievementEngine, alchemyEngine, bulletinBoardEngine
   - craftingMasteryEngine, franchiseEngine, guildDemocracyEngine
@@ -115,6 +116,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - treasureHuntEngine, visualNovelRenderer
 
 #### Documentation
+
 - REPOSITORY_STRUCTURE.md - Complete repository map for AI agents
 - AUDIT_REPORT.md - Comprehensive repository health analysis
 - IMPROVEMENT_PLAN.md - Executable action items and roadmap
@@ -128,6 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs/database-indexes.md - Query optimization guide
 
 #### Scripts
+
 - `scripts/optimize-db-indexes.js` - Database index optimization
 - `scripts/clean-mojibake.js` - Character encoding cleanup
 - `scripts/bake-animations-glb.js` - Animation baking utility
@@ -137,17 +140,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🔧 Fixed
 
 #### Performance
+
 - **Database Query Optimization**
   - Add timeout protection di cacheManager.getUserProfile
   - Implement fire-and-forget caching pattern
   - Create index optimization script (target: 1640ms → <200ms)
-  
 - **AI Service Reliability**
   - Update Groq model fallback chain (llama-3.2-3b-preview → llama-3.2-1b-preview)
   - Add channel validation guard di aiDjTrackService
   - Improve error handling dan graceful degradation
 
 #### Code Quality
+
 - Fix ESLint prefer-const warning di clean-mojibake.js
 - Remove deprecated naura_animated.glb model file
 - Standardize error handling across 47 survival subcommands
@@ -156,12 +160,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### ⚡ Optimized
 
 #### Testing
+
 - QA gate test timeout configuration (30s default)
 - Add 18 unit tests untuk 3 new commands (100% coverage)
 - Expand E2E test suite dengan Playwright
 - Improve test execution speed (~400ms untuk unit tests)
 
 #### Architecture
+
 - Refactor plugin structure untuk better modularity
 - Create dedicated economy plugin directory
 - Improve service layer organization
@@ -169,28 +175,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 📊 Metrics
 
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| Uncommitted Files | 345 | 0 | ✅ 100% |
-| Test Coverage | ~75% | ~85% | 📈 +10% |
-| Unit Tests | 1204 | 1222 | ➕ +18 |
-| E2E Tests | 4 specs | 6 specs | ➕ +50% |
-| Languages | 2 (ID/EN) | 4 (ID/EN/ES/JA) | 🌐 +100% |
-| Survival Engines | 16 | 45 | 🎮 +181% |
-| Documentation Files | 8 | 18 | 📚 +125% |
+| Metric              | Before    | After           | Improvement |
+| ------------------- | --------- | --------------- | ----------- |
+| Uncommitted Files   | 345       | 0               | ✅ 100%     |
+| Test Coverage       | ~75%      | ~85%            | 📈 +10%     |
+| Unit Tests          | 1204      | 1222            | ➕ +18      |
+| E2E Tests           | 4 specs   | 6 specs         | ➕ +50%     |
+| Languages           | 2 (ID/EN) | 4 (ID/EN/ES/JA) | 🌐 +100%    |
+| Survival Engines    | 16        | 45              | 🎮 +181%    |
+| Documentation Files | 8         | 18              | 📚 +125%    |
 
 ### 🔒 Security
+
 - No security vulnerabilities detected
 - All webhook signatures validated
 - SQL injection prevention maintained
 - XSS protection active
 
 ### 🐛 Known Issues
+
 - Database query time masih tinggi (1640ms) - requires index optimization script execution
 - Beberapa E2E tests perlu expansion untuk full coverage
 - AI model monitoring endpoint belum implemented
 
 ### 📝 Migration Notes
+
 - Run `node scripts/optimize-db-indexes.js` untuk database performance improvement
 - Update `.env` jika menggunakan Groq API (model changed)
 - Clear Redis cache setelah deployment untuk ensure fresh data
@@ -210,4 +219,4 @@ See [git history](https://github.com/Aryandita/Naura-Hoshino-V2/commits/main) fo
 
 ---
 
-*This changelog is automatically updated with each release.*
+_This changelog is automatically updated with each release._

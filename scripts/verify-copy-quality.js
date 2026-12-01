@@ -17,7 +17,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
-const OUT = path.join(ROOT, "dashboard", "public", "verify_3d", "copy_quality.json");
+const OUT = path.join(
+  ROOT,
+  "dashboard",
+  "public",
+  "verify_3d",
+  "copy_quality.json",
+);
 
 /**
  * Menjalankan perintah anak dan mengembalikan ringkasannya.
@@ -36,15 +42,15 @@ function run(label, args) {
 function main() {
   const checks = [
     run("display-text", ["scripts/audit-display-text.js"]),
-    run("copy-regression-test", [
-      "--test",
-      "src/utils/heroViewerBoot.test.js",
-    ]),
+    run("copy-regression-test", ["--test", "src/utils/heroViewerBoot.test.js"]),
   ];
 
   // Scan karakter asing pada berkas yang berubah.
   const CJK = /[\u4E00-\u9FFF\u3400-\u4DBF]/;
-  const dirty = spawnSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" });
+  const dirty = spawnSync("git", ["status", "--porcelain"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
   const files = (dirty.stdout || "")
     .split("\n")
     .filter(Boolean)
@@ -61,7 +67,9 @@ function main() {
   checks.push({
     label: "karakter-asing",
     code: foreign.length ? 1 : 0,
-    tail: foreign.length ? foreign.join(", ") : `bersih di ${files.length} berkas`,
+    tail: foreign.length
+      ? foreign.join(", ")
+      : `bersih di ${files.length} berkas`,
   });
 
   const passed = checks.every((c) => c.code === 0);

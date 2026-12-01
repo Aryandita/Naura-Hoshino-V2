@@ -1,6 +1,10 @@
 ﻿const net = require("net");
 const { getOrCreateBreaker } = require("./circuitBreaker");
-const rconBreakerShared = getOrCreateBreaker("minecraft-rcon-shared", { failureThreshold: 5, resetTimeout: 60000, halfOpenMaxAttempts: 3 });
+const rconBreakerShared = getOrCreateBreaker("minecraft-rcon-shared", {
+  failureThreshold: 5,
+  resetTimeout: 60000,
+  halfOpenMaxAttempts: 3,
+});
 const { ExternalAPIError } = require("../errors/DomainError");
 
 class Rcon {
@@ -19,7 +23,9 @@ class Rcon {
     return new Promise((resolve, reject) => {
       if (this.socket) {
         if (this.authed) return resolve();
-        return reject(new ExternalAPIError("Already connecting or authenticating"));
+        return reject(
+          new ExternalAPIError("Already connecting or authenticating"),
+        );
       }
 
       let resolved = false;
@@ -63,7 +69,9 @@ class Rcon {
             if (id === -1) {
               const handler = this.responseCallbacks.get(1);
               if (handler) {
-                handler.reject(new ExternalAPIError("Auth failed (Incorrect Password)"));
+                handler.reject(
+                  new ExternalAPIError("Auth failed (Incorrect Password)"),
+                );
                 this.responseCallbacks.delete(1);
               }
             } else {
@@ -152,10 +160,15 @@ class Rcon {
  * @returns {Promise<string>}
  */
 async function sendRconCommand(host, port, password, command, timeout = 5000) {
-  const _cmd = String(command||"").slice(0, 1024);
+  const _cmd = String(command || "").slice(0, 1024);
   return rconBreakerShared.execute(async () => {
     const rcon = new Rcon(host, port, password, timeout);
-    try { await rcon.connect(); return await rcon.execute(_cmd); } finally { rcon.disconnect(); }
+    try {
+      await rcon.connect();
+      return await rcon.execute(_cmd);
+    } finally {
+      rcon.disconnect();
+    }
   });
 }
 

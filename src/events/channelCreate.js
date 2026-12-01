@@ -65,7 +65,10 @@ module.exports = {
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
-      logger.warn("[channelCreate:execute] Operasi database gagal: " + (error?.message || error));
+      logger.warn(
+        "[channelCreate:execute] Operasi database gagal: " +
+          (error?.message || error),
+      );
     }
   },
 };

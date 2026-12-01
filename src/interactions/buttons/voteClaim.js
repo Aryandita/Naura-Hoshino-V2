@@ -87,7 +87,10 @@ module.exports = [
       ];
 
       if (result.isWeekend) {
-        descLines.push(``, `⚡ **Weekend Astral Surge Aktif:** Bonus 2x Voucher Beasiswas didapatkan!`);
+        descLines.push(
+          ``,
+          `⚡ **Weekend Astral Surge Aktif:** Bonus 2x Voucher Beasiswas didapatkan!`,
+        );
       }
 
       if (result.trialDropped) {

@@ -19,7 +19,8 @@ const ROOT = path.resolve(__dirname, "..");
 const SUSPICIOUS_PATTERNS = [
   {
     name: "Discord Bot Token",
-    regex: /(?:mfa\.[a-z0-9_-]{20,}|[a-z0-9_-]{24,28}\.[a-z0-9_-]{6}\.[a-z0-9_-]{27,38})/i,
+    regex:
+      /(?:mfa\.[a-z0-9_-]{20,}|[a-z0-9_-]{24,28}\.[a-z0-9_-]{6}\.[a-z0-9_-]{27,38})/i,
     isIgnored: (match, content, file) =>
       match.includes("dummy") ||
       match.includes("placeholder") ||
@@ -103,7 +104,10 @@ function getTrackedAndSourceFiles() {
 
 function checkTrackedEnv() {
   try {
-    const tracked = execSync("git ls-files .env", { cwd: ROOT, encoding: "utf8" }).trim();
+    const tracked = execSync("git ls-files .env", {
+      cwd: ROOT,
+      encoding: "utf8",
+    }).trim();
     if (tracked.includes(".env")) {
       return false;
     }
@@ -115,7 +119,9 @@ function main() {
   console.log("Memulai pemindaian kebocoran kredensial (Secret Scanner)...");
 
   if (!checkTrackedEnv()) {
-    console.error("❌ ERROR: File .env terdeteksi di dalam git index! Segera untrack.");
+    console.error(
+      "❌ ERROR: File .env terdeteksi di dalam git index! Segera untrack.",
+    );
     process.exit(1);
   }
 
@@ -126,7 +132,12 @@ function main() {
     const norm = relPath.replace(/\\/g, "/");
     if (IGNORED_FILES.has(path.basename(norm))) continue;
     if (norm.startsWith(".env") && norm !== ".env.example") {
-      violations.push({ file: norm, line: 1, name: "Untracked .env in tracked files", match: norm });
+      violations.push({
+        file: norm,
+        line: 1,
+        name: "Untracked .env in tracked files",
+        match: norm,
+      });
       continue;
     }
 
@@ -138,7 +149,22 @@ function main() {
 
     // Lewati berkas biner
     const ext = path.extname(norm).toLowerCase();
-    const binaryExts = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".glb", ".vrm", ".ico", ".woff", ".woff2", ".ttf", ".mp3", ".wav", ".ogg"]);
+    const binaryExts = new Set([
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".webp",
+      ".glb",
+      ".vrm",
+      ".ico",
+      ".woff",
+      ".woff2",
+      ".ttf",
+      ".mp3",
+      ".wav",
+      ".ogg",
+    ]);
     if (binaryExts.has(ext)) continue;
 
     let content;
@@ -169,15 +195,21 @@ function main() {
   }
 
   if (violations.length > 0) {
-    console.error(`\n❌ Terdeteksi ${violations.length} potensi kebocoran kredensial:`);
+    console.error(
+      `\n❌ Terdeteksi ${violations.length} potensi kebocoran kredensial:`,
+    );
     for (const v of violations) {
       console.error(`  - ${v.file}:${v.line} [${v.name}] (${v.match})`);
     }
-    console.error("\nSilakan pindahkan rahasia ke environment variable (.env)!\n");
+    console.error(
+      "\nSilakan pindahkan rahasia ke environment variable (.env)!\n",
+    );
     process.exit(1);
   }
 
-  console.log("✔ Repositori aman: tidak ada kredensial atau token rahasia yang bocor.");
+  console.log(
+    "✔ Repositori aman: tidak ada kredensial atau token rahasia yang bocor.",
+  );
   process.exit(0);
 }
 

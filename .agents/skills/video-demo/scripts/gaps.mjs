@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { readFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 /**
  * The jank check a mean frame rate cannot make.
@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path';
  */
 
 const OUT_DIR = resolve(
-  process.argv[2] ?? process.env.DEMO_OUT ?? join(process.cwd(), 'demo-out')
+  process.argv[2] ?? process.env.DEMO_OUT ?? join(process.cwd(), "demo-out"),
 );
 /**
  * Either a corpus directory or the manifest itself.
@@ -24,9 +24,9 @@ const OUT_DIR = resolve(
  * already ends in one produces an `ENOTDIR` that reads like a broken script
  * rather than a wrong argument.
  */
-const MANIFEST_PATH = OUT_DIR.endsWith('.json')
+const MANIFEST_PATH = OUT_DIR.endsWith(".json")
   ? OUT_DIR
-  : join(OUT_DIR, 'manifest.json');
+  : join(OUT_DIR, "manifest.json");
 
 /**
  * How much of a clip may be slow before the motion reads as stepped. A
@@ -81,7 +81,7 @@ function summarize(histogram) {
 
 let manifest;
 try {
-  manifest = JSON.parse(await readFile(MANIFEST_PATH, 'utf8'));
+  manifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
 } catch (error) {
   process.stderr.write(`gaps: can't read ${MANIFEST_PATH}: ${error.message}\n`);
   process.exit(1);
@@ -103,7 +103,7 @@ let failed = false;
 let missing = 0;
 
 process.stdout.write(
-  '  clip                          fps   histogram (label: count)\n'
+  "  clip                          fps   histogram (label: count)\n",
 );
 
 for (const { scene, theme, asset } of rows) {
@@ -113,7 +113,7 @@ for (const { scene, theme, asset } of rows) {
   if (!histogram || histogram.length === 0) {
     missing += 1;
     process.stdout.write(
-      `  ${label} ${String(asset.fps ?? '?').padStart(4)}  no gap histogram (manifest predates it; re-film)\n`
+      `  ${label} ${String(asset.fps ?? "?").padStart(4)}  no gap histogram (manifest predates it; re-film)\n`,
     );
     continue;
   }
@@ -123,30 +123,27 @@ for (const { scene, theme, asset } of rows) {
    * the old way rather than silently excused: an unknown sample is not the
    * same claim as a small one.
    */
-  if (
-    asset.motionSeconds !== undefined &&
-    asset.motionSeconds < MOTION_FLOOR
-  ) {
+  if (asset.motionSeconds !== undefined && asset.motionSeconds < MOTION_FLOOR) {
     process.stdout.write(
-      `  ${label} ${'held'.padStart(4)}  ${asset.motionSeconds}s of motion, ` +
-        'too little to rate\n'
+      `  ${label} ${"held".padStart(4)}  ${asset.motionSeconds}s of motion, ` +
+        "too little to rate\n",
     );
     continue;
   }
 
   const { under34, over50, total, share, jank } = summarize(histogram);
-  const mark = jank ? '!' : ' ';
+  const mark = jank ? "!" : " ";
   const breakdown = histogram
     .map((bucket) => `${bucket.label}: ${bucket.count}`)
-    .join('  ');
+    .join("  ");
 
   process.stdout.write(
-    `${mark} ${label} ${String(asset.fps).padStart(4)}  ${breakdown}\n`
+    `${mark} ${label} ${String(asset.fps).padStart(4)}  ${breakdown}\n`,
   );
   process.stdout.write(
-    `  ${''.padEnd(30)} ${''.padStart(4)}  under 34ms: ${under34}  ` +
+    `  ${"".padEnd(30)} ${"".padStart(4)}  under 34ms: ${under34}  ` +
       `over 50ms: ${over50} (${Math.round(share * 100)}% of ${total})` +
-      `${jank ? '  JANK' : ''}\n`
+      `${jank ? "  JANK" : ""}\n`,
   );
 
   if (jank) {
@@ -156,7 +153,7 @@ for (const { scene, theme, asset } of rows) {
 
 if (missing > 0) {
   process.stdout.write(
-    `\n  ${missing} clip(s) carry no gap histogram, so they were filmed by an older studio. Re-film to check them.\n`
+    `\n  ${missing} clip(s) carry no gap histogram, so they were filmed by an older studio. Re-film to check them.\n`,
   );
 }
 
@@ -164,11 +161,11 @@ if (failed) {
   process.stdout.write(
     `\n  one or more clips spend over ${Math.round(SLOW_SHARE * 100)}% of their
 ` +
-      '  gaps slower than 50ms, which reads as stepped motion rather than a\n' +
-      '  lower frame rate. Usually the capture resolution: film the video at\n' +
-      '  1x and keep the stills at 2x. See references/capture.md.\n'
+      "  gaps slower than 50ms, which reads as stepped motion rather than a\n" +
+      "  lower frame rate. Usually the capture resolution: film the video at\n" +
+      "  1x and keep the stills at 2x. See references/capture.md.\n",
   );
   process.exit(1);
 }
 
-process.stdout.write('\n  no clip has more slow gaps than fast ones.\n');
+process.stdout.write("\n  no clip has more slow gaps than fast ones.\n");

@@ -22,23 +22,32 @@ function ephemeral(payload) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("embedmaker")
-    .setDescription("Pembuat pesan visual Components V2 kustom dengan modal formulir interaktif")
+    .setDescription(
+      "Pembuat pesan visual Components V2 kustom dengan modal formulir interaktif",
+    )
     .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageMessages)
     .addChannelOption((opt) =>
       opt
         .setName("channel")
-        .setDescription("Saluran tempat pesan akan dikirim (default: saluran saat ini)")
+        .setDescription(
+          "Saluran tempat pesan akan dikirim (default: saluran saat ini)",
+        )
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
         .setRequired(false),
     ),
 
   async execute(interaction) {
-    if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
+    if (
+      !interaction.member.permissions.has(
+        PermissionsBitField.Flags.ManageMessages,
+      )
+    ) {
       return interaction.reply(
         ephemeral(
           buildErrorContainerV2({
             title: "Izin Tidak Cukup",
-            description: "Kamu memerlukan izin **Manage Messages** untuk membuat pengumuman visual kustom.",
+            description:
+              "Kamu memerlukan izin **Manage Messages** untuk membuat pengumuman visual kustom.",
             footerText: ui.getFooter("core"),
           }),
         ),
@@ -50,7 +59,10 @@ module.exports = {
 
     const botMember = interaction.guild.members.me;
     const channelPerms = targetChannel.permissionsFor(botMember);
-    if (!channelPerms.has(PermissionsBitField.Flags.SendMessages) || !channelPerms.has(PermissionsBitField.Flags.ViewChannel)) {
+    if (
+      !channelPerms.has(PermissionsBitField.Flags.SendMessages) ||
+      !channelPerms.has(PermissionsBitField.Flags.ViewChannel)
+    ) {
       return interaction.reply(
         ephemeral(
           buildErrorContainerV2({
@@ -79,7 +91,9 @@ module.exports = {
       .setCustomId("embedDesc")
       .setLabel("Isi Lengkap Pesan")
       .setStyle(TextInputStyle.Paragraph)
-      .setPlaceholder("Tulis isi informasi atau pengumuman yang ingin disampaikan...")
+      .setPlaceholder(
+        "Tulis isi informasi atau pengumuman yang ingin disampaikan...",
+      )
       .setMaxLength(3500)
       .setRequired(true);
 
@@ -119,20 +133,27 @@ module.exports = {
 
     try {
       const modalSubmit = await interaction.awaitModalSubmit({
-        filter: (i) => i.customId === modalId && i.user.id === interaction.user.id,
+        filter: (i) =>
+          i.customId === modalId && i.user.id === interaction.user.id,
         time: 300000,
       });
 
       const title = modalSubmit.fields.getTextInputValue("embedTitle");
       const desc = modalSubmit.fields.getTextInputValue("embedDesc");
-      const colorRaw = modalSubmit.fields.getTextInputValue("embedColor").trim();
-      const bannerRaw = modalSubmit.fields.getTextInputValue("embedBanner").trim();
-      const footerRaw = modalSubmit.fields.getTextInputValue("embedFooter").trim();
+      const colorRaw = modalSubmit.fields
+        .getTextInputValue("embedColor")
+        .trim();
+      const bannerRaw = modalSubmit.fields
+        .getTextInputValue("embedBanner")
+        .trim();
+      const footerRaw = modalSubmit.fields
+        .getTextInputValue("embedFooter")
+        .trim();
 
       const hexRegex = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
       const accentColorHex = hexRegex.test(colorRaw)
         ? colorRaw
-        : (ui.getColor("primary") || "#6366f1");
+        : ui.getColor("primary") || "#6366f1";
 
       const validUrlRegex = /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)$/i;
       const bannerUrl = validUrlRegex.test(bannerRaw) ? bannerRaw : null;
@@ -160,10 +181,16 @@ module.exports = {
         ),
       );
     } catch (err) {
-      if (err?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)) {
+      if (
+        err?.code &&
+        [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)
+      ) {
         // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
       } else {
-        logger.debug("[embedmaker:execute] Interaksi Discord lifecycle gagal: " + (err?.message || err));
+        logger.debug(
+          "[embedmaker:execute] Interaksi Discord lifecycle gagal: " +
+            (err?.message || err),
+        );
       }
     }
   },

@@ -26,21 +26,21 @@ Menghadirkan UI Discord Components V2, Web Dashboard Interaktif dengan Avatar 3D
 <br />
 
 > [!NOTE]
-> Proyek ini beroperasi di atas arsitektur **Polyglot Database** (Supabase PostgreSQL dengan 50 migrasi bernomor, MongoDB Atlas, Redis Distributed Mutex, dan fallback SQLite darurat). Seluruh milestone pengembangan hingga **v2.5.0 Milestone** telah rampung, mencakup arsitektur 3-Pillar Theme Ecosystem (Senja Ruang Ekskul, Jurnal Ekspedisi Dunia Adisha, Studio Kontrol OSIS), 3-Pillar Dock Switcher dengan 3D Tactile Micro-Tilt Anti-Slop, koneksi database real-time & Strix security hardening, WebRTC Full-Duplex Voice dengan AI Barge-In, Social SDK Activities & Matchmaking, Autonomous Agentic Action Dispatcher, Geo-Federated Lavalink Ping Routing, 2K Canvas, Spatial Audio Proximity, 3D Mascot Lip-Sync, dan Caravan Ambush Web Push Alerts.
+> Proyek ini beroperasi di atas arsitektur **Polyglot Database** (Supabase PostgreSQL dengan 50 migrasi bernomor, MongoDB Atlas, Redis Distributed Mutex, dan fallback SQLite darurat). Seluruh milestone pengembangan hingga **v2.5.0 Milestone** telah rampung, mencakup arsitektur 3-Pillar Theme Ecosystem (Senja Ruang Ekskul, Jurnal Ekspedisi Dunia Adisha, Studio Kontrol OSIS), 3-Pillar Dock Switcher dengan 3D Tactile Micro-Tilt Anti-Slop, koneksi database real-time & Strix security hardening, WebRTC Full-Duplex Voice dengan AI Barge-In, Autonomous Agentic Action Dispatcher, Geo-Federated Lavalink Ping Routing, 2K Canvas, Spatial Audio Proximity, 3D Mascot Lip-Sync, dan Caravan Ambush Web Push Alerts.
 
 ### 📌 Referensi Dokumen & Sumber Kebenaran (Pentalogi Dokumentasi)
 
-| Item                    |      Nilai / Berkas      | Keterangan                                                     |
-| ----------------------- | :----------------------: | -------------------------------------------------------------- |
-| **Versi Ekosistem**     |         `2.5.0`          | Standar X.Y.Z terpusat di [`package.json`](package.json)       |
-| **Format Penomoran**    |         `X.Y.Z`          | X = Generasi Era (2), Y = Major Update, Z = Minor/Bugfix       |
-| **Runtime Minimum**     |   Node.js `>= 24.0.0`    | `engines` di [`package.json`](package.json)                    |
-| **Kebutuhan & Produk**  |   [`PRD.md`](PRD.md)     | Spesifikasi produk, persona pengguna, dan batasan 6 pilar      |
-| **Token Visual & UI**   | [`DESIGN.md`](DESIGN.md) | Style guide Cyber-Anime Glassmorphism & Naura Wilds            |
-| **Aturan & Konstitusi** |  [`RULES.md`](RULES.md)  | Aturan hukum, arsitektur, transaksi atomik, dan keamanan wajib |
-| **Panduan AI Agent**    | [`AGENTS.md`](AGENTS.md) | Peta navigasi arsitektur, alur data interaksi, dan SOP agen    |
-| **Roadmap Sprint**      |   [`TODO.md`](TODO.md)   | Prioritas fitur dan backlog pekerjaan                          |
-| **Kebijakan Keamanan**  | [`SECURITY.md`](SECURITY.md) | Kebijakan pelaporan kerentanan dan postur keamanan defensif   |
+| Item                    |        Nilai / Berkas        | Keterangan                                                     |
+| ----------------------- | :--------------------------: | -------------------------------------------------------------- |
+| **Versi Ekosistem**     |           `2.5.0`            | Standar X.Y.Z terpusat di [`package.json`](package.json)       |
+| **Format Penomoran**    |           `X.Y.Z`            | X = Generasi Era (2), Y = Major Update, Z = Minor/Bugfix       |
+| **Runtime Minimum**     |     Node.js `>= 24.0.0`      | `engines` di [`package.json`](package.json)                    |
+| **Kebutuhan & Produk**  |      [`PRD.md`](PRD.md)      | Spesifikasi produk, persona pengguna, dan batasan 6 pilar      |
+| **Token Visual & UI**   |   [`DESIGN.md`](DESIGN.md)   | Style guide Cyber-Anime Glassmorphism & Naura Wilds            |
+| **Aturan & Konstitusi** |    [`RULES.md`](RULES.md)    | Aturan hukum, arsitektur, transaksi atomik, dan keamanan wajib |
+| **Panduan AI Agent**    |   [`AGENTS.md`](AGENTS.md)   | Peta navigasi arsitektur, alur data interaksi, dan SOP agen    |
+| **Roadmap Sprint**      |     [`TODO.md`](TODO.md)     | Prioritas fitur dan backlog pekerjaan                          |
+| **Kebijakan Keamanan**  | [`SECURITY.md`](SECURITY.md) | Kebijakan pelaporan kerentanan dan postur keamanan defensif    |
 
 ---
 
@@ -163,8 +163,8 @@ Untuk deployment di panel game/bot Pterodactyl:
 | 🔧 `npm run lint:fix`             | Memperbaiki format kode yang menyimpang secara otomatis.                          |
 | 🌐 `npm run locales:check:strict` | Memeriksa kelengkapan dan sinkronisasi kamus bahasa ID vs EN.                     |
 | 🛡️ `npm run test:requires`        | Memverifikasi seluruh modul require internal dapat diselesaikan dengan benar.     |
-| 📜 `npm run test:inline-scripts`  | Memeriksa sintaks seluruh `<script>` inline pada halaman dashboard.              |
-| 🚦 `npm run qa`                  | Menjalankan seluruh 6 tahap QA Gate secara berurutan.                           |
+| 📜 `npm run test:inline-scripts`  | Memeriksa sintaks seluruh `<script>` inline pada halaman dashboard.               |
+| 🚦 `npm run qa`                   | Menjalankan seluruh 6 tahap QA Gate secara berurutan.                             |
 
 ---
 
@@ -176,7 +176,7 @@ Kredensial disimpan di file `.env` dan diakses melalui [`src/config/env.js`](src
 - **Database**: `DATABASE_URL` / `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `MONGO_URI`, `REDIS_URL`.
 - **Audio & Musik**: `LAVALINK_HOST`, `LAVALINK_PORT`, `LAVALINK_PASSWORD`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`.
 - **AI & TTS**: `GEMINI_API_KEY`, `FISH_AUDIO_API_KEY`, `FISH_AUDIO_VOICE_ID`, `AI_DJ_ENABLED`.
-- **Web Dashboard**: `PORT` (default: 3070), `SESSION_SECRET`, `DISCORD_CLIENT_SECRET`, `DISCORD_CALLBACK_URL`.
+- **Web Dashboard** memakai `SERVER_PORT` atau `PORT` dari hosting, dengan port lokal 3000 sebagai cadangan. Konfigurasi login memakai `SESSION_SECRET`, `DISCORD_CLIENT_SECRET`, dan `DISCORD_CALLBACK_URL`.
 
 ---
 
@@ -218,6 +218,7 @@ Sebelum mengirimkan kontribusi kode atau pull request, pahami **Pentalogi Dokume
 3. Patuhi aturan hukum kode, transaksi atomik database, dan keamanan di [`RULES.md`](RULES.md).
 4. Jika Anda adalah AI Agent, ikuti SOP, peta folder, dan alur eksekusi di [`AGENTS.md`](AGENTS.md).
 5. Pastikan seluruh gate pengujian lolos:
+
    ```bash
    npm run qa
    ```

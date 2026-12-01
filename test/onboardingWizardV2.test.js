@@ -31,17 +31,29 @@ test("Onboarding Engine V2 - ARCHETYPES and STARTING_LOCATIONS are well-defined"
 
 test("Onboarding Engine V2 - evaluateQuizAnswers evaluates preferences correctly", () => {
   // Test farmer tendency
-  const res1 = evaluateQuizAnswers({ 1: "farmer", 2: "farmer", 3: "balai_desa" });
+  const res1 = evaluateQuizAnswers({
+    1: "farmer",
+    2: "farmer",
+    3: "balai_desa",
+  });
   assert.equal(res1.archetypeKey, "farmer");
   assert.equal(res1.locationKey, "balai_desa");
 
   // Test miner tendency
-  const res2 = evaluateQuizAnswers({ 1: "miner", 2: "miner", 3: "tambang_gua" });
+  const res2 = evaluateQuizAnswers({
+    1: "miner",
+    2: "miner",
+    3: "tambang_gua",
+  });
   assert.equal(res2.archetypeKey, "miner");
   assert.equal(res2.locationKey, "tambang_gua");
 
   // Test warrior tendency
-  const res3 = evaluateQuizAnswers({ 1: "warrior", 2: "warrior", 3: "hutan_pinus" });
+  const res3 = evaluateQuizAnswers({
+    1: "warrior",
+    2: "warrior",
+    3: "hutan_pinus",
+  });
   assert.equal(res3.archetypeKey, "warrior");
   assert.equal(res3.locationKey, "hutan_pinus");
 });
@@ -60,6 +72,10 @@ test("Onboarding Engine V2 - renderOnboardingPrompt and renderQuizStep return va
   const step1 = renderQuizStep(fakeUser, 1, {});
   assert.ok(step1);
 
-  const verdict = renderQuizVerdict(fakeUser, { 1: "farmer", 2: "farmer", 3: "balai_desa" });
+  const verdict = renderQuizVerdict(fakeUser, {
+    1: "farmer",
+    2: "farmer",
+    3: "balai_desa",
+  });
   assert.ok(verdict);
 });

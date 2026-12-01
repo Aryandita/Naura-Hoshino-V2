@@ -12,8 +12,8 @@ instructions and they pull in opposite directions — the second one produces
 prose that reads well silently and sounds stilted the moment a voice says it.
 The real example, from this repo's reference scene:
 
-| literary | spoken (what's actually in the scene) |
-| --- | --- |
+| literary                                                     | spoken (what's actually in the scene)                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | "One door for everything that has no place on the grid yet." | "So your tasks sit right here, next to the calendar. Not in a separate app." |
 
 The literary version is a fine sentence to read. Said aloud it sounds like
@@ -84,7 +84,7 @@ pass of a scene speaks nothing new — it says exactly what the light pass
 said, and the wav is already on disk. The model's own file size is also part
 of the key, deliberately: swapping the int8 model for an fp32 one changes
 what a given piece of text sounds like, and without the size in the key the
-cache would silently keep serving back lines the *old* model spoke. Anything
+cache would silently keep serving back lines the _old_ model spoke. Anything
 that can change how a line sounds belongs in the key that decides whether to
 resynthesize it.
 
@@ -93,8 +93,8 @@ resynthesize it.
 English is full of words spelled once and said two different ways depending
 on meaning, and a phonemiser working from letters alone has to guess. The
 real case that came up here: the line "your tasks live right here" was
-synthesized with "live" read as the adjective, rhyming with *hive* — the
-sense in "a live band" — rather than the verb rhyming with *give*, which is
+synthesized with "live" read as the adjective, rhyming with _hive_ — the
+sense in "a live band" — rather than the verb rhyming with _give_, which is
 what the sentence actually meant.
 
 Two fixes, and when each one is right:
@@ -105,20 +105,20 @@ Two fixes, and when each one is right:
 
    ```ts
    const SAID_AS: [RegExp, string][] = [
-     [/\blive\b/gi, 'liv'], // the verb only — "live stream" would want the other reading
+     [/\blive\b/gi, "liv"], // the verb only — "live stream" would want the other reading
    ];
    ```
 
    Keep this table to words you've actually heard mispronounced, never
    speculative entries for words that might theoretically be ambiguous. A
-   respelling scoped to one sense is also a trap for the *next* line that
+   respelling scoped to one sense is also a trap for the _next_ line that
    uses the same word in the other sense — the comment on the entry above
    exists so whoever adds that line later knows to write around it instead
    of silently getting it wrong.
 
 2. **Reword it**, if there's a cleaner sentence that avoids the ambiguous
    word entirely. This is in fact what happened to the real example above:
-   the shipped line doesn't say "live" at all — it says "your tasks *sit*
+   the shipped line doesn't say "live" at all — it says "your tasks _sit_
    right here, next to the calendar" — which sidesteps the heteronym rather
    than fighting it. Rewording is usually the better fix when the ambiguous
    word isn't load-bearing to the sentence's meaning; reach for a respelling
@@ -130,7 +130,7 @@ Two fixes, and when each one is right:
 wav file doesn't exist yet at the point the scene needs to decide how long
 to wait, because narration for a whole scene is synthesized together
 afterward, not line by line as the scene runs. So holds are paced against an
-*estimate*: roughly 3.7 words per second at speed 1, plus a fixed 0.4s
+_estimate_: roughly 3.7 words per second at speed 1, plus a fixed 0.4s
 floor. This deliberately errs long. Dead air at the end of a hold is
 invisible to a viewer; a pointer that starts moving toward the next subject
 while the narrator is still finishing the current sentence is not, and reads

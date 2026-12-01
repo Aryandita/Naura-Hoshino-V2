@@ -249,7 +249,11 @@ class CafeEngine {
         },
       );
     } catch (err) {
-      logger.error("[cafeEngine:collectIdleRevenue] Mutasi saldo ekonomi/survival gagal: " + (err?.message || err), err);
+      logger.error(
+        "[cafeEngine:collectIdleRevenue] Mutasi saldo ekonomi/survival gagal: " +
+          (err?.message || err),
+        err,
+      );
     }
 
     logger.info(

@@ -26,11 +26,17 @@ async function sendModLog(guild, containerPayload) {
     if (!channel || typeof channel.send !== "function") return null;
 
     return await channel.send(containerPayload).catch((err) => {
-      logger.warn(`[ModLogHelper] Gagal mengirim log ke channel ${channelId}:`, err.message);
+      logger.warn(
+        `[ModLogHelper] Gagal mengirim log ke channel ${channelId}:`,
+        err.message,
+      );
       return null;
     });
   } catch (error) {
-    logger.warn("[ModLogHelper] Error saat membaca auditLogChannel:", error.message);
+    logger.warn(
+      "[ModLogHelper] Error saat membaca auditLogChannel:",
+      error.message,
+    );
     return null;
   }
 }

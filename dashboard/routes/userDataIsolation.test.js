@@ -25,7 +25,8 @@ function createMockReqRes(options = {}) {
     params: options.params || {},
     path: options.path || "/",
     originalUrl: options.originalUrl || options.path || "/",
-    accepts: (type) => (options.accepts ? options.accepts.includes(type) : false),
+    accepts: (type) =>
+      options.accepts ? options.accepts.includes(type) : false,
     ...options.reqOverrides,
   };
 
@@ -78,7 +79,11 @@ test("Security: requireSelfOrOwner menolak request yang belum login dengan HTTP 
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil saat unauthenticated");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil saat unauthenticated",
+  );
   assert.equal(getStatus(), 401);
   assert.equal(getJson()?.success, false);
 });
@@ -97,7 +102,11 @@ test("Security: requireSelfOrOwner menolak Pengguna A yang mencoba melihat/mengu
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil saat mengakses data user lain");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil saat mengakses data user lain",
+  );
   assert.equal(getStatus(), 403, "Harus mengembalikan HTTP 403 Forbidden");
   assert.equal(getJson()?.success, false);
   assert.match(getJson()?.error, /Akses ditolak/i);
@@ -116,7 +125,11 @@ test("Security: requireSelfOrOwner mengizinkan Pengguna A melihat/mengubah datan
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, true, "next() harus dipanggil saat user mengakses datanya sendiri");
+  assert.equal(
+    nextCalled,
+    true,
+    "next() harus dipanggil saat user mengakses datanya sendiri",
+  );
   assert.equal(getStatus(), 200);
   assert.equal(req.targetUserId, "111111111111111111");
 });
@@ -170,7 +183,13 @@ test("Security: requireGuildManager menolak request tanpa parameter guildId (HTT
 test("Security: requireGuildManager menolak scope guild current yang tidak terverifikasi", () => {
   const user = {
     id: "123",
-    guilds: [{ id: "123456789012345678", permissions: String(MANAGE_GUILD), owner: false }],
+    guilds: [
+      {
+        id: "123456789012345678",
+        permissions: String(MANAGE_GUILD),
+        owner: false,
+      },
+    ],
   };
   const { req, res, getStatus, getJson } = createMockReqRes({
     user,
@@ -178,7 +197,9 @@ test("Security: requireGuildManager menolak scope guild current yang tidak terve
   });
   let nextCalled = false;
 
-  requireGuildManager(req, res, () => { nextCalled = true; });
+  requireGuildManager(req, res, () => {
+    nextCalled = true;
+  });
 
   assert.equal(nextCalled, false);
   assert.equal(getStatus(), 400);
@@ -205,9 +226,7 @@ test("Security: requireGuildManager menolak format guildId bukan snowflake 17-20
 test("Security: requireGuildManager menolak pengguna yang tidak memiliki izin MANAGE_GUILD pada server target (HTTP 403)", () => {
   const user = {
     id: "123",
-    guilds: [
-      { id: "123456789012345678", permissions: "0", owner: false },
-    ],
+    guilds: [{ id: "123456789012345678", permissions: "0", owner: false }],
   };
 
   const { req, res, getStatus, getJson } = createMockReqRes({
@@ -229,7 +248,11 @@ test("Security: requireGuildManager mengizinkan pengguna dengan izin MANAGE_GUIL
   const user = {
     id: "123",
     guilds: [
-      { id: "123456789012345678", permissions: String(MANAGE_GUILD), owner: false },
+      {
+        id: "123456789012345678",
+        permissions: String(MANAGE_GUILD),
+        owner: false,
+      },
     ],
   };
 
@@ -342,7 +365,11 @@ test("Security M2: POST /api/music/:action menolak akses tanpa autentikasi (HTTP
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil untuk user yang belum login");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil untuk user yang belum login",
+  );
   assert.equal(getStatus(), 401, "Harus mengembalikan HTTP 401 Unauthorized");
   assert.equal(getJson()?.success, false);
 });
@@ -399,7 +426,10 @@ test("Security M2: POST /api/inventory/action tidak dapat di-bypass dengan ?prev
       layer.route.path === "/api/inventory/action" &&
       layer.route.methods.post,
   );
-  assert.ok(inventoryActionRoute, "Route POST /api/inventory/action harus terdaftar");
+  assert.ok(
+    inventoryActionRoute,
+    "Route POST /api/inventory/action harus terdaftar",
+  );
 
   // Penyerang mencoba bypass auth dengan parameter ?preview=1 pada POST
   const { req, res, getStatus, getJson } = createMockReqRes({
@@ -415,7 +445,11 @@ test("Security M2: POST /api/inventory/action tidak dapat di-bypass dengan ?prev
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil saat bypass preview dicoba pada POST");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil saat bypass preview dicoba pada POST",
+  );
   assert.equal(getStatus(), 401, "Harus menolak akses dengan HTTP 401");
   assert.equal(getJson()?.success, false);
 });

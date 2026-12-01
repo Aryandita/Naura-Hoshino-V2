@@ -246,7 +246,11 @@ Api tungku menerangi wajahnya yang biasanya keras, memperlihatkan sisi lembut ya
 
     for (const backstory of npcBackstories.levels) {
       if (npcData.relationshipLevel >= backstory.level) {
-        const isUnlocked = await this.isBackstoryUnlocked(userId, npcId, backstory.level);
+        const isUnlocked = await this.isBackstoryUnlocked(
+          userId,
+          npcId,
+          backstory.level,
+        );
         available.push({
           ...backstory,
           isUnlocked,
@@ -265,9 +269,11 @@ Api tungku menerangi wajahnya yang biasanya keras, memperlihatkan sisi lembut ya
     if (!backstory) return false;
 
     const wasUnlocked = await this.unlockBackstory(userId, npcId, newLevel);
-    
+
     if (wasUnlocked) {
-      logger.info(`[Backstory] Unlocked "${backstory.title}" for user ${userId} - NPC ${npcId}`);
+      logger.info(
+        `[Backstory] Unlocked "${backstory.title}" for user ${userId} - NPC ${npcId}`,
+      );
     }
 
     return wasUnlocked;
@@ -301,7 +307,10 @@ Api tungku menerangi wajahnya yang biasanya keras, memperlihatkan sisi lembut ya
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[Backstory:DynamicDialogue] Error for NPC ${npcId}:`, error);
+      logger.error(
+        `[Backstory:DynamicDialogue] Error for NPC ${npcId}:`,
+        error,
+      );
       return {
         npcId,
         npcName: npcId,

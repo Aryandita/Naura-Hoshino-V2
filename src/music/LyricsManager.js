@@ -61,16 +61,23 @@ class LyricsManager {
     if (env.MUSIXMATCH_API_KEY) {
       try {
         const mmUrl = `https://api.musixmatch.com/ws/1.1/matcher.lyrics.get?apikey=${encodeURIComponent(env.MUSIXMATCH_API_KEY)}&q_track=${encodeURIComponent(cleanTitle)}&q_artist=${encodeURIComponent(cleanArtist)}`;
-        const mmRes = await axios.get(mmUrl, { timeout: 4000 }).catch(() => null);
+        const mmRes = await axios
+          .get(mmUrl, { timeout: 4000 })
+          .catch(() => null);
         const mmBody = mmRes?.data?.message?.body?.lyrics?.lyrics_body;
         if (mmBody && typeof mmBody === "string") {
-          const cleanedMm = mmBody.split("******* This Lyrics is NOT for Commercial use *******")[0].trim();
+          const cleanedMm = mmBody
+            .split("******* This Lyrics is NOT for Commercial use *******")[0]
+            .trim();
           if (cleanedMm) {
             result = { type: "plain", provider: "musixmatch", data: cleanedMm };
           }
         }
       } catch (e) {
-        logger.debug("[LyricsManager:fetchLyricsData] Musixmatch error: " + (e?.message || e));
+        logger.debug(
+          "[LyricsManager:fetchLyricsData] Musixmatch error: " +
+            (e?.message || e),
+        );
       }
     }
 
@@ -89,11 +96,18 @@ class LyricsManager {
             data: this.parseLRC(response.data.syncedLyrics),
           };
         } else if (!result && response.data.plainLyrics) {
-          result = { type: "plain", provider: "lrclib", data: response.data.plainLyrics };
+          result = {
+            type: "plain",
+            provider: "lrclib",
+            data: response.data.plainLyrics,
+          };
         }
       }
     } catch (error) {
-      logger.debug("[LyricsManager:fetchLyricsData] Operasi audio/voice gagal: " + (error?.message || error));
+      logger.debug(
+        "[LyricsManager:fetchLyricsData] Operasi audio/voice gagal: " +
+          (error?.message || error),
+      );
     }
 
     if (!result) {
@@ -102,7 +116,10 @@ class LyricsManager {
         const nplLyrics = await lyricsFinder(cleanArtist, cleanTitle);
         if (nplLyrics) result = { type: "plain", data: nplLyrics };
       } catch (e) {
-        logger.debug("[LyricsManager:fetchLyricsData] Operasi audio/voice gagal: " + (e?.message || e));
+        logger.debug(
+          "[LyricsManager:fetchLyricsData] Operasi audio/voice gagal: " +
+            (e?.message || e),
+        );
       }
     }
 
@@ -118,7 +135,10 @@ class LyricsManager {
         if (aiText && aiText !== "NOT_FOUND")
           result = { type: "plain", data: aiText };
       } catch (e) {
-        logger.debug("[LyricsManager:fetchLyricsData] Operasi audio/voice gagal: " + (e?.message || e));
+        logger.debug(
+          "[LyricsManager:fetchLyricsData] Operasi audio/voice gagal: " +
+            (e?.message || e),
+        );
       }
     }
 
@@ -153,15 +173,24 @@ class LyricsManager {
 
   // Progress bar ala timeline Spotify
   renderProgressBar(currentMs, totalMs, barLength = 14) {
-    const cur = typeof currentMs === "number" && isFinite(currentMs) ? Math.max(0, currentMs) : 0;
-    const tot = typeof totalMs === "number" && isFinite(totalMs) && totalMs > 0 ? totalMs : 0;
+    const cur =
+      typeof currentMs === "number" && isFinite(currentMs)
+        ? Math.max(0, currentMs)
+        : 0;
+    const tot =
+      typeof totalMs === "number" && isFinite(totalMs) && totalMs > 0
+        ? totalMs
+        : 0;
 
     if (tot === 0) {
       return `${this.formatDur(cur)} ━━━━🟢━━━━ 0:00`;
     }
 
     const progress = Math.min(Math.max(cur / tot, 0), 1);
-    const activeIndex = Math.min(Math.floor(progress * barLength), barLength - 1);
+    const activeIndex = Math.min(
+      Math.floor(progress * barLength),
+      barLength - 1,
+    );
     let bar = "";
     for (let i = 0; i < barLength; i++) {
       if (i === activeIndex) {
@@ -182,7 +211,9 @@ class LyricsManager {
     const lyricsObj = await this.fetchLyricsData(track);
 
     if (!lyricsObj) {
-      const { buildErrorContainerV2 } = require("../utils/NauraContainerBuilder");
+      const {
+        buildErrorContainerV2,
+      } = require("../utils/NauraContainerBuilder");
       const errPayload = buildErrorContainerV2({
         interaction,
         title: "Lirik Tidak Ditemukan",
@@ -353,7 +384,10 @@ class LyricsManager {
             .setStyle(ButtonStyle.Danger),
         );
 
-      const timeline = this.renderProgressBar(player.position || 0, track.info.length);
+      const timeline = this.renderProgressBar(
+        player.position || 0,
+        track.info.length,
+      );
       const standbyDescription = [
         `### 🟢 Spotify Live Lyrics: [${track.info.title}](${track.info.uri})`,
         `> 👤 **Artis:** \`${track.info.author}\` • 💿 **Sumber:** \`${track.info.originalSource || "Spotify"}\``,
@@ -389,7 +423,10 @@ class LyricsManager {
       player.lyricsMessageId = targetMsg?.id || null;
 
       // 4. Pasang collector interaktif tombol Spotify (15 menit)
-      if (targetMsg && typeof targetMsg.createMessageComponentCollector === "function") {
+      if (
+        targetMsg &&
+        typeof targetMsg.createMessageComponentCollector === "function"
+      ) {
         const collector = targetMsg.createMessageComponentCollector({
           time: 15 * 60 * 1000,
         });
@@ -397,7 +434,8 @@ class LyricsManager {
         collector.on("collect", async (btn) => {
           if (btn.user.id !== interaction.user.id) {
             return btn.reply({
-              content: "❌ Hanya pengguna yang meminta lirik yang dapat mengontrol tampilan ini.",
+              content:
+                "❌ Hanya pengguna yang meminta lirik yang dapat mengontrol tampilan ini.",
               flags: MessageFlags.Ephemeral,
             });
           }
@@ -405,16 +443,18 @@ class LyricsManager {
           if (btn.customId === "lyrics_live_stop") {
             this.clearLyrics(player.guildId);
             collector.stop("user_closed");
-            return btn.update(
-              buildContainerV2({
-                accentColorHex: "#6B7280",
-                authorName: "SPOTIFY LIVE LYRICS",
-                iconURL: interaction.client.user.displayAvatarURL(),
-                title: "⏹️ Sesi Lirik Ditutup",
-                description: `Tampilan Spotify Live Lyrics untuk lagu **${track.info.title}** telah dihentikan.`,
-                footerText: ui.getFooter("music"),
-              }),
-            ).catch(() => {});
+            return btn
+              .update(
+                buildContainerV2({
+                  accentColorHex: "#6B7280",
+                  authorName: "SPOTIFY LIVE LYRICS",
+                  iconURL: interaction.client.user.displayAvatarURL(),
+                  title: "⏹️ Sesi Lirik Ditutup",
+                  description: `Tampilan Spotify Live Lyrics untuk lagu **${track.info.title}** telah dihentikan.`,
+                  footerText: ui.getFooter("music"),
+                }),
+              )
+              .catch(() => {});
           }
 
           if (btn.customId === "lyrics_live_full") {
@@ -481,7 +521,10 @@ class LyricsManager {
             }
           }
 
-          const currentTimeline = this.renderProgressBar(currentPos, track.info.length);
+          const currentTimeline = this.renderProgressBar(
+            currentPos,
+            track.info.length,
+          );
           const lyricsDescription = [
             `### 🟢 Spotify Live Lyrics: [${track.info.title}](${track.info.uri})`,
             `> 👤 **Artis:** \`${track.info.author}\` • 💿 **Sumber:** \`${track.info.originalSource || "Spotify"}\``,
@@ -511,7 +554,10 @@ class LyricsManager {
           const timeout = setTimeout(update, Math.max(nextTime, 500));
           this.lyricsCache.set(player.guildId, { timeout });
         } else {
-          const currentTimeline = this.renderProgressBar(currentPos, track.info.length);
+          const currentTimeline = this.renderProgressBar(
+            currentPos,
+            track.info.length,
+          );
           const currentStandby = [
             `### 🟢 Spotify Live Lyrics: [${track.info.title}](${track.info.uri})`,
             `> 👤 **Artis:** \`${track.info.author}\` • 💿 **Sumber:** \`${track.info.originalSource || "Spotify"}\``,

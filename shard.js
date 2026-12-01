@@ -48,7 +48,9 @@ function checkAllChildrenDead(source = "unknown") {
   const children = (manager && (manager.clusters || manager.shards)) || null;
   if (!children || children.size === 0) {
     if (shutdownWatchdog) clearTimeout(shutdownWatchdog);
-    logger.success("[MANAGER] Tidak ada worker atau shard aktif. Manager keluar.");
+    logger.success(
+      "[MANAGER] Tidak ada worker atau shard aktif. Manager keluar.",
+    );
     process.exit(0);
     return;
   }
@@ -150,11 +152,19 @@ if (useClustering) {
 
     cluster.on("message", (msg) => {
       if (msg?.type === "MANAGER_SHUTDOWN") {
-        logger.system(`[CLUSTERING] Menerima sinyal MANAGER_SHUTDOWN dari Cluster #${cluster.id}.`);
+        logger.system(
+          `[CLUSTERING] Menerima sinyal MANAGER_SHUTDOWN dari Cluster #${cluster.id}.`,
+        );
         handleManagerShutdown(cluster.id);
       } else if (msg?.type === "MANAGER_RESTART") {
-        logger.system(`[CLUSTERING] Menerima sinyal MANAGER_RESTART dari Cluster #${cluster.id}. Merestart cluster...`);
-        cluster.respawn().catch((err) => logger.error("[CLUSTERING] Gagal respawn cluster:", err));
+        logger.system(
+          `[CLUSTERING] Menerima sinyal MANAGER_RESTART dari Cluster #${cluster.id}. Merestart cluster...`,
+        );
+        cluster
+          .respawn()
+          .catch((err) =>
+            logger.error("[CLUSTERING] Gagal respawn cluster:", err),
+          );
       } else if (msg?.type === "MAINTENANCE_SYNC") {
         if (manager.clusters) {
           manager.clusters.forEach((c) => {
@@ -229,11 +239,17 @@ if (useClustering) {
 
     shard.on("message", (msg) => {
       if (msg?.type === "MANAGER_SHUTDOWN") {
-        logger.system(`[SHARDING] Menerima sinyal MANAGER_SHUTDOWN dari Shard #${shard.id}.`);
+        logger.system(
+          `[SHARDING] Menerima sinyal MANAGER_SHUTDOWN dari Shard #${shard.id}.`,
+        );
         handleManagerShutdown(shard.id);
       } else if (msg?.type === "MANAGER_RESTART") {
-        logger.system(`[SHARDING] Menerima sinyal MANAGER_RESTART dari Shard #${shard.id}. Merestart shard...`);
-        shard.respawn().catch((err) => logger.error("[SHARDING] Gagal respawn shard:", err));
+        logger.system(
+          `[SHARDING] Menerima sinyal MANAGER_RESTART dari Shard #${shard.id}. Merestart shard...`,
+        );
+        shard
+          .respawn()
+          .catch((err) => logger.error("[SHARDING] Gagal respawn shard:", err));
       } else if (msg?.type === "MAINTENANCE_SYNC") {
         if (manager.shards) {
           manager.shards.forEach((s) => {

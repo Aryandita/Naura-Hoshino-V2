@@ -1,16 +1,18 @@
 "use strict";
 
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} = require("discord.js");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const cacheManager = require("../../../src/managers/cacheManager");
-const { safeParseInventory } = require("../../../src/survival/engines/inventoryHelper");
-const { renderOnboardingPrompt } = require("../../../src/survival/engines/playerOnboardingEngine");
+const {
+  safeParseInventory,
+} = require("../../../src/survival/engines/inventoryHelper");
+const {
+  renderOnboardingPrompt,
+} = require("../../../src/survival/engines/playerOnboardingEngine");
 const { logger } = require("../../../src/managers/logger");
 
 module.exports = {
@@ -26,12 +28,15 @@ module.exports = {
       // 1. Verifikasi registrasi pemain
       const profile = await cacheManager.getUserProfile(userId);
       const inv = safeParseInventory(profile?.inventory);
-      const hasStarted = inv.some((item) => item && item.id === "survival_started");
+      const hasStarted = inv.some(
+        (item) => item && item.id === "survival_started",
+      );
 
       if (!hasStarted) {
-        const lang = typeof interaction.fetchLang === "function"
-          ? await interaction.fetchLang()
-          : interaction.localeLang || "id";
+        const lang =
+          typeof interaction.fetchLang === "function"
+            ? await interaction.fetchLang()
+            : interaction.localeLang || "id";
         const onboardingPayload = renderOnboardingPrompt(user, lang);
         return interaction.editReply(onboardingPayload);
       }
@@ -131,4 +136,3 @@ module.exports = {
     }
   },
 };
-

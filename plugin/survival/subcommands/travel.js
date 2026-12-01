@@ -3,7 +3,7 @@
 /**
  * @module travel
  * @description Subcommand /survival travel - Perpindahan lokasi dengan biaya stamina dan waktu perjalanan.
- * 
+ *
  * Fitur Utama:
  * - Location selector UI
  * - Travel cost calculation
@@ -74,7 +74,6 @@ const LOCATION_NAMES = {
   tambang: "Tambang Desa Sukamaju",
   laut: "Pesisir Sukamaju",
 };
-
 
 function e(name, fallback) {
   return ui.getEmoji(name) || fallback;
@@ -176,13 +175,20 @@ module.exports = {
     let storyText = "";
     if (locationStoryEvent && locationStoryEvent.type === "location_event") {
       storyText = `\n\n${e("edu_word", "📖")} **${locationStoryEvent.scene.speakerName || "Story Event"}**\n${locationStoryEvent.scene.dialogText}`;
-    } else if (firstVisitTrigger && firstVisitTrigger.type === "exploration_note") {
+    } else if (
+      firstVisitTrigger &&
+      firstVisitTrigger.type === "exploration_note"
+    ) {
       storyText = `\n\n${e("ai_sparkle", "✨")} ${firstVisitTrigger.message}`;
     }
 
     let encounterText = "";
     const npcPerksEngine = require("../../../src/survival/engines/npcPerksEngine");
-    const effectiveBanditChance = await npcPerksEngine.applyPassiveBonus(user.id, "bandit_chance", BANDIT_CHANCE);
+    const effectiveBanditChance = await npcPerksEngine.applyPassiveBonus(
+      user.id,
+      "bandit_chance",
+      BANDIT_CHANCE,
+    );
 
     if (!timeUpdate.passedOut && Math.random() < effectiveBanditChance) {
       if (Math.random() < 0.5) {
@@ -244,7 +250,6 @@ module.exports = {
         `Kamu kelelahan atau melanggar jam malam, lalu dilarikan ke **${timeUpdate.clinic}** dan dipulangkan ke desa. Biaya medisnya ${currency.format(currency.FRAGMENT, timeUpdate.penalty)}. Naura sedih lihat kamu begini, tolong jaga kesehatanmu.`,
       );
     }
-
 
     const background = findBackground(
       normalizedTarget === "academy" ? "kota" : normalizedTarget,
@@ -337,7 +342,10 @@ module.exports = {
           luck: survival.luck || 1,
         });
       } catch (error) {
-        logger.error("[travel:execute] Alur gameplay gagal: " + (error?.message || error), error);
+        logger.error(
+          "[travel:execute] Alur gameplay gagal: " + (error?.message || error),
+          error,
+        );
       }
     });
 

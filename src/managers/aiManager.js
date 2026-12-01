@@ -229,10 +229,16 @@ class AIManager {
             (a) => a.contentType && a.contentType.startsWith("image/"),
           );
         } catch (e) {
-          if (e?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)) {
+          if (
+            e?.code &&
+            [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)
+          ) {
             // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
           } else {
-            logger.debug("[aiManager:_executeMessage] Pemanggilan Discord API gagal: " + (e?.message || e));
+            logger.debug(
+              "[aiManager:_executeMessage] Pemanggilan Discord API gagal: " +
+                (e?.message || e),
+            );
           }
         }
       }
@@ -345,7 +351,10 @@ Jawablah dalam bahasa Indonesia kasual.`;
             );
             if (kbContext) systemPrompt += `\n${kbContext}`;
           } catch (e) {
-            logger.debug("[aiManager:_executeMessage] Subrutin AI atau memori gagal: " + (e?.message || e));
+            logger.debug(
+              "[aiManager:_executeMessage] Subrutin AI atau memori gagal: " +
+                (e?.message || e),
+            );
           }
         }
 
@@ -354,7 +363,10 @@ Jawablah dalam bahasa Indonesia kasual.`;
             label: "[Ollama Error] Fallback ke Groq:",
             run: async () => {
               // 1. OLLAMA LOKAL (UTAMA)
-              const ollamaSession = (await this.getMemory(userId, "ollama")) || {
+              const ollamaSession = (await this.getMemory(
+                userId,
+                "ollama",
+              )) || {
                 history: [],
               };
               const apiMessages = [
@@ -403,7 +415,9 @@ Jawablah dalam bahasa Indonesia kasual.`;
               });
               const textResponse = await response.text();
               if (!response.ok)
-                throw new ExternalAPIError(`Groq API error: HTTP ${response.status}`);
+                throw new ExternalAPIError(
+                  `Groq API error: HTTP ${response.status}`,
+                );
               const data = JSON.parse(textResponse);
               responseText = data.choices[0].message.content;
               groqSession.history.push({ role: "user", content: prompt });
@@ -556,7 +570,10 @@ Jawablah dalam bahasa Indonesia kasual.`;
         const AIMemory = require("../ai/aiMemory");
         AIMemory.extractAndSave(userId, prompt, responseText).catch(() => {});
       } catch (memErr) {
-        logger.debug("[aiManager:_executeMessage] Subrutin AI atau memori gagal: " + (memErr?.message || memErr));
+        logger.debug(
+          "[aiManager:_executeMessage] Subrutin AI atau memori gagal: " +
+            (memErr?.message || memErr),
+        );
       }
     } catch (error) {
       logger.error("\x1b[31m[AI ERROR]\x1b[0m Gagal merespons:", error);
@@ -788,15 +805,15 @@ Jawablah dalam bahasa Indonesia kasual.`;
     mode = "general",
     authorName = "Sahabat",
   }) {
+    if (!Buffer.isBuffer(imageBuffer) || imageBuffer.length === 0) {
+      throw new ValidationError("Buffer gambar tidak valid atau kosong.");
+    }
+
     const visionClient = this.getGenAI();
     if (!visionClient) {
       throw new ValidationError(
-        "Kunci GEMINI_API_KEY belum dikonfigurasi. Fitur Vision AI tidak aktif."
+        "Kunci GEMINI_API_KEY belum dikonfigurasi. Fitur Vision AI tidak aktif.",
       );
-    }
-
-    if (!imageBuffer || !Buffer.isBuffer(imageBuffer)) {
-      throw new ValidationError("Buffer gambar tidak valid atau kosong.");
     }
 
     let modeInstruction = "";
@@ -870,7 +887,7 @@ Jawablah dalam bahasa Indonesia kasual.`;
       } catch (err) {
         lastError = err;
         logger.warn(
-          `[AI Vision] Model ${modelName} gagal (${err.message}). Mencoba model alternatif...`
+          `[AI Vision] Model ${modelName} gagal (${err.message}). Mencoba model alternatif...`,
         );
       }
     }
@@ -878,7 +895,7 @@ Jawablah dalam bahasa Indonesia kasual.`;
     throw new ExternalAPIError(
       lastError
         ? `Gagal menganalisis gambar: ${lastError.message}`
-        : "AI tidak mengembalikan teks respons."
+        : "AI tidak mengembalikan teks respons.",
     );
   }
 }

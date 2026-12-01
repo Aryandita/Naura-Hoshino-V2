@@ -19,11 +19,11 @@ test("logger: parseErrorOrigin correctly extracts file, line, and function", () 
   assert.match(
     origin,
     /src\/managers\/logger\.test\.js:\d+:\d+/,
-    "Origin should pinpoint logger.test.js with line and col"
+    "Origin should pinpoint logger.test.js with line and col",
   );
   assert.ok(
     origin.includes("sampleFailingFunction"),
-    "Origin should identify the function name"
+    "Origin should identify the function name",
   );
 });
 
@@ -39,29 +39,32 @@ test("logger: ensures logs directory is created lazily on error logging", () => 
   });
 
   // Pastikan folder logs dan file log harian terbentuk
-  assert.ok(fs.existsSync(logsDir), "Folder logs harus dibuat secara lazy saat ada error");
+  assert.ok(
+    fs.existsSync(logsDir),
+    "Folder logs harus dibuat secara lazy saat ada error",
+  );
   assert.ok(
     fs.existsSync(expectedLogFile),
-    `File log harian ${expectedLogFile} harus terbentuk`
+    `File log harian ${expectedLogFile} harus terbentuk`,
   );
 
   // Baca isi file log dan periksa kontennya
   const content = fs.readFileSync(expectedLogFile, "utf8");
   assert.ok(
     content.includes("Unit Test Failure Simulation"),
-    "File log harus memuat pesan error"
+    "File log harus memuat pesan error",
   );
   assert.ok(
     content.includes("Testing lazy error log file generation"),
-    "File log harus memuat detail error"
+    "File log harus memuat detail error",
   );
   assert.ok(
     content.includes("src/managers/logger.test.js"),
-    "File log harus memuat origin file sumber error"
+    "File log harus memuat origin file sumber error",
   );
   assert.ok(
     content.includes("logger.test.js"),
-    "File log harus memuat context yang diberikan"
+    "File log harus memuat context yang diberikan",
   );
 
   // Bersihkan log pengujian
@@ -82,20 +85,26 @@ test("logger: centralized naura.log contains ASCII Art session header and all le
   logger.music("Centralized Log: Music audio test");
   logger.db("Centralized Log: Database query test");
   logger.debug("Centralized Log: Debug statement test");
-  logger.error("Centralized Log: Error event test", new Error("Simulated central error"));
+  logger.error(
+    "Centralized Log: Error event test",
+    new Error("Simulated central error"),
+  );
 
-  assert.ok(fs.existsSync(centralFile), "File naura.log harus terbentuk di folder logs");
+  assert.ok(
+    fs.existsSync(centralFile),
+    "File naura.log harus terbentuk di folder logs",
+  );
 
   const content = fs.readFileSync(centralFile, "utf8");
 
   // Periksa keberadaan ASCII Art banner
   assert.ok(
     content.includes("NAURA HOSHINO"),
-    "File log terpusat harus memuat ASCII Art banner 'NAURA HOSHINO'"
+    "File log terpusat harus memuat ASCII Art banner 'NAURA HOSHINO'",
   );
   assert.ok(
     content.includes("CENTRALIZED SYSTEM LOG"),
-    "File log terpusat harus memuat sub-judul 'CENTRALIZED SYSTEM LOG'"
+    "File log terpusat harus memuat sub-judul 'CENTRALIZED SYSTEM LOG'",
   );
 
   // Periksa seluruh level log tercatat di file terpusat
@@ -116,10 +125,16 @@ test("logger: centralized naura.log contains ASCII Art session header and all le
   assert.ok(stats.warnCount >= 1, "warnCount harus minimal 1");
 
   const errorLogs = logger.readLogs({ level: "ERROR" });
-  assert.ok(errorLogs.length >= 1, "readLogs({ level: 'ERROR' }) harus mengembalikan entri error");
+  assert.ok(
+    errorLogs.length >= 1,
+    "readLogs({ level: 'ERROR' }) harus mengembalikan entri error",
+  );
 
   const searchLogs = logger.readLogs({ search: "Music audio test" });
-  assert.ok(searchLogs.length >= 1, "readLogs({ search }) harus menemukan entri yang sesuai");
+  assert.ok(
+    searchLogs.length >= 1,
+    "readLogs({ search }) harus menemukan entri yang sesuai",
+  );
 
   // Bersihkan log pengujian
   try {

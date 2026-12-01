@@ -1,6 +1,11 @@
 "use strict";
 
-const { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const {
+  MessageFlags,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+} = require("discord.js");
 const languageManager = require("../../managers/languageManager");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const ui = require("../../config/ui");
@@ -24,7 +29,10 @@ module.exports = [
       } else if (customId === "btn_lang_id") {
         targetLang = "id";
       } else if (customId === "btn_lang_toggle") {
-        const currentLang = await languageManager.getUserLanguage(userId, interaction.guildId);
+        const currentLang = await languageManager.getUserLanguage(
+          userId,
+          interaction.guildId,
+        );
         const order = ["id", "en", "ja", "es"];
         const idx = order.indexOf(currentLang);
         targetLang = order[(idx + 1) % order.length];
@@ -58,7 +66,9 @@ module.exports = [
           new ButtonBuilder()
             .setCustomId(`btn_lang_${b.id}`)
             .setLabel(b.label)
-            .setStyle(targetLang === b.id ? ButtonStyle.Primary : ButtonStyle.Secondary)
+            .setStyle(
+              targetLang === b.id ? ButtonStyle.Primary : ButtonStyle.Secondary,
+            )
             .setDisabled(targetLang === b.id),
         ),
       );

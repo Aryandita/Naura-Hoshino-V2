@@ -5,7 +5,11 @@ const router = express.Router();
 const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
-const { requireApiLogin, canManageGuild, isOwner } = require("../middleware/auth");
+const {
+  requireApiLogin,
+  canManageGuild,
+  isOwner,
+} = require("../middleware/auth");
 const UserTicket = require("../../src/models/UserTicket");
 const TicketTranscript = require("../../src/models/mongo/TicketTranscript");
 
@@ -31,7 +35,10 @@ module.exports = (client) => {
     try {
       const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
       const statusFilter = req.query.status || "all";
-      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
+      const limit = Math.min(
+        Math.max(parseInt(req.query.limit, 10) || 50, 1),
+        100,
+      );
 
       const allTickets = [];
       const ticketMap = new Map();
@@ -146,8 +153,7 @@ module.exports = (client) => {
               guildId: t.guildId,
               guildName: guildObj ? guildObj.name : "Server Komunitas",
               userId: t.userId,
-              userName:
-                userObj?.username || `User_${t.userId.slice(-4)}`,
+              userName: userObj?.username || `User_${t.userId.slice(-4)}`,
               userAvatar:
                 userObj?.displayAvatarURL?.() || "/assets/core/avatar.png",
               topic: t.topic || "Tiket Dukungan",
@@ -171,21 +177,31 @@ module.exports = (client) => {
       }
 
       // Filter tiket berdasarkan hak akses pengguna resmi
-      const isAuth = typeof req.isAuthenticated === "function" && req.isAuthenticated() && req.user;
+      const isAuth =
+        typeof req.isAuthenticated === "function" &&
+        req.isAuthenticated() &&
+        req.user;
       let filteredTickets = [];
       if (isAuth) {
-        filteredTickets = allTickets.filter((t) => canAccessTicket(req.user, t));
+        filteredTickets = allTickets.filter((t) =>
+          canAccessTicket(req.user, t),
+        );
       } else {
         return res.status(401).json({
           success: false,
-          error: "Autentikasi akun Discord resmi diperlukan untuk melihat tiket dukungan.",
+          error:
+            "Autentikasi akun Discord resmi diperlukan untuk melihat tiket dukungan.",
         });
       }
 
       // Hitung ringkasan statistik dari tiket yang berhak diakses
       const totalCount = filteredTickets.length;
-      const openCount = filteredTickets.filter((t) => t.status === "open").length;
-      const closedCount = filteredTickets.filter((t) => t.status === "closed").length;
+      const openCount = filteredTickets.filter(
+        (t) => t.status === "open",
+      ).length;
+      const closedCount = filteredTickets.filter(
+        (t) => t.status === "closed",
+      ).length;
       const tribunalCount = filteredTickets.filter(
         (t) =>
           t.category?.toLowerCase?.().includes("tribunal") ||
@@ -280,8 +296,7 @@ module.exports = (client) => {
             guildId: sqlTicket.guildId,
             guildName: guildObj ? guildObj.name : "Server Komunitas",
             userId: sqlTicket.userId,
-            userName:
-              userObj?.username || `User_${sqlTicket.userId.slice(-4)}`,
+            userName: userObj?.username || `User_${sqlTicket.userId.slice(-4)}`,
             userAvatar:
               userObj?.displayAvatarURL?.() || "/assets/core/avatar.png",
             topic: sqlTicket.topic || "Tiket Dukungan",
@@ -289,7 +304,8 @@ module.exports = (client) => {
             status: sqlTicket.status || "open",
             closeReason: "",
             createdAt: sqlTicket.createdAt,
-            closedAt: sqlTicket.status === "closed" ? sqlTicket.updatedAt : null,
+            closedAt:
+              sqlTicket.status === "closed" ? sqlTicket.updatedAt : null,
             totalMessages: 0,
             messages: [],
           };
@@ -302,7 +318,10 @@ module.exports = (client) => {
 
       // Validasi hak akses tiket (Anti-IDOR)
       if (!canAccessTicket(req.user, ticketData)) {
-        return res.status(403).json({ error: "Akses ditolak: Kamu tidak memiliki izin untuk melihat tiket ini." });
+        return res.status(403).json({
+          error:
+            "Akses ditolak: Kamu tidak memiliki izin untuk melihat tiket ini.",
+        });
       }
 
       res.json({ success: true, ticket: ticketData });
@@ -315,143 +334,170 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Mengirim balasan ke tiket (Staf Dashboard / Pemilik Tiket)
   // ------------------------------------------------------------------
-  router.post("/api/tickets/:ticketId/reply", requireApiLogin, async (req, res) => {
-    try {
-      const { ticketId } = req.params;
-      const { content } = req.body || {};
-
-      if (!content || typeof content !== "string" || !content.trim()) {
-        return res.status(400).json({ error: "Isi balasan tidak boleh kosong." });
-      }
-
-      // Validasi izin akses tiket
-      let targetTicket = null;
-      if (mongoose.connection.readyState === 1) {
-        targetTicket = await TicketTranscript.findOne({ ticketId }).lean().catch(() => null);
-      }
-      if (!targetTicket) {
-        targetTicket = await UserTicket.findOne({ where: { ticketId } }).catch(() => null);
-      }
-      if (!targetTicket) {
-        return res.status(404).json({ error: "Tiket tidak ditemukan." });
-      }
-      if (!canAccessTicket(req.user, targetTicket)) {
-        return res.status(403).json({ error: "Akses ditolak: Kamu tidak memiliki izin untuk membalas tiket ini." });
-      }
-
-      const cleanContent = content.trim().slice(0, 2000);
-      const staffUser = req.user;
-      const staffTag = staffUser.username || "Staff";
-      const staffAvatar = staffUser.avatar
-        ? `https://cdn.discordapp.com/avatars/${staffUser.id}/${staffUser.avatar}.png`
-        : "/assets/core/avatar.png";
-
-      const newMsg = {
-        messageId: "web_" + Date.now().toString(36),
-        authorId: staffUser.id,
-        authorTag: staffTag,
-        authorAvatar: staffAvatar,
-        content: cleanContent,
-        timestamp: new Date(),
-      };
-
-      // 1. Simpan ke MongoDB jika tersedia
-      if (mongoose.connection.readyState === 1) {
-        try {
-          await TicketTranscript.findOneAndUpdate(
-            { ticketId },
-            {
-              $push: { messages: newMsg },
-              $inc: { totalMessages: 1 },
-            },
-          );
-        } catch (mErr) {
-          console.warn("[API TICKETS REPLY] Gagal simpan ke MongoDB:", mErr.message);
-        }
-      }
-
-      // 2. Teruskan pesan ke Discord Channel tiket jika channel masih aktif
+  router.post(
+    "/api/tickets/:ticketId/reply",
+    requireApiLogin,
+    async (req, res) => {
       try {
-        const channel = client?.channels?.cache?.get(ticketId);
-        if (channel && typeof channel.send === "function") {
-          await channel.send({
-            content: `💬 **[Dashboard Staf - ${staffTag}]:** ${cleanContent}`,
+        const { ticketId } = req.params;
+        const { content } = req.body || {};
+
+        if (!content || typeof content !== "string" || !content.trim()) {
+          return res
+            .status(400)
+            .json({ error: "Isi balasan tidak boleh kosong." });
+        }
+
+        // Validasi izin akses tiket
+        let targetTicket = null;
+        if (mongoose.connection.readyState === 1) {
+          targetTicket = await TicketTranscript.findOne({ ticketId })
+            .lean()
+            .catch(() => null);
+        }
+        if (!targetTicket) {
+          targetTicket = await UserTicket.findOne({
+            where: { ticketId },
+          }).catch(() => null);
+        }
+        if (!targetTicket) {
+          return res.status(404).json({ error: "Tiket tidak ditemukan." });
+        }
+        if (!canAccessTicket(req.user, targetTicket)) {
+          return res.status(403).json({
+            error:
+              "Akses ditolak: Kamu tidak memiliki izin untuk membalas tiket ini.",
           });
         }
-      } catch (dErr) {
-        console.warn("[API TICKETS REPLY] Saluran Discord tidak aktif:", dErr.message);
-      }
 
-      res.json({
-        success: true,
-        message: "Balasan berhasil dikirim.",
-        reply: newMsg,
-      });
-    } catch (error) {
-      console.error("[API TICKETS REPLY] Kesalahan fatal:", error);
-      res.status(500).json({ error: "Gagal mengirim balasan tiket." });
-    }
-  });
+        const cleanContent = content.trim().slice(0, 2000);
+        const staffUser = req.user;
+        const staffTag = staffUser.username || "Staff";
+        const staffAvatar = staffUser.avatar
+          ? `https://cdn.discordapp.com/avatars/${staffUser.id}/${staffUser.avatar}.png`
+          : "/assets/core/avatar.png";
+
+        const newMsg = {
+          messageId: "web_" + Date.now().toString(36),
+          authorId: staffUser.id,
+          authorTag: staffTag,
+          authorAvatar: staffAvatar,
+          content: cleanContent,
+          timestamp: new Date(),
+        };
+
+        // 1. Simpan ke MongoDB jika tersedia
+        if (mongoose.connection.readyState === 1) {
+          try {
+            await TicketTranscript.findOneAndUpdate(
+              { ticketId },
+              {
+                $push: { messages: newMsg },
+                $inc: { totalMessages: 1 },
+              },
+            );
+          } catch (mErr) {
+            console.warn(
+              "[API TICKETS REPLY] Gagal simpan ke MongoDB:",
+              mErr.message,
+            );
+          }
+        }
+
+        // 2. Teruskan pesan ke Discord Channel tiket jika channel masih aktif
+        try {
+          const channel = client?.channels?.cache?.get(ticketId);
+          if (channel && typeof channel.send === "function") {
+            await channel.send({
+              content: `💬 **[Dashboard Staf - ${staffTag}]:** ${cleanContent}`,
+            });
+          }
+        } catch (dErr) {
+          console.warn(
+            "[API TICKETS REPLY] Saluran Discord tidak aktif:",
+            dErr.message,
+          );
+        }
+
+        res.json({
+          success: true,
+          message: "Balasan berhasil dikirim.",
+          reply: newMsg,
+        });
+      } catch (error) {
+        console.error("[API TICKETS REPLY] Kesalahan fatal:", error);
+        res.status(500).json({ error: "Gagal mengirim balasan tiket." });
+      }
+    },
+  );
 
   // ------------------------------------------------------------------
   // Menutup tiket dari web dashboard
   // ------------------------------------------------------------------
-  router.post("/api/tickets/:ticketId/close", requireApiLogin, async (req, res) => {
-    try {
-      const { ticketId } = req.params;
-      const closerId = req.user.id;
-
-      // Validasi izin akses tiket
-      let targetTicket = null;
-      if (mongoose.connection.readyState === 1) {
-        targetTicket = await TicketTranscript.findOne({ ticketId }).lean().catch(() => null);
-      }
-      if (!targetTicket) {
-        targetTicket = await UserTicket.findOne({ where: { ticketId } }).catch(() => null);
-      }
-      if (!targetTicket) {
-        return res.status(404).json({ error: "Tiket tidak ditemukan." });
-      }
-      if (!canAccessTicket(req.user, targetTicket)) {
-        return res.status(403).json({ error: "Akses ditolak: Kamu tidak memiliki izin untuk menutup tiket ini." });
-      }
-
-      // 1. Update Sequelize
-      await UserTicket.update(
-        { status: "closed" },
-        { where: { ticketId } },
-      );
-
-      // 2. Update MongoDB jika terhubung
-      if (mongoose.connection.readyState === 1) {
-        try {
-          await TicketTranscript.findOneAndUpdate(
-            { ticketId },
-            {
-              closedById: closerId,
-              closedAt: new Date(),
-              closeReason: "Ditutup melalui Web Dashboard",
-            },
-          );
-        } catch (_) {}
-      }
-
-      // 3. Coba tutup di Discord
+  router.post(
+    "/api/tickets/:ticketId/close",
+    requireApiLogin,
+    async (req, res) => {
       try {
-        const channel = client?.channels?.cache?.get(ticketId);
-        if (channel && typeof channel.send === "function") {
-          await channel.send({
-            content: `🔒 **Tiket telah ditutup oleh staf via Web Dashboard.**`,
+        const { ticketId } = req.params;
+        const closerId = req.user.id;
+
+        // Validasi izin akses tiket
+        let targetTicket = null;
+        if (mongoose.connection.readyState === 1) {
+          targetTicket = await TicketTranscript.findOne({ ticketId })
+            .lean()
+            .catch(() => null);
+        }
+        if (!targetTicket) {
+          targetTicket = await UserTicket.findOne({
+            where: { ticketId },
+          }).catch(() => null);
+        }
+        if (!targetTicket) {
+          return res.status(404).json({ error: "Tiket tidak ditemukan." });
+        }
+        if (!canAccessTicket(req.user, targetTicket)) {
+          return res.status(403).json({
+            error:
+              "Akses ditolak: Kamu tidak memiliki izin untuk menutup tiket ini.",
           });
         }
-      } catch (_) {}
 
-      res.json({ success: true, message: "Tiket berhasil ditutup." });
-    } catch (error) {
-      console.error("[API TICKETS CLOSE] Kesalahan:", error);
-      res.status(500).json({ error: "Gagal menutup tiket." });
-    }
-  });
+        // 1. Update Sequelize
+        await UserTicket.update({ status: "closed" }, { where: { ticketId } });
+
+        // 2. Update MongoDB jika terhubung
+        if (mongoose.connection.readyState === 1) {
+          try {
+            await TicketTranscript.findOneAndUpdate(
+              { ticketId },
+              {
+                closedById: closerId,
+                closedAt: new Date(),
+                closeReason: "Ditutup melalui Web Dashboard",
+              },
+            );
+          } catch (_) {}
+        }
+
+        // 3. Coba tutup di Discord
+        try {
+          const channel = client?.channels?.cache?.get(ticketId);
+          if (channel && typeof channel.send === "function") {
+            await channel.send({
+              content: `🔒 **Tiket telah ditutup oleh staf via Web Dashboard.**`,
+            });
+          }
+        } catch (_) {}
+
+        res.json({ success: true, message: "Tiket berhasil ditutup." });
+      } catch (error) {
+        console.error("[API TICKETS CLOSE] Kesalahan:", error);
+        res.status(500).json({ error: "Gagal menutup tiket." });
+      }
+    },
+  );
 
   // ------------------------------------------------------------------
   // Mendapatkan semua tiket milik pengguna yang sedang login
@@ -497,11 +543,19 @@ module.exports = (client) => {
     }
 
     // Wajib login sesi Discord
-    if (typeof req.isAuthenticated !== "function" || !req.isAuthenticated() || !req.user) {
+    if (
+      typeof req.isAuthenticated !== "function" ||
+      !req.isAuthenticated() ||
+      !req.user
+    ) {
       if (req.accepts("html")) {
-        return res.redirect(`/login?redirect=${encodeURIComponent(req.originalUrl)}`);
+        return res.redirect(
+          `/login?redirect=${encodeURIComponent(req.originalUrl)}`,
+        );
       }
-      return res.status(401).json({ error: "Silakan login terlebih dahulu untuk melihat transkrip." });
+      return res.status(401).json({
+        error: "Silakan login terlebih dahulu untuk melihat transkrip.",
+      });
     }
 
     try {
@@ -528,15 +582,32 @@ module.exports = (client) => {
       if (!isTicketOwner && !isGuildManager && !isBotOwner) {
         const { logger } = require("../../src/managers/logger");
         logger.warn?.(
-          `[SECURITY AUDIT] Akses transkrip tidak sah ditolak: User ${req.user.id} mencoba mengakses transkrip milik User ${ticket.userId} (${filename})`
+          `[SECURITY AUDIT] Akses transkrip tidak sah ditolak: User ${req.user.id} mencoba mengakses transkrip milik User ${ticket.userId} (${filename})`,
         );
-        return res.status(403).send("Akses Ditolak: Kamu tidak memiliki izin untuk melihat transkrip tiket ini.");
+        return res
+          .status(403)
+          .send(
+            "Akses Ditolak: Kamu tidak memiliki izin untuk melihat transkrip tiket ini.",
+          );
       }
 
       // Cari file fisik di direktori server
       const candidatePaths = [
-        path.join(process.cwd(), "dashboard", "public", "transcripts", filename),
-        path.join(process.cwd(), "src", "dashboard", "public", "transcripts", filename),
+        path.join(
+          process.cwd(),
+          "dashboard",
+          "public",
+          "transcripts",
+          filename,
+        ),
+        path.join(
+          process.cwd(),
+          "src",
+          "dashboard",
+          "public",
+          "transcripts",
+          filename,
+        ),
         path.join(__dirname, "../public", "transcripts", filename),
       ];
 
@@ -545,7 +616,7 @@ module.exports = (client) => {
           res.setHeader("Content-Type", "text/html; charset=utf-8");
           res.setHeader(
             "Content-Security-Policy",
-            "default-src 'self' 'unsafe-inline' https://cdn.discordapp.com;"
+            "default-src 'self' 'unsafe-inline' https://cdn.discordapp.com;",
           );
           return res.sendFile(filePath);
         }

@@ -1,10 +1,20 @@
 "use strict";
 
-const { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
+const {
+  MessageFlags,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  AttachmentBuilder,
+} = require("discord.js");
 const cacheManager = require("../../managers/cacheManager");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const ui = require("../../config/ui");
-const { safeParseInventory, findItem, takeItemsAtomic } = require("../../survival/engines/inventoryHelper");
+const {
+  safeParseInventory,
+  findItem,
+  takeItemsAtomic,
+} = require("../../survival/engines/inventoryHelper");
 const UserQuest = require("../../models/UserQuest");
 const canvasWorkerPool = require("../../canvas/canvasWorkerPool");
 const { logger } = require("../../managers/logger");
@@ -16,11 +26,29 @@ const GRACE_PERIOD_MS = 48 * 60 * 60 * 1000;
 const REWARD_TABLE = [
   { day: 1, sukamajuCoins: 1000, xp: 50, scholarshipVouchers: 0, bonus: null },
   { day: 2, sukamajuCoins: 1500, xp: 75, scholarshipVouchers: 0, bonus: null },
-  { day: 3, sukamajuCoins: 2000, xp: 100, scholarshipVouchers: 0, bonus: "📦 1x Mystery Lootbox" },
+  {
+    day: 3,
+    sukamajuCoins: 2000,
+    xp: 100,
+    scholarshipVouchers: 0,
+    bonus: "📦 1x Mystery Lootbox",
+  },
   { day: 4, sukamajuCoins: 2500, xp: 150, scholarshipVouchers: 0, bonus: null },
-  { day: 5, sukamajuCoins: 3500, xp: 200, scholarshipVouchers: 1, bonus: "🎟️ 1x Voucher Beasiswa" },
+  {
+    day: 5,
+    sukamajuCoins: 3500,
+    xp: 200,
+    scholarshipVouchers: 1,
+    bonus: "🎟️ 1x Voucher Beasiswa",
+  },
   { day: 6, sukamajuCoins: 5000, xp: 250, scholarshipVouchers: 0, bonus: null },
-  { day: 7, sukamajuCoins: 10000, xp: 500, scholarshipVouchers: 3, bonus: "🌟 3x Voucher Beasiswa + 🎴 Rare Card Pack" },
+  {
+    day: 7,
+    sukamajuCoins: 10000,
+    xp: 500,
+    scholarshipVouchers: 3,
+    bonus: "🌟 3x Voucher Beasiswa + 🎴 Rare Card Pack",
+  },
 ];
 
 function getStreakCalendarCard(currentDay) {
@@ -35,19 +63,25 @@ function getStreakCalendarCard(currentDay) {
     { day: 7, label: "Day 7", reward: "Jackpot Kosmik", icon: "👑" },
   ];
 
-  const stampRow1 = days.slice(0, 4).map((d) => {
-    const isClaimed = d.day < activeIndex;
-    const isToday = d.day === activeIndex;
-    const badge = isClaimed ? "✅" : isToday ? "🔥" : "🔒";
-    return `\`[${d.label}]\` ${badge} ${d.icon} **${d.reward}**`;
-  }).join("  •  ");
+  const stampRow1 = days
+    .slice(0, 4)
+    .map((d) => {
+      const isClaimed = d.day < activeIndex;
+      const isToday = d.day === activeIndex;
+      const badge = isClaimed ? "✅" : isToday ? "🔥" : "🔒";
+      return `\`[${d.label}]\` ${badge} ${d.icon} **${d.reward}**`;
+    })
+    .join("  •  ");
 
-  const stampRow2 = days.slice(4).map((d) => {
-    const isClaimed = d.day < activeIndex;
-    const isToday = d.day === activeIndex;
-    const badge = isClaimed ? "✅" : isToday ? "🔥" : "🔒";
-    return `\`[${d.label}]\` ${badge} ${d.icon} **${d.reward}**`;
-  }).join("  •  ");
+  const stampRow2 = days
+    .slice(4)
+    .map((d) => {
+      const isClaimed = d.day < activeIndex;
+      const isToday = d.day === activeIndex;
+      const badge = isClaimed ? "✅" : isToday ? "🔥" : "🔒";
+      return `\`[${d.label}]\` ${badge} ${d.icon} **${d.reward}**`;
+    })
+    .join("  •  ");
 
   const progressPercent = Math.round((activeIndex / 7) * 100);
   const filledBars = Math.round(progressPercent / 10);
@@ -62,7 +96,13 @@ function getStreakCalendarCard(currentDay) {
   ].join("\n");
 }
 
-function buildChecklistSection({ isClaimedToday, currentStreak, questsCompleted, totalQuests, shieldCount }) {
+function buildChecklistSection({
+  isClaimedToday,
+  currentStreak,
+  questsCompleted,
+  totalQuests,
+  shieldCount,
+}) {
   const claimIcon = isClaimedToday ? "✅" : "⏳";
   const claimStatus = isClaimedToday ? "Sudah Diambil" : "Siap Diklaim";
   const questIcon = questsCompleted >= totalQuests ? "✅" : "📋";
@@ -103,176 +143,203 @@ async function handleDailyClaim(interaction) {
     const displayName = ui.ux.resolveUserName(interaction);
     const now = Date.now();
 
-  const profile = await cacheManager.getUserProfile(userId);
-  const cooldowns = profile?.cooldowns || {};
-  const lastDaily = cooldowns.daily ? new Date(cooldowns.daily).getTime() : 0;
-  const currentStreak = Number(cooldowns.daily_streak || 0);
-  const timeDiff = now - lastDaily;
-  const isClaimedToday = timeDiff < COOLDOWN_MS;
+    const profile = await cacheManager.getUserProfile(userId);
+    const cooldowns = profile?.cooldowns || {};
+    const lastDaily = cooldowns.daily ? new Date(cooldowns.daily).getTime() : 0;
+    const currentStreak = Number(cooldowns.daily_streak || 0);
+    const timeDiff = now - lastDaily;
+    const isClaimedToday = timeDiff < COOLDOWN_MS;
 
-  const inv = safeParseInventory(profile?.inventory);
-  const shieldItem = findItem(inv, "streak_shield");
-  const shieldCount = shieldItem ? (shieldItem.count || 1) : 0;
+    const inv = safeParseInventory(profile?.inventory);
+    const shieldItem = findItem(inv, "streak_shield");
+    const shieldCount = shieldItem ? shieldItem.count || 1 : 0;
 
-  const userQuest = await UserQuest.findByPk(userId).catch(() => null);
-  let questsCompleted = 0;
-  const totalQuests = 3;
-  if (userQuest) {
-    if (userQuest.workCount >= 1) questsCompleted++;
-    if (userQuest.dungeonKills >= 1) questsCompleted++;
-    if (userQuest.collectCount >= 3) questsCompleted++;
-    if (userQuest.isClaimed) questsCompleted = 3;
-  }
+    const userQuest = await UserQuest.findByPk(userId).catch(() => null);
+    let questsCompleted = 0;
+    const totalQuests = 3;
+    if (userQuest) {
+      if (userQuest.workCount >= 1) questsCompleted++;
+      if (userQuest.dungeonKills >= 1) questsCompleted++;
+      if (userQuest.collectCount >= 3) questsCompleted++;
+      if (userQuest.isClaimed) questsCompleted = 3;
+    }
 
-  if (isClaimedToday) {
-    const remainingMs = COOLDOWN_MS - timeDiff;
-    const remainingHours = Math.floor(remainingMs / (60 * 60 * 1000));
-    const remainingMinutes = Math.floor((remainingMs % (60 * 60 * 1000)) / (60 * 1000));
-    const nextDay = (currentStreak % 7) + 1;
-    const nextReward = REWARD_TABLE[nextDay - 1];
+    if (isClaimedToday) {
+      const remainingMs = COOLDOWN_MS - timeDiff;
+      const remainingHours = Math.floor(remainingMs / (60 * 60 * 1000));
+      const remainingMinutes = Math.floor(
+        (remainingMs % (60 * 60 * 1000)) / (60 * 1000),
+      );
+      const nextDay = (currentStreak % 7) + 1;
+      const nextReward = REWARD_TABLE[nextDay - 1];
+
+      const checklistText = buildChecklistSection({
+        isClaimedToday: true,
+        currentStreak,
+        questsCompleted,
+        totalQuests,
+        shieldCount,
+      });
+
+      const desc = [
+        `Halo **${displayName}**. Hadiah harian kamu untuk hari ini telah selesai diambil.`,
+        "",
+        checklistText,
+        "",
+        `⏳ **Waktu Tunggu:** \`${remainingHours} jam ${remainingMinutes} menit\` lagi`,
+        "",
+        `${getStreakCalendarCard(currentStreak)}`,
+        "",
+        `**Pratinjau Hadiah Berikutnya (Hari ke-${nextDay}):**`,
+        `• 🪙 \`+${nextReward.sukamajuCoins.toLocaleString("id-ID")} SC\``,
+        `• 💬 \`+${nextReward.xp} XP\``,
+        nextReward.bonus ? `• ${nextReward.bonus}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const container = buildContainerV2({
+        accentColorHex: "#FBBF24",
+        authorName: "Daily Rewards & Streak Hub",
+        title: "Klaim Harian Dalam Waktu Tunggu",
+        description: desc,
+        buttonsRow: buildDailyHubRow(true, shieldCount),
+        expression: "sleepy",
+        footerText: ui.getFooter("core"),
+      });
+
+      return interaction.editReply(container);
+    }
+
+    let newStreak = 1;
+    let streakMessage = "";
+
+    if (lastDaily === 0) {
+      newStreak = 1;
+      streakMessage =
+        "Selamat datang di klaim harian pertamamu. Masuk setiap hari untuk bonus bertingkat.";
+    } else if (timeDiff <= GRACE_PERIOD_MS) {
+      newStreak = currentStreak + 1;
+      streakMessage = `Konsistensi luar biasa. Kamu telah login selama **${newStreak} hari berturut-turut**.`;
+    } else {
+      const shieldIdx = inv.findIndex((i) => i && i.id === "streak_shield");
+      if (shieldIdx !== -1 && currentStreak > 1) {
+        await takeItemsAtomic(userId, [{ id: "streak_shield", amount: 1 }]);
+        newStreak = currentStreak + 1;
+        streakMessage = `🛡️ **Jimat Pelindung Streak Digunakan.** Streak kamu berhasil diselamatkan dan bertambah ke **${newStreak} hari**.`;
+      } else {
+        newStreak = 1;
+        streakMessage =
+          "Streak sebelumnya terhenti karena melewati batas waktu 48 jam. Memulai kembali streak baru.";
+      }
+    }
+
+    const dayInCycle = ((newStreak - 1) % 7) + 1;
+    const reward = REWARD_TABLE[dayInCycle - 1];
+
+    await Promise.all([
+      cacheManager.incrementUserSurvival(
+        userId,
+        "sukamajuCoins",
+        reward.sukamajuCoins,
+      ),
+      cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
+      reward.scholarshipVouchers > 0
+        ? cacheManager.incrementUserSurvival(
+            userId,
+            "scholarshipVouchers",
+            reward.scholarshipVouchers,
+          )
+        : Promise.resolve(),
+      cacheManager.mutateUserProfileJson(userId, "cooldowns", (cd) => {
+        cd.daily = new Date(now).toISOString();
+        cd.daily_streak = newStreak;
+        return cd;
+      }),
+      cacheManager.updateUserProfile(userId, { dailyReminded: false }),
+    ]);
+
+    cacheManager.smartInvalidateUserCanvas(userId);
+
+    const isMilestone = dayInCycle === 7;
+    const titleText = isMilestone
+      ? "Pencapaian Spesial: Hadiah Siklus 7 Hari Selesai"
+      : "Klaim Hadiah Harian Berhasil";
+    const accentColor = isMilestone ? "#FBBF24" : "#34D399";
+
+    const updatedShieldCount = shieldItem
+      ? Math.max(
+          0,
+          (shieldItem.count || 1) -
+            (streakMessage.includes("Jimat Pelindung") ? 1 : 0),
+        )
+      : 0;
 
     const checklistText = buildChecklistSection({
       isClaimedToday: true,
-      currentStreak,
+      currentStreak: newStreak,
       questsCompleted,
       totalQuests,
-      shieldCount,
+      shieldCount: updatedShieldCount,
     });
 
     const desc = [
-      `Halo **${displayName}**. Hadiah harian kamu untuk hari ini telah selesai diambil.`,
+      `Halo **${displayName}**. ${streakMessage}`,
       "",
       checklistText,
       "",
-      `⏳ **Waktu Tunggu:** \`${remainingHours} jam ${remainingMinutes} menit\` lagi`,
+      `${getStreakCalendarCard(newStreak)}`,
       "",
-      `${getStreakCalendarCard(currentStreak)}`,
+      `**Perolehan Hadiah (Hari ke-${dayInCycle}):**`,
+      `• 🪙 **+${reward.sukamajuCoins.toLocaleString("id-ID")} Sukamaju Koin (SC)**`,
+      `• 💬 **+${reward.xp} Chat XP**`,
+      reward.scholarshipVouchers > 0
+        ? `• 🎟️ **+${reward.scholarshipVouchers} Voucher Beasiswa (VB)**`
+        : "",
+      reward.bonus ? `• **Bonus Tambahan:** ${reward.bonus}` : "",
       "",
-      `**Pratinjau Hadiah Berikutnya (Hari ke-${nextDay}):**`,
-      `• 🪙 \`+${nextReward.sukamajuCoins.toLocaleString("id-ID")} SC\``,
-      `• 💬 \`+${nextReward.xp} XP\``,
-      nextReward.bonus ? `• ${nextReward.bonus}` : "",
-    ].filter(Boolean).join("\n");
+      "-# Tips: Pasang jimat di toko survival agar streak tetap terlindungi jika berhalangan.",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    let cardBuf = null;
+    try {
+      cardBuf = await canvasWorkerPool.execute("renderDailyCard", {
+        username: displayName,
+        avatarURL: interaction.user.displayAvatarURL
+          ? interaction.user.displayAvatarURL({ extension: "png" })
+          : null,
+        streak: newStreak,
+        rewardCoins: reward.sukamajuCoins,
+        claimed: true,
+        bonusMultiplier: isMilestone ? "1.5x" : "1.0x",
+        activeMission: "Misi Harian Komunitas",
+        missionProgress: questsCompleted,
+        missionTotal: totalQuests,
+      });
+    } catch (err) {
+      logger.warn(
+        "[dailyButtons:handleDailyClaim] Render visual canvas gagal: " +
+          (err?.message || err),
+      );
+    }
 
     const container = buildContainerV2({
-      accentColorHex: "#FBBF24",
+      accentColorHex: accentColor,
       authorName: "Daily Rewards & Streak Hub",
-      title: "Klaim Harian Dalam Waktu Tunggu",
+      title: titleText,
       description: desc,
-      buttonsRow: buildDailyHubRow(true, shieldCount),
-      expression: "sleepy",
+      buttonsRow: buildDailyHubRow(true, updatedShieldCount),
+      expression: isMilestone ? "cheers" : "happy",
       footerText: ui.getFooter("core"),
+      imageURL: cardBuf ? "attachment://daily_card.png" : null,
     });
 
-    return interaction.editReply(container);
-  }
-
-  let newStreak = 1;
-  let streakMessage = "";
-
-  if (lastDaily === 0) {
-    newStreak = 1;
-    streakMessage = "Selamat datang di klaim harian pertamamu. Masuk setiap hari untuk bonus bertingkat.";
-  } else if (timeDiff <= GRACE_PERIOD_MS) {
-    newStreak = currentStreak + 1;
-    streakMessage = `Konsistensi luar biasa. Kamu telah login selama **${newStreak} hari berturut-turut**.`;
-  } else {
-    const shieldIdx = inv.findIndex((i) => i && i.id === "streak_shield");
-    if (shieldIdx !== -1 && currentStreak > 1) {
-      await takeItemsAtomic(userId, [{ id: "streak_shield", amount: 1 }]);
-      newStreak = currentStreak + 1;
-      streakMessage = `🛡️ **Jimat Pelindung Streak Digunakan.** Streak kamu berhasil diselamatkan dan bertambah ke **${newStreak} hari**.`;
-    } else {
-      newStreak = 1;
-      streakMessage = "Streak sebelumnya terhenti karena melewati batas waktu 48 jam. Memulai kembali streak baru.";
+    const files = [];
+    if (cardBuf) {
+      files.push(new AttachmentBuilder(cardBuf, { name: "daily_card.png" }));
     }
-  }
-
-  const dayInCycle = ((newStreak - 1) % 7) + 1;
-  const reward = REWARD_TABLE[dayInCycle - 1];
-
-  await Promise.all([
-    cacheManager.incrementUserSurvival(userId, "sukamajuCoins", reward.sukamajuCoins),
-    cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
-    reward.scholarshipVouchers > 0
-      ? cacheManager.incrementUserSurvival(userId, "scholarshipVouchers", reward.scholarshipVouchers)
-      : Promise.resolve(),
-    cacheManager.mutateUserProfileJson(userId, "cooldowns", (cd) => {
-      cd.daily = new Date(now).toISOString();
-      cd.daily_streak = newStreak;
-      return cd;
-    }),
-    cacheManager.updateUserProfile(userId, { dailyReminded: false }),
-  ]);
-
-  cacheManager.smartInvalidateUserCanvas(userId);
-
-  const isMilestone = dayInCycle === 7;
-  const titleText = isMilestone
-    ? "Pencapaian Spesial: Hadiah Siklus 7 Hari Selesai"
-    : "Klaim Hadiah Harian Berhasil";
-  const accentColor = isMilestone ? "#FBBF24" : "#34D399";
-
-  const updatedShieldCount = shieldItem
-    ? Math.max(0, (shieldItem.count || 1) - (streakMessage.includes("Jimat Pelindung") ? 1 : 0))
-    : 0;
-
-  const checklistText = buildChecklistSection({
-    isClaimedToday: true,
-    currentStreak: newStreak,
-    questsCompleted,
-    totalQuests,
-    shieldCount: updatedShieldCount,
-  });
-
-  const desc = [
-    `Halo **${displayName}**. ${streakMessage}`,
-    "",
-    checklistText,
-    "",
-    `${getStreakCalendarCard(newStreak)}`,
-    "",
-    `**Perolehan Hadiah (Hari ke-${dayInCycle}):**`,
-    `• 🪙 **+${reward.sukamajuCoins.toLocaleString("id-ID")} Sukamaju Koin (SC)**`,
-    `• 💬 **+${reward.xp} Chat XP**`,
-    reward.scholarshipVouchers > 0 ? `• 🎟️ **+${reward.scholarshipVouchers} Voucher Beasiswa (VB)**` : "",
-    reward.bonus ? `• **Bonus Tambahan:** ${reward.bonus}` : "",
-    "",
-    "-# Tips: Pasang jimat di toko survival agar streak tetap terlindungi jika berhalangan.",
-  ].filter(Boolean).join("\n");
-
-  let cardBuf = null;
-  try {
-    cardBuf = await canvasWorkerPool.execute("renderDailyCard", {
-      username: displayName,
-      avatarURL: interaction.user.displayAvatarURL ? interaction.user.displayAvatarURL({ extension: "png" }) : null,
-      streak: newStreak,
-      rewardCoins: reward.sukamajuCoins,
-      claimed: true,
-      bonusMultiplier: isMilestone ? "1.5x" : "1.0x",
-      activeMission: "Misi Harian Komunitas",
-      missionProgress: questsCompleted,
-      missionTotal: totalQuests,
-    });
-  } catch (err) {
-    logger.warn("[dailyButtons:handleDailyClaim] Render visual canvas gagal: " + (err?.message || err));
-  }
-
-  const container = buildContainerV2({
-    accentColorHex: accentColor,
-    authorName: "Daily Rewards & Streak Hub",
-    title: titleText,
-    description: desc,
-    buttonsRow: buildDailyHubRow(true, updatedShieldCount),
-    expression: isMilestone ? "cheers" : "happy",
-    footerText: ui.getFooter("core"),
-    imageURL: cardBuf ? "attachment://daily_card.png" : null,
-  });
-
-  const files = [];
-  if (cardBuf) {
-    files.push(new AttachmentBuilder(cardBuf, { name: "daily_card.png" }));
-  }
 
     return interaction.editReply({ ...container, files });
   });
@@ -353,24 +420,28 @@ module.exports = [
       const profile = await cacheManager.getUserProfile(userId);
       const inv = safeParseInventory(profile?.inventory);
       const shieldItem = findItem(inv, "streak_shield");
-      const shieldCount = shieldItem ? (shieldItem.count || 1) : 0;
+      const shieldCount = shieldItem ? shieldItem.count || 1 : 0;
       const currentStreak = profile?.cooldowns?.daily_streak || 0;
 
-      const shieldDesc = shieldCount > 0
-        ? "🛡️ **Jimat Pelindung Streak Aktif!**\n\n" +
-          `Kamu memiliki **${shieldCount}x Jimat Pelindung Streak** di tas penyimpanan.\n` +
-          "Jika suatu saat kamu berhalangan hadir dan melewatkan login harian (antara 48 s/d 72 jam), jimat ini akan otomatis digunakan untuk menyelamatkan rantai streak milikmu agar tidak tereset ke Hari ke-1.\n\n" +
-          `• **Streak Saat Ini:** **${currentStreak} Hari**\n` +
-          "• **Status Perlindungan:** **AMAN & AKTIF** 🛡️"
-        : "⚪ **Belum Memiliki Pelindung Streak**\n\n" +
-          "Kamu saat ini tidak memiliki Jimat Pelindung Streak di tas.\n" +
-          "Jika kamu melewatkan login lebih dari 48 jam, streak harianmu akan terputus dan kembali ke Hari ke-1.\n\n" +
-          "💡 **Tips:** Dapatkan **Jimat Pelindung Streak** di Toko Survival (`/survival shop`) untuk mengamankan streak panjangmu!";
+      const shieldDesc =
+        shieldCount > 0
+          ? "🛡️ **Jimat Pelindung Streak Aktif!**\n\n" +
+            `Kamu memiliki **${shieldCount}x Jimat Pelindung Streak** di tas penyimpanan.\n` +
+            "Jika suatu saat kamu berhalangan hadir dan melewatkan login harian (antara 48 s/d 72 jam), jimat ini akan otomatis digunakan untuk menyelamatkan rantai streak milikmu agar tidak tereset ke Hari ke-1.\n\n" +
+            `• **Streak Saat Ini:** **${currentStreak} Hari**\n` +
+            "• **Status Perlindungan:** **AMAN & AKTIF** 🛡️"
+          : "⚪ **Belum Memiliki Pelindung Streak**\n\n" +
+            "Kamu saat ini tidak memiliki Jimat Pelindung Streak di tas.\n" +
+            "Jika kamu melewatkan login lebih dari 48 jam, streak harianmu akan terputus dan kembali ke Hari ke-1.\n\n" +
+            "💡 **Tips:** Dapatkan **Jimat Pelindung Streak** di Toko Survival (`/survival shop`) untuk mengamankan streak panjangmu!";
 
       const shieldPayload = buildContainerV2({
         accentColorHex: shieldCount > 0 ? "#10B981" : "#F59E0B",
         authorName: "Sistem Proteksi Streak • Naura",
-        title: shieldCount > 0 ? "🛡️ Streak Kamu Dilindungi" : "⚠️ Perhatian Streak Harian",
+        title:
+          shieldCount > 0
+            ? "🛡️ Streak Kamu Dilindungi"
+            : "⚠️ Perhatian Streak Harian",
         description: shieldDesc,
         footerText: ui.getFooter("core"),
       });

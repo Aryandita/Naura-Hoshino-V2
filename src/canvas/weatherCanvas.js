@@ -5,7 +5,17 @@ const { createCanvas, runWithLimit } = require("./canvasRuntime");
 /**
  * Helper menggambar rounded rect dengan fallback jika roundRect tidak tersedia.
  */
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -165,10 +175,21 @@ async function renderWeatherCard(payload) {
     ctx.fillRect(0, 0, W, H);
 
     // 3. Header Bar Atas
-    const locationStr = `${cityName}${stateName ? `, ${stateName}` : ""}${countryName ? ` • ${countryName}` : ""}`.toUpperCase();
-    
+    const locationStr =
+      `${cityName}${stateName ? `, ${stateName}` : ""}${countryName ? ` • ${countryName}` : ""}`.toUpperCase();
+
     // Header Glass Strip
-    drawRoundedRect(ctx, 30, 24, W - 60, 56, 16, "rgba(255, 255, 255, 0.04)", "rgba(255, 255, 255, 0.08)", 1);
+    drawRoundedRect(
+      ctx,
+      30,
+      24,
+      W - 60,
+      56,
+      16,
+      "rgba(255, 255, 255, 0.04)",
+      "rgba(255, 255, 255, 0.08)",
+      1,
+    );
 
     // Lokasi Title
     ctx.fillStyle = "#ffffff";
@@ -177,13 +198,33 @@ async function renderWeatherCard(payload) {
 
     // Koordinat Pill di Kanan
     const coordText = `${Number(lat).toFixed(2)}°, ${Number(lon).toFixed(2)}°`;
-    drawRoundedRect(ctx, W - 220, 34, 170, 34, 10, "rgba(0, 0, 0, 0.45)", atmos.accent, 1);
+    drawRoundedRect(
+      ctx,
+      W - 220,
+      34,
+      170,
+      34,
+      10,
+      "rgba(0, 0, 0, 0.45)",
+      atmos.accent,
+      1,
+    );
     ctx.fillStyle = atmos.accent;
     ctx.font = "bold 13px InterBold, sans-serif";
     ctx.fillText(`🌐 ${coordText}`, W - 204, 56);
 
     // 4. Hero Section: Kiri (Kondisi Cuaca & Suhu Utama)
-    drawRoundedRect(ctx, 30, 96, 420, 260, 22, "rgba(15, 23, 42, 0.55)", "rgba(255, 255, 255, 0.07)", 1.5);
+    drawRoundedRect(
+      ctx,
+      30,
+      96,
+      420,
+      260,
+      22,
+      "rgba(15, 23, 42, 0.55)",
+      "rgba(255, 255, 255, 0.07)",
+      1.5,
+    );
 
     // Status Badge Pill
     drawRoundedRect(ctx, 54, 118, 160, 32, 10, atmos.glow, atmos.accent, 1);
@@ -212,7 +253,11 @@ async function renderWeatherCard(payload) {
     const feelsLike = Math.round(Number(current.feelsLike ?? tempNum));
     ctx.fillStyle = "#94a3b8";
     ctx.font = "15px Inter, sans-serif";
-    ctx.fillText(`Terasa seperti ${feelsLike}°C • Kelembapan ${current.humidity ?? 0}%`, 54, 298);
+    ctx.fillText(
+      `Terasa seperti ${feelsLike}°C • Kelembapan ${current.humidity ?? 0}%`,
+      54,
+      298,
+    );
 
     // RPG Buff Mini Chip
     ctx.fillStyle = atmos.accent;
@@ -231,19 +276,26 @@ async function renderWeatherCard(payload) {
         label: "KECEPATAN ANGIN",
         value: `${current.windSpeed ?? 0} km/j`,
         icon: "💨",
-        desc: Number(current.windSpeed) > 20 ? "Angin Kencang" : "Hembusan Tenang",
+        desc:
+          Number(current.windSpeed) > 20 ? "Angin Kencang" : "Hembusan Tenang",
       },
       {
         label: "PRESIPITASI",
         value: `${current.precipitation ?? 0} mm`,
         icon: "🌧️",
-        desc: Number(current.precipitation) > 0 ? "Potensi Hujan" : "Nihil / Kering",
+        desc:
+          Number(current.precipitation) > 0
+            ? "Potensi Hujan"
+            : "Nihil / Kering",
       },
       {
         label: "INDEKS UV",
         value: `UV ${current.uvIndex ?? 5.5}`,
         icon: "☀️",
-        desc: Number(current.uvIndex ?? 5) > 6 ? "Tinggi (Pakai Tabir Surya)" : "Moderat",
+        desc:
+          Number(current.uvIndex ?? 5) > 6
+            ? "Tinggi (Pakai Tabir Surya)"
+            : "Moderat",
       },
     ];
 
@@ -260,7 +312,17 @@ async function renderWeatherCard(payload) {
       const cx = gridX + col * (cardW + gapX);
       const cy = gridY + row * (cardH + gapY);
 
-      drawRoundedRect(ctx, cx, cy, cardW, cardH, 16, "rgba(15, 23, 42, 0.55)", "rgba(255, 255, 255, 0.07)", 1.2);
+      drawRoundedRect(
+        ctx,
+        cx,
+        cy,
+        cardW,
+        cardH,
+        16,
+        "rgba(15, 23, 42, 0.55)",
+        "rgba(255, 255, 255, 0.07)",
+        1.2,
+      );
 
       // Icon & Label
       ctx.fillStyle = "#94a3b8";
@@ -285,23 +347,56 @@ async function renderWeatherCard(payload) {
     const forecastGap = 20;
 
     const defaultForecast = [
-      { dayName: "Tomorrow", minTemp: tempNum - 2, maxTemp: tempNum + 2, code: code, rainProb: 30 },
-      { dayName: "Day After", minTemp: tempNum - 3, maxTemp: tempNum + 1, code: code, rainProb: 45 },
-      { dayName: "Day 3", minTemp: tempNum - 1, maxTemp: tempNum + 3, code: code, rainProb: 20 },
+      {
+        dayName: "Tomorrow",
+        minTemp: tempNum - 2,
+        maxTemp: tempNum + 2,
+        code: code,
+        rainProb: 30,
+      },
+      {
+        dayName: "Day After",
+        minTemp: tempNum - 3,
+        maxTemp: tempNum + 1,
+        code: code,
+        rainProb: 45,
+      },
+      {
+        dayName: "Day 3",
+        minTemp: tempNum - 1,
+        maxTemp: tempNum + 3,
+        code: code,
+        rainProb: 20,
+      },
     ];
 
-    const displayForecast = forecast && forecast.length >= 3 ? forecast.slice(0, 3) : defaultForecast;
+    const displayForecast =
+      forecast && forecast.length >= 3 ? forecast.slice(0, 3) : defaultForecast;
 
     displayForecast.forEach((fc, i) => {
       const fx = 30 + i * (forecastCardW + forecastGap);
       const fAtmos = getWeatherAtmosphere(fc.code ?? 0, true);
 
-      drawRoundedRect(ctx, fx, forecastBoxY, forecastCardW, forecastCardH, 16, "rgba(15, 23, 42, 0.6)", "rgba(255, 255, 255, 0.08)", 1);
+      drawRoundedRect(
+        ctx,
+        fx,
+        forecastBoxY,
+        forecastCardW,
+        forecastCardH,
+        16,
+        "rgba(15, 23, 42, 0.6)",
+        "rgba(255, 255, 255, 0.08)",
+        1,
+      );
 
       // Hari Header
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 15px InterBold, sans-serif";
-      ctx.fillText(`🗓️ ${fc.dayName || `Hari ${i + 1}`}`, fx + 18, forecastBoxY + 32);
+      ctx.fillText(
+        `🗓️ ${fc.dayName || `Hari ${i + 1}`}`,
+        fx + 18,
+        forecastBoxY + 32,
+      );
 
       // Icon Kondisi
       ctx.font = "26px Inter, sans-serif";
@@ -315,16 +410,24 @@ async function renderWeatherCard(payload) {
       ctx.fillText(`${maxT}° / ${minT}°C`, fx + 60, forecastBoxY + 72);
 
       // Peluang Hujan Bar / Text
-      const rainProb = fc.rainProb ?? (fc.precipitation_probability_max ?? 25);
+      const rainProb = fc.rainProb ?? fc.precipitation_probability_max ?? 25;
       ctx.fillStyle = "#94a3b8";
       ctx.font = "13px Inter, sans-serif";
-      ctx.fillText(`☔ Peluang Hujan: ${rainProb}%`, fx + 18, forecastBoxY + 102);
+      ctx.fillText(
+        `☔ Peluang Hujan: ${rainProb}%`,
+        fx + 18,
+        forecastBoxY + 102,
+      );
     });
 
     // 7. Footer Watermark
     ctx.fillStyle = "rgba(148, 163, 184, 0.4)";
     ctx.font = "11px Inter, sans-serif";
-    ctx.fillText("NAURA HOSHINO WEATHER RADAR ENGINE • HIGH PRECISION METEOROLOGY", 34, 524);
+    ctx.fillText(
+      "NAURA HOSHINO WEATHER RADAR ENGINE • HIGH PRECISION METEOROLOGY",
+      34,
+      524,
+    );
 
     return canvas.toBuffer("image/png");
   });

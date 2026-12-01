@@ -1,7 +1,15 @@
 ﻿"use strict";
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
-const { States, genGameId, cid, parseCid, makeFilter, rewardOnce, withLock } = require("./arcadeSession");
+const {
+  States,
+  genGameId,
+  cid,
+  parseCid,
+  makeFilter,
+  rewardOnce,
+  withLock,
+} = require("./arcadeSession");
 
 describe("arcadeSession state machine", () => {
   test("cid/parseCid roundtrip contains gameId", () => {
@@ -15,14 +23,26 @@ describe("arcadeSession state machine", () => {
   test("makeFilter rejects other user/gameId", () => {
     const gid = genGameId("rps", "111");
     const f = makeFilter(gid, "111");
-    assert.equal(f({ customId: cid(gid, "rps_batu"), user: { id: "111" } }), true);
-    assert.equal(f({ customId: cid(gid, "rps_batu"), user: { id: "999" } }), false);
-    assert.equal(f({ customId: cid("other_999_ab", "rps_batu"), user: { id: "111" } }), false);
+    assert.equal(
+      f({ customId: cid(gid, "rps_batu"), user: { id: "111" } }),
+      true,
+    );
+    assert.equal(
+      f({ customId: cid(gid, "rps_batu"), user: { id: "999" } }),
+      false,
+    );
+    assert.equal(
+      f({ customId: cid("other_999_ab", "rps_batu"), user: { id: "111" } }),
+      false,
+    );
   });
   test("rewardOnce idempotent", async () => {
     const gid = genGameId("test", "222");
     let calls = 0;
-    const fn = async () => { calls++; return 42; };
+    const fn = async () => {
+      calls++;
+      return 42;
+    };
     const r1 = await rewardOnce(gid, fn);
     assert.equal(r1.ok, true);
     const r2 = await rewardOnce(gid, fn);
@@ -35,4 +55,3 @@ describe("arcadeSession state machine", () => {
     assert.equal(r.result, 7);
   });
 });
-

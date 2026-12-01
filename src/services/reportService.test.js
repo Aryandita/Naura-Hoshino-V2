@@ -22,13 +22,21 @@ test("ReportService - Attachment Caching", () => {
 
   // Pengambilan kedua harus null karena sudah dikonsumsi
   const secondFetch = reportService.getTempAttachment(userId);
-  assert.equal(secondFetch, null, "Lampiran harus dihapus setelah sekali diambil");
+  assert.equal(
+    secondFetch,
+    null,
+    "Lampiran harus dihapus setelah sekali diambil",
+  );
 });
 
 test("ReportService - Validation & Report Creation", async () => {
   await assert.rejects(
     async () => {
-      await reportService.createReport({ userId: "", title: "", description: "" });
+      await reportService.createReport({
+        userId: "",
+        title: "",
+        description: "",
+      });
     },
     /Parameter laporan tidak lengkap/,
     "Harus menolak jika parameter wajib kosong",
@@ -39,7 +47,10 @@ test("ReportService - Validation & Report Creation", async () => {
       fetch: async (id) => ({
         id,
         send: async (payload) => {
-          assert.ok(payload.embeds || payload.components, "Payload harus valid");
+          assert.ok(
+            payload.embeds || payload.components,
+            "Payload harus valid",
+          );
           return { id: "msg_dummy_123" };
         },
       }),
@@ -58,12 +69,16 @@ test("ReportService - Validation & Report Creation", async () => {
       guildName: "Server Nusantara",
       title: "Menu lelang macet saat malam hari",
       description: "Ketika tombol refresh ditekan, muncul pesan galat 404.",
-      attachmentUrl: "https://cdn.discordapp.com/attachments/123/lelang_bug.png",
+      attachmentUrl:
+        "https://cdn.discordapp.com/attachments/123/lelang_bug.png",
       client: mockClient,
     });
 
     assert.ok(res.success, "Pembuatan laporan harus sukses");
-    assert.ok(res.reportId.startsWith("REP-"), "Format ID harus berawalan REP-");
+    assert.ok(
+      res.reportId.startsWith("REP-"),
+      "Format ID harus berawalan REP-",
+    );
     assert.equal(res.deliveredCount, 1, "Harus terkirim ke 1 owner");
     assert.equal(res.data.status, "PENDING", "Status awal harus PENDING");
 
@@ -111,7 +126,11 @@ test("ReportService - Multi-Owner Fallback on DM Error", async () => {
     });
 
     assert.ok(res.success);
-    assert.equal(res.deliveredCount, 1, "Harus tetap terkirim ke owner kedua meski owner pertama gagal");
+    assert.equal(
+      res.deliveredCount,
+      1,
+      "Harus tetap terkirim ke owner kedua meski owner pertama gagal",
+    );
   } finally {
     env.OWNER_IDS = originalOwners;
   }
@@ -154,13 +173,26 @@ test("ReportService - Reply and Resolve Workflow", async () => {
   );
 
   assert.ok(replyRes.success);
-  assert.ok(replyRes.deliveredToUser, "Pesan balasan harus sampai ke DM pengguna");
+  assert.ok(
+    replyRes.deliveredToUser,
+    "Pesan balasan harus sampai ke DM pengguna",
+  );
   assert.ok(dmReceivedByUser, "DM harus diterima oleh pengguna");
-  assert.equal(replyRes.report.status, "INVESTIGATING", "Status harus beralih ke INVESTIGATING");
-  assert.equal(replyRes.report.ownerReply, "Halo Andi, perbaikan sudah kami rilis pada patch terbaru. Coba lagi ya!");
+  assert.equal(
+    replyRes.report.status,
+    "INVESTIGATING",
+    "Status harus beralih ke INVESTIGATING",
+  );
+  assert.equal(
+    replyRes.report.ownerReply,
+    "Halo Andi, perbaikan sudah kami rilis pada patch terbaru. Coba lagi ya!",
+  );
 
   // Selesaikan laporan
-  const resolved = await reportService.resolveReport(created.reportId, "DevNaura");
+  const resolved = await reportService.resolveReport(
+    created.reportId,
+    "DevNaura",
+  );
   assert.equal(resolved.status, "RESOLVED", "Status harus RESOLVED");
   assert.ok(resolved.resolvedAt, "Timestamp resolvedAt harus terisi");
 });

@@ -56,7 +56,9 @@ class RealtimeBridge {
 
   _resolveRoom(eventName, data) {
     if (eventName.startsWith("economy:")) {
-      return data.userId ? `${ROOM_PREFIXES.user}${data.userId}` : ROOM_PREFIXES.economy;
+      return data.userId
+        ? `${ROOM_PREFIXES.user}${data.userId}`
+        : ROOM_PREFIXES.economy;
     }
     if (eventName.startsWith("survival:")) {
       if (data.guildId) return `${ROOM_PREFIXES.guild}${data.guildId}`;
@@ -85,7 +87,9 @@ class RealtimeBridge {
       socket.join(ROOM_PREFIXES.global);
 
       socket.on("subscribe", (rooms) => {
-        const allowedRooms = Array.isArray(rooms) ? rooms.filter((r) => this._canSubscribe(socket, r)) : [];
+        const allowedRooms = Array.isArray(rooms)
+          ? rooms.filter((r) => this._canSubscribe(socket, r))
+          : [];
         for (const room of allowedRooms) {
           socket.join(room);
         }

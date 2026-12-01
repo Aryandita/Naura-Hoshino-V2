@@ -70,13 +70,18 @@ async function main() {
     }
   }
 
-  console.log(`[3/4] Synthesizing ${total} Animated GIFs (12 FPS, Looping, Transparent)...`);
+  console.log(
+    `[3/4] Synthesizing ${total} Animated GIFs (12 FPS, Looping, Transparent)...`,
+  );
   let animatedCount = 0;
   for (let i = 0; i < total; i++) {
     const item = EMOJI_CATALOG[i];
     const gifPath = path.join(ANIMATED_DIR, `${item.name}.gif`);
 
-    const gifBuffer = await renderEmojiToGif(item.name, { frameCount: 12, delay: 80 });
+    const gifBuffer = await renderEmojiToGif(item.name, {
+      frameCount: 12,
+      delay: 80,
+    });
     fs.writeFileSync(gifPath, gifBuffer);
     animatedCount++;
 
@@ -95,9 +100,15 @@ async function main() {
   console.log("✅ GENERATION PIPELINE COMPLETE!");
   console.log(`⏱️ Duration: ${durationSec}s`);
   console.log(`📁 Deliverables:`);
-  console.log(`   - Master SVGs:     ${sourceCount} files in assets/emojis/source/`);
-  console.log(`   - Static PNGs:     ${staticCount} files in assets/emojis/export/static/`);
-  console.log(`   - Animated GIFs:   ${animatedCount} files in assets/emojis/export/animated/`);
+  console.log(
+    `   - Master SVGs:     ${sourceCount} files in assets/emojis/source/`,
+  );
+  console.log(
+    `   - Static PNGs:     ${staticCount} files in assets/emojis/export/static/`,
+  );
+  console.log(
+    `   - Animated GIFs:   ${animatedCount} files in assets/emojis/export/animated/`,
+  );
   console.log(`   - Spritesheets:    emoji_sheet_32.png & emoji_sheet_64.png`);
   console.log(`   - Manifests:       emoji_manifest.json & manifest.json`);
   console.log("==========================================================");

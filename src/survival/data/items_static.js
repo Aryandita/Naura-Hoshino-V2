@@ -755,7 +755,8 @@ const items = [
   {
     id: "trial_voucher_1d",
     name: "Voucher VIP 1 Hari (Astral Surge)",
-    description: "Voucher khusus hadiah Weekend Astral Surge untuk mengaktifkan status VIP selama 24 jam.",
+    description:
+      "Voucher khusus hadiah Weekend Astral Surge untuk mengaktifkan status VIP selama 24 jam.",
     price: 15000,
     category: "consumable",
     rarity: "Mistis",

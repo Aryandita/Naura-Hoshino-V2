@@ -3,13 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Markas klan, aliansi, pertahanan, dan diplomasi wilayah." />
+    <meta
+      name="description"
+      content="Markas klan, aliansi, pertahanan, dan diplomasi wilayah."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Markas klan, aliansi, pertahanan, dan diplomasi wilayah." />
+    <meta
+      property="og:description"
+      content="Markas klan, aliansi, pertahanan, dan diplomasi wilayah."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <title>Guild & Clan Hub | Naura OS</title>
-    <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -48,7 +53,9 @@
         border: 1px solid var(--border-subtle);
         border-radius: var(--r-lg);
         padding: 20px;
-        transition: transform 0.2s, border-color 0.2s;
+        transition:
+          transform 0.2s,
+          border-color 0.2s;
       }
       .stat-card:hover {
         transform: translateY(-2px);
@@ -86,13 +93,14 @@
         border-radius: var(--r-lg);
         overflow: hidden;
       }
-      .member-table th, .member-table td {
+      .member-table th,
+      .member-table td {
         padding: 14px 18px;
         text-align: left;
         border-bottom: 1px solid var(--border-subtle);
       }
       .member-table th {
-        background: rgba(255,255,255,0.02);
+        background: rgba(255, 255, 255, 0.02);
         color: var(--text-muted);
         font-size: 13px;
         text-transform: uppercase;
@@ -105,9 +113,21 @@
         font-size: 12px;
         font-weight: 600;
       }
-      .badge-leader { background: rgba(245, 158, 11, 0.2); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.4); }
-      .badge-officer { background: rgba(167, 139, 250, 0.2); color: #A78BFA; border: 1px solid rgba(167, 139, 250, 0.4); }
-      .badge-member { background: rgba(34, 211, 238, 0.2); color: #22D3EE; border: 1px solid rgba(34, 211, 238, 0.4); }
+      .badge-leader {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.4);
+      }
+      .badge-officer {
+        background: rgba(167, 139, 250, 0.2);
+        color: #a78bfa;
+        border: 1px solid rgba(167, 139, 250, 0.4);
+      }
+      .badge-member {
+        background: rgba(34, 211, 238, 0.2);
+        color: #22d3ee;
+        border: 1px solid rgba(34, 211, 238, 0.4);
+      }
 
       .quest-item {
         background: rgba(255, 255, 255, 0.03);
@@ -166,20 +186,76 @@
     <main class="clan-container">
       <!-- Hero Header -->
       <section class="clan-hero">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+          "
+        >
           <div>
-            <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
-              <span style="font-size:32px;">🛡️</span>
-              <h1 id="clan-name" style="margin:0; font-size:28px; font-family:var(--font-heading);">Memuat Aliansi Klan...</h1>
-              <span id="clan-tag" style="background:var(--primary-dim); color:var(--primary); padding:4px 10px; border-radius:6px; font-weight:700;">[CLAN]</span>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 8px;
+              "
+            >
+              <span style="font-size: 32px">🛡️</span>
+              <h1
+                id="clan-name"
+                style="
+                  margin: 0;
+                  font-size: 28px;
+                  font-family: var(--font-heading);
+                "
+              >
+                Memuat Aliansi Klan...
+              </h1>
+              <span
+                id="clan-tag"
+                style="
+                  background: var(--primary-dim);
+                  color: var(--primary);
+                  padding: 4px 10px;
+                  border-radius: 6px;
+                  font-weight: 700;
+                "
+                >[CLAN]</span
+              >
             </div>
-            <p id="clan-desc" style="margin:0; color:var(--text-secondary); max-width:600px;">
-              Markas komando aliansi petualang Naura Wilds untuk penaklukan menara relik kuno dan koordinasi wilayah perang.
+            <p
+              id="clan-desc"
+              style="margin: 0; color: var(--text-secondary); max-width: 600px"
+            >
+              Markas komando aliansi petualang Naura Wilds untuk penaklukan
+              menara relik kuno dan koordinasi wilayah perang.
             </p>
           </div>
-          <div style="text-align:right;">
-            <div style="font-size:13px; color:var(--text-muted); margin-bottom:4px;">LEVEL KLAN</div>
-            <div id="clan-level" style="font-size:32px; font-weight:700; color:var(--primary); font-family:var(--font-mono);">Lv. 1</div>
+          <div style="text-align: right">
+            <div
+              style="
+                font-size: 13px;
+                color: var(--text-muted);
+                margin-bottom: 4px;
+              "
+            >
+              LEVEL KLAN
+            </div>
+            <div
+              id="clan-level"
+              style="
+                font-size: 32px;
+                font-weight: 700;
+                color: var(--primary);
+                font-family: var(--font-mono);
+              "
+            >
+              Lv. 1
+            </div>
           </div>
         </div>
       </section>
@@ -187,46 +263,156 @@
       <!-- Stats Grid -->
       <section class="clan-stats-grid">
         <div class="stat-card">
-          <div style="color:var(--text-muted); font-size:13px; margin-bottom:6px;"><i class="fa-solid fa-vault"></i> KAS KLAN</div>
-          <div id="clan-vault" style="font-size:22px; font-weight:700; color:#38BDF8; font-family:var(--font-mono);">0 NSF</div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Simpanan kas aliansi</div>
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 13px;
+              margin-bottom: 6px;
+            "
+          >
+            <i class="fa-solid fa-vault"></i> KAS KLAN
+          </div>
+          <div
+            id="clan-vault"
+            style="
+              font-size: 22px;
+              font-weight: 700;
+              color: #38bdf8;
+              font-family: var(--font-mono);
+            "
+          >
+            0 NSF
+          </div>
+          <div
+            style="font-size: 12px; color: var(--text-muted); margin-top: 4px"
+          >
+            Simpanan kas aliansi
+          </div>
         </div>
         <div class="stat-card">
-          <div style="color:var(--text-muted); font-size:13px; margin-bottom:6px;"><i class="fa-solid fa-users"></i> TOTAL ANGGOTA</div>
-          <div id="clan-members-count" style="font-size:22px; font-weight:700; color:#F472B6; font-family:var(--font-mono);">0 / 30</div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="clan-slots-open">Slot terbuka</div>
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 13px;
+              margin-bottom: 6px;
+            "
+          >
+            <i class="fa-solid fa-users"></i> TOTAL ANGGOTA
+          </div>
+          <div
+            id="clan-members-count"
+            style="
+              font-size: 22px;
+              font-weight: 700;
+              color: #f472b6;
+              font-family: var(--font-mono);
+            "
+          >
+            0 / 30
+          </div>
+          <div
+            style="font-size: 12px; color: var(--text-muted); margin-top: 4px"
+            id="clan-slots-open"
+          >
+            Slot terbuka
+          </div>
         </div>
         <div class="stat-card">
-          <div style="color:var(--text-muted); font-size:13px; margin-bottom:6px;"><i class="fa-solid fa-monument"></i> MENARA TERKONTROL</div>
-          <div id="clan-towers" style="font-size:22px; font-weight:700; color:#F59E0B; font-family:var(--font-mono);">0 Menara</div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Penguasaan sektor wilayah</div>
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 13px;
+              margin-bottom: 6px;
+            "
+          >
+            <i class="fa-solid fa-monument"></i> MENARA TERKONTROL
+          </div>
+          <div
+            id="clan-towers"
+            style="
+              font-size: 22px;
+              font-weight: 700;
+              color: #f59e0b;
+              font-family: var(--font-mono);
+            "
+          >
+            0 Menara
+          </div>
+          <div
+            style="font-size: 12px; color: var(--text-muted); margin-top: 4px"
+          >
+            Penguasaan sektor wilayah
+          </div>
         </div>
         <div class="stat-card">
-          <div style="color:var(--text-muted); font-size:13px; margin-bottom:6px;"><i class="fa-solid fa-trophy"></i> PRESTISE ALIANSI</div>
-          <div id="clan-prestige" style="font-size:22px; font-weight:700; color:#10B981; font-family:var(--font-mono);">Aliansi Aktif</div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">War Room Sektor Aktif</div>
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 13px;
+              margin-bottom: 6px;
+            "
+          >
+            <i class="fa-solid fa-trophy"></i> PRESTISE ALIANSI
+          </div>
+          <div
+            id="clan-prestige"
+            style="
+              font-size: 22px;
+              font-weight: 700;
+              color: #10b981;
+              font-family: var(--font-mono);
+            "
+          >
+            Aliansi Aktif
+          </div>
+          <div
+            style="font-size: 12px; color: var(--text-muted); margin-top: 4px"
+          >
+            War Room Sektor Aktif
+          </div>
         </div>
       </section>
 
       <!-- Clan Operations Bento Grid: Weekly Quests & Bounty Board -->
-      <section class="bento-grid" style="margin-bottom: 28px;">
+      <section class="bento-grid" style="margin-bottom: 28px">
         <!-- Weekly Clan Quests Card -->
         <div class="bento-card bento-col-7">
           <div class="bento-card-header">
             <div class="bento-card-title">
-              <div class="bento-icon-badge"><i class="fa-solid fa-scroll"></i></div>
+              <div class="bento-icon-badge">
+                <i class="fa-solid fa-scroll"></i>
+              </div>
               <span>Misi Aliansi Mingguan</span>
             </div>
-            <span class="role-badge badge-officer" id="clan-quest-reset-badge"><i class="fa-solid fa-clock"></i> Reset Tiap Senin</span>
+            <span class="role-badge badge-officer" id="clan-quest-reset-badge"
+              ><i class="fa-solid fa-clock"></i> Reset Tiap Senin</span
+            >
           </div>
           <div class="bento-card-body" id="clan-quests-list">
-            <div style="text-align:center; padding:24px; color:var(--text-muted);">
-              <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--primary);"></i> Memuat misi mingguan klan...
+            <div
+              style="
+                text-align: center;
+                padding: 24px;
+                color: var(--text-muted);
+              "
+            >
+              <i
+                class="fa-solid fa-spinner fa-spin"
+                style="margin-right: 8px; color: var(--primary)"
+              ></i>
+              Memuat misi mingguan klan...
             </div>
           </div>
           <div class="bento-card-footer">
-            <span><i class="fa-solid fa-circle-info"></i> Selesaikan bersama anggota aliansi untuk menambah kas klan.</span>
-            <span id="clan-quests-summary" style="font-family:var(--font-mono); font-weight:600;">0/3 Misi</span>
+            <span
+              ><i class="fa-solid fa-circle-info"></i> Selesaikan bersama
+              anggota aliansi untuk menambah kas klan.</span
+            >
+            <span
+              id="clan-quests-summary"
+              style="font-family: var(--font-mono); font-weight: 600"
+              >0/3 Misi</span
+            >
           </div>
         </div>
 
@@ -234,28 +420,68 @@
         <div class="bento-card bento-col-5">
           <div class="bento-card-header">
             <div class="bento-card-title">
-              <div class="bento-icon-badge" style="background:rgba(239, 68, 68, 0.15); color:#EF4444; border-color:rgba(239, 68, 68, 0.3);"><i class="fa-solid fa-crosshairs"></i></div>
+              <div
+                class="bento-icon-badge"
+                style="
+                  background: rgba(239, 68, 68, 0.15);
+                  color: #ef4444;
+                  border-color: rgba(239, 68, 68, 0.3);
+                "
+              >
+                <i class="fa-solid fa-crosshairs"></i>
+              </div>
               <span>Papan Buronan Outlaw</span>
             </div>
-            <span class="role-badge" style="background:rgba(239, 68, 68, 0.15); color:#EF4444; border:1px solid rgba(239, 68, 68, 0.3);"><i class="fa-solid fa-skull"></i> SAYEMBARA</span>
+            <span
+              class="role-badge"
+              style="
+                background: rgba(239, 68, 68, 0.15);
+                color: #ef4444;
+                border: 1px solid rgba(239, 68, 68, 0.3);
+              "
+              ><i class="fa-solid fa-skull"></i> SAYEMBARA</span
+            >
           </div>
           <div class="bento-card-body" id="clan-bounties-list">
-            <div style="text-align:center; padding:24px; color:var(--text-muted);">
-              <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:#EF4444;"></i> Memuat papan buronan...
+            <div
+              style="
+                text-align: center;
+                padding: 24px;
+                color: var(--text-muted);
+              "
+            >
+              <i
+                class="fa-solid fa-spinner fa-spin"
+                style="margin-right: 8px; color: #ef4444"
+              ></i>
+              Memuat papan buronan...
             </div>
           </div>
           <div class="bento-card-footer">
             <span>Buru target di Discord via <code>/survival hunt</code></span>
-            <span id="clan-bounties-count" style="font-family:var(--font-mono); font-weight:600;">0 Target</span>
+            <span
+              id="clan-bounties-count"
+              style="font-family: var(--font-mono); font-weight: 600"
+              >0 Target</span
+            >
           </div>
         </div>
       </section>
 
       <!-- Navigation Tabs -->
       <div class="clan-tabs">
-        <button class="clan-tab-btn active" onclick="switchClanTab('members', event)"><i class="fa-solid fa-id-badge"></i> Daftar Anggota</button>
-        <button class="clan-tab-btn" onclick="switchClanTab('treasury', event)"><i class="fa-solid fa-coins"></i> Riwayat Kas & Donasi</button>
-        <button class="clan-tab-btn" onclick="switchClanTab('perks', event)"><i class="fa-solid fa-bolt"></i> Buff & Fasilitas Hall</button>
+        <button
+          class="clan-tab-btn active"
+          onclick="switchClanTab('members', event)"
+        >
+          <i class="fa-solid fa-id-badge"></i> Daftar Anggota
+        </button>
+        <button class="clan-tab-btn" onclick="switchClanTab('treasury', event)">
+          <i class="fa-solid fa-coins"></i> Riwayat Kas & Donasi
+        </button>
+        <button class="clan-tab-btn" onclick="switchClanTab('perks', event)">
+          <i class="fa-solid fa-bolt"></i> Buff & Fasilitas Hall
+        </button>
       </div>
 
       <!-- Tab Content: Members -->
@@ -272,8 +498,19 @@
           </thead>
           <tbody id="member-rows">
             <tr>
-              <td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">
-                <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--primary);"></i> Memuat daftar anggota aliansi klan...
+              <td
+                colspan="5"
+                style="
+                  text-align: center;
+                  padding: 32px;
+                  color: var(--text-muted);
+                "
+              >
+                <i
+                  class="fa-solid fa-spinner fa-spin"
+                  style="margin-right: 8px; color: var(--primary)"
+                ></i>
+                Memuat daftar anggota aliansi klan...
               </td>
             </tr>
           </tbody>
@@ -281,26 +518,76 @@
       </div>
 
       <!-- Tab Content: Treasury -->
-      <div id="tab-treasury" style="display:none;">
-        <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--r-lg); padding:24px;">
-          <h3 style="margin-top:0; font-family:var(--font-heading);">Catatan Donasi & Arus Kas</h3>
-          <p style="color:var(--text-secondary); font-size:14px;">Donasi anggota klan secara otomatis meningkatkan kapasitas penyimpanan kas dan mendanai upgrade Menara Pertahanan Relik.</p>
-          <div style="display:flex; gap:16px; margin-top:20px;">
-            <button class="btn btn-primary" onclick="alert('Buka Discord dan ketik /clan deposit untuk menyetor dana ke kas!')"><i class="fa-solid fa-hand-holding-dollar"></i> Setor ke Kas (Discord)</button>
+      <div id="tab-treasury" style="display: none">
+        <div
+          style="
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-lg);
+            padding: 24px;
+          "
+        >
+          <h3 style="margin-top: 0; font-family: var(--font-heading)">
+            Catatan Donasi & Arus Kas
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 14px">
+            Donasi anggota klan secara otomatis meningkatkan kapasitas
+            penyimpanan kas dan mendanai upgrade Menara Pertahanan Relik.
+          </p>
+          <div style="display: flex; gap: 16px; margin-top: 20px">
+            <button
+              class="btn btn-primary"
+              onclick="
+                alert(
+                  'Buka Discord dan ketik /clan deposit untuk menyetor dana ke kas!',
+                )
+              "
+            >
+              <i class="fa-solid fa-hand-holding-dollar"></i> Setor ke Kas
+              (Discord)
+            </button>
           </div>
         </div>
       </div>
 
       <!-- Tab Content: Perks -->
-      <div id="tab-perks" style="display:none;">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+      <div id="tab-perks" style="display: none">
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+          "
+        >
           <div class="stat-card">
-            <h4 style="margin:0 0 8px; color:var(--primary); font-family:var(--font-heading);">⚡ Menara Vitalitas (Lv. 2)</h4>
-            <p style="font-size:14px; color:var(--text-secondary); margin:0;">Meningkatkan batas maksimum HP seluruh anggota klan sebesar +15% saat bertarung di dungeon.</p>
+            <h4
+              style="
+                margin: 0 0 8px;
+                color: var(--primary);
+                font-family: var(--font-heading);
+              "
+            >
+              ⚡ Menara Vitalitas (Lv. 2)
+            </h4>
+            <p style="font-size: 14px; color: var(--text-secondary); margin: 0">
+              Meningkatkan batas maksimum HP seluruh anggota klan sebesar +15%
+              saat bertarung di dungeon.
+            </p>
           </div>
           <div class="stat-card">
-            <h4 style="margin:0 0 8px; color:#38BDF8; font-family:var(--font-heading);">🌾 Kebun Hidroponik Klan (Lv. 3)</h4>
-            <p style="font-size:14px; color:var(--text-secondary); margin:0;">Mempercepat pertumbuhan tanaman greenhouse sebesar +10% untuk seluruh anggota klan.</p>
+            <h4
+              style="
+                margin: 0 0 8px;
+                color: #38bdf8;
+                font-family: var(--font-heading);
+              "
+            >
+              🌾 Kebun Hidroponik Klan (Lv. 3)
+            </h4>
+            <p style="font-size: 14px; color: var(--text-secondary); margin: 0">
+              Mempercepat pertumbuhan tanaman greenhouse sebesar +10% untuk
+              seluruh anggota klan.
+            </p>
           </div>
         </div>
       </div>
@@ -308,54 +595,70 @@
 
     <script src="/src/js/sharedNav.js"></script>
     <script src="/js/theme-switcher.js"></script>
-    <script src="/js/pwa-install.js"></script>
     <script>
       function switchClanTab(tabId, ev) {
-        document.getElementById('tab-members').style.display = tabId === 'members' ? 'block' : 'none';
-        document.getElementById('tab-treasury').style.display = tabId === 'treasury' ? 'block' : 'none';
-        document.getElementById('tab-perks').style.display = tabId === 'perks' ? 'block' : 'none';
-        
-        document.querySelectorAll('.clan-tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById("tab-members").style.display =
+          tabId === "members" ? "block" : "none";
+        document.getElementById("tab-treasury").style.display =
+          tabId === "treasury" ? "block" : "none";
+        document.getElementById("tab-perks").style.display =
+          tabId === "perks" ? "block" : "none";
+
+        document
+          .querySelectorAll(".clan-tab-btn")
+          .forEach((btn) => btn.classList.remove("active"));
         if (ev && ev.currentTarget) {
-          ev.currentTarget.classList.add('active');
+          ev.currentTarget.classList.add("active");
         }
       }
 
       async function loadClanData() {
         try {
-          const res = await fetch('/api/clan/info');
+          const res = await fetch("/api/clan/info");
           const data = await res.json();
 
           if (data && data.success && data.hasClan && data.clan) {
             const c = data.clan;
-            document.getElementById('clan-name').innerText = c.name;
-            document.getElementById('clan-tag').innerText = '[' + c.tag + ']';
-            document.getElementById('clan-level').innerText = 'Lv. ' + (c.level || 1);
-            document.getElementById('clan-vault').innerText = Number(c.vault || 0).toLocaleString('id-ID') + ' NSF';
+            document.getElementById("clan-name").innerText = c.name;
+            document.getElementById("clan-tag").innerText = "[" + c.tag + "]";
+            document.getElementById("clan-level").innerText =
+              "Lv. " + (c.level || 1);
+            document.getElementById("clan-vault").innerText =
+              Number(c.vault || 0).toLocaleString("id-ID") + " NSF";
             const count = c.membersCount || (c.members ? c.members.length : 0);
             const max = c.maxMembers || 30;
-            document.getElementById('clan-members-count').innerText = `${count} / ${max}`;
-            document.getElementById('clan-slots-open').innerText = `Slot terbuka: ${Math.max(0, max - count)} anggota`;
-            document.getElementById('clan-towers').innerText = (c.towersCount || 0) + ' Menara';
+            document.getElementById("clan-members-count").innerText =
+              `${count} / ${max}`;
+            document.getElementById("clan-slots-open").innerText =
+              `Slot terbuka: ${Math.max(0, max - count)} anggota`;
+            document.getElementById("clan-towers").innerText =
+              (c.towersCount || 0) + " Menara";
 
-            const tbody = document.getElementById('member-rows');
+            const tbody = document.getElementById("member-rows");
             if (c.members && c.members.length > 0) {
-              tbody.innerHTML = c.members.map(m => {
-                const isLeader = m.role === 'Leader' || m.role === 'Ketua Klan';
-                const badgeClass = isLeader ? 'badge-leader' : (m.role === 'Perwira' ? 'badge-officer' : 'badge-member');
-                const statusHtml = m.isOnline
-                  ? '<span style="color:#10B981;">● Online</span>'
-                  : '<span style="color:#64748B;">○ Offline</span>';
-                return `
+              tbody.innerHTML = c.members
+                .map((m) => {
+                  const isLeader =
+                    m.role === "Leader" || m.role === "Ketua Klan";
+                  const badgeClass = isLeader
+                    ? "badge-leader"
+                    : m.role === "Perwira"
+                      ? "badge-officer"
+                      : "badge-member";
+                  const statusHtml = m.isOnline
+                    ? '<span style="color:#10B981;">● Online</span>'
+                    : '<span style="color:#64748B;">○ Offline</span>';
+                  return `
                   <tr>
-                    <td><strong>${m.name}</strong> ${isLeader ? '(Leader)' : ''}</td>
+                    <td><strong>${m.name}</strong> ${isLeader ? "(Leader)" : ""}</td>
                     <td><span class="role-badge ${badgeClass}">${m.role}</span></td>
                     <td>Lv. ${m.level || 1}</td>
-                    <td>${Number(m.contributionXp || 0).toLocaleString('id-ID')} XP</td>
+                    <td>${Number(m.contributionXp || 0).toLocaleString("id-ID")} XP</td>
                     <td>${statusHtml}</td>
                   </tr>
                 `;
-              }).join('');
+                })
+                .join("");
             } else {
               tbody.innerHTML = `
                 <tr>
@@ -367,45 +670,50 @@
             }
 
             // Render Weekly Clan Quests
-            const questsListEl = document.getElementById('clan-quests-list');
-            const questsSummaryEl = document.getElementById('clan-quests-summary');
+            const questsListEl = document.getElementById("clan-quests-list");
+            const questsSummaryEl = document.getElementById(
+              "clan-quests-summary",
+            );
             if (questsListEl) {
               if (c.weeklyQuests && c.weeklyQuests.length > 0) {
                 let completedCount = 0;
-                questsListEl.innerHTML = c.weeklyQuests.map((q) => {
-                  const cur = Number(q.current || 0);
-                  const tgt = Math.max(1, Number(q.target || 1));
-                  const pct = Math.min(100, Math.round((cur / tgt) * 100));
-                  const isCompleted = q.claimed || cur >= tgt;
-                  if (isCompleted) completedCount += 1;
+                questsListEl.innerHTML = c.weeklyQuests
+                  .map((q) => {
+                    const cur = Number(q.current || 0);
+                    const tgt = Math.max(1, Number(q.target || 1));
+                    const pct = Math.min(100, Math.round((cur / tgt) * 100));
+                    const isCompleted = q.claimed || cur >= tgt;
+                    if (isCompleted) completedCount += 1;
 
-                  return `
+                    return `
                     <div class="quest-item">
                       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <div style="font-weight:600; font-size:14px; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
-                          <i class="fa-solid ${isCompleted ? 'fa-circle-check' : 'fa-circle-dot'}" style="color:${isCompleted ? '#10B981' : 'var(--primary)'}; font-size:12px;"></i>
-                          <span>${q.title || 'Misi Aliansi'}</span>
+                          <i class="fa-solid ${isCompleted ? "fa-circle-check" : "fa-circle-dot"}" style="color:${isCompleted ? "#10B981" : "var(--primary)"}; font-size:12px;"></i>
+                          <span>${q.title || "Misi Aliansi"}</span>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
                           <span style="color:#F59E0B; font-weight:700; font-family:var(--font-mono); font-size:12px;">
-                            <i class="fa-solid fa-coins"></i> +${Number(q.reward || 0).toLocaleString('id-ID')} NSF
+                            <i class="fa-solid fa-coins"></i> +${Number(q.reward || 0).toLocaleString("id-ID")} NSF
                           </span>
-                          <span class="role-badge" style="${isCompleted ? 'background:rgba(16,185,129,0.15); color:#10B981; border:1px solid rgba(16,185,129,0.3);' : 'background:rgba(56,189,248,0.12); color:#38BDF8; border:1px solid rgba(56,189,248,0.25);'}">
-                            ${isCompleted ? 'Selesai' : pct + '%'}
+                          <span class="role-badge" style="${isCompleted ? "background:rgba(16,185,129,0.15); color:#10B981; border:1px solid rgba(16,185,129,0.3);" : "background:rgba(56,189,248,0.12); color:#38BDF8; border:1px solid rgba(56,189,248,0.25);"}">
+                            ${isCompleted ? "Selesai" : pct + "%"}
                           </span>
                         </div>
                       </div>
                       <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); font-family:var(--font-mono);">
                         <span>Progres Bersama</span>
-                        <span>${cur.toLocaleString('id-ID')} / ${tgt.toLocaleString('id-ID')}</span>
+                        <span>${cur.toLocaleString("id-ID")} / ${tgt.toLocaleString("id-ID")}</span>
                       </div>
                       <div class="quest-progress-track">
-                        <div class="quest-progress-fill" style="width: ${pct}%; background:${isCompleted ? 'linear-gradient(90deg, #10B981 0%, #34D399 100%)' : 'linear-gradient(90deg, var(--primary) 0%, #A78BFA 100%)'};"></div>
+                        <div class="quest-progress-fill" style="width: ${pct}%; background:${isCompleted ? "linear-gradient(90deg, #10B981 0%, #34D399 100%)" : "linear-gradient(90deg, var(--primary) 0%, #A78BFA 100%)"};"></div>
                       </div>
                     </div>
                   `;
-                }).join('');
-                if (questsSummaryEl) questsSummaryEl.textContent = `${completedCount}/${c.weeklyQuests.length} Selesai`;
+                  })
+                  .join("");
+                if (questsSummaryEl)
+                  questsSummaryEl.textContent = `${completedCount}/${c.weeklyQuests.length} Selesai`;
               } else {
                 questsListEl.innerHTML = `
                   <div style="text-align:center; padding:24px; color:var(--text-muted);">
@@ -413,21 +721,32 @@
                     Belum ada misi klan aktif untuk periode ini. Misi diperbarui otomatis tiap awal pekan.
                   </div>
                 `;
-                if (questsSummaryEl) questsSummaryEl.textContent = '0/0 Selesai';
+                if (questsSummaryEl)
+                  questsSummaryEl.textContent = "0/0 Selesai";
               }
             }
 
             // Render Outlaw Bounty Board
-            const bountiesListEl = document.getElementById('clan-bounties-list');
-            const bountiesCountEl = document.getElementById('clan-bounties-count');
+            const bountiesListEl =
+              document.getElementById("clan-bounties-list");
+            const bountiesCountEl = document.getElementById(
+              "clan-bounties-count",
+            );
             if (bountiesListEl) {
               if (c.wantedBounties && c.wantedBounties.length > 0) {
-                bountiesListEl.innerHTML = c.wantedBounties.map((b) => {
-                  const targetDisplay = b.targetUserId ? `Buronan #${String(b.targetUserId).slice(0, 6)}` : 'Target Anonim';
-                  const rewardFormatted = Number(b.rewardNsf || 0).toLocaleString('id-ID');
-                  const reasonText = b.reason || 'Dicari hidup atau mati oleh aliansi petualang.';
+                bountiesListEl.innerHTML = c.wantedBounties
+                  .map((b) => {
+                    const targetDisplay = b.targetUserId
+                      ? `Buronan #${String(b.targetUserId).slice(0, 6)}`
+                      : "Target Anonim";
+                    const rewardFormatted = Number(
+                      b.rewardNsf || 0,
+                    ).toLocaleString("id-ID");
+                    const reasonText =
+                      b.reason ||
+                      "Dicari hidup atau mati oleh aliansi petualang.";
 
-                  return `
+                    return `
                     <div class="bounty-item">
                       <div style="min-width:0; flex:1;">
                         <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
@@ -444,8 +763,10 @@
                       </div>
                     </div>
                   `;
-                }).join('');
-                if (bountiesCountEl) bountiesCountEl.textContent = `${c.wantedBounties.length} Buronan`;
+                  })
+                  .join("");
+                if (bountiesCountEl)
+                  bountiesCountEl.textContent = `${c.wantedBounties.length} Buronan`;
               } else {
                 bountiesListEl.innerHTML = `
                   <div style="text-align:center; padding:24px; color:var(--text-muted);">
@@ -453,22 +774,25 @@
                     Papan buronan sedang aman. Belum ada outlaw yang dilaporkan di wilayah klan.
                   </div>
                 `;
-                if (bountiesCountEl) bountiesCountEl.textContent = '0 Target';
+                if (bountiesCountEl) bountiesCountEl.textContent = "0 Target";
               }
             }
           } else {
             // Empty state: no clan exists yet
-            document.getElementById('clan-name').innerText = 'Aliansi Belum Terbentuk';
-            document.getElementById('clan-tag').innerText = '[OFFLINE]';
-            document.getElementById('clan-desc').innerText = 'Belum ada aliansi klan yang terdaftar di server ini. Bentuk klan pertamamu di Discord lewat perintah /clan create!';
-            document.getElementById('clan-level').innerText = 'Lv. 0';
-            document.getElementById('clan-vault').innerText = '0 NSF';
-            document.getElementById('clan-members-count').innerText = '0 / 0';
-            document.getElementById('clan-slots-open').innerText = 'Klan belum terdaftar';
-            document.getElementById('clan-towers').innerText = '0 Menara';
-            document.getElementById('clan-prestige').innerText = 'Belum Ada';
+            document.getElementById("clan-name").innerText =
+              "Aliansi Belum Terbentuk";
+            document.getElementById("clan-tag").innerText = "[OFFLINE]";
+            document.getElementById("clan-desc").innerText =
+              "Belum ada aliansi klan yang terdaftar di server ini. Bentuk klan pertamamu di Discord lewat perintah /clan create!";
+            document.getElementById("clan-level").innerText = "Lv. 0";
+            document.getElementById("clan-vault").innerText = "0 NSF";
+            document.getElementById("clan-members-count").innerText = "0 / 0";
+            document.getElementById("clan-slots-open").innerText =
+              "Klan belum terdaftar";
+            document.getElementById("clan-towers").innerText = "0 Menara";
+            document.getElementById("clan-prestige").innerText = "Belum Ada";
 
-            document.getElementById('member-rows').innerHTML = `
+            document.getElementById("member-rows").innerHTML = `
               <tr>
                 <td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">
                   <i class="fa-solid fa-shield-halved" style="font-size:24px; display:block; margin-bottom:8px; opacity:0.5;"></i>
@@ -477,7 +801,7 @@
               </tr>
             `;
 
-            const questsListEl = document.getElementById('clan-quests-list');
+            const questsListEl = document.getElementById("clan-quests-list");
             if (questsListEl) {
               questsListEl.innerHTML = `
                 <div style="text-align:center; padding:24px; color:var(--text-muted);">
@@ -485,7 +809,8 @@
                 </div>
               `;
             }
-            const bountiesListEl = document.getElementById('clan-bounties-list');
+            const bountiesListEl =
+              document.getElementById("clan-bounties-list");
             if (bountiesListEl) {
               bountiesListEl.innerHTML = `
                 <div style="text-align:center; padding:24px; color:var(--text-muted);">
@@ -495,12 +820,12 @@
             }
           }
         } catch (err) {
-          console.warn('Gagal memuat data klan:', err);
+          console.warn("Gagal memuat data klan:", err);
         }
       }
 
-      window.addEventListener('DOMContentLoaded', loadClanData);
+      window.addEventListener("DOMContentLoaded", loadClanData);
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

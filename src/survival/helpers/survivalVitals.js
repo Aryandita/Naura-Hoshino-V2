@@ -100,7 +100,10 @@ async function recoverVitals(
   let maxStamina = 100;
   try {
     const profile = await cacheManager.getUserProfile(userId);
-    const { getUserPremiumTier, getMaxEnergy } = require("../../premium/premiumHelper");
+    const {
+      getUserPremiumTier,
+      getMaxEnergy,
+    } = require("../../premium/premiumHelper");
     maxStamina = getMaxEnergy(getUserPremiumTier(profile));
   } catch (_) {
     maxStamina = 100;
@@ -108,7 +111,10 @@ async function recoverVitals(
 
   const hungerAdd = Math.max(0, Math.min(100 - currentHunger, hunger));
   const thirstAdd = Math.max(0, Math.min(100 - currentThirst, thirst));
-  const staminaAdd = Math.max(0, Math.min(maxStamina - currentStamina, stamina));
+  const staminaAdd = Math.max(
+    0,
+    Math.min(maxStamina - currentStamina, stamina),
+  );
   const hpAdd = Math.max(0, Math.min(maxHp - currentHp, hp));
 
   const deltas = {};
@@ -204,7 +210,8 @@ async function checkAndRescueDeadEnd(userId, survival) {
     return { rescued: false, survival, reason: null };
   }
 
-  const isCity = String(survival.currentLocation || "").toLowerCase() === "kota";
+  const isCity =
+    String(survival.currentLocation || "").toLowerCase() === "kota";
   const clinicType = isCity ? "RS Kota" : "Klinik Desa";
   const targetLocation = isCity ? "kota" : "desa";
 
@@ -486,9 +493,7 @@ async function consumeEnergyOrVitals(userId, staminaCost) {
 
   if (
     Number(survival.hp ?? 100) <= 0 ||
-    (finalHunger <= 0 &&
-      finalThirst <= 0 &&
-      Number(survival.hp ?? 100) <= 10)
+    (finalHunger <= 0 && finalThirst <= 0 && Number(survival.hp ?? 100) <= 10)
   ) {
     await checkAndRescueDeadEnd(userId, survival);
   }

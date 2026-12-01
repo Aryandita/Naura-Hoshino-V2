@@ -28,7 +28,9 @@ describe("LeaderboardService - Multi-Category Configuration", () => {
   it("formatScore menghasilkan representasi teks yang tepat", () => {
     const walletConfig = getCategoryConfig("wallet");
     const formatted = walletConfig.formatScore({ economy_wallet: 150000 });
-    assert.ok(formatted.includes("150.000 NC") || formatted.includes("150,000 NC"));
+    assert.ok(
+      formatted.includes("150.000 NC") || formatted.includes("150,000 NC"),
+    );
 
     const cardConfig = getCategoryConfig("card_elo");
     const formattedCard = cardConfig.formatScore({ eloRating: 1450, wins: 25 });
@@ -47,8 +49,12 @@ describe("LeaderboardService - Multi-Category Configuration", () => {
     function parseCustomId(customId, prefix) {
       const raw = customId.replace(prefix, "");
       const lastUnderscore = raw.lastIndexOf("_");
-      const category = lastUnderscore !== -1 ? raw.substring(0, lastUnderscore) : raw;
-      const currentPage = lastUnderscore !== -1 ? parseInt(raw.substring(lastUnderscore + 1), 10) || 1 : 1;
+      const category =
+        lastUnderscore !== -1 ? raw.substring(0, lastUnderscore) : raw;
+      const currentPage =
+        lastUnderscore !== -1
+          ? parseInt(raw.substring(lastUnderscore + 1), 10) || 1
+          : 1;
       return { category, currentPage };
     }
 

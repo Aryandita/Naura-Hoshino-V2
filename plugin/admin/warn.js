@@ -1,22 +1,22 @@
 /**
  * @module plugin/admin/warn
  * @description Sistem peringatan dan strike untuk moderasi anggota server.
- * 
+ *
  * FITUR UTAMA:
  * - /warn add: Beri peringatan dengan eskalasi otomatis (mute/kick/tempban/ban)
  * - /warn check: Lihat riwayat peringatan dan status strike anggota
  * - /warn remove: Hapus satu peringatan berdasarkan ID
  * - /warn clear: Bersihkan seluruh riwayat peringatan dengan konfirmasi tombol
- * 
+ *
  * SISTEM STRIKE:
  * - Setiap warn menambah 1 strike
  * - 3 strikes = Tempban 1 hari
  * - 5 strikes = Ban permanen
- * 
+ *
  * TANGGA HUKUMAN:
  * - Konfigurasi via guild settings (warn_punishments)
  * - Eskalasi otomatis berdasarkan total peringatan
- * 
+ *
  * @author Naura Hoshino V2 Team
  * @version 2.4.0
  */
@@ -269,7 +269,9 @@ module.exports = {
         } else if (strikeRecord.strikes >= STRIKE_THRESHOLD_TEMPBAN) {
           strikeAction = "tempban";
           strikeRecord.isTempBanned = true;
-          strikeRecord.tempbanExpiresAt = new Date(Date.now() + TEMPBAN_DURATION_MS); // 1 hari
+          strikeRecord.tempbanExpiresAt = new Date(
+            Date.now() + TEMPBAN_DURATION_MS,
+          ); // 1 hari
         }
 
         await strikeRecord.save({
@@ -298,7 +300,12 @@ module.exports = {
       // Utamakan action dari strike sistem (jika >=3 atau >=5)
       const finalAction = strikeAction || action;
 
-      const severityHex = currentStrikes >= STRIKE_THRESHOLD_BAN ? SEVERITY_COLOR_HIGH : currentStrikes >= STRIKE_THRESHOLD_TEMPBAN ? SEVERITY_COLOR_MEDIUM : SEVERITY_COLOR_LOW;
+      const severityHex =
+        currentStrikes >= STRIKE_THRESHOLD_BAN
+          ? SEVERITY_COLOR_HIGH
+          : currentStrikes >= STRIKE_THRESHOLD_TEMPBAN
+            ? SEVERITY_COLOR_MEDIUM
+            : SEVERITY_COLOR_LOW;
 
       await interaction.reply(
         buildContainerV2({
@@ -306,15 +313,20 @@ module.exports = {
           authorName: "Peringatan Diberikan",
           title: `Peringatan untuk ${user.username}`,
           iconURL: user.displayAvatarURL(),
-          expression: currentStrikes >= STRIKE_THRESHOLD_TEMPBAN ? "angry" : "warning",
+          expression:
+            currentStrikes >= STRIKE_THRESHOLD_TEMPBAN ? "angry" : "warning",
           description: [
             `**Anggota:** ${user} (\`${user.tag}\`)`,
             `**Moderator:** ${interaction.user}`,
             `**Alasan:** ${reason}`,
             ``,
             `⚠️ **Total Peringatan:** ${totalWarns || 1} | **Strikes:** ${currentStrikes}/5`,
-            finalAction ? `⚡ **Eskalasi Otomatis:** ${finalAction.toUpperCase()}` : null,
-          ].filter(Boolean).join("\n"),
+            finalAction
+              ? `⚡ **Eskalasi Otomatis:** ${finalAction.toUpperCase()}`
+              : null,
+          ]
+            .filter(Boolean)
+            .join("\n"),
           footerText: ui.getFooter("core"),
         }),
       );
@@ -339,7 +351,7 @@ module.exports = {
               `Harap patuhi norma komunitas server agar akun tetap aman dari pembatasan akses.`,
             ].join("\n"),
             footerText: ui.getFooter("core"),
-          })
+          }),
         )
         .catch(() => null);
 
@@ -388,7 +400,8 @@ module.exports = {
 
       let desc = "";
       if (warns.length === 0) {
-        desc = "Anggota ini memiliki rekam jejak bersih tanpa catatan peringatan sama sekali.";
+        desc =
+          "Anggota ini memiliki rekam jejak bersih tanpa catatan peringatan sama sekali.";
       } else {
         const warnLines = warns.map((w, idx) => {
           const time = Math.floor(new Date(w.createdAt).getTime() / 1000);
@@ -415,7 +428,12 @@ module.exports = {
           authorName: `Catatan Peringatan: ${user.tag}`,
           title: `Rekam Jejak ${user.username}`,
           iconURL: user.displayAvatarURL(),
-          expression: warns.length === 0 ? "happy" : warns.length >= 3 ? "warning" : "info",
+          expression:
+            warns.length === 0
+              ? "happy"
+              : warns.length >= 3
+                ? "warning"
+                : "info",
           description: desc,
           footerText: ui.getFooter("core"),
         }),
@@ -513,7 +531,9 @@ module.exports = {
           where: { userId: user.id, guildId },
         });
 
-        await UserStrike.destroy({ where: { userId: user.id, guildId } }).catch(() => {});
+        await UserStrike.destroy({ where: { userId: user.id, guildId } }).catch(
+          () => {},
+        );
 
         const successPayload = buildContainerV2({
           accentColorHex: ui.getColor("success") || SEVERITY_COLOR_LOW,
@@ -534,7 +554,8 @@ module.exports = {
           accentColorHex: ui.getColor("neutral") || "#64748B",
           title: "Waktu Konfirmasi Habis",
           expression: "neutral",
-          description: "Operasi pembersihan dibatalkan otomatis karena tidak ada respons.",
+          description:
+            "Operasi pembersihan dibatalkan otomatis karena tidak ada respons.",
           footerText: ui.getFooter("core"),
         });
         await interaction.editReply(timeoutPayload).catch(() => {});

@@ -220,7 +220,9 @@ class ServiceContainer {
    */
   _validateName(name) {
     if (!name || typeof name !== "string") {
-      throw new TypeError("[ServiceContainer] Service name must be a non-empty string.");
+      throw new TypeError(
+        "[ServiceContainer] Service name must be a non-empty string.",
+      );
     }
   }
 
@@ -233,7 +235,9 @@ class ServiceContainer {
    */
   _validateFactory(name, factory) {
     if (typeof factory !== "function") {
-      throw new TypeError(`[ServiceContainer] Factory for '${name}' must be a function.`);
+      throw new TypeError(
+        `[ServiceContainer] Factory for '${name}' must be a function.`,
+      );
     }
   }
 }

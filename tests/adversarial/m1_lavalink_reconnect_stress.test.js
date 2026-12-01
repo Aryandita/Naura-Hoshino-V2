@@ -9,10 +9,11 @@ const fs = require("fs");
 const path = require("path");
 
 const env = require("../../src/config/env");
-const { LavalinkClusterManager } = require("../../src/managers/lavalinkClusterManager");
+const {
+  LavalinkClusterManager,
+} = require("../../src/managers/lavalinkClusterManager");
 const nodeError = require("../../src/music/poru_events/nodeError");
 const nodeDisconnect = require("../../src/music/poru_events/nodeDisconnect");
-const nodeConnect = require("../../src/music/poru_events/nodeConnect");
 
 let PoruClass;
 try {
@@ -27,37 +28,49 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
   // SECTION 1: Sequential Node Parsing Edge Cases
   // ==========================================================================
   describe("1. Sequential Node Parsing in src/config/env.js", () => {
-    it("ADV-NODE-01: Correctly parses contiguous indices 1, 2, 3, 4 without early termination", () => {
-      const nodes = env.getLavalinkNumberedNodes();
-      assert.equal(nodes.length, 4, "Must parse exactly 4 contiguous nodes from .env");
-
-      // Node 1: Primary Private Node (GlaceYT)
-      assert.equal(nodes[0].name, "GlaceYT");
-      assert.equal(nodes[0].host, "de-01.strixnodes.com");
-      assert.equal(nodes[0].port, 2010);
-      assert.equal(nodes[0].password, "glace");
-      assert.equal(nodes[0].secure, false);
-
-      // Node 2: Secondary Private Node (GlaceYT-2)
-      assert.equal(nodes[1].name, "GlaceYT-2");
-      assert.equal(nodes[1].host, "de-01.strixnodes.com");
-      assert.equal(nodes[1].port, 2028);
-      assert.equal(nodes[1].password, "glace");
-      assert.equal(nodes[1].secure, false);
-
-      // Node 3: Secondary Private Node (Millohost Public Node)
-      assert.equal(nodes[2].name, "Millohost Public Node");
-      assert.equal(nodes[2].host, "lava-v4.millohost.my.id");
-      assert.equal(nodes[2].port, 443);
-      assert.equal(nodes[2].password, "https://discord.gg/mjS5J2K3ep");
-      assert.equal(nodes[2].secure, true);
-
-      // Node 4: Secondary Private Node (Hyperion)
-      assert.equal(nodes[3].name, "Hyperion");
-      assert.equal(nodes[3].host, "hyperion.kythia.xyz");
-      assert.equal(nodes[3].port, 3010);
-      assert.equal(nodes[3].password, "dsc.gg/kythia");
-      assert.equal(nodes[3].secure, false);
+    it("ADV-NODE-01: parses four contiguous synthetic nodes", () => {
+      const originalEnv = { ...process.env };
+      const originalPrimary = {
+        host: env.LAVA_HOST,
+        port: env.LAVA_PORT,
+        pass: env.LAVA_PASS,
+        secure: env.LAVA_SECURE,
+      };
+      try {
+        env.LAVA_HOST = "node1.example.test";
+        env.LAVA_PORT = 2333;
+        env.LAVA_PASS = "test-password";
+        env.LAVA_SECURE = false;
+        process.env.LAVALINK_NAME = "Node 1";
+        for (let i = 2; i <= 4; i++) {
+          process.env[`LAVALINK_NAME_${i}`] = `Node ${i}`;
+          process.env[`LAVALINK_HOST_${i}`] = `node${i}.example.test`;
+          process.env[`LAVALINK_PORT_${i}`] = String(2300 + i);
+          process.env[`LAVALINK_PASSWORD_${i}`] = "test-password";
+        }
+        delete process.env.LAVALINK_HOST_5;
+        delete process.env.LAVA_HOST_5;
+        const nodes = env.getLavalinkNumberedNodes();
+        assert.equal(nodes.length, 4);
+        assert.deepEqual(
+          nodes.map((node) => node.host),
+          [
+            "node1.example.test",
+            "node2.example.test",
+            "node3.example.test",
+            "node4.example.test",
+          ],
+        );
+        assert.equal(nodes[3].port, 2304);
+      } finally {
+        process.env = originalEnv;
+        Object.assign(env, {
+          LAVA_HOST: originalPrimary.host,
+          LAVA_PORT: originalPrimary.port,
+          LAVA_PASS: originalPrimary.pass,
+          LAVA_SECURE: originalPrimary.secure,
+        });
+      }
     });
 
     it("ADV-NODE-02: Gap termination verification (indices 1, 2, 4 terminates loop at index 3)", () => {
@@ -78,7 +91,11 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
 
         const parsed = env.getLavalinkNumberedNodes();
         // Since index 3 is missing, while loop must break immediately at index 3
-        assert.equal(parsed.length, 2, "Loop must terminate upon encountering missing index 3");
+        assert.equal(
+          parsed.length,
+          2,
+          "Loop must terminate upon encountering missing index 3",
+        );
         assert.equal(parsed[1].host, "node2.domain.test");
       } finally {
         process.env = origEnv;
@@ -112,7 +129,11 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
         assert.equal(parsed[1].host, "alt.domain.test");
         assert.equal(parsed[1].port, 443);
         assert.equal(parsed[1].password, "secret-pass");
-        assert.equal(parsed[1].secure, true, "Port 443 must automatically set secure to true");
+        assert.equal(
+          parsed[1].secure,
+          true,
+          "Port 443 must automatically set secure to true",
+        );
       } finally {
         process.env = origEnv;
       }
@@ -124,12 +145,22 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
   // ==========================================================================
   describe("2. Fallback Pruning & NodeSelector Deduplication", () => {
     it("ADV-PRUNE-01: Pruned lavalink-fallbacks.json contains NO dead or unreachable nodes", () => {
-      const fallbackPath = path.join(__dirname, "../../src/config/lavalink-fallbacks.json");
-      assert.ok(fs.existsSync(fallbackPath), "lavalink-fallbacks.json must exist");
+      const fallbackPath = path.join(
+        __dirname,
+        "../../src/config/lavalink-fallbacks.json",
+      );
+      assert.ok(
+        fs.existsSync(fallbackPath),
+        "lavalink-fallbacks.json must exist",
+      );
 
       const fallbacks = JSON.parse(fs.readFileSync(fallbackPath, "utf8"));
       assert.ok(Array.isArray(fallbacks), "Fallbacks must be an array");
-      assert.equal(fallbacks.length, 2, "Must contain exactly 2 verified alive fallbacks");
+      assert.equal(
+        fallbacks.length,
+        2,
+        "Must contain exactly 2 verified alive fallbacks",
+      );
 
       const deadHosts = [
         "v4.lavalink.rocks",
@@ -140,34 +171,96 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
       ];
 
       for (const fb of fallbacks) {
-        assert.ok(!deadHosts.includes(fb.host), `Dead host ${fb.host} must not be present in fallbacks`);
+        assert.ok(
+          !deadHosts.includes(fb.host),
+          `Dead host ${fb.host} must not be present in fallbacks`,
+        );
         assert.ok(fb.name, "Fallback must have a name");
         assert.ok(fb.host, "Fallback must have a host");
-        assert.ok(Number.isInteger(fb.port), "Fallback must have a numeric port");
+        assert.ok(
+          Number.isInteger(fb.port),
+          "Fallback must have a numeric port",
+        );
         assert.ok(fb.password, "Fallback must have a password");
-        assert.equal(typeof fb.secure, "boolean", "Fallback secure flag must be boolean");
+        assert.equal(
+          typeof fb.secure,
+          "boolean",
+          "Fallback secure flag must be boolean",
+        );
       }
     });
 
     it("ADV-PRUNE-02: NodeSelector deduplicates overlapping nodes across private and public lists", () => {
       const clusterManager = new LavalinkClusterManager();
-      const privateNodes = env.getLavalinkNumberedNodes();
-      assert.equal(privateNodes.length, 4);
+      const privateNodes = [
+        {
+          name: "Node 1",
+          host: "node1.example.test",
+          port: 2333,
+          password: "test",
+          secure: false,
+        },
+        {
+          name: "Node 2",
+          host: "node2.example.test",
+          port: 2333,
+          password: "test",
+          secure: false,
+        },
+        {
+          name: "Millohost Public Node",
+          host: "lava-v4.millohost.my.id",
+          port: 443,
+          password: "test",
+          secure: true,
+        },
+        {
+          name: "Node 4",
+          host: "node4.example.test",
+          port: 2333,
+          password: "test",
+          secure: false,
+        },
+      ];
 
       const tieredList = clusterManager.buildTieredNodeList(privateNodes);
 
-      // Millohost exists in both .env (Node 3) and lavalink-fallbacks.json.
+      // Millohost exists in both the synthetic list and lavalink-fallbacks.json.
       // NodeSelector must deduplicate it so it appears only once.
       // Total nodes = 4 Private + 1 Public Fallback (Serenetia) = 5 nodes.
-      assert.equal(tieredList.length, 5, "Total tiered list must contain exactly 5 nodes after deduplication");
+      assert.equal(
+        tieredList.length,
+        5,
+        "Total tiered list must contain exactly 5 nodes after deduplication",
+      );
 
-      const millohostInstances = tieredList.filter((n) => n.host === "lava-v4.millohost.my.id");
-      assert.equal(millohostInstances.length, 1, "Millohost must appear exactly once");
-      assert.equal(millohostInstances[0].isFallback, false, "Overlapping node in .env remains Private");
+      const millohostInstances = tieredList.filter(
+        (n) => n.host === "lava-v4.millohost.my.id",
+      );
+      assert.equal(
+        millohostInstances.length,
+        1,
+        "Millohost must appear exactly once",
+      );
+      assert.equal(
+        millohostInstances[0].isFallback,
+        false,
+        "Overlapping node remains Private",
+      );
 
-      const serenetiaInstances = tieredList.filter((n) => n.host === "lavalinkv4.serenetia.com");
-      assert.equal(serenetiaInstances.length, 1, "Serenetia must be loaded as Public Fallback");
-      assert.equal(serenetiaInstances[0].isFallback, true, "Serenetia must be marked isFallback: true");
+      const serenetiaInstances = tieredList.filter(
+        (n) => n.host === "lavalinkv4.serenetia.com",
+      );
+      assert.equal(
+        serenetiaInstances.length,
+        1,
+        "Serenetia must be loaded as Public Fallback",
+      );
+      assert.equal(
+        serenetiaInstances[0].isFallback,
+        true,
+        "Serenetia must be marked isFallback: true",
+      );
     });
   });
 
@@ -175,109 +268,127 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
   // SECTION 3: Live Simulated Cluster Init & Zero Reconnect Spam
   // ==========================================================================
   describe("3. Simulated Cluster Init & Reconnection Spam Elimination", () => {
-    it("ADV-SPAM-01: Poru cluster initialization produces zero reconnection error spam", async () => {
-      assert.ok(PoruClass, "Poru class must be available");
+    it(
+      "ADV-SPAM-01: Poru cluster initialization produces zero reconnection error spam",
+      {
+        skip: env.ISOLATED_TESTS && "Requires the live Lavalink cluster",
+      },
+      async () => {
+        assert.ok(PoruClass, "Poru class must be available");
 
-      const clusterManager = new LavalinkClusterManager();
-      const nodes = clusterManager.buildTieredNodeList(env.getLavalinkNumberedNodes());
+        const clusterManager = new LavalinkClusterManager();
+        const nodes = clusterManager.buildTieredNodeList(
+          env.getLavalinkNumberedNodes(),
+        );
 
-      const mockClient = new EventEmitter();
-      mockClient.user = { id: "123456789012345678" };
-      mockClient.guilds = { cache: new Map() };
-      mockClient.isReady = () => true;
+        const mockClient = new EventEmitter();
+        mockClient.user = { id: "123456789012345678" };
+        mockClient.guilds = { cache: new Map() };
+        mockClient.isReady = () => true;
 
-      const capturedLogs = [];
-      const origLog = console.log;
-      const origWarn = console.warn;
-      const origError = console.error;
+        const capturedLogs = [];
+        const origLog = console.log;
+        const origWarn = console.warn;
+        const origError = console.error;
 
-      console.log = (...args) => {
-        capturedLogs.push({ level: "log", text: args.join(" ") });
-        origLog(...args);
-      };
-      console.warn = (...args) => {
-        capturedLogs.push({ level: "warn", text: args.join(" ") });
-        origWarn(...args);
-      };
-      console.error = (...args) => {
-        capturedLogs.push({ level: "error", text: args.join(" ") });
-        origError(...args);
-      };
+        console.log = (...args) => {
+          capturedLogs.push({ level: "log", text: args.join(" ") });
+          origLog(...args);
+        };
+        console.warn = (...args) => {
+          capturedLogs.push({ level: "warn", text: args.join(" ") });
+          origWarn(...args);
+        };
+        console.error = (...args) => {
+          capturedLogs.push({ level: "error", text: args.join(" ") });
+          origError(...args);
+        };
 
-      const poru = new PoruClass(mockClient, nodes, {
-        library: "discord.js",
-        defaultPlatform: "scsearch",
-        clientName: "Naura-Hoshino-Music-System/3.1",
-      });
-      const createdNodes = new Set();
-      const origSet = poru.nodes.set.bind(poru.nodes);
-      poru.nodes.set = (name, node) => {
-        createdNodes.add(node);
-        return origSet(name, node);
-      };
+        const poru = new PoruClass(mockClient, nodes, {
+          library: "discord.js",
+          defaultPlatform: "scsearch",
+          clientName: "Naura-Hoshino-Music-System/3.1",
+        });
+        const createdNodes = new Set();
+        const origSet = poru.nodes.set.bind(poru.nodes);
+        poru.nodes.set = (name, node) => {
+          createdNodes.add(node);
+          return origSet(name, node);
+        };
 
-      const connectedNodes = new Set();
-      poru.on("nodeConnect", (node) => {
-        connectedNodes.add(node?.options?.name || node?.name);
-        clusterManager.recordNodeSuccess(node?.options?.name || node?.name);
-      });
+        const connectedNodes = new Set();
+        poru.on("nodeConnect", (node) => {
+          connectedNodes.add(node?.options?.name || node?.name);
+          clusterManager.recordNodeSuccess(node?.options?.name || node?.name);
+        });
 
-      const mockManager = { poru, client: mockClient };
-      poru.on("nodeError", (...args) => nodeError.execute(mockManager, ...args));
-      poru.on("nodeDisconnect", (...args) => nodeDisconnect.execute(mockManager, ...args));
+        const mockManager = { poru, client: mockClient };
+        poru.on("nodeError", (...args) =>
+          nodeError.execute(mockManager, ...args),
+        );
+        poru.on("nodeDisconnect", (...args) =>
+          nodeDisconnect.execute(mockManager, ...args),
+        );
 
-      try {
-        await poru.init();
-        // Wait 8 seconds for node handshakes to settle
-        await new Promise((r) => setTimeout(r, 8000));
-      } finally {
-        console.log = origLog;
-        console.warn = origWarn;
-        console.error = origError;
+        try {
+          await poru.init();
+          // Wait 8 seconds for node handshakes to settle
+          await new Promise((r) => setTimeout(r, 8000));
+        } finally {
+          console.log = origLog;
+          console.warn = origWarn;
+          console.error = origError;
 
-        poru.removeAllListeners();
-        mockClient.removeAllListeners();
+          poru.removeAllListeners();
+          mockClient.removeAllListeners();
 
-        for (const node of createdNodes) {
-          try {
-            node.reconnectTries = -1;
-            node.reconnect = async () => {};
-            if (node.reconnectAttempt) {
-              clearTimeout(node.reconnectAttempt);
-              node.reconnectAttempt = null;
-            }
-            if (node.ws) {
-              node.ws.on("error", () => {});
-              if (node.ws._socket && typeof node.ws._socket.destroy === "function") {
-                node.ws._socket.destroy();
+          for (const node of createdNodes) {
+            try {
+              node.reconnectTries = -1;
+              node.reconnect = async () => {};
+              if (node.reconnectAttempt) {
+                clearTimeout(node.reconnectAttempt);
+                node.reconnectAttempt = null;
               }
-              node.ws.terminate();
-              node.ws = null;
-            }
-            node.isConnected = false;
-          } catch (_) {}
+              if (node.ws) {
+                node.ws.on("error", () => {});
+                if (
+                  node.ws._socket &&
+                  typeof node.ws._socket.destroy === "function"
+                ) {
+                  node.ws._socket.destroy();
+                }
+                node.ws.terminate();
+                node.ws = null;
+              }
+              node.isConnected = false;
+            } catch (_) {}
+          }
+          poru.nodes.clear();
         }
-        poru.nodes.clear();
-      }
 
-      // Assert that multiple nodes successfully connected
-      assert.ok(connectedNodes.size >= 3, `Expected at least 3 nodes connected, got ${connectedNodes.size}`);
+        // Assert that multiple nodes successfully connected
+        assert.ok(
+          connectedNodes.size >= 3,
+          `Expected at least 3 nodes connected, got ${connectedNodes.size}`,
+        );
 
-      // Filter captured logs for reconnection error spam
-      const spamErrors = capturedLogs.filter(
-        (l) =>
-          l.text.includes("ECONNREFUSED") ||
-          l.text.includes("ENOTFOUND") ||
-          l.text.includes("ETIMEDOUT") ||
-          l.text.includes("⚠️ NODE ERROR"),
-      );
+        // Filter captured logs for reconnection error spam
+        const spamErrors = capturedLogs.filter(
+          (l) =>
+            l.text.includes("ECONNREFUSED") ||
+            l.text.includes("ENOTFOUND") ||
+            l.text.includes("ETIMEDOUT") ||
+            l.text.includes("⚠️ NODE ERROR"),
+        );
 
-      assert.equal(
-        spamErrors.length,
-        0,
-        `Reconnection spam detected! Encountered: ${JSON.stringify(spamErrors)}`,
-      );
-    });
+        assert.equal(
+          spamErrors.length,
+          0,
+          `Reconnection spam detected! Encountered: ${JSON.stringify(spamErrors)}`,
+        );
+      },
+    );
 
     it("ADV-SPAM-02: Adversarial oracle test verifies that dead node error triggers detection", async () => {
       assert.ok(PoruClass, "Poru class must be available");
@@ -342,7 +453,10 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
             }
             if (node.ws) {
               node.ws.on("error", () => {});
-              if (node.ws._socket && typeof node.ws._socket.destroy === "function") {
+              if (
+                node.ws._socket &&
+                typeof node.ws._socket.destroy === "function"
+              ) {
                 node.ws._socket.destroy();
               }
               node.ws.terminate();

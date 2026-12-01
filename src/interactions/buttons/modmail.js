@@ -67,7 +67,9 @@ module.exports = [
           const notifyEmbed = new EmbedBuilder()
             .setColor("#FF0000")
             .setDescription(
-              "🔒 Tiket bantuanmu dengan **" + interaction.guild.name + "** telah ditutup.",
+              "🔒 Tiket bantuanmu dengan **" +
+                interaction.guild.name +
+                "** telah ditutup.",
             )
             .setFooter({ text: ui.getFooter("utility") })
             .setTimestamp();

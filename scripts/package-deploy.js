@@ -64,7 +64,7 @@ const FILES_TO_COPY = [
 
 function shouldExclude(srcPath) {
   const rel = path.relative(ROOT_DIR, srcPath).replace(/\\/g, "/");
-  
+
   if (rel.includes("node_modules")) return true;
   if (rel.includes(".git/") || rel === ".git") return true;
   if (rel.includes(".cache/") || rel === ".cache") return true;
@@ -72,12 +72,23 @@ function shouldExclude(srcPath) {
   if (rel.includes("backups/") || rel === "backups") return true;
   if (rel.includes("scratch/") || rel === "scratch") return true;
   if (rel.includes("testsprite_tests/")) return true;
-  if (rel.endsWith(".zip") || rel.endsWith(".tar.gz") || rel.endsWith(".rar") || rel.endsWith(".7z")) return true;
+  if (
+    rel.endsWith(".zip") ||
+    rel.endsWith(".tar.gz") ||
+    rel.endsWith(".rar") ||
+    rel.endsWith(".7z")
+  )
+    return true;
   if (rel.endsWith(".obj")) return true;
   if (rel.includes("assets/3D Model Naura/extracted")) return true;
-  if (rel.endsWith(".sqlite") || rel.endsWith(".sqlite3") || rel.endsWith(".db")) return true;
+  if (
+    rel.endsWith(".sqlite") ||
+    rel.endsWith(".sqlite3") ||
+    rel.endsWith(".db")
+  )
+    return true;
   if (rel.endsWith(".log")) return true;
-  
+
   return false;
 }
 
@@ -145,5 +156,7 @@ const zipStats = fs.statSync(OUTPUT_ZIP);
 const sizeMB = (zipStats.size / (1024 * 1024)).toFixed(2);
 console.log("\n🎉 SELESAI!");
 console.log(`📦 Lokasi Arsip: ${OUTPUT_ZIP}`);
-console.log(`📊 Ukuran File : ${sizeMB} MB (${zipStats.size.toLocaleString("id-ID")} bytes)`);
+console.log(
+  `📊 Ukuran File : ${sizeMB} MB (${zipStats.size.toLocaleString("id-ID")} bytes)`,
+);
 console.log("==================================================");

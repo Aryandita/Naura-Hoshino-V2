@@ -68,7 +68,8 @@ function formatConsolePrefix(badge) {
  * @returns {string} Format: "rel/path/file.js:line:col (functionName)"
  */
 function parseErrorOrigin(err) {
-  const stack = (err instanceof Error && err.stack) ? err.stack : (new Error()).stack;
+  const stack =
+    err instanceof Error && err.stack ? err.stack : new Error().stack;
   if (!stack) return "unknown:0:0";
 
   const lines = stack.split("\n");
@@ -82,7 +83,9 @@ function parseErrorOrigin(err) {
 
     // Pattern 1: at functionName (path/to/file.js:12:34)
     // Pattern 2: at path/to/file.js:12:34
-    const match = line.match(/(?:at\s+(?:async\s+)?([^\s(]+)\s+\((.+):(\d+):(\d+)\)|at\s+(.+):(\d+):(\d+))/);
+    const match = line.match(
+      /(?:at\s+(?:async\s+)?([^\s(]+)\s+\((.+):(\d+):(\d+)\)|at\s+(.+):(\d+):(\d+))/,
+    );
     if (match) {
       const fnName = match[1] || "";
       const filePath = match[2] || match[5];
@@ -94,7 +97,9 @@ function parseErrorOrigin(err) {
         relPath = path.basename(filePath);
       }
 
-      return fnName ? `${relPath}:${lineNo}:${colNo} (${fnName})` : `${relPath}:${lineNo}:${colNo}`;
+      return fnName
+        ? `${relPath}:${lineNo}:${colNo} (${fnName})`
+        : `${relPath}:${lineNo}:${colNo}`;
     }
   }
 
@@ -260,7 +265,10 @@ function clearLogs() {
     const dateStr = now.toISOString().slice(0, 10);
     const timeStr = now.toTimeString().split(" ")[0].replace(/:/g, "");
     const logsDir = path.dirname(centralLogFile);
-    const archivePath = path.join(logsDir, `naura-archived-${dateStr}-${timeStr}.log`);
+    const archivePath = path.join(
+      logsDir,
+      `naura-archived-${dateStr}-${timeStr}.log`,
+    );
     try {
       fs.renameSync(centralLogFile, archivePath);
     } catch (_) {
@@ -268,7 +276,10 @@ function clearLogs() {
       fs.writeFileSync(centralLogFile, "", "utf8");
     }
   }
-  writeToCentralLog({ level: "SYSTEM", message: "Central log dibersihkan dan diinisialisasi ulang." });
+  writeToCentralLog({
+    level: "SYSTEM",
+    message: "Central log dibersihkan dan diinisialisasi ulang.",
+  });
   return true;
 }
 
@@ -283,22 +294,30 @@ function getLogFilePath() {
 // Standardized Logging Methods for Console and Central File
 const logger = {
   info: (message) => {
-    console.log(`${formatConsolePrefix(ANSI.bgInfo)} \x1b[36m${message}\x1b[0m`);
+    console.log(
+      `${formatConsolePrefix(ANSI.bgInfo)} \x1b[36m${message}\x1b[0m`,
+    );
     writeToCentralLog({ level: "INFO", message });
     broadcastLog("info", message);
   },
   success: (message) => {
-    console.log(`${formatConsolePrefix(ANSI.bgSuccess)} \x1b[32m${message}\x1b[0m`);
+    console.log(
+      `${formatConsolePrefix(ANSI.bgSuccess)} \x1b[32m${message}\x1b[0m`,
+    );
     writeToCentralLog({ level: "SUCCESS", message });
     broadcastLog("success", message);
   },
   warn: (message) => {
-    console.log(`${formatConsolePrefix(ANSI.bgWarn)} \x1b[33m${message}\x1b[0m`);
+    console.log(
+      `${formatConsolePrefix(ANSI.bgWarn)} \x1b[33m${message}\x1b[0m`,
+    );
     writeToCentralLog({ level: "WARN", message });
     broadcastLog("warn", message);
   },
   error: (message, err = null, context = null) => {
-    console.error(`${formatConsolePrefix(ANSI.bgError)} \x1b[31m${message}\x1b[0m`);
+    console.error(
+      `${formatConsolePrefix(ANSI.bgError)} \x1b[31m${message}\x1b[0m`,
+    );
     if (err) console.error(err);
 
     const origin = parseErrorOrigin(err);
@@ -318,12 +337,16 @@ const logger = {
     }
   },
   system: (message) => {
-    console.log(`${formatConsolePrefix(ANSI.bgSystem)} \x1b[38;5;225m${message}\x1b[0m`);
+    console.log(
+      `${formatConsolePrefix(ANSI.bgSystem)} \x1b[38;5;225m${message}\x1b[0m`,
+    );
     writeToCentralLog({ level: "SYSTEM", message });
     broadcastLog("system", message);
   },
   music: (message) => {
-    console.log(`${formatConsolePrefix(ANSI.bgAudio)} \x1b[35m${message}\x1b[0m`);
+    console.log(
+      `${formatConsolePrefix(ANSI.bgAudio)} \x1b[35m${message}\x1b[0m`,
+    );
     writeToCentralLog({ level: "AUDIO", message });
     broadcastLog("music", message);
   },
@@ -335,7 +358,9 @@ const logger = {
   debug: (message) => {
     writeToCentralLog({ level: "DEBUG", message });
     if (env.DEBUG || env.NODE_ENV === "development") {
-      console.log(`${formatConsolePrefix(ANSI.bgDebug)} \x1b[90m${message}\x1b[0m`);
+      console.log(
+        `${formatConsolePrefix(ANSI.bgDebug)} \x1b[90m${message}\x1b[0m`,
+      );
     }
   },
   printBanner,
@@ -358,7 +383,10 @@ function logError(type, error, context = null) {
 // Global Promise Rejection & Uncaught Exception fallbacks
 process.on("unhandledRejection", (reason) => {
   if (process.listenerCount("unhandledRejection") <= 1) {
-    logger.error("[Unhandled_Rejection] " + (reason?.message || reason), reason);
+    logger.error(
+      "[Unhandled_Rejection] " + (reason?.message || reason),
+      reason,
+    );
   }
 });
 process.on("uncaughtException", (error) => {
@@ -379,4 +407,3 @@ module.exports = {
   clearLogs,
   printBanner,
 };
-

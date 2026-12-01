@@ -2,9 +2,7 @@
 
 const ui = require("../../config/ui");
 const { logger } = require("../../managers/logger");
-const {
-  buildContainerV2,
-} = require("../../utils/NauraContainerBuilder");
+const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 
 module.exports = [
   {
@@ -16,7 +14,10 @@ module.exports = [
       const reason = interaction.fields.getTextInputValue("report_reason");
 
       let targetMsg = null;
-      if (interaction.channel && typeof interaction.channel.messages?.fetch === "function") {
+      if (
+        interaction.channel &&
+        typeof interaction.channel.messages?.fetch === "function"
+      ) {
         targetMsg = await interaction.channel.messages
           .fetch(messageId)
           .catch(() => null);
@@ -42,8 +43,12 @@ module.exports = [
             `**Pelapor:** <@${interaction.user.id}> (\`${interaction.user.tag}\`)`,
             `**Channel:** <#${interaction.channelId}>`,
             `**ID Pesan:** \`${messageId}\``,
-            targetMsg ? `**Penulis Pesan:** <@${targetMsg.author.id}> (\`${targetMsg.author.tag}\`)` : "",
-            targetMsg?.url ? `**Tautan Pesan:** [Lompat ke Pesan](${targetMsg.url})` : "",
+            targetMsg
+              ? `**Penulis Pesan:** <@${targetMsg.author.id}> (\`${targetMsg.author.tag}\`)`
+              : "",
+            targetMsg?.url
+              ? `**Tautan Pesan:** [Lompat ke Pesan](${targetMsg.url})`
+              : "",
             "",
             `📝 **Alasan Pelaporan:**`,
             `> ${reason}`,
@@ -51,12 +56,16 @@ module.exports = [
             targetMsg?.content
               ? `💬 **Kutipan Isi Pesan:**\n\`\`\`\n${targetMsg.content.slice(0, 1000)}\n\`\`\``
               : "",
-          ].filter(Boolean).join("\n"),
+          ]
+            .filter(Boolean)
+            .join("\n"),
           footerText: ui.getFooter("core"),
         });
 
         await staffChannel.send(staffPayload).catch((err) => {
-          logger.warn(`[ReportMessage] Gagal kirim ke channel staff: ${err.message}`);
+          logger.warn(
+            `[ReportMessage] Gagal kirim ke channel staff: ${err.message}`,
+          );
         });
       }
 

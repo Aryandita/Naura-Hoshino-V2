@@ -25,7 +25,8 @@ module.exports = [
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Pasar Tidak Ditemukan",
-            errorMessage: "Pasar prediksi ini sudah tidak tersedia atau telah ditutup.",
+            errorMessage:
+              "Pasar prediksi ini sudah tidak tersedia atau telah ditutup.",
             expression: "sad",
           }),
           flags: MessageFlags.Ephemeral,
@@ -36,7 +37,8 @@ module.exports = [
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Pasar Telah Ditutup",
-            errorMessage: "Pasar prediksi ini sudah dikunci dan tidak lagi menerima taruhan.",
+            errorMessage:
+              "Pasar prediksi ini sudah dikunci dan tidak lagi menerima taruhan.",
             expression: "warning",
           }),
           flags: MessageFlags.Ephemeral,
@@ -58,7 +60,9 @@ module.exports = [
 
       const amountInput = new TextInputBuilder()
         .setCustomId("bet_amount")
-        .setLabel(`Jumlah Sukamaju Koin (SC) [Maks: ${market.maxBetPerUser || 10000}]`)
+        .setLabel(
+          `Jumlah Sukamaju Koin (SC) [Maks: ${market.maxBetPerUser || 10000}]`,
+        )
         .setPlaceholder("Contoh: 100")
         .setStyle(TextInputStyle.Short)
         .setRequired(true)

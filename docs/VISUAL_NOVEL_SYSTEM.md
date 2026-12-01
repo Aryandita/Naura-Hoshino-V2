@@ -31,7 +31,7 @@ Mengelola progres cerita user:
 ```javascript
 {
   currentChapter: "prologue",
-  currentScene: "start", 
+  currentScene: "start",
   completedScenes: ["scene_001", "scene_002"],
   unlockedBackstories: ["ningsih_level_1", "tari_level_2"],
   choices: {
@@ -46,6 +46,7 @@ Mengelola progres cerita user:
 ```
 
 **Fitur:**
+
 - Track chapter & scene progress
 - Record user choices untuk branching
 - Set/get story flags untuk conditional content
@@ -65,12 +66,13 @@ const scene = {
   choices: [
     { label: "Memuji bunganya", value: "compliment" },
     { label: "Bertanya cara merawat", value: "ask_care" },
-    { label: "Diam saja", value: "silent" }
-  ]
+    { label: "Diam saja", value: "silent" },
+  ],
 };
 ```
 
 **Asset Structure:**
+
 ```
 assets/survival/vn/
 ├── characters/
@@ -96,15 +98,34 @@ NPC memiliki jadwal harian realistis:
 ```javascript
 ningsih: {
   timeSlots: [
-    { startHour: 5, endHour: 8, location: "farm", activity: "menyiram tanaman", portraitVariant: "working" },
-    { startHour: 8, endHour: 12, location: "market", activity: "menjual hasil panen", portraitVariant: "casual" },
-    { startHour: 12, endHour: 14, location: "cafe", activity: "makan siang", portraitVariant: "relaxed" },
+    {
+      startHour: 5,
+      endHour: 8,
+      location: "farm",
+      activity: "menyiram tanaman",
+      portraitVariant: "working",
+    },
+    {
+      startHour: 8,
+      endHour: 12,
+      location: "market",
+      activity: "menjual hasil panen",
+      portraitVariant: "casual",
+    },
+    {
+      startHour: 12,
+      endHour: 14,
+      location: "cafe",
+      activity: "makan siang",
+      portraitVariant: "relaxed",
+    },
     // ... more slots
-  ]
+  ];
 }
 ```
 
 **Fitur:**
+
 - NPC berpindah lokasi berdasarkan jam in-game
 - Portrait variant berubah sesuai aktivitas
 - Contextual dialog berdasarkan apa yang sedang dilakukan NPC
@@ -121,20 +142,21 @@ ningsih: {
       level: 1,
       title: "Gadis Desa yang Penyayang",
       content: "Ningsih tumbuh di keluarga petani sederhana...",
-      unlockCondition: "Reach Friendship Level 1"
+      unlockCondition: "Reach Friendship Level 1",
     },
     {
       level: 2,
       title: "Mimpi di Balik Kesederhanaan",
       content: "Di balik senyum polosnya, Ningsih menyimpan mimpi besar...",
-      unlockCondition: "Reach Friendship Level 2"
+      unlockCondition: "Reach Friendship Level 2",
     },
     // ... more levels
-  ]
+  ];
 }
 ```
 
 **Unlock Flow:**
+
 1. User naikkan relationship level dengan NPC
 2. System auto-check backstory unlock
 3. Notifikasi muncul saat backstory baru terbuka
@@ -145,20 +167,26 @@ ningsih: {
 ## 🎮 Command Usage
 
 ### `/story start`
+
 Mulai atau lanjutkan story mode. Menampilkan hub menu dengan:
+
 - Current chapter & scene
 - Progress stats
 - Quick access ke scene berikutnya
 
 ### `/story backstory <npc>`
+
 Baca backstory NPC yang sudah terbuka. List semua available backstories dengan status unlock.
 
 ### `/story schedule [npc]`
+
 - Tanpa parameter: Lihat semua NPC yang available saat ini
 - Dengan parameter: Lihat jadwal lengkap NPC tertentu
 
 ### `/story progress`
+
 Detail progres story mode:
+
 - Chapter & scene saat ini
 - Jumlah scenes selesai
 - Backstories terbuka
@@ -169,6 +197,7 @@ Detail progres story mode:
 ## 📝 Writing Guidelines untuk VN Content
 
 ### Dialog Style
+
 - **Natural & Conversational** - Hindari bahasa kaku/formal
 - **Personality-Driven** - Setiap NPC punya voice unik
 - **Context-Aware** - Dialog berubah berdasarkan waktu, lokasi, relationship
@@ -177,18 +206,21 @@ Detail progres story mode:
 ### Character Voice Examples
 
 **Ningsih (Polos, Pemalu):**
+
 ```
-"Oh... halo. Maaf, aku lagi fokus menyiram bunga. 
+"Oh... halo. Maaf, aku lagi fokus menyiram bunga.
 Kamu... mau lihat kebun baruku? Aku tanam lavender kemarin."
 ```
 
 **Tari (Tomboy, Energik):**
+
 ```
 "Oi! Pas banget kamu datang! Gelombang hari ini gila banget!
 Ayo melaut bareng, aku jamin nggak bakal nyesel!"
 ```
 
 **Bidan Sari (Keibuan, Lembut):**
+
 ```
 "Selamat pagi, sayang. Kamu kelihatan lelah sekali.
 Sudah makan belum? Sini, Ibu buatkan teh hangat dulu."
@@ -197,29 +229,31 @@ Sudah makan belum? Sini, Ibu buatkan teh hangat dulu."
 ### Branching Choices Design
 
 **Meaningful Impact:**
+
 - Choices mempengaruhi relationship points
 - Beberapa choices unlock exclusive scenes
 - Long-term consequences di chapter berikutnya
 
 **Example:**
+
 ```javascript
 choices: [
-  { 
-    label: "Bantu Ningsih menyiram", 
+  {
+    label: "Bantu Ningsih menyiram",
     value: "help_water",
-    effects: { affection: +5, flag: "helped_ningsih_farm" }
+    effects: { affection: +5, flag: "helped_ningsih_farm" },
   },
-  { 
-    label: "Puji bunganya saja", 
+  {
+    label: "Puji bunganya saja",
     value: "compliment",
-    effects: { affection: +2 }
+    effects: { affection: +2 },
   },
-  { 
-    label: "Langsung pergi", 
+  {
+    label: "Langsung pergi",
     value: "leave",
-    effects: { affection: -1 }
-  }
-]
+    effects: { affection: -1 },
+  },
+];
 ```
 
 ---
@@ -227,18 +261,21 @@ choices: [
 ## 🎨 Art Asset Requirements
 
 ### Character Portraits
+
 - **Format:** PNG/WebP dengan transparent background
 - **Resolution:** Minimal 512x512px (recommended 1024x1024)
 - **Emotions per NPC:** neutral, happy, sad, angry, surprised, working, casual, evening, home, sleep
 - **Style:** Consistent anime/VN aesthetic
 
 ### Backgrounds
+
 - **Format:** PNG/JPEG
 - **Resolution:** 1920x1080 (16:9 aspect ratio)
 - **Variants:** morning, afternoon, evening, night (untuk lokasi utama)
 - **Locations:** farm, market, cafe, clinic, school, smithy, town_square, beach, dock, library, park, tavern, home_interior
 
 ### UI Elements
+
 - Name box overlay
 - Choice button styling
 - Transition effects (optional)
@@ -248,19 +285,23 @@ choices: [
 ## 🔧 Integration Points
 
 ### 1. NPC Interaction (`plugin/survival/subcommands/npc.js`)
+
 - Check NPC availability via schedule engine
 - Use contextual dialog dari schedule
 - Trigger backstory unlock on relationship increase
 
 ### 2. Town System (`plugin/survival/subcommands/town.js`)
+
 - Show only available NPCs based on current hour
 - Display NPC current activity & appearance
 
 ### 3. Gallery (`plugin/survival/subcommands/gallery.js`)
+
 - Add "Backstory Collection" tab
 - Show unlocked vs locked backstories
 
 ### 4. Dashboard Activity Page
+
 - Integrate VN reader interface
 - Show story progress widget
 - NPC schedule viewer
@@ -270,6 +311,7 @@ choices: [
 ## 🚀 Implementation Roadmap
 
 ### Phase 1: Foundation (Week 1-2)
+
 - [x] Story Engine core
 - [x] VN Renderer basic
 - [x] NPC Schedule Engine
@@ -277,6 +319,7 @@ choices: [
 - [x] `/story` command structure
 
 ### Phase 2: Content Creation (Week 3-6)
+
 - [ ] Write prologue & chapter 1 scripts
 - [ ] Create NPC portrait assets (emotions)
 - [ ] Create background assets (key locations)
@@ -284,6 +327,7 @@ choices: [
 - [ ] Add backstory content for main romance NPCs
 
 ### Phase 3: Polish & Integration (Week 7-8)
+
 - [ ] Integrate with existing NPC interaction system
 - [ ] Add notification system untuk backstory unlock
 - [ ] Dashboard integration
@@ -291,6 +335,7 @@ choices: [
 - [ ] Localization (ID/EN)
 
 ### Phase 4: Expansion (Ongoing)
+
 - [ ] Additional chapters & side stories
 - [ ] More NPC backstories
 - [ ] Achievement system tied to story progress

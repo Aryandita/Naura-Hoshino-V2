@@ -3,14 +3,13 @@
 /**
  * @module quest
  * @description Subcommand /survival quest - Quest tracker dengan active/completed tabs dan reward claiming.
- * 
+ *
  * Fitur Utama:
  * - Active quest listing
  * - Quest progress tracking
  * - Reward claim button
  * - Quest chain navigation
  */
-
 
 // ============================================================================
 // CONSTANTS
@@ -196,7 +195,11 @@ module.exports = async function questBoard(interaction, user, survivalData) {
     }
   }
 
-  const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+  const {
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+  } = require("discord.js");
   const survivalUI = require("../../../src/utils/survivalUIHelper");
   const buttonsRow = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
@@ -218,7 +221,10 @@ module.exports = async function questBoard(interaction, user, survivalData) {
     iconURL: user.displayAvatarURL(),
     expression: rewardTotal > 0 ? "success" : "info",
     description: parts.join("\n"),
-    buttonsRow: [buttonsRow, survivalUI.buildSurvivalActionRow("gathering", user.id)],
+    buttonsRow: [
+      buttonsRow,
+      survivalUI.buildSurvivalActionRow("gathering", user.id),
+    ],
     footerText: ui.getFooter("survival"),
   });
 

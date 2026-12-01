@@ -19,9 +19,7 @@ module.exports = [
           ? getHelpCategoryKeys()
           : HELP_CATEGORY_KEYS;
       const categoryIndex =
-        selectedValue === "overview"
-          ? -1
-          : categoryKeys.indexOf(selectedValue);
+        selectedValue === "overview" ? -1 : categoryKeys.indexOf(selectedValue);
       const userLang =
         interaction.localeLang ||
         (await languageManager.getUserLanguage(interaction.user.id));

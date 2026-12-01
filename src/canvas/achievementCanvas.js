@@ -52,7 +52,10 @@ async function generateAchievementImage(
   try {
     userAvatarImg = await loadImage(avatarUrl);
   } catch (e) {
-    logger.warn("[achievementCanvas:generateAchievementImage] Render visual canvas atau pemuatan aset gagal: " + (e?.message || e));
+    logger.warn(
+      "[achievementCanvas:generateAchievementImage] Render visual canvas atau pemuatan aset gagal: " +
+        (e?.message || e),
+    );
   }
 
   // Gambar Avatar

@@ -4,16 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Music Hub | Naura OS</title>
-    <meta name="description" content="Kontrol pemutar musik Lavalink v4 dengan Fish Audio AI DJ dan antrian real-time." />
+    <meta
+      name="description"
+      content="Kontrol pemutar musik Lavalink v4 dengan Fish Audio AI DJ dan antrian real-time."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Kontrol pemutar musik Lavalink v4 dengan Fish Audio AI DJ dan antrian real-time." />
+    <meta
+      property="og:description"
+      content="Kontrol pemutar musik Lavalink v4 dengan Fish Audio AI DJ dan antrian real-time."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
-    <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
     <link rel="stylesheet" href="/src/css/naura-os.css" />
     <script src="/socket.io/socket.io.js"></script>
   </head>
@@ -23,15 +34,41 @@
     <div class="app-shell">
       <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-      <aside class="sidebar" id="sidebar" aria-label="Navigasi utama" role="navigation">
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="Navigasi utama"
+        role="navigation"
+      >
         <div class="sidebar-header">
           <div class="header-brand">
             <div class="header-brand-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-10 10c0 6.5 10 14 10 14s10-7.5 10-14a10 10 0 0 0-10-10z"/><path d="M12 6v4"/><path d="M12 14h.01"/></svg>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 2a10 10 0 0 0-10 10c0 6.5 10 14 10 14s10-7.5 10-14a10 10 0 0 0-10-10z"
+                />
+                <path d="M12 6v4" />
+                <path d="M12 14h.01" />
+              </svg>
             </div>
             <span class="header-brand-text">Naura Hoshino</span>
           </div>
-          <button type="button" class="btn btn-icon-only btn-ghost" id="sidebarCollapseBtn" aria-label="Toggle sidebar compact" title="Ciutkan Sidebar (Ctrl+B)">
+          <button
+            type="button"
+            class="btn btn-icon-only btn-ghost"
+            id="sidebarCollapseBtn"
+            aria-label="Toggle sidebar compact"
+            title="Ciutkan Sidebar (Ctrl+B)"
+          >
             <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
           </button>
         </div>
@@ -45,21 +82,32 @@
           <div class="nav-section">
             <span class="nav-section-title">Overview</span>
             <a href="/" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gauge-high"></i
+              ></span>
               <span class="nav-item-label">Dashboard</span>
             </a>
             <a href="/lounge" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--ui-primary);"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i
+                  class="fa-solid fa-wand-magic-sparkles"
+                  style="color: var(--ui-primary)"
+                ></i
+              ></span>
               <span class="nav-item-label">3D AI Lounge</span>
               <span class="nav-item-badge">31 Anim</span>
             </a>
             <a href="/status" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-signal"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-signal"></i
+              ></span>
               <span class="nav-item-label">Live Status</span>
               <span class="nav-item-badge">Live</span>
             </a>
             <a href="/feed" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-rss"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-rss"></i
+              ></span>
               <span class="nav-item-label">Activity Feed</span>
             </a>
           </div>
@@ -68,23 +116,33 @@
           <div class="nav-section">
             <span class="nav-section-title">Community</span>
             <a href="/leaderboard" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-trophy"></i
+              ></span>
               <span class="nav-item-label">Leaderboard</span>
             </a>
             <a href="/economy" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-coins"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-coins"></i
+              ></span>
               <span class="nav-item-label">Economy</span>
             </a>
             <a href="/clan" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-users-rays"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-users-rays"></i
+              ></span>
               <span class="nav-item-label">Sindikat & Klan</span>
             </a>
             <a href="/marketplace" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-shop"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-shop"></i
+              ></span>
               <span class="nav-item-label">Pasar Galaksi</span>
             </a>
             <a href="/topology" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-network-wired"></i
+              ></span>
               <span class="nav-item-label">Guild Topology</span>
             </a>
           </div>
@@ -93,19 +151,27 @@
           <div class="nav-section">
             <span class="nav-section-title">Media & Audio</span>
             <a href="/music" class="nav-item active" aria-current="page">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-music"></i
+              ></span>
               <span class="nav-item-label">Music Hub</span>
             </a>
             <a href="/soundboard" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-sliders"></i
+              ></span>
               <span class="nav-item-label">Soundboard</span>
             </a>
             <a href="/jam" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-guitar"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-guitar"></i
+              ></span>
               <span class="nav-item-label">Jam Session</span>
             </a>
             <a href="/karaoke" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-microphone"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-microphone"></i
+              ></span>
               <span class="nav-item-label">Karaoke</span>
             </a>
           </div>
@@ -114,23 +180,33 @@
           <div class="nav-section">
             <span class="nav-section-title">Naura Wilds RPG</span>
             <a href="/world" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-earth-asia"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-earth-asia"></i
+              ></span>
               <span class="nav-item-label">World Map</span>
             </a>
             <a href="/survival-map" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-map"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-map"></i
+              ></span>
               <span class="nav-item-label">Survival Map</span>
             </a>
             <a href="/inventory" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-backpack"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-backpack"></i
+              ></span>
               <span class="nav-item-label">Tas & Ransel</span>
             </a>
             <a href="/arcade" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gamepad"></i
+              ></span>
               <span class="nav-item-label">Retro Arcade</span>
             </a>
             <a href="/activity" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-bolt"></i
+              ></span>
               <span class="nav-item-label">Activity Hub</span>
             </a>
           </div>
@@ -139,27 +215,39 @@
           <div class="nav-section">
             <span class="nav-section-title">Configuration</span>
             <a href="/settings" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gears"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-gears"></i
+              ></span>
               <span class="nav-item-label">Settings</span>
             </a>
             <a href="/welcomer" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-palette"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-palette"></i
+              ></span>
               <span class="nav-item-label">Welcomer Card</span>
             </a>
             <a href="/builder" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-wand-magic-sparkles"></i
+              ></span>
               <span class="nav-item-label">Embed Builder</span>
             </a>
             <a href="/automations" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-robot"></i
+              ></span>
               <span class="nav-item-label">Automations</span>
             </a>
             <a href="/tickets" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-ticket"></i
+              ></span>
               <span class="nav-item-label">Tickets</span>
             </a>
             <a href="/admin" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+              <span class="nav-item-icon" aria-hidden="true"
+                ><i class="fa-solid fa-screwdriver-wrench"></i
+              ></span>
               <span class="nav-item-label">Admin God Mode</span>
             </a>
           </div>
@@ -167,29 +255,86 @@
           <!-- More -->
           <div class="nav-section">
             <span class="nav-section-title">More</span>
-            <a href="/profile" class="nav-item" style="color: var(--ui-primary);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--ui-primary);"><i class="fa-solid fa-id-card"></i></span>
-              <span class="nav-item-label" style="color: var(--ui-primary);">Profil Petualang</span>
+            <a
+              href="/profile"
+              class="nav-item"
+              style="color: var(--ui-primary)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--ui-primary)"
+                ><i class="fa-solid fa-id-card"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--ui-primary)"
+                >Profil Petualang</span
+              >
             </a>
-            <a href="/achievements" class="nav-item" style="color: var(--color-warning);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--color-warning);"><i class="fa-solid fa-trophy"></i></span>
-              <span class="nav-item-label" style="color: var(--color-warning);">Ruang Trofi</span>
+            <a
+              href="/achievements"
+              class="nav-item"
+              style="color: var(--color-warning)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--color-warning)"
+                ><i class="fa-solid fa-trophy"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--color-warning)"
+                >Ruang Trofi</span
+              >
             </a>
-            <a href="/portfolio" class="nav-item" style="color: var(--color-success);">
-              <span class="nav-item-icon" aria-hidden="true" style="color: var(--color-success);"><i class="fa-solid fa-id-badge"></i></span>
-              <span class="nav-item-label" style="color: var(--color-success);">Creator Portfolio</span>
+            <a
+              href="/portfolio"
+              class="nav-item"
+              style="color: var(--color-success)"
+            >
+              <span
+                class="nav-item-icon"
+                aria-hidden="true"
+                style="color: var(--color-success)"
+                ><i class="fa-solid fa-id-badge"></i
+              ></span>
+              <span class="nav-item-label" style="color: var(--color-success)"
+                >Creator Portfolio</span
+              >
             </a>
           </div>
         </nav>
 
         <div class="sidebar-footer">
-          <div class="sidebar-user" id="sidebarUser" role="button" tabindex="0" aria-label="Buka profil" onclick="window.location.href='/profile'">
-            <img src="/assets/core/avatar.png" alt="" class="sidebar-user-avatar" id="sidebarAvatar" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'" />
+          <div
+            class="sidebar-user"
+            id="sidebarUser"
+            role="button"
+            tabindex="0"
+            aria-label="Buka profil"
+            onclick="window.location.href = '/profile'"
+          >
+            <img
+              src="/assets/core/avatar.png"
+              alt=""
+              class="sidebar-user-avatar"
+              id="sidebarAvatar"
+              onerror="
+                this.src =
+                  'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'
+              "
+            />
             <div class="sidebar-user-info">
               <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
-              <div class="sidebar-user-role" id="sidebarUserRole">Klik untuk login</div>
+              <div class="sidebar-user-role" id="sidebarUserRole">
+                Klik untuk login
+              </div>
             </div>
-            <a href="/login?redirect=/profile" title="Login Akun" class="sidebar-login-link" id="sidebarLoginBtn" aria-label="Login dengan Discord">
+            <a
+              href="/login?redirect=/profile"
+              title="Login Akun"
+              class="sidebar-login-link"
+              id="sidebarLoginBtn"
+              aria-label="Login dengan Discord"
+            >
               <i class="fa-brands fa-discord" aria-hidden="true"></i>
             </a>
           </div>
@@ -199,7 +344,14 @@
       <main class="main-content" role="main">
         <header class="app-header" role="banner">
           <div class="header-left">
-            <button type="button" class="btn btn-icon-only btn-ghost" id="hamburgerBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost"
+              id="hamburgerBtn"
+              aria-label="Buka menu navigasi"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            >
               <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
             <div>
@@ -213,21 +365,53 @@
           </div>
 
           <div class="header-right">
-            <button type="button" class="btn btn-icon-only btn-ghost tooltip" id="themeToggle" data-tooltip="Ganti Tema (T)" aria-label="Ganti Tema">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost tooltip"
+              id="themeToggle"
+              data-tooltip="Ganti Tema (T)"
+              aria-label="Ganti Tema"
+            >
               <i class="fa-solid fa-palette" aria-hidden="true"></i>
             </button>
-            <button type="button" class="btn btn-icon-only btn-ghost tooltip" id="densityToggle" data-tooltip="Ganti Densitas" aria-label="Ganti Densitas">
+            <button
+              type="button"
+              class="btn btn-icon-only btn-ghost tooltip"
+              id="densityToggle"
+              data-tooltip="Ganti Densitas"
+              aria-label="Ganti Densitas"
+            >
               <i class="fa-solid fa-grip-lines" aria-hidden="true"></i>
             </button>
-            <div class="wallet-badge" id="headerWallet" title="Naura Coins" role="status" aria-live="polite">
+            <div
+              class="wallet-badge"
+              id="headerWallet"
+              title="Naura Coins"
+              role="status"
+              aria-live="polite"
+            >
               <i class="fa-solid fa-coins" aria-hidden="true"></i>
               <span id="walletAmount">0</span>
             </div>
-            <a href="/auth/discord" class="btn btn-primary btn-sm" id="headerAuthBtn" title="Login dengan Discord">
+            <a
+              href="/auth/discord"
+              class="btn btn-primary btn-sm"
+              id="headerAuthBtn"
+              title="Login dengan Discord"
+            >
               <i class="fa-brands fa-discord" aria-hidden="true"></i>
               <span id="headerAuthLabel">Login</span>
             </a>
-            <img src="/assets/core/avatar.png" alt="" class="header-avatar" id="headerAvatar" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'" />
+            <img
+              src="/assets/core/avatar.png"
+              alt=""
+              class="header-avatar"
+              id="headerAvatar"
+              onerror="
+                this.src =
+                  'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'
+              "
+            />
           </div>
         </header>
 
@@ -235,100 +419,495 @@
           <div class="page-header-bar animate-slide-up">
             <div>
               <h1 class="page-heading">
-                <span class="page-heading-icon" style="background: var(--ui-primary-glow); border: 1px solid var(--hairline-brand);">
-                  <i class="fa-solid fa-music" style="color: var(--ui-primary);"></i>
+                <span
+                  class="page-heading-icon"
+                  style="
+                    background: var(--ui-primary-glow);
+                    border: 1px solid var(--hairline-brand);
+                  "
+                >
+                  <i
+                    class="fa-solid fa-music"
+                    style="color: var(--ui-primary)"
+                  ></i>
                 </span>
                 Music Hub
               </h1>
-              <p class="page-sub">Pemutar Lavalink v4 · Fish Audio AI DJ · Antrian Real-time · Equalizer Visualizer</p>
+              <p class="page-sub">
+                Pemutar Lavalink v4 · Fish Audio AI DJ · Antrian Real-time ·
+                Equalizer Visualizer
+              </p>
             </div>
-            <div style="display:flex; align-items:center; gap:var(--space-3); flex-shrink:0;">
-              <div id="musicGuildSelect" style="min-width:200px;">
-                <select class="form-select" id="musicGuildDropdown" aria-label="Pilih server" style="width:100%;">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: var(--space-3);
+                flex-shrink: 0;
+              "
+            >
+              <div id="musicGuildSelect" style="min-width: 200px">
+                <select
+                  class="form-select"
+                  id="musicGuildDropdown"
+                  aria-label="Pilih server"
+                  style="width: 100%"
+                >
                   <option value="">Memuat server&hellip;</option>
                 </select>
               </div>
-              <div style="width:36px; height:36px; border-radius:var(--radius-full); background:var(--ui-primary-glow); border:1px solid var(--hairline-brand); display:flex; align-items:center; justify-content:center;">
-                <span style="width:10px; height:10px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 10px var(--ui-primary-glow); animation:badge-pulse 2s var(--ease-in-out) infinite;"></span>
+              <div
+                style="
+                  width: 36px;
+                  height: 36px;
+                  border-radius: var(--radius-full);
+                  background: var(--ui-primary-glow);
+                  border: 1px solid var(--hairline-brand);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <span
+                  style="
+                    width: 10px;
+                    height: 10px;
+                    border-radius: var(--radius-full);
+                    background: var(--ui-primary);
+                    box-shadow: 0 0 10px var(--ui-primary-glow);
+                    animation: badge-pulse 2s var(--ease-in-out) infinite;
+                  "
+                ></span>
               </div>
             </div>
           </div>
 
           <!-- Player Section -->
-          <section aria-labelledby="playerTitle" class="animate-slide-up stagger-1" style="margin-top:var(--space-6);">
-            <div class="card" style="background:linear-gradient(135deg, var(--bg-layer) 0%, var(--bg-elevated) 100%); border-color:var(--hairline-brand);">
-              <div style="display:grid; grid-template-columns:220px 1fr auto; gap:var(--space-6); align-items:center; padding:var(--space-5);">
+          <section
+            aria-labelledby="playerTitle"
+            class="animate-slide-up stagger-1"
+            style="margin-top: var(--space-6)"
+          >
+            <div
+              class="card"
+              style="
+                background: linear-gradient(
+                  135deg,
+                  var(--bg-layer) 0%,
+                  var(--bg-elevated) 100%
+                );
+                border-color: var(--hairline-brand);
+              "
+            >
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: 220px 1fr auto;
+                  gap: var(--space-6);
+                  align-items: center;
+                  padding: var(--space-5);
+                "
+              >
                 <!-- Artwork / Vinyl -->
-                <div class="artwork-disc" style="width:220px; height:220px; border-radius:var(--radius-full); position:relative; flex-shrink:0; margin:0 auto;" aria-hidden="true">
-                  <div class="artwork-disc-inner" id="musicArtworkDisc" style="width:100%; height:100%; border-radius:var(--radius-full); background:conic-gradient(from 0deg, var(--bg-deep) 0%, var(--bg-elevated) 25%, var(--bg-deep) 50%, var(--bg-elevated) 75%, var(--bg-deep) 100%); border:4px solid var(--hairline-brand); box-shadow:0 0 30px var(--ui-primary-glow), 0 0 50px rgba(244,114,182,0.12), inset 0 0 25px rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; animation:disc-spin 8s linear infinite paused;">
-                    <div class="artwork-disc-center" style="width:64px; height:64px; border-radius:var(--radius-full); background:var(--bg-deep); border:3px solid var(--hairline-brand); display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 0 12px var(--ui-primary-glow); z-index:2;">
-                      <i class="fa-solid fa-music" style="color:var(--ui-primary);"></i>
+                <div
+                  class="artwork-disc"
+                  style="
+                    width: 220px;
+                    height: 220px;
+                    border-radius: var(--radius-full);
+                    position: relative;
+                    flex-shrink: 0;
+                    margin: 0 auto;
+                  "
+                  aria-hidden="true"
+                >
+                  <div
+                    class="artwork-disc-inner"
+                    id="musicArtworkDisc"
+                    style="
+                      width: 100%;
+                      height: 100%;
+                      border-radius: var(--radius-full);
+                      background: conic-gradient(
+                        from 0deg,
+                        var(--bg-deep) 0%,
+                        var(--bg-elevated) 25%,
+                        var(--bg-deep) 50%,
+                        var(--bg-elevated) 75%,
+                        var(--bg-deep) 100%
+                      );
+                      border: 4px solid var(--hairline-brand);
+                      box-shadow:
+                        0 0 30px var(--ui-primary-glow),
+                        0 0 50px rgba(244, 114, 182, 0.12),
+                        inset 0 0 25px rgba(0, 0, 0, 0.85);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      animation: disc-spin 8s linear infinite paused;
+                    "
+                  >
+                    <div
+                      class="artwork-disc-center"
+                      style="
+                        width: 64px;
+                        height: 64px;
+                        border-radius: var(--radius-full);
+                        background: var(--bg-deep);
+                        border: 3px solid var(--hairline-brand);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 24px;
+                        box-shadow: 0 0 12px var(--ui-primary-glow);
+                        z-index: 2;
+                      "
+                    >
+                      <i
+                        class="fa-solid fa-music"
+                        style="color: var(--ui-primary)"
+                      ></i>
                     </div>
-                    <img id="musicArtworkImg" alt="" style="width:100%; height:100%; border-radius:var(--radius-full); object-fit:cover; opacity:0; transition:opacity var(--duration-base) var(--ease-in-out);">
+                    <img
+                      id="musicArtworkImg"
+                      alt=""
+                      style="
+                        width: 100%;
+                        height: 100%;
+                        border-radius: var(--radius-full);
+                        object-fit: cover;
+                        opacity: 0;
+                        transition: opacity var(--duration-base)
+                          var(--ease-in-out);
+                      "
+                    />
                   </div>
-                  <div id="musicEqualizerBars" class="eq-bars" style="position:absolute; bottom:-10px; left:50%; transform:translateX(-50%); display:flex; align-items:flex-end; gap:4px; height:40px; pointer-events:none; z-index:1;">
-                    <div class="eq-bar" style="width:4px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 6px var(--ui-primary-glow); min-height:4px;"></div>
-                    <div class="eq-bar" style="width:4px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 6px var(--ui-primary-glow); min-height:4px;"></div>
-                    <div class="eq-bar" style="width:4px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 6px var(--ui-primary-glow); min-height:4px;"></div>
-                    <div class="eq-bar" style="width:4px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 6px var(--ui-primary-glow); min-height:4px;"></div>
-                    <div class="eq-bar" style="width:4px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 6px var(--ui-primary-glow); min-height:4px;"></div>
-                    <div class="eq-bar" style="width:4px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 6px var(--ui-primary-glow); min-height:4px;"></div>
-                    <div class="eq-bar" style="width:4px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 6px var(--ui-primary-glow); min-height:4px;"></div>
+                  <div
+                    id="musicEqualizerBars"
+                    class="eq-bars"
+                    style="
+                      position: absolute;
+                      bottom: -10px;
+                      left: 50%;
+                      transform: translateX(-50%);
+                      display: flex;
+                      align-items: flex-end;
+                      gap: 4px;
+                      height: 40px;
+                      pointer-events: none;
+                      z-index: 1;
+                    "
+                  >
+                    <div
+                      class="eq-bar"
+                      style="
+                        width: 4px;
+                        border-radius: var(--radius-full);
+                        background: var(--ui-primary);
+                        box-shadow: 0 0 6px var(--ui-primary-glow);
+                        min-height: 4px;
+                      "
+                    ></div>
+                    <div
+                      class="eq-bar"
+                      style="
+                        width: 4px;
+                        border-radius: var(--radius-full);
+                        background: var(--ui-primary);
+                        box-shadow: 0 0 6px var(--ui-primary-glow);
+                        min-height: 4px;
+                      "
+                    ></div>
+                    <div
+                      class="eq-bar"
+                      style="
+                        width: 4px;
+                        border-radius: var(--radius-full);
+                        background: var(--ui-primary);
+                        box-shadow: 0 0 6px var(--ui-primary-glow);
+                        min-height: 4px;
+                      "
+                    ></div>
+                    <div
+                      class="eq-bar"
+                      style="
+                        width: 4px;
+                        border-radius: var(--radius-full);
+                        background: var(--ui-primary);
+                        box-shadow: 0 0 6px var(--ui-primary-glow);
+                        min-height: 4px;
+                      "
+                    ></div>
+                    <div
+                      class="eq-bar"
+                      style="
+                        width: 4px;
+                        border-radius: var(--radius-full);
+                        background: var(--ui-primary);
+                        box-shadow: 0 0 6px var(--ui-primary-glow);
+                        min-height: 4px;
+                      "
+                    ></div>
+                    <div
+                      class="eq-bar"
+                      style="
+                        width: 4px;
+                        border-radius: var(--radius-full);
+                        background: var(--ui-primary);
+                        box-shadow: 0 0 6px var(--ui-primary-glow);
+                        min-height: 4px;
+                      "
+                    ></div>
+                    <div
+                      class="eq-bar"
+                      style="
+                        width: 4px;
+                        border-radius: var(--radius-full);
+                        background: var(--ui-primary);
+                        box-shadow: 0 0 6px var(--ui-primary-glow);
+                        min-height: 4px;
+                      "
+                    ></div>
                   </div>
                 </div>
 
                 <!-- Track Info & Controls -->
-                <div style="min-width:0;">
-                  <div id="musicNowPlayingTitle" style="font-family:var(--font-heading); font-size:clamp(1.25rem, 3vw, 1.75rem); font-weight:700; color:var(--ink); margin-bottom:var(--space-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tidak Ada Lagu Diputar</div>
-                  <div id="musicNowPlayingArtist" style="font-size:var(--text-body); color:var(--text-secondary); margin-bottom:var(--space-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pilih server untuk memulai</div>
-                  <div style="display:flex; align-items:center; gap:var(--space-3); margin-bottom:var(--space-3);">
-                    <div class="progress-bar" style="flex:1; height:6px; min-width:0;" role="slider" aria-label="Progress lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-                      <div class="progress-fill" id="musicProgressFill" style="width:0%;"></div>
+                <div style="min-width: 0">
+                  <div
+                    id="musicNowPlayingTitle"
+                    style="
+                      font-family: var(--font-heading);
+                      font-size: clamp(1.25rem, 3vw, 1.75rem);
+                      font-weight: 700;
+                      color: var(--ink);
+                      margin-bottom: var(--space-1);
+                      white-space: nowrap;
+                      overflow: hidden;
+                      text-overflow: ellipsis;
+                    "
+                  >
+                    Tidak Ada Lagu Diputar
+                  </div>
+                  <div
+                    id="musicNowPlayingArtist"
+                    style="
+                      font-size: var(--text-body);
+                      color: var(--text-secondary);
+                      margin-bottom: var(--space-3);
+                      white-space: nowrap;
+                      overflow: hidden;
+                      text-overflow: ellipsis;
+                    "
+                  >
+                    Pilih server untuk memulai
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-3);
+                      margin-bottom: var(--space-3);
+                    "
+                  >
+                    <div
+                      class="progress-bar"
+                      style="flex: 1; height: 6px; min-width: 0"
+                      role="slider"
+                      aria-label="Progress lagu"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="0"
+                      tabindex="0"
+                    >
+                      <div
+                        class="progress-fill"
+                        id="musicProgressFill"
+                        style="width: 0%"
+                      ></div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:var(--space-1); font-family:var(--font-mono); font-size:var(--text-xs); color:var(--text-muted); min-width:100px;">
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-1);
+                        font-family: var(--font-mono);
+                        font-size: var(--text-xs);
+                        color: var(--text-muted);
+                        min-width: 100px;
+                      "
+                    >
                       <span id="musicCurrentTime">0:00</span>
                       <span>/</span>
                       <span id="musicTotalTime">0:00</span>
                     </div>
                   </div>
-                  <div style="display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap;">
-                    <button type="button" class="btn btn-ghost btn-sm" id="musicBtnShuffle" aria-label="Acak" title="Acak">
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      id="musicBtnShuffle"
+                      aria-label="Acak"
+                      title="Acak"
+                    >
                       <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="musicBtnPrev" aria-label="Sebelumnya" title="Sebelumnya">
-                      <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      id="musicBtnPrev"
+                      aria-label="Sebelumnya"
+                      title="Sebelumnya"
+                    >
+                      <i
+                        class="fa-solid fa-backward-step"
+                        aria-hidden="true"
+                      ></i>
                     </button>
-                    <button type="button" class="btn btn-primary" id="musicBtnPlayPause" aria-label="Putar" title="Putar/Jeda" style="width:56px; height:56px; border-radius:var(--radius-full); font-size:1.25rem; box-shadow:0 4px 20px var(--ui-primary-glow);">
-                      <i class="fa-solid fa-play" id="musicPlayIcon" aria-hidden="true"></i>
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      id="musicBtnPlayPause"
+                      aria-label="Putar"
+                      title="Putar/Jeda"
+                      style="
+                        width: 56px;
+                        height: 56px;
+                        border-radius: var(--radius-full);
+                        font-size: 1.25rem;
+                        box-shadow: 0 4px 20px var(--ui-primary-glow);
+                      "
+                    >
+                      <i
+                        class="fa-solid fa-play"
+                        id="musicPlayIcon"
+                        aria-hidden="true"
+                      ></i>
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="musicBtnNext" aria-label="Berikutnya" title="Berikutnya">
-                      <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      id="musicBtnNext"
+                      aria-label="Berikutnya"
+                      title="Berikutnya"
+                    >
+                      <i
+                        class="fa-solid fa-forward-step"
+                        aria-hidden="true"
+                      ></i>
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="musicBtnLoop" aria-label="Ulangi" title="Ulangi">
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      id="musicBtnLoop"
+                      aria-label="Ulangi"
+                      title="Ulangi"
+                    >
                       <i class="fa-solid fa-repeat" aria-hidden="true"></i>
                     </button>
-                    <div style="margin-left:auto; display:flex; align-items:center; gap:var(--space-2);">
-                      <button type="button" class="btn btn-ghost btn-sm" id="musicBtnLyrics" aria-label="Lirik" title="Lirik">
+                    <div
+                      style="
+                        margin-left: auto;
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-2);
+                      "
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        id="musicBtnLyrics"
+                        aria-label="Lirik"
+                        title="Lirik"
+                      >
                         <i class="fa-solid fa-music" aria-hidden="true"></i>
                       </button>
-                      <button type="button" class="btn btn-ghost btn-sm" id="musicBtnQueue" aria-label="Antrian" title="Antrian">
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        id="musicBtnQueue"
+                        aria-label="Antrian"
+                        title="Antrian"
+                      >
                         <i class="fa-solid fa-list" aria-hidden="true"></i>
                       </button>
-                      <div style="display:flex; align-items:center; gap:var(--space-1);">
-                        <i class="fa-solid fa-volume-high" style="color:var(--text-muted);" aria-hidden="true"></i>
-                        <input type="range" id="musicVolume" class="slider" min="0" max="100" value="80" style="width:100px;" aria-label="Volume">
+                      <div
+                        style="
+                          display: flex;
+                          align-items: center;
+                          gap: var(--space-1);
+                        "
+                      >
+                        <i
+                          class="fa-solid fa-volume-high"
+                          style="color: var(--text-muted)"
+                          aria-hidden="true"
+                        ></i>
+                        <input
+                          type="range"
+                          id="musicVolume"
+                          class="slider"
+                          min="0"
+                          max="100"
+                          value="80"
+                          style="width: 100px"
+                          aria-label="Volume"
+                        />
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <!-- Now Playing Meta -->
-                <div style="text-align:right; min-width:180px;">
-                  <div style="display:flex; flex-direction:column; gap:var(--space-2); align-items:flex-end;">
-                    <div class="badge badge-primary" id="musicSourceBadge" style="font-size:var(--text-xs);">Lavalink v4</div>
-                    <div class="badge badge-info" id="musicNodeBadge" style="font-size:var(--text-xs);">Node: -</div>
-                    <div style="font-size:var(--text-xs); color:var(--text-muted); font-family:var(--font-mono);" id="musicBitrate">- kbps</div>
-                    <div style="font-size:var(--text-xs); color:var(--text-muted); font-family:var(--font-mono);" id="musicPing">- ms</div>
+                <div style="text-align: right; min-width: 180px">
+                  <div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      gap: var(--space-2);
+                      align-items: flex-end;
+                    "
+                  >
+                    <div
+                      class="badge badge-primary"
+                      id="musicSourceBadge"
+                      style="font-size: var(--text-xs)"
+                    >
+                      Lavalink v4
+                    </div>
+                    <div
+                      class="badge badge-info"
+                      id="musicNodeBadge"
+                      style="font-size: var(--text-xs)"
+                    >
+                      Node: -
+                    </div>
+                    <div
+                      style="
+                        font-size: var(--text-xs);
+                        color: var(--text-muted);
+                        font-family: var(--font-mono);
+                      "
+                      id="musicBitrate"
+                    >
+                      - kbps
+                    </div>
+                    <div
+                      style="
+                        font-size: var(--text-xs);
+                        color: var(--text-muted);
+                        font-family: var(--font-mono);
+                      "
+                      id="musicPing"
+                    >
+                      - ms
+                    </div>
                   </div>
                 </div>
               </div>
@@ -336,33 +915,110 @@
           </section>
 
           <!-- Queue & Search -->
-          <div class="bento-grid animate-slide-up stagger-2" style="margin-top:var(--space-6);">
+          <div
+            class="bento-grid animate-slide-up stagger-2"
+            style="margin-top: var(--space-6)"
+          >
             <!-- Queue -->
-            <article class="card" style="display:flex; flex-direction:column; grid-column:span 8; min-height:400px;">
+            <article
+              class="card"
+              style="
+                display: flex;
+                flex-direction: column;
+                grid-column: span 8;
+                min-height: 400px;
+              "
+            >
               <div class="card-header">
-                <div class="card-title" style="color:var(--ui-primary); display:flex; align-items:center; gap:var(--space-2);">
+                <div
+                  class="card-title"
+                  style="
+                    color: var(--ui-primary);
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-2);
+                  "
+                >
                   <i class="fa-solid fa-list" aria-hidden="true"></i> Antrian
                 </div>
-                <div style="display:flex; gap:var(--space-2);">
-                  <input type="text" id="musicQueueSearch" placeholder="Cari di antrian&hellip;" class="form-input" style="width:200px; padding:var(--space-1) var(--space-3); font-size:var(--text-xs);" aria-label="Cari di antrian">
-                  <button type="button" class="btn btn-ghost btn-sm" id="musicBtnClearQueue" aria-label="Bersihkan antrian">
+                <div style="display: flex; gap: var(--space-2)">
+                  <input
+                    type="text"
+                    id="musicQueueSearch"
+                    placeholder="Cari di antrian&hellip;"
+                    class="form-input"
+                    style="
+                      width: 200px;
+                      padding: var(--space-1) var(--space-3);
+                      font-size: var(--text-xs);
+                    "
+                    aria-label="Cari di antrian"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    id="musicBtnClearQueue"
+                    aria-label="Bersihkan antrian"
+                  >
                     <i class="fa-solid fa-trash" aria-hidden="true"></i> Clear
                   </button>
-                  <button type="button" class="btn btn-primary btn-sm" id="musicBtnAddSearch">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    id="musicBtnAddSearch"
+                  >
                     <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah
                   </button>
                 </div>
               </div>
-              <div class="card-body" style="flex:1; overflow-y:auto; padding-top:0; max-height:360px;">
-                <div id="musicQueueList" style="display:flex; flex-direction:column; gap:var(--space-2);">
-                  <div class="empty-state" style="padding:var(--space-8); border:none; background:transparent;">
-                    <div class="empty-state-icon" style="background:var(--ui-primary-glow); border-color:var(--hairline-brand); color:var(--ui-primary);">
-                      <i class="fa-solid fa-music" style="font-size:2rem;"></i>
+              <div
+                class="card-body"
+                style="
+                  flex: 1;
+                  overflow-y: auto;
+                  padding-top: 0;
+                  max-height: 360px;
+                "
+              >
+                <div
+                  id="musicQueueList"
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: var(--space-2);
+                  "
+                >
+                  <div
+                    class="empty-state"
+                    style="
+                      padding: var(--space-8);
+                      border: none;
+                      background: transparent;
+                    "
+                  >
+                    <div
+                      class="empty-state-icon"
+                      style="
+                        background: var(--ui-primary-glow);
+                        border-color: var(--hairline-brand);
+                        color: var(--ui-primary);
+                      "
+                    >
+                      <i class="fa-solid fa-music" style="font-size: 2rem"></i>
                     </div>
                     <h3 class="empty-state-title">Antrian Kosong</h3>
-                    <p class="empty-state-body">Tambahkan lagu dari YouTube, Spotify, SoundCloud, atau cari langsung.</p>
-                    <button type="button" class="btn btn-primary btn-sm" id="musicEmptyBtnSearch" style="margin-top:var(--space-3);">
-                      <i class="fa-solid fa-search" aria-hidden="true"></i> Cari Lagu
+                    <p class="empty-state-body">
+                      Tambahkan lagu dari YouTube, Spotify, SoundCloud, atau
+                      cari langsung.
+                    </p>
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      id="musicEmptyBtnSearch"
+                      style="margin-top: var(--space-3)"
+                    >
+                      <i class="fa-solid fa-search" aria-hidden="true"></i> Cari
+                      Lagu
                     </button>
                   </div>
                 </div>
@@ -370,48 +1026,146 @@
             </article>
 
             <!-- Search Panel -->
-            <article class="card" style="display:flex; flex-direction:column; grid-column:span 4; min-height:400px;">
+            <article
+              class="card"
+              style="
+                display: flex;
+                flex-direction: column;
+                grid-column: span 4;
+                min-height: 400px;
+              "
+            >
               <div class="card-header">
-                <div class="card-title" style="color:var(--accent-cyan); display:flex; align-items:center; gap:var(--space-2);">
-                  <i class="fa-solid fa-search" aria-hidden="true"></i> Cari & Tambah
+                <div
+                  class="card-title"
+                  style="
+                    color: var(--accent-cyan);
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-2);
+                  "
+                >
+                  <i class="fa-solid fa-search" aria-hidden="true"></i> Cari &
+                  Tambah
                 </div>
               </div>
-              <div class="card-body" style="flex:1; padding-top:0;">
-                <div style="margin-bottom:var(--space-4);">
-                  <label class="form-label" style="display:block; margin-bottom:var(--space-2);">Cari Lagu</label>
-                  <div style="display:flex; gap:var(--space-2);">
-                    <input type="text" id="musicSearchInput" placeholder="Judul, artis, URL YouTube/Spotify&hellip;" class="form-input" style="flex:1;" aria-label="Cari lagu">
-                    <button type="button" class="btn btn-primary" id="musicBtnSearch" aria-label="Cari">
+              <div class="card-body" style="flex: 1; padding-top: 0">
+                <div style="margin-bottom: var(--space-4)">
+                  <label
+                    class="form-label"
+                    style="display: block; margin-bottom: var(--space-2)"
+                    >Cari Lagu</label
+                  >
+                  <div style="display: flex; gap: var(--space-2)">
+                    <input
+                      type="text"
+                      id="musicSearchInput"
+                      placeholder="Judul, artis, URL YouTube/Spotify&hellip;"
+                      class="form-input"
+                      style="flex: 1"
+                      aria-label="Cari lagu"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      id="musicBtnSearch"
+                      aria-label="Cari"
+                    >
                       <i class="fa-solid fa-search" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
 
-                <div style="margin-bottom:var(--space-4);">
-                  <label class="form-label" style="display:block; margin-bottom:var(--space-2);">Sumber</label>
-                  <div style="display:flex; gap:var(--space-2); flex-wrap:wrap;">
-                    <button type="button" class="btn btn-ghost btn-sm" data-source="youtube" style="flex:1; min-width:80px;">
-                      <i class="fa-brands fa-youtube" style="color:#ff0000;" aria-hidden="true"></i> YouTube
+                <div style="margin-bottom: var(--space-4)">
+                  <label
+                    class="form-label"
+                    style="display: block; margin-bottom: var(--space-2)"
+                    >Sumber</label
+                  >
+                  <div
+                    style="display: flex; gap: var(--space-2); flex-wrap: wrap"
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      data-source="youtube"
+                      style="flex: 1; min-width: 80px"
+                    >
+                      <i
+                        class="fa-brands fa-youtube"
+                        style="color: #ff0000"
+                        aria-hidden="true"
+                      ></i>
+                      YouTube
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" data-source="spotify" style="flex:1; min-width:80px;">
-                      <i class="fa-brands fa-spotify" style="color:#1db954;" aria-hidden="true"></i> Spotify
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      data-source="spotify"
+                      style="flex: 1; min-width: 80px"
+                    >
+                      <i
+                        class="fa-brands fa-spotify"
+                        style="color: #1db954"
+                        aria-hidden="true"
+                      ></i>
+                      Spotify
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" data-source="soundcloud" style="flex:1; min-width:80px;">
-                      <i class="fa-brands fa-soundcloud" style="color:#ff5500;" aria-hidden="true"></i> SoundCloud
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      data-source="soundcloud"
+                      style="flex: 1; min-width: 80px"
+                    >
+                      <i
+                        class="fa-brands fa-soundcloud"
+                        style="color: #ff5500"
+                        aria-hidden="true"
+                      ></i>
+                      SoundCloud
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" data-source="direct" style="flex:1; min-width:80px;">
-                      <i class="fa-solid fa-link" aria-hidden="true"></i> Langsung
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      data-source="direct"
+                      style="flex: 1; min-width: 80px"
+                    >
+                      <i class="fa-solid fa-link" aria-hidden="true"></i>
+                      Langsung
                     </button>
                   </div>
                 </div>
 
-                <div id="musicSearchResults" style="flex:1; overflow-y:auto; max-height:280px;">
-                  <div class="empty-state" style="padding:var(--space-6); border:none; background:transparent;">
-                    <div class="empty-state-icon" style="background:var(--cyan-dim); border-color:rgba(34,211,238,0.3); color:var(--accent-cyan);">
-                      <i class="fa-solid fa-magnifying-glass" style="font-size:2rem;"></i>
+                <div
+                  id="musicSearchResults"
+                  style="flex: 1; overflow-y: auto; max-height: 280px"
+                >
+                  <div
+                    class="empty-state"
+                    style="
+                      padding: var(--space-6);
+                      border: none;
+                      background: transparent;
+                    "
+                  >
+                    <div
+                      class="empty-state-icon"
+                      style="
+                        background: var(--cyan-dim);
+                        border-color: rgba(34, 211, 238, 0.3);
+                        color: var(--accent-cyan);
+                      "
+                    >
+                      <i
+                        class="fa-solid fa-magnifying-glass"
+                        style="font-size: 2rem"
+                      ></i>
                     </div>
                     <h3 class="empty-state-title">Cari Lagu</h3>
-                    <p class="empty-state-body">Ketik judul, artis, atau tempel URL YouTube/Spotify/SoundCloud.</p>
+                    <p class="empty-state-body">
+                      Ketik judul, artis, atau tempel URL
+                      YouTube/Spotify/SoundCloud.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -419,15 +1173,33 @@
           </div>
 
           <!-- AI DJ & Settings -->
-          <div class="bento-grid animate-slide-up stagger-3" style="margin-top:var(--space-6);">
-            <article class="card" style="grid-column:span 6;">
+          <div
+            class="bento-grid animate-slide-up stagger-3"
+            style="margin-top: var(--space-6)"
+          >
+            <article class="card" style="grid-column: span 6">
               <div class="card-header">
-                <div class="card-title" style="color:var(--color-maintenance); display:flex; align-items:center; gap:var(--space-2);">
-                  <i class="fa-solid fa-robot" aria-hidden="true"></i> Fish Audio AI DJ
+                <div
+                  class="card-title"
+                  style="
+                    color: var(--color-maintenance);
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-2);
+                  "
+                >
+                  <i class="fa-solid fa-robot" aria-hidden="true"></i> Fish
+                  Audio AI DJ
                 </div>
               </div>
-              <div class="card-body" style="padding-top:0;">
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:var(--space-4);">
+              <div class="card-body" style="padding-top: 0">
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: var(--space-4);
+                  "
+                >
                   <div>
                     <label class="form-label">Mode DJ</label>
                     <select id="musicDJMode" class="form-select">
@@ -439,46 +1211,116 @@
                   </div>
                   <div>
                     <label class="form-label">Genre Preferensi</label>
-                    <input type="text" id="musicDJGenre" class="form-input" placeholder="pop, rock, electronic&hellip;" aria-label="Genre preferensi">
+                    <input
+                      type="text"
+                      id="musicDJGenre"
+                      class="form-input"
+                      placeholder="pop, rock, electronic&hellip;"
+                      aria-label="Genre preferensi"
+                    />
                   </div>
                   <div>
                     <label class="form-label">Energi</label>
-                    <input type="range" id="musicDJEnergy" class="slider" min="0" max="1" step="0.1" value="0.7" aria-label="Tingkat energi">
+                    <input
+                      type="range"
+                      id="musicDJEnergy"
+                      class="slider"
+                      min="0"
+                      max="1"
+                      step="0.1"
+                      value="0.7"
+                      aria-label="Tingkat energi"
+                    />
                   </div>
                   <div>
                     <label class="form-label">Durasi Sesi (menit)</label>
-                    <input type="number" id="musicDJDuration" class="form-input" value="30" min="5" max="180" style="width:100px;" aria-label="Durasi sesi DJ">
+                    <input
+                      type="number"
+                      id="musicDJDuration"
+                      class="form-input"
+                      value="30"
+                      min="5"
+                      max="180"
+                      style="width: 100px"
+                      aria-label="Durasi sesi DJ"
+                    />
                   </div>
                 </div>
-                <div style="margin-top:var(--space-4); display:flex; gap:var(--space-2);">
-                  <button type="button" class="btn btn-primary" id="musicBtnStartDJ">
-                    <i class="fa-solid fa-play" aria-hidden="true"></i> Mulai AI DJ
+                <div
+                  style="
+                    margin-top: var(--space-4);
+                    display: flex;
+                    gap: var(--space-2);
+                  "
+                >
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="musicBtnStartDJ"
+                  >
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> Mulai AI
+                    DJ
                   </button>
-                  <button type="button" class="btn btn-ghost" id="musicBtnStopDJ">
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="musicBtnStopDJ"
+                  >
                     <i class="fa-solid fa-stop" aria-hidden="true"></i> Hentikan
                   </button>
                 </div>
               </div>
             </article>
 
-            <article class="card" style="grid-column:span 6;">
+            <article class="card" style="grid-column: span 6">
               <div class="card-header">
-                <div class="card-title" style="color:var(--color-success); display:flex; align-items:center; gap:var(--space-2);">
-                  <i class="fa-solid fa-sliders" aria-hidden="true"></i> Pengaturan Audio
+                <div
+                  class="card-title"
+                  style="
+                    color: var(--color-success);
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-2);
+                  "
+                >
+                  <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                  Pengaturan Audio
                 </div>
               </div>
-              <div class="card-body" style="padding-top:0;">
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:var(--space-4);">
+              <div class="card-body" style="padding-top: 0">
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                    gap: var(--space-4);
+                  "
+                >
                   <div>
                     <label class="form-label">Normalisasi Volume</label>
                     <div class="toggle">
-                      <input type="checkbox" id="musicNormalize" class="toggle-input" checked>
-                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <input
+                        type="checkbox"
+                        id="musicNormalize"
+                        class="toggle-input"
+                        checked
+                      />
+                      <span class="toggle-track"
+                        ><span class="toggle-thumb"></span
+                      ></span>
                     </div>
                   </div>
                   <div>
                     <label class="form-label">Crossfade (detik)</label>
-                    <input type="range" id="musicCrossfade" class="slider" min="0" max="15" step="1" value="3" aria-label="Durasi crossfade">
+                    <input
+                      type="range"
+                      id="musicCrossfade"
+                      class="slider"
+                      min="0"
+                      max="15"
+                      step="1"
+                      value="3"
+                      aria-label="Durasi crossfade"
+                    />
                   </div>
                   <div>
                     <label class="form-label">Kualitas Stream</label>
@@ -491,23 +1333,42 @@
                   <div>
                     <label class="form-label">Auto-play</label>
                     <div class="toggle">
-                      <input type="checkbox" id="musicAutoplay" class="toggle-input" checked>
-                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <input
+                        type="checkbox"
+                        id="musicAutoplay"
+                        class="toggle-input"
+                        checked
+                      />
+                      <span class="toggle-track"
+                        ><span class="toggle-thumb"></span
+                      ></span>
                     </div>
                   </div>
                 </div>
               </div>
             </article>
 
-            <article class="card" style="grid-column:span 12;">
+            <article class="card" style="grid-column: span 12">
               <div class="card-header">
-                <div class="card-title" style="color:var(--accent-cyan); display:flex; align-items:center; gap:var(--space-2);">
-                  <i class="fa-solid fa-server" aria-hidden="true"></i> Node Lavalink
+                <div
+                  class="card-title"
+                  style="
+                    color: var(--accent-cyan);
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-2);
+                  "
+                >
+                  <i class="fa-solid fa-server" aria-hidden="true"></i> Node
+                  Lavalink
                 </div>
               </div>
-              <div class="card-body" style="padding-top:0;">
-                <div style="overflow-x:auto;">
-                  <table class="data-table" style="width:100%; min-width:600px;">
+              <div class="card-body" style="padding-top: 0">
+                <div style="overflow-x: auto">
+                  <table
+                    class="data-table"
+                    style="width: 100%; min-width: 600px"
+                  >
                     <thead>
                       <tr>
                         <th scope="col">Nama</th>
@@ -523,7 +1384,16 @@
                     </thead>
                     <tbody id="musicNodesTable">
                       <tr>
-                        <td colspan="9" style="text-align:center; padding:var(--space-8); color:var(--text-muted);">Memuat node Lavalink&hellip;</td>
+                        <td
+                          colspan="9"
+                          style="
+                            text-align: center;
+                            padding: var(--space-8);
+                            color: var(--text-muted);
+                          "
+                        >
+                          Memuat node Lavalink&hellip;
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -536,23 +1406,33 @@
 
       <nav class="mobile-nav" aria-label="Navigasi mobile">
         <a href="/" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-gauge-high"></i
+          ></span>
           <span>Dashboard</span>
         </a>
         <a href="/lounge" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-cube"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-cube"></i
+          ></span>
           <span>3D Lounge</span>
         </a>
         <a href="/music" class="mobile-nav-item active" aria-current="page">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-music"></i
+          ></span>
           <span>Music</span>
         </a>
         <a href="/world" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-earth-asia"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-earth-asia"></i
+          ></span>
           <span>Wilds</span>
         </a>
         <a href="/settings" class="mobile-nav-item">
-          <span class="mobile-nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gears"></i></span>
+          <span class="mobile-nav-item-icon" aria-hidden="true"
+            ><i class="fa-solid fa-gears"></i
+          ></span>
           <span>Settings</span>
         </a>
       </nav>

@@ -32,10 +32,18 @@ class ArcadeContract {
     if (!userId) return { ok: false, balance: 0, reason: "INVALID_USER" };
     const fee = Number(amount) > 0 ? Number(amount) : GAME_FEE_MP;
 
-    const result = await cacheManager.debitUserProfile(userId, "medaliPermainan", fee);
+    const result = await cacheManager.debitUserProfile(
+      userId,
+      "medaliPermainan",
+      fee,
+    );
     if (!result.ok) {
       const current = await this.getBalance(userId);
-      return { ok: false, balance: current, reason: result.reason || "INSUFFICIENT_MP" };
+      return {
+        ok: false,
+        balance: current,
+        reason: result.reason || "INSUFFICIENT_MP",
+      };
     }
 
     const balance = await this.getBalance(userId);
@@ -49,7 +57,9 @@ class ArcadeContract {
    */
   async rewardWin(userId) {
     if (!userId) return 0;
-    await cacheManager.incrementUserProfile(userId, { medaliPermainan: WIN_REWARD_MP });
+    await cacheManager.incrementUserProfile(userId, {
+      medaliPermainan: WIN_REWARD_MP,
+    });
     return await this.getBalance(userId);
   }
 
@@ -60,7 +70,9 @@ class ArcadeContract {
    */
   async rewardDraw(userId) {
     if (!userId) return 0;
-    await cacheManager.incrementUserProfile(userId, { medaliPermainan: DRAW_REWARD_MP });
+    await cacheManager.incrementUserProfile(userId, {
+      medaliPermainan: DRAW_REWARD_MP,
+    });
     return await this.getBalance(userId);
   }
 
@@ -79,7 +91,8 @@ class ArcadeContract {
    * @returns {Promise<{ ok: boolean, amount: number, balance: number, reason?: string }>}
    */
   async claimDaily(userId) {
-    if (!userId) return { ok: false, amount: 0, balance: 0, reason: "INVALID_USER" };
+    if (!userId)
+      return { ok: false, amount: 0, balance: 0, reason: "INVALID_USER" };
 
     const todayKey = new Date().toISOString().slice(0, 10);
     const claimKey = `${DAILY_CLAIM_KEY}${userId}:${todayKey}`;
@@ -96,7 +109,9 @@ class ArcadeContract {
       logger.warn("[ArcadeContract] Redis check gagal:", err.message);
     }
 
-    await cacheManager.incrementUserProfile(userId, { medaliPermainan: DAILY_REWARD_MP });
+    await cacheManager.incrementUserProfile(userId, {
+      medaliPermainan: DAILY_REWARD_MP,
+    });
     const balance = await this.getBalance(userId);
 
     try {
@@ -107,7 +122,9 @@ class ArcadeContract {
       logger.warn("[ArcadeContract] Redis set gagal:", err.message);
     }
 
-    logger.info(`[ArcadeContract] User ${userId} klaim daily ${DAILY_REWARD_MP} MP`);
+    logger.info(
+      `[ArcadeContract] User ${userId} klaim daily ${DAILY_REWARD_MP} MP`,
+    );
     return { ok: true, amount: DAILY_REWARD_MP, balance };
   }
 

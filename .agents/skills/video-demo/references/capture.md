@@ -56,10 +56,10 @@ encoded per second. That means frame rate is downstream of frame size, not
 an independent dial:
 
 | capture resolution | sustained frame rate |
-| ------------------- | --------------------- |
-| 1920x1080            | ~84fps |
-| 2560x1440            | ~52fps |
-| 3840x2160 (4K)        | ~30fps |
+| ------------------ | -------------------- |
+| 1920x1080          | ~84fps               |
+| 2560x1440          | ~52fps               |
+| 3840x2160 (4K)     | ~30fps               |
 
 Asking a 4K capture to encode at 60fps does not make it smoother. It
 duplicates every second frame, which produces a bigger file and a number
@@ -140,12 +140,12 @@ every scene built out of clicks rather than sweeps.
 Nothing in the frames can tell those apart after the fact. The actor can,
 because it is the thing doing the moving: it brackets its own pointer tweens,
 wheel sweeps and camera transitions, and the rate is computed over the gaps
-*inside* those stretches. One subtlety earns its own sentence, because
+_inside_ those stretches. One subtlety earns its own sentence, because
 getting it wrong cost a round of measurement: gaps are taken within a span
 rather than filtered by where they start. A span's last paint lands a few
 milliseconds before the span closes, and the next paint comes whenever the
 scene next changes — two seconds later, if a line is being read over a still
-frame. Attributing that gap to the movement because it *began* during it
+frame. Attributing that gap to the movement because it _began_ during it
 turned a smooth 76fps clip into a 44fps one with a 2.2-second worst gap,
 which is a measurement of the hold that followed the animation.
 
@@ -158,7 +158,7 @@ verdict of judder on a clip with no motion in it sends whoever reads it
 hunting a capture fault in the one scene the docs tell them to film first.
 
 The floor is **one second of animation**, not a count of paints, and the
-difference is not academic. A clip that judders paints *less*, so a
+difference is not academic. A clip that judders paints _less_, so a
 paint-count floor excuses exactly the clips that most deserve flagging:
 filmed at 4K, a scene of push-ins produced fewer than sixty paints across
 eight seconds of camera movement and a sixty-paint floor called the worst

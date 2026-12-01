@@ -88,7 +88,9 @@ async function executeSandboxedCode(rawCode) {
   const trimmedCode = rawCode.trim();
 
   // Validasi awal: cegah penggunaan token atau kata kunci terlarang
-  const matchedPattern = FORBIDDEN_PATTERNS.find((pattern) => pattern.test(trimmedCode));
+  const matchedPattern = FORBIDDEN_PATTERNS.find((pattern) =>
+    pattern.test(trimmedCode),
+  );
   if (matchedPattern) {
     return {
       success: false,
@@ -154,7 +156,9 @@ async function executeSandboxedCode(rawCode) {
     stringResult = `${stringResult.substring(0, MAX_OUTPUT_CHARS)}... (output dipotong)`;
   }
 
-  logger.info(`[SandboxService] Eksekusi kode selesai dalam ${executionTimeMs}ms.`);
+  logger.info(
+    `[SandboxService] Eksekusi kode selesai dalam ${executionTimeMs}ms.`,
+  );
 
   return {
     success: true,

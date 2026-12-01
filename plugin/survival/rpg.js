@@ -77,7 +77,9 @@ module.exports = {
       try {
         return await cmd.autocomplete(interaction, client);
       } catch (error) {
-        logger.debug(`[rpg:autocomplete] Error in autocomplete routine: ${error?.message || error}`);
+        logger.debug(
+          `[rpg:autocomplete] Error in autocomplete routine: ${error?.message || error}`,
+        );
       }
     }
 

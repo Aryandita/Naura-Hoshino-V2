@@ -131,7 +131,8 @@ function installCacheFakes(t, initialState) {
   };
   cacheManager.incrementUserSurvival = async (_userId, deltas) => {
     for (const [field, amount] of Object.entries(deltas)) {
-      state.survival[field] = Number(state.survival[field] || 0) + Number(amount);
+      state.survival[field] =
+        Number(state.survival[field] || 0) + Number(amount);
     }
     return { ...state.survival };
   };
@@ -190,8 +191,16 @@ test("Dashboard Survival: seluruh route mutasi menolak request tanpa autentikasi
       nextCalled = true;
     });
 
-    assert.equal(nextCalled, false, `POST ${routePath} tidak boleh meneruskan request guest`);
-    assert.equal(request.getStatus(), 401, `POST ${routePath} harus membalas HTTP 401`);
+    assert.equal(
+      nextCalled,
+      false,
+      `POST ${routePath} tidak boleh meneruskan request guest`,
+    );
+    assert.equal(
+      request.getStatus(),
+      401,
+      `POST ${routePath} harus membalas HTTP 401`,
+    );
     assert.equal(request.getJson()?.success, false);
   }
 });

@@ -5,7 +5,13 @@ const cacheManager = require("../../managers/cacheManager");
 const redisManager = require("../../managers/redisManager");
 
 const MAX_NEIGHBORS = 8;
-const PROJECT_TYPES = ["bridge", "garden", "market_stall", "watchtower", "well"];
+const PROJECT_TYPES = [
+  "bridge",
+  "garden",
+  "market_stall",
+  "watchtower",
+  "well",
+];
 
 class NeighborhoodEngine {
   static async joinNeighborhood(userId, neighborhoodId) {
@@ -13,7 +19,8 @@ class NeighborhoodEngine {
       const key = `neighborhood:${neighborhoodId}:members`;
       const members = await redisManager.lrange(key, 0, -1);
 
-      if (members && members.length >= 20) return { ok: false, reason: "NEIGHBORHOOD_FULL" };
+      if (members && members.length >= 20)
+        return { ok: false, reason: "NEIGHBORHOOD_FULL" };
 
       await redisManager.lpush(key, userId);
       await cacheManager.updateUserSurvival(userId, { neighborhoodId });
@@ -27,7 +34,8 @@ class NeighborhoodEngine {
 
   static async proposeProject(neighborhoodId, proposerId, projectType) {
     try {
-      if (!PROJECT_TYPES.includes(projectType)) return { ok: false, reason: "INVALID_PROJECT_TYPE" };
+      if (!PROJECT_TYPES.includes(projectType))
+        return { ok: false, reason: "INVALID_PROJECT_TYPE" };
 
       const projectId = `proj_${Date.now()}`;
       const project = {
@@ -42,8 +50,15 @@ class NeighborhoodEngine {
         createdAt: Date.now(),
       };
 
-      await redisManager.set(`community_project:${projectId}`, JSON.stringify(project), "EX", 604800);
-      logger.info(`[CommunityProject] ${proposerId} proposed ${projectType} in ${neighborhoodId}`);
+      await redisManager.set(
+        `community_project:${projectId}`,
+        JSON.stringify(project),
+        "EX",
+        604800,
+      );
+      logger.info(
+        `[CommunityProject] ${proposerId} proposed ${projectType} in ${neighborhoodId}`,
+      );
       return { ok: true, projectId };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
@@ -56,9 +71,11 @@ class NeighborhoodEngine {
       if (!raw) return { ok: false, reason: "PROJECT_NOT_FOUND" };
 
       const project = JSON.parse(raw);
-      if (project.status !== "active") return { ok: false, reason: "PROJECT_INACTIVE" };
+      if (project.status !== "active")
+        return { ok: false, reason: "PROJECT_INACTIVE" };
 
-      project.contributions[userId] = (project.contributions[userId] || 0) + amount;
+      project.contributions[userId] =
+        (project.contributions[userId] || 0) + amount;
       project.totalContributed += amount;
 
       if (project.totalContributed >= project.goalAmount) {
@@ -66,8 +83,18 @@ class NeighborhoodEngine {
         logger.info(`[CommunityProject] Project ${projectId} completed!`);
       }
 
-      await redisManager.set(`community_project:${projectId}`, JSON.stringify(project), "EX", 604800);
-      return { ok: true, contributed: amount, total: project.totalContributed, completed: project.status === "completed" };
+      await redisManager.set(
+        `community_project:${projectId}`,
+        JSON.stringify(project),
+        "EX",
+        604800,
+      );
+      return {
+        ok: true,
+        contributed: amount,
+        total: project.totalContributed,
+        completed: project.status === "completed",
+      };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
     }

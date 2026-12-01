@@ -7,7 +7,10 @@ const {
   renderQuizStep,
   renderQuizVerdict,
 } = require("../../survival/engines/playerOnboardingEngine");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../utils/NauraContainerBuilder");
 const survivalUI = require("../../utils/survivalUIHelper");
 const ui = require("../../config/ui");
 
@@ -20,20 +23,28 @@ module.exports = [
     label: "player-onboard-claim-default",
     onError: "Gagal mengklaim starter pack.",
     async handler(interaction) {
-      const result = await claimOnboardingKit(interaction.user.id, "farmer", "balai_desa");
+      const result = await claimOnboardingKit(
+        interaction.user.id,
+        "farmer",
+        "balai_desa",
+      );
 
       if (!result.success) {
         const errPayload = buildErrorContainerV2({
           title: "Sudah Terdaftar",
           errorMessage: result.message,
-          buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", interaction.user.id)],
+          buttonsRow: [
+            survivalUI.buildSurvivalActionRow("gathering", interaction.user.id),
+          ],
           footerText: ui.getFooter("survival"),
         });
         return interaction.update(errPayload);
       }
 
       const itemsList = result.items
-        .map((it) => `${it.icon} **${it.name}** \u00D7${it.amount} : *${it.note}*`)
+        .map(
+          (it) => `${it.icon} **${it.name}** \u00D7${it.amount} : *${it.note}*`,
+        )
         .join("\n");
 
       const successPayload = buildContainerV2({
@@ -52,7 +63,9 @@ module.exports = [
           "Semua perlengkapan telah dimasukkan ke dalam tas Kakak.",
           "- # *Coba ketik `/survival info` untuk memeriksa status vital atau `/survival dailyquest` untuk melihat misi harianmu.*",
         ].join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", interaction.user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("gathering", interaction.user.id),
+        ],
         footerText: ui.getFooter("survival"),
       });
 
@@ -139,20 +152,28 @@ module.exports = [
       const locationKey = parts.slice(1).join("_") || "balai_desa";
 
       quizSessions.delete(interaction.user.id);
-      const result = await claimOnboardingKit(interaction.user.id, archetypeKey, locationKey);
+      const result = await claimOnboardingKit(
+        interaction.user.id,
+        archetypeKey,
+        locationKey,
+      );
 
       if (!result.success) {
         const errPayload = buildErrorContainerV2({
           title: "Sudah Terdaftar",
           errorMessage: result.message,
-          buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", interaction.user.id)],
+          buttonsRow: [
+            survivalUI.buildSurvivalActionRow("gathering", interaction.user.id),
+          ],
           footerText: ui.getFooter("survival"),
         });
         return interaction.update(errPayload);
       }
 
       const itemsList = result.items
-        .map((it) => `${it.icon} **${it.name}** \u00D7${it.amount} : *${it.note}*`)
+        .map(
+          (it) => `${it.icon} **${it.name}** \u00D7${it.amount} : *${it.note}*`,
+        )
         .join("\n");
 
       const successPayload = buildContainerV2({
@@ -171,7 +192,9 @@ module.exports = [
           "Semua perlengkapan dan bekal telah dimasukkan ke dalam tas Kakak.",
           "- # *Ketik `/survival info` untuk memeriksa statusmu atau `/survival dailyquest` untuk memulai misi harian pertama!*",
         ].join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", interaction.user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("gathering", interaction.user.id),
+        ],
         footerText: ui.getFooter("survival"),
       });
 

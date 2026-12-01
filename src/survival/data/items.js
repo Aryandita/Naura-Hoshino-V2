@@ -52,7 +52,11 @@ async function fetchFromDatabase() {
     const rows = await GameItem.findAll();
     if (rows && rows.length > 0) return rows.map(flatten);
   } catch (err) {
-    logger.error("[items:fetchFromDatabase] Operasi database gagal: " + (err?.message || err), err);
+    logger.error(
+      "[items:fetchFromDatabase] Operasi database gagal: " +
+        (err?.message || err),
+      err,
+    );
   }
   return null;
 }

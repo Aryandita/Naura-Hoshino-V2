@@ -25,10 +25,7 @@ const GENRES = [
 
 const PERSONA_LINES = {
   id: {
-    default: [
-      "Halo, Naura di sini.",
-      "Naura sudah siap menemani.",
-    ],
+    default: ["Halo, Naura di sini.", "Naura sudah siap menemani."],
     tsundere: [
       "Hmph, Naura kebetulan sedang ada di sini.",
       "Jangan salah paham, Naura cuma ingin suasananya tidak membosankan.",
@@ -47,10 +44,7 @@ const PERSONA_LINES = {
     ],
   },
   en: {
-    default: [
-      "Hello, Naura is here.",
-      "Naura is ready to keep you company.",
-    ],
+    default: ["Hello, Naura is here.", "Naura is ready to keep you company."],
     tsundere: [
       "Hmph, Naura just happened to be here.",
       "Do not get the wrong idea, Naura only wants the room to feel less dull.",
@@ -223,7 +217,9 @@ async function main() {
     }
   }
 
-  console.log(`[DJ Audio] ${options.dryRun ? "Preview" : "Generate"}: ${jobs.length} file`);
+  console.log(
+    `[DJ Audio] ${options.dryRun ? "Preview" : "Generate"}: ${jobs.length} file`,
+  );
   if (options.dryRun) {
     for (const job of jobs) {
       console.log(`${job.lang}/${job.target.filename}: ${job.text}`);
@@ -246,9 +242,13 @@ async function main() {
     let audio;
     if (!options.force && fs.existsSync(job.target.fullPath)) {
       audio = fs.readFileSync(job.target.fullPath);
-      console.log(`[${index + 1}/${jobs.length}] skip ${job.lang}/${job.target.filename}`);
+      console.log(
+        `[${index + 1}/${jobs.length}] skip ${job.lang}/${job.target.filename}`,
+      );
     } else {
-      console.log(`[${index + 1}/${jobs.length}] generate ${job.lang}/${job.target.filename}`);
+      console.log(
+        `[${index + 1}/${jobs.length}] generate ${job.lang}/${job.target.filename}`,
+      );
       audio = await fishAudioService.generateSpeech(job.text, {
         format: "mp3",
         latency: "low",
@@ -256,7 +256,9 @@ async function main() {
         referenceId: env.FISH_AUDIO_VOICE_ID,
       });
       if (!Buffer.isBuffer(audio) || audio.length < 1024) {
-        throw new Error(`Audio invalid untuk ${job.lang}/${job.target.filename}`);
+        throw new Error(
+          `Audio invalid untuk ${job.lang}/${job.target.filename}`,
+        );
       }
       fs.writeFileSync(job.target.fullPath, audio);
       await sleep(2000);
@@ -268,15 +270,22 @@ async function main() {
       persona: job.persona,
       variant: job.variant + 1,
       filename: job.target.filename,
-      path: path.relative(process.cwd(), job.target.fullPath).replaceAll("\\", "/"),
+      path: path
+        .relative(process.cwd(), job.target.fullPath)
+        .replaceAll("\\", "/"),
       sizeBytes: audio.length,
       sha256: sha256(audio),
       text: job.text,
     });
   }
 
-  fs.writeFileSync(path.join(ROOT, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`[DJ Audio] Selesai. Manifest: ${path.join(ROOT, "manifest.json")}`);
+  fs.writeFileSync(
+    path.join(ROOT, "manifest.json"),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+  );
+  console.log(
+    `[DJ Audio] Selesai. Manifest: ${path.join(ROOT, "manifest.json")}`,
+  );
 }
 
 main().catch((error) => {

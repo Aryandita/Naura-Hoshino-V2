@@ -52,12 +52,16 @@ describe("WorldEventNarrator Suite", () => {
   describe("TC-WEN-02: Custom Event Template Registration", () => {
     it("should register custom event templates into internal Map", () => {
       const narrator = new WorldEventNarrator("template_narrator");
-      const templateStr = "Di bawah langit gerhana {location}, {participants} bertempur!";
+      const templateStr =
+        "Di bawah langit gerhana {location}, {participants} bertempur!";
 
       narrator.registerEventTemplate("solar_eclipse", templateStr);
 
       assert.ok(narrator.eventTemplates.has("solar_eclipse"));
-      assert.strictEqual(narrator.eventTemplates.get("solar_eclipse"), templateStr);
+      assert.strictEqual(
+        narrator.eventTemplates.get("solar_eclipse"),
+        templateStr,
+      );
     });
   });
 
@@ -69,7 +73,7 @@ describe("WorldEventNarrator Suite", () => {
         ["Alice", "Bob"],
         "victory",
         "epic",
-        "Gunung Api Purba"
+        "Gunung Api Purba",
       );
 
       assert.ok(res.title.includes("Gunung Api Purba"));
@@ -84,7 +88,7 @@ describe("WorldEventNarrator Suite", () => {
         ["Hero"],
         "victory",
         "dramatic",
-        "Lembah Bayangan"
+        "Lembah Bayangan",
       );
 
       assert.ok(res.title.includes("Lembah Bayangan"));
@@ -99,7 +103,7 @@ describe("WorldEventNarrator Suite", () => {
         ["Warga Desa"],
         "success",
         "cheerful",
-        "Alun-alun Kota"
+        "Alun-alun Kota",
       );
 
       assert.ok(res.title.includes("Alun-alun Kota"));
@@ -113,7 +117,7 @@ describe("WorldEventNarrator Suite", () => {
         ["Pedagang Kaya"],
         "profit",
         "epic",
-        "Pasar Pusat"
+        "Pasar Pusat",
       );
 
       assert.ok(res.title.includes("Era Kemakmuran Ekonomi"));
@@ -127,7 +131,7 @@ describe("WorldEventNarrator Suite", () => {
         [],
         "done",
         "epic",
-        "Hutan Belantara"
+        "Hutan Belantara",
       );
 
       assert.ok(res.title.includes("Hutan Belantara"));
@@ -145,7 +149,11 @@ describe("WorldEventNarrator Suite", () => {
         outcome: "cleared",
       };
 
-      const res = await narrator.narrateWorldEvent("guild_12345", eventData, "epic");
+      const res = await narrator.narrateWorldEvent(
+        "guild_12345",
+        eventData,
+        "epic",
+      );
 
       assert.strictEqual(res.narratorId, "sig1_narrator");
       assert.strictEqual(res.narratorName, "AI Lore Narrator");
@@ -247,10 +255,14 @@ describe("WorldEventNarrator Suite", () => {
         throw new Error("HTTP 500 Internal Server Error");
       };
 
-      const res = await narrator.narrateWorldEvent("guild_err", {
-        type: "festival",
-        location: "Dermaga Pelabuhan",
-      }, "cheerful");
+      const res = await narrator.narrateWorldEvent(
+        "guild_err",
+        {
+          type: "festival",
+          location: "Dermaga Pelabuhan",
+        },
+        "cheerful",
+      );
 
       assert.strictEqual(res.isAiGenerated, false);
       assert.ok(res.title.includes("Dermaga Pelabuhan"));
@@ -275,12 +287,18 @@ describe("WorldEventNarrator Suite", () => {
     it("should fallback to epic style when an unknown narrativeStyle is passed", async () => {
       const narrator = new WorldEventNarrator("unknown_style_narrator");
 
-      const res = await narrator.narrateWorldEvent("guild_style", {
-        type: "generic",
-      }, "non_existent_style");
+      const res = await narrator.narrateWorldEvent(
+        "guild_style",
+        {
+          type: "generic",
+        },
+        "non_existent_style",
+      );
 
       assert.strictEqual(res.readyForAiActivation, true);
-      assert.ok(res.promptPrepared.includes("Gaya epik seperti kronik kerajaan kuno"));
+      assert.ok(
+        res.promptPrepared.includes("Gaya epik seperti kronik kerajaan kuno"),
+      );
     });
 
     it("should handle null or invalid parameters safely", async () => {

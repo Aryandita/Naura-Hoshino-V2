@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { extname, join, normalize, resolve } from 'node:path';
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join, normalize, resolve } from "node:path";
 
 /**
  * Serves the pinned build, because a demo must not be filmed against a dev
@@ -25,27 +25,27 @@ import { extname, join, normalize, resolve } from 'node:path';
  * static HTML.
  */
 
-const ROOT = resolve(process.argv[2] ?? 'demo/.build');
+const ROOT = resolve(process.argv[2] ?? "demo/.build");
 const PORT = Number(process.env.DEMO_PORT ?? process.argv[3] ?? 5499);
 
 const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-  '.map': 'application/json; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".map": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
 };
 
 async function fileAt(path) {
@@ -62,7 +62,7 @@ async function fileAt(path) {
 function inside(pathname) {
   const clean = normalize(decodeURIComponent(pathname)).replace(
     /^(\.\.[/\\])+/,
-    ''
+    "",
   );
   const full = join(ROOT, clean);
   return full.startsWith(ROOT) ? full : ROOT;
@@ -73,34 +73,34 @@ async function resolveFile(pathname) {
 
   return (
     (await fileAt(full)) ??
-    (await fileAt(join(full, 'index.html'))) ??
-    (await fileAt(join(ROOT, 'index.html')))
+    (await fileAt(join(full, "index.html"))) ??
+    (await fileAt(join(ROOT, "index.html")))
   );
 }
 
 const server = createServer((request, response) => {
-  const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+  const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
 
   void resolveFile(pathname).then((file) => {
     if (!file) {
-      response.writeHead(404, { 'content-type': 'text/plain' });
-      response.end('not found');
+      response.writeHead(404, { "content-type": "text/plain" });
+      response.end("not found");
       return;
     }
 
     response.writeHead(200, {
-      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+      "content-type": TYPES[extname(file)] ?? "application/octet-stream",
       // Hashed assets are immutable; the shell must never be, or a rebuilt
       // corpus films the previous build out of the browser's own cache.
-      'cache-control': file.endsWith('index.html')
-        ? 'no-store'
-        : 'public, max-age=31536000, immutable',
+      "cache-control": file.endsWith("index.html")
+        ? "no-store"
+        : "public, max-age=31536000, immutable",
     });
 
     createReadStream(file).pipe(response);
   });
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, "127.0.0.1", () => {
   process.stdout.write(`demo studio serving ${ROOT} on ${PORT}\n`);
 });

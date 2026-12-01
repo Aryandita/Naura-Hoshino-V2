@@ -45,9 +45,7 @@ function addGatherGroup(builder) {
           .setDescription("Menambang batu & mineral berharga di gua"),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName("chop")
-          .setDescription("Menebang pohon kayu di hutan"),
+        sub.setName("chop").setDescription("Menebang pohon kayu di hutan"),
       ),
   );
 }
@@ -63,9 +61,7 @@ function addEconomyGroup(builder) {
           .setDescription("Dompet 3 mata uang, kupon & subsidi"),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName("bank")
-          .setDescription("Simpan koin di Bank (Kota)"),
+        sub.setName("bank").setDescription("Simpan koin di Bank (Kota)"),
       )
       .addSubcommand((sub) =>
         sub

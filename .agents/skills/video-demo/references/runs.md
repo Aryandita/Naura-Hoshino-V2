@@ -215,47 +215,47 @@ touches, with the default it falls back to when unset.
 
 **Stage and encode**
 
-| variable | default | controls |
-| --- | --- | --- |
-| `DEMO_WIDTH` | `1920` | stage CSS width |
-| `DEMO_HEIGHT` | `1080` | stage CSS height |
-| `DEMO_VIDEO_SCALE` | `1` | browser's real device scale factor; drives the screencast |
-| `DEMO_STILL_SCALE` | `2` | Playwright context `deviceScaleFactor`; drives `page.screenshot` |
-| `DEMO_FPS` | `60` below 4K, `30` at or above `3840` wide | encode frame rate |
-| `DEMO_FPS_FLOOR` | `DEMO_FPS * 0.75` | measured rate below which a clip is flagged as judder-prone |
-| `DEMO_MOTION_FLOOR` | `1` | seconds of animation a clip needs before its rate is judged at all |
-| `DEMO_SLOW_SHARE` | `0.25` | share of motion gaps slower than 50ms that `scripts/gaps.mjs` fails on |
-| `DEMO_FRAME_QUALITY` | `80` | JPEG quality the screencast asks Chrome to encode at |
-| `DEMO_ENCODER` | hardware (`h264_videotoolbox`) | set to `x264` for software `libx264 -crf` |
-| `DEMO_BITRATE` | `36M` | hardware encoder target bitrate |
-| `DEMO_WEBM` | off | also encode a VP9 `.webm` alongside the `.mp4` |
-| `DEMO_WORKERS` | `1` at or above 4K, else `2` | parallel browser workers |
-| `DEMO_TRACE_FRAMES` | off | print the inter-frame gap histogram per clip |
-| `DEMO_TRACE_NAV` | off | print every main-frame navigation and page error per scene |
+| variable             | default                                     | controls                                                               |
+| -------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
+| `DEMO_WIDTH`         | `1920`                                      | stage CSS width                                                        |
+| `DEMO_HEIGHT`        | `1080`                                      | stage CSS height                                                       |
+| `DEMO_VIDEO_SCALE`   | `1`                                         | browser's real device scale factor; drives the screencast              |
+| `DEMO_STILL_SCALE`   | `2`                                         | Playwright context `deviceScaleFactor`; drives `page.screenshot`       |
+| `DEMO_FPS`           | `60` below 4K, `30` at or above `3840` wide | encode frame rate                                                      |
+| `DEMO_FPS_FLOOR`     | `DEMO_FPS * 0.75`                           | measured rate below which a clip is flagged as judder-prone            |
+| `DEMO_MOTION_FLOOR`  | `1`                                         | seconds of animation a clip needs before its rate is judged at all     |
+| `DEMO_SLOW_SHARE`    | `0.25`                                      | share of motion gaps slower than 50ms that `scripts/gaps.mjs` fails on |
+| `DEMO_FRAME_QUALITY` | `80`                                        | JPEG quality the screencast asks Chrome to encode at                   |
+| `DEMO_ENCODER`       | hardware (`h264_videotoolbox`)              | set to `x264` for software `libx264 -crf`                              |
+| `DEMO_BITRATE`       | `36M`                                       | hardware encoder target bitrate                                        |
+| `DEMO_WEBM`          | off                                         | also encode a VP9 `.webm` alongside the `.mp4`                         |
+| `DEMO_WORKERS`       | `1` at or above 4K, else `2`                | parallel browser workers                                               |
+| `DEMO_TRACE_FRAMES`  | off                                         | print the inter-frame gap histogram per clip                           |
+| `DEMO_TRACE_NAV`     | off                                         | print every main-frame navigation and page error per scene             |
 
 **Voice-over**
 
-| variable | default | controls |
-| --- | --- | --- |
-| `DEMO_VOICE` | on | set to `0` to film silent |
-| `DEMO_VOICE_NAME` | `af_heart` | Kokoro voice |
-| `DEMO_VOICE_LANG` | `en-us` | phonemiser language |
-| `DEMO_VOICE_SPEED` | `1` | speech rate |
-| `DEMO_VOICE_SENTENCE_PAUSE` | `0.14` | seconds of pause between sentences |
-| `DEMO_VOICE_CLAUSE_PAUSE` | `0.06` | seconds of pause between clauses |
-| `DEMO_VOICE_RMS` | `0.12` | target loudness each line is normalized to |
-| `DEMO_VOICE_HOME` | `~/.cache/demo-voice` | where the model and cached lines live; one directory for every demo on the machine |
+| variable                    | default               | controls                                                                           |
+| --------------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `DEMO_VOICE`                | on                    | set to `0` to film silent                                                          |
+| `DEMO_VOICE_NAME`           | `af_heart`            | Kokoro voice                                                                       |
+| `DEMO_VOICE_LANG`           | `en-us`               | phonemiser language                                                                |
+| `DEMO_VOICE_SPEED`          | `1`                   | speech rate                                                                        |
+| `DEMO_VOICE_SENTENCE_PAUSE` | `0.14`                | seconds of pause between sentences                                                 |
+| `DEMO_VOICE_CLAUSE_PAUSE`   | `0.06`                | seconds of pause between clauses                                                   |
+| `DEMO_VOICE_RMS`            | `0.12`                | target loudness each line is normalized to                                         |
+| `DEMO_VOICE_HOME`           | `~/.cache/demo-voice` | where the model and cached lines live; one directory for every demo on the machine |
 
 **Run and corpus**
 
-| variable | default | controls |
-| --- | --- | --- |
-| `DEMO_BUILD` | on | set to `0` to film the build already pinned instead of making a new one |
-| `DEMO_PORT` | `5499` | the static server's port; give a second run its own |
-| `DEMO_OUT` | `<repo>/demo-out` | the whole output directory: manifest, stills, clips, in-flight frames |
-| `DEMO_THEMES` | `dark` | comma-separated list, e.g. `light,dark` |
-| `DEMO_TOUR` | on | set to `0` to skip stitching the end-to-end tour per theme |
-| `DEMO_RUN_ID` | minted per run | internal: do not set by hand, it identifies which entries belong to which concurrent run |
+| variable      | default           | controls                                                                                 |
+| ------------- | ----------------- | ---------------------------------------------------------------------------------------- |
+| `DEMO_BUILD`  | on                | set to `0` to film the build already pinned instead of making a new one                  |
+| `DEMO_PORT`   | `5499`            | the static server's port; give a second run its own                                      |
+| `DEMO_OUT`    | `<repo>/demo-out` | the whole output directory: manifest, stills, clips, in-flight frames                    |
+| `DEMO_THEMES` | `dark`            | comma-separated list, e.g. `light,dark`                                                  |
+| `DEMO_TOUR`   | on                | set to `0` to skip stitching the end-to-end tour per theme                               |
+| `DEMO_RUN_ID` | minted per run    | internal: do not set by hand, it identifies which entries belong to which concurrent run |
 
 None of these should be read from the machine for anything that affects
 what gets filmed (the clock, the timezone, the window size are all pinned

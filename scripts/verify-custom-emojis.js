@@ -13,7 +13,10 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 const EMOJIS_DIR = path.join(ROOT_DIR, "assets/emojis/naura_custom");
 const MANIFEST_PATH = path.join(EMOJIS_DIR, "manifest.json");
 const CHECKLIST_PATH = path.join(EMOJIS_DIR, "UPLOAD_CHECKLIST.md");
-const TEMPLATE_PATH = path.join(ROOT_DIR, "src/config/ui/customEmojis.template.js");
+const TEMPLATE_PATH = path.join(
+  ROOT_DIR,
+  "src/config/ui/customEmojis.template.js",
+);
 
 const MAX_DISCORD_BYTES = 256 * 1024; // 262,144 bytes (Discord upload limit)
 const TARGET_DIMENSION = 128; // Strictly 128x128 1:1 aspect ratio
@@ -193,7 +196,12 @@ async function samplePngAlpha(filePath) {
     const canvas = createCanvas(TARGET_DIMENSION, TARGET_DIMENSION);
     const ctx = canvas.getContext("2d");
     ctx.drawImage(img, 0, 0);
-    const idata = ctx.getImageData(0, 0, TARGET_DIMENSION, TARGET_DIMENSION).data;
+    const idata = ctx.getImageData(
+      0,
+      0,
+      TARGET_DIMENSION,
+      TARGET_DIMENSION,
+    ).data;
 
     // 4 corners sampling
     const corners = [
@@ -317,7 +325,11 @@ async function runVerification() {
       if (fs.existsSync(pngPath)) {
         const buf = fs.readFileSync(pngPath);
         const hdr = parsePngHeader(buf);
-        if (!hdr.valid || hdr.width !== TARGET_DIMENSION || hdr.height !== TARGET_DIMENSION) {
+        if (
+          !hdr.valid ||
+          hdr.width !== TARGET_DIMENSION ||
+          hdr.height !== TARGET_DIMENSION
+        ) {
           dimensionErrors.push(`${key}.png (${hdr.width}x${hdr.height})`);
           stats.categoryBreakdown[cat].allDimensionsValid = false;
         }
@@ -327,7 +339,11 @@ async function runVerification() {
         if (fs.existsSync(gifPath)) {
           const buf = fs.readFileSync(gifPath);
           const hdr = parseGifHeader(buf);
-          if (!hdr.valid || hdr.width !== TARGET_DIMENSION || hdr.height !== TARGET_DIMENSION) {
+          if (
+            !hdr.valid ||
+            hdr.width !== TARGET_DIMENSION ||
+            hdr.height !== TARGET_DIMENSION
+          ) {
             dimensionErrors.push(`${key}.gif (${hdr.width}x${hdr.height})`);
             stats.categoryBreakdown[cat].allDimensionsValid = false;
           }
@@ -354,7 +370,9 @@ async function runVerification() {
         const buf = fs.readFileSync(pngPath);
         const hdr = parsePngHeader(buf);
         if (!hdr.valid || hdr.bitDepth !== 8 || hdr.colorType !== 6) {
-          alphaErrors.push(`${key}.png (bitDepth=${hdr.bitDepth}, colorType=${hdr.colorType})`);
+          alphaErrors.push(
+            `${key}.png (bitDepth=${hdr.bitDepth}, colorType=${hdr.colorType})`,
+          );
           stats.categoryBreakdown[cat].allAlphaValid = false;
           continue;
         }
@@ -413,10 +431,14 @@ async function runVerification() {
     }
 
     if (catPngCount > 0) {
-      stats.categoryBreakdown[cat].avgPngBytes = Math.round(catPngBytes / catPngCount);
+      stats.categoryBreakdown[cat].avgPngBytes = Math.round(
+        catPngBytes / catPngCount,
+      );
     }
     if (catGifCount > 0) {
-      stats.categoryBreakdown[cat].avgGifBytes = Math.round(catGifBytes / catGifCount);
+      stats.categoryBreakdown[cat].avgGifBytes = Math.round(
+        catGifBytes / catGifCount,
+      );
     }
   }
   const check5Passed = sizeErrors.length === 0;
@@ -437,23 +459,35 @@ async function runVerification() {
     try {
       const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
       if (!manifest.version) manifestErrors.push("Missing manifest.version");
-      if (manifest.total !== 67) manifestErrors.push(`Manifest total is ${manifest.total}, expected 67`);
+      if (manifest.total !== 67)
+        manifestErrors.push(`Manifest total is ${manifest.total}, expected 67`);
       if (!Array.isArray(manifest.emojis) || manifest.emojis.length !== 67) {
-        manifestErrors.push(`Manifest emojis array length is ${manifest.emojis?.length}, expected 67`);
+        manifestErrors.push(
+          `Manifest emojis array length is ${manifest.emojis?.length}, expected 67`,
+        );
       } else {
         const manifestKeys = new Set();
         for (const item of manifest.emojis) {
           if (!item.key) manifestErrors.push("Item missing key");
           manifestKeys.add(item.key);
           if (!DISCORD_NAME_REGEX.test(item.discordName)) {
-            manifestErrors.push(`Invalid discordName '${item.discordName}' for key ${item.key}`);
+            manifestErrors.push(
+              `Invalid discordName '${item.discordName}' for key ${item.key}`,
+            );
           }
           if (!fs.existsSync(path.join(ROOT_DIR, item.staticFile))) {
-            manifestErrors.push(`staticFile missing for key ${item.key}: ${item.staticFile}`);
+            manifestErrors.push(
+              `staticFile missing for key ${item.key}: ${item.staticFile}`,
+            );
           }
           if (item.animated) {
-            if (!item.animatedFile || !fs.existsSync(path.join(ROOT_DIR, item.animatedFile))) {
-              manifestErrors.push(`animatedFile missing for key ${item.key}: ${item.animatedFile}`);
+            if (
+              !item.animatedFile ||
+              !fs.existsSync(path.join(ROOT_DIR, item.animatedFile))
+            ) {
+              manifestErrors.push(
+                `animatedFile missing for key ${item.key}: ${item.animatedFile}`,
+              );
             }
           }
         }
@@ -486,11 +520,15 @@ async function runVerification() {
       const template = require(TEMPLATE_PATH);
       for (const key of ALL_KEYS) {
         if (!template[key] && !template.customEmojis?.[key]) {
-          templateErrors.push(`Missing key '${key}' in customEmojis.template.js`);
+          templateErrors.push(
+            `Missing key '${key}' in customEmojis.template.js`,
+          );
         }
       }
       if (typeof template.getCustomEmoji !== "function") {
-        templateErrors.push("customEmojis.template.js missing getCustomEmoji helper");
+        templateErrors.push(
+          "customEmojis.template.js missing getCustomEmoji helper",
+        );
       }
     } catch (err) {
       templateErrors.push(`Template load error: ${err.message}`);
@@ -548,7 +586,9 @@ function printReport(report) {
   const subline = "-".repeat(88);
 
   console.log("\n" + line);
-  console.log("  NAURA HOSHINO V2: CUSTOM DISCORD EMOJI AUTOMATED VERIFICATION GATE (R4)");
+  console.log(
+    "  NAURA HOSHINO V2: CUSTOM DISCORD EMOJI AUTOMATED VERIFICATION GATE (R4)",
+  );
   console.log(line);
 
   console.log("\n[1] CATEGORY ASSET MATRIX:");
@@ -561,7 +601,7 @@ function printReport(report) {
       "Avg GIF".padEnd(12) +
       "128x128".padEnd(10) +
       "Alpha".padEnd(8) +
-      "Status"
+      "Status",
   );
   console.log("  " + "-".repeat(84));
 
@@ -569,7 +609,8 @@ function printReport(report) {
     const pngStr = `${data.pngFound}/${data.pngTotal}`;
     const gifStr = `${data.gifFound}/${data.gifTotal}`;
     const avgPng = `${(data.avgPngBytes / 1024).toFixed(1)} KB`;
-    const avgGif = data.gifTotal > 0 ? `${(data.avgGifBytes / 1024).toFixed(1)} KB` : "N/A";
+    const avgGif =
+      data.gifTotal > 0 ? `${(data.avgGifBytes / 1024).toFixed(1)} KB` : "N/A";
     const dimStr = data.allDimensionsValid ? "PASS" : "FAIL";
     const alphaStr = data.allAlphaValid ? "PASS" : "FAIL";
     const statusStr =
@@ -590,7 +631,7 @@ function printReport(report) {
         avgGif.padEnd(12) +
         dimStr.padEnd(10) +
         alphaStr.padEnd(8) +
-        statusStr
+        statusStr,
     );
   }
 
@@ -608,7 +649,9 @@ function printReport(report) {
 
   console.log(`\nTOTAL CHECKS: ${passedCount}/${totalCount} PASSED`);
   if (report.success) {
-    console.log("STATUS: 100% GREEN GATE PASS: ALL CUSTOM EMOJI ASSETS READY FOR DEPLOYMENT");
+    console.log(
+      "STATUS: 100% GREEN GATE PASS: ALL CUSTOM EMOJI ASSETS READY FOR DEPLOYMENT",
+    );
   } else {
     console.log("STATUS: VERIFICATION GATE FAILED: RESOLVE REPORTED DEFECTS");
   }

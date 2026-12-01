@@ -16,20 +16,30 @@ const {
   MessageFlags,
 } = require("discord.js");
 const ui = require("../../src/config/ui");
-const {
-  buildContainerV2,
-} = require("../../src/utils/NauraContainerBuilder");
+const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 
 const PRESETS = {
   valorant: {
     name: "Valorant (5v5)",
     max: 5,
     roles: [
-      { id: "duelist", label: "Duelist", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
+      {
+        id: "duelist",
+        label: "Duelist",
+        emoji: ui.getEmoji("arcade_duel") || "⚔️",
+      },
       { id: "initiator", label: "Initiator", emoji: "🔍" },
       { id: "controller", label: "Controller", emoji: "💨" },
-      { id: "sentinel", label: "Sentinel", emoji: ui.getEmoji("mod_shield") || "🛡️" },
-      { id: "flex", label: "Flex", emoji: ui.getEmoji("arcade_target") || "🎯" },
+      {
+        id: "sentinel",
+        label: "Sentinel",
+        emoji: ui.getEmoji("mod_shield") || "🛡️",
+      },
+      {
+        id: "flex",
+        label: "Flex",
+        emoji: ui.getEmoji("arcade_target") || "🎯",
+      },
     ],
   },
   mlbb: {
@@ -37,8 +47,16 @@ const PRESETS = {
     max: 5,
     roles: [
       { id: "gold", label: "Gold Lane", emoji: "🏹" },
-      { id: "mid", label: "Mid Lane", emoji: ui.getEmoji("naura_core") || "🔮" },
-      { id: "exp", label: "EXP Lane", emoji: ui.getEmoji("mod_shield") || "🛡️" },
+      {
+        id: "mid",
+        label: "Mid Lane",
+        emoji: ui.getEmoji("naura_core") || "🔮",
+      },
+      {
+        id: "exp",
+        label: "EXP Lane",
+        emoji: ui.getEmoji("mod_shield") || "🛡️",
+      },
       { id: "roam", label: "Roamer", emoji: "💚" },
       { id: "jungle", label: "Jungler", emoji: "🗡️" },
     ],
@@ -47,9 +65,17 @@ const PRESETS = {
     name: "Genshin / HSR Co-op",
     max: 4,
     roles: [
-      { id: "dps", label: "Main DPS", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
+      {
+        id: "dps",
+        label: "Main DPS",
+        emoji: ui.getEmoji("arcade_duel") || "⚔️",
+      },
       { id: "subdps", label: "Sub DPS", emoji: "⚡" },
-      { id: "shielder", label: "Shielder", emoji: ui.getEmoji("mod_shield") || "🛡️" },
+      {
+        id: "shielder",
+        label: "Shielder",
+        emoji: ui.getEmoji("mod_shield") || "🛡️",
+      },
       { id: "healer", label: "Healer", emoji: "💚" },
     ],
   },
@@ -60,7 +86,11 @@ const PRESETS = {
       { id: "miner", label: "Miner", emoji: ui.getEmoji("mc_pickaxe") || "⛏️" },
       { id: "builder", label: "Builder", emoji: "🏰" },
       { id: "farmer", label: "Farmer", emoji: "🌾" },
-      { id: "fighter", label: "Fighter", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
+      {
+        id: "fighter",
+        label: "Fighter",
+        emoji: ui.getEmoji("arcade_duel") || "⚔️",
+      },
     ],
   },
   dungeon: {
@@ -70,17 +100,33 @@ const PRESETS = {
       { id: "tank", label: "Tank", emoji: ui.getEmoji("mod_shield") || "🛡️" },
       { id: "dps", label: "DPS", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
       { id: "healer", label: "Healer", emoji: "💚" },
-      { id: "support", label: "Support", emoji: ui.getEmoji("naura_core") || "🔮" },
+      {
+        id: "support",
+        label: "Support",
+        emoji: ui.getEmoji("naura_core") || "🔮",
+      },
     ],
   },
   custom: {
     name: "Custom Party",
     max: 5,
     roles: [
-      { id: "attacker", label: "Attacker", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
-      { id: "defender", label: "Defender", emoji: ui.getEmoji("mod_shield") || "🛡️" },
+      {
+        id: "attacker",
+        label: "Attacker",
+        emoji: ui.getEmoji("arcade_duel") || "⚔️",
+      },
+      {
+        id: "defender",
+        label: "Defender",
+        emoji: ui.getEmoji("mod_shield") || "🛡️",
+      },
       { id: "support", label: "Support", emoji: "💚" },
-      { id: "flex", label: "Flex", emoji: ui.getEmoji("arcade_target") || "🎯" },
+      {
+        id: "flex",
+        label: "Flex",
+        emoji: ui.getEmoji("arcade_target") || "🎯",
+      },
     ],
   },
 };
@@ -163,7 +209,8 @@ function renderLfgDisplay(state, preset) {
       .filter(Boolean)
       .join("\n"),
     buttonsRow: buildLfgButtons(preset, state),
-    footerText: "Gunakan tombol peran di bawah untuk bergabung atau mengundurkan diri",
+    footerText:
+      "Gunakan tombol peran di bawah untuk bergabung atau mengundurkan diri",
   });
 }
 

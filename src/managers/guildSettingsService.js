@@ -30,7 +30,8 @@ const { ValidationError } = require("../errors/DomainError");
  * @returns {Promise<Object>} Objek settings setelah diubah.
  */
 async function updateGuildSetting(guildId, mutator) {
-  if (!guildId) throw new ValidationError("updateGuildSetting membutuhkan guildId.");
+  if (!guildId)
+    throw new ValidationError("updateGuildSetting membutuhkan guildId.");
   if (typeof mutator !== "function")
     throw new ValidationError("updateGuildSetting membutuhkan fungsi mutator.");
 

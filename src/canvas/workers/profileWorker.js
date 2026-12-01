@@ -29,7 +29,9 @@ if (parentPort) {
       }
       parentPort.postMessage({ id, success: true, result });
     } catch (error) {
-      logger.error(`[profileWorker] Gagal memproses task "${task}": ${error.message}`);
+      logger.error(
+        `[profileWorker] Gagal memproses task "${task}": ${error.message}`,
+      );
       parentPort.postMessage({ id, success: false, error: error.message });
     }
   });

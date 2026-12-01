@@ -203,7 +203,11 @@ async function grantLoot({ userId, lokasi, bareHands, activePets }) {
       NSF_REWARD[lokasi] || 10,
     );
   } catch (e) {
-    logger.error("[collectActions:grantLoot] Mutasi saldo ekonomi/survival gagal: " + (e?.message || e), e);
+    logger.error(
+      "[collectActions:grantLoot] Mutasi saldo ekonomi/survival gagal: " +
+        (e?.message || e),
+      e,
+    );
   }
 
   // Statistik dikurangi sebagai delta, bukan nilai absolut hasil pembacaan.

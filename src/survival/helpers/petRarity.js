@@ -80,7 +80,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Felis catus",
     tierKey: "COMMON",
     emoji: "🐱",
-    description: "Kucing peliharaan lincah yang biasa menjelajahi pekarangan desa dan pandai berburu tikus.",
+    description:
+      "Kucing peliharaan lincah yang biasa menjelajahi pekarangan desa dan pandai berburu tikus.",
     baseAffection: 50,
   },
   anjing_gembala: {
@@ -89,7 +90,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Canis lupus familiaris",
     tierKey: "COMMON",
     emoji: "🐕",
-    description: "Sahabat setia penjaga gubuk yang memiliki penciuman tajam untuk melacak jejak di jalan setapak.",
+    description:
+      "Sahabat setia penjaga gubuk yang memiliki penciuman tajam untuk melacak jejak di jalan setapak.",
     baseAffection: 60,
   },
   ayam_hutan: {
@@ -98,7 +100,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Gallus gallus",
     tierKey: "COMMON",
     emoji: "🐓",
-    description: "Unggas gesit dengan kokok nyaring di fajar hari yang terbiasa mengais benih di bawah dedaunan jati.",
+    description:
+      "Unggas gesit dengan kokok nyaring di fajar hari yang terbiasa mengais benih di bawah dedaunan jati.",
     baseAffection: 45,
   },
 
@@ -109,7 +112,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Otus lempiji",
     tierKey: "UNCOMMON",
     emoji: "🦉",
-    description: "Burung malam berbulu lurik abu-abu dengan mata bulat tajam yang mampu terbang tanpa suara.",
+    description:
+      "Burung malam berbulu lurik abu-abu dengan mata bulat tajam yang mampu terbang tanpa suara.",
     baseAffection: 50,
   },
   musang_pandan: {
@@ -118,7 +122,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Paradoxurus hermaphroditus",
     tierKey: "UNCOMMON",
     emoji: "🦡",
-    description: "Mamalia pemanjat pohon beraroma daun pandan segar yang gemar memilah buah kopi ransek terbaik.",
+    description:
+      "Mamalia pemanjat pohon beraroma daun pandan segar yang gemar memilah buah kopi ransek terbaik.",
     baseAffection: 55,
   },
   kancil_jawa: {
@@ -127,7 +132,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Tragulus javanicus",
     tierKey: "UNCOMMON",
     emoji: "🦌",
-    description: "Satwa mungil cerdik berterompah halus yang sanggup menyusup di rimbun semak tanpa patah ranting.",
+    description:
+      "Satwa mungil cerdik berterompah halus yang sanggup menyusup di rimbun semak tanpa patah ranting.",
     baseAffection: 50,
   },
 
@@ -138,7 +144,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Nisaetus bartelsi",
     tierKey: "RARE",
     emoji: "🦅",
-    description: "Burung pemangsa bertaji kokoh dengan jambul khas, lambang ketangguhan penjaga kanopi pegunungan.",
+    description:
+      "Burung pemangsa bertaji kokoh dengan jambul khas, lambang ketangguhan penjaga kanopi pegunungan.",
     baseAffection: 55,
   },
   kucing_bakau: {
@@ -147,7 +154,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Prionailurus viverrinus",
     tierKey: "RARE",
     emoji: "🐈‍⬛",
-    description: "Kucing perenang tangguh penghuni rawa bakau yang pandai menangkap ikan dan kepiting sungai.",
+    description:
+      "Kucing perenang tangguh penghuni rawa bakau yang pandai menangkap ikan dan kepiting sungai.",
     baseAffection: 55,
   },
   rusa_bawean: {
@@ -156,7 +164,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Axis kuhlii",
     tierKey: "RARE",
     emoji: "🦌",
-    description: "Rusa anggun endemik pulau kecil dengan tanduk cabang simetris yang melangkah tenang di savana.",
+    description:
+      "Rusa anggun endemik pulau kecil dengan tanduk cabang simetris yang melangkah tenang di savana.",
     baseAffection: 60,
   },
 
@@ -167,7 +176,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Hylobates moloch",
     tierKey: "EPIC",
     emoji: "🐒",
-    description: "Primata berbulu perak keabuan dengan suara merdu bersahutan yang menjelajahi puncak kanopi hutan hujan.",
+    description:
+      "Primata berbulu perak keabuan dengan suara merdu bersahutan yang menjelajahi puncak kanopi hutan hujan.",
     baseAffection: 65,
   },
   trenggiling_sunda: {
@@ -176,7 +186,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Manis javanica",
     tierKey: "EPIC",
     emoji: "🦔",
-    description: "Satwa berlapis sisik keratin tebal yang mampu menggulung tubuh rapat dan menggali tanah sarang rayap.",
+    description:
+      "Satwa berlapis sisik keratin tebal yang mampu menggulung tubuh rapat dan menggali tanah sarang rayap.",
     baseAffection: 60,
   },
   kasuari_gelambir: {
@@ -185,7 +196,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Casuarius casuarius",
     tierKey: "EPIC",
     emoji: "🦤",
-    description: "Burung hutan lebat berkaki kekar dengan mahkota helm tanduk alami yang kokoh membelah belukar tebal.",
+    description:
+      "Burung hutan lebat berkaki kekar dengan mahkota helm tanduk alami yang kokoh membelah belukar tebal.",
     baseAffection: 60,
   },
 
@@ -196,7 +208,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Panthera tigris sumatrae",
     tierKey: "LEGENDARY",
     emoji: "🐅",
-    description: "Kucing loreng agung penguasa rimba bukit barisan dengan tatapan berwibawa dan langkah tenang berdaya cengkeram tinggi.",
+    description:
+      "Kucing loreng agung penguasa rimba bukit barisan dengan tatapan berwibawa dan langkah tenang berdaya cengkeram tinggi.",
     baseAffection: 70,
   },
   badak_jawa: {
@@ -205,7 +218,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Rhinoceros sondaicus",
     tierKey: "LEGENDARY",
     emoji: "🦏",
-    description: "Raksasa perisai bercula tunggal dari semenanjung barat, pelindung purba yang berjalan sunyi di antara pohon palem hutan pantai.",
+    description:
+      "Raksasa perisai bercula tunggal dari semenanjung barat, pelindung purba yang berjalan sunyi di antara pohon palem hutan pantai.",
     baseAffection: 75,
   },
   komodo_flores: {
@@ -214,7 +228,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Varanus komodoensis",
     tierKey: "LEGENDARY",
     emoji: "🦎",
-    description: "Kadal purba terberat di dunia dengan kulit bersisik keras bagai zirah besi yang berpatroli gagah di sabana pulau karang.",
+    description:
+      "Kadal purba terberat di dunia dengan kulit bersisik keras bagai zirah besi yang berpatroli gagah di sabana pulau karang.",
     baseAffection: 70,
   },
 
@@ -225,7 +240,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Elephas maximus sumatranus",
     tierKey: "MYTHIC",
     emoji: "🐘",
-    description: "Satwa mulia berbadan kekar dengan pigmen kulit cerah langka, lambang kedamaian hutan yang dijaga penuh rasa hormat oleh suku pedalaman.",
+    description:
+      "Satwa mulia berbadan kekar dengan pigmen kulit cerah langka, lambang kedamaian hutan yang dijaga penuh rasa hormat oleh suku pedalaman.",
     baseAffection: 80,
   },
   cenderawasih_kuning: {
@@ -234,7 +250,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Paradisaea apoda",
     tierKey: "MYTHIC",
     emoji: "🦚",
-    description: "Burung berbulu hias kuning keemasan yang menari anggun di dahan tertinggi menyambut sinar pertama mentari fajar.",
+    description:
+      "Burung berbulu hias kuning keemasan yang menari anggun di dahan tertinggi menyambut sinar pertama mentari fajar.",
     baseAffection: 85,
   },
   penyu_belimbing: {
@@ -243,7 +260,8 @@ const REAL_WORLD_SPECIES = Object.freeze({
     latin: "Dermochelys coriacea",
     tierKey: "MYTHIC",
     emoji: "🐢",
-    description: "Penyu samudra purba berlapis karapas lentur menyerupai kulit berusuk tujuh, pengarung arus laut dalam berjiwa tenang.",
+    description:
+      "Penyu samudra purba berlapis karapas lentur menyerupai kulit berusuk tujuh, pengarung arus laut dalam berjiwa tenang.",
     baseAffection: 80,
   },
 });
@@ -297,7 +315,8 @@ function getPetRarityInfo(pet) {
 
   const rawType = String(pet.petType || "kucing_kampung").toLowerCase();
   const speciesKey = LEGACY_PET_MAP[rawType] || rawType;
-  const species = REAL_WORLD_SPECIES[speciesKey] || REAL_WORLD_SPECIES.kucing_kampung;
+  const species =
+    REAL_WORLD_SPECIES[speciesKey] || REAL_WORLD_SPECIES.kucing_kampung;
   const tierKey = species.tierKey || "COMMON";
   const tier = PET_TIERS[tierKey] || PET_TIERS.COMMON;
 
@@ -319,7 +338,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 40,
     minQty: 1,
     maxQty: 3,
-    narrative: "menemukan serpihan kaca vulkanik hitam pekat di antara bebatuan sungai.",
+    narrative:
+      "menemukan serpihan kaca vulkanik hitam pekat di antara bebatuan sungai.",
   },
   {
     itemId: "damar_resin",
@@ -327,7 +347,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 35,
     minQty: 1,
     maxQty: 2,
-    narrative: "mengendus getah damar harum yang menetes dari batang pohon tua.",
+    narrative:
+      "mengendus getah damar harum yang menetes dari batang pohon tua.",
   },
   // Tier 2: Uncommon
   {
@@ -336,7 +357,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 30,
     minQty: 1,
     maxQty: 2,
-    narrative: "menemukan patahan sarang lebah hutan beraroma madu manis alami.",
+    narrative:
+      "menemukan patahan sarang lebah hutan beraroma madu manis alami.",
   },
   {
     itemId: "petrified_wood",
@@ -344,7 +366,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 25,
     minQty: 1,
     maxQty: 1,
-    narrative: "menggali bongkahan fosil kayu jati purba dari endapan sedimen lembap.",
+    narrative:
+      "menggali bongkahan fosil kayu jati purba dari endapan sedimen lembap.",
   },
   // Tier 3: Rare
   {
@@ -353,7 +376,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 20,
     minQty: 1,
     maxQty: 1,
-    narrative: "menemukan sehelai bulu ekor merak hijau berkilau zamrud yang gugur di semak lembah.",
+    narrative:
+      "menemukan sehelai bulu ekor merak hijau berkilau zamrud yang gugur di semak lembah.",
   },
   {
     itemId: "freshwater_pearl",
@@ -361,7 +385,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 18,
     minQty: 1,
     maxQty: 1,
-    narrative: "menyelam sejenak dan membawa cangkang kerang berisi mutiara air tawar alami.",
+    narrative:
+      "menyelam sejenak dan membawa cangkang kerang berisi mutiara air tawar alami.",
   },
   // Tier 4: Epic
   {
@@ -370,7 +395,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 12,
     minQty: 1,
     maxQty: 1,
-    narrative: "menemukan kristal getah damar mata kucing bening yang memantulkan sinar fajar.",
+    narrative:
+      "menemukan kristal getah damar mata kucing bening yang memantulkan sinar fajar.",
   },
   // Tier 5: Legendary
   {
@@ -379,7 +405,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 8,
     minQty: 1,
     maxQty: 1,
-    narrative: "menjangkau ceruk tebing gua kapur dan membawa sarang burung walet utuh berkualitas tinggi.",
+    narrative:
+      "menjangkau ceruk tebing gua kapur dan membawa sarang burung walet utuh berkualitas tinggi.",
   },
   // Tier 6: Mythic
   {
@@ -388,7 +415,8 @@ const PET_FORAGING_LOOT = Object.freeze([
     weight: 4,
     minQty: 1,
     maxQty: 1,
-    narrative: "menemukan batu ambar purba tembus pandang yang memerangkap jejak dedaunan kuno.",
+    narrative:
+      "menemukan batu ambar purba tembus pandang yang memerangkap jejak dedaunan kuno.",
   },
 ]);
 

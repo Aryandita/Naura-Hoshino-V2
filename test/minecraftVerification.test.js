@@ -1,7 +1,26 @@
 "use strict";
 
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { Sequelize } = require("sequelize");
+const database = require("../src/config/database");
+database.sequelize = new Sequelize({
+  dialect: "sqlite",
+  storage: ":memory:",
+  logging: false,
+});
+const UserProfile = require("../src/models/UserProfile");
+const UserSurvival = require("../src/models/UserSurvival");
+const MinecraftLink = require("../src/models/MinecraftLink");
+before(async () => {
+  await UserProfile.sync();
+  await UserSurvival.sync();
+  await MinecraftLink.sync();
+});
+after(async () => {
+  await require("../src/managers/cacheManager").flushAll();
+  await database.sequelize.close();
+});
 
 describe("Minecraft Link & Verification Suite", () => {
   it("generateLinkCode, verifyAccount, dan adminVerifyAccount berfungsi dengan benar", async () => {
@@ -14,7 +33,10 @@ describe("Minecraft Link & Verification Suite", () => {
     await cacheManager.getUserProfile(testUserId);
 
     // 1. Generate Link Code
-    const code = await MinecraftBridgeService.generateLinkCode(testUserId, testUsername);
+    const code = await MinecraftBridgeService.generateLinkCode(
+      testUserId,
+      testUsername,
+    );
     assert.match(code, /^\d{6}$/, "Kode harus berupa 6 digit angka");
 
     // 2. Verifikasi dengan kode yang salah harus return null
@@ -28,10 +50,17 @@ describe("Minecraft Link & Verification Suite", () => {
     assert.strictEqual(verified.mcUsername, testUsername);
     assert.strictEqual(verified.isVerified, true);
     assert.strictEqual(verified.verificationCode, null);
-    assert.strictEqual(verified.bonusGranted, true, "Bonus pertama kali harus diberikan");
+    assert.strictEqual(
+      verified.bonusGranted,
+      true,
+      "Bonus pertama kali harus diberikan",
+    );
 
     // 3b. Re-link dan re-verify tidak boleh memberikan bonus +500 berulang kali (Anti-Farm C1)
-    const secondCode = await MinecraftBridgeService.generateLinkCode(testUserId, testUsername);
+    const secondCode = await MinecraftBridgeService.generateLinkCode(
+      testUserId,
+      testUsername,
+    );
     const reVerified = await MinecraftBridgeService.verifyAccount(secondCode);
     assert.ok(reVerified, "Re-verifikasi tetap berhasil memperbarui tautan");
     assert.strictEqual(
@@ -41,13 +70,22 @@ describe("Minecraft Link & Verification Suite", () => {
     );
 
     // 3c. Kode non-numerik / panjang salah langsung ditolak
-    assert.strictEqual(await MinecraftBridgeService.verifyAccount("abc123"), null);
-    assert.strictEqual(await MinecraftBridgeService.verifyAccount("12345"), null);
+    assert.strictEqual(
+      await MinecraftBridgeService.verifyAccount("abc123"),
+      null,
+    );
+    assert.strictEqual(
+      await MinecraftBridgeService.verifyAccount("12345"),
+      null,
+    );
 
     // 4. Admin Verify
     const adminUser = "mc_admin_user_" + Date.now();
     await cacheManager.getUserProfile(adminUser);
-    const adminVerified = await MinecraftBridgeService.adminVerifyAccount(adminUser, "Notch");
+    const adminVerified = await MinecraftBridgeService.adminVerifyAccount(
+      adminUser,
+      "Notch",
+    );
     assert.ok(adminVerified);
     assert.strictEqual(adminVerified.isVerified, true);
     assert.strictEqual(adminVerified.mcUsername, "Notch");
@@ -56,7 +94,7 @@ describe("Minecraft Link & Verification Suite", () => {
   it("ensureComponentsV2Flags menyisipkan attachment yang hilang secara defensif", () => {
     const { MessageFlags } = require("discord.js");
     const interactionCreate = require("../src/events/interactionCreate");
-    
+
     // Uji komponen V2 dengan accessory yang merujuk attachment://naura_cheers.png
     const mockOptions = {
       components: [
@@ -80,7 +118,9 @@ describe("Minecraft Link & Verification Suite", () => {
     // Panggil replier melalui wrapped interaction
     let capturedOptions = null;
     const mockInteraction = {
-      reply: (opts) => { capturedOptions = opts; },
+      reply: (opts) => {
+        capturedOptions = opts;
+      },
       deferred: false,
       replied: false,
     };
@@ -98,9 +138,16 @@ describe("Minecraft Link & Verification Suite", () => {
         (capturedOptions.flags & MessageFlags.IsComponentsV2) !== 0,
         "Flags harus menyertakan MessageFlags.IsComponentsV2",
       );
-      assert.ok(Array.isArray(capturedOptions.files), "Files harus berupa array");
       assert.ok(
-        capturedOptions.files.some((f) => f.name === "naura_cheers.png" || f.attachment?.name === "naura_cheers.png"),
+        Array.isArray(capturedOptions.files),
+        "Files harus berupa array",
+      );
+      assert.ok(
+        capturedOptions.files.some(
+          (f) =>
+            f.name === "naura_cheers.png" ||
+            f.attachment?.name === "naura_cheers.png",
+        ),
         "Attachment naura_cheers.png harus disisipkan secara otomatis",
       );
     }

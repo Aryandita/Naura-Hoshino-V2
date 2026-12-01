@@ -5,7 +5,10 @@ const path = require("path");
 const { logger } = require("../managers/logger");
 const ui = require("../config/ui");
 
-const GREETING_PATH = path.join(__dirname, "../../assets/audio/voice/standby.mp3");
+const GREETING_PATH = path.join(
+  __dirname,
+  "../../assets/audio/voice/standby.mp3",
+);
 const PARK_DELAY_MS = 30 * 1000;
 const GREETING_COOLDOWN_MS = 30 * 1000;
 const GREETING_CLEANUP_MS = 2 * 60 * 1000;
@@ -107,7 +110,10 @@ async function greetReturningListener(manager, player) {
   const msg = await channel.send(payload).catch(() => null);
   if (!msg) return true;
 
-  const cleanup = setTimeout(() => msg.delete().catch(() => {}), GREETING_CLEANUP_MS);
+  const cleanup = setTimeout(
+    () => msg.delete().catch(() => {}),
+    GREETING_CLEANUP_MS,
+  );
   cleanup.unref?.();
 
   const audioUrl = msg.attachments?.first?.()?.url;
@@ -131,7 +137,9 @@ async function greetReturningListener(manager, player) {
     player.queue.add(track);
     player.play();
   } catch (err) {
-    logger.warn(`[Standby247] Gagal memutar audio sapaan: ${err?.message || err}`);
+    logger.warn(
+      `[Standby247] Gagal memutar audio sapaan: ${err?.message || err}`,
+    );
   }
   return true;
 }
@@ -143,4 +151,3 @@ module.exports = {
   PARK_DELAY_MS,
   GREETING_COOLDOWN_MS,
 };
-

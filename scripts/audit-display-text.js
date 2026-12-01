@@ -154,7 +154,9 @@ function main() {
     }
   }
 
-  console.log(`Memindai ${TARGETS.length} berkas, ${files.length} string tampilan.\n`);
+  console.log(
+    `Memindai ${TARGETS.length} berkas, ${files.length} string tampilan.\n`,
+  );
 
   if (!findings.length) {
     console.log("BERSIH: tidak ada pola copy generik yang terdeteksi.");

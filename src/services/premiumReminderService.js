@@ -188,12 +188,20 @@ class PremiumReminderService {
    * );
    */
   async sendExpirationReminder(client, userId, expiryDate, tier, username) {
-    if (!client || !userId || !SNOWFLAKE_REGEX.test(String(userId)) || !expiryDate) return false;
+    if (
+      !client ||
+      !userId ||
+      !SNOWFLAKE_REGEX.test(String(userId)) ||
+      !expiryDate
+    )
+      return false;
 
     try {
       const user = await client.users.fetch(userId).catch(() => null);
       if (!user) {
-        logger.warn(`[PremiumReminder] User ${userId} tidak ditemukan di cache/gateway Discord.`);
+        logger.warn(
+          `[PremiumReminder] User ${userId} tidak ditemukan di cache/gateway Discord.`,
+        );
         return false;
       }
 
@@ -204,10 +212,14 @@ class PremiumReminderService {
       });
 
       await user.send(payload);
-      logger.info(`[PremiumReminder] Berhasil mengirimkan pengingat kedaluwarsa ke ${userId} (${user.username}).`);
+      logger.info(
+        `[PremiumReminder] Berhasil mengirimkan pengingat kedaluwarsa ke ${userId} (${user.username}).`,
+      );
       return true;
     } catch (dmErr) {
-      logger.warn(`[PremiumReminder] Gagal mengirim DM ke user ${userId}: ${dmErr.message}`);
+      logger.warn(
+        `[PremiumReminder] Gagal mengirim DM ke user ${userId}: ${dmErr.message}`,
+      );
       return false;
     }
   }
@@ -225,7 +237,10 @@ class PremiumReminderService {
    * const stats = await service.checkExpiringSubscriptions(client);
    * console.log(`Checked: ${stats.checked}, Notified: ${stats.notified}`);
    */
-  async checkExpiringSubscriptions(client, { hoursAhead = REMINDER_WINDOW_HOURS, now = new Date() } = {}) {
+  async checkExpiringSubscriptions(
+    client,
+    { hoursAhead = REMINDER_WINDOW_HOURS, now = new Date() } = {},
+  ) {
     const stats = { checked: 0, notified: 0, skipped: 0, errors: 0 };
     if (!client) return stats;
 
@@ -246,7 +261,9 @@ class PremiumReminderService {
             },
           });
         } catch (dbErr) {
-          logger.warn(`[PremiumReminder] DB query gagal, mencoba in-memory check: ${dbErr.message}`);
+          logger.warn(
+            `[PremiumReminder] DB query gagal, mencoba in-memory check: ${dbErr.message}`,
+          );
         }
       }
 
@@ -278,12 +295,14 @@ class PremiumReminderService {
         if (sent) {
           stats.notified++;
           if (typeof cacheManager.mutateUserProfileJson === "function") {
-            await cacheManager.mutateUserProfileJson(userId, "notification_prefs", (cur) => {
-              const obj = cur && typeof cur === "object" ? cur : {};
-              obj[PREFS_KEY_REMIND_EXPIRY] = expiryIso;
-              obj[PREFS_KEY_LAST_REMINDER_AT] = new Date().toISOString();
-              return obj;
-            }).catch(() => {});
+            await cacheManager
+              .mutateUserProfileJson(userId, "notification_prefs", (cur) => {
+                const obj = cur && typeof cur === "object" ? cur : {};
+                obj[PREFS_KEY_REMIND_EXPIRY] = expiryIso;
+                obj[PREFS_KEY_LAST_REMINDER_AT] = new Date().toISOString();
+                return obj;
+              })
+              .catch(() => {});
           }
         } else {
           stats.errors++;
@@ -295,7 +314,10 @@ class PremiumReminderService {
       );
       return stats;
     } catch (err) {
-      logger.error("[PremiumReminder] Kesalahan saat memindai langganan:", err.message);
+      logger.error(
+        "[PremiumReminder] Kesalahan saat memindai langganan:",
+        err.message,
+      );
       return stats;
     }
   }

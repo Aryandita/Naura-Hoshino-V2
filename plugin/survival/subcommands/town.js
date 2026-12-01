@@ -3,14 +3,13 @@
 /**
  * @module town
  * @description Subcommand /survival town - Hub desa Sukamaju dengan akses ke fasilitas NPC dan bangunan.
- * 
+ *
  * Fitur Utama:
  * - Building directory (kafe, bank, klinik, dll)
  * - NPC interaction shortcuts
  * - Town map visualization
  * - Facility status display
  */
-
 
 // ============================================================================
 // CONSTANTS
@@ -25,7 +24,10 @@ const {
   ButtonStyle,
   AttachmentBuilder,
 } = require("discord.js");
-const { buildContainerV2, disableContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  disableContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const cacheManager = require("../../../src/managers/cacheManager");
@@ -54,7 +56,8 @@ module.exports = {
     const inGameHour = (now.getUTCHours() * 2) % 24;
 
     const locKey = survival.currentLocation || "desa_sukamaju";
-    const region = worldMapData.getRegion(locKey) || worldMapData.REGIONS.desa_sukamaju;
+    const region =
+      worldMapData.getRegion(locKey) || worldMapData.REGIONS.desa_sukamaju;
 
     const activePois = poiEngine.getActivePois(region.id, inGameHour);
     const townState = townEngine.getTownSquareState(inGameHour);
@@ -69,10 +72,18 @@ module.exports = {
     let topBannerAttachmentName;
     const period = townState.period || "siang";
     const bgPrefix = region.id.includes("kota") ? "kota" : "desa";
-    const bgPath = path.join(process.cwd(), "assets", "survival", "background", `${bgPrefix}_${period}.jpeg`);
+    const bgPath = path.join(
+      process.cwd(),
+      "assets",
+      "survival",
+      "background",
+      `${bgPrefix}_${period}.jpeg`,
+    );
     if (fs.existsSync(bgPath)) {
       topBannerAttachmentName = "town_bg.jpeg";
-      files.push(new AttachmentBuilder(bgPath, { name: topBannerAttachmentName }));
+      files.push(
+        new AttachmentBuilder(bgPath, { name: topBannerAttachmentName }),
+      );
     }
 
     const buildPayload = (extraSnippet = "") => {
@@ -101,7 +112,8 @@ module.exports = {
         "📍 **Gedung & Titik Kunjungan (POIs) di Wilayah Ini:**",
         ...activePois.map((p) => {
           const statusTag = p.isOpen ? "🟢 Buka" : "🔴 Tutup";
-          const npcNames = p.residents.map((r) => r.name).join(", ") || "Penjaga Otomatis";
+          const npcNames =
+            p.residents.map((r) => r.name).join(", ") || "Penjaga Otomatis";
           return `• **${p.emoji} ${p.name}** [${statusTag}]\n  > Pengelola: *${npcNames}*`;
         }),
       );
@@ -113,7 +125,11 @@ module.exports = {
       // 1. Select menu untuk mengunjungi POI
       const poiOptions = activePois.slice(0, 25).map((p) => ({
         label: p.name.substring(0, 100),
-        description: `${p.isOpen ? "Buka" : "Tutup"} - Pengelola: ${p.residents.map((r) => r.name).join(", ") || "Umum"}`.substring(0, 100),
+        description:
+          `${p.isOpen ? "Buka" : "Tutup"} - Pengelola: ${p.residents.map((r) => r.name).join(", ") || "Umum"}`.substring(
+            0,
+            100,
+          ),
         value: p.id,
         emoji: p.emoji || "📍",
       }));
@@ -141,7 +157,9 @@ module.exports = {
           new ActionRowBuilder().addComponents(
             new StringSelectMenuBuilder()
               .setCustomId("town_select_poi")
-              .setPlaceholder("Pilih gedung / titik kunjungan untuk diinspeksi...")
+              .setPlaceholder(
+                "Pilih gedung / titik kunjungan untuk diinspeksi...",
+              )
               .addOptions(poiOptions),
           ),
         );
@@ -173,7 +191,9 @@ module.exports = {
       rows.push(survivalUI.buildSurvivalActionRow("town", user.id));
 
       return buildContainerV2({
-        accentColorHex: survivalUI.getColor(region.themeColor) || survivalUI.getColor("emerald"),
+        accentColorHex:
+          survivalUI.getColor(region.themeColor) ||
+          survivalUI.getColor("emerald"),
         authorName: `Naura Wilds - ${region.name}`,
         title: `${ui.getEmoji("edu_map") || "🗺️"} ${region.title}`,
         topBannerAttachmentName,
@@ -197,15 +217,24 @@ module.exports = {
       if (i.customId === "town_select_poi") {
         await i.deferUpdate().catch(() => {});
         selectedPoiId = i.values[0];
-        const detail = await poiEngine.getPoiDetail(selectedPoiId, inGameHour, user.id);
+        const detail = await poiEngine.getPoiDetail(
+          selectedPoiId,
+          inGameHour,
+          user.id,
+        );
 
         if (!detail) {
-          const payload = buildPayload(`${ui.getEmoji("mod_warn") || "⚠️"} Tempat yang kamu tuju sedang tidak dapat diakses.`);
+          const payload = buildPayload(
+            `${ui.getEmoji("mod_warn") || "⚠️"} Tempat yang kamu tuju sedang tidak dapat diakses.`,
+          );
           return i.editReply(payload).catch(() => {});
         }
 
         const residentLines = detail.residents.map((r) => {
-          const discountInfo = r.discountPercent > 0 ? ` (Diskon Relasi: ${r.discountPercent}%)` : "";
+          const discountInfo =
+            r.discountPercent > 0
+              ? ` (Diskon Relasi: ${r.discountPercent}%)`
+              : "";
           return `• **${r.name}** [${r.relationshipTitle} - ${r.affection} RP]${discountInfo}\n  > *"${r.personality}"*`;
         });
 
@@ -214,7 +243,9 @@ module.exports = {
           `> *"${detail.atmosphere}"*`,
           "",
           "👥 **Penghuni / Pengelola yang Ditemui:**",
-          residentLines.length > 0 ? residentLines.join("\n") : "• Tidak ada pengelola tetap di lokasi ini.",
+          residentLines.length > 0
+            ? residentLines.join("\n")
+            : "• Tidak ada pengelola tetap di lokasi ini.",
           "",
           `🛠️ **Fasilitas Tersedia:** ${detail.facilities.join(", ")}`,
         ].join("\n");
@@ -224,7 +255,11 @@ module.exports = {
       } else if (i.customId === "town_greet_npc") {
         await i.deferUpdate().catch(() => {});
         const selectedNpcId = i.values[0];
-        const result = await townEngine.talkToTownNpc(selectedNpcId, user.id, inGameHour);
+        const result = await townEngine.talkToTownNpc(
+          selectedNpcId,
+          user.id,
+          inGameHour,
+        );
 
         const targetNpc = activePois
           .flatMap((p) => p.residents)
@@ -241,18 +276,31 @@ module.exports = {
 
         currentPayload = buildPayload(talkSnippet);
         await i.editReply(currentPayload).catch(() => {});
-      } else if (i.customId === "town_exchange_sc" || i.customId === "town_exchange_nsf") {
+      } else if (
+        i.customId === "town_exchange_sc" ||
+        i.customId === "town_exchange_nsf"
+      ) {
         await i.deferUpdate().catch(() => {});
         const quote = await currency.getDynamicRateAndFee(1100);
         const minNeeded = Math.ceil(quote.rate / (1 - quote.feePercent));
         const amountToExchange = Math.max(1000, minNeeded);
-        const currentSc = currency.balanceOf(currency.FRAGMENT, { survival, profile });
+        const currentSc = currency.balanceOf(currency.FRAGMENT, {
+          survival,
+          profile,
+        });
         if (currentSc < amountToExchange) {
-          const errPayload = buildPayload(`${ui.getEmoji("mod_warn") || "⚠️"} **Bank Pratama:** Saldo Sukamaju Koin (SC) milikmu kurang (${currentSc.toLocaleString("id-ID")} / butuh ${amountToExchange.toLocaleString("id-ID")} SC).`);
+          const errPayload = buildPayload(
+            `${ui.getEmoji("mod_warn") || "⚠️"} **Bank Pratama:** Saldo Sukamaju Koin (SC) milikmu kurang (${currentSc.toLocaleString("id-ID")} / butuh ${amountToExchange.toLocaleString("id-ID")} SC).`,
+          );
           return i.editReply(errPayload).catch(() => {});
         }
 
-        const result = await currency.exchange({ survival, profile }, currency.FRAGMENT, currency.COIN, amountToExchange);
+        const result = await currency.exchange(
+          { survival, profile },
+          currency.FRAGMENT,
+          currency.COIN,
+          amountToExchange,
+        );
         if (!result.ok) {
           let errReason = "Gagal memproses penukaran kurs di Bank Pratama.";
           if (result.reason === "insufficient") {
@@ -260,7 +308,9 @@ module.exports = {
           } else if (result.reason === "below_minimum") {
             errReason = `Jumlah penukaran di bawah batas minimum (minimal ${result.minimum.toLocaleString("id-ID")} SC untuk 1 PD).`;
           }
-          const errPayload = buildPayload(`${ui.getEmoji("mod_warn") || "⚠️"} **Bank Pratama:** ${errReason}`);
+          const errPayload = buildPayload(
+            `${ui.getEmoji("mod_warn") || "⚠️"} **Bank Pratama:** ${errReason}`,
+          );
           return i.editReply(errPayload).catch(() => {});
         }
 
@@ -273,7 +323,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (currentPayload) {
-        await interaction.editReply(disableContainerV2(currentPayload)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(currentPayload))
+          .catch(() => {});
       }
     });
   },

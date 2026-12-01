@@ -11,7 +11,8 @@ const WEATHER_TYPES = {
     id: "CLEAR_SKY",
     name: "Langit Cerah Berawan",
     icon: "☀️",
-    description: "Kondisi atmosfer stabil dan nyaman untuk seluruh aktivitas petualangan.",
+    description:
+      "Kondisi atmosfer stabil dan nyaman untuk seluruh aktivitas petualangan.",
     harvestBonus: 0,
     staminaMultiplier: 1.0,
     durabilityWearMultiplier: 1.0,
@@ -22,7 +23,8 @@ const WEATHER_TYPES = {
     id: "HEAVY_RAIN",
     name: "Hujan Lebat Tropis",
     icon: "🌧️",
-    description: "Hujan deras mengguyur tanah subur. Panen kebun +30%, konsumsi stamina hutan +20%.",
+    description:
+      "Hujan deras mengguyur tanah subur. Panen kebun +30%, konsumsi stamina hutan +20%.",
     harvestBonus: 0.3,
     staminaMultiplier: 1.2,
     durabilityWearMultiplier: 1.0,
@@ -33,7 +35,8 @@ const WEATHER_TYPES = {
     id: "THUNDERSTORM",
     name: "Badai Petir Kosmik",
     icon: "⚡",
-    description: "Kilatan petir menyambar area terbuka. Keausan peralatan kerja meningkat +25%.",
+    description:
+      "Kilatan petir menyambar area terbuka. Keausan peralatan kerja meningkat +25%.",
     harvestBonus: 0,
     staminaMultiplier: 1.1,
     durabilityWearMultiplier: 1.25,
@@ -44,7 +47,8 @@ const WEATHER_TYPES = {
     id: "SANDSTORM",
     name: "Kabut Pasir Gurun Khul'Khas",
     icon: "🌪️",
-    description: "Angin gurun menyingkap reruntuhan kuno. Peluang menemukan artefak langka x2.",
+    description:
+      "Angin gurun menyingkap reruntuhan kuno. Peluang menemukan artefak langka x2.",
     harvestBonus: -0.1,
     staminaMultiplier: 1.15,
     durabilityWearMultiplier: 1.1,
@@ -55,7 +59,8 @@ const WEATHER_TYPES = {
     id: "SCORCHING_SUN",
     name: "Terik Matahari Ekstrem",
     icon: "🔥",
-    description: "Suhu udara melonjak panas. Tingkat kehausan berkurang 2x lebih cepat.",
+    description:
+      "Suhu udara melonjak panas. Tingkat kehausan berkurang 2x lebih cepat.",
     harvestBonus: 0.1,
     staminaMultiplier: 1.25,
     durabilityWearMultiplier: 1.0,
@@ -90,7 +95,8 @@ function getCycleIndex(timestamp = Date.now()) {
  * @returns {number}
  */
 function getTimeUntilNextWeather(timestamp = Date.now()) {
-  const currentCycleStart = Math.floor(timestamp / CYCLE_DURATION_MS) * CYCLE_DURATION_MS;
+  const currentCycleStart =
+    Math.floor(timestamp / CYCLE_DURATION_MS) * CYCLE_DURATION_MS;
   const nextCycleStart = currentCycleStart + CYCLE_DURATION_MS;
   return Math.max(0, nextCycleStart - timestamp);
 }
@@ -164,32 +170,40 @@ const WEATHER_FLAVORS = {
     mine: "Air hujan menggenangi sebagian lorong tambang, tetapi tanah lembap memudahkan penggalian.",
     fish: "Rintik hujan lebat memancing ikan berkumpul di permukaan air (+25% nafsu makan ikan)!",
     farm: "Hujan tropis menyiram ladangmu secara berlimpah (+30% hasil panen)!",
-    combat: "Arena pertarungan licin dan basah kuyup. Jarak pandang sedikit terganggu.",
-    default: "Hujan lebat tropis mengguyur tanah. Tanah subur menyerap air dengan cepat.",
+    combat:
+      "Arena pertarungan licin dan basah kuyup. Jarak pandang sedikit terganggu.",
+    default:
+      "Hujan lebat tropis mengguyur tanah. Tanah subur menyerap air dengan cepat.",
   },
   THUNDERSTORM: {
     chop: "Kilatan petir menyambar di kejauhan. Keausan kapak meningkat lebih cepat (+25% keausan).",
     mine: "Getaran petir terasa sampai ke dinding gua. Resonansi kristal menghasilkan kilauan langka!",
     fish: "Gemuruh guntur membuat ikan panik dan menyambar kail lebih agresif!",
     farm: "Petir mengionisasi tanah dengan nitrogen bebas, namun angin kencang mengguncang batang bibit.",
-    combat: "Suasana mencekam di bawah sambaran petir kosmik! Peluang drop langka meningkat +15%.",
-    default: "Badai petir kosmik bergemuruh di angkasa. Bersiaplah menghadapi kejutan alam.",
+    combat:
+      "Suasana mencekam di bawah sambaran petir kosmik! Peluang drop langka meningkat +15%.",
+    default:
+      "Badai petir kosmik bergemuruh di angkasa. Bersiaplah menghadapi kejutan alam.",
   },
   SANDSTORM: {
     chop: "Debu pasir menempel di bilah kapak, ayunan terasa sedikit lebih berat.",
     mine: "Angin gurun kencang meniup lapisan pasir purba, menyingkap bongkahan bijih langka (Drop artefak x2)!",
     fish: "Pasir beterbangan di tepi pantai. Air menjadi keruh namun ikan dasar laut terpancing naik.",
     farm: "Kabut pasir menutupi dedaunan ladang (-10% efisiensi panen), siram tanamanmu segera.",
-    combat: "Badai pasir mengaburkan arah serangan! Serangan kritikal menjadi lebih tidak terduga.",
-    default: "Kabut pasir gurun Khul'Khas menyingkap peninggalan reruntuhan kuno.",
+    combat:
+      "Badai pasir mengaburkan arah serangan! Serangan kritikal menjadi lebih tidak terduga.",
+    default:
+      "Kabut pasir gurun Khul'Khas menyingkap peninggalan reruntuhan kuno.",
   },
   SCORCHING_SUN: {
     chop: "Terik matahari menyengat kulit. Rasa hausmu terkuras dua kali lebih cepat!",
     mine: "Suhu tambang meningkat hangat, keringat mengalir deras membasahi dahi.",
     fish: "Air permukaan menjadi hangat, kawanan ikan berenang ke bagian dasar yang lebih sejuk.",
     farm: "Panas terik mematangkan buah lebih cepat (+10% panen), tetapi tanah cepat mengering.",
-    combat: "Udara panas membakar semangat tempur. Kelola staminamu dengan bijak!",
-    default: "Terik matahari ekstrem menyengat daratan. Pastikan bekal air minummu tercukupi.",
+    combat:
+      "Udara panas membakar semangat tempur. Kelola staminamu dengan bijak!",
+    default:
+      "Terik matahari ekstrem menyengat daratan. Pastikan bekal air minummu tercukupi.",
   },
 };
 
@@ -202,7 +216,9 @@ const WEATHER_FLAVORS = {
 function getWeatherFlavorText(weatherId, action = "default") {
   const flavorSet = WEATHER_FLAVORS[weatherId] || WEATHER_FLAVORS.CLEAR_SKY;
   const actKey = String(action || "").toLowerCase();
-  return flavorSet[actKey] || flavorSet.default || WEATHER_FLAVORS.CLEAR_SKY.default;
+  return (
+    flavorSet[actKey] || flavorSet.default || WEATHER_FLAVORS.CLEAR_SKY.default
+  );
 }
 
 module.exports = {

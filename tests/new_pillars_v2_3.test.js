@@ -32,14 +32,22 @@ test("R2: Pet Rarity & Real-World Species Mapping", () => {
   } = require("../src/survival/helpers/petRarity");
 
   // Common pet test
-  const commonPet = { petType: "kucing_kampung", petName: "Si Belang", petLevel: 5 };
+  const commonPet = {
+    petType: "kucing_kampung",
+    petName: "Si Belang",
+    petLevel: 5,
+  };
   const infoCommon = getPetRarityInfo(commonPet);
   assert.equal(infoCommon.tier.rarity, "Common");
   assert.equal(infoCommon.species.name, "Kucing Kampung");
   assert.equal(infoCommon.badge, "I");
 
   // Mythic pet test
-  const mythicPet = { petType: "gajah_sumatera_putih", petName: "Ganesha", petLevel: 10 };
+  const mythicPet = {
+    petType: "gajah_sumatera_putih",
+    petName: "Ganesha",
+    petLevel: 10,
+  };
   const infoMythic = getPetRarityInfo(mythicPet);
   assert.equal(infoMythic.tier.rarity, "Mythic");
   assert.equal(infoMythic.badge, "VI");
@@ -83,7 +91,11 @@ test("R3: Fun Social Affinity - Deterministic Score and Canvas Rendering", async
 
   const score1 = calculateAffinityScore("user_123", "user_456");
   const score2 = calculateAffinityScore("user_456", "user_123");
-  assert.equal(score1, score2, "Affinity score between two users must be symmetrical");
+  assert.equal(
+    score1,
+    score2,
+    "Affinity score between two users must be symmetrical",
+  );
   assert.ok(score1 >= 0 && score1 <= 100);
 
   const tier = getAffinityTier(score1);
@@ -99,7 +111,10 @@ test("R3: Fun Social Affinity - Deterministic Score and Canvas Rendering", async
   });
 
   assert.ok(Buffer.isBuffer(buffer));
-  assert.ok(buffer.length > 1000, "Rendered affinity card buffer should be valid PNG");
+  assert.ok(
+    buffer.length > 1000,
+    "Rendered affinity card buffer should be valid PNG",
+  );
 });
 
 // ─────────────────────────────────────────────────────────────────
@@ -110,7 +125,10 @@ test("R4: Daily Hub - Streak Shield Logic & Item Conservation", () => {
   const shield = getItemFromCatalog("streak_shield");
   assert.equal(shield.category, "special");
   assert.equal(shield.usableType, "streak_protection");
-  assert.ok(!shield.description.includes("\u2014"), "Description must not contain em-dash");
+  assert.ok(
+    !shield.description.includes("\u2014"),
+    "Description must not contain em-dash",
+  );
 });
 
 // ─────────────────────────────────────────────────────────────────
@@ -128,11 +146,13 @@ test("R5: AFK Mention Digest - Data Structure and Components V2 Integrity", () =
     },
   ];
 
-  const list = mockMentions.map((m, idx) => {
-    const timeStr = `<t:${Math.floor(m.time / 1000)}:R>`;
-    const snippet = m.content ? `> *"${m.content}"*\n` : "";
-    return `**${idx + 1}.** **${m.author}** (${timeStr})\n${snippet}🔗 [Buka Pesan Asli](${m.link})`;
-  }).join("\n\n");
+  const list = mockMentions
+    .map((m, idx) => {
+      const timeStr = `<t:${Math.floor(m.time / 1000)}:R>`;
+      const snippet = m.content ? `> *"${m.content}"*\n` : "";
+      return `**${idx + 1}.** **${m.author}** (${timeStr})\n${snippet}🔗 [Buka Pesan Asli](${m.link})`;
+    })
+    .join("\n\n");
 
   const payload = buildContainerV2({
     accentColorHex: "#10B981",
@@ -145,5 +165,8 @@ test("R5: AFK Mention Digest - Data Structure and Components V2 Integrity", () =
   assert.ok(payload);
   assert.ok(payload.components);
   assert.ok(payload.flags);
-  assert.ok(!JSON.stringify(payload).includes("\u2014"), "No em-dash in AFK payload");
+  assert.ok(
+    !JSON.stringify(payload).includes("\u2014"),
+    "No em-dash in AFK payload",
+  );
 });

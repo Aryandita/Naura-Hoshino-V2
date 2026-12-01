@@ -70,6 +70,9 @@ test("Crop Seeds - Hybrid Seeds and Cross-Breed Recipes", () => {
     assert.ok(recipe.result);
     assert.ok(recipe.chance > 0);
     const hybrid = getSeedById(recipe.result);
-    assert.ok(hybrid, `Hasil persilangan ${recipe.result} harus terdaftar di katalog`);
+    assert.ok(
+      hybrid,
+      `Hasil persilangan ${recipe.result} harus terdaftar di katalog`,
+    );
   }
 });

@@ -120,9 +120,11 @@ test("DuplexVoiceAgent - processSpeechInput AI Dialogue & Fish Audio TTS Pipelin
 
   // Mock Fish Audio TTS
   const origIsConfigured = fishAudioService.isConfigured.bind(fishAudioService);
-  const origGenerateSpeech = fishAudioService.generateSpeech.bind(fishAudioService);
+  const origGenerateSpeech =
+    fishAudioService.generateSpeech.bind(fishAudioService);
   fishAudioService.isConfigured = () => true;
-  fishAudioService.generateSpeech = async () => Buffer.from("dummy-mp3-audio-buffer-data");
+  fishAudioService.generateSpeech = async () =>
+    Buffer.from("dummy-mp3-audio-buffer-data");
 
   try {
     // 1. Uji input kosong
@@ -131,7 +133,11 @@ test("DuplexVoiceAgent - processSpeechInput AI Dialogue & Fish Audio TTS Pipelin
     assert.equal(emptyRes.audioBuffer, null);
 
     // 2. Uji alur bicara normal
-    const res = await agent.processSpeechInput(guildId, "user1", "Halo Naura apa kabar?");
+    const res = await agent.processSpeechInput(
+      guildId,
+      "user1",
+      "Halo Naura apa kabar?",
+    );
     assert.ok(res.replyText.includes("Halo"));
     assert.ok(Buffer.isBuffer(res.audioBuffer));
     assert.ok(res.latencyMs >= 0);
@@ -166,15 +172,23 @@ test("DuplexVoiceAgent - Graceful Fallback saat Fish Audio Error", async () => {
   });
 
   const origIsConfigured = fishAudioService.isConfigured.bind(fishAudioService);
-  const origGenerateSpeech = fishAudioService.generateSpeech.bind(fishAudioService);
+  const origGenerateSpeech =
+    fishAudioService.generateSpeech.bind(fishAudioService);
   fishAudioService.isConfigured = () => true;
   fishAudioService.generateSpeech = async () => {
     throw new Error("Quota exceeded 429");
   };
 
   try {
-    const res = await agent.processSpeechInput(guildId, "user_err", "Tes suara");
-    assert.equal(res.replyText, "Jawaban bot tetap diproduksi meskipun TTS gagal.");
+    const res = await agent.processSpeechInput(
+      guildId,
+      "user_err",
+      "Tes suara",
+    );
+    assert.equal(
+      res.replyText,
+      "Jawaban bot tetap diproduksi meskipun TTS gagal.",
+    );
     assert.equal(res.audioBuffer, null, "Buffer harus null saat TTS gagal");
   } finally {
     aiEnsembleRouter.routeTask = origRouteTask;
@@ -218,8 +232,16 @@ test("DuplexVoiceAgent - Speaking debounce and silence timeout on speaker end", 
   // Wait for debounce timer to fire
   await new Promise((resolve) => setTimeout(resolve, 35));
 
-  assert.equal(speakerFinishedFired, true, "Event speaker:finished harus dipancarkan setelah jeda hening");
-  assert.equal(session.activeSpeakerId, null, "Speaker ID harus null setelah hening");
+  assert.equal(
+    speakerFinishedFired,
+    true,
+    "Event speaker:finished harus dipancarkan setelah jeda hening",
+  );
+  assert.equal(
+    session.activeSpeakerId,
+    null,
+    "Speaker ID harus null setelah hening",
+  );
 
   agent.stopSession(guildId);
 });

@@ -7,9 +7,7 @@ module.exports = {
   name: Events.ClientReady,
   once: true,
   execute(client) {
-    logger.system(
-      `Naura Hoshino Online! Terhubung sebagai ${client.user.tag}`,
-    );
+    logger.system(`Naura Hoshino Online! Terhubung sebagai ${client.user.tag}`);
 
     // Load and execute all ready handlers dynamically
     const handlersPath = path.join(__dirname, "ready");

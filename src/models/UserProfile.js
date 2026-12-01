@@ -103,22 +103,28 @@ const UserProfile = sequelize.define(
       defaultValue: false,
       get() {
         const env = require("../config/env");
-        if (env.OWNER_IDS && env.OWNER_IDS.includes(this.getDataValue("userId"))) {
+        if (
+          env.OWNER_IDS &&
+          env.OWNER_IDS.includes(this.getDataValue("userId"))
+        ) {
           return true;
         }
         return this.getDataValue("isPremium");
-      }
+      },
     },
     premiumUntil: {
       type: DataTypes.DATE,
       allowNull: true,
       get() {
         const env = require("../config/env");
-        if (env.OWNER_IDS && env.OWNER_IDS.includes(this.getDataValue("userId"))) {
+        if (
+          env.OWNER_IDS &&
+          env.OWNER_IDS.includes(this.getDataValue("userId"))
+        ) {
           return new Date("2099-12-31T23:59:59.999Z");
         }
         return this.getDataValue("premiumUntil");
-      }
+      },
     },
     premium_tier: {
       type: DataTypes.STRING,

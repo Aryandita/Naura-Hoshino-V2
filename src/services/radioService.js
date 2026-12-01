@@ -42,7 +42,10 @@ class RadioService {
         await redisManager.lpush(key, JSON.stringify(entry));
         await redisManager.ltrim(key, 0, 15);
       } catch (err) {
-        logger.warn("[radioService:queueRadioMessage] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[radioService:queueRadioMessage] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -63,7 +66,10 @@ class RadioService {
           return raw.map((r) => JSON.parse(r));
         }
       } catch (err) {
-        logger.warn("[radioService:getPendingRadioMessages] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[radioService:getPendingRadioMessages] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
     return [];

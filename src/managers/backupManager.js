@@ -51,13 +51,17 @@ async function backupPostgres(sequelize, dateStr, createdFiles) {
         );
         backupData.tables[tableName] = rows;
       } catch (tableErr) {
-        logger.warn(`[BACKUP] Gagal mengekspor tabel ${tableName}: ${tableErr.message}`);
+        logger.warn(
+          `[BACKUP] Gagal mengekspor tabel ${tableName}: ${tableErr.message}`,
+        );
       }
     }
 
     fs.writeFileSync(backupFile, JSON.stringify(backupData, null, 2));
     createdFiles.push(backupFile);
-    logger.success(`[BACKUP] PostgreSQL / Supabase berhasil dicadangkan ke ${backupFile}`);
+    logger.success(
+      `[BACKUP] PostgreSQL / Supabase berhasil dicadangkan ke ${backupFile}`,
+    );
   } catch (err) {
     logger.error("[BACKUP] PostgreSQL Backup Gagal:", err.message);
   }
@@ -116,7 +120,9 @@ async function backupMySQL(sequelize, dateStr, createdFiles) {
     sqlContent += `SET FOREIGN_KEY_CHECKS = 1;\n`;
     fs.writeFileSync(backupFile, sqlContent);
     createdFiles.push(backupFile);
-    logger.success(`[BACKUP] MySQL Database berhasil dicadangkan ke ${backupFile}`);
+    logger.success(
+      `[BACKUP] MySQL Database berhasil dicadangkan ke ${backupFile}`,
+    );
   } catch (err) {
     logger.error("[BACKUP] MySQL Backup Gagal:", err.message);
   }
@@ -129,7 +135,9 @@ async function backupMongo(dateStr, createdFiles) {
 
     const backupFile = path.join(BACKUP_DIR, `mongo_backup_${dateStr}.json`);
     const mongoose = require("mongoose");
-    const collections = await mongoose.connection.db.listCollections().toArray();
+    const collections = await mongoose.connection.db
+      .listCollections()
+      .toArray();
     const mongoDump = {
       timestamp: new Date().toISOString(),
       collections: {},
@@ -146,7 +154,9 @@ async function backupMongo(dateStr, createdFiles) {
 
     fs.writeFileSync(backupFile, JSON.stringify(mongoDump, null, 2));
     createdFiles.push(backupFile);
-    logger.success(`[BACKUP] MongoDB Atlas berhasil dicadangkan ke ${backupFile}`);
+    logger.success(
+      `[BACKUP] MongoDB Atlas berhasil dicadangkan ke ${backupFile}`,
+    );
   } catch (err) {
     logger.warn(`[BACKUP] MongoDB export dilewati atau gagal: ${err.message}`);
   }

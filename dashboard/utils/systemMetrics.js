@@ -21,7 +21,10 @@ function getCpuPercent() {
   lastCpuUsage = process.cpuUsage();
   const totalMicros = diff.user + diff.system;
   // Rasio penggunaan terhadap durasi waktu (1 CPU core = elapsedMs * 1000 µs)
-  const percent = Math.min(100, Math.max(1, Math.round((totalMicros / (elapsedMs * 1000)) * 100)));
+  const percent = Math.min(
+    100,
+    Math.max(1, Math.round((totalMicros / (elapsedMs * 1000)) * 100)),
+  );
   return percent;
 }
 

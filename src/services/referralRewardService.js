@@ -7,8 +7,18 @@ const REFERRAL_REWARDS = {
   referrer: [
     { milestone: 1, sukamajuCoins: 500, starFragments: 25, title: null },
     { milestone: 3, sukamajuCoins: 1500, starFragments: 75, title: "mentor" },
-    { milestone: 5, sukamajuCoins: 3000, starFragments: 150, title: "recruiter" },
-    { milestone: 10, sukamajuCoins: 7500, starFragments: 400, title: "ambassador" },
+    {
+      milestone: 5,
+      sukamajuCoins: 3000,
+      starFragments: 150,
+      title: "recruiter",
+    },
+    {
+      milestone: 10,
+      sukamajuCoins: 7500,
+      starFragments: 400,
+      title: "ambassador",
+    },
   ],
   referee: {
     sukamajuCoins: 200,
@@ -38,7 +48,9 @@ class ReferralRewardService {
       }
 
       const updatedReferrals = [...existingReferrals, refereeId];
-      await cacheManager.updateUserProfile(referrerId, { referralList: updatedReferrals });
+      await cacheManager.updateUserProfile(referrerId, {
+        referralList: updatedReferrals,
+      });
 
       const refereeRewards = REFERRAL_REWARDS.referee;
       await cacheManager.incrementUserSurvival(refereeId, {
@@ -57,7 +69,9 @@ class ReferralRewardService {
         referrerReward = milestoneReward;
       }
 
-      logger.info(`[Referral] ${referrerId} referred ${refereeId} (total: ${updatedReferrals.length})`);
+      logger.info(
+        `[Referral] ${referrerId} referred ${refereeId} (total: ${updatedReferrals.length})`,
+      );
 
       return {
         ok: true,
@@ -68,7 +82,10 @@ class ReferralRewardService {
         },
       };
     } catch (error) {
-      logger.error(`[Referral] Error registering ${referrerId} -> ${refereeId}:`, error);
+      logger.error(
+        `[Referral] Error registering ${referrerId} -> ${refereeId}:`,
+        error,
+      );
       return { ok: false, reason: "INTERNAL_ERROR" };
     }
   }
@@ -84,7 +101,8 @@ class ReferralRewardService {
       const referrals = profile?.referralList || [];
       const total = referrals.length;
 
-      const nextMilestone = REFERRAL_REWARDS.referrer.find((r) => r.milestone > total) || null;
+      const nextMilestone =
+        REFERRAL_REWARDS.referrer.find((r) => r.milestone > total) || null;
 
       return {
         totalReferrals: total,

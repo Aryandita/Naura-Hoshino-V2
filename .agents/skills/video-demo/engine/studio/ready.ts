@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
-import { expect } from '@playwright/test';
+import type { Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 /**
  * How a demo says "my app is on screen and finished loading".
@@ -54,7 +54,7 @@ export function tallerThan(testId: string, px: number): Ready {
   return async (page) => {
     await expect
       .poll(
-        async () => (await page.getByTestId(testId).boundingBox())?.height ?? 0
+        async () => (await page.getByTestId(testId).boundingBox())?.height ?? 0,
       )
       .toBeGreaterThan(px);
   };
@@ -64,7 +64,7 @@ export function widerThan(testId: string, px: number): Ready {
   return async (page) => {
     await expect
       .poll(
-        async () => (await page.getByTestId(testId).boundingBox())?.width ?? 0
+        async () => (await page.getByTestId(testId).boundingBox())?.width ?? 0,
       )
       .toBeGreaterThan(px);
   };
@@ -87,7 +87,7 @@ export function text(testId: string, pattern: string | RegExp): Ready {
  */
 export function networkIdle(): Ready {
   return async (page) => {
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState("networkidle");
   };
 }
 

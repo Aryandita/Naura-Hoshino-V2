@@ -53,7 +53,10 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
     const originalGetProfile = cacheManager.getUserProfile;
     const originalUpdateProfile = cacheManager.updateUserProfile;
 
-    cacheManager.getUserProfile = async () => ({ isPremium: false, premiumUntil: null });
+    cacheManager.getUserProfile = async () => ({
+      isPremium: false,
+      premiumUntil: null,
+    });
     cacheManager.updateUserProfile = async (uid, data) => {
       mockProfileUpdated = data;
       return true;
@@ -146,7 +149,11 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
       assert.strictEqual(res2.success, true);
       assert.strictEqual(res2.duplicate, true);
       assert.strictEqual(res2.rewardCoupons, 0);
-      assert.strictEqual(mockCouponsAdded, 25, "Kupon tidak boleh ditambahkan dua kali pada event duplikat");
+      assert.strictEqual(
+        mockCouponsAdded,
+        25,
+        "Kupon tidak boleh ditambahkan dua kali pada event duplikat",
+      );
     } finally {
       cacheManager.mutateUserProfileJson = originalMutate;
       cacheManager.incrementUserSurvival = originalIncrement;
@@ -205,29 +212,60 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
 
       cacheManager.getUserProfile = async (uid) => {
         if (uid === "vip_active") {
-          return { isPremium: true, premiumUntil: new Date(Date.now() + 60000).toISOString() };
+          return {
+            isPremium: true,
+            premiumUntil: new Date(Date.now() + 60000).toISOString(),
+          };
         }
         if (uid === "vip_expired") {
-          return { isPremium: true, premiumUntil: new Date(Date.now() - 60000).toISOString() };
+          return {
+            isPremium: true,
+            premiumUntil: new Date(Date.now() - 60000).toISOString(),
+          };
         }
         return null;
       };
 
       cacheManager.getGuildSettings = async (gid) => {
         if (gid === "guild_active") {
-          return { settings: { premium: { active: true, until: new Date(Date.now() + 60000).toISOString() } } };
+          return {
+            settings: {
+              premium: {
+                active: true,
+                until: new Date(Date.now() + 60000).toISOString(),
+              },
+            },
+          };
         }
         return { settings: { premium: { active: false } } };
       };
 
-      assert.strictEqual(await entitlementService.isUserPremium("bot_owner_super_user_001"), true);
-      assert.strictEqual(await entitlementService.isUserPremium("vip_active"), true);
-      assert.strictEqual(await entitlementService.isUserPremium("vip_expired"), false);
-      assert.strictEqual(await entitlementService.isUserPremium("non_existent"), false);
+      assert.strictEqual(
+        await entitlementService.isUserPremium("bot_owner_super_user_001"),
+        true,
+      );
+      assert.strictEqual(
+        await entitlementService.isUserPremium("vip_active"),
+        true,
+      );
+      assert.strictEqual(
+        await entitlementService.isUserPremium("vip_expired"),
+        false,
+      );
+      assert.strictEqual(
+        await entitlementService.isUserPremium("non_existent"),
+        false,
+      );
       assert.strictEqual(await entitlementService.isUserPremium(null), false);
 
-      assert.strictEqual(await entitlementService.isGuildPremium("guild_active"), true);
-      assert.strictEqual(await entitlementService.isGuildPremium("guild_free"), false);
+      assert.strictEqual(
+        await entitlementService.isGuildPremium("guild_active"),
+        true,
+      );
+      assert.strictEqual(
+        await entitlementService.isGuildPremium("guild_free"),
+        false,
+      );
       assert.strictEqual(await entitlementService.isGuildPremium(null), false);
     } finally {
       cacheManager.getUserProfile = origGetProfile;
@@ -239,35 +277,89 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
   it("verifySignature fail-closed: menolak public key kosong/invalid dan memvalidasi signature Ed25519 asli", () => {
     // 1. Argumen kosong atau invalid harus ditolak (fail-closed)
     assert.strictEqual(entitlementService.verifySignature("", "", ""), false);
-    assert.strictEqual(entitlementService.verifySignature("sig", "", "body"), false);
-    assert.strictEqual(entitlementService.verifySignature("invalid_sig", "12345", "body", "1234567890abcdef"), false);
-    assert.strictEqual(entitlementService.verifySignature("sig", "12345", "body", null), false);
-    assert.strictEqual(entitlementService.verifySignature("sig", "12345", "body", ""), false);
+    assert.strictEqual(
+      entitlementService.verifySignature("sig", "", "body"),
+      false,
+    );
+    assert.strictEqual(
+      entitlementService.verifySignature(
+        "invalid_sig",
+        "12345",
+        "body",
+        "1234567890abcdef",
+      ),
+      false,
+    );
+    assert.strictEqual(
+      entitlementService.verifySignature("sig", "12345", "body", null),
+      false,
+    );
+    assert.strictEqual(
+      entitlementService.verifySignature("sig", "12345", "body", ""),
+      false,
+    );
 
     // 2. Generate ephemeral Ed25519 keypair menggunakan node:crypto
     const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
-    const exportedRawPublic = publicKey.export({ type: "spki", format: "der" }).subarray(12);
+    const exportedRawPublic = publicKey
+      .export({ type: "spki", format: "der" })
+      .subarray(12);
     const publicKeyHex = exportedRawPublic.toString("hex");
 
     const timestamp = String(Math.floor(Date.now() / 1000));
-    const rawBody = JSON.stringify({ type: "ENTITLEMENT_CREATE", data: { id: "test_123" } });
+    const rawBody = JSON.stringify({
+      type: "ENTITLEMENT_CREATE",
+      data: { id: "test_123" },
+    });
     const messageBuffer = Buffer.from(timestamp + rawBody);
 
     const signatureBuffer = crypto.sign(null, messageBuffer, privateKey);
     const signatureHex = signatureBuffer.toString("hex");
 
     // Signature sah harus true
-    assert.strictEqual(entitlementService.verifySignature(signatureHex, timestamp, rawBody, publicKeyHex), true);
+    assert.strictEqual(
+      entitlementService.verifySignature(
+        signatureHex,
+        timestamp,
+        rawBody,
+        publicKeyHex,
+      ),
+      true,
+    );
 
     // Payload yang diubah harus false
-    assert.strictEqual(entitlementService.verifySignature(signatureHex, timestamp, rawBody + "tampered", publicKeyHex), false);
+    assert.strictEqual(
+      entitlementService.verifySignature(
+        signatureHex,
+        timestamp,
+        rawBody + "tampered",
+        publicKeyHex,
+      ),
+      false,
+    );
 
     // Timestamp yang diubah harus false
-    assert.strictEqual(entitlementService.verifySignature(signatureHex, timestamp + "9", rawBody, publicKeyHex), false);
+    assert.strictEqual(
+      entitlementService.verifySignature(
+        signatureHex,
+        timestamp + "9",
+        rawBody,
+        publicKeyHex,
+      ),
+      false,
+    );
 
     // Signature yang salah harus false
     const tamperedSig = "00" + signatureHex.slice(2);
-    assert.strictEqual(entitlementService.verifySignature(tamperedSig, timestamp, rawBody, publicKeyHex), false);
+    assert.strictEqual(
+      entitlementService.verifySignature(
+        tamperedSig,
+        timestamp,
+        rawBody,
+        publicKeyHex,
+      ),
+      false,
+    );
   });
 
   it("handleEntitlementCreate dan handleEntitlementUpdate menangani null SKU secara aman tanpa unhandled rejection", async () => {
@@ -277,14 +369,20 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
       entitlementId: "ent_null_sku",
     });
     assert.strictEqual(resCreate.success, false);
-    assert.strictEqual(resCreate.error, "Invalid or missing SKU in entitlement");
+    assert.strictEqual(
+      resCreate.error,
+      "Invalid or missing SKU in entitlement",
+    );
 
     const resUpdate = await entitlementService.handleEntitlementUpdate({
       userId: "user_null_sku_01",
       skuId: "",
     });
     assert.strictEqual(resUpdate.success, false);
-    assert.strictEqual(resUpdate.error, "Invalid or missing SKU in entitlement");
+    assert.strictEqual(
+      resUpdate.error,
+      "Invalid or missing SKU in entitlement",
+    );
 
     const resDelete = await entitlementService.handleEntitlementDelete({
       userId: "user_null_sku_01",
@@ -292,7 +390,10 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
     });
     assert.strictEqual(resDelete.success, false);
     assert.strictEqual(resDelete.revoked, false);
-    assert.strictEqual(resDelete.error, "Invalid or missing SKU in entitlement");
+    assert.strictEqual(
+      resDelete.error,
+      "Invalid or missing SKU in entitlement",
+    );
   });
 
   it("extendUserPremium mempertahankan tier yang lebih tinggi (tidak mendowngrade dari tier3 ke vip_starter)", async () => {
@@ -316,12 +417,20 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
 
     try {
       // Top.gg voter trial mencoba memberikan vip_starter
-      await entitlementService.extendUserPremium(testUserId, 12 * 3600 * 1000, "vip_starter");
+      await entitlementService.extendUserPremium(
+        testUserId,
+        12 * 3600 * 1000,
+        "vip_starter",
+      );
 
       // Tier tidak boleh ter-downgrade ke vip_starter
       assert.ok(updatedData);
       assert.strictEqual(updatedData.isPremium, true);
-      assert.strictEqual(updatedData.premium_tier, undefined, "premium_tier tidak boleh di-downgrade");
+      assert.strictEqual(
+        updatedData.premium_tier,
+        undefined,
+        "premium_tier tidak boleh di-downgrade",
+      );
     } finally {
       cacheManager.getUserProfile = origGet;
       cacheManager.updateUserProfile = origUpdate;
@@ -362,19 +471,15 @@ describe("Discord Entitlements & Premium Subscriptions Service", () => {
       assert.strictEqual(res.success, true);
       assert.strictEqual(res.revoked, true);
       // Profile tidak boleh direset ke non-premium karena masih memiliki sisa waktu eksternal
-      assert.strictEqual(profileReset, null, "UserProfile tidak boleh di-reset karena masih punya premium eksternal");
+      assert.strictEqual(
+        profileReset,
+        null,
+        "UserProfile tidak boleh di-reset karena masih punya premium eksternal",
+      );
     } finally {
       cacheManager.getUserProfile = origGet;
       cacheManager.updateUserProfile = origUpdate;
       cacheManager.mutateUserProfileJson = origMutate;
     }
-  });
-
-  it("manifest Discord Activity memuat scope relationships.read dan social_sdk", () => {
-    const manifest = require("../config/discordActivityManifest.json");
-    const pkg = require("../../package.json");
-    assert.ok(manifest.scopes.includes("relationships.read"));
-    assert.ok(manifest.capabilities.includes("social_sdk"));
-    assert.strictEqual(manifest.version, pkg.version);
   });
 });

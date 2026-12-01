@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { execSync } = require("node:child_process");
+const { execSync, execFileSync } = require("node:child_process");
 
 const env = require("../../src/config/env");
 const {
@@ -14,11 +14,14 @@ const {
   tryYtdlp,
   _setYtDlpInstanceForTesting,
 } = require("../../src/downloader/downloaderYtdlp");
-const { lavalinkClusterManager } = require("../../src/managers/lavalinkClusterManager");
+const {
+  lavalinkClusterManager,
+} = require("../../src/managers/lavalinkClusterManager");
 const { MusicManager } = require("../../src/managers/musicManager");
 
 describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Downloader", () => {
-  const rootDir = process.cwd();
+  const repositoryDir = process.cwd();
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura_m2_fixture_"));
   const cookiesPath = path.resolve(rootDir, "cookies.txt");
   const messagePath = path.resolve(rootDir, "message.txt");
   const assetsCookieDir = path.resolve(rootDir, "assets", "cookies");
@@ -29,12 +32,20 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
 
   before(() => {
     originalEnvCookiePath = env.YOUTUBE_COOKIE_PATH;
-    tempSandboxDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura_m2_cookie_test_"));
+    process.chdir(rootDir);
+    fs.mkdirSync(path.join(rootDir, "test"), { recursive: true });
+    fs.writeFileSync(cookiesPath, "# Netscape HTTP Cookie File\n");
+    fs.writeFileSync(messagePath, "# Netscape HTTP Cookie File\n");
+    tempSandboxDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "naura_m2_cookie_test_"),
+    );
   });
 
   after(() => {
     env.YOUTUBE_COOKIE_PATH = originalEnvCookiePath;
     _setYtDlpInstanceForTesting(null);
+    process.chdir(repositoryDir);
+    fs.rmSync(rootDir, { recursive: true, force: true });
     try {
       if (fs.existsSync(tempSandboxDir)) {
         fs.rmSync(tempSandboxDir, { recursive: true, force: true });
@@ -45,7 +56,7 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
   });
 
   beforeEach(() => {
-    env.YOUTUBE_COOKIE_PATH = originalEnvCookiePath;
+    env.YOUTUBE_COOKIE_PATH = "cookies.txt";
     _setYtDlpInstanceForTesting(null);
   });
 
@@ -56,15 +67,28 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     it("ADV-COOKIE-01: Default resolution finds existing cookies.txt at root", () => {
       const resolved = resolveCookiePath();
       assert.ok(resolved, "Must resolve a valid cookie path");
-      assert.equal(resolved, cookiesPath, "Must resolve to cookies.txt at repository root");
+      assert.equal(
+        resolved,
+        cookiesPath,
+        "Must resolve to cookies.txt at repository root",
+      );
       assert.ok(fs.existsSync(resolved), "Resolved path must exist");
-      assert.ok(fs.statSync(resolved).isFile(), "Resolved path must be a regular file");
+      assert.ok(
+        fs.statSync(resolved).isFile(),
+        "Resolved path must be a regular file",
+      );
     });
 
     it("ADV-COOKIE-02: Fallback to message.txt when cookies.txt is temporarily missing", () => {
       const cookiesBak = path.resolve(rootDir, "cookies.txt.advbak");
-      assert.ok(fs.existsSync(cookiesPath), "cookies.txt must exist before test");
-      assert.ok(fs.existsSync(messagePath), "message.txt must exist before test");
+      assert.ok(
+        fs.existsSync(cookiesPath),
+        "cookies.txt must exist before test",
+      );
+      assert.ok(
+        fs.existsSync(messagePath),
+        "message.txt must exist before test",
+      );
 
       try {
         fs.renameSync(cookiesPath, cookiesBak);
@@ -73,7 +97,11 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
 
         const resolved = resolveCookiePath();
         assert.ok(resolved, "Must still resolve a fallback cookie file");
-        assert.equal(resolved, messagePath, "Must fall back to message.txt when cookies.txt is missing");
+        assert.equal(
+          resolved,
+          messagePath,
+          "Must fall back to message.txt when cookies.txt is missing",
+        );
       } finally {
         if (fs.existsSync(cookiesBak)) {
           fs.renameSync(cookiesBak, cookiesPath);
@@ -93,7 +121,11 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       if (!fs.existsSync(assetsCookieDir)) {
         fs.mkdirSync(assetsCookieDir, { recursive: true });
       }
-      fs.writeFileSync(assetsCookieFile, "# Netscape HTTP Cookie File - Dummy", "utf-8");
+      fs.writeFileSync(
+        assetsCookieFile,
+        "# Netscape HTTP Cookie File - Dummy",
+        "utf-8",
+      );
 
       try {
         if (fs.existsSync(cookiesPath)) fs.renameSync(cookiesPath, cookiesBak);
@@ -127,7 +159,11 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
         env.YOUTUBE_COOKIE_PATH = "non_existent_custom_cookie_file.txt";
 
         const resolved = resolveCookiePath();
-        assert.equal(resolved, null, "Must return null when all cookie candidate paths are missing");
+        assert.equal(
+          resolved,
+          null,
+          "Must return null when all cookie candidate paths are missing",
+        );
       } finally {
         if (fs.existsSync(cookiesBak)) fs.renameSync(cookiesBak, cookiesPath);
         if (fs.existsSync(messageBak)) fs.renameSync(messageBak, messagePath);
@@ -153,7 +189,10 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     });
 
     it("ADV-COOKIE-06: Resolves custom absolute path specified in env.YOUTUBE_COOKIE_PATH", () => {
-      const customAbsPath = path.join(tempSandboxDir, "isolated_youtube_cookies.txt");
+      const customAbsPath = path.join(
+        tempSandboxDir,
+        "isolated_youtube_cookies.txt",
+      );
       fs.writeFileSync(customAbsPath, "# Isolated custom cookie", "utf-8");
 
       env.YOUTUBE_COOKIE_PATH = customAbsPath;
@@ -166,7 +205,10 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     });
 
     it("ADV-COOKIE-07: When custom YOUTUBE_COOKIE_PATH does not exist, falls back to cookies.txt", () => {
-      env.YOUTUBE_COOKIE_PATH = path.join(tempSandboxDir, "non_existent_cookie_9999.txt");
+      env.YOUTUBE_COOKIE_PATH = path.join(
+        tempSandboxDir,
+        "non_existent_cookie_9999.txt",
+      );
       assert.ok(!fs.existsSync(env.YOUTUBE_COOKIE_PATH), "Path must not exist");
 
       const resolved = resolveCookiePath();
@@ -178,7 +220,10 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     });
 
     it("ADV-COOKIE-08: Rejects directory paths even if path exists", () => {
-      const dirAsCookiePath = path.join(tempSandboxDir, "directory_named_as_cookie.txt");
+      const dirAsCookiePath = path.join(
+        tempSandboxDir,
+        "directory_named_as_cookie.txt",
+      );
       fs.mkdirSync(dirAsCookiePath, { recursive: true });
 
       env.YOUTUBE_COOKIE_PATH = dirAsCookiePath;
@@ -194,7 +239,11 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     it("ADV-COOKIE-09: Handles empty string YOUTUBE_COOKIE_PATH gracefully", () => {
       env.YOUTUBE_COOKIE_PATH = "";
       const resolved = resolveCookiePath();
-      assert.equal(resolved, cookiesPath, "Empty cookie path env must fall back to cookies.txt");
+      assert.equal(
+        resolved,
+        cookiesPath,
+        "Empty cookie path env must fall back to cookies.txt",
+      );
     });
   });
 
@@ -207,10 +256,22 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       const tempOutput = "C:\\temp\\output.mp4";
       const args = buildYtdlpArgs(url, tempOutput, null);
 
-      assert.equal(args.includes("--cookies"), false, "--cookies flag must NOT be present");
+      assert.equal(
+        args.includes("--cookies"),
+        false,
+        "--cookies flag must NOT be present",
+      );
       assert.ok(args.includes(url), "URL must remain a discrete argv element");
-      assert.equal(args[args.indexOf("--") + 1], url, "URL must follow the -- end-of-options marker (option-injection safe)");
-      assert.equal(args[args.indexOf("-o") + 1], tempOutput, "Output path must follow -o flag");
+      assert.equal(
+        args[args.indexOf("--") + 1],
+        url,
+        "URL must follow the -- end-of-options marker (option-injection safe)",
+      );
+      assert.equal(
+        args[args.indexOf("-o") + 1],
+        tempOutput,
+        "Output path must follow -o flag",
+      );
     });
 
     it("ADV-ARGS-02: Correctly includes --cookies and exact path when cookiePath is provided", () => {
@@ -221,7 +282,11 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
 
       assert.ok(args.includes("--cookies"), "--cookies flag must be present");
       const idx = args.indexOf("--cookies");
-      assert.equal(args[idx + 1], cookieFile, "Path must immediately follow --cookies");
+      assert.equal(
+        args[idx + 1],
+        cookieFile,
+        "Path must immediately follow --cookies",
+      );
     });
 
     it("ADV-ARGS-03: Preserves cookie paths containing whitespace without quote corruption", () => {
@@ -241,7 +306,10 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     it("ADV-ARGS-04: Preserves cookie paths containing Unicode and emoji characters", () => {
       const url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
       const tempOutput = "C:\\temp\\output.mp4";
-      const unicodeCookiePath = path.join(tempSandboxDir, "🍪_クッキー_cookies.txt");
+      const unicodeCookiePath = path.join(
+        tempSandboxDir,
+        "🍪_クッキー_cookies.txt",
+      );
       const args = buildYtdlpArgs(url, tempOutput, unicodeCookiePath);
 
       const idx = args.indexOf("--cookies");
@@ -253,13 +321,24 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     });
 
     it("ADV-ARGS-05: Hostile URL containing shell injection characters is passed safely as a discrete element", () => {
-      const maliciousUrl = 'https://www.youtube.com/watch?v=xyz&foo=1; rm -rf /; " && calc.exe';
+      const maliciousUrl =
+        'https://www.youtube.com/watch?v=xyz&foo=1; rm -rf /; " && calc.exe';
       const tempOutput = "C:\\temp\\output.mp4";
       const args = buildYtdlpArgs(maliciousUrl, tempOutput, null);
 
-      assert.ok(args.includes(maliciousUrl), "Raw malicious URL must remain a single discrete element");
-      assert.equal(args[args.indexOf("--") + 1], maliciousUrl, "Malicious URL must follow the -- marker untouched, never shell-split");
-      assert.ok(args.length >= 10, "Argument array must not split malicious URL into shell tokens");
+      assert.ok(
+        args.includes(maliciousUrl),
+        "Raw malicious URL must remain a single discrete element",
+      );
+      assert.equal(
+        args[args.indexOf("--") + 1],
+        maliciousUrl,
+        "Malicious URL must follow the -- marker untouched, never shell-split",
+      );
+      assert.ok(
+        args.length >= 10,
+        "Argument array must not split malicious URL into shell tokens",
+      );
     });
 
     it("ADV-ARGS-06: Automatically invokes resolveCookiePath() when 3rd argument is omitted", () => {
@@ -267,9 +346,16 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       const tempOutput = "C:\\temp\\output.mp4";
       const args = buildYtdlpArgs(url, tempOutput);
 
-      assert.ok(args.includes("--cookies"), "Default call must include --cookies when cookies.txt exists");
+      assert.ok(
+        args.includes("--cookies"),
+        "Default call must include --cookies when cookies.txt exists",
+      );
       const idx = args.indexOf("--cookies");
-      assert.equal(args[idx + 1], cookiesPath, "Default call must resolve to cookies.txt");
+      assert.equal(
+        args[idx + 1],
+        cookiesPath,
+        "Default call must resolve to cookies.txt",
+      );
     });
 
     it("ADV-ARGS-07: Invariant verification of mandatory yt-dlp flags", () => {
@@ -293,7 +379,10 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       ];
 
       for (let i = 0; i < expectedFlags.length; i++) {
-        assert.ok(args.includes(expectedFlags[i]), `Missing expected flag or argument: ${expectedFlags[i]}`);
+        assert.ok(
+          args.includes(expectedFlags[i]),
+          `Missing expected flag or argument: ${expectedFlags[i]}`,
+        );
       }
     });
   });
@@ -315,9 +404,16 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       await tryYtdlp(testUrl);
 
       assert.ok(dispatchedArgs, "execPromise must be called");
-      assert.ok(dispatchedArgs.includes("--cookies"), "dispatched args must contain --cookies");
+      assert.ok(
+        dispatchedArgs.includes("--cookies"),
+        "dispatched args must contain --cookies",
+      );
       const idx = dispatchedArgs.indexOf("--cookies");
-      assert.equal(dispatchedArgs[idx + 1], cookiesPath, "cookies path must be cookies.txt");
+      assert.equal(
+        dispatchedArgs[idx + 1],
+        cookiesPath,
+        "cookies path must be cookies.txt",
+      );
     });
 
     it("ADV-EXEC-02: Omits --cookies in dispatched args when cookie resolution is forced to null", async () => {
@@ -354,13 +450,20 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
 
     it("ADV-EXEC-03: Gracefully handles yt-dlp CLI crash or rejection without uncaught exception", async () => {
       _setYtDlpInstanceForTesting({
-        execPromise: () => Promise.reject(new Error("yt-dlp: Signature extraction failed (403 Forbidden)")),
+        execPromise: () =>
+          Promise.reject(
+            new Error("yt-dlp: Signature extraction failed (403 Forbidden)"),
+          ),
       });
 
       const testUrl = "https://www.youtube.com/watch?v=failing_url";
       const result = await tryYtdlp(testUrl);
 
-      assert.equal(result, null, "tryYtdlp must return null when yt-dlp rejects");
+      assert.equal(
+        result,
+        null,
+        "tryYtdlp must return null when yt-dlp rejects",
+      );
     });
 
     it("ADV-EXEC-04: Returns stream descriptor and registers cleanup when file is produced", async () => {
@@ -386,11 +489,17 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       const result = await tryYtdlp(testUrl, mockCleanupManager);
 
       try {
-        assert.ok(result, "Result must not be null on successful file generation");
+        assert.ok(
+          result,
+          "Result must not be null on successful file generation",
+        );
         assert.equal(result.status, "stream", "Status must be stream");
         assert.equal(result.isLocalFile, true, "isLocalFile must be true");
         assert.ok(fs.existsSync(result.url), "Output file must exist on disk");
-        assert.ok(trackedFiles.includes(result.url), "Output file must be registered with cleanupManager");
+        assert.ok(
+          trackedFiles.includes(result.url),
+          "Output file must be registered with cleanupManager",
+        );
       } finally {
         if (result && fs.existsSync(result.url)) {
           fs.unlinkSync(result.url);
@@ -406,9 +515,21 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
     it("ADV-AUDIO-01: lavalinkClusterManager.getYoutubeCookieConfig() returns accurate state with cookies.txt", () => {
       const config = lavalinkClusterManager.getYoutubeCookieConfig();
       assert.ok(config, "Config must be returned");
-      assert.equal(config.exists, true, "exists must be true when cookies.txt is present");
-      assert.equal(config.path, cookiesPath, "path must match cookies.txt root path");
-      assert.equal(config.filename, "cookies.txt", "filename must be cookies.txt");
+      assert.equal(
+        config.exists,
+        true,
+        "exists must be true when cookies.txt is present",
+      );
+      assert.equal(
+        config.path,
+        cookiesPath,
+        "path must match cookies.txt root path",
+      );
+      assert.equal(
+        config.filename,
+        "cookies.txt",
+        "filename must be cookies.txt",
+      );
     });
 
     it("ADV-AUDIO-02: Returns exists: false and null path when cookie path is pointed to non-existent file", () => {
@@ -427,9 +548,17 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       env.YOUTUBE_COOKIE_PATH = dummyDir;
       const config = lavalinkClusterManager.getYoutubeCookieConfig();
 
-      assert.equal(config.exists, false, "exists must be false for directories");
+      assert.equal(
+        config.exists,
+        false,
+        "exists must be false for directories",
+      );
       assert.equal(config.path, null, "path must be null for directories");
-      assert.equal(config.filename, null, "filename must be null for directories");
+      assert.equal(
+        config.filename,
+        null,
+        "filename must be null for directories",
+      );
     });
 
     it("ADV-AUDIO-04: musicManager.youtubeCookieConfig reflects cluster manager configuration", () => {
@@ -445,10 +574,20 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
       const musicManager = new MusicManager({});
       const nodes = musicManager.buildNodes();
 
-      assert.ok(Array.isArray(nodes) && nodes.length > 0, "Must return non-empty node array");
+      assert.ok(
+        Array.isArray(nodes) && nodes.length > 0,
+        "Must return non-empty node array",
+      );
       for (const node of nodes) {
-        assert.ok(node.cookieConfig, `Node ${node.name} must have cookieConfig attached`);
-        assert.equal(node.cookieConfig.exists, true, `Node ${node.name} cookieConfig.exists must be true`);
+        assert.ok(
+          node.cookieConfig,
+          `Node ${node.name} must have cookieConfig attached`,
+        );
+        assert.equal(
+          node.cookieConfig.exists,
+          true,
+          `Node ${node.name} cookieConfig.exists must be true`,
+        );
         assert.equal(node.cookieConfig.filename, "cookies.txt");
       }
     });
@@ -459,23 +598,22 @@ describe("Milestone M2 Empirical Adversarial Stress Suite: YouTube Cookies & Dow
   // ==========================================================================
   describe("5. Security, Git Status & Zero Em-Dash Compliance", () => {
     it("ADV-SEC-01: cookies.txt and message.txt are strictly ignored by git", () => {
-      const statusOutput = execSync("git status --ignored --short cookies.txt message.txt", {
-        encoding: "utf-8",
-      });
-      const lines = statusOutput.trim().split(/\r?\n/).map((l) => l.trim());
-
-      assert.ok(
-        lines.some((l) => l === "!! cookies.txt"),
-        "cookies.txt must have !! ignored status in git",
+      const ignored = execFileSync(
+        "git",
+        ["-C", repositoryDir, "check-ignore", "cookies.txt", "message.txt"],
+        { encoding: "utf8" },
       );
-      assert.ok(
-        lines.some((l) => l === "!! message.txt"),
-        "message.txt must have !! ignored status in git",
-      );
+      const lines = ignored.trim().split(/\r?\n/);
+      assert.ok(lines.includes("cookies.txt"));
+      assert.ok(lines.includes("message.txt"));
     });
 
     it("ADV-SEC-02: Zero em-dash enforcement passes across entire repository", () => {
-      const checkScript = path.resolve(rootDir, "scripts", "check-em-dash.js");
+      const checkScript = path.resolve(
+        repositoryDir,
+        "scripts",
+        "check-em-dash.js",
+      );
       const output = execSync(`node "${checkScript}"`, { encoding: "utf-8" });
       assert.ok(
         output.includes("Bersih") || output.includes("Tidak ada em dash"),

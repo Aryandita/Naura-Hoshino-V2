@@ -41,9 +41,10 @@ Mengonversi dokumen PRD markdown (dari `tasks/prd-*.md` atau teks) ke format `pr
 
 **Satu story WAJIB dapat diselesaikan dalam 1 iterasi konteks LLM.**
 
-Ralph mengeksekusi satu story per iterasi dengan konteks bersih. Jika story terlalu besar, model akan mengalami *context overflow* dan menghasilkan kode rusak.
+Ralph mengeksekusi satu story per iterasi dengan konteks bersih. Jika story terlalu besar, model akan mengalami _context overflow_ dan menghasilkan kode rusak.
 
 ### Contoh Ukuran yang Tepat:
+
 - Menambahkan kolom/tabel database dan fungsi migrasi.
 - Menambahkan satu service helper di `src/services/`.
 - Menambahkan satu router slash command atau subcommand di `plugin/`.
@@ -51,7 +52,8 @@ Ralph mengeksekusi satu story per iterasi dengan konteks bersih. Jika story terl
 - Menulis unit test untuk modul tertentu.
 
 ### Contoh yang Terlalu Besar (Wajib Dipecah):
-- *"Buat seluruh sistem minigame baru"* -> Pecah menjadi:
+
+- _"Buat seluruh sistem minigame baru"_ -> Pecah menjadi:
   1. US-001: Skema database & migrasi.
   2. US-002: Service engine & rumus probabilitas (pure logic).
   3. US-003: Slash command router & Components V2 builder.
@@ -75,6 +77,7 @@ Stories dieksekusi berurutan berdasarkan nilai `priority`. Story awal tidak bole
 ## ✅ Kriteria Penerimaan (Acceptance Criteria)
 
 Kriteria penerimaan harus dapat diverifikasi secara objektif, bukan sekadar opini abstrak.
+
 - Bagus: `"Tombol Beli memotong saldo via cacheManager.incrementUserSurvival dengan nilai negatif."`
 - Bagus: `"npm run test:requires dan npm run lint lolos dengan exit code 0."`
 - Buruk: `"Tampilannya terlihat keren dan tidak ada bug."`

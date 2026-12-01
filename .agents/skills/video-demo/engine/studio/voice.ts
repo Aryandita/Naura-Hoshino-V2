@@ -1,10 +1,10 @@
-import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { access, mkdir, readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { access, mkdir, readFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
-import { VOICE_ENABLED, demo } from './config.ts';
+import { VOICE_ENABLED, demo } from "./config.ts";
 
 /**
  * The voice-over, spoken locally by Kokoro.
@@ -47,14 +47,14 @@ export type Mark = { at: number; text: string };
  * `DEMO_VOICE_HOME` still separates them for anyone who wants that.
  */
 const VOICE_HOME =
-  process.env.DEMO_VOICE_HOME ?? join(homedir(), '.cache/demo-voice');
+  process.env.DEMO_VOICE_HOME ?? join(homedir(), ".cache/demo-voice");
 const PYTHON =
-  process.platform === 'win32'
-    ? join(VOICE_HOME, '.venv', 'Scripts', 'python.exe')
-    : join(VOICE_HOME, '.venv', 'bin', 'python');
-const MODEL = join(VOICE_HOME, 'kokoro.onnx');
-const VOICES = join(VOICE_HOME, 'voices.bin');
-const LINES = join(VOICE_HOME, 'lines');
+  process.platform === "win32"
+    ? join(VOICE_HOME, ".venv", "Scripts", "python.exe")
+    : join(VOICE_HOME, ".venv", "bin", "python");
+const MODEL = join(VOICE_HOME, "kokoro.onnx");
+const VOICES = join(VOICE_HOME, "voices.bin");
+const LINES = join(VOICE_HOME, "lines");
 
 /**
  * The voice and pace, adopted from the settings `arikchakma/gpu-time`
@@ -70,8 +70,8 @@ const LINES = join(VOICE_HOME, 'lines');
  * defaults to 0.25 and 0.1 there, which reads as slightly ponderous over a
  * demo; these are tighter.
  */
-const VOICE = process.env.DEMO_VOICE_NAME ?? demo.voice?.name ?? 'af_heart';
-const LANG = process.env.DEMO_VOICE_LANG ?? 'en-us';
+const VOICE = process.env.DEMO_VOICE_NAME ?? demo.voice?.name ?? "af_heart";
+const LANG = process.env.DEMO_VOICE_LANG ?? "en-us";
 /**
  * Full speed, with short joints.
  *
@@ -100,7 +100,7 @@ const TARGET_RMS = Number(process.env.DEMO_VOICE_RMS ?? 0.12);
 function exists(path: string): Promise<boolean> {
   return access(path).then(
     () => true,
-    () => false
+    () => false,
   );
 }
 
@@ -121,7 +121,7 @@ export function voiceMissingMessage(): string {
   return (
     `  no voice-over: ${VOICE_HOME} has no Kokoro model.\n` +
     `  to install it (about 250MB, once):\n` +
-    `    uv venv --python 3.12 ${join(VOICE_HOME, '.venv')}\n` +
+    `    uv venv --python 3.12 ${join(VOICE_HOME, ".venv")}\n` +
     `    uv pip install --python ${PYTHON} kokoro-onnx soundfile\n` +
     `    curl -L -o ${MODEL} https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx\n` +
     `    curl -L -o ${VOICES} https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin\n` +
@@ -152,7 +152,7 @@ const BUILT_IN_SAID_AS: [RegExp, string][] = [
   // The verb. "Live stream" would want the other reading, so this is scoped
   // to the sense a narration line means, and a line that wants the adjective
   // has to be written around it.
-  [/\blive\b/gi, 'liv'],
+  [/\blive\b/gi, "liv"],
 ];
 
 const SAID_AS: [RegExp, string][] = [
@@ -165,11 +165,11 @@ function speakable(text: string): string {
 }
 
 function keyFor(text: string, model: string): string {
-  return createHash('sha1')
+  return createHash("sha1")
     .update(
-      `${model}|${VOICE}|${LANG}|${SPEED}|${SENTENCE_PAUSE}|${CLAUSE_PAUSE}|${TARGET_RMS}|${text}`
+      `${model}|${VOICE}|${LANG}|${SPEED}|${SENTENCE_PAUSE}|${CLAUSE_PAUSE}|${TARGET_RMS}|${text}`,
     )
-    .digest('hex')
+    .digest("hex")
     .slice(0, 16);
 }
 
@@ -212,18 +212,18 @@ print(json.dumps({"ok": True}))
 
 function runPython(job: unknown): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(PYTHON, ['-c', SYNTH], {
-      stdio: ['pipe', 'pipe', 'pipe'],
+    const child = spawn(PYTHON, ["-c", SYNTH], {
+      stdio: ["pipe", "pipe", "pipe"],
     });
-    let stderr = '';
-    child.stderr.on('data', (chunk: Buffer) => {
+    let stderr = "";
+    child.stderr.on("data", (chunk: Buffer) => {
       stderr += chunk.toString();
     });
-    child.on('error', reject);
-    child.on('close', (code) =>
+    child.on("error", reject);
+    child.on("close", (code) =>
       code === 0
         ? resolve()
-        : reject(new Error(`kokoro exited ${code}\n${stderr.slice(-800)}`))
+        : reject(new Error(`kokoro exited ${code}\n${stderr.slice(-800)}`)),
     );
     child.stdin.end(JSON.stringify(job));
   });
@@ -246,7 +246,7 @@ export async function speak(marks: Mark[]): Promise<SpokenLine[]> {
 
   await mkdir(LINES, { recursive: true });
 
-  const { stat } = await import('node:fs/promises');
+  const { stat } = await import("node:fs/promises");
   const model = String((await stat(MODEL)).size);
 
   // Keyed and synthesised on the respelling, so changing the table
@@ -258,13 +258,13 @@ export async function speak(marks: Mark[]): Promise<SpokenLine[]> {
   }));
 
   const wanted = lines.filter(
-    (line, at) => lines.findIndex((other) => other.path === line.path) === at
+    (line, at) => lines.findIndex((other) => other.path === line.path) === at,
   );
   const absent = await Promise.all(
-    wanted.map(async (line) => ((await exists(line.path)) ? null : line))
+    wanted.map(async (line) => ((await exists(line.path)) ? null : line)),
   );
   const todo = absent.filter(
-    (line): line is (typeof wanted)[number] => line !== null
+    (line): line is (typeof wanted)[number] => line !== null,
   );
 
   if (todo.length > 0) {
@@ -285,7 +285,7 @@ export async function speak(marks: Mark[]): Promise<SpokenLine[]> {
     lines.map(async (line) => ({
       ...line,
       seconds: await wavSeconds(line.path),
-    }))
+    })),
   );
 }
 
@@ -301,10 +301,10 @@ async function wavSeconds(path: string): Promise<number> {
   const rate = buffer.readUInt32LE(24);
   const bytesPerSecond = buffer.readUInt32LE(28);
 
-  for (let at = 12; at + 8 <= buffer.length;) {
-    const id = buffer.toString('ascii', at, at + 4);
+  for (let at = 12; at + 8 <= buffer.length; ) {
+    const id = buffer.toString("ascii", at, at + 4);
     const size = buffer.readUInt32LE(at + 4);
-    if (id === 'data') {
+    if (id === "data") {
       return bytesPerSecond > 0 ? size / bytesPerSecond : size / (rate * 2);
     }
     at += 8 + size + (size % 2);
@@ -327,21 +327,21 @@ export function mixArgs(
   lines: SpokenLine[],
   out: string,
   videoSeconds: number,
-  videoArgs: string[]
+  videoArgs: string[],
 ): { args: string[]; overrun: number } {
   const overrun = Math.max(
     0,
-    ...lines.map((line) => line.at + line.seconds - videoSeconds)
+    ...lines.map((line) => line.at + line.seconds - videoSeconds),
   );
 
-  const inputs = lines.flatMap((line) => ['-i', line.path]);
+  const inputs = lines.flatMap((line) => ["-i", line.path]);
   const delays = lines
     .map(
       (line, at) =>
-        `[${at + 1}:a]adelay=${Math.max(0, Math.round(line.at * 1000))}:all=1[d${at}]`
+        `[${at + 1}:a]adelay=${Math.max(0, Math.round(line.at * 1000))}:all=1[d${at}]`,
     )
-    .join(';');
-  const heads = lines.map((_, at) => `[d${at}]`).join('');
+    .join(";");
+  const heads = lines.map((_, at) => `[d${at}]`).join("");
   const mix =
     lines.length === 1
       ? `${heads}anull[spoken]`
@@ -372,35 +372,35 @@ export function mixArgs(
   const padding = overrun > 0;
   const video = padding
     ? [
-        '-filter_complex',
+        "-filter_complex",
         `${delays};${mix};[0:v]tpad=stop_mode=clone:stop_duration=${overrun.toFixed(3)}[v]`,
-        '-map',
-        '[v]',
+        "-map",
+        "[v]",
         ...videoArgs,
       ]
-    : ['-filter_complex', `${delays};${mix}`, '-map', '0:v', '-c:v', 'copy'];
+    : ["-filter_complex", `${delays};${mix}`, "-map", "0:v", "-c:v", "copy"];
 
   return {
     overrun,
     args: [
-      '-y',
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-i',
+      "-y",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-i",
       silent,
       ...inputs,
       ...video,
-      '-map',
-      '[spoken]',
-      '-c:a',
-      'aac',
-      '-b:a',
-      '160k',
-      '-ar',
-      '48000',
-      '-movflags',
-      '+faststart',
+      "-map",
+      "[spoken]",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "160k",
+      "-ar",
+      "48000",
+      "-movflags",
+      "+faststart",
       out,
     ],
   };

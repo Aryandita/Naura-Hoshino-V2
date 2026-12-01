@@ -2,7 +2,10 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert");
-const { levenshteinDistance, findClosestCommand } = require("./levenshteinSuggest");
+const {
+  levenshteinDistance,
+  findClosestCommand,
+} = require("./levenshteinSuggest");
 
 describe("LevenshteinSuggest Utility", () => {
   it("levenshteinDistance menghitung jarak edit string secara presisi", () => {
@@ -13,7 +16,15 @@ describe("LevenshteinSuggest Utility", () => {
   });
 
   it("findClosestCommand mendeteksi typo dan memberikan rekomendasi yang tepat", () => {
-    const commands = ["help", "play", "pause", "profile", "survival", "inventory", "daily"];
+    const commands = [
+      "help",
+      "play",
+      "pause",
+      "profile",
+      "survival",
+      "inventory",
+      "daily",
+    ];
 
     const match1 = findClosestCommand("ply", commands, 2);
     assert.ok(match1);

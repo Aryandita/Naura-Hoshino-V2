@@ -26,9 +26,16 @@ class DynamicMerchantTrader {
    * @param {object} playerProfile - Profil ekonomi pemain
    * @returns {Promise<{ dialogue: string, adjustedPrice: number, dealAccepted: boolean }>}
    */
-  async generateTradeInteraction(userId, tradeAction, itemData = {}, playerProfile = {}) {
+  async generateTradeInteraction(
+    userId,
+    tradeAction,
+    itemData = {},
+    playerProfile = {},
+  ) {
     try {
-      logger.info(`[DynamicMerchant:${this.merchantId}] Interaksi dagang dengan user ${userId}`);
+      logger.info(
+        `[DynamicMerchant:${this.merchantId}] Interaksi dagang dengan user ${userId}`,
+      );
 
       const transactionHistory = this.transactionMemory.get(userId) || [];
       const totalTransactions = transactionHistory.length;
@@ -37,22 +44,32 @@ class DynamicMerchantTrader {
       let promptTemplate = `Kamu adalah ${this.name}, pedagang spesialis ${this.specialty} di Naura Wilds.\n`;
       promptTemplate += `Gaya bicara: ${this.greetingStyle}. Multiplier harga dasar: ${this.priceMultiplier}x.\n`;
       promptTemplate += `Pemain memiliki reputasi: ${playerReputation}. Total transaksi sebelumnya: ${totalTransactions}.\n`;
-      promptTemplate += `Aksi saat ini: "${tradeAction}" untuk item "${itemData.name || 'umum'}".\n`;
+      promptTemplate += `Aksi saat ini: "${tradeAction}" untuk item "${itemData.name || "umum"}".\n`;
       promptTemplate += `Berikan respons singkat (maksimal 2 kalimat) dalam bahasa Indonesia.`;
 
-      const adjustedPrice = this._calculateAdjustedPrice(itemData.basePrice || 100, playerReputation, totalTransactions);
+      const adjustedPrice = this._calculateAdjustedPrice(
+        itemData.basePrice || 100,
+        playerReputation,
+        totalTransactions,
+      );
 
       return {
         merchantId: this.merchantId,
         merchantName: this.name,
         promptPrepared: promptTemplate,
-        simulatedDialogue: this._generateSimulatedDialogue(tradeAction, itemData.name),
+        simulatedDialogue: this._generateSimulatedDialogue(
+          tradeAction,
+          itemData.name,
+        ),
         adjustedPrice,
         dealAccepted: true,
         readyForAiActivation: true,
       };
     } catch (error) {
-      logger.error(`[DynamicMerchant] Galat pada interaksi ${this.merchantId}:`, error);
+      logger.error(
+        `[DynamicMerchant] Galat pada interaksi ${this.merchantId}:`,
+        error,
+      );
       return {
         merchantId: this.merchantId,
         merchantName: this.name,
@@ -81,17 +98,18 @@ class DynamicMerchantTrader {
 
   _calculateAdjustedPrice(basePrice, reputation, transactionCount) {
     const loyaltyDiscount = Math.min(transactionCount * 0.02, 0.15);
-    const reputationBonus = Math.min(reputation * 0.001, 0.10);
-    const finalMultiplier = this.priceMultiplier * (1 - loyaltyDiscount - reputationBonus);
+    const reputationBonus = Math.min(reputation * 0.001, 0.1);
+    const finalMultiplier =
+      this.priceMultiplier * (1 - loyaltyDiscount - reputationBonus);
     return Math.round(basePrice * Math.max(finalMultiplier, 0.7));
   }
 
   _generateSimulatedDialogue(action, itemName) {
     const dialogues = {
-      buy: `Tentu, ${itemName || 'barang ini'} tersedia! Harga spesial untukmu.`,
-      sell: `Saya bisa beli ${itemName || 'itu'} darimu dengan harga wajar.`,
+      buy: `Tentu, ${itemName || "barang ini"} tersedia! Harga spesial untukmu.`,
+      sell: `Saya bisa beli ${itemName || "itu"} darimu dengan harga wajar.`,
       bargain: `Hmm, mari kita negosiasi. Saya beri diskon kecil karena kamu pelanggan setia.`,
-      inquire: `${itemName || 'Barang itu'}? Kualitas terbaik dari supplier terpercaya!`,
+      inquire: `${itemName || "Barang itu"}? Kualitas terbaik dari supplier terpercaya!`,
     };
     return dialogues[action] || "Ada yang bisa saya bantu hari ini?";
   }

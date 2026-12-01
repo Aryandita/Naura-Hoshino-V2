@@ -3,7 +3,7 @@
 /**
  * @module bank
  * @description Subcommand /survival bank - Naura Central Bank System
- * 
+ *
  * Fitur Utama:
  * - Menu utama bank dengan navigasi interaktif
  * - Penukaran mata uang (SC <-> PD) dengan kurs dinamis
@@ -12,13 +12,13 @@
  * - Investasi portofolio aset virtual
  * - Chat collector untuk input nominal transaksi
  * - Quick chip buttons untuk nominal preset
- * 
+ *
  * Arsitektur:
  * - Konfigurasi di bankConfig.js
  * - Transaksi di bankActions.js
  * - Tampilan di bankViews.js
  * - File ini hanya mengatur alur kontrol
- * 
+ *
  * @requires discord.js
  * @requires ../../../src/managers/logger
  * @requires ../../../src/config/ui
@@ -57,7 +57,8 @@ const CITY_KEYS = ["kota", "city"];
 
 /** @const {Object} FAIL_MESSAGE - Pesan error berdasarkan reason code */
 const FAIL_MESSAGE = {
-  invalid_amount: "Nominalnya belum terbaca. Tulis angkanya saja ya, misalnya `1500`.",
+  invalid_amount:
+    "Nominalnya belum terbaca. Tulis angkanya saja ya, misalnya `1500`.",
   below_minimum: "Nominalnya masih di bawah batas minimum.",
   insufficient: "Saldonya belum cukup untuk transaksi ini.",
   coupon_locked: "Voucher Beasiswa (VB) tidak bisa ditukar, itu barang langka!",
@@ -70,7 +71,8 @@ const FAIL_MESSAGE = {
   no_profile: "Naura belum bisa membaca datamu. Coba beberapa saat lagi.",
   unknown_term: "Pilihan jangka waktunya tidak Naura kenali.",
   unknown_asset: "Portofolio itu tidak Naura kenali.",
-  one_way_restricted: "Kebijakan Moneter Bank Sentral: Penukaran Pratama Dollar (PD) ke Sukamaju Koin (SC) dibatasi satu arah untuk menjaga integritas tantangan survival di alam liar.",
+  one_way_restricted:
+    "Kebijakan Moneter Bank Sentral: Penukaran Pratama Dollar (PD) ke Sukamaju Koin (SC) dibatasi satu arah untuk menjaga integritas tantangan survival di alam liar.",
 };
 
 /** @const {Object} BUTTON_IDS - Custom ID untuk tombol bank */
@@ -115,8 +117,9 @@ function getEmoji(name, fallback) {
  * @returns {string} Formatted error message
  */
 function formatFailMessage(result) {
-  const base = FAIL_MESSAGE[result.reason] || "Ada yang kurang pas dengan transaksinya.";
-  
+  const base =
+    FAIL_MESSAGE[result.reason] || "Ada yang kurang pas dengan transaksinya.";
+
   if (result.reason === "insufficient" && result.shortage) {
     return `${base} Kamu masih kurang **${views.n(result.shortage)}**.`;
   }
@@ -126,7 +129,7 @@ function formatFailMessage(result) {
   if (result.reason === "locked" && result.daysLeft) {
     return `${base} Sisa **${result.daysLeft}** hari lagi.`;
   }
-  
+
   return base;
 }
 
@@ -191,7 +194,10 @@ module.exports = {
      * @param {string} [options.unit=""] - Unit currency
      * @param {Function} options.run - Fungsi transaksi yang dijalankan
      */
-    const askAmount = async (i, { title, description, balance = 0, unit = "", run }) => {
+    const askAmount = async (
+      i,
+      { title, description, balance = 0, unit = "", run },
+    ) => {
       activePromptRun = run;
       currentView = views.promptView(title, description, balance, unit);
       await i.editReply(currentView);
@@ -334,7 +340,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (currentView) {
-        await interaction.editReply(disableContainerV2(currentView)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(currentView))
+          .catch(() => {});
       }
     });
   },
@@ -380,15 +388,22 @@ async function handleExchangeToCoin(i, user, snapshotNow, askAmount) {
     balance: availableBalance,
     unit: fromCurrency.short,
     run: async (raw) => {
-      const result = await actions.exchangeMoney(user.id, fromKind, toKind, raw);
+      const result = await actions.exchangeMoney(
+        user.id,
+        fromKind,
+        toKind,
+        raw,
+      );
       if (!result.ok) return result;
 
-      const feeText = result.feeNsf > 0
-        ? `\n💼 **Biaya Admin (${result.feePercent * 100}%):** ${views.n(result.feeNsf)} SC didaur ulang ke fasilitas komunitas.`
-        : "";
-      const ticketText = result.ticketsAwarded > 0
-        ? `\n🎟️ **Bonus Undian:** Kamu mendapatkan **+${result.ticketsAwarded} Tiket Astral Lottery**!`
-        : "";
+      const feeText =
+        result.feeNsf > 0
+          ? `\n💼 **Biaya Admin (${result.feePercent * 100}%):** ${views.n(result.feeNsf)} SC didaur ulang ke fasilitas komunitas.`
+          : "";
+      const ticketText =
+        result.ticketsAwarded > 0
+          ? `\n🎟️ **Bonus Undian:** Kamu mendapatkan **+${result.ticketsAwarded} Tiket Astral Lottery**!`
+          : "";
 
       return {
         ok: true,
@@ -460,7 +475,7 @@ async function handleSavingsAction(i, user, id, snapshotNow, askAmount) {
 async function handleDepositCreate(i, user, id, snapshotNow, askAmount) {
   const snap = await snapshotNow();
   const termKey = id.replace(BUTTON_IDS.DEPOSIT_CREATE_PREFIX, "");
-  
+
   return askAmount(i, {
     title: "Buka deposito baru",
     description: `Tulis jumlah **Pratama Dollar (PD)** dari rekening yang mau dititipkan. Minimal **${views.n(MIN_DEPOSIT_COIN)} PD**.`,
@@ -486,7 +501,7 @@ async function handleDepositCreate(i, user, id, snapshotNow, askAmount) {
  */
 async function handleDepositClaim(i, user, showMain) {
   const result = await actions.claimDeposit(user.id);
-  
+
   if (!result.ok) {
     return i.followUp({
       ...views.failView(formatFailMessage(result)),
@@ -504,7 +519,7 @@ async function handleDepositClaim(i, user, showMain) {
     ),
     flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
   });
-  
+
   return showMain(i);
 }
 
@@ -569,6 +584,6 @@ async function handleInvestSell(i, user, id, showMain) {
     ),
     flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
   });
-  
+
   return showMain(i);
 }

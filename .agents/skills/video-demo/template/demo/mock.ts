@@ -1,6 +1,6 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page, Route } from "@playwright/test";
 
-import type { MockContext } from 'video-demo/define';
+import type { MockContext } from "video-demo/define";
 
 /**
  * Every request the app makes during a film, answered in this process.
@@ -41,7 +41,7 @@ export function createStore<T extends Row>(seed: T[]) {
     one(id: string): T | undefined {
       return rows.get(id);
     },
-    create(value: Omit<T, 'id'> & { id?: string }): T {
+    create(value: Omit<T, "id"> & { id?: string }): T {
       const id = value.id ?? `row_${++minted}`;
       const row = { ...value, id } as T;
       rows.set(id, row);
@@ -65,7 +65,7 @@ export function createStore<T extends Row>(seed: T[]) {
 export function json(route: Route, body: unknown, status = 200): Promise<void> {
   return route.fulfill({
     status,
-    contentType: 'application/json',
+    contentType: "application/json",
     body: JSON.stringify(body),
   });
 }
@@ -87,14 +87,14 @@ export async function mock(page: Page, ctx: MockContext): Promise<unknown> {
    * and the change the panel just showed optimistically reverts on film a
    * beat later, which reads exactly like a bug in the app.
    */
-  await page.route('**/api/**', (route) => json(route, {}));
+  await page.route("**/api/**", (route) => json(route, {}));
 
-  await page.route('**/api/v1/auth/me**', (route) => {
+  await page.route("**/api/v1/auth/me**", (route) => {
     if (!ctx.signedIn) {
-      return json(route, { message: 'No session' }, 401);
+      return json(route, { message: "No session" }, 401);
     }
     // TODO: return your own viewer shape.
-    return json(route, { id: 'usr_demo' });
+    return json(route, { id: "usr_demo" });
   });
 
   // TODO: one page.route per surface this app reads or writes, broadest

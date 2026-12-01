@@ -39,7 +39,11 @@ function buildPomodoroButtons(session) {
       new ButtonBuilder()
         .setCustomId("pomodoro_pause")
         .setLabel(session.isPaused ? "Lanjutkan" : "Jeda")
-        .setEmoji(session.isPaused ? ui.getEmoji("music_play") || "▶️" : ui.getEmoji("music_pause") || "⏸️")
+        .setEmoji(
+          session.isPaused
+            ? ui.getEmoji("music_play") || "▶️"
+            : ui.getEmoji("music_pause") || "⏸️",
+        )
         .setStyle(session.isPaused ? ButtonStyle.Success : ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId("pomodoro_skip")
@@ -268,9 +272,7 @@ module.exports = {
 
         const updated = buildPomodoroContainer(session);
 
-        await replyMsg
-          .edit(updated)
-          .catch(() => {});
+        await replyMsg.edit(updated).catch(() => {});
       }, 5000);
 
       activePomodoros.set(userId, session);

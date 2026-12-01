@@ -39,15 +39,32 @@ class FarmingDroneEngine {
    * @param {number} [randomRoll=Math.random()]
    * @returns {object}
    */
-  calculateDroneHarvestYield(seed, isFertilized, droneYieldBonus = DRONE_YIELD_BONUS, randomRoll = Math.random()) {
+  calculateDroneHarvestYield(
+    seed,
+    isFertilized,
+    droneYieldBonus = DRONE_YIELD_BONUS,
+    randomRoll = Math.random(),
+  ) {
     if (!seed || !seed.harvestYield) {
-      return { itemId: "crop_generic", itemName: "Hasil Panen", amount: 1, baseAmount: 1, xp: 10, isFertilized: false, bonusApplied: 0 };
+      return {
+        itemId: "crop_generic",
+        itemName: "Hasil Panen",
+        amount: 1,
+        baseAmount: 1,
+        xp: 10,
+        isFertilized: false,
+        bonusApplied: 0,
+      };
     }
     const { itemId, itemName, amountMin, amountMax, xp } = seed.harvestYield;
-    const baseAmount = Math.floor(randomRoll * (amountMax - amountMin + 1)) + amountMin;
+    const baseAmount =
+      Math.floor(randomRoll * (amountMax - amountMin + 1)) + amountMin;
     const fertMultiplier = isFertilized ? 1.5 : 1.0;
     const droneMultiplier = 1.0 + (Number(droneYieldBonus) || 0);
-    const finalAmount = Math.max(1, Math.round(baseAmount * fertMultiplier * droneMultiplier));
+    const finalAmount = Math.max(
+      1,
+      Math.round(baseAmount * fertMultiplier * droneMultiplier),
+    );
     return {
       itemId,
       itemName,
@@ -82,7 +99,10 @@ class FarmingDroneEngine {
    * @returns {number}
    */
   calculateDurabilityDeduction(wateredCount, harvestedCount) {
-    return (Math.max(0, wateredCount) * WATER_DURABILITY_COST) + (Math.max(0, harvestedCount) * HARVEST_DURABILITY_COST);
+    return (
+      Math.max(0, wateredCount) * WATER_DURABILITY_COST +
+      Math.max(0, harvestedCount) * HARVEST_DURABILITY_COST
+    );
   }
 
   /**
@@ -91,7 +111,8 @@ class FarmingDroneEngine {
    * @returns {Promise<{ ok: boolean, hasDrone: boolean, drone: object, greenhouse: object }>}
    */
   async getDroneStatus(userId) {
-    if (!userId) return { ok: false, hasDrone: false, drone: null, greenhouse: null };
+    if (!userId)
+      return { ok: false, hasDrone: false, drone: null, greenhouse: null };
 
     let drone = null;
     try {
@@ -101,11 +122,20 @@ class FarmingDroneEngine {
         drone = {
           id: droneData.id || DEFAULT_DRONE_ID,
           name: droneData.name || DEFAULT_DRONE_NAME,
-          battery: typeof droneData.battery === "number" ? Math.max(0, Math.min(MAX_BATTERY, droneData.battery)) : MAX_BATTERY,
+          battery:
+            typeof droneData.battery === "number"
+              ? Math.max(0, Math.min(MAX_BATTERY, droneData.battery))
+              : MAX_BATTERY,
           maxBattery: MAX_BATTERY,
-          durability: typeof droneData.durability === "number" ? Math.max(0, Math.min(MAX_DURABILITY, droneData.durability)) : MAX_DURABILITY,
+          durability:
+            typeof droneData.durability === "number"
+              ? Math.max(0, Math.min(MAX_DURABILITY, droneData.durability))
+              : MAX_DURABILITY,
           maxDurability: MAX_DURABILITY,
-          yieldBonus: typeof droneData.yieldBonus === "number" ? droneData.yieldBonus : DRONE_YIELD_BONUS,
+          yieldBonus:
+            typeof droneData.yieldBonus === "number"
+              ? droneData.yieldBonus
+              : DRONE_YIELD_BONUS,
           autoWater: droneData.autoWater !== false,
           autoHarvest: droneData.autoHarvest !== false,
           isDocked: droneData.isDocked !== false,
@@ -158,7 +188,8 @@ class FarmingDroneEngine {
         return {
           ok: false,
           reason: "DRONE_BROKEN",
-          message: "Drone mengalami kerusakan mekanis (durabilitas 0/220). Lakukan servis perbaikan terlebih dahulu!",
+          message:
+            "Drone mengalami kerusakan mekanis (durabilitas 0/220). Lakukan servis perbaikan terlebih dahulu!",
         };
       }
 
@@ -166,22 +197,30 @@ class FarmingDroneEngine {
         return {
           ok: false,
           reason: "BATTERY_DEPLETED",
-          message: "Daya baterai drone tidak mencukupi (butuh minimal 5%). Harap isi ulang daya terlebih dahulu!",
+          message:
+            "Daya baterai drone tidak mencukupi (butuh minimal 5%). Harap isi ulang daya terlebih dahulu!",
         };
       }
 
       const gh = status.greenhouse;
       if (!gh || !Array.isArray(gh.slots)) {
-        return { ok: false, reason: "NO_GREENHOUSE", message: "Fasilitas kebun hidroponik belum terdaftar." };
+        return {
+          ok: false,
+          reason: "NO_GREENHOUSE",
+          message: "Fasilitas kebun hidroponik belum terdaftar.",
+        };
       }
 
-      const drySlots = gh.slots.filter((s) => !s.isEmpty && (s.moisture === undefined || s.moisture < 100));
+      const drySlots = gh.slots.filter(
+        (s) => !s.isEmpty && (s.moisture === undefined || s.moisture < 100),
+      );
       if (drySlots.length === 0) {
         return {
           ok: true,
           wateredCount: 0,
           reason: "NO_SLOTS_NEED_WATER",
-          message: "Seluruh petak tanaman hidroponik sudah memiliki kelembaban optimal 100%.",
+          message:
+            "Seluruh petak tanaman hidroponik sudah memiliki kelembaban optimal 100%.",
         };
       }
 
@@ -191,7 +230,8 @@ class FarmingDroneEngine {
       const wateredIndices = new Set();
 
       for (const slot of drySlots) {
-        if (currentBattery < WATER_BATTERY_COST || currentDurability <= 0) break;
+        if (currentBattery < WATER_BATTERY_COST || currentDurability <= 0)
+          break;
         currentBattery -= WATER_BATTERY_COST;
         currentDurability -= WATER_DURABILITY_COST;
         wateredIndices.add(slot.slotIndex);
@@ -217,18 +257,25 @@ class FarmingDroneEngine {
         };
       });
 
-      await UserGreenhouse.update({ slots: updatedRawSlots }, { where: { userId } });
+      await UserGreenhouse.update(
+        { slots: updatedRawSlots },
+        { where: { userId } },
+      );
 
-      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (state) => {
-        const next = state && typeof state === "object" ? { ...state } : {};
-        next.farming_drone = {
-          ...(next.farming_drone || drone),
-          battery: currentBattery,
-          durability: currentDurability,
-          lastWaterAt: new Date().toISOString(),
-        };
-        return next;
-      });
+      await cacheManager.mutateUserSurvivalJson(
+        userId,
+        "rpg_state",
+        (state) => {
+          const next = state && typeof state === "object" ? { ...state } : {};
+          next.farming_drone = {
+            ...(next.farming_drone || drone),
+            battery: currentBattery,
+            durability: currentDurability,
+            lastWaterAt: new Date().toISOString(),
+          };
+          return next;
+        },
+      );
 
       return {
         ok: true,
@@ -256,7 +303,8 @@ class FarmingDroneEngine {
         return {
           ok: false,
           reason: "DRONE_BROKEN",
-          message: "Drone mengalami kerusakan mekanis (durabilitas 0/220). Lakukan servis perbaikan terlebih dahulu!",
+          message:
+            "Drone mengalami kerusakan mekanis (durabilitas 0/220). Lakukan servis perbaikan terlebih dahulu!",
         };
       }
 
@@ -264,16 +312,23 @@ class FarmingDroneEngine {
         return {
           ok: false,
           reason: "BATTERY_DEPLETED",
-          message: "Daya baterai drone tidak mencukupi untuk memanen (butuh minimal 8%). Harap isi ulang daya terlebih dahulu!",
+          message:
+            "Daya baterai drone tidak mencukupi untuk memanen (butuh minimal 8%). Harap isi ulang daya terlebih dahulu!",
         };
       }
 
       const gh = status.greenhouse;
       if (!gh || !Array.isArray(gh.slots)) {
-        return { ok: false, reason: "NO_GREENHOUSE", message: "Fasilitas kebun hidroponik belum terdaftar." };
+        return {
+          ok: false,
+          reason: "NO_GREENHOUSE",
+          message: "Fasilitas kebun hidroponik belum terdaftar.",
+        };
       }
 
-      const matureSlots = gh.slots.filter((s) => !s.isEmpty && s.isMature === true);
+      const matureSlots = gh.slots.filter(
+        (s) => !s.isEmpty && s.isMature === true,
+      );
       if (matureSlots.length === 0) {
         return {
           ok: true,
@@ -292,7 +347,8 @@ class FarmingDroneEngine {
       let totalXp = 0;
 
       for (const slot of matureSlots) {
-        if (currentBattery < HARVEST_BATTERY_COST || currentDurability <= 0) break;
+        if (currentBattery < HARVEST_BATTERY_COST || currentDurability <= 0)
+          break;
 
         const yieldData = this.calculateDroneHarvestYield(
           slot.seed,
@@ -328,7 +384,11 @@ class FarmingDroneEngine {
 
       // Tambahkan perolehan koin ekonomi secara atomik
       if (totalCoins > 0) {
-        await cacheManager.incrementUserProfile(userId, "economy_wallet", totalCoins);
+        await cacheManager.incrementUserProfile(
+          userId,
+          "economy_wallet",
+          totalCoins,
+        );
       }
 
       // Tambahkan Season Pass XP jika ada
@@ -341,7 +401,13 @@ class FarmingDroneEngine {
 
       const updatedRawSlots = gh.slots.map((s) => {
         if (harvestedIndices.has(s.slotIndex)) {
-          return { slotIndex: s.slotIndex, seedId: null, plantedAt: null, moisture: 100, isFertilized: false };
+          return {
+            slotIndex: s.slotIndex,
+            seedId: null,
+            plantedAt: null,
+            moisture: 100,
+            isFertilized: false,
+          };
         }
         return {
           slotIndex: s.slotIndex,
@@ -352,19 +418,29 @@ class FarmingDroneEngine {
         };
       });
 
-      await UserGreenhouse.increment("totalHarvests", { by: harvestedCount, where: { userId } });
-      await UserGreenhouse.update({ slots: updatedRawSlots }, { where: { userId } });
-
-      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (state) => {
-        const next = state && typeof state === "object" ? { ...state } : {};
-        next.farming_drone = {
-          ...(next.farming_drone || drone),
-          battery: currentBattery,
-          durability: currentDurability,
-          lastHarvestAt: new Date().toISOString(),
-        };
-        return next;
+      await UserGreenhouse.increment("totalHarvests", {
+        by: harvestedCount,
+        where: { userId },
       });
+      await UserGreenhouse.update(
+        { slots: updatedRawSlots },
+        { where: { userId } },
+      );
+
+      await cacheManager.mutateUserSurvivalJson(
+        userId,
+        "rpg_state",
+        (state) => {
+          const next = state && typeof state === "object" ? { ...state } : {};
+          next.farming_drone = {
+            ...(next.farming_drone || drone),
+            battery: currentBattery,
+            durability: currentDurability,
+            lastHarvestAt: new Date().toISOString(),
+          };
+          return next;
+        },
+      );
 
       return {
         ok: true,
@@ -395,11 +471,15 @@ class FarmingDroneEngine {
         return {
           ok: false,
           reason: "DRONE_BROKEN",
-          message: "Drone mengalami kerusakan struktural (0/220). Lakukan servis perbaikan terlebih dahulu!",
+          message:
+            "Drone mengalami kerusakan struktural (0/220). Lakukan servis perbaikan terlebih dahulu!",
         };
       }
 
-      if (drone.battery < WATER_BATTERY_COST && drone.battery < HARVEST_BATTERY_COST) {
+      if (
+        drone.battery < WATER_BATTERY_COST &&
+        drone.battery < HARVEST_BATTERY_COST
+      ) {
         return {
           ok: false,
           reason: "BATTERY_DEPLETED",
@@ -409,7 +489,11 @@ class FarmingDroneEngine {
 
       const gh = status.greenhouse;
       if (!gh || !Array.isArray(gh.slots)) {
-        return { ok: false, reason: "NO_GREENHOUSE", message: "Fasilitas kebun hidroponik belum terdaftar." };
+        return {
+          ok: false,
+          reason: "NO_GREENHOUSE",
+          message: "Fasilitas kebun hidroponik belum terdaftar.",
+        };
       }
 
       let currentBattery = drone.battery;
@@ -423,9 +507,12 @@ class FarmingDroneEngine {
       let totalXp = 0;
 
       // 1. Panen tanaman matang terlebih dahulu
-      const matureSlots = gh.slots.filter((s) => !s.isEmpty && s.isMature === true);
+      const matureSlots = gh.slots.filter(
+        (s) => !s.isEmpty && s.isMature === true,
+      );
       for (const slot of matureSlots) {
-        if (currentBattery < HARVEST_BATTERY_COST || currentDurability <= 0) break;
+        if (currentBattery < HARVEST_BATTERY_COST || currentDurability <= 0)
+          break;
 
         const yieldData = this.calculateDroneHarvestYield(
           slot.seed,
@@ -450,10 +537,14 @@ class FarmingDroneEngine {
 
       // 2. Siram petak yang masih tertanam dan butuh air
       const drySlots = gh.slots.filter(
-        (s) => !s.isEmpty && !harvestedIndices.has(s.slotIndex) && (s.moisture === undefined || s.moisture < 100),
+        (s) =>
+          !s.isEmpty &&
+          !harvestedIndices.has(s.slotIndex) &&
+          (s.moisture === undefined || s.moisture < 100),
       );
       for (const slot of drySlots) {
-        if (currentBattery < WATER_BATTERY_COST || currentDurability <= 0) break;
+        if (currentBattery < WATER_BATTERY_COST || currentDurability <= 0)
+          break;
         currentBattery -= WATER_BATTERY_COST;
         currentDurability -= WATER_DURABILITY_COST;
         wateredIndices.add(slot.slotIndex);
@@ -467,7 +558,11 @@ class FarmingDroneEngine {
 
       // Berikan koin jika ada
       if (totalCoins > 0) {
-        await cacheManager.incrementUserProfile(userId, "economy_wallet", totalCoins);
+        await cacheManager.incrementUserProfile(
+          userId,
+          "economy_wallet",
+          totalCoins,
+        );
       }
 
       // Season XP
@@ -483,7 +578,13 @@ class FarmingDroneEngine {
       // Perbarui slot kebun
       const updatedRawSlots = gh.slots.map((s) => {
         if (harvestedIndices.has(s.slotIndex)) {
-          return { slotIndex: s.slotIndex, seedId: null, plantedAt: null, moisture: 100, isFertilized: false };
+          return {
+            slotIndex: s.slotIndex,
+            seedId: null,
+            plantedAt: null,
+            moisture: 100,
+            isFertilized: false,
+          };
         }
         if (wateredIndices.has(s.slotIndex)) {
           return {
@@ -504,21 +605,31 @@ class FarmingDroneEngine {
       });
 
       if (harvestedCount > 0) {
-        await UserGreenhouse.increment("totalHarvests", { by: harvestedCount, where: { userId } });
+        await UserGreenhouse.increment("totalHarvests", {
+          by: harvestedCount,
+          where: { userId },
+        });
       }
-      await UserGreenhouse.update({ slots: updatedRawSlots }, { where: { userId } });
+      await UserGreenhouse.update(
+        { slots: updatedRawSlots },
+        { where: { userId } },
+      );
 
       const nowIso = new Date().toISOString();
-      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (state) => {
-        const next = state && typeof state === "object" ? { ...state } : {};
-        next.farming_drone = {
-          ...(next.farming_drone || drone),
-          battery: currentBattery,
-          durability: currentDurability,
-          lastSweepAt: nowIso,
-        };
-        return next;
-      });
+      await cacheManager.mutateUserSurvivalJson(
+        userId,
+        "rpg_state",
+        (state) => {
+          const next = state && typeof state === "object" ? { ...state } : {};
+          next.farming_drone = {
+            ...(next.farming_drone || drone),
+            battery: currentBattery,
+            durability: currentDurability,
+            lastSweepAt: nowIso,
+          };
+          return next;
+        },
+      );
 
       return {
         ok: true,
@@ -528,8 +639,12 @@ class FarmingDroneEngine {
           itemsHarvested: harvestItems,
           totalXp,
           totalCoins,
-          batteryUsed: (wateredCount * WATER_BATTERY_COST) + (harvestedCount * HARVEST_BATTERY_COST),
-          durabilityUsed: (wateredCount * WATER_DURABILITY_COST) + (harvestedCount * HARVEST_DURABILITY_COST),
+          batteryUsed:
+            wateredCount * WATER_BATTERY_COST +
+            harvestedCount * HARVEST_BATTERY_COST,
+          durabilityUsed:
+            wateredCount * WATER_DURABILITY_COST +
+            harvestedCount * HARVEST_DURABILITY_COST,
           drone: {
             id: drone.id,
             name: drone.name,
@@ -567,18 +682,28 @@ class FarmingDroneEngine {
       let costInfo = 0;
 
       if (method === "fuel") {
-        const takeRes = await inventoryHelper.takeItemsAtomic(userId, [{ id: "coal_lump", amount: 1 }]);
+        const takeRes = await inventoryHelper.takeItemsAtomic(userId, [
+          { id: "coal_lump", amount: 1 },
+        ]);
         if (!takeRes.ok) {
           return {
             ok: false,
             reason: "NO_FUEL",
-            message: "Bahan bakar Arang Batok (coal_lump) tidak mencukupi di ranselmu!",
+            message:
+              "Bahan bakar Arang Batok (coal_lump) tidak mencukupi di ranselmu!",
           };
         }
-        newBattery = Math.min(MAX_BATTERY, drone.battery + RECHARGE_COAL_BATTERY);
+        newBattery = Math.min(
+          MAX_BATTERY,
+          drone.battery + RECHARGE_COAL_BATTERY,
+        );
         costInfo = 1;
       } else {
-        const debit = await cacheManager.debitUserSurvival(userId, "starFragments", RECHARGE_NSF_COST);
+        const debit = await cacheManager.debitUserSurvival(
+          userId,
+          "starFragments",
+          RECHARGE_NSF_COST,
+        );
         if (!debit.ok) {
           return {
             ok: false,
@@ -587,21 +712,30 @@ class FarmingDroneEngine {
           };
         }
         await recyclingPoolEngine.allocateSinkFunds(RECHARGE_NSF_COST);
-        await recyclingPoolEngine.awardLotteryTickets(userId, RECHARGE_NSF_COST);
+        await recyclingPoolEngine.awardLotteryTickets(
+          userId,
+          RECHARGE_NSF_COST,
+        );
         newBattery = MAX_BATTERY;
         costInfo = RECHARGE_NSF_COST;
       }
 
-      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (state) => {
-        const next = state && typeof state === "object" ? { ...state } : {};
-        next.farming_drone = {
-          ...(next.farming_drone || drone),
-          battery: newBattery,
-        };
-        return next;
-      });
+      await cacheManager.mutateUserSurvivalJson(
+        userId,
+        "rpg_state",
+        (state) => {
+          const next = state && typeof state === "object" ? { ...state } : {};
+          next.farming_drone = {
+            ...(next.farming_drone || drone),
+            battery: newBattery,
+          };
+          return next;
+        },
+      );
 
-      logger.info(`[FarmingDrone] User ${userId} cas baterai drone via ${method} -> ${newBattery}%`);
+      logger.info(
+        `[FarmingDrone] User ${userId} cas baterai drone via ${method} -> ${newBattery}%`,
+      );
 
       return {
         ok: true,
@@ -626,11 +760,16 @@ class FarmingDroneEngine {
         return {
           ok: false,
           reason: "ALREADY_REPAIRED",
-          message: "Drone masih dalam kondisi prima (220/220), tidak memerlukan servis perbaikan!",
+          message:
+            "Drone masih dalam kondisi prima (220/220), tidak memerlukan servis perbaikan!",
         };
       }
 
-      const debit = await cacheManager.debitUserSurvival(userId, "starFragments", REPAIR_NSF_COST);
+      const debit = await cacheManager.debitUserSurvival(
+        userId,
+        "starFragments",
+        REPAIR_NSF_COST,
+      );
       if (!debit.ok) {
         return {
           ok: false,
@@ -642,16 +781,22 @@ class FarmingDroneEngine {
       await recyclingPoolEngine.allocateSinkFunds(REPAIR_NSF_COST);
       await recyclingPoolEngine.awardLotteryTickets(userId, REPAIR_NSF_COST);
 
-      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (state) => {
-        const next = state && typeof state === "object" ? { ...state } : {};
-        next.farming_drone = {
-          ...(next.farming_drone || drone),
-          durability: MAX_DURABILITY,
-        };
-        return next;
-      });
+      await cacheManager.mutateUserSurvivalJson(
+        userId,
+        "rpg_state",
+        (state) => {
+          const next = state && typeof state === "object" ? { ...state } : {};
+          next.farming_drone = {
+            ...(next.farming_drone || drone),
+            durability: MAX_DURABILITY,
+          };
+          return next;
+        },
+      );
 
-      logger.info(`[FarmingDrone] User ${userId} perbaiki drone -> ${MAX_DURABILITY}/${MAX_DURABILITY}`);
+      logger.info(
+        `[FarmingDrone] User ${userId} perbaiki drone -> ${MAX_DURABILITY}/${MAX_DURABILITY}`,
+      );
 
       return {
         ok: true,
@@ -672,14 +817,18 @@ class FarmingDroneEngine {
       const status = await this.getDroneStatus(userId);
       const isDocked = Boolean(dock);
 
-      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (state) => {
-        const next = state && typeof state === "object" ? { ...state } : {};
-        next.farming_drone = {
-          ...(next.farming_drone || status.drone),
-          isDocked,
-        };
-        return next;
-      });
+      await cacheManager.mutateUserSurvivalJson(
+        userId,
+        "rpg_state",
+        (state) => {
+          const next = state && typeof state === "object" ? { ...state } : {};
+          next.farming_drone = {
+            ...(next.farming_drone || status.drone),
+            isDocked,
+          };
+          return next;
+        },
+      );
 
       return {
         ok: true,

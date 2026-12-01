@@ -1,4 +1,4 @@
-import { scene } from 'video-demo/scene';
+import { scene } from "video-demo/scene";
 
 /**
  * The first thing to film, and the only scene that ships with the template.
@@ -31,17 +31,17 @@ import { scene } from 'video-demo/scene';
  * changing anything in `demo.config.ts`.
  */
 scene(
-  'smoke',
+  "smoke",
   {
-    title: 'It films',
+    title: "It films",
     blurb:
-      'The app, pinned and mocked, with the capture and the clock working.',
+      "The app, pinned and mocked, with the capture and the clock working.",
   },
   async ({ actor, shot }) => {
     await actor.beat(400);
     await actor.say(
-      'This is the app, filmed from a pinned build against mocked data.'
+      "This is the app, filmed from a pinned build against mocked data.",
     );
     await shot();
-  }
+  },
 );

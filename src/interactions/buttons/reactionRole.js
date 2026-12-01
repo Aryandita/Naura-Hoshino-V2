@@ -18,7 +18,8 @@ module.exports = [
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Khusus Server",
-            errorMessage: "Tombol role ini hanya dapat digunakan di dalam server.",
+            errorMessage:
+              "Tombol role ini hanya dapat digunakan di dalam server.",
           }),
         );
       }
@@ -64,13 +65,16 @@ module.exports = [
 
       const member =
         interaction.member ||
-        (await interaction.guild.members.fetch(interaction.user.id).catch(() => null));
+        (await interaction.guild.members
+          .fetch(interaction.user.id)
+          .catch(() => null));
 
       if (!member) {
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Gagal Membaca Profil",
-            errorMessage: "Naura gagal memuat data keanggotaanmu di server ini.",
+            errorMessage:
+              "Naura gagal memuat data keanggotaanmu di server ini.",
           }),
         );
       }

@@ -98,7 +98,11 @@ async function sendPushNotification(sub, notificationPayload = {}) {
   const subscription = sub?.subscription || sub;
   const endpoint = subscription?.endpoint;
 
-  if (!endpoint || typeof endpoint !== "string" || !endpoint.startsWith("https://")) {
+  if (
+    !endpoint ||
+    typeof endpoint !== "string" ||
+    !endpoint.startsWith("https://")
+  ) {
     return { success: false, error: "Invalid subscription endpoint" };
   }
 
@@ -117,9 +121,10 @@ async function sendPushNotification(sub, notificationPayload = {}) {
       headers["Authorization"] = `vapid t=${token}, k=${vapidKey}`;
     }
 
-    const bodyString = typeof notificationPayload === "string"
-      ? notificationPayload
-      : JSON.stringify(notificationPayload);
+    const bodyString =
+      typeof notificationPayload === "string"
+        ? notificationPayload
+        : JSON.stringify(notificationPayload);
 
     // Kirim request ke endpoint FCM / WebPush Browser
     const res = await globalThis.fetch(endpoint, {
@@ -190,7 +195,12 @@ async function broadcastPush(payload) {
  * @param {string} [params.location='Lembah Bintang']
  * @param {number} [params.rewardNsf=5000]
  */
-async function notifyWorldBossSpawn({ bossName = "Dragon of The Abyss", level = 1, location = "Lembah Bintang", rewardNsf = 5000 } = {}) {
+async function notifyWorldBossSpawn({
+  bossName = "Dragon of The Abyss",
+  level = 1,
+  location = "Lembah Bintang",
+  rewardNsf = 5000,
+} = {}) {
   const payload = {
     title: "⚔️ World Boss Telah Bangkit!",
     body: `${bossName} (Lv. ${level}) muncul di ${location}! Taklukkan bersama klanmu untuk merebut +${rewardNsf.toLocaleString("id-ID")} NSF!`,
@@ -215,7 +225,10 @@ async function notifyWorldBossSpawn({ bossName = "Dragon of The Abyss", level = 
  * @param {string} [params.date]
  * @param {number} [params.streakBonusPercent=25]
  */
-async function notifyDailyReset({ date = new Date().toISOString().split("T")[0], streakBonusPercent = 25 } = {}) {
+async function notifyDailyReset({
+  date = new Date().toISOString().split("T")[0],
+  streakBonusPercent = 25,
+} = {}) {
   const payload = {
     title: "🌅 Reset Harian Naura Wilds!",
     body: `Misi harian baru & jatah energi telah diperbarui! Selesaikan quest hari ini untuk menjaga bonus streak +${streakBonusPercent}% NSF!`,

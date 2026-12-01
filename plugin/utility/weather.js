@@ -17,7 +17,10 @@ const {
   disableContainerV2,
 } = require("../../src/utils/NauraContainerBuilder");
 const axios = require("axios");
-const { getOrCreateBreaker, CircuitBreakerOpenError } = require("../../src/utils/circuitBreaker");
+const {
+  getOrCreateBreaker,
+  CircuitBreakerOpenError,
+} = require("../../src/utils/circuitBreaker");
 const { ApiResponseCache } = require("../../src/utils/apiResponseCache");
 
 const openMeteoBreaker = getOrCreateBreaker("weather-openmeteo", {
@@ -32,10 +35,38 @@ const wttrInBreaker = getOrCreateBreaker("weather-wttrin", {
   halfOpenMaxAttempts: 3,
 });
 
-function truncateLocation(str){const t=String(str||"").trim();if(t.length<=50)return t;return t.slice(0,47)+"...";}
-const weatherLocale={id:{today:"Hari Ini",tomorrow:"Besok",day_after:"Lusa",day_3:"Hari ke-3",today_forecast:"Hari Ini (Prakiraan)"},en:{today:"Today",tomorrow:"Tomorrow",day_after:"Day After",day_3:"Day 3",today_forecast:"Today (Forecast)"}};
-function langFor(interaction){const l=(interaction&&interaction.localeLang)||(interaction&&interaction.guild&&interaction.guild.preferredLocale)||(interaction&&interaction.locale)||"id";return String(l).toLowerCase().startsWith("en")?"en":"id";}
-function weatherLocaleFor(interaction){return weatherLocale[langFor(interaction)]||weatherLocale.id;}
+function truncateLocation(str) {
+  const t = String(str || "").trim();
+  if (t.length <= 50) return t;
+  return t.slice(0, 47) + "...";
+}
+const weatherLocale = {
+  id: {
+    today: "Hari Ini",
+    tomorrow: "Besok",
+    day_after: "Lusa",
+    day_3: "Hari ke-3",
+    today_forecast: "Hari Ini (Prakiraan)",
+  },
+  en: {
+    today: "Today",
+    tomorrow: "Tomorrow",
+    day_after: "Day After",
+    day_3: "Day 3",
+    today_forecast: "Today (Forecast)",
+  },
+};
+function langFor(interaction) {
+  const l =
+    (interaction && interaction.localeLang) ||
+    (interaction && interaction.guild && interaction.guild.preferredLocale) ||
+    (interaction && interaction.locale) ||
+    "id";
+  return String(l).toLowerCase().startsWith("en") ? "en" : "id";
+}
+function weatherLocaleFor(interaction) {
+  return weatherLocale[langFor(interaction)] || weatherLocale.id;
+}
 const weatherCache = new ApiResponseCache({ ttl: 600000, maxSize: 100 });
 const geoCache = new ApiResponseCache({ ttl: 86400000, maxSize: 200 });
 
@@ -205,7 +236,8 @@ async function fetchFromOpenMeteo(city) {
         code: data.current.weather_code,
         isDay: data.current.is_day !== 0,
         uvIndex: data.daily?.uv_index_max?.[0] ?? 5.5,
-        precipitationProbability: data.daily?.precipitation_probability_max?.[0] ?? 20,
+        precipitationProbability:
+          data.daily?.precipitation_probability_max?.[0] ?? 20,
       },
       daily: {
         time: data.daily.time,
@@ -227,7 +259,12 @@ async function fetchFromWttrIn(city) {
   return wttrInBreaker.execute(async () => {
     const res = await axios.get(
       `https://wttr.in/${encodeURIComponent(city)}?format=j1`,
-      { timeout: 5000, headers: { "User-Agent": "NauraHoshinoBot/2.5 (Discord Utility Bot; weather)" } },
+      {
+        timeout: 5000,
+        headers: {
+          "User-Agent": "NauraHoshinoBot/2.5 (Discord Utility Bot; weather)",
+        },
+      },
     );
 
     const data = res.data;
@@ -274,7 +311,7 @@ async function fetchFromWttrIn(city) {
  */
 async function fetchWeatherWaterfall(city) {
   const cacheKey = city.toLowerCase().trim();
-  
+
   const cached = weatherCache.get("weather", { city: cacheKey });
   if (cached) {
     logger.debug(`[Weather] Cache hit for "${city}"`);
@@ -293,7 +330,9 @@ async function fetchWeatherWaterfall(city) {
     if (err instanceof CircuitBreakerOpenError) {
       logger.warn(`[Weather] Open-Meteo circuit OPEN, skipping to wttr.in...`);
     } else {
-      logger.warn(`[Weather] Open-Meteo error (${err.message}), trying wttr.in...`);
+      logger.warn(
+        `[Weather] Open-Meteo error (${err.message}), trying wttr.in...`,
+      );
     }
   }
 
@@ -385,7 +424,8 @@ module.exports = {
         profile.premiumUntil &&
         new Date(profile.premiumUntil) > new Date();
 
-      const _wLocale=weatherLocaleFor(interaction); const buildButtonsRow = (activeDay, disabledAll = false) => {
+      const _wLocale = weatherLocaleFor(interaction);
+      const buildButtonsRow = (activeDay, disabledAll = false) => {
         return new ActionRowBuilder().addComponents(
           new ButtonBuilder()
             .setCustomId("weather_current")
@@ -436,7 +476,7 @@ module.exports = {
           },
         ];
 
-        const _truncCity=truncateLocation(cityName);
+        const _truncCity = truncateLocation(cityName);
         const cardBuffer = await canvasWorkerPool.execute("renderWeatherCard", {
           cityName: _truncCity,
           stateName,
@@ -445,7 +485,8 @@ module.exports = {
           lon,
           current: {
             ...current,
-            conditionName: current.customDesc || getWeatherInfo(current.code).name,
+            conditionName:
+              current.customDesc || getWeatherInfo(current.code).name,
             isDay: current.isDay !== false,
             uvIndex: current.uvIndex ?? 5.5,
           },
@@ -453,10 +494,15 @@ module.exports = {
         });
 
         if (cardBuffer) {
-          weatherAttachment = new AttachmentBuilder(cardBuffer, { name: "weather-card.png" });
+          weatherAttachment = new AttachmentBuilder(cardBuffer, {
+            name: "weather-card.png",
+          });
         }
       } catch (canvasErr) {
-        logger.warn("[Weather] Gagal merender canvas weather card: " + (canvasErr?.message || canvasErr));
+        logger.warn(
+          "[Weather] Gagal merender canvas weather card: " +
+            (canvasErr?.message || canvasErr),
+        );
       }
 
       const buildPayload = (dayIndex, disabledButtons = false) => {
@@ -467,13 +513,14 @@ module.exports = {
           accentColorHex = info.color;
           const condName = current.customDesc || info.name;
           title = `${info.emoji} Cuaca Saat Ini di ${cityName}${stateName}, ${countryName}`;
-          
-          const greeting = current.temp >= 30 
-            ? "Panasss banget hari ini! Jangan lupa minum air putih yang banyak ya!" 
-            : current.temp <= 20 
-              ? "Dingin banget! Pakai jaket tebal biar tidak masuk angin, ya!" 
-              : "Cuacanya nyaman hari ini, cocok buat jalan-jalan!";
-          
+
+          const greeting =
+            current.temp >= 30
+              ? "Panasss banget hari ini! Jangan lupa minum air putih yang banyak ya!"
+              : current.temp <= 20
+                ? "Dingin banget! Pakai jaket tebal biar tidak masuk angin, ya!"
+                : "Cuacanya nyaman hari ini, cocok buat jalan-jalan!";
+
           description = `Kondisi: **${condName}**\nSuhu: **${current.temp}°C** (Terasa seperti ${current.feelsLike}°C)\n\n> ${ui.getEmoji("naura_happy") || "💖"} *${greeting}*${isPremium ? `\n> ${ui.getEmoji("vip") || "💎"} [VIP Telemetry Active]` : ""}`;
 
           fields = [
@@ -633,7 +680,9 @@ module.exports = {
       const isCircuitOpen = error instanceof CircuitBreakerOpenError;
       const errPayload = buildErrorContainerV2({
         interaction,
-        title: isCircuitOpen ? "Server Cuaca Sedang Istirahat" : "Gagal Memproses",
+        title: isCircuitOpen
+          ? "Server Cuaca Sedang Istirahat"
+          : "Gagal Memproses",
         description: isCircuitOpen
           ? `${ui.getEmoji("naura_sleepy") || "😴"} Server cuaca sedang terlalu sibuk dan butuh istirahat sebentar. Coba lagi dalam 1-2 menit ya, Naura tungguin!`
           : `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, terjadi kesalahan saat memproses data cuaca. Jaringan mungkin sedang tidak stabil.\n\n${ui.getEmoji("sparkle") || "✨"} *Coba lagi beberapa saat lagi, Naura yakin akan berhasil!*`,

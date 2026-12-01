@@ -79,23 +79,76 @@ const FILES_TO_INCLUDE = [
 // Ekstensi media, gambar, audio, font, dan file biner berat yang WAJIB DIBUANG
 const BANNED_EXTENSIONS = new Set([
   // Gambar & Grafis
-  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".bmp", ".tiff", ".avif", ".psd", ".ai",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".svg",
+  ".ico",
+  ".bmp",
+  ".tiff",
+  ".avif",
+  ".psd",
+  ".ai",
   // Audio & Efek Suara
-  ".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".wma",
+  ".mp3",
+  ".wav",
+  ".ogg",
+  ".flac",
+  ".m4a",
+  ".aac",
+  ".wma",
   // Video & Animasi
-  ".mp4", ".webm", ".mkv", ".avi", ".mov", ".flv",
+  ".mp4",
+  ".webm",
+  ".mkv",
+  ".avi",
+  ".mov",
+  ".flv",
   // Model 3D & Aset
-  ".glb", ".vrm", ".gltf", ".obj", ".fbx", ".blend", ".dae", ".3ds", ".stl", ".bin",
+  ".glb",
+  ".vrm",
+  ".gltf",
+  ".obj",
+  ".fbx",
+  ".blend",
+  ".dae",
+  ".3ds",
+  ".stl",
+  ".bin",
   // Font
-  ".ttf", ".otf", ".woff", ".woff2", ".eot",
+  ".ttf",
+  ".otf",
+  ".woff",
+  ".woff2",
+  ".eot",
   // Arsip & Executable
-  ".zip", ".tar.gz", ".rar", ".7z", ".exe", ".dll", ".node", ".iso", ".mcworld",
+  ".zip",
+  ".tar.gz",
+  ".rar",
+  ".7z",
+  ".exe",
+  ".dll",
+  ".node",
+  ".iso",
+  ".mcworld",
   // Database lokal
-  ".sqlite", ".sqlite3", ".sqlite-wal", ".sqlite-shm", ".db",
+  ".sqlite",
+  ".sqlite3",
+  ".sqlite-wal",
+  ".sqlite-shm",
+  ".db",
   // Dokumen non-kode
-  ".pdf", ".docx", ".doc", ".xlsx", ".pptx",
+  ".pdf",
+  ".docx",
+  ".doc",
+  ".xlsx",
+  ".pptx",
   // Temporary & Logs
-  ".log", ".tmp", ".bak",
+  ".log",
+  ".tmp",
+  ".bak",
 ]);
 
 // Folder yang isinya murni aset media berat
@@ -117,7 +170,8 @@ function isExcluded(filePath) {
   const ext = path.extname(filePath).toLowerCase();
 
   // 1. Kredensial & Secrets
-  if (base === ".env" || (base.startsWith(".env.") && base !== ".env.example")) return true;
+  if (base === ".env" || (base.startsWith(".env.") && base !== ".env.example"))
+    return true;
   if (base === "mcp_config.json" || base === "mcp.json") return true;
 
   // 2. Folder sistem & dependensi besar
@@ -127,10 +181,12 @@ function isExcluded(filePath) {
   if (rel === ".codegraph" || rel.startsWith(".codegraph/")) return true;
   if (rel === ".vscode" || rel.startsWith(".vscode/")) return true;
   if (rel === ".idea" || rel.startsWith(".idea/")) return true;
-  if (rel === "tmp" || rel.startsWith("tmp/") || rel.startsWith("tmp_")) return true;
+  if (rel === "tmp" || rel.startsWith("tmp/") || rel.startsWith("tmp_"))
+    return true;
   if (rel === "scratch" || rel.startsWith("scratch/")) return true;
   if (rel === "backups" || rel.startsWith("backups/")) return true;
-  if (rel === "testsprite_tests" || rel.startsWith("testsprite_tests/")) return true;
+  if (rel === "testsprite_tests" || rel.startsWith("testsprite_tests/"))
+    return true;
 
   // 3. Folder aset media berat
   for (const bannedDir of BANNED_DIRS) {
@@ -141,13 +197,21 @@ function isExcluded(filePath) {
   if (BANNED_EXTENSIONS.has(ext)) return true;
 
   // 5. Database & log spesifik
-  if (base.endsWith(".sqlite.synced") || base === "errorlog.md" || base === "extracted_strings.json" || base.startsWith("lint_output")) return true;
+  if (
+    base.endsWith(".sqlite.synced") ||
+    base === "errorlog.md" ||
+    base === "extracted_strings.json" ||
+    base.startsWith("lint_output")
+  )
+    return true;
 
   // 6. Batasan ukuran file kode (maksimal 2MB untuk mencegah file data raksasa terselip)
   try {
     const stat = fs.statSync(filePath);
     if (!stat.isDirectory() && stat.size > 2 * 1024 * 1024) {
-      console.log(`  ⚠️  Melewati file besar (>2MB): ${rel} (${(stat.size / (1024 * 1024)).toFixed(2)} MB)`);
+      console.log(
+        `  ⚠️  Melewati file besar (>2MB): ${rel} (${(stat.size / (1024 * 1024)).toFixed(2)} MB)`,
+      );
       return true;
     }
   } catch (_) {}
@@ -217,14 +281,21 @@ function auditStaging(dir) {
       auditStaging(fullPath);
     } else {
       const ext = path.extname(item).toLowerCase();
-      if (item === ".env" || (item.startsWith(".env.") && item !== ".env.example")) {
+      if (
+        item === ".env" ||
+        (item.startsWith(".env.") && item !== ".env.example")
+      ) {
         throw new Error(`BAHAYA: Ditemukan file secret '${item}' di staging!`);
       }
       if (item === "mcp_config.json" || item === "mcp.json") {
-        throw new Error(`BAHAYA: Ditemukan file konfigurasi MCP '${item}' di staging!`);
+        throw new Error(
+          `BAHAYA: Ditemukan file konfigurasi MCP '${item}' di staging!`,
+        );
       }
       if (BANNED_EXTENSIONS.has(ext)) {
-        throw new Error(`TERDETEKSI MEDIA: File '${item}' bertipe media/biner lolos ke staging!`);
+        throw new Error(
+          `TERDETEKSI MEDIA: File '${item}' bertipe media/biner lolos ke staging!`,
+        );
       }
     }
   }
@@ -234,7 +305,9 @@ console.log("  ✅ Audit Lolos: 0 secret, 0 gambar/media, 0 file biner berat.");
 
 // 6. Kompresi menggunakan tar/bsdtar
 const uncompressedMB = (totalBytesCopied / (1024 * 1024)).toFixed(2);
-console.log(`\n🗜️  Mengompresi ${copiedFileCount} file kodingan (${uncompressedMB} MB mentah) menjadi ZIP...`);
+console.log(
+  `\n🗜️  Mengompresi ${copiedFileCount} file kodingan (${uncompressedMB} MB mentah) menjadi ZIP...`,
+);
 try {
   execSync(`tar -a -c -f "${OUTPUT_ZIP}" *`, {
     cwd: STAGING_DIR,
@@ -266,7 +339,9 @@ const sizeMB = (zipStats.size / (1024 * 1024)).toFixed(2);
 console.log("\n==================================================");
 console.log("🎉 PENGARSIPAN ULTRA-RINGAN SELESAI!");
 console.log(`📊 Total File      : ${copiedFileCount} file murni kode`);
-console.log(`📦 Ukuran ZIP Baru : ${sizeMB} MB (${zipStats.size.toLocaleString("id-ID")} bytes)`);
+console.log(
+  `📦 Ukuran ZIP Baru : ${sizeMB} MB (${zipStats.size.toLocaleString("id-ID")} bytes)`,
+);
 console.log(`📁 Lokasi Lokal    : ${OUTPUT_ZIP}`);
 if (gdriveDestination) {
   console.log(`☁️  Lokasi GDrive   : ${gdriveDestination}`);

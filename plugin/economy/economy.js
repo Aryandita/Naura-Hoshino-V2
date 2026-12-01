@@ -30,7 +30,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("analyze")
-        .setDescription("Analisis tren ekonomi server dan rekomendasi balancing"),
+        .setDescription(
+          "Analisis tren ekonomi server dan rekomendasi balancing",
+        ),
     ),
 
   // ============================================================================
