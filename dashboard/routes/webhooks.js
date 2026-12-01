@@ -178,6 +178,9 @@ module.exports = (client) => {
   );
 
   const port = env.WEBHOOK_PORT || 3071;
+  // Dashboard juga memasang semua rute webhook pada listener utamanya.
+  if (port === env.DASHBOARD_PORT) return app;
+
   try {
     const server = app.listen(port, () => {
       logger.info(`[WEBHOOK] Server webhook berjalan di port ${port}`);

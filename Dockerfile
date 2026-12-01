@@ -43,7 +43,7 @@ COPY --from=builder /app/AGENTS.md ./AGENTS.md
 ENV NODE_ENV=production
 
 # Expose Dashboard Port
-EXPOSE 3070
+EXPOSE 3000
 
 # Define the run command which includes migrations
 CMD ["npm", "start"]

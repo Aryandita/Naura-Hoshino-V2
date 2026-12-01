@@ -5,9 +5,8 @@ import { fileURLToPath } from "url";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 
-// Target backend Express saat dev. Selaras dengan env.DASHBOARD_PORT
-// (default 3070) yang dibaca dashboard/server.js.
-const apiTarget = process.env.VITE_API_TARGET || "http://localhost:3070";
+// Target backend Express saat mengembangkan dashboard secara lokal.
+const apiTarget = process.env.VITE_API_TARGET || "http://localhost:3000";
 
 export default defineConfig({
   root: ".",

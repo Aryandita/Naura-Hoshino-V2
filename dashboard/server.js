@@ -99,8 +99,6 @@ module.exports = (containerOrClient) => {
   // 3. Server web utama
   // ==================================================================
   const webApp = express();
-  // Baca port dari env.DASHBOARD_PORT (didahulukan) → PORT (Pterodactyl) → fallback 3000
-  // Ini menghormati konfigurasi panel Pterodactyl tanpa override manual.
   const webPort = env.DASHBOARD_PORT;
 
   // Percayai proxy reverse (Cloud Run, Nginx, Pterodactyl) untuk IP header X-Forwarded-For

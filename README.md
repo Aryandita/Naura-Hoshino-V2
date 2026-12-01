@@ -176,7 +176,7 @@ Kredensial disimpan di file `.env` dan diakses melalui [`src/config/env.js`](src
 - **Database**: `DATABASE_URL` / `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `MONGO_URI`, `REDIS_URL`.
 - **Audio & Musik**: `LAVALINK_HOST`, `LAVALINK_PORT`, `LAVALINK_PASSWORD`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`.
 - **AI & TTS**: `GEMINI_API_KEY`, `FISH_AUDIO_API_KEY`, `FISH_AUDIO_VOICE_ID`, `AI_DJ_ENABLED`.
-- **Web Dashboard**: `PORT` (default: 3070), `SESSION_SECRET`, `DISCORD_CLIENT_SECRET`, `DISCORD_CALLBACK_URL`.
+- **Web Dashboard** memakai `SERVER_PORT` atau `PORT` dari hosting, dengan port lokal 3000 sebagai cadangan. Konfigurasi login memakai `SESSION_SECRET`, `DISCORD_CLIENT_SECRET`, dan `DISCORD_CALLBACK_URL`.
 
 ---
 

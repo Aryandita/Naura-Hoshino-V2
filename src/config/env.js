@@ -1,8 +1,12 @@
+const { SERVER_PORT: allocatedServerPort, PORT: allocatedPort } = process.env;
 const isolatedTests =
   process.env.NODE_ENV === "test" && process.env.NAURA_ISOLATED_TESTS === "1";
 if (!isolatedTests) {
   try {
     process.loadEnvFile();
+    // Shard mewarisi environment induk. Singkirkan port yang hanya berasal dari .env.
+    if (allocatedServerPort === undefined) delete process.env.SERVER_PORT;
+    if (allocatedPort === undefined) delete process.env.PORT;
   } catch {
     // .env bersifat opsional bila hosting sudah menyediakan konfigurasi.
   }
@@ -21,6 +25,13 @@ const cleanEnv = (val) => {
     return "";
   }
   return cleaned;
+};
+
+const readPort = (value) => {
+  const raw = cleanEnv(value);
+  if (!/^\d+$/.test(raw ?? "")) return undefined;
+  const port = Number(raw);
+  return port > 0 && port <= 65535 ? port : undefined;
 };
 
 // ShardingManager discord.js mengisi SHARDS pada setiap proses anak berisi array
@@ -259,9 +270,8 @@ const env = {
   ),
   TOPGG_TOKEN: cleanEnv(process.env.TOPGG_TOKEN || process.env.TOP_GG_TOKEN),
 
-  // WEB DASHBOARD & PORTS (Dynamic Pterodactyl Resolution)
-  DASHBOARD_PORT:
-    parseInt(process.env.DASHBOARD_PORT || process.env.SERVER_PORT) || 3000,
+  // WEB DASHBOARD & PORTS
+  DASHBOARD_PORT: readPort(allocatedServerPort) ?? readPort(allocatedPort) ?? 3000,
   DASHBOARD_ORIGIN: cleanEnv(process.env.DASHBOARD_ORIGIN) || "",
   WEBHOOK_PORT: parseInt(process.env.WEBHOOK_PORT) || 3071,
   SESSION_SECRET: cleanEnv(process.env.SESSION_SECRET),

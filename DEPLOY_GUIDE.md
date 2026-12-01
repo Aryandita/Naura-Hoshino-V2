@@ -47,9 +47,9 @@ Pastikan server Pterodactyl Anda memenuhi konfigurasi berikut:
      - `REDIS_URL`: URL Redis server (kosongkan jika menggunakan memori fallback bawaan)
    - **Audio Lavalink v4:**
      - `LAVALINK_HOST`, `LAVALINK_PORT`, `LAVALINK_PASSWORD`
-   - **Web Dashboard Port:**
-     - `DASHBOARD_PORT`: Sesuaikan dengan port yang dialokasikan oleh panel Pterodactyl pada tab **Network / Allocations**.
 3. Simpan perubahan file `.env`.
+
+Dashboard memakai `SERVER_PORT` dari alokasi utama Pterodactyl, lalu `PORT` pada hosting lain. Saat keduanya kosong, dashboard memakai port lokal 3000. Port dashboard tidak perlu ditulis di `.env`. Entri lama `DASHBOARD_PORT` diabaikan.
 
 ### Langkah 3: Konfigurasi Startup di Panel
 1. Buka tab **Startup** di menu panel sebelah kiri.
