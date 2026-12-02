@@ -1,10 +1,11 @@
 // Optimizer untuk definisi SlashCommandBuilder Naura Wilds.
-// Memotong payload JSON agar selalu berada di bawah batas ketat Discord API (8000 bytes)
+// Membatasi karakter definisi command sesuai batas Discord API (8000 karakter)
 // tanpa mengurangi fitur pengguna dengan mengalihkan choices besar ke autocomplete dinamis.
 
-// Discord menolak command yang payload JSON-nya >= 8000 bytes.
-// Kita terapkan budget ketat 6000 bytes agar selalu aman di bawah batas Discord.
-const PAYLOAD_BUDGET = 6000;
+// Sisakan margin untuk batas karakter command Discord. Kita sisakan
+// margin karena pre-flight check di CommandHandler memakai angka yang sama.
+const PAYLOAD_BUDGET = 7800;
+const countCommandCharacters = require("../../utils/commandCharacterCount");
 
 /**
  * Terapkan pemotongan deskripsi + pemindahan choices ke autocomplete pada
@@ -16,7 +17,12 @@ const PAYLOAD_BUDGET = 6000;
  * @param {number} maxChoiceNameLength - Panjang maksimum nama choice.
  * @returns {{ json: object, choicesRegistry: Map<string, Array> }}
  */
-function optimizeJson(rawJson, keepChoicesLimit, maxDescLength, maxChoiceNameLength) {
+function optimizeJson(
+  rawJson,
+  keepChoicesLimit,
+  maxDescLength,
+  maxChoiceNameLength,
+) {
   const choicesRegistry = new Map();
   const optimizedJson = JSON.parse(JSON.stringify(rawJson));
 
@@ -38,7 +44,8 @@ function optimizeJson(rawJson, keepChoicesLimit, maxDescLength, maxChoiceNameLen
         } else {
           for (const choice of opt.choices) {
             if (choice.name && choice.name.length > maxChoiceNameLength) {
-              choice.name = choice.name.slice(0, maxChoiceNameLength - 3) + "...";
+              choice.name =
+                choice.name.slice(0, maxChoiceNameLength - 3) + "...";
             }
           }
         }
@@ -63,7 +70,7 @@ function optimizeJson(rawJson, keepChoicesLimit, maxDescLength, maxChoiceNameLen
  * maxDescLength diperlakukan sebagai titik awal, bukan harga mati: bila
  * hasilnya masih melebihi budget, panjang deskripsi diturunkan bertahap
  * sampai muat. Ini mencegah terulangnya kasus di mana penambahan subcommand
- * baru diam-diam mendorong /survival melewati 8000 bytes.
+ * baru diam-diam mendorong /survival melewati 8000 karakter.
  *
  * @param {object} builder - Instance SlashCommandBuilder.
  * @param {number} [keepChoicesLimit=0] - Choices di bawah jumlah ini tetap inline.
@@ -71,7 +78,12 @@ function optimizeJson(rawJson, keepChoicesLimit, maxDescLength, maxChoiceNameLen
  * @param {number} [maxChoiceNameLength=40] - Panjang maksimum nama choice.
  * @returns {{ data: object, choicesRegistry: Map, handleDynamicAutocomplete: Function }}
  */
-function optimizeCommandBuilder(builder, keepChoicesLimit = 0, maxDescLength = 38, maxChoiceNameLength = 40) {
+function optimizeCommandBuilder(
+  builder,
+  keepChoicesLimit = 0,
+  maxDescLength = 38,
+  maxChoiceNameLength = 40,
+) {
   // Snapshot diambil SEKALI di awal. runOptimize menimpa builder.toJSON(),
   // jadi membaca ulang dari builder pada percobaan berikutnya akan
   // menghasilkan JSON yang sudah terpotong dan ladder jadi tidak berguna.
@@ -87,9 +99,14 @@ function optimizeCommandBuilder(builder, keepChoicesLimit = 0, maxDescLength = 3
 
   let chosen = null;
   for (const descLen of descLadder) {
-    chosen = optimizeJson(rawJson, keepChoicesLimit, descLen, maxChoiceNameLength);
+    chosen = optimizeJson(
+      rawJson,
+      keepChoicesLimit,
+      descLen,
+      maxChoiceNameLength,
+    );
     chosen.descLength = descLen;
-    chosen.size = JSON.stringify(chosen.json).length;
+    chosen.size = countCommandCharacters(chosen.json);
     if (chosen.size < PAYLOAD_BUDGET) break;
   }
 
@@ -100,8 +117,8 @@ function optimizeCommandBuilder(builder, keepChoicesLimit = 0, maxDescLength = 3
     // lolos ke Discord dan gagal di sana: laporkan supaya terlihat di log boot.
     const { logger } = require("../../managers/logger");
     logger.error(
-      `[OPTIMIZER] Payload "/${optimizedJson.name}" masih ${size} bytes setelah deskripsi dipangkas ke ${chosen.descLength} char. ` +
-        `Batas Discord 8000 bytes. Pindahkan sebagian subcommand ke command terpisah.`,
+      `[OPTIMIZER] Payload "/${optimizedJson.name}" masih ${size} karakter setelah deskripsi dipangkas ke ${chosen.descLength} char. ` +
+        `Batas Discord 8000 karakter. Pindahkan sebagian subcommand ke command terpisah.`,
     );
   }
 
@@ -120,7 +137,9 @@ function optimizeCommandBuilder(builder, keepChoicesLimit = 0, maxDescLength = 3
         ? subCommand + "_" + focusedOption.name
         : focusedOption.name;
       const choices =
-        choicesRegistry.get(key) || choicesRegistry.get(focusedOption.name) || [];
+        choicesRegistry.get(key) ||
+        choicesRegistry.get(focusedOption.name) ||
+        [];
 
       const filtered = choices
         .filter((c) => {

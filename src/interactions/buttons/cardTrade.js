@@ -2,6 +2,7 @@
 
 const { MessageFlags } = require("discord.js");
 const redisManager = require("../../managers/redisManager");
+const cacheManager = require("../../managers/cacheManager");
 const UserCard = require("../../models/UserCard");
 const UserSurvival = require("../../models/UserSurvival");
 const {
@@ -44,7 +45,7 @@ module.exports = [
 
       if (interaction.user.id !== trade.targetUserId) {
         return interaction.reply({
-          content: `${ui.getEmoji("error") || "❌"} Anda bukan penerima tawaran barter kartu ini.`,
+          content: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda bukan penerima tawaran barter kartu ini.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -62,6 +63,12 @@ module.exports = [
 
       // Process Accept with Transaction
       try {
+        if (trade.sukamajuCoinsOffer > 0) {
+          await Promise.all([
+            cacheManager.flushUser(trade.initiatorId),
+            cacheManager.flushUser(trade.targetUserId),
+          ]);
+        }
         const t = await sequelize.transaction();
         try {
           // 1. Verify cards
@@ -77,7 +84,7 @@ module.exports = [
           if (!cardA) {
             await t.rollback();
             return interaction.reply({
-              content: `${ui.getEmoji("error") || "❌"} Kartu milik pengirim tawaran sudah tidak tersedia di inventory!`,
+              content: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Kartu milik pengirim tawaran sudah tidak tersedia di inventory!`,
               flags: MessageFlags.Ephemeral,
             });
           }
@@ -96,7 +103,7 @@ module.exports = [
             if (!cardB) {
               await t.rollback();
               return interaction.reply({
-                content: `${ui.getEmoji("error") || "❌"} Kartumu sudah tidak tersedia di inventory!`,
+                content: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Kartumu sudah tidak tersedia di inventory!`,
                 flags: MessageFlags.Ephemeral,
               });
             }
@@ -116,7 +123,7 @@ module.exports = [
             ) {
               await t.rollback();
               return interaction.reply({
-                content: `${ui.getEmoji("error") || "❌"} Saldo Star Fragments pengirim tawaran tidak mencukupi!`,
+                content: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Saldo Star Fragments pengirim tawaran tidak mencukupi!`,
                 flags: MessageFlags.Ephemeral,
               });
             }
@@ -144,12 +151,14 @@ module.exports = [
 
           await t.commit();
           await redisManager.deleteCache(`card:trade:${tradeId}`);
-          await redisManager.deleteCache(`user:survival:${trade.initiatorId}`);
-          await redisManager.deleteCache(`user:survival:${trade.targetUserId}`);
+          await Promise.all([
+            cacheManager.invalidateUserSurvival(trade.initiatorId),
+            cacheManager.invalidateUserSurvival(trade.targetUserId),
+          ]);
 
           const payload = buildContainerV2({
-            title: `${ui.getEmoji("celebrate") || "🎉"} Transaksi Barter Kartu Sukses!`,
-            description: `Selamat! Barter kartu antara <@${trade.initiatorId}> dan <@${trade.targetUserId}> telah selesai dengan aman!\n\n**Pertukaran:**\n- <@${trade.targetUserId}> menerima: **${cardA.characterName}** (\`${cardA.cardCode}\`)${trade.sukamajuCoinsOffer > 0 ? ` + ${ui.getEmoji("star") || "⭐"} **${trade.sukamajuCoinsOffer.toLocaleString()} NSF**` : ""}\n- <@${trade.initiatorId}> menerima: ${cardB ? `**${cardB.characterName}** (\`${cardB.cardCode}\`)` : "*Tanpa kartu tukar*"}`,
+            title: `${ui.getEmoji("celebrate") || `${ui.getEmoji("party") || "🎉"}`} Transaksi Barter Kartu Sukses!`,
+            description: `Selamat! Barter kartu antara <@${trade.initiatorId}> dan <@${trade.targetUserId}> telah selesai dengan aman!\n\n**Pertukaran:**\n- <@${trade.targetUserId}> menerima: **${cardA.characterName}** (\`${cardA.cardCode}\`)${trade.sukamajuCoinsOffer > 0 ? ` + ${ui.getEmoji("star") || `${ui.getEmoji("star") || "⭐"}`} **${trade.sukamajuCoinsOffer.toLocaleString()} NSF**` : ""}\n- <@${trade.initiatorId}> menerima: ${cardB ? `**${cardB.characterName}** (\`${cardB.cardCode}\`)` : "*Tanpa kartu tukar*"}`,
             color: "#10B981",
             footerText: ui.getFooter("utility"),
           });

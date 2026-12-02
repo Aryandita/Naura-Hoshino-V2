@@ -7,13 +7,20 @@
  */
 
 const { logger } = require("../src/managers/logger");
-const redisManager = require("../src/managers/redisManager");
-const { sequelize } = require("../src/managers/dbManager");
-const UserProfile = require("../src/models/UserProfile");
-const UserSurvival = require("../src/models/UserSurvival");
-const GuildSettings = require("../src/models/GuildSettings");
+const { isPrologueStagingMode } = require("../src/config/prologueStagingIsolation");
 
 async function warmup() {
+  if (isPrologueStagingMode()) {
+    logger.info("[WARMUP] PROLOGUE_STAGING_MODE aktif. Warmup cache Redis dan query model utama dilewati.");
+    process.exit(0);
+  }
+
+  const redisManager = require("../src/managers/redisManager");
+  const { sequelize } = require("../src/managers/dbManager");
+  const UserProfile = require("../src/models/UserProfile");
+  const UserSurvival = require("../src/models/UserSurvival");
+  const GuildSettings = require("../src/models/GuildSettings");
+
   logger.info("[WARMUP] Memulai pemanasan Redis cache...");
 
   try {

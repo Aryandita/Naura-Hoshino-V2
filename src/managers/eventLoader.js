@@ -2,13 +2,27 @@
 
 const fs = require("fs");
 const path = require("path");
+const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+
+const STAGING_ALLOWED_EVENT_FILES = new Set([
+  "ready.js",
+  "interactionCreate.js",
+]);
 
 function loadEvents(client, eventsPath) {
   if (!fs.existsSync(eventsPath)) return 0;
 
+  const stagingMode = isPrologueStagingMode();
   const eventFiles = fs
     .readdirSync(eventsPath, { recursive: true })
-    .filter((file) => typeof file === "string" && file.endsWith(".js"));
+    .filter((file) => {
+      if (typeof file !== "string" || !file.endsWith(".js")) return false;
+      if (file.endsWith(".test.js")) return false;
+      if (stagingMode) {
+        return STAGING_ALLOWED_EVENT_FILES.has(file.replace(/\\/g, "/"));
+      }
+      return true;
+    });
 
   let loaded = 0;
 

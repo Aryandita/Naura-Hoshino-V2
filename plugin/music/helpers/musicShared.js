@@ -1,4 +1,5 @@
 "use strict";
+const ui = require("../../../src/config/ui");
 
 /**
  * Format durasi milidetik ke string pembacaan manusia (mm:ss atau hh:mm:ss).
@@ -7,7 +8,7 @@
  */
 const formatDuration = (ms) => {
   if (!ms || isNaN(ms) || ms < 0) return "0:00";
-  if (ms >= 8640000000) return "🔴 LIVE";
+  if (ms >= 8640000000) return `${ui.getEmoji("tier_red_dot")} LIVE`;
 
   const totalSeconds = Math.floor(ms / 1000);
   const hours = Math.floor(totalSeconds / 3600);

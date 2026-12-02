@@ -71,7 +71,7 @@ module.exports = {
         { name: "🇯🇵 Tokyo (JST)", tz: "Asia/Tokyo" },
         { name: "🇬🇧 London (GMT)", tz: "Europe/London" },
         { name: "🇺🇸 New York (EST)", tz: "America/New_York" },
-        { name: "🌐 UTC", tz: "UTC" },
+        { name: `${ui.getEmoji("naura_lang")} UTC`, tz: "UTC" },
       ];
 
       let desc = "";
@@ -116,7 +116,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#00FF00",
-        title: "⏱️ Timer Diaktifkan",
+        title: `${ui.getEmoji("ui_stopwatch")} Timer Diaktifkan`,
         description: `Timer dipasang selama **${durasiStr}**.\nSaya akan mengingatkanmu pada <t:${Math.floor(endTime / 1000)}:T>.`,
         fields: [{ name: "Pengingat", value: alasan }],
         footerText: ui.getFooter("utility"),
@@ -128,7 +128,7 @@ module.exports = {
         try {
           const donePayload = buildContainerV2({
             accentColorHex: ui.getColor("primary") || "#FFB6C1",
-            title: "⏰ WAKTU HABIS!",
+            title: `${ui.getEmoji("ui_alarm")} WAKTU HABIS!`,
             description: `**${interaction.user.username}**, timer untuk **${durasiStr}** sudah habis!`,
             fields: [{ name: "Pengingat", value: alasan }],
             footerText: ui.getFooter("utility"),

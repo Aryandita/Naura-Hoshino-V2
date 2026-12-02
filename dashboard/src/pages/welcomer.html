@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -54,7 +54,7 @@
       }
       .form-input, .form-select {
         width: 100%;
-        background: rgba(0, 0, 0, 0.35);
+        background: var(--bg-elevated);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-md);
         padding: 10px 14px;
@@ -83,7 +83,7 @@
       }
       .color-swatch:hover, .color-swatch.active {
         transform: scale(1.15);
-        border-color: #ffffff;
+        border-color: var(--ink);
       }
       .toggle-row {
         display: flex;
@@ -240,10 +240,6 @@
               <span class="nav-icon"><i class="fa-solid fa-map"></i></span>
               <span>Survival Map</span>
             </a>
-            <a href="/activity" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gamepad"></i></span>
-              <span>Activity Hub</span>
-            </a>
           </div>
 
           <!-- Configuration -->
@@ -295,26 +291,24 @@
             </div>
           </div>
           <div class="header-right">
-            <button class="btn btn-ghost btn-sm" id="btnTestSend">
-              <i class="fa-solid fa-paper-plane"></i> Test Kirim
-            </button>
-            <button class="btn btn-primary btn-sm" id="btnSaveConfig">
-              <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
-            </button>
+            <a href="/" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
           </div>
         </header>
 
         <main class="page-content" data-user-data-page="true">
-          <div class="page-header-bar animate-in">
+          <div class="page-header-bar animate-in" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
               <h1 class="page-heading">
-                <span class="page-heading-icon" style="background:rgba(244,114,182,0.15);border:1px solid var(--border-primary);">
+                <span class="page-heading-icon" style="background:var(--primary-dim);border:1px solid var(--border-primary);">
                   <i class="fa-solid fa-palette" style="color:var(--primary);"></i>
                 </span>
                 Welcomer Card Studio
               </h1>
               <p class="page-sub">Kustomisasi kartu sambutan visual Canvas 2.5D, teks selamat datang otomatis, dan role onboarding.</p>
             </div>
+            <button class="btn btn-primary btn-sm" id="btnSaveConfig" disabled>
+              <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+            </button>
           </div>
 
           <div class="studio-layout" data-auth-required="true" data-auth-title="Welcomer Card Studio" data-auth-message="Masuk dengan Discord untuk menyimpan template kartu sambutan dan menyetel channel otomatisasi servermu.">
@@ -364,35 +358,17 @@
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label">Kirim ke Channel</label>
-                  <select class="form-select" id="selectChannel">
-                    <option value="welcome">#welcome-gate (798124560124)</option>
-                    <option value="general">#general-chat</option>
-                    <option value="lobby">#arrival-lounge</option>
-                  </select>
+                  <label class="form-label" for="welcomeGuild">Server</label>
+                  <input class="form-input" id="welcomeGuild" readonly />
                 </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Kirim Pesan DM Pribadi</div>
-                    <div style="font-size:11px;color:var(--text-muted);">Kirimkan ucapan selamat datang ramah ke DM member baru.</div>
-                  </div>
-                  <label class="toggle-switch">
-                    <input type="checkbox" id="toggleDM" checked />
-                    <span class="toggle-slider"></span>
-                  </label>
+                <div class="form-group">
+                  <label class="form-label" for="selectChannel">ID Channel</label>
+                  <input class="form-input" id="selectChannel" inputmode="numeric" />
                 </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Auto-Role Saat Bergabung</div>
-                    <div style="font-size:11px;color:var(--text-muted);">Berikan role @Warga Baru secara instan tanpa captcha.</div>
-                  </div>
-                  <label class="toggle-switch">
-                    <input type="checkbox" id="toggleRole" checked />
-                    <span class="toggle-slider"></span>
-                  </label>
+                <div class="form-group">
+                  <label><input type="checkbox" id="welcomeEnabled" /> Aktifkan Welcomer</label>
                 </div>
+                <p id="welcomeStatus" role="status">Memuat...</p>
               </div>
             </div>
 
@@ -412,7 +388,7 @@
               <canvas id="liveCardCanvas" width="800" height="300"></canvas>
 
               <div style="margin-top:16px;font-size:12px;color:var(--text-muted);line-height:1.6;">
-                💡 <em>Gambar di atas adalah replika langsung dari render Canvas bot saat member baru bergabung ke server Discord.</em>
+                💡 <em>Pratinjau visual kartu sambutan.</em>
               </div>
             </div>
           </div>
@@ -556,22 +532,52 @@
         });
       });
 
-      document.getElementById("btnSaveConfig").addEventListener("click", () => {
-        if (window.showToast) {
-          window.showToast("Welcomer Studio", "Pengaturan kartu sambutan berhasil disimpan ke memori server!", "success");
-        }
-      });
-
-      document.getElementById("btnTestSend").addEventListener("click", () => {
-        if (window.showToast) {
-          window.showToast("Welcomer Studio", "Kartu sambutan simulasi telah berhasil dikirim ke #welcome-gate!", "success");
-        }
-      });
+      const welcomeGuildId = new URLSearchParams(location.search).get("guildId");
+      const welcomeStatus = document.getElementById("welcomeStatus");
+      const welcomeSave = document.getElementById("btnSaveConfig");
+      const field = (id) => document.getElementById(id);
+      if (/^\d{17,20}$/.test(welcomeGuildId || "")) {
+        field("welcomeGuild").value = welcomeGuildId;
+        fetch("/api/guilds/" + welcomeGuildId + "/config").then(r => r.ok ? r.json() : {}).then(data => {
+          if (data.config?.guildName) field("welcomeGuild").value = data.config.guildName;
+        }).catch(() => {});
+        fetch("/api/welcomer?guildId=" + welcomeGuildId).then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          field("inputTitle").value = data.titleText || "";
+          field("inputSubtitle").value = data.message || "";
+          field("selectChannel").value = data.channelId || "";
+          field("welcomeEnabled").checked = data.enabled === true;
+          currentAccent = /^#[0-9a-f]{6}$/i.test(data.glowColor) ? data.glowColor : currentAccent;
+          renderCanvas();
+          welcomeSave.disabled = false;
+          welcomeStatus.textContent = "";
+        }).catch(error => { welcomeStatus.textContent = error.message; });
+        welcomeSave.addEventListener("click", async () => {
+          welcomeSave.disabled = true;
+          try {
+            const res = await fetch("/api/welcomer", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                guildId: welcomeGuildId, enabled: field("welcomeEnabled").checked,
+                channelId: field("selectChannel").value.trim(), message: field("inputSubtitle").value,
+                titleText: field("inputTitle").value, glowColor: currentAccent,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || "Gagal menyimpan konfigurasi server.");
+            welcomeStatus.textContent = data.message;
+          } catch (error) {
+            welcomeStatus.textContent = error.message;
+          } finally {
+            welcomeSave.disabled = false;
+          }
+        });
+      }
 
       // Initial render
       renderCanvas();
     </script>
-      <script src="/src/js/sharedNav.js"></script>
 
     <nav class="mobile-nav" aria-label="Navigasi Utama Mobile">
       <div class="mobile-nav-inner">

@@ -12,7 +12,6 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const PKG_PATH = path.join(ROOT, "package.json");
-const MANIFEST_PATH = path.join(ROOT, "src/config/discordActivityManifest.json");
 const DASHBOARD_SRC = path.join(ROOT, "dashboard/src");
 
 function readPkgVersion() {
@@ -95,7 +94,6 @@ function syncAll(newVer, dryRun = false) {
     ...walk(path.join(ROOT, "src"), [".js", ".mjs", ".json"]),
     ...walk(path.join(ROOT, "plugin"), [".js"]),
     ...walk(DASHBOARD_SRC, [".html", ".js"]),
-    MANIFEST_PATH,
   ].filter(f => !f.includes("node_modules") && !f.includes(".kilo") && !f.includes("dist"));
 
   let changedCount = 0;

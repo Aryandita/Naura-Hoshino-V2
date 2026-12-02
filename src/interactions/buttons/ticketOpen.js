@@ -45,7 +45,7 @@ module.exports = [
       } catch (error) {
         console.error("[TicketOpen] Gagal menampilkan modal:", error);
         await interaction.reply({
-          content: `${ui.emojis?.error || "❌"} Terjadi kesalahan saat mencoba membuka formulir tiket.`,
+          content: `${ui.emojis?.error || ui.getEmoji("ui_cross")} Terjadi kesalahan saat mencoba membuka formulir tiket.`,
           flags: MessageFlags.Ephemeral,
         });
       }

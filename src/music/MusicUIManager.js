@@ -168,49 +168,49 @@ class MusicUIManager {
         const rowFilter = new ActionRowBuilder().addComponents(
           new StringSelectMenuBuilder()
             .setCustomId("music_filter")
-            .setPlaceholder(`🎛️ DSP Filter: ${player.currentFilterName}`)
+            .setPlaceholder(`DSP Filter: ${player.currentFilterName}`)
             .addOptions([
               {
                 label: "Original Audio",
                 description: "Frekuensi murni",
                 value: "clear",
-                emoji: "🎵",
+                emoji: ui.parseEmoji(ui.getEmoji("music_disc")) || { name: "🎵" },
               },
               {
                 label: "Sub-Bassboost",
                 description: "Peningkatan nada rendah",
                 value: "bassboost",
-                emoji: "🔊",
+                emoji: ui.parseEmoji(ui.getEmoji("music_bass")) || { name: "🔊" },
               },
               {
                 label: "Nightcore Shift",
                 description: "Peningkatan tempo",
                 value: "nightcore",
-                emoji: "⚡",
+                emoji: ui.parseEmoji(ui.getEmoji("ai_vip_fast")) || { name: "⚡" },
               },
               {
                 label: "Vaporwave Reverb",
                 description: "Gema ruang",
                 value: "vaporwave",
-                emoji: "🌊",
+                emoji: ui.parseEmoji(ui.getEmoji("rpg_wave")) || { name: "🌊" },
               },
               {
                 label: "8D Surround",
                 description: "Audio 360",
                 value: "8d",
-                emoji: "🎧",
+                emoji: ui.parseEmoji(ui.getEmoji("music_headphones")) || { name: "🎧" },
               },
               {
                 label: "Pop / Tremolo",
                 description: "Efek getaran suara",
                 value: "pop",
-                emoji: "🎸",
+                emoji: ui.parseEmoji(ui.getEmoji("music_filter")) || { name: "🎛️" },
               },
               {
                 label: "Karaoke Mode",
                 description: "Kurangi vokal",
                 value: "karaoke",
-                emoji: "🎤",
+                emoji: ui.parseEmoji(ui.getEmoji("musicLyrics")) || { name: "🎤" },
               },
             ]),
         );

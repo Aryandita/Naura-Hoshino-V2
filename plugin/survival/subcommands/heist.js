@@ -3,7 +3,7 @@
 /**
  * @module heist
  * @description Subcommand /survival heist - Heist mission dengan planning phase dan execution mini-game.
- * 
+ *
  * Fitur Utama:
  * - Heist difficulty tiers
  * - Crew assembly requirement
@@ -11,13 +11,11 @@
  * - Loot splitting mechanic
  */
 
-
 const { MessageFlags } = require("discord.js");
 // ============================================================================
 // CONSTANTS
 // ============================================================================
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const UserNPC = require("../../../src/models/UserNPC");
 const cacheManager = require("../../../src/managers/cacheManager");
 const {
@@ -75,11 +73,9 @@ module.exports = {
    */
   async execute(interaction) {
     const user = interaction.user;
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
-    const profile = await cacheManager.getUserProfile(user.id);
-    const holders = { survival, profile };
+    const survival = (await cacheManager.getUserSurvival(user.id)) || {};
+    const profile = (await cacheManager.getUserProfile(user.id)) || {};
+    const holders = { survival, profile, userId: user.id };
 
     if (survival.currentLocation !== "kota") {
       return fail(
@@ -190,13 +186,14 @@ module.exports = {
     // advanceTime memulangkan pemain ke desa, jadi status penjara harus
     // ditulis sesudahnya supaya tidak ikut tertimpa.
     await advanceTime(user.id, 24);
-    await survival.reload().catch(() => {});
     survival.currentLocation = "prison";
     survival.stamina = 10;
     survival.hp = 10;
-    // Rule 1.8: fields eksplisit agar tidak menimpa kolom lain seperti
-    // starFragments yang mungkin berubah lewat jalur atomik.
-    await survival.save({ fields: ["currentLocation", "stamina", "hp"] });
+    await cacheManager.updateUserSurvival(user.id, {
+      currentLocation: "prison",
+      stamina: 10,
+      hp: 10,
+    });
 
     const lines = [
       "Alarmnya bunyi kencang banget! Bripka Agus dan timnya nyergap kamu sebelum sempat keluar dari brankas. Naura sedih lihat kamu digelandang...",

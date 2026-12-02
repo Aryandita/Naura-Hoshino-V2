@@ -65,6 +65,21 @@ class LandEngine {
     return memoryLands.get(guildId) || { guildId, plots: {} };
   }
 
+  /** Ambil status kapling dan sumbernya tanpa menganggap Redis mati sebagai peta kosong. */
+  async getGuildLandSnapshot(guildId) {
+    if (!redisManager.isReady) {
+      const land = memoryLands.get(guildId);
+      return land ? { land, source: "game-session" } : null;
+    }
+    const raw = await redisManager.getCacheStrict(LAND_PREFIX + guildId);
+    const land = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (land === null) return { land: { guildId, plots: {} }, source: "redis" };
+    if (!land?.plots || typeof land.plots !== "object" || Array.isArray(land.plots)) {
+      throw new Error("Data kapling Redis tidak valid");
+    }
+    return { land, source: "redis" };
+  }
+
   /**
    * Menyimpan data kapling tanah guild.
    * @param {string} guildId

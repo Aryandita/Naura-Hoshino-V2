@@ -14,12 +14,14 @@ const express = require("express");
 const { EmbedBuilder } = require("discord.js");
 const { logger } = require("../../src/managers/logger");
 const ui = require("../../src/config/ui");
+const { guildCandidates } = require("../middleware/dashboardAccess");
 const { BOT_VERSION } = require("../../src/config/version");
 const guildSettingsService = require("../../src/managers/guildSettingsService");
 const {
   requireGuildManager,
-  isOwner,
-  MANAGE_GUILD,
+  requireLiveGuildManager,
+  getGuildScope,
+  isLoggedIn,
 } = require("../middleware/auth");
 
 /** Nilai bawaan tata letak kartu welcomer. */
@@ -65,56 +67,11 @@ function toBool(value) {
 }
 
 /** Konfigurasi bawaan untuk Sandbox Demo Server */
-const SANDBOX_DEFAULTS = {
-  guildId: "sandbox",
-  guildName: "Aethelgard High Citadel",
-  isSandbox: true,
-  prefix: "n!",
-  features: {
-    music: true,
-    economy: true,
-    survival: true,
-    leveling: true,
-    aiPersona: true,
-    automod: true,
-  },
-  music: {
-    defaultVolume: 85,
-    twentyFourSeven: true,
-    djRoleId: "109283746592837465",
-  },
-  economy: {
-    taxPercent: 0.5,
-    allowStockMarket: true,
-  },
-  survival: {
-    vitalDrainRate: "normal",
-    wildernessPvp: true,
-  },
-  aiPersona: {
-    autoReply: true,
-    provider: "gemini",
-    customPersona:
-      "Naura adalah asisten pintar, ceria, dan ramah yang siap menemani seluruh petualang server.",
-  },
-  leveling: {
-    xpMultiplier: 1.5,
-    notifyMode: "channel",
-  },
-  automod: {
-    enabled: true,
-    antiSpam: true,
-    antiInvite: true,
-    antiCaps: false,
-    massMention: 5,
-    badWords: ["kasar", "toxic", "scamlink", "free-nitro"],
-    phishingShield: true,
-    ghostPingTracker: true,
-    punishment: "warn",
-  },
-};
-
-let currentSandboxConfig = JSON.parse(JSON.stringify(SANDBOX_DEFAULTS));
+function authorizeGuildSettingsBridge(req, res, next) {
+  const id = getGuildScope(req);
+  if (id === "sandbox" || id === "demo") return requireGuildManager(req, res, next);
+  return requireLiveGuildManager(req, res, next);
+}
 
 module.exports = (client) => {
   const router = express.Router();
@@ -135,20 +92,10 @@ module.exports = (client) => {
         botPresent: true,
       };
 
-      const userGuilds = Array.isArray(req.user?.guilds) ? req.user.guilds : [];
+      const userGuilds = isLoggedIn(req) && Array.isArray(req.user.guilds) ? req.user.guilds : [];
       const botGuilds = client.guilds?.cache || new Map();
 
-      const manageable = userGuilds
-        .filter((g) => {
-          if (req.user && isOwner(req.user.id)) return true;
-          if (g.owner === true) return true;
-          try {
-            const perms = BigInt(g.permissions ?? g.permissions_new ?? 0);
-            return (perms & MANAGE_GUILD) === MANAGE_GUILD;
-          } catch {
-            return false;
-          }
-        })
+      const manageable = guildCandidates({ guilds: userGuilds })
         .map((g) => {
           const inBot =
             typeof botGuilds.get === "function" ? botGuilds.get(g.id) : null;
@@ -218,20 +165,10 @@ module.exports = (client) => {
         botPresent: true,
       };
 
-      const userGuilds = Array.isArray(req.user?.guilds) ? req.user.guilds : [];
+      const userGuilds = isLoggedIn(req) && Array.isArray(req.user.guilds) ? req.user.guilds : [];
       const botGuilds = client.guilds?.cache || new Map();
 
-      const manageable = userGuilds
-        .filter((g) => {
-          if (req.user && isOwner(req.user.id)) return true;
-          if (g.owner === true) return true;
-          try {
-            const perms = BigInt(g.permissions ?? g.permissions_new ?? 0);
-            return (perms & MANAGE_GUILD) === MANAGE_GUILD;
-          } catch {
-            return false;
-          }
-        })
+      const manageable = guildCandidates({ guilds: userGuilds })
         .map((g) => {
           const inBot =
             typeof botGuilds.get === "function" ? botGuilds.get(g.id) : null;
@@ -277,69 +214,115 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // 1c. Mobile Settings Bridge: /api/guild/:id/settings
   // ------------------------------------------------------------------
-  router.get("/api/guild/:id/settings", requireGuildManager, async (req, res) => {
-    try {
-      const settings = (await guildSettingsService.getGuildSetting(req.guildId)) || {};
-      const modules = {
-        economy: settings.modules?.economy ?? true,
-        survival: settings.modules?.survival ?? true,
-        music: settings.modules?.music ?? true,
-        automod: toBool(settings.automod ?? true),
-        welcome: toBool(settings.welcome?.enabled ?? true),
-        leveling: settings.modules?.leveling ?? true,
-        ticket: settings.modules?.ticket ?? true,
-        ai_chat: settings.modules?.ai_chat ?? true,
-        ...(settings.modules || {}),
-      };
-      return res.json({
-        success: true,
-        modules,
-        prefix: settings.prefix || "n!",
-        settings,
-      });
-    } catch (e) {
-      logger.error("[API GUILD SETTINGS GET] Error:", e);
-      return res.status(500).json({ error: "Gagal memuat pengaturan server." });
-    }
-  });
+  router.get(
+    "/api/guild/:id/settings",
+    authorizeGuildSettingsBridge,
+    async (req, res) => {
+      try {
+        const settings = req.isSandbox
+          ? req.session?.sandboxMobileSettings || {}
+          : (await guildSettingsService.getGuildSetting(req.guildId)) || {};
+        const modules = {
+          economy: settings.modules?.economy ?? true,
+          survival: settings.modules?.survival ?? true,
+          music: settings.modules?.music ?? true,
+          automod: toBool(settings.automod ?? true),
+          welcome: toBool(settings.welcome?.enabled ?? true),
+          leveling: settings.modules?.leveling ?? true,
+          ticket: settings.modules?.ticket ?? true,
+          ai_chat: settings.modules?.ai_chat ?? true,
+          ...(settings.modules || {}),
+        };
+        return res.json({
+          success: true,
+          isSandbox: Boolean(req.isSandbox),
+          modules,
+          prefix: settings.prefix || "n!",
+          settings,
+        });
+      } catch (e) {
+        logger.error("[API GUILD SETTINGS GET] Error:", e);
+        return res
+          .status(500)
+          .json({ error: "Gagal memuat pengaturan server." });
+      }
+    },
+  );
 
-  router.post("/api/guild/:id/settings", requireGuildManager, async (req, res) => {
-    try {
-      const { modules, prefix } = req.body || {};
-      await guildSettingsService.updateGuildSetting(req.guildId, (settings) => {
-        if (prefix !== undefined) settings.prefix = String(prefix).slice(0, 8);
-        if (modules && typeof modules === "object") {
-          settings.modules = { ...(settings.modules || {}), ...modules };
-          if (modules.automod !== undefined) settings.automod = toBool(modules.automod);
-          if (modules.welcome !== undefined) {
-            settings.welcome = settings.welcome || {};
-            settings.welcome.enabled = toBool(modules.welcome);
+  router.post(
+    "/api/guild/:id/settings",
+    authorizeGuildSettingsBridge,
+    async (req, res) => {
+      try {
+        const { modules, prefix } = req.body || {};
+        if (req.isSandbox) {
+          const settings = { ...(req.session?.sandboxMobileSettings || {}) };
+          if (prefix !== undefined)
+            settings.prefix = String(prefix).slice(0, 8);
+          if (
+            modules &&
+            typeof modules === "object" &&
+            !Array.isArray(modules)
+          ) {
+            const allowed = [
+              "economy",
+              "survival",
+              "music",
+              "automod",
+              "welcome",
+              "leveling",
+              "ticket",
+              "ai_chat",
+            ];
+            settings.modules = { ...(settings.modules || {}) };
+            for (const key of allowed)
+              if (Object.hasOwn(modules, key))
+                settings.modules[key] = toBool(modules[key]);
           }
+          if (req.session) req.session.sandboxMobileSettings = settings;
+          return res.json({
+            success: true,
+            isSandbox: true,
+            message: "Pengaturan simulasi disimpan pada sesi ini.",
+          });
         }
-      });
-      return res.json({ success: true, message: "Pengaturan berhasil disimpan." });
-    } catch (e) {
-      logger.error("[API GUILD SETTINGS POST] Error:", e);
-      return res.status(500).json({ error: "Gagal menyimpan pengaturan server." });
-    }
-  });
+        await guildSettingsService.updateGuildSetting(
+          req.guildId,
+          (settings) => {
+            if (prefix !== undefined)
+              settings.prefix = String(prefix).slice(0, 8);
+            if (modules && typeof modules === "object") {
+              settings.modules = { ...(settings.modules || {}), ...modules };
+              if (modules.automod !== undefined)
+                settings.automod = toBool(modules.automod);
+              if (modules.welcome !== undefined) {
+                settings.welcome = settings.welcome || {};
+                settings.welcome.enabled = toBool(modules.welcome);
+              }
+            }
+          },
+        );
+        return res.json({
+          success: true,
+          message: "Pengaturan berhasil disimpan.",
+        });
+      } catch (e) {
+        logger.error("[API GUILD SETTINGS POST] Error:", e);
+        return res
+          .status(500)
+          .json({ error: "Gagal menyimpan pengaturan server." });
+      }
+    },
+  );
 
   // ------------------------------------------------------------------
   // 2. Baca Konfigurasi Server Terpadu
   // ------------------------------------------------------------------
   router.get(
     "/api/guilds/:guildId/config",
-    requireGuildManager,
+    requireLiveGuildManager,
     async (req, res) => {
       try {
-        if (req.isSandbox || req.guildId === "sandbox") {
-          return res.json({
-            success: true,
-            isSandbox: true,
-            config: currentSandboxConfig,
-          });
-        }
-
         const guildId = req.guildId;
         const settings =
           (await guildSettingsService.getGuildSetting(guildId)) || {};
@@ -418,57 +401,10 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   router.post(
     "/api/guilds/:guildId/config",
-    requireGuildManager,
+    requireLiveGuildManager,
     async (req, res) => {
       try {
         const updates = req.body || {};
-
-        if (req.isSandbox || req.guildId === "sandbox") {
-          if (updates.features)
-            currentSandboxConfig.features = {
-              ...currentSandboxConfig.features,
-              ...updates.features,
-            };
-          if (updates.music)
-            currentSandboxConfig.music = {
-              ...currentSandboxConfig.music,
-              ...updates.music,
-            };
-          if (updates.economy)
-            currentSandboxConfig.economy = {
-              ...currentSandboxConfig.economy,
-              ...updates.economy,
-            };
-          if (updates.survival)
-            currentSandboxConfig.survival = {
-              ...currentSandboxConfig.survival,
-              ...updates.survival,
-            };
-          if (updates.aiPersona)
-            currentSandboxConfig.aiPersona = {
-              ...currentSandboxConfig.aiPersona,
-              ...updates.aiPersona,
-            };
-          if (updates.leveling)
-            currentSandboxConfig.leveling = {
-              ...currentSandboxConfig.leveling,
-              ...updates.leveling,
-            };
-          if (updates.automod)
-            currentSandboxConfig.automod = {
-              ...currentSandboxConfig.automod,
-              ...updates.automod,
-            };
-          if (updates.prefix)
-            currentSandboxConfig.prefix = String(updates.prefix).slice(0, 8);
-
-          return res.json({
-            success: true,
-            isSandbox: true,
-            message: "Pengaturan Sandbox Demo Server berhasil disimpan!",
-            config: currentSandboxConfig,
-          });
-        }
 
         const guildId = req.guildId;
         await guildSettingsService.updateGuildSetting(guildId, (settings) => {
@@ -561,7 +497,10 @@ module.exports = (client) => {
         logger.error("[API GUILD CONFIG POST] Error:", e);
         return res
           .status(500)
-          .json({ success: false, error: "Gagal menyimpan konfigurasi server." });
+          .json({
+            success: false,
+            error: "Gagal menyimpan konfigurasi server.",
+          });
       }
     },
   );
@@ -571,27 +510,20 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   router.post(
     "/api/guilds/:guildId/reset",
-    requireGuildManager,
+    requireLiveGuildManager,
     async (req, res) => {
       try {
-        if (req.isSandbox || req.guildId === "sandbox") {
-          currentSandboxConfig = JSON.parse(JSON.stringify(SANDBOX_DEFAULTS));
-          return res.json({
-            success: true,
-            isSandbox: true,
-            message: "Pengaturan Sandbox telah dikembalikan ke bawaan pabrik!",
-            config: currentSandboxConfig,
-          });
-        }
-
-        await guildSettingsService.updateGuildSetting(req.guildId, (settings) => {
-          settings.settings = {};
-          settings.music = {
-            twentyFourSeven: false,
-            defaultVolume: 100,
-            djRoleId: null,
-          };
-        });
+        await guildSettingsService.updateGuildSetting(
+          req.guildId,
+          (settings) => {
+            settings.settings = {};
+            settings.music = {
+              twentyFourSeven: false,
+              defaultVolume: 100,
+              djRoleId: null,
+            };
+          },
+        );
 
         return res.json({
           success: true,
@@ -610,7 +542,7 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Pengaturan umum server
   // ------------------------------------------------------------------
-  router.get("/api/settings/load", requireGuildManager, async (req, res) => {
+  router.get("/api/settings/load", requireLiveGuildManager, async (req, res) => {
     try {
       const settings =
         (await guildSettingsService.getGuildSetting(req.guildId)) || {};
@@ -634,7 +566,7 @@ module.exports = (client) => {
     }
   });
 
-  router.post("/api/settings", requireGuildManager, async (req, res) => {
+  router.post("/api/settings", requireLiveGuildManager, async (req, res) => {
     try {
       const {
         prefix,
@@ -673,7 +605,7 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Welcomer
   // ------------------------------------------------------------------
-  router.get("/api/welcomer", requireGuildManager, async (req, res) => {
+  router.get("/api/welcomer", requireLiveGuildManager, async (req, res) => {
     try {
       const settings =
         (await guildSettingsService.getGuildSetting(req.guildId)) || {};
@@ -692,9 +624,18 @@ module.exports = (client) => {
     }
   });
 
-  router.post("/api/welcomer", requireGuildManager, async (req, res) => {
+  router.post("/api/welcomer", requireLiveGuildManager, async (req, res) => {
     try {
       const body = req.body || {};
+      if (body.channelId) {
+        if (typeof body.channelId !== "string" || !/^\d{17,20}$/.test(body.channelId)) {
+          return res.status(400).json({ error: "ID Channel tidak valid." });
+        }
+        const channel = await client.channels?.fetch(body.channelId, { allowUnknownGuild: true, force: true }).catch(() => null);
+        if (channel?.guildId !== req.guildId || !channel.isTextBased()) {
+          return res.status(400).json({ error: "Pilih channel teks di server yang sedang dikelola." });
+        }
+      }
 
       await guildSettingsService.updateGuildSetting(req.guildId, (settings) => {
         if (!settings.greetings) settings.greetings = {};
@@ -706,13 +647,14 @@ module.exports = (client) => {
 
         welcome.enabled = toBool(body.enabled);
         welcome.channelId = body.channelId || null;
-        welcome.background = body.backgroundUrl || null;
+        if (body.backgroundUrl !== undefined) welcome.background = body.backgroundUrl || null;
         welcome.message = body.message || null;
         welcome.titleText = body.titleText || WELCOME_DEFAULTS.titleText;
         welcome.glowColor = body.glowColor || WELCOME_DEFAULTS.glowColor;
 
         for (const key of NUMERIC_WELCOME_KEYS) {
           const raw = body[key];
+          if (raw === undefined) continue;
           welcome[key] =
             raw !== undefined && raw !== null && raw !== ""
               ? Number(raw)
@@ -739,7 +681,7 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Jembatan chat Minecraft
   // ------------------------------------------------------------------
-  router.post("/api/minecraft/chat", requireGuildManager, async (req, res) => {
+  router.post("/api/minecraft/chat", requireLiveGuildManager, async (req, res) => {
     try {
       const { username, message } = req.body || {};
       if (!username || !message) {
@@ -763,7 +705,7 @@ module.exports = (client) => {
       const channel = await client.channels
         .fetch(mc.bridgeChannelId)
         .catch(() => null);
-      if (channel && channel.isTextBased()) {
+      if (channel?.guildId === req.guildId && channel.isTextBased()) {
         const safeName = encodeURIComponent(String(username).slice(0, 32));
         const embed = new EmbedBuilder()
           .setColor(ui.getColor("success") || "#00FF00")

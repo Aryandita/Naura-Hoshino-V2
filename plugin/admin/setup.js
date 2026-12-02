@@ -48,9 +48,9 @@ const ui = require("../../src/config/ui");
 async function handleDashboard(interaction, { currentSettings }) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-  const eGreen = "🟢";
-  const eRed = "🔴";
-  const eCheck = "✅";
+  const eGreen = ui.getEmoji("tier_uncommon");
+  const eRed = ui.getEmoji("tier_red_dot");
+  const eCheck = ui.getEmoji("ui_check");
 
   const softbanChan =
     currentSettings.softbanChannelId || currentSettings.honeypotChannelId;
@@ -144,7 +144,7 @@ async function handleDashboard(interaction, { currentSettings }) {
     `**Skor Kesiapan Konfigurasi Server**\n` +
     `\`${healthBar}\`\n\n` +
     `**Keamanan & Moderasi**\n` +
-    `> **Softban Trap:** ${softbanChan ? `✅ <#${softbanChan}>` : "🔴 Belum Diatur"}\n` +
+    `> **Softban Trap:** ${softbanChan ? `${ui.getEmoji("ui_check")} <#${softbanChan}>` : `${ui.getEmoji("tier_red_dot")} Belum Diatur`}\n` +
     `> **Automod:** ${autoModStatus}\n` +
     `> **AI Automod:** ${aiAutomodStatus}\n\n` +
     `**Kanal & Komunitas**\n` +
@@ -175,7 +175,7 @@ async function handleDashboard(interaction, { currentSettings }) {
           label: "📊 Status & Diagnostik Sistem",
           value: "setup_diagnostics",
           description: "Periksa kesehatan koneksi DB & self-healing",
-          emoji: "📊",
+          emoji: ui.parseEmoji(ui.getEmoji("ui_poll")),
         },
         {
           label: "⭐ Softban Channel (Rekomendasi Keamanan)",
@@ -240,7 +240,7 @@ async function handleDashboard(interaction, { currentSettings }) {
         {
           label: "AI Automod",
           value: "setup_aiautomod",
-          description: "Atur AI auto-mod berbasis Gemini",
+          description: "Atur AI auto-mod berbasis Naura AI",
           emoji: ui.parseEmoji(ui.getEmoji("setup_ai") || "🤖"),
         },
         {
@@ -277,7 +277,7 @@ async function handleDashboard(interaction, { currentSettings }) {
       await handleDiagnostics(menuInt);
     } else {
       await menuInt.reply({
-        content: `${ui.getEmoji("info") || "ℹ️"} Untuk mengonfigurasi modul ini, gunakan slash command \`/setup ${val.replace("setup_", "")}\`.`,
+        content: `${ui.getEmoji("info") || `${ui.getEmoji("info") || "ℹ️"}`} Untuk mengonfigurasi modul ini, gunakan slash command \`/setup ${val.replace("setup_", "")}\`.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -305,10 +305,10 @@ async function handleSoftban(interaction, { currentSettings, saveSettings }) {
   const payload = buildContainerV2({
     accentColorHex: "#FF0000",
     authorName: "Naura Anti-Scammer Governance",
-    title: `${ui.getEmoji("setup_softban") || "🛡️"} Channel Softban (Scammer Trap) Berhasil Diatur!`,
+    title: `${ui.getEmoji("setup_softban") || `${ui.getEmoji("mod_shield") || "🛡️"}`} Channel Softban (Scammer Trap) Berhasil Diatur!`,
     description:
       `Channel <#${trapChannel.id}> kini resmi dikonfigurasikan sebagai **Perangkap Scammer (Honeypot)**!\n\n` +
-      `${ui.getEmoji("warning") || "⚠️"} **Cara Kerja:** Setiap akun biasa (bukan Admin/Bot) yang mengirim pesan di channel <#${trapChannel.id}> akan **langsung di-banned dari server secara instan**, dan seluruh riwayat pesannya selama 7 hari akan dibersihkan!\n\n` +
+      `${ui.getEmoji("warning") || `${ui.getEmoji("warning") || "⚠️"}`} **Cara Kerja:** Setiap akun biasa (bukan Admin/Bot) yang mengirim pesan di channel <#${trapChannel.id}> akan **langsung di-banned dari server secara instan**, dan seluruh riwayat pesannya selama 7 hari akan dibersihkan!\n\n` +
       `${ui.getEmoji("sparkle") || "💡"} **Saran:** Buat channel bernama \`#verify-here\` atau \`#click-to-verify\` agar para bot scammer terjebak di sana.`,
     footerText: ui.getFooter("core"),
   });
@@ -344,7 +344,7 @@ async function handleGreetings(interaction, { currentSettings, saveSettings }) {
     accentColorHex: ui.getColor("success"),
     authorName: "Naura Greetings Module",
     title: `${ui.getEmoji("setup_welcome") || "👋"} Setup Greetings Berhasil`,
-    description: `Pesan Selamat Datang kini **${enabled ? `Aktif ${ui.getEmoji("greenping") || "🟢"}` : `Nonaktif ${ui.getEmoji("redping") || "🔴"}`}** dan diarahkan ke <#${welcomeChan.id}>.`,
+    description: `Pesan Selamat Datang kini **${enabled ? `Aktif ${ui.getEmoji("greenping") || `${ui.getEmoji("online") || "🟢"}`}` : `Nonaktif ${ui.getEmoji("redping") || `${ui.getEmoji("offline") || "🔴"}`}`}** dan diarahkan ke <#${welcomeChan.id}>.`,
     footerText: ui.getFooter("core"),
   });
   return interaction.reply(payload);
@@ -371,8 +371,8 @@ async function handleAutomod(interaction, { currentSettings, saveSettings }) {
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("primary"),
     authorName: "Naura Security Module",
-    title: `${ui.getEmoji("setup_automod") || "🛡️"} Setup Automod Berhasil`,
-    description: `Status Automod: **${enabled ? `${ui.getEmoji("greenping") || "🟢"} Aktif` : `${ui.getEmoji("redping") || "🔴"} Nonaktif`}**\nChannel Audit Log: ${logChan ? `<#${logChan.id}>` : "*Tidak Diubah*"}`,
+    title: `${ui.getEmoji("setup_automod") || `${ui.getEmoji("mod_shield") || "🛡️"}`} Setup Automod Berhasil`,
+    description: `Status Automod: **${enabled ? `${ui.getEmoji("greenping") || `${ui.getEmoji("online") || "🟢"}`} Aktif` : `${ui.getEmoji("redping") || `${ui.getEmoji("offline") || "🔴"}`} Nonaktif`}**\nChannel Audit Log: ${logChan ? `<#${logChan.id}>` : "*Tidak Diubah*"}`,
     footerText: ui.getFooter("core"),
   });
   return interaction.reply(payload);
@@ -442,8 +442,8 @@ async function handleTicket(interaction, { currentSettings, saveSettings }) {
       const panelPayload = buildContainerV2({
         accentColorHex: ui.getColor("primary"),
         authorName: "Naura Helpdesk Services",
-        title: `${ui.getEmoji("setup_ticket") || "🎫"} Pusat Bantuan & Pelayanan`,
-        description: `Selamat datang di Pusat Bantuan!\n\nJika kamu memiliki pertanyaan, ingin melaporkan sesuatu, atau membutuhkan bantuan dari Staff/Admin, silakan buat tiket baru dengan menekan tombol di bawah.\n\n${ui.getEmoji("warning") || "⚠️"} **Mohon jangan menyalahgunakan sistem tiket!**`,
+        title: `${ui.getEmoji("setup_ticket") || `${ui.getEmoji("ticket") || "🎫"}`} Pusat Bantuan & Pelayanan`,
+        description: `Selamat datang di Pusat Bantuan!\n\nJika kamu memiliki pertanyaan, ingin melaporkan sesuatu, atau membutuhkan bantuan dari Staff/Admin, silakan buat tiket baru dengan menekan tombol di bawah.\n\n${ui.getEmoji("warning") || `${ui.getEmoji("warning") || "⚠️"}`} **Mohon jangan menyalahgunakan sistem tiket!**`,
         buttonsRow: new ActionRowBuilder().addComponents(
           new ButtonBuilder()
             .setCustomId("btn_ticket_open")
@@ -466,7 +466,7 @@ async function handleTicket(interaction, { currentSettings, saveSettings }) {
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("primary"),
     authorName: "Naura Ticketing Module",
-    title: `${ui.getEmoji("setup_ticket") || "🎫"} Setup Tiket Berhasil`,
+    title: `${ui.getEmoji("setup_ticket") || `${ui.getEmoji("ticket") || "🎫"}`} Setup Tiket Berhasil`,
     description: `Mode: **${mode === "thread" ? "Private Thread" : "Text Channel"}**\nKategori Tiket: ${category ? `<#${category.id}>` : "*Otomatis di Thread*"}\nChannel Log Tiket: ${logChan ? `<#${logChan.id}>` : "*Belum Diatur*"}${extraMsg}`,
     footerText: ui.getFooter("core"),
   });
@@ -574,7 +574,7 @@ async function handleMinecraft(interaction, { currentSettings, saveSettings }) {
   const payload = buildContainerV2({
     accentColorHex: "#55FF55",
     authorName: "Naura Minecraft Integration",
-    title: `${ui.getEmoji("setup_minecraft") || "🎮"} Setup Server Minecraft Berhasil`,
+    title: `${ui.getEmoji("setup_minecraft") || `${ui.getEmoji("arcade_hub") || "🎮"}`} Setup Server Minecraft Berhasil`,
     description: `IP Server: \`${serverIp}:${serverPort}\`\nChat Bridge: ${bridgeChannel ? `<#${bridgeChannel.id}> (Aktif)` : "*Nonaktif*"}`,
     footerText: ui.getFooter("core"),
   });
@@ -623,7 +623,7 @@ async function handleFaq(interaction, { currentSettings, saveSettings }) {
     const payload = buildContainerV2({
       accentColorHex: "#38BDF8",
       authorName: "Naura FAQ Module",
-      title: `${ui.getEmoji("pin") || "📌"} FAQ Berhasil Ditambahkan/Diperbarui`,
+      title: `${ui.getEmoji("pin") || `${ui.getEmoji("ui_pin") || "📌"}`} FAQ Berhasil Ditambahkan/Diperbarui`,
       description: `**Slug:** \`${slug}\`\n**Judul:** ${title}\n**Konten:**\n> ${body}`,
       footerText: ui.getFooter("core"),
     });
@@ -659,7 +659,7 @@ async function handleFaq(interaction, { currentSettings, saveSettings }) {
     const payload = buildContainerV2({
       accentColorHex: "#EF4444",
       authorName: "Naura FAQ Module",
-      title: `${ui.getEmoji("trash_can") || "🗑️"} FAQ Berhasil Dihapus`,
+      title: `${ui.getEmoji("trash_can") || `${ui.getEmoji("trash_can") || "🗑️"}`} FAQ Berhasil Dihapus`,
       description: `FAQ dengan slug \`${slug}\` telah dihapus dari daftar.`,
       footerText: ui.getFooter("core"),
     });
@@ -760,11 +760,11 @@ async function handleAi(
     const payload = buildContainerV2({
       accentColorHex: enabled ? "#00FF88" : "#FF4444",
       authorName: "Naura AI Automod Module",
-      title: `${ui.getEmoji("setup_ai") || "🤖"} Setup AI Automod Berhasil`,
+      title: `${ui.getEmoji("setup_ai") || `${ui.getEmoji("ai_robot") || "🤖"}`} Setup AI Automod Berhasil`,
       description: [
-        `**Status:** ${enabled ? `${ui.getEmoji("greenping") || "🟢"} Aktif` : `${ui.getEmoji("redping") || "🔴"} Nonaktif`}`,
+        `**Status:** ${enabled ? `${ui.getEmoji("greenping") || `${ui.getEmoji("online") || "🟢"}`} Aktif` : `${ui.getEmoji("redping") || `${ui.getEmoji("offline") || "🔴"}`} Nonaktif`}`,
         `**Threshold Aksi:** Skor ≥ ${threshold}/100`,
-        `**Mode Belajar:** ${learningMode ? `${ui.getEmoji("success") || "✅"} Aktif (hanya log, tidak ada aksi)` : `${ui.getEmoji("error") || "❌"} Nonaktif (aksi otomatis)`}`,
+        `**Mode Belajar:** ${learningMode ? `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Aktif (hanya log, tidak ada aksi)` : `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Nonaktif (aksi otomatis)`}`,
         auditChannel
           ? `**Channel Audit:** <#${auditChannel.id}>`
           : "**Channel Audit:** *Belum Diatur*",
@@ -783,7 +783,7 @@ async function handleAi(
     const payload = buildContainerV2({
       accentColorHex: "#00FFFF",
       authorName: "Naura AI Central Setup Module",
-      title: `${ui.getEmoji("setup_ai") || "🤖"} Persona AI Server Berhasil Diatur`,
+      title: `${ui.getEmoji("setup_ai") || `${ui.getEmoji("ai_robot") || "🤖"}`} Persona AI Server Berhasil Diatur`,
       description: `Persona/Sifat khusus AI di server ini telah berhasil diperbarui!\n\n**Persona Baru:**\n> *"${persona}"*`,
       footerText: ui.getFooter("core"),
     });
@@ -800,7 +800,7 @@ async function handleAi(
     if (aksi === "tambah") {
       if (!judul || !konten) {
         return interaction.reply({
-          content: `${ui.getEmoji("error") || "❌"} Harap sertakan judul dan konten dokumen untuk ditambahkan ke Knowledge Base.`,
+          content: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Harap sertakan judul dan konten dokumen untuk ditambahkan ke Knowledge Base.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -813,7 +813,7 @@ async function handleAi(
       const payload = buildContainerV2({
         accentColorHex: "#38BDF8",
         authorName: "Naura AI RAG Knowledge Base",
-        title: `${ui.getEmoji("book") || "📚"} Dokumen Berhasil Dipelajari!`,
+        title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Dokumen Berhasil Dipelajari!`,
         description: `Naura berhasil mempelajari dokumen **${judul}** ke dalam memori pengetahuan server ini (${count} potongan teks tersimpan).\n\nSekarang member bisa bertanya kepada Naura seputar isi dokumen ini!`,
         footerText: ui.getFooter("core"),
       });
@@ -825,7 +825,7 @@ async function handleAi(
       const payload = buildContainerV2({
         accentColorHex: "#EF4444",
         authorName: "Naura AI RAG Knowledge Base",
-        title: `${ui.getEmoji("trash_can") || "🗑️"} Knowledge Base Direset`,
+        title: `${ui.getEmoji("trash_can") || `${ui.getEmoji("trash_can") || "🗑️"}`} Knowledge Base Direset`,
         description:
           "Seluruh memori dokumen dan peraturan server untuk AI telah dibersihkan.",
         footerText: ui.getFooter("core"),
@@ -924,7 +924,7 @@ async function handleWizard(interaction) {
       const resPayload = buildContainerV2({
         accentColorHex: "#10B981",
         authorName: "Onboarding Wizard Selesai",
-        title: `${ui.getEmoji("sparkles") || "✨"} Server Berhasil Dikonfigurasi!`,
+        title: `${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Server Berhasil Dikonfigurasi!`,
         description:
           `${result.message}\n\n` +
           `**Status Pembuatan Channel:**\n${result.createdChannels.map((c) => `• ${c}`).join("\n")}\n\n` +
@@ -1005,10 +1005,10 @@ async function handleDiagnostics(interaction) {
   }
 
   const aiGemini = env.GEMINI_API
-    ? `${eGreen} Gemini 2.5 Flash Aktif`
+    ? `${eGreen} Naura AI Primary Aktif`
     : `${eRed} Nonaktif`;
   const aiGroq = env.GROQ_API_KEY
-    ? `${eGreen} Groq Failover Siap`
+    ? `${eGreen} Naura AI Failover Siap`
     : `${eYellow} Tidak Dikonfigurasi`;
 
   const workerStats = canvasWorkerPool.getStats();
@@ -1016,12 +1016,12 @@ async function handleDiagnostics(interaction) {
 
   const desc =
     `**${ui.getEmoji("stats") || "📊"} STATUS & DIAGNOSTIK KESEHATAN SISTEM**\n\n` +
-    `🐘 **Supabase / PostgreSQL:** ${pgStatus}\n` +
-    `⚡ **Redis Cache & Pub/Sub:** ${redisStatus}\n` +
-    `🍃 **MongoDB Cluster:** ${mongoStatus}\n` +
-    `🤖 **Google Gemini AI:** ${aiGemini}\n` +
-    `⚡ **Groq Cloud Failover:** ${aiGroq}\n` +
-    `🧵 **Canvas Worker Pool:** ${workerStatus}\n\n` +
+    `🐘 **Naura Primary DB:** ${pgStatus}\n` +
+    `${ui.getEmoji("ai_vip_fast")} **Naura Cache & Pub/Sub:** ${redisStatus}\n` +
+    `🍃 **Naura Document Store:** ${mongoStatus}\n` +
+    `${ui.getEmoji("ai_robot")} **Naura AI Core:** ${aiGemini}\n` +
+    `${ui.getEmoji("ai_vip_fast")} **Naura AI Failover:** ${aiGroq}\n` +
+    `${ui.getEmoji("media_thread")} **Canvas Worker Pool:** ${workerStatus}\n\n` +
     `**Scope Akses:** ${isOwner ? `${eCrown} **Bot Owner (Global Access)**` : `${eShield} **Server Administrator (Guild Scope)**`}\n\n` +
     `*Gunakan tombol di bawah untuk menjalankan pembersihan atau perbaikan mandiri:*`;
 

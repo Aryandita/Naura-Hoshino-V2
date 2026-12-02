@@ -186,7 +186,7 @@ module.exports = {
 
     const payload = buildContainerV2({
       accentColorHex: color,
-      title: `${ui.getEmoji("gacha") || "🎰"} Gacha: ${banner.name}`,
+      title: `${ui.getEmoji("gacha_store") || "🎰"} Gacha: ${banner.name}`,
       description: `Kamu melakukan roll gacha dan mendapatkan:\n\n${starEmoji} **${itemWon.name}**\n> *Kelangkaan:* **${rarityRolled}**\n> *Deskripsi:* ${itemWon.description}${pityDesc}`,
       footerText: ui.getFooter("survival"),
     });

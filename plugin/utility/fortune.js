@@ -22,7 +22,7 @@ const FORTUNE_TIERS = [
     tier: "Daikichi",
     kanji: "大吉",
     title: "Keberuntungan Luar Biasa (Great Blessing)",
-    emoji: "🌸",
+    emoji: ui.getEmoji("life_sakura"),
     color: "#FFD700",
     expBoost: 0.15,
     goldBoost: 0.15,
@@ -33,7 +33,7 @@ const FORTUNE_TIERS = [
     tier: "Chukichi",
     kanji: "中吉",
     title: "Keberuntungan Sedang (Middle Blessing)",
-    emoji: "🌟",
+    emoji: ui.getEmoji("ui_glow_star"),
     color: "#A855F7",
     expBoost: 0.1,
     goldBoost: 0.1,
@@ -143,7 +143,7 @@ module.exports = {
         accentColorHex:
           lastFortune.color || ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Daily Omikuji",
-        title: `${lastFortune.emoji || "🌸"} Ramalan Hari Ini Sudah Ditarik`,
+        title: `${lastFortune.emoji || ui.getEmoji("life_sakura")} Ramalan Hari Ini Sudah Ditarik`,
         description: [
           `Kamu sudah menarik ramalan Omikuji untuk hari ini (${todayStr})!`,
           "",

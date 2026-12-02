@@ -45,7 +45,7 @@ module.exports = {
 
     if (!isPremium && text.length > 500) {
       const errPayload = buildErrorContainerV2({
-        title: `${ui.getEmoji("vip") || "💎"} Batas Karakter Terjemahan`,
+        title: `${ui.getEmoji("vip") || `${ui.getEmoji("naura_shard") || "💎"}`} Batas Karakter Terjemahan`,
         description: `Pengguna standar hanya dapat menerjemahkan maksimal **500 karakter** per teks (teks kamu: ${text.length} karakter).\nGunakan \`/premium\` untuk batas terjemahan tanpa batas!`,
         footerText: ui.getFooter("utility"),
       });

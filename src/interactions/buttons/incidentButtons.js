@@ -90,7 +90,7 @@ module.exports = [
         const payload = buildContainerV2({
           accentColorHex: ui.getColor("success") || "#10B981",
           authorName: "Naura Incident Operations",
-          title: "🔓 Mutex Deadlock Berhasil Dikosongkan",
+          title: `${ui.getEmoji("ui_unlock")} Mutex Deadlock Berhasil Dikosongkan`,
           description: [
             `Berhasil melepaskan **${lockCount}** in-memory mutex lock aktif.`,
             "",

@@ -45,7 +45,7 @@ function e(name, fallback) {
  * bisa diajak bicara.
  */
 function findPortrait(npc) {
-  if (!npc) return null;
+  if (!npc || npc.portraitVerified === false) return null;
   const candidates = [];
   for (const dir of CHARACTER_DIRS) {
     if (npc.image) candidates.push(path.join(dir, npc.image));
@@ -53,12 +53,32 @@ function findPortrait(npc) {
       candidates.push(path.join(dir, `${npc.id}${ext}`));
     }
   }
+  const storyId = npc.portraitStoryId || npc.id;
+  if (typeof storyId === "string" && /^[a-z0-9_]+$/.test(storyId)) {
+    candidates.push(
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "..",
+        "assets",
+        "survival",
+        "roam",
+        "npcs",
+        storyId,
+        `${storyId}_neutral.png`,
+      ),
+    );
+  }
 
   for (const candidate of candidates) {
     try {
       if (fs.existsSync(candidate)) return candidate;
     } catch (error) {
-      logger.debug("[npcHelpers:findPortrait] Galat pada rutinitas aplikasi: " + (error?.message || error));
+      logger.debug(
+        "[npcHelpers:findPortrait] Galat pada rutinitas aplikasi: " +
+          (error?.message || error),
+      );
     }
   }
   return null;

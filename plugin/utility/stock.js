@@ -200,7 +200,7 @@ module.exports = {
         if (res.reason === "STOCK_NOT_FOUND")
           msg = `Saham dengan ticker \`${ticker}\` tidak ditemukan di bursa efek!`;
         if (res.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments tidak cukup! Butuh ${res.cost.toLocaleString("id-ID")} ⭐ untuk membeli ${quantity} lembar ${ticker}.`;
+          msg = `Saldo Star Fragments tidak cukup! Butuh ${res.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")} untuk membeli ${quantity} lembar ${ticker}.`;
 
         return interaction.editReply({
           ...buildErrorContainerV2({
@@ -303,9 +303,9 @@ module.exports = {
         });
       }
 
-      const eGreen = "🟢";
-      const eRed = "🔴";
-      const eStar = "⭐";
+      const eGreen = ui.getEmoji("tier_uncommon");
+      const eRed = ui.getEmoji("tier_red_dot");
+      const eStar = ui.getEmoji("ui_star");
 
       // Hitung total modal dan total P/L
       let totalInvested = 0;
@@ -384,7 +384,7 @@ module.exports = {
         if (ipoRes.reason === "TICKER_ALREADY_EXISTS")
           msg = `Kode ticker \`${ticker}\` sudah digunakan oleh korporat lain di bursa efek!`;
         if (ipoRes.reason === "INSUFFICIENT_VAULT")
-          msg = `Kas brankas klan tidak cukup! Butuh ${ipoRes.cost.toLocaleString("id-ID")} ⭐ dari kas klan.`;
+          msg = `Kas brankas klan tidak cukup! Butuh ${ipoRes.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")} dari kas klan.`;
 
         return interaction.editReply({
           ...buildErrorContainerV2({

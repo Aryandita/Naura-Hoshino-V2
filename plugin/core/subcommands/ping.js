@@ -35,8 +35,8 @@ const API_TIMEOUT_MS = 3000;
 
 /** External services to monitor */
 const EXTERNAL_SERVICES = [
-  { name: "Verba API", url: "https://api.verba.ink/" },
-  { name: "Google Gemini", url: "https://generativelanguage.googleapis.com/" },
+  { name: "Naura Media Engine", url: "https://api.verba.ink/" },
+  { name: "Naura AI Core", url: "https://generativelanguage.googleapis.com/" },
   { name: "Saweria Gateway", url: "https://saweria.co" },
   { name: "Trakteer Support", url: "https://trakteer.id" },
   { name: "Top.gg Portal", url: "https://top.gg" },
@@ -254,12 +254,12 @@ async function handlePing(interaction, client, lang) {
         value: `${dot} **Discord WS:** ${online} \`${websocketLatency}ms\`\n${dot} **Roundtrip API:** ${online} \`${roundtripLatency}ms\`\n${dot} **Event Loop Delay:** ${eEventLoop} \`${eventLoopDelay}ms\``,
       },
       {
-        name: `${eMemorySystem} Naura Memory Systems (Polyglot DB)`,
-        value: `${dot} **Supabase (PostgreSQL):** ${dbPing}\n${dot} **MongoDB Atlas:** ${mongoPing}\n${dot} **Redis Cache:** ${redisPing}`,
+        name: `${eMemorySystem} Naura Memory Systems (Database & Cache)`,
+        value: `${dot} **Naura Primary DB:** ${dbPing}\n${dot} **Naura Document DB:** ${mongoPing}\n${dot} **Naura Fast Cache:** ${redisPing}`,
       },
       {
         name: `${eIntellSystem} Naura Intelligent Systems`,
-        value: `${dot} **Google Gemini:** ${externalStatuses["Google Gemini"]}\n${dot} **Verba API:** ${externalStatuses["Verba API"]}`,
+        value: `${dot} **Naura AI Core:** ${externalStatuses["Naura AI Core"]}\n${dot} **Naura Media Engine:** ${externalStatuses["Naura Media Engine"]}`,
       },
       {
         name: `${eThirdPartySystem} Third-Party & Integrations`,

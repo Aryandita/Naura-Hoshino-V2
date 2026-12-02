@@ -3,14 +3,13 @@
 /**
  * @module date
  * @description Subcommand /survival date - Date activity dengan NPC untuk meningkatkan relationship.
- * 
+ *
  * Fitur Utama:
  * - Date location selection
  * - Affection point gain
  * - Special dialog per NPC
  * - Gift preference matching
  */
-
 
 const {
   ActionRowBuilder,
@@ -36,6 +35,9 @@ const ui = require("../../../src/config/ui");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const npcConfig = require("../../../src/survival/data/npcs");
 const {
+  findPortrait: findCharacterPortrait,
+} = require("../../../src/survival/helpers/npcHelpers");
+const {
   buildContainerV2,
   disableContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
@@ -44,13 +46,6 @@ const COLLECTOR_MS = 120000;
 const MIN_AFFECTION = 20;
 const BONUS_AFFECTION = 15;
 const MAX_OPTIONS = 25;
-const CHARACTER_DIR = path.join(
-  process.cwd(),
-  "assets",
-  "survival",
-  "characters",
-);
-const IMAGE_EXTENSIONS = [".png", ".webp", ".jpeg", ".jpg"];
 
 // Katalog barang memakai `dating_ticket` dan tiket kencan wilayah khusus (ticket_picnic, ticket_beach, dll.)
 const TICKET_IDS = [
@@ -70,18 +65,8 @@ function e(name, fallback) {
 }
 
 function findPortrait(npc) {
-  if (!npc) return null;
-
-  const candidates = [];
-  if (npc.image) candidates.push(npc.image);
-  for (const ext of IMAGE_EXTENSIONS) candidates.push(`${npc.id}${ext}`);
-
-  for (const name of candidates) {
-    const full = path.join(CHARACTER_DIR, name);
-    if (fs.existsSync(full)) return { full, name };
-  }
-
-  return null;
+  const full = findCharacterPortrait(npc);
+  return full ? { full, name: path.basename(full) } : null;
 }
 
 // ============================================================================
@@ -289,12 +274,11 @@ module.exports = {
           `> ${e("impressed", "\uD83D\uDC97")} Afeksi bertambah **+${BONUS_AFFECTION}** menjadi **${npcData.affection}/100**`,
           `> ${e("read", "\uD83D\uDCD6")} Status hubungan: **${levelName}**`,
           "",
-          `📸 **Visual Dating CG Terbuka!** Foto kenangan kencan ini resmi tersimpan di album \`/survival gallery\`!`,
+          `${ui.getEmoji("media_camera")} **Visual Dating CG Terbuka!** Foto kenangan kencan ini resmi tersimpan di album \`/survival gallery\`!`,
         ].join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("survival_act_date")],
         footerText: ui.getFooter("survival"),
       });
-
 
       handled = true;
       await i.editReply({ ...successPayload, embeds: [] }).catch(() => {});

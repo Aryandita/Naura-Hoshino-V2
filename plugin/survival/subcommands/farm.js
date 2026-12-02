@@ -43,7 +43,7 @@ const canvasWorkerPool = require("../../../src/canvas/canvasWorkerPool");
 module.exports = {
   name: "farm",
   description:
-    "🌿 Kelola Lahan Hidroponik Greenhouse, tanam benih kosmik, dan panen bahan kafe!",
+    `${ui.getEmoji("rpg_fiber")} Kelola Lahan Hidroponik Greenhouse, tanam benih kosmik, dan panen bahan kafe!`,
 
   /**
    * Handler utama untuk command /survival farm
@@ -95,13 +95,13 @@ module.exports = {
       const slotSummaries = gh.slots
         .map((s, idx) => {
           if (s.isEmpty) {
-            return `• **Pod #${idx + 1}**: ⚪ _Lahan Kosong_ (Siap ditanami)`;
+            return `• **Pod #${idx + 1}**: ${ui.getEmoji("rank_unranked")} _Lahan Kosong_ (Siap ditanami)`;
           }
           const seed = s.seed || {};
           const statusText = s.isMature
             ? `${ui.getEmoji("ai_sparkle") || "✨"} **Siap Dipanen!**`
             : `${ui.getEmoji("naura_uptime") || "⏳"} ${s.stage} (\`${s.remainingMinutes} menit lagi\`) [${s.progressPercent}%]`;
-          const fert = s.isFertilized ? "⚡ _Terpupuk (+50% Panen)_" : "";
+          const fert = s.isFertilized ? `${ui.getEmoji("ai_vip_fast")} _Terpupuk (+50% Panen)_` : "";
           return `• **Pod #${idx + 1}**: ${seed.emoji || "🌱"} **${seed.name || "Tanaman"}** | ${statusText} ${fert}`;
         })
         .join("\n");
@@ -111,26 +111,26 @@ module.exports = {
           .setCustomId("farm_quick_water")
           .setLabel("Siram Semua")
           .setStyle(ButtonStyle.Primary)
-          .setEmoji("💧"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_droplet"))),
         new ButtonBuilder()
           .setCustomId("farm_quick_harvest")
           .setLabel("Panen Semua")
           .setStyle(ButtonStyle.Success)
-          .setEmoji("🌾"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_fiber")) || { name: "🌾" }),
         new ButtonBuilder()
           .setCustomId("farm_open_shop")
           .setLabel("Toko Benih")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("🛒"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cart"))),
       );
 
       const payload = buildContainerV2({
         authorName: "CYBER-AGRONOMY GREENHOUSE",
-        title: `🌿 GreenHouse Hidroponik • ${displayName}`,
+        title: `${ui.getEmoji("rpg_fiber")} GreenHouse Hidroponik • ${displayName}`,
         description: [
           `Selamat datang di fasilitas agrikultur kosmik berteknologi tinggi!`,
           ``,
-          `📊 **Status Fasilitas:**`,
+          `${ui.getEmoji("ui_poll")} **Status Fasilitas:**`,
           `• **Tingkat Grid:** \`Level ${gh.gridLevel}\` (${gh.maxSlots} Pod Aktif)`,
           `• **Total Panen:** \`${gh.totalHarvests}\` kali`,
           ``,
@@ -152,12 +152,12 @@ module.exports = {
     // 2. TOKO BENIH
     if (action === "shop") {
       const seedLines = CROP_SEEDS.map((s) => {
-        return `• ${s.emoji} **${s.name}**\n  💰 Harga: \`${s.seedPrice}\` SC | ⏱️ Waktu Tumbuh: \`${s.growTimeMinutes}m\`\n  📦 Hasil: \`${s.harvestYield.amountMin}-${s.harvestYield.amountMax}x ${s.harvestYield.itemName}\` (+${s.harvestYield.xp} XP)\n  _${s.description}_`;
+        return `• ${s.emoji} **${s.name}**\n  ${ui.getEmoji("rpg_moneybag")} Harga: \`${s.seedPrice}\` SC | ${ui.getEmoji("ui_stopwatch")} Waktu Tumbuh: \`${s.growTimeMinutes}m\`\n  ${ui.getEmoji("ui_box")} Hasil: \`${s.harvestYield.amountMin}-${s.harvestYield.amountMax}x ${s.harvestYield.itemName}\` (+${s.harvestYield.xp} XP)\n  _${s.description}_`;
       }).join("\n\n");
 
       const payload = buildContainerV2({
         authorName: "GREENHOUSE SEED DISPENSARY",
-        title: "🛒 Katalog Benih Kosmik & Bibit Hidroponik",
+        title: `${ui.getEmoji("ui_cart")} Katalog Benih Kosmik & Bibit Hidroponik`,
         description: [
           `Pilih benih terbaik untuk ditanam di greenhouse hidroponikmu:`,
           ``,
@@ -212,9 +212,9 @@ module.exports = {
         description: [
           `Berhasil menanam **${seed.name}** ${seed.emoji} di **Pod #${res.slotIndex + 1}**!`,
           ``,
-          `⏱️ **Waktu Tumbuh:** \`${seed.growTimeMinutes} menit\``,
-          `💧 **Status Awal:** Kelembaban 100% (Subur)`,
-          `💰 **Modal Benih:** \`${seed.seedPrice}\` Koin`,
+          `${ui.getEmoji("ui_stopwatch")} **Waktu Tumbuh:** \`${seed.growTimeMinutes} menit\``,
+          `${ui.getEmoji("rpg_droplet")} **Status Awal:** Kelembaban 100% (Subur)`,
+          `${ui.getEmoji("rpg_moneybag")} **Modal Benih:** \`${seed.seedPrice}\` Koin`,
           ``,
           `> *Gunakan pupuk atau siram secara berkala agar panen lebih melimpah!*`,
         ].join("\n"),
@@ -240,7 +240,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "CYBER-AGRONOMY GREENHOUSE",
-        title: "💧 Penyiraman Berhasil!",
+        title: `${ui.getEmoji("rpg_droplet")} Penyiraman Berhasil!`,
         description: `Pod #${res.slotIndex + 1} telah dialiri air nutrisi hidroponik. Kelembaban kembali optimal di 100%!`,
         footerText: ui.getFooter("survival"),
       });
@@ -273,7 +273,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "CYBER-AGRONOMY GREENHOUSE",
-        title: "⚡ Pupuk Nutrisi Diaplikasikan!",
+        title: `${ui.getEmoji("ai_vip_fast")} Pupuk Nutrisi Diaplikasikan!`,
         description: `Pod #${res.slotIndex + 1} telah diberi pupuk bio-elektrolit! Waktu panen dipercepat 25% dan hasil panen bertambah +50%!`,
         footerText: ui.getFooter("survival"),
       });
@@ -313,9 +313,9 @@ module.exports = {
         description: [
           `Selamat, **${displayName}**! Kamu berhasil memanen hasil hidroponik dari Pod #${res.slotIndex + 1}:`,
           ``,
-          `📦 **Hasil Panen:** \`${res.item.amount}x\` **${res.item.name}**`,
-          `⭐ **Bonus XP:** \`+${res.xpYield} XP\``,
-          res.wasFertilized ? `${ui.getEmoji("ai_sparkle") || "✨"} _Bonus Pupuk Bio-Elektrolit Aktif!_` : ``,
+          `${ui.getEmoji("ui_box")} **Hasil Panen:** \`${res.item.amount}x\` **${res.item.name}**`,
+          `${ui.getEmoji("ui_star")} **Bonus XP:** \`+${res.xpYield} XP\``,
+          res.wasFertilized ? `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} _Bonus Pupuk Bio-Elektrolit Aktif!_` : ``,
           ``,
           `> *Bahan mentah ini siap diolah di Kafe (\`/survival cafe cook\`) atau dijual!*`,
         ]
@@ -349,7 +349,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "CYBER-AGRONOMY GREENHOUSE",
-        title: "🚀 Ekspansi Grid Selesai!",
+        title: `${ui.getEmoji("ui_rocket")} Ekspansi Grid Selesai!`,
         description: `Selamat! Fasilitas greenhouse berhasil ditingkatkan ke **Level ${res.newLevel}**! Kamu sekarang memiliki total **${res.newMaxSlots} Pod Hidroponik**!`,
         buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", userId)],
         footerText: ui.getFooter("survival"),
@@ -394,8 +394,8 @@ module.exports = {
         description: [
           `Selamat, **${displayName}**! ${res.message}`,
           "",
-          `🌸 **Varietas Baru:** **${res.hybridSeed.name}**`,
-          `⏱️ **Waktu Tumbuh:** ${res.hybridSeed.growTimeMinutes} menit`,
+          `${ui.getEmoji("life_sakura")} **Varietas Baru:** **${res.hybridSeed.name}**`,
+          `${ui.getEmoji("ui_stopwatch")} **Waktu Tumbuh:** ${res.hybridSeed.growTimeMinutes} menit`,
           `> *Benih hibrida ini memiliki nilai nutrisi dan hasil panen jauh lebih unggul!*`,
         ].join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", userId)],
@@ -416,7 +416,7 @@ module.exports = {
           const payload = buildContainerV2({
             accentColorHex: "#EF4444",
             authorName: "NOTIFIKASI PANEN GREENHOUSE",
-            title: "🗑️ Webhook Berhasil Dihapus",
+            title: `${ui.getEmoji("ui_trash")} Webhook Berhasil Dihapus`,
             description: "Webhook notifikasi panen kamu telah dihapus. Kamu tidak akan lagi menerima peringatan eksternal saat tanaman matang.",
             buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", userId)],
             footerText: ui.getFooter("survival"),
@@ -437,11 +437,11 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#10B981",
           authorName: "NOTIFIKASI PANEN GREENHOUSE",
-          title: "📡 Webhook Panen Aktif!",
+          title: `${ui.getEmoji("mc_ping")} Webhook Panen Aktif!`,
           description: [
             `Halo, **${displayName}**! Webhook notifikasi panen kamu telah berhasil disimpan.`,
             "",
-            `🔗 **Endpoint:** \`${webhookUrl}\``,
+            `${ui.getEmoji("ui_link")} **Endpoint:** \`${webhookUrl}\``,
             "Bot akan secara otomatis mengirimkan ping payload saat tanaman kosmik kamu siap dipanen!",
             "",
             "> *Ketik `/survival farm aksi:webhook url:hapus` untuk menonaktifkan.*",
@@ -457,13 +457,13 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#3B82F6",
         authorName: "NOTIFIKASI PANEN GREENHOUSE",
-        title: "📡 Status Webhook Notifikasi",
+        title: `${ui.getEmoji("mc_ping")} Status Webhook Notifikasi`,
         description: [
           `Halo, **${displayName}**! Layanan webhook mengirimkan peringatan instan saat pod tanaman kamu matang.`,
           "",
-          `🔗 **Status Saat Ini:** ${currentUrl ? `\`${currentUrl}\`` : "⚪ _Belum dikonfigurasi_"}`,
+          `${ui.getEmoji("ui_link")} **Status Saat Ini:** ${currentUrl ? `\`${currentUrl}\`` : `${ui.getEmoji("rank_unranked")} _Belum dikonfigurasi_`}`,
           "",
-          "💡 **Cara Mengatur Webhook:**",
+          `${ui.getEmoji("ui_idea")} **Cara Mengatur Webhook:**`,
           "Ketik: `/survival farm aksi:webhook url:https://discord.com/api/webhooks/...`",
         ].join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", userId)],

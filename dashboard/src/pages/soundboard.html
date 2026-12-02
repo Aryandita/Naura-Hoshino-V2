@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,36 +18,26 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
     <link rel="stylesheet" href="/src/css/naura-os.css" />
-    <link rel="stylesheet" href="../src/css/stellar.css" />
+
     <style>
       :root {
-        color-scheme: dark;
-        --bg-deep: #060810;
-        --bg-layer: #0a0d18;
-        --bg-surface: rgba(255, 255, 255, 0.04);
-        --bg-surface-hv: rgba(255, 255, 255, 0.07);
-        --bg-elevated: rgba(255, 255, 255, 0.08);
-        --border-subtle: rgba(255, 255, 255, 0.07);
-        --border-medium: rgba(255, 255, 255, 0.12);
-        --border-primary: rgba(244, 114, 182, 0.35);
-        --primary: #f472b6;
-        --primary-dim: rgba(244, 114, 182, 0.15);
-        --primary-glow: rgba(244, 114, 182, 0.25);
-        --accent-cyan: #22d3ee;
-        --accent-violet: #a78bfa;
-        --accent-amber: #f59e0b;
-        --accent-green: #34d399;
-        --text-primary: #f1f5f9;
-        --text-secondary: #94a3b8;
-        --text-muted: #475569;
-        --r-sm: 6px;
-        --r-md: 10px;
-        --r-lg: 16px;
-        --r-xl: 20px;
+        --bg-surface: var(--surface-glass);
+        --bg-surface-hv: var(--surface-glass-hover);
+        --border-subtle: var(--hairline);
+        --border-medium: var(--hairline-strong);
+        --border-primary: var(--hairline-brand);
+        --primary: var(--ui-primary);
+        --primary-dim: var(--ui-primary-glow);
+        --primary-glow: var(--ui-primary-glow);
+        --accent-violet: var(--accent-cyan, #8b5cf6);
+        --accent-amber: var(--color-warning, #f59e0b);
+        --accent-green: var(--color-success, #10b981);
+        --r-sm: var(--radius-sm, 6px);
+        --r-md: var(--radius-md, 10px);
+        --r-lg: var(--radius-lg, 16px);
+        --r-xl: var(--radius-xl, 20px);
         --t-base: 0.2s ease;
         --t-spring: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        --font-heading: 'Space Grotesk', sans-serif;
-        --font-mono: 'JetBrains Mono', monospace;
       }
       * {
         box-sizing: border-box;
@@ -55,7 +45,7 @@
       body {
         margin: 0;
         padding: 0;
-        font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
+        font-family: var(--font-body);
         background-color: var(--bg-deep);
         color: var(--text-primary);
         min-height: 100dvh;
@@ -67,7 +57,7 @@
       }
       .sidebar {
         width: 260px;
-        background: #0a0d18;
+        background: var(--bg-layer);
         border-right: 1px solid var(--border-subtle);
         display: flex;
         flex-direction: column;
@@ -117,10 +107,10 @@
         border: 2px solid var(--primary);
       }
       .sidebar-brand-name {
-        font-family: 'Orbitron', sans-serif;
+        font-family: var(--font-display);
         font-size: 15px;
         font-weight: 700;
-        color: #fff;
+        color: var(--text-primary);
       }
       .sidebar-brand-sub {
         font-size: 11px;
@@ -311,7 +301,7 @@
         height: 48px;
         width: 220px;
         border-radius: 8px;
-        background: rgba(0, 0, 0, 0.25);
+        background: var(--bg-elevated);
       }
       .tab-filter-bar {
         display: flex;
@@ -330,17 +320,21 @@
         cursor: pointer;
         transition: all var(--t-fast);
       }
-      .tab-btn:hover,
-      .tab-btn.active {
-        color: #fff;
+      .tab-btn:hover {
+        color: var(--primary);
         background: var(--primary-dim);
+        border-color: var(--primary);
+      }
+      .tab-btn.active {
+        color: #ffffff;
+        background: var(--primary);
         border-color: var(--primary);
       }
       .toast-alert {
         position: fixed;
         bottom: 24px;
         right: 24px;
-        background: rgba(10, 13, 24, 0.95);
+        background: var(--bg-layer);
         border: 1px solid var(--primary);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(12px);
@@ -376,7 +370,7 @@
       }
       .pad-broadcast-btn:hover {
         background: var(--accent-cyan);
-        color: #0b1120;
+        color: var(--on-primary, #ffffff);
         transform: scale(1.1);
       }
       .ws-badge {
@@ -389,9 +383,9 @@
         gap: 6px;
       }
       .ws-badge.online {
-        background: rgba(16, 185, 129, 0.15);
-        color: #10b981;
-        border: 1px solid rgba(16, 185, 129, 0.3);
+        background: var(--green-dim);
+        color: var(--accent-green);
+        border: 1px solid var(--border-green);
       }
       .ws-badge.offline {
         background: rgba(239, 68, 68, 0.15);
@@ -540,19 +534,24 @@
             </div>
           </div>
           <div class="header-right">
-            <span class="ws-badge online" id="wsStatusBadge">
-              <i class="fa-solid fa-circle-dot"></i> WebSocket: Terhubung
-            </span>
-            <span class="badge" style="background:rgba(34,211,238,0.15);color:var(--accent-cyan);border:1px solid rgba(34,211,238,0.3);padding:6px 12px;" id="guildBadge">
-              <i class="fa-solid fa-tower-broadcast" style="margin-right:6px;"></i> Voice: Server Aktif
-            </span>
-            <button class="btn btn-primary btn-sm" id="btnUploadModal">
-              <i class="fa-solid fa-plus"></i> Tambah SFX
-            </button>
+            <a href="/" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
           </div>
         </header>
 
         <main class="page-content" id="mainContent">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="ws-badge online" id="wsStatusBadge">
+                <i class="fa-solid fa-circle-dot"></i> WebSocket: Terhubung
+              </span>
+              <span class="badge" style="background:var(--cyan-dim);color:var(--accent-cyan);border:1px solid var(--border-cyan);padding:6px 12px;" id="guildBadge">
+                <i class="fa-solid fa-tower-broadcast" style="margin-right:6px;"></i> Voice: Server Aktif
+              </span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnUploadModal">
+              <i class="fa-solid fa-plus"></i> Tambah SFX
+            </button>
+          </div>
           <!-- Visualizer & Control Bar -->
           <div class="visualizer-card animate-in">
             <div class="viz-canvas-box">
@@ -605,7 +604,7 @@
 
     <!-- Modal Upload SFX Kustom -->
     <div id="customSfxModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);z-index:99999;align-items:center;justify-content:center;padding:20px;">
-      <div style="background:#0f172a;border:1px solid var(--border-medium);border-radius:var(--r-xl);max-width:480px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.6);" data-auth-required="true" data-auth-title="Tambah SFX Kustom" data-auth-message="Masuk dengan Discord yuk, supaya efek suaramu tersimpan dan bisa diputar di voice channel.">
+      <div style="background:var(--bg-layer);border:1px solid var(--border-medium);border-radius:var(--r-xl);max-width:480px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(28,22,32,0.22);" data-auth-required="true" data-auth-title="Tambah SFX Kustom" data-auth-message="Masuk dengan Discord yuk, supaya efek suaramu tersimpan dan bisa diputar di voice channel.">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
           <h3 style="font-family:var(--font-heading);font-size:17px;font-weight:700;color:var(--text-primary);">
             <i class="fa-solid fa-upload" style="color:var(--primary);margin-right:8px;"></i> Tambah SFX Kustom
@@ -613,7 +612,7 @@
           <button type="button" class="btn btn-ghost btn-sm" onclick="closeUploadModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div id="dropzone" style="border:2px dashed var(--border-medium);border-radius:var(--r-lg);padding:30px 20px;text-align:center;cursor:pointer;background:rgba(255,255,255,0.02);transition:all 0.2s;">
+        <div id="dropzone" style="border:2px dashed var(--border-medium);border-radius:var(--r-lg);padding:30px 20px;text-align:center;cursor:pointer;background:var(--bg-surface);transition:all 0.2s;">
           <i class="fa-solid fa-cloud-arrow-up" style="font-size:32px;color:var(--primary);margin-bottom:10px;"></i>
           <div style="font-size:13px;font-weight:600;color:var(--text-primary);" id="dropzoneText">Pilih atau Seret File Audio ke Sini</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Mendukung MP3, WAV, OGG (Maks. 5 MB)</div>
@@ -1188,7 +1187,13 @@
           return;
         }
         selectedCustomFile = file;
-        document.getElementById("dropzoneText").innerHTML = `<span style="color:#34d399;">✓ ${file.name}</span> (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        const dz = document.getElementById("dropzoneText");
+        if (dz) {
+          const okSpan = document.createElement("span");
+          okSpan.style.color = "var(--accent-green)";
+          okSpan.textContent = `✓ ${file.name}`;
+          dz.replaceChildren(okSpan, document.createTextNode(` (${(file.size / 1024 / 1024).toFixed(2)} MB)`));
+        }
         const nameInput = document.getElementById("inputSfxName");
         if (nameInput && !nameInput.value) {
           nameInput.value = file.name.replace(/\.[^/.]+$/, "");
@@ -1228,7 +1233,6 @@
       renderPads();
       initWebSocket();
     </script>
-    <script src="/src/js/sharedNav.js"></script>
 
     <nav class="mobile-nav" aria-label="Navigasi Utama Mobile">
       <div class="mobile-nav-inner">

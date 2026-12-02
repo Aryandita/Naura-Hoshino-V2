@@ -73,14 +73,14 @@ module.exports = {
         title = "Pesan Berhasil Dibersihkan";
         desc =
           `Pesan sudah dirapikan dari channel!\n\n` +
-          `> ⚠️ **Batas Harian Tercapai:** Jatah hadiah kebersihanmu sudah maksimal (\`${claimResult.currentDaily}/30 SC\` hari ini).\n` +
-          `> 💖 Kebaikanmu menjaga channel tetap rapi sangat diapresiasi! Besok bisa klaim reward lagi yaa.`;
+          `> ${ui.getEmoji("mod_warn")} **Batas Harian Tercapai:** Jatah hadiah kebersihanmu sudah maksimal (\`${claimResult.currentDaily}/30 SC\` hari ini).\n` +
+          `> ${ui.getEmoji("ui_heart")} Kebaikanmu menjaga channel tetap rapi sangat diapresiasi! Besok bisa klaim reward lagi yaa.`;
         expression = "smile";
       } else if (claimResult.reason === "COOLDOWN") {
         title = "Pesan Berhasil Dibersihkan";
         desc =
           `Pesan sudah dirapikan dari channel!\n\n` +
-          `> ⏳ **Jeda Cooldown:** Tunggu sekitar \`${claimResult.waitSeconds || 10} detik\` sebelum bisa mendapatkan upah kebersihan berikutnya.`;
+          `> ${ui.getEmoji("naura_uptime")} **Jeda Cooldown:** Tunggu sekitar \`${claimResult.waitSeconds || 10} detik\` sebelum bisa mendapatkan upah kebersihan berikutnya.`;
         expression = "sleepy";
       }
 

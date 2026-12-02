@@ -60,10 +60,12 @@ function patchContextPrototype(canvasApi) {
               if (enriched.includes("sans-serif")) {
                 enriched = enriched.replace(
                   "sans-serif",
-                  '"EmojiFont", "SymbolFont", "SystemCJKWindows", "SystemCJKWindows2", "SystemCJKLinux", sans-serif',
+                  '"EmojiFont", "SymbolFont", "NauraCJK", "SystemCJKWindows", "SystemCJKWindows2", "SystemCJKLinux", sans-serif',
                 );
               } else {
-                enriched = enriched + ', "EmojiFont", "SymbolFont", "SystemCJKWindows", "SystemCJKWindows2", "SystemCJKLinux"';
+                enriched =
+                  enriched +
+                  ', "EmojiFont", "SymbolFont", "NauraCJK", "SystemCJKWindows", "SystemCJKWindows2", "SystemCJKLinux"';
               }
             } else if (!enriched.includes("SymbolFont")) {
               enriched = enriched.replace(
@@ -126,6 +128,15 @@ function registerFontsOnce() {
       path.join(fontsDir, "symbols/NotoSansSymbols2-Regular.ttf"),
       "SymbolFont",
     );
+    const cjkRegistered = GlobalFonts.registerFromPath(
+      path.join(fontsDir, "NotoSansJP/NotoSansJP.ttf"),
+      "NauraCJK",
+    );
+    if (!cjkRegistered) {
+      logger.warn(
+        "[CanvasRuntime] Font Jepang NauraCJK tidak dapat diregistrasi.",
+      );
+    }
 
     // Registrasi fallback sistem jika tersedia (Windows / Linux)
     const systemFallbacks = [
@@ -160,7 +171,10 @@ function registerFontsOnce() {
         try {
           GlobalFonts.registerFromPath(sf.path, sf.name);
         } catch (err) {
-          logger.warn("[canvasRuntime:registerFontsOnce] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+          logger.warn(
+            "[canvasRuntime:registerFontsOnce] Render visual canvas atau pemuatan aset gagal: " +
+              (err?.message || err),
+          );
         }
       }
     }
@@ -247,7 +261,9 @@ module.exports = {
   runWithLimit: async function (taskOrName, maybeTask) {
     const task = typeof maybeTask === "function" ? maybeTask : taskOrName;
     if (typeof task !== "function") {
-      throw new TypeError("runWithLimit: expected task function but received " + typeof task);
+      throw new TypeError(
+        "runWithLimit: expected task function but received " + typeof task,
+      );
     }
     registerFontsOnce();
     await renderSemaphore.acquire();

@@ -30,20 +30,20 @@ function isOwner(userId) {
 function buildMainPanelPayload(client, noticeText = null, disabled = false) {
   const health = lifecycleManager.getSystemHealth(client);
 
-  const pgStatus = health.databases.postgres ? "🟢 Postgres OK" : "🔴 Postgres Off";
-  const redisStatus = health.databases.redis ? "🟢 Redis OK" : "🟡 Redis Standby";
-  const mongoStatus = health.databases.mongo ? "🟢 Mongo OK" : "⚪ Mongo Off";
+  const pgStatus = health.databases.postgres ? `${ui.getEmoji("tier_uncommon")} Postgres OK` : `${ui.getEmoji("tier_red_dot")} Postgres Off`;
+  const redisStatus = health.databases.redis ? `${ui.getEmoji("tier_uncommon")} Redis OK` : `${ui.getEmoji("tier_gold_dot")} Redis Standby`;
+  const mongoStatus = health.databases.mongo ? `${ui.getEmoji("tier_uncommon")} Mongo OK` : `${ui.getEmoji("rank_unranked")} Mongo Off`;
 
   const maintBadge = health.isMaintenance
-    ? "🔴 **AKTIF (Hanya Owner)**"
-    : "🟢 **NORMAL (Publik Aktif)**";
+    ? `${ui.getEmoji("tier_red_dot")} **AKTIF (Hanya Owner)**`
+    : `${ui.getEmoji("tier_uncommon")} **NORMAL (Publik Aktif)**`;
 
   const description = [
     ...(noticeText ? [noticeText, ""] : []),
     "Selamat datang di **Pusat Manajemen Daya & Siklus Hidup** Naura Hoshino.",
     "Gunakan tombol di bawah untuk mengontrol operasional bot secara aman dengan mekanisme **Graceful Shutdown**.",
     "",
-    "📊 **Kesehatan Sistem Saat Ini:**",
+    `${ui.getEmoji("ui_poll")} **Kesehatan Sistem Saat Ini:**`,
     `• **Waktu Aktif (Uptime):** \`${health.uptimeFormatted}\``,
     `• **Penggunaan RAM:** \`RSS: ${health.memory.rssMb} MB\` | \`Heap: ${health.memory.heapUsedMb} / ${health.memory.heapTotalMb} MB\``,
     `• **Koneksi Database:** \`${pgStatus}\` · \`${redisStatus}\` · \`${mongoStatus}\``,
@@ -51,7 +51,7 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
     `• **Antrean Tulis Cache:** \`${health.cache.pendingWrites} antrean pending\``,
     `• **Mode Pemeliharaan:** ${maintBadge}`,
     "",
-    "-# 🔒 *Panel ini dilindungi oleh otentikasi level sistem dan hanya dapat diakses oleh Developer terdaftar.*",
+    `-# ${ui.getEmoji("mod_lock")} *Panel ini dilindungi oleh otentikasi level sistem dan hanya dapat diakses oleh Developer terdaftar.*`,
   ].join("\n");
 
   const row = new ActionRowBuilder().addComponents(
@@ -60,7 +60,7 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
       .setLabel("Restart Bot")
       .setStyle(ButtonStyle.Primary)
       .setDisabled(disabled)
-      .setEmoji(ui.parseEmoji("🔄") || { name: "🔄" }),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")) || { name: "🔄" }),
     new ButtonBuilder()
       .setCustomId("pwr_shutdown")
       .setLabel("Matikan Bot")
@@ -78,13 +78,13 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
       .setLabel("Flush Cache Data")
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(disabled)
-      .setEmoji(ui.parseEmoji("💾") || { name: "💾" }),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("naura_ram")) || { name: "💾" }),
   );
 
   return buildContainerV2({
     accentColorHex: health.isMaintenance ? "#F59E0B" : "#6366F1",
     authorName: "Naura Hoshino • Power & Lifecycle Engine",
-    title: "⚡ Panel Kontrol Daya & Pemeliharaan Sistem",
+    title: `${ui.getEmoji("ai_vip_fast")} Panel Kontrol Daya & Pemeliharaan Sistem`,
     description,
     buttonsRow: row,
     footerText: ui.getFooter("core"),
@@ -93,13 +93,13 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
 
 function buildConfirmationPayload(action) {
   const isRestart = action === "restart";
-  const title = isRestart ? "🔄 Konfirmasi Restart Bot" : "🛑 Konfirmasi Shutdown Bot";
+  const title = isRestart ? `${ui.getEmoji("ui_refresh")} Konfirmasi Restart Bot` : "🛑 Konfirmasi Shutdown Bot";
   const color = isRestart ? "#3B82F6" : "#EF4444";
 
   const description = [
     `Apakah kamu yakin ingin melakukan **${isRestart ? "Graceful Restart" : "Full Shutdown"}** pada Naura Hoshino?`,
     "",
-    "⚠️ **Prosedur Pengamanan Otomatis:**",
+    `${ui.getEmoji("mod_warn")} **Prosedur Pengamanan Otomatis:**`,
     "1. Penyangga XP leveling akan disetor seketika ke database.",
     "2. Seluruh antrean tulis tertunda di cache akan di-flush ke PostgreSQL.",
     "3. Pemutar musik di voice channel akan dilepaskan secara bersih.",
@@ -114,12 +114,12 @@ function buildConfirmationPayload(action) {
       .setCustomId(`pwr_do_${action}`)
       .setLabel(isRestart ? "Ya, Restart Sekarang" : "Ya, Matikan Sekarang")
       .setStyle(isRestart ? ButtonStyle.Primary : ButtonStyle.Danger)
-      .setEmoji(ui.parseEmoji(isRestart ? "🔄" : "🛑") || { name: isRestart ? "🔄" : "🛑" }),
+      .setEmoji(ui.parseEmoji(isRestart ? ui.getEmoji("ui_refresh") : "🛑") || { name: isRestart ? "🔄" : "🛑" }),
     new ButtonBuilder()
       .setCustomId("pwr_cancel")
       .setLabel("Batal")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji(ui.parseEmoji("❌") || { name: "❌" }),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cross")) || { name: "❌" }),
   );
 
   return buildContainerV2({
@@ -172,7 +172,7 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
       if (customId === "pwr_flush") {
         await interaction.deferUpdate();
         const res = await lifecycleManager.flushAllData();
-        const notice = `✅ **Emergency Flush Berhasil:** ${res.flushedWrites} antrean cache tersimpan ke database.`;
+        const notice = `${ui.getEmoji("ui_check")} **Emergency Flush Berhasil:** ${res.flushedWrites} antrean cache tersimpan ke database.`;
         const mainPayload = buildMainPanelPayload(client, notice);
         await interaction.editReply(mainPayload);
         return;
@@ -304,7 +304,7 @@ module.exports = {
       return interaction.editReply({
         ...buildContainerV2({
           accentColorHex: ui.getColor("success") || "#22C55E",
-          title: "💾 Emergency Flush Selesai",
+          title: `${ui.getEmoji("naura_ram")} Emergency Flush Selesai`,
           description: `Berhasil menyetorkan **${res.flushedWrites}** antrean transaksi cache dan penyangga XP ke database secara atomik.`,
           footerText: ui.getFooter("core"),
         }),
@@ -350,7 +350,7 @@ module.exports = {
       return message.reply(
         buildContainerV2({
           accentColorHex: ui.getColor("success") || "#22C55E",
-          title: "💾 Emergency Flush Selesai",
+          title: `${ui.getEmoji("naura_ram")} Emergency Flush Selesai`,
           description: `Berhasil menyetorkan **${res.flushedWrites}** antrean transaksi cache dan penyangga XP ke database secara atomik.`,
           footerText: ui.getFooter("core"),
         }),

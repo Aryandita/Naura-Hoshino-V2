@@ -24,7 +24,9 @@
 const express = require("express");
 const env = require("../../src/config/env");
 const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
-const { buildVoteStreakCelebrationCard } = require("../../src/utils/survivalUIHelper");
+const {
+  buildVoteStreakCelebrationCard,
+} = require("../../src/utils/survivalUIHelper");
 const { logger } = require("../../src/managers/logger");
 const UserProfile = require("../../src/models/UserProfile");
 const ui = require("../../src/config/ui");
@@ -68,7 +70,7 @@ function passesToken(req, res, { tag, envKey, headerNames }) {
   return true;
 }
 
-module.exports = (client) => {
+module.exports = (client, opts = {}) => {
   const app = express();
 
   app.use(
@@ -81,9 +83,7 @@ module.exports = (client) => {
   );
   app.use(express.urlencoded({ extended: true, limit: "64kb" }));
 
-  // Di belakang reverse proxy, req.ip harus membaca X-Forwarded-For agar
-  // pembatas laju tidak melihat semua orang sebagai satu IP yang sama.
-  if (env.NODE_ENV === "production") app.set("trust proxy", 1);
+  app.set("trust proxy", false);
 
   // Tanpa ini, token webhook bisa ditebak dengan percobaan tak terbatas.
   app.use(
@@ -139,15 +139,18 @@ module.exports = (client) => {
       if (isMilestone) {
         // Vote streak milestone: kirim kartu celebration khusus
         payload = buildVoteStreakCelebrationCard({
-          user: userObj || { id: userId, displayName: "kamu", username: "kamu" },
+          user: userObj || {
+            id: userId,
+            displayName: "kamu",
+            username: "kamu",
+          },
           streak,
           isMilestone: true,
         });
       } else {
         payload = buildContainerV2({
           accentColorHex: ui.getColor("economy") || "#FFD700",
-          title:
-            `${ui.getEmoji("naura_cheers") || "\uD83C\uDF89"} Makasih banyak sudah vote Naura!`,
+          title: `${ui.getEmoji("naura_cheers") || "\uD83C\uDF89"} Makasih banyak sudah vote Naura!`,
           description:
             `Hai ${userObj?.username || "kamu"}! Naura seneng banget kamu masih menyempatkan waktu buat vote hari ini.\n\n` +
             `Ini hadiah dari Naura ya:\n` +
@@ -177,18 +180,29 @@ module.exports = (client) => {
     res.status(200).json({ ok: true }),
   );
 
-  const port = env.WEBHOOK_PORT || 3071;
-  try {
-    const server = app.listen(port, () => {
-      logger.info(`[WEBHOOK] Server webhook berjalan di port ${port}`);
-    });
-    server.on("error", (err) => {
-      logger.warn(
-        `[WEBHOOK] Webhook server port ${port} tidak dapat dibuka (${err.message}). Webhook endpoints tetap aktif via API utama.`,
-      );
-    });
-  } catch (err) {
-    logger.warn(`[WEBHOOK] Gagal membuka port ${port}:`, err.message);
+  app.webhookServer = null;
+  const shouldListen = opts.listen !== false && opts.listenWebhook !== false;
+  const port = opts.port ?? env.WEBHOOK_PORT ?? 3071;
+
+  if (shouldListen) {
+    try {
+      const server = app.listen(port, () => {
+        if (!server.listening) return;
+        const boundPort = server.address()?.port ?? port;
+        logger.info(`[WEBHOOK] Server webhook berjalan di port ${boundPort}`);
+      });
+      app.webhookServer = server;
+      server.on("error", (err) => {
+        if (app.webhookServer === server && !server.listening) {
+          app.webhookServer = null;
+        }
+        logger.warn(
+          `[WEBHOOK] Webhook server port ${port} tidak dapat dibuka (${err.message}). Webhook endpoints tetap aktif via API utama.`,
+        );
+      });
+    } catch (err) {
+      logger.warn(`[WEBHOOK] Gagal membuka port ${port}:`, err.message);
+    }
   }
 
   return app;

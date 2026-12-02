@@ -119,7 +119,7 @@ function termOf(key) {
 }
 
 function assetOf(key) {
-  return INVEST_ASSETS[key] || null;
+  return Object.hasOwn(INVEST_ASSETS, key) ? INVEST_ASSETS[key] : null;
 }
 
 module.exports = {

@@ -229,7 +229,7 @@ module.exports = {
     if (destPois && destPois.length > 0) {
       lines.push(
         "",
-        "📍 **Gedung & Fasilitas di Wilayah Tujuan:**",
+        `${ui.getEmoji("ui_location")} **Gedung & Fasilitas di Wilayah Tujuan:**`,
         ...destPois.slice(0, 4).map((p) => `• ${p.emoji} **${p.name}**`),
       );
     }

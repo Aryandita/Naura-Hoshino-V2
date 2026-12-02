@@ -50,7 +50,7 @@ function buildPollActionRows(options, messageId, disableVoting = false) {
       new ButtonBuilder()
         .setCustomId(`poll_opt_${index}`)
         .setLabel(opt.length > 70 ? opt.slice(0, 67) + "..." : opt)
-        .setEmoji(numberEmojis[index] || "🔹")
+        .setEmoji(ui.parseEmoji(numberEmojis[index] || "🔹"))
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(disableVoting),
     );
@@ -62,7 +62,7 @@ function buildPollActionRows(options, messageId, disableVoting = false) {
     new ButtonBuilder()
       .setCustomId(`poll_export_${messageId}`)
       .setLabel("Ekspor Grafik")
-      .setEmoji("📊")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_poll")))
       .setStyle(ButtonStyle.Primary),
   );
   rows.push(exportRow);

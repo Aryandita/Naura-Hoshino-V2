@@ -8,7 +8,7 @@
  * - api/economy.js: Atomic deposit/withdraw/transfer, leaderboard, stocks, marketplace
  * - api/music.js: Poru state, music control, now-playing, queue, soundboard
  * - api/activity.js: Chat, clan war room, radar, spatial positioning, world POIs, arcade
- * - api/admin.js: Discord token exchange, entitlements webhook, push alerts, system admin
+ * - api/admin.js: Entitlements webhook, push alerts, system admin
  */
 
 const express = require("express");
@@ -18,6 +18,7 @@ const music = require("./api/music");
 const activity = require("./api/activity");
 const arcadeApi = require("./api/arcade");
 const admin = require("./api/admin");
+const consoleApi = require("./api/console");
 const env = require("../../src/config/env");
 const { getDbStatus, sequelize } = require("../../src/managers/dbManager");
 const redisManager = require("../../src/managers/redisManager");
@@ -291,6 +292,7 @@ module.exports = function (client) {
   activity.register(router, client);
   arcadeApi.register(router, client);
   admin.register(router, client);
+  consoleApi.register(router, client);
 
   // --- Health Detailed Endpoint ---
   // Melaporkan status tiap dependensi eksternal secara paralel, masing-masing

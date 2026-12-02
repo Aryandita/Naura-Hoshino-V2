@@ -11,6 +11,7 @@ const {
 } = require("discord.js");
 const reportService = require("../../services/reportService");
 const env = require("../../config/env");
+const ui = require("../../config/ui");
 
 function isOwner(userId) {
   return Array.isArray(env.OWNER_IDS) && env.OWNER_IDS.includes(userId);
@@ -67,7 +68,7 @@ module.exports = [
 
       if (!updated) {
         return interaction.reply({
-          content: `⚠️ Laporan dengan ID #${reportId} tidak ditemukan.`,
+          content: `${ui.getEmoji("mod_warn")} Laporan dengan ID #${reportId} tidak ditemukan.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -77,7 +78,7 @@ module.exports = [
         new ButtonBuilder()
           .setCustomId(`resolved_btn_${reportId}`)
           .setLabel(`Selesai oleh ${resolvedBy}`)
-          .setEmoji("✅")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_check")))
           .setStyle(ButtonStyle.Secondary)
           .setDisabled(true),
       );

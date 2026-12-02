@@ -116,7 +116,7 @@ module.exports = {
   },
 
   async execute(interaction) {
-    const _ip = interaction.guild?.preferredLocale ? "g" : "g"; const limited = await RateLimiter.consume(interaction.user.id, "downloader", 10, 60); const globalLimited = await RateLimiter.consume("global", "downloader", 600, 60);
+    const limited = await RateLimiter.consume(interaction.user.id, "downloader", 10, 60); const globalLimited = await RateLimiter.consume("global", "downloader", 600, 60);
     if (limited.limited || globalLimited.limited) return ui.sendError(interaction, "err_sys_30", true);
 
     const url = String(interaction.options.getString("url"))

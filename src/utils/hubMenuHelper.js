@@ -12,6 +12,23 @@ const {
   buildErrorContainerV2,
 } = require("./NauraContainerBuilder");
 const designTokens = require("../config/tokens/designTokens");
+const ui = require("../config/ui");
+
+function normalizeEmoji(val, fallback = null) {
+  if (val && typeof val === "object") {
+    return val.id || val.name
+      ? val
+      : fallback
+        ? ui.parseEmoji(fallback)
+        : undefined;
+  }
+  if (typeof val === "string" && val.trim()) {
+    return (
+      ui.parseEmoji(val) || (fallback ? ui.parseEmoji(fallback) : undefined)
+    );
+  }
+  return fallback ? ui.parseEmoji(fallback) : undefined;
+}
 
 /**
  * Memvalidasi apakah interaksi komponen dijalankan oleh pemilik pesan.
@@ -79,7 +96,7 @@ function buildInteractiveHubPayload({
           .setCustomId(`hub_btn:${category}:${btn.id}:${userId}`)
           .setLabel(btn.label)
           .setStyle(btn.style || ButtonStyle.Primary)
-          .setEmoji(btn.emoji || "✨"),
+          .setEmoji(normalizeEmoji(btn.emoji, "✨")),
       );
     });
     rows.push(btnRow);
@@ -96,7 +113,7 @@ function buildInteractiveHubPayload({
             label: opt.label.slice(0, 100),
             value: opt.value.slice(0, 100),
             description: opt.description ? opt.description.slice(0, 100) : undefined,
-            emoji: opt.emoji || undefined,
+            emoji: normalizeEmoji(opt.emoji),
           })),
         ),
     );

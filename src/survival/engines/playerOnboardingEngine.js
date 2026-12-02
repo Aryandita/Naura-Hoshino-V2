@@ -266,12 +266,12 @@ function renderQuizVerdict(user, answers = {}) {
       .setCustomId(`btn_onboard_confirm_${archetypeKey}_${locationKey}`)
       .setLabel(`Klaim Takdir ${archetype.name}`)
       .setStyle(ButtonStyle.Success)
-      .setEmoji("✨"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")) || { name: "✨" }),
     new ButtonBuilder()
       .setCustomId("btn_onboard_quiz_1")
       .setLabel("Ulangi Kuis")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("🔄"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")) || { name: "🔄" }),
   );
 
   return buildContainerV2({

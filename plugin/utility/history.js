@@ -38,7 +38,7 @@ module.exports = {
           description: [
             `Halo <@${user.id}>! Belum ada catatan transaksi atau aktivitas yang tersimpan di buku kas audit.`,
             "",
-            "-# 💡 *Catatan audit akan otomatis terbentuk saat kamu melakukan aktivitas ekonomi, transfer saldo, atau minigame.*",
+            `-# ${ui.getEmoji("ui_idea")} *Catatan audit akan otomatis terbentuk saat kamu melakukan aktivitas ekonomi, transfer saldo, atau minigame.*`,
           ].join("\n"),
           footerText: ui.getFooter("core"),
         });
@@ -59,10 +59,10 @@ module.exports = {
 
         const statusEmoji =
           log.status === "SUCCESS"
-            ? "✅"
+            ? ui.getEmoji("ui_check")
             : log.status === "COOLDOWN"
               ? e("naura_uptime", "⏳")
-              : "❌";
+              : ui.getEmoji("ui_cross");
 
         const cmd = log.commandName || "command";
         let detail = "";
@@ -89,7 +89,7 @@ module.exports = {
           "",
           logLines.join("\n"),
           "",
-          `-# ${e("mod_lock", "🔒")} *Semua transaksi dan perintah dicatat permanen demi keamanan dan transparansi.*`,
+          `-# ${e("mod_lock", `${ui.getEmoji("mod_lock") || "🔒"}`)} *Semua transaksi dan perintah dicatat permanen demi keamanan dan transparansi.*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -99,7 +99,7 @@ module.exports = {
       const errPayload = buildErrorContainerV2({
         title: "Gagal Membaca Riwayat",
         errorMessage:
-          "Terjadi kendala saat membaca data dari MongoDB. Mohon coba beberapa saat lagi ya!",
+          "Terjadi kendala saat membaca arsip data Naura. Mohon coba beberapa saat lagi ya!",
       });
       return interaction.editReply({ ...errPayload, embeds: [] });
     }

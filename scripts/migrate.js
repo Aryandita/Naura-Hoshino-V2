@@ -34,13 +34,38 @@ if (SKIP_VALUES.has(String(env.SKIP_DB_MIGRATE || "").toLowerCase())) {
   process.exit(0);
 }
 
+const {
+  assertPrologueStagingSafety,
+  isPrologueStagingMode,
+  STAGING_MIGRATION_IDS,
+  verifyPrologueStagingDatabase,
+} = require("../src/config/prologueStagingIsolation");
 const { sequelize } = require("../src/managers/dbManager");
 const {
   runMigrations,
   getPendingMigrations,
+  remediateStagingTableGrants,
 } = require("../src/managers/dbMigrator");
 
 async function main() {
+  if (isPrologueStagingMode()) {
+    const safety = assertPrologueStagingSafety();
+    await sequelize.authenticate();
+    logger.info(
+      `[MIGRATE] Mode staging prolog aktif (project=${safety.projectId}, dialek=${sequelize.options.dialect}).`,
+    );
+
+    const result = await runMigrations(sequelize, {
+      onlyIds: STAGING_MIGRATION_IDS,
+    });
+    await remediateStagingTableGrants(sequelize);
+    await verifyPrologueStagingDatabase(sequelize);
+    logger.success(
+      `[MIGRATE] Staging prolog beres (v51-v55 saja, tanpa sync 35 model). Dijalankan: ${result.applied.length}, dicatat menyusul: ${result.alreadyPresent.length}.`,
+    );
+    return;
+  }
+
   await sequelize.authenticate();
   logger.info(
     `[MIGRATE] Terhubung ke database (${sequelize.options.dialect}).`,

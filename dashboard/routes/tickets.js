@@ -5,21 +5,27 @@ const router = express.Router();
 const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
-const { requireApiLogin, canManageGuild, isOwner } = require("../middleware/auth");
+const { requireApiLogin, requireLiveGuildManager, guildManagerStatus } = require("../middleware/auth");
 const UserTicket = require("../../src/models/UserTicket");
 const TicketTranscript = require("../../src/models/mongo/TicketTranscript");
 
 /**
  * Validasi otorisasi tiket (Anti-BOLA/IDOR):
- * Pengguna hanya boleh mengakses tiket jika ia adalah bot owner,
- * pemilik tiket, atau staf pengelola server (MANAGE_GUILD).
+ * Tiket hanya tersedia untuk pemilik tiket atau pengelola guild tiket.
  */
-function canAccessTicket(user, ticket) {
-  if (!user || !ticket) return false;
-  if (isOwner(user.id)) return true;
-  if (String(ticket.userId) === String(user.id)) return true;
-  if (ticket.guildId && canManageGuild(user, ticket.guildId)) return true;
-  return false;
+async function canAccessTicket(req, ticket) {
+  if (!req.user || !ticket) return false;
+  if (req.guildId) return ticket.guildId === req.guildId;
+  if (ticket.userId === req.user.id) return true;
+  return await guildManagerStatus(req.app.locals.discordClient, req.user, ticket.guildId) === 200;
+}
+
+function scopeTicketRequest(req, res, next) {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (req.query?.guildId !== undefined || req.body?.guildId !== undefined) {
+    return requireLiveGuildManager(req, res, next);
+  }
+  return next();
 }
 
 module.exports = (client) => {
@@ -27,19 +33,20 @@ module.exports = (client) => {
   // Mengambil semua tiket terintegrasi MongoDB TicketTranscript & Sequelize
   // Mendukung pencarian teks (?q=...), status (?status=...), dan limit
   // ------------------------------------------------------------------
-  router.get("/api/tickets", requireApiLogin, async (req, res) => {
+  router.get("/api/tickets", requireApiLogin, scopeTicketRequest, async (req, res) => {
     try {
       const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
       const statusFilter = req.query.status || "all";
       const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
 
+      const scope = req.guildId ? { guildId: req.guildId } : { userId: req.user.id };
       const allTickets = [];
       const ticketMap = new Map();
 
       // 1. Ambil data dari MongoDB TicketTranscript bila Mongoose terhubung
       if (mongoose.connection.readyState === 1) {
         try {
-          const mongoQuery = {};
+          const mongoQuery = { ...scope };
           if (q) {
             const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const regex = new RegExp(escapedQ, "i");
@@ -118,7 +125,7 @@ module.exports = (client) => {
       // 2. Ambil tiket dari basis data relasional UserTicket (Sequelize)
       try {
         const { Op } = require("sequelize");
-        const whereClause = {};
+        const whereClause = { ...scope };
         if (q) {
           whereClause[Op.or] = [
             { ticketId: { [Op.like]: `%${q}%` } },
@@ -170,17 +177,9 @@ module.exports = (client) => {
         );
       }
 
-      // Filter tiket berdasarkan hak akses pengguna resmi
-      const isAuth = typeof req.isAuthenticated === "function" && req.isAuthenticated() && req.user;
-      let filteredTickets = [];
-      if (isAuth) {
-        filteredTickets = allTickets.filter((t) => canAccessTicket(req.user, t));
-      } else {
-        return res.status(401).json({
-          success: false,
-          error: "Autentikasi akun Discord resmi diperlukan untuk melihat tiket dukungan.",
-        });
-      }
+      const filteredTickets = allTickets.filter((ticket) =>
+        req.guildId ? ticket.guildId === req.guildId : ticket.userId === req.user.id,
+      );
 
       // Hitung ringkasan statistik dari tiket yang berhak diakses
       const totalCount = filteredTickets.length;
@@ -214,7 +213,37 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Mengambil detail 1 tiket secara spesifik beserta riwayat transkripnya
   // ------------------------------------------------------------------
-  router.get("/api/tickets/:ticketId", requireApiLogin, async (req, res) => {
+  router.get("/api/tickets/me", requireApiLogin, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const tickets = await UserTicket.findAll({
+        where: { userId },
+        order: [["createdAt", "DESC"]],
+      });
+
+      const mappedTickets = tickets.map((ticket) => {
+        const guild = client.guilds.cache.get(ticket.guildId);
+        return {
+          id: ticket.id,
+          ticketId: ticket.ticketId,
+          guildId: ticket.guildId,
+          guildName: guild ? guild.name : "Server Tidak Diketahui",
+          topic: ticket.topic,
+          status: ticket.status,
+          transcriptPath: ticket.transcriptPath,
+          createdAt: ticket.createdAt,
+        };
+      });
+
+      res.json({ success: true, tickets: mappedTickets });
+    } catch (error) {
+      console.error("[API] Error fetching tickets:", error);
+      res.status(500).json({ error: "Gagal mengambil riwayat tiket." });
+    }
+  });
+
+
+  router.get("/api/tickets/:ticketId", requireApiLogin, scopeTicketRequest, async (req, res) => {
     try {
       const { ticketId } = req.params;
       let ticketData = null;
@@ -301,7 +330,7 @@ module.exports = (client) => {
       }
 
       // Validasi hak akses tiket (Anti-IDOR)
-      if (!canAccessTicket(req.user, ticketData)) {
+      if (!await canAccessTicket(req, ticketData)) {
         return res.status(403).json({ error: "Akses ditolak: Kamu tidak memiliki izin untuk melihat tiket ini." });
       }
 
@@ -315,7 +344,7 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Mengirim balasan ke tiket (Staf Dashboard / Pemilik Tiket)
   // ------------------------------------------------------------------
-  router.post("/api/tickets/:ticketId/reply", requireApiLogin, async (req, res) => {
+  router.post("/api/tickets/:ticketId/reply", requireApiLogin, scopeTicketRequest, async (req, res) => {
     try {
       const { ticketId } = req.params;
       const { content } = req.body || {};
@@ -335,7 +364,7 @@ module.exports = (client) => {
       if (!targetTicket) {
         return res.status(404).json({ error: "Tiket tidak ditemukan." });
       }
-      if (!canAccessTicket(req.user, targetTicket)) {
+      if (!await canAccessTicket(req, targetTicket)) {
         return res.status(403).json({ error: "Akses ditolak: Kamu tidak memiliki izin untuk membalas tiket ini." });
       }
 
@@ -373,7 +402,7 @@ module.exports = (client) => {
       // 2. Teruskan pesan ke Discord Channel tiket jika channel masih aktif
       try {
         const channel = client?.channels?.cache?.get(ticketId);
-        if (channel && typeof channel.send === "function") {
+        if (channel?.guildId === targetTicket.guildId && typeof channel.send === "function") {
           await channel.send({
             content: `💬 **[Dashboard Staf - ${staffTag}]:** ${cleanContent}`,
           });
@@ -396,7 +425,7 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Menutup tiket dari web dashboard
   // ------------------------------------------------------------------
-  router.post("/api/tickets/:ticketId/close", requireApiLogin, async (req, res) => {
+  router.post("/api/tickets/:ticketId/close", requireApiLogin, scopeTicketRequest, async (req, res) => {
     try {
       const { ticketId } = req.params;
       const closerId = req.user.id;
@@ -412,7 +441,7 @@ module.exports = (client) => {
       if (!targetTicket) {
         return res.status(404).json({ error: "Tiket tidak ditemukan." });
       }
-      if (!canAccessTicket(req.user, targetTicket)) {
+      if (!await canAccessTicket(req, targetTicket)) {
         return res.status(403).json({ error: "Akses ditolak: Kamu tidak memiliki izin untuk menutup tiket ini." });
       }
 
@@ -439,7 +468,7 @@ module.exports = (client) => {
       // 3. Coba tutup di Discord
       try {
         const channel = client?.channels?.cache?.get(ticketId);
-        if (channel && typeof channel.send === "function") {
+        if (channel?.guildId === targetTicket.guildId && typeof channel.send === "function") {
           await channel.send({
             content: `🔒 **Tiket telah ditutup oleh staf via Web Dashboard.**`,
           });
@@ -456,39 +485,12 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Mendapatkan semua tiket milik pengguna yang sedang login
   // ------------------------------------------------------------------
-  router.get("/api/tickets/me", requireApiLogin, async (req, res) => {
-    try {
-      const userId = req.user.id;
-      const tickets = await UserTicket.findAll({
-        where: { userId },
-        order: [["createdAt", "DESC"]],
-      });
-
-      const mappedTickets = tickets.map((ticket) => {
-        const guild = client.guilds.cache.get(ticket.guildId);
-        return {
-          id: ticket.id,
-          ticketId: ticket.ticketId,
-          guildId: ticket.guildId,
-          guildName: guild ? guild.name : "Server Tidak Diketahui",
-          topic: ticket.topic,
-          status: ticket.status,
-          transcriptPath: ticket.transcriptPath,
-          createdAt: ticket.createdAt,
-        };
-      });
-
-      res.json({ success: true, tickets: mappedTickets });
-    } catch (error) {
-      console.error("[API] Error fetching tickets:", error);
-      res.status(500).json({ error: "Gagal mengambil riwayat tiket." });
-    }
-  });
 
   // ------------------------------------------------------------------
   // Unduh / lihat transkrip tiket dengan verifikasi izin ketat (Anti-IDOR)
   // ------------------------------------------------------------------
   router.get("/transcripts/:filename", async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
     const { filename } = req.params;
 
     // Sanitasi nama file: hanya huruf, angka, tanda minus, underscore, dan akhiran .html
@@ -520,12 +522,7 @@ module.exports = (client) => {
         return res.status(404).send("Transkrip tiket tidak ditemukan.");
       }
 
-      const isTicketOwner = String(ticket.userId) === String(req.user.id);
-      const isGuildManager = canManageGuild(req.user, ticket.guildId);
-      const isBotOwner = isOwner(req.user.id);
-
-      // Guard Otorisasi: Hanya pemilik tiket, pengelola server, atau bot owner yang boleh melihat
-      if (!isTicketOwner && !isGuildManager && !isBotOwner) {
+      if (!await canAccessTicket(req, ticket)) {
         const { logger } = require("../../src/managers/logger");
         logger.warn?.(
           `[SECURITY AUDIT] Akses transkrip tidak sah ditolak: User ${req.user.id} mencoba mengakses transkrip milik User ${ticket.userId} (${filename})`

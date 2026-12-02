@@ -2,6 +2,7 @@
 const GuildSettings = require("../models/GuildSettings");
 const cacheManager = require("./cacheManager");
 const { ValidationError } = require("../errors/DomainError");
+const { Transaction } = require("sequelize");
 
 /**
  * Satu-satunya jalur yang disarankan untuk mengubah GuildSettings.settings.
@@ -30,21 +31,50 @@ const { ValidationError } = require("../errors/DomainError");
  * @returns {Promise<Object>} Objek settings setelah diubah.
  */
 async function updateGuildSetting(guildId, mutator) {
-  if (!guildId) throw new ValidationError("updateGuildSetting membutuhkan guildId.");
+  if (!guildId)
+    throw new ValidationError("updateGuildSetting membutuhkan guildId.");
   if (typeof mutator !== "function")
     throw new ValidationError("updateGuildSetting membutuhkan fungsi mutator.");
 
-  const [row] = await GuildSettings.findOrCreate({ where: { guildId } });
-  const settings = row.settings || {};
-
-  await mutator(settings);
-
-  row.settings = settings;
-  // Sequelize tidak mendeteksi perubahan di dalam kolom JSON secara otomatis.
-  row.changed("settings", true);
-  await row.save({ fields: ["settings"] });
-
+  const settings = await updateLockedGuildSetting({
+    sequelize: GuildSettings.sequelize,
+    Model: GuildSettings,
+    guildId,
+    mutator,
+  });
+  // Hook model berjalan sebelum commit. Invalidasi sekali lagi setelah commit
+  // agar cache yang sempat terisi ulang tidak menyimpan versi sebelumnya.
+  await require("./cacheInvalidator")
+    .invalidateGuild(guildId)
+    .catch(() => {});
   return settings;
+}
+
+async function updateLockedGuildSetting({
+  sequelize,
+  Model,
+  guildId,
+  mutator,
+}) {
+  await Model.findOrCreate({ where: { guildId } });
+  const isSqlite = sequelize.getDialect() === "sqlite";
+  return sequelize.transaction(
+    isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {},
+    async (transaction) => {
+      const row = await Model.findOne({
+        where: { guildId },
+        transaction,
+        ...(isSqlite ? {} : { lock: transaction.LOCK.UPDATE }),
+      });
+      if (!row) throw new Error("Pengaturan guild tidak ditemukan");
+      const settings = row.settings || {};
+      await mutator(settings);
+      row.settings = settings;
+      row.changed("settings", true);
+      await row.save({ fields: ["settings"], transaction });
+      return settings;
+    },
+  );
 }
 
 /**
@@ -57,4 +87,8 @@ async function getGuildSetting(guildId) {
   return cacheManager.getGuildSettings(guildId);
 }
 
-module.exports = { updateGuildSetting, getGuildSetting };
+module.exports = {
+  updateGuildSetting,
+  getGuildSetting,
+  updateLockedGuildSetting,
+};

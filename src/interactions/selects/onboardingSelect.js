@@ -31,12 +31,12 @@ module.exports = [
       const successPayload = buildContainerV2({
         accentColorHex: "#10B981",
         authorName: "NAURA WILDS ONBOARDING",
-        title: `🎉 Selamat Bergabung, ${result.archetype.name}!`,
+        title: `${ui.getEmoji("ui_party")} Selamat Bergabung, ${result.archetype.name}!`,
         iconURL: interaction.user.displayAvatarURL(),
         description: [
           result.message,
           "",
-          "**🎁 Bekal Awal yang Diterima:**",
+          `**${ui.getEmoji("ui_gift")} Bekal Awal yang Diterima:**`,
           itemsList,
           "",
           "Semua perlengkapan sudah dimasukkan ke dalam tas Kakak.",

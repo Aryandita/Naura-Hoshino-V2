@@ -1,6 +1,7 @@
 "use strict";
 
 const DuelRecord = require("../../models/DuelRecord");
+const cacheManager = require("../../managers/cacheManager");
 
 // Mesin pertarungan antar pemain untuk /survival duel.
 // Bonus kelas diambil dari dungeonCombat supaya nilainya selalu sama dengan
@@ -203,17 +204,30 @@ async function settle(
   p2State,
   isRanked = false,
 ) {
+  const p1Id = p1Survival?.userId || p1State?.id;
+  const p2Id = p2Survival?.userId || p2State?.id;
+
   p1Survival.hp = Math.max(MIN_HP_AFTER, Math.floor(p1State.hp));
   p1Survival.stamina = Math.max(MIN_STAMINA_AFTER, Math.floor(p1State.stamina));
-  // Rule 1.8: fields eksplisit agar tidak menimpa kolom numerik lain
-  // (mis. starFragments) yang sedang diubah proses konkuren.
-  await p1Survival.save({ fields: ["hp", "stamina"] });
+  if (p1Id) {
+    await cacheManager.updateUserSurvival(p1Id, {
+      hp: p1Survival.hp,
+      stamina: p1Survival.stamina,
+    });
+  } else if (typeof p1Survival.save === "function") {
+    await p1Survival.save({ fields: ["hp", "stamina"] });
+  }
 
   p2Survival.hp = Math.max(MIN_HP_AFTER, Math.floor(p2State.hp));
   p2Survival.stamina = Math.max(MIN_STAMINA_AFTER, Math.floor(p2State.stamina));
-  // Rule 1.8: fields eksplisit agar tidak menimpa kolom numerik lain
-  // (mis. starFragments) yang sedang diubah proses konkuren.
-  await p2Survival.save({ fields: ["hp", "stamina"] });
+  if (p2Id) {
+    await cacheManager.updateUserSurvival(p2Id, {
+      hp: p2Survival.hp,
+      stamina: p2Survival.stamina,
+    });
+  } else if (typeof p2Survival.save === "function") {
+    await p2Survival.save({ fields: ["hp", "stamina"] });
+  }
 
   let eloChanges = null;
 
@@ -295,17 +309,23 @@ async function runDuel(attackerUser, defenderUser) {
   const maxRounds = 25;
 
   while (p1.hp > 0 && p2.hp > 0 && round <= maxRounds) {
-    const p1Action = (p1.skill && p1.stamina >= p1.skill.staminaCost)
-      ? useSkill(p1, p2)
-      : basicAttack(p1, p2);
-    combatLog.push(`Ronde ${round} (${p1.username}): ${p1Action.label || "menyerang"} -> ${p1Action.damage || 0} DMG`);
+    const p1Action =
+      p1.skill && p1.stamina >= p1.skill.staminaCost
+        ? useSkill(p1, p2)
+        : basicAttack(p1, p2);
+    combatLog.push(
+      `Ronde ${round} (${p1.username}): ${p1Action.label || "menyerang"} -> ${p1Action.damage || 0} DMG`,
+    );
 
     if (p2.hp <= 0) break;
 
-    const p2Action = (p2.skill && p2.stamina >= p2.skill.staminaCost)
-      ? useSkill(p2, p1)
-      : basicAttack(p2, p1);
-    combatLog.push(`Ronde ${round} (${p2.username}): ${p2Action.label || "menyerang"} -> ${p2Action.damage || 0} DMG`);
+    const p2Action =
+      p2.skill && p2.stamina >= p2.skill.staminaCost
+        ? useSkill(p2, p1)
+        : basicAttack(p2, p1);
+    combatLog.push(
+      `Ronde ${round} (${p2.username}): ${p2Action.label || "menyerang"} -> ${p2Action.damage || 0} DMG`,
+    );
 
     round++;
   }

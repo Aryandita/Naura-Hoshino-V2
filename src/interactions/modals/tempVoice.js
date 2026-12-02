@@ -20,10 +20,9 @@ async function renameChannel(interaction, channel) {
   const isBotOwner = Boolean(env.OWNER_IDS?.includes(interaction.user.id));
 
   let newName;
-  if (isBotOwner) newName = `\u300c\ud83d\udc51\u300d\u30fb${raw} Owner Voice`;
-  else if (profile?.isPremium)
-    newName = `\u300c\ud83c\udf1f\u300d\u30fb${raw} VIP Voice`;
-  else newName = `\ud83d\udd0a ${raw} voice`;
+  if (isBotOwner) newName = `「👑」・${raw} Owner Voice`;
+  else if (profile?.isPremium) newName = `「🌟」・${raw} VIP Voice`;
+  else newName = `🔊 ${raw} voice`;
 
   await channel.setName(newName);
   return ui.sendError(interaction, "err_sys_93", true);
@@ -57,7 +56,7 @@ async function setVoiceStatus(interaction, channel, client) {
     if (!response.ok) return ui.sendError(interaction, "err_sys_95", true);
     return ui.sendError(
       interaction,
-      `\u2705 Status Voice Channel diubah menjadi: **${newStatus}**`,
+      `${ui.getEmoji("ui_check")} Status Voice Channel diubah menjadi: **${newStatus}**`,
       true,
     );
   } catch (error) {

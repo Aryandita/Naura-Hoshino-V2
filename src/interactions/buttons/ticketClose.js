@@ -27,12 +27,12 @@ module.exports = [
 
         if (!ticket) {
           return interaction.editReply(
-            "❌ Data tiket tidak ditemukan di database.",
+            `${ui.getEmoji("ui_cross")} Data tiket tidak ditemukan di database.`,
           );
         }
 
         if (ticket.status === "closed") {
-          return interaction.editReply("❌ Tiket ini sudah ditutup.");
+          return interaction.editReply(`${ui.getEmoji("ui_cross")} Tiket ini sudah ditutup.`);
         }
 
         const isTicketOwner = ticket.userId === interaction.user.id;
@@ -43,7 +43,7 @@ module.exports = [
 
         if (!isTicketOwner && !isStaff) {
           return interaction.editReply(
-            "❌ Kamu tidak memiliki izin untuk menutup tiket ini (hanya pemilik tiket atau staf).",
+            `${ui.getEmoji("ui_cross")} Kamu tidak memiliki izin untuk menutup tiket ini (hanya pemilik tiket atau staf).`,
           );
         }
 
@@ -113,12 +113,12 @@ module.exports = [
         }
 
         await interaction.editReply(
-          "✅ Tiket berhasil ditutup dan transkrip telah dikirim.",
+          `${ui.getEmoji("ui_check")} Tiket berhasil ditutup dan transkrip telah dikirim.`,
         );
 
         // Lock dan arsipkan thread atau hapus channel
         await channelOrThread.send(
-          `🔒 Tiket ini telah ditutup oleh <@${interaction.user.id}>. ${channelOrThread.isThread() ? "Thread ini akan segera diarsipkan." : "Channel ini akan dihapus."}`,
+          `${ui.getEmoji("mod_lock")} Tiket ini telah ditutup oleh <@${interaction.user.id}>. ${channelOrThread.isThread() ? "Thread ini akan segera diarsipkan." : "Channel ini akan dihapus."}`,
         );
 
         setTimeout(async () => {
@@ -136,7 +136,7 @@ module.exports = [
       } catch (error) {
         console.error("[TicketClose] Terjadi kesalahan:", error);
         return interaction.editReply(
-          "❌ Terjadi kesalahan sistem saat mencoba menutup tiket.",
+          `${ui.getEmoji("ui_cross")} Terjadi kesalahan sistem saat mencoba menutup tiket.`,
         );
       }
     },

@@ -20,6 +20,7 @@
 
 const { spawn } = require("child_process");
 const path = require("path");
+const { createTestEnvironment } = require("./run-isolated-tests");
 
 const C = {
   reset: "\x1b[0m",
@@ -50,6 +51,7 @@ function runStep(name, command, args) {
     const proc = spawn(executable, args, {
       cwd: projectRoot,
       stdio: "inherit",
+      env: createTestEnvironment(),
     });
 
     proc.on("close", (code) => {
@@ -138,17 +140,10 @@ async function run() {
     ]),
   );
 
-  // 9. Automated Unit Tests (100% full coverage across src, dashboard, and plugin)
+  // 9. Automated Unit Tests
   results.push(
     await runStep("9/9 Automated Unit Test Suite", "node", [
-      "--test",
-      "--test-timeout=30000",
-      "--test-concurrency=true",
-      "src/**/*.test.js",
-      "dashboard/**/*.test.js",
-      "plugin/**/*.test.js",
-      "test/**/*.test.js",
-      "tests/**/*.test.js",
+      "scripts/run-isolated-tests.js",
     ]),
   );
 

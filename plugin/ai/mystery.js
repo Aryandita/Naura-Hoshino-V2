@@ -88,7 +88,7 @@ module.exports = {
     if (!interaction.guild) {
       return interaction.reply({
         content:
-          "❌ Command ini hanya dapat digunakan di dalam server Discord.",
+          `${ui.getEmoji("ui_cross")} Command ini hanya dapat digunakan di dalam server Discord.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -115,11 +115,11 @@ module.exports = {
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("mystery_btn_clue")
-          .setLabel("🔍 Buka Petunjuk")
+          .setLabel("Buka Petunjuk").setEmoji(ui.parseEmoji(ui.getEmoji("ui_search")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("mystery_btn_status")
-          .setLabel("📋 Status Kasus")
+          .setLabel("Status Kasus").setEmoji(ui.parseEmoji(ui.getEmoji("ui_clipboard")))
           .setStyle(ButtonStyle.Secondary),
       );
 
@@ -130,14 +130,14 @@ module.exports = {
         description: [
           `Kasus kriminal baru telah dilaporkan kepada Game Master Naura!`,
           ``,
-          `👤 **Korban:** \`${session.scenario.victim}\``,
-          `📍 **Lokasi:** \`${session.scenario.location}\``,
-          `🔎 **Tempat Kejadian:** *${session.scenario.crimeScene}*`,
+          `${ui.getEmoji("ui_user")} **Korban:** \`${session.scenario.victim}\``,
+          `${ui.getEmoji("ui_location")} **Lokasi:** \`${session.scenario.location}\``,
+          `${ui.getEmoji("search") || "🔎"} **Tempat Kejadian:** *${session.scenario.crimeScene}*`,
           ``,
-          `👥 **Daftar Tersangka Utama:**`,
+          `${ui.getEmoji("npc_group")} **Daftar Tersangka Utama:**`,
           suspectsList,
           ``,
-          `-# 💡 *Gunakan \`/mystery interrogate\` untuk menanyai alibi tersangka atau tekan tombol di bawah!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Gunakan \`/mystery interrogate\` untuk menanyai alibi tersangka atau tekan tombol di bawah!*`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
         buttonsRow,
@@ -178,7 +178,7 @@ module.exports = {
           ``,
           res.clue,
           ``,
-          `-# 💡 *Analisis bukti ini bersama alibi tersangka sebelum mengajukan vonis!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Analisis bukti ini bersama alibi tersangka sebelum mengajukan vonis!*`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });
@@ -219,7 +219,7 @@ module.exports = {
           `> *"${question}"*`,
           ``,
           `**Jawaban Tersangka:**`,
-          `💬 *"${res.answer}"*`,
+          `${ui.getEmoji("npc_talk")} *"${res.answer}"*`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });
@@ -251,14 +251,14 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#86EFAC",
           authorName: "⚖️ Putusan Sidang Neo-Hoshino",
-          title: "🎉 KASUS DIPECAHKAN! VONIS BENAR!",
+          title: `${ui.getEmoji("ui_party")} KASUS DIPECAHKAN! VONIS BENAR!`,
           description: [
             `Luar biasa! Detektif <@${userId}> berhasil mengungkap pelaku pembunuhan sebenarnya: **${res.culpritName}**!`,
             ``,
-            `🔍 **Bukti Kontradiksi yang Mematahkan Alibi:**`,
+            `${ui.getEmoji("ui_search")} **Bukti Kontradiksi yang Mematahkan Alibi:**`,
             `> ${res.flaw}`,
             ``,
-            `💰 **Hadiah Penyelidik:** \`+${res.reward.toLocaleString("id-ID")} Star Fragments\``,
+            `${ui.getEmoji("rpg_moneybag")} **Hadiah Penyelidik:** \`+${res.reward.toLocaleString("id-ID")} Star Fragments\``,
             ``,
             `Pelaku telah ditahan oleh Cyber-Police dan ketertiban kota Neo-Hoshino kembali terjaga!`,
           ].join("\n"),
@@ -270,13 +270,13 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#EF4444",
           authorName: "⚖️ Putusan Sidang Neo-Hoshino",
-          title: "❌ VONIS SALAH! TUDUHAN GAGAL!",
+          title: `${ui.getEmoji("ui_cross")} VONIS SALAH! TUDUHAN GAGAL!`,
           description: [
             `Kamu menuduh **${res.accusedName}**, namun alibi mereka terbukti sah dan tidak bersalah!`,
             ``,
             `Pelaku sebenarnya (**${res.culpritName}**) berhasil melarikan diri dari kota Neo-Hoshino.`,
             ``,
-            `-# 💡 *Mulai kasus baru kapan saja dengan perintah \`/mystery start\`!*`,
+            `-# ${ui.getEmoji("ui_idea")} *Mulai kasus baru kapan saja dengan perintah \`/mystery start\`!*`,
           ].join("\n"),
           footerText: ui.getFooter("utility"),
         });
@@ -310,12 +310,12 @@ module.exports = {
         authorName: "📋 Berkas Kasus Aktif",
         title: session.scenario.title,
         description: [
-          `👤 **Korban:** \`${session.scenario.victim}\``,
-          `📍 **Lokasi:** \`${session.scenario.location}\``,
-          `🔍 **Petunjuk Terbuka:** \`${session.currentClueIndex} / ${session.scenario.clues.length}\``,
+          `${ui.getEmoji("ui_user")} **Korban:** \`${session.scenario.victim}\``,
+          `${ui.getEmoji("ui_location")} **Lokasi:** \`${session.scenario.location}\``,
+          `${ui.getEmoji("ui_search")} **Petunjuk Terbuka:** \`${session.currentClueIndex} / ${session.scenario.clues.length}\``,
           `${ui.getEmoji("ai_voice") || "🎙️"} **Total Interogasi:** \`${session.interrogations.length} Tanya Jawab\``,
           ``,
-          `👥 **Tersangka:**\n${suspectsList}`,
+          `${ui.getEmoji("npc_group")} **Tersangka:**\n${suspectsList}`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });

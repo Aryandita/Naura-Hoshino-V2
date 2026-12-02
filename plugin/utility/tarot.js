@@ -65,14 +65,14 @@ module.exports = {
       new ButtonBuilder()
         .setCustomId("astral_weather_quick")
         .setLabel("Cuaca Astral")
-        .setEmoji("🌌")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")) || { name: "🌌" })
         .setStyle(ButtonStyle.Secondary),
     );
 
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#A855F7",
       authorName: "HOSHINO ASTRAL SANCTUARY • TAROT SPREAD",
-      title: "🎴 Tebaran Tiga Bintang: Masa Lalu, Kini, & Depan",
+      title: `${ui.getEmoji("arcade_hanafuda")} Tebaran Tiga Bintang: Masa Lalu, Kini, & Depan`,
       description,
       buttonsRow: [actionRow],
       footerText: ui.getFooter("utility"),

@@ -489,22 +489,22 @@ function buildAdventureDigestContainer({ user, survivalData = null, readiness, l
     new ButtonBuilder()
       .setCustomId("btn_dailyquest_view")
       .setLabel("Buka Quest")
-      .setEmoji("📜")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")) || { name: "📜" })
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(`survival_act_info:${userId}`)
       .setLabel("Masuk RPG")
-      .setEmoji("⚔️")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")) || { name: "⚔️" })
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId("btn_daily_claim")
       .setLabel("Daily")
-      .setEmoji("🎁")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gift")) || { name: "🎁" })
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId("btn_notif_manage")
       .setLabel("Kelola Notif")
-      .setEmoji("⚙️")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gear")) || { name: "⚙️" })
       .setStyle(ButtonStyle.Secondary),
   );
 

@@ -44,17 +44,21 @@ async function forwardToTicket(message, channel, client) {
       new ButtonBuilder()
         .setCustomId("mm_reply")
         .setLabel("Balas")
-        .setEmoji(ui.getEmoji("support") || "💬")
+        .setEmoji(
+          ui.parseEmoji(
+            ui.getEmoji("npc_talk") || ui.getEmoji("support") || "💬",
+          ),
+        )
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId("mm_reply_anon")
         .setLabel("Balas Anonim")
-        .setEmoji(ui.getEmoji("mask") || "🎭")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_mask") || "🎭"))
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId("mm_close")
         .setLabel("Tutup Tiket")
-        .setEmoji(ui.getEmoji("lock") || "🔒")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("mod_lock") || "🔒"))
         .setStyle(ButtonStyle.Danger),
     );
 
@@ -240,17 +244,21 @@ async function createTicketChannel(message, guildData, client, draft = null) {
         new ButtonBuilder()
           .setCustomId("mm_reply")
           .setLabel("Balas")
-          .setEmoji(ui.getEmoji("support") || "💬")
+          .setEmoji(
+            ui.parseEmoji(
+              ui.getEmoji("npc_talk") || ui.getEmoji("support") || "💬",
+            ),
+          )
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("mm_reply_anon")
           .setLabel("Balas Anonim")
-          .setEmoji(ui.getEmoji("mask") || "🎭")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_mask") || "🎭"))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("mm_close")
           .setLabel("Tutup Tiket")
-          .setEmoji(ui.getEmoji("lock") || "🔒")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("mod_lock") || "🔒"))
           .setStyle(ButtonStyle.Danger),
       ),
     });

@@ -254,7 +254,7 @@ module.exports = {
           ? result.compositionAnalysis.recommendedAdjustments
               .map((adj) => `${ui.getEmoji("mod_warn") || "⚠️"} ${adj}`)
               .join("\n")
-          : "✅ Komposisi party sudah optimal!";
+          : `${ui.getEmoji("ui_check")} Komposisi party sudah optimal!`;
 
       const calloutList = result.callouts
         .map(
@@ -266,24 +266,24 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: survivalUI.getColor("danger"),
         authorName: "Raid Strategy Planner",
-        title: `${ui.getEmoji("arcade_duel") || "⚔️"} Strategi Raid: ${bossName} (Lv.${bossLevel})`,
+        title: `${ui.getEmoji("arcade_duel") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} Strategi Raid: ${bossName} (Lv.${bossLevel})`,
         description: [
-          `**📊 Analisis Komposisi Party:**`,
+          `**${ui.getEmoji("ui_poll")} Analisis Komposisi Party:**`,
           roleBreakdown,
           "",
           `**💯 Balance Score:** ${(result.compositionAnalysis.balanceScore * 100).toFixed(1)}%`,
           "",
           `**${ui.getEmoji("arcade_target") || "🎯"} Formasi:** ${result.strategy.formation.replace(/_/g, " ").toUpperCase()}`,
-          `**⚡ Approach:** ${result.strategy.approach.toUpperCase()}`,
-          `**${ui.getEmoji("mod_warn") || "⚠️"} Risk Level:** ${result.strategy.riskLevel.toUpperCase()}`,
+          `**${ui.getEmoji("ai_vip_fast")} Approach:** ${result.strategy.approach.toUpperCase()}`,
+          `**${ui.getEmoji("mod_warn") || `${ui.getEmoji("warning") || "⚠️"}`} Risk Level:** ${result.strategy.riskLevel.toUpperCase()}`,
           "",
-          `**📋 Battle Phases:**`,
+          `**${ui.getEmoji("ui_clipboard")} Battle Phases:**`,
           result.strategy.phases.map((p, i) => `${i + 1}. ${p.replace(/_/g, " ")}`).join("\n"),
           "",
-          `**🔔 Callouts:**`,
+          `**${ui.getEmoji("ui_bell")} Callouts:**`,
           calloutList,
           "",
-          `**💡 Rekomendasi:**`,
+          `**${ui.getEmoji("ui_idea")} Rekomendasi:**`,
           adjustments,
         ].join("\n"),
         footerText: ui.getFooter("survival"),

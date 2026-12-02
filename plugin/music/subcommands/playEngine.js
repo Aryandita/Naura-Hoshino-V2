@@ -41,7 +41,7 @@ module.exports = {
       ? "scsearch:lofi hip hop chill beats"
       : "scsearch:NoCopyrightSounds gaming music";
     const stColor = isLofi ? "#9b59b6" : "#f1c40f";
-    const stIcon = isLofi ? "☕" : "📻";
+    const stIcon = isLofi ? ui.getEmoji("life_cafe") : "📻";
 
     const scanPayload = buildContainerV2({
       accentColorHex: stColor,
@@ -190,8 +190,8 @@ module.exports = {
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
       title: "Mencari Audio",
       description: isDjActive
-        ? "🔍 Menganalisis gelombang suara untuk: **" + query + `**...\n${ui.getEmoji("ai_voice") || "🎙️"} Menyiapkan suara Naura...`
-        : "🔍 Menganalisis gelombang suara untuk: **" + query + "**...",
+        ? `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` + query + `**...\n${ui.getEmoji("ai_voice") || "🎙️"} Menyiapkan suara Naura...`
+        : `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` + query + "**...",
       footerText: ui.getFooter("music"),
     });
     await sendReply(searchingPayload, false);
@@ -338,12 +338,12 @@ module.exports = {
       const dupPayload = buildContainerV2({
         accentColorHex: ui.getColor("warning") || "#f59e0b",
         authorName: "HOSHINO MUSIC • SMART QUEUE",
-        title: `${ui.getEmoji("mod_warn") || "⚠️"} Lagu Terdeteksi Duplikat`,
+        title: `${ui.getEmoji("mod_warn") || `${ui.getEmoji("warning") || "⚠️"}`} Lagu Terdeteksi Duplikat`,
         iconURL: track.info.image || client.user.displayAvatarURL(),
         description:
           "Lagu **" + track.info.title + "** oleh **" + track.info.author + "** sudah diputar baru-baru ini dalam 5 lagu terakhir di server ini!\n\n" +
           "Demi menjaga keragaman musik di channel suara, lagu tidak ditambahkan ke antrean.\n" +
-          "💡 *Gunakan `/music duplicates mode:off` jika ingin mengizinkan pemutaran lagu berulang.*",
+          `${ui.getEmoji("ui_idea")} *Gunakan \`/music duplicates mode:off\` jika ingin mengizinkan pemutaran lagu berulang.*`,
         expression: "thinking",
         footerText: ui.getFooter("music"),
       });

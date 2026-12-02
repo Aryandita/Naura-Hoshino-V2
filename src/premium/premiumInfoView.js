@@ -83,7 +83,7 @@ function buildDetailPayload(tierInfo, qrisName, selectRow) {
     new ButtonBuilder()
       .setCustomId(`premium_contact_owner_${tierInfo.tier}`)
       .setLabel("Sudah bayar - Konfirmasi ke Owner")
-      .setEmoji("✅")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_check")) || { name: "✅" })
       .setStyle(ButtonStyle.Success),
   );
 

@@ -19,15 +19,13 @@ const path = require("node:path");
 
 const projectRoot = path.resolve(__dirname, "..");
 const dashboardDir = path.join(projectRoot, "dashboard");
-const buildRoot =
-  process.env.NAURA_BUILD_DIR || path.join(os.tmpdir(), "naura-dashboard-build");
+const buildParent =
+  process.env.NAURA_BUILD_DIR ||
+  path.join(os.tmpdir(), "naura-dashboard-build");
+let buildRoot;
 
 const COPY_FILES = ["vite.config.mjs"];
 const COPY_DIRS = ["src", "public"];
-
-function resetInside(parent, name) {
-  fs.rmSync(path.join(parent, name), { recursive: true, force: true });
-}
 
 function ensureNodeModulesLink() {
   const link = path.join(buildRoot, "node_modules");
@@ -54,6 +52,51 @@ function ensureNodeModulesLink() {
   }
 }
 
+function publishBuild(stage) {
+  if (!fs.existsSync(path.join(stage, "src", "pages", "index.html"))) {
+    throw new Error(
+      "Build dashboard tidak lengkap: index.html tidak ditemukan",
+    );
+  }
+  fs.copyFileSync(
+    path.join(stage, "src", "pages", "index.html"),
+    path.join(stage, "index.html"),
+  );
+  fs.writeFileSync(path.join(stage, ".naura-build-complete"), "ok\n");
+  const target = path.join(dashboardDir, "dist");
+  const backup = path.join(dashboardDir, ".dist-backup-" + process.pid);
+  if (fs.existsSync(backup))
+    throw new Error("Backup dashboard sudah ada: " + backup);
+  const hadPrevious = fs.existsSync(target);
+  try {
+    if (hadPrevious) fs.renameSync(target, backup);
+    try {
+      fs.renameSync(stage, target);
+    } catch (err) {
+      if (hadPrevious && fs.existsSync(backup) && !fs.existsSync(target)) {
+        fs.renameSync(backup, target);
+      }
+      throw err;
+    }
+    if (hadPrevious && fs.existsSync(backup)) {
+      fs.rmSync(backup, { recursive: true, force: true });
+    }
+  } catch (err) {
+    if (
+      err &&
+      (err.code === "EPERM" || err.code === "EBUSY" || err.code === "EACCES")
+    ) {
+      fs.cpSync(stage, target, { recursive: true, force: true });
+      fs.rmSync(stage, { recursive: true, force: true });
+      if (fs.existsSync(backup)) {
+        fs.rmSync(backup, { recursive: true, force: true });
+      }
+      return;
+    }
+    throw err;
+  }
+}
+
 function main() {
   if (!fs.existsSync(dashboardDir)) {
     console.error("[BUILD] Folder dashboard tidak ditemukan.");
@@ -69,26 +112,46 @@ function main() {
     });
   } catch (err) {
     console.warn(`[BUILD] Peringatan: build:css gagal (${err.message}).`);
+    throw err;
   }
 
-  // Jika path tidak mengandung spasi, bangun langsung di folder dashboard
+  // Build di staging agar dist aktif tetap utuh jika Vite atau disk gagal.
   if (!projectRoot.includes(" ")) {
-    console.log(`[BUILD] Membangun langsung di ${dashboardDir}...`);
+    const stage = fs.mkdtempSync(path.join(dashboardDir, ".dist-stage-"));
     try {
-      execSync("npx vite build --config vite.config.mjs", {
-        cwd: dashboardDir,
-        stdio: "inherit",
-      });
-    } catch (err) {
-      console.warn(`[BUILD] Peringatan: Build dashboard gagal (${err.message}).`);
-      console.warn("[BUILD] Melanjutkan startup bot (dashboard akan fallback ke src/pages)...");
-      return;
+      execFileSync(
+        process.execPath,
+        [
+          path.join(
+            path.dirname(require.resolve("vite/package.json")),
+            "bin",
+            "vite.js",
+          ),
+          "build",
+          "--config",
+          "vite.config.mjs",
+          "--configLoader",
+          "runner",
+          "--outDir",
+          stage,
+        ],
+        {
+          cwd: dashboardDir,
+          stdio: "inherit",
+          env: { ...process.env, NAURA_DASHBOARD_OUT_DIR: stage },
+        },
+      );
+      publishBuild(stage);
+    } finally {
+      fs.rmSync(stage, { recursive: true, force: true });
     }
-  } else {
-    // 1. Siapkan area build bersih (node_modules junction dipertahankan).
-    fs.mkdirSync(buildRoot, { recursive: true });
-    for (const dir of COPY_DIRS) resetInside(buildRoot, dir);
-    resetInside(buildRoot, "dist");
+    return;
+  }
+
+  // Setiap build memakai direktori sementara baru di bawah parent yang dipilih.
+  fs.mkdirSync(buildParent, { recursive: true });
+  buildRoot = fs.mkdtempSync(path.join(buildParent, "run-"));
+  try {
     for (const file of COPY_FILES) {
       const srcFile = path.join(dashboardDir, file);
       if (fs.existsSync(srcFile)) {
@@ -107,41 +170,32 @@ function main() {
 
     // 2. Build di path tanpa spasi.
     console.log(`[BUILD] Build dari: ${buildRoot}`);
-    execSync("npx vite build --config vite.config.mjs", {
+    execSync("npx vite build --config vite.config.mjs --configLoader runner", {
       cwd: buildRoot,
       stdio: "inherit",
     });
 
-    // 3. Salin hasil build kembali ke lokasi dashboard/dist asli.
-    resetInside(dashboardDir, "dist");
-    fs.cpSync(path.join(buildRoot, "dist"), path.join(dashboardDir, "dist"), {
-      recursive: true,
-    });
-  }
+    // Salin ke staging pada filesystem tujuan sebelum menukar build aktif.
+    const stage = fs.mkdtempSync(path.join(dashboardDir, ".dist-stage-"));
+    try {
+      fs.cpSync(path.join(buildRoot, "dist"), stage, { recursive: true });
+      const originalJs = path.join(dashboardDir, "src", "js");
+      if (fs.existsSync(originalJs)) {
+        fs.cpSync(originalJs, path.join(stage, "src", "js"), {
+          recursive: true,
+        });
+      }
+      publishBuild(stage);
+    } finally {
+      fs.rmSync(stage, { recursive: true, force: true });
+    }
 
-  // 4. Pastikan dist/index.html tersedia untuk root routing di preview dan server statis
-  const distSrcIndex = path.join(
-    dashboardDir,
-    "dist",
-    "src",
-    "pages",
-    "index.html",
-  );
-  const distRootIndex = path.join(dashboardDir, "dist", "index.html");
-  if (fs.existsSync(distSrcIndex)) {
-    fs.copyFileSync(distSrcIndex, distRootIndex);
+    console.log(
+      `[BUILD] dist tersalin ke ${path.join(dashboardDir, "dist")} (termasuk root index.html dan src/js)`,
+    );
+  } finally {
+    fs.rmSync(buildRoot, { recursive: true, force: true });
   }
-
-  // 5. Pastikan dist/src/js disalin untuk mendukung skrip modular runtime
-  const distSrcJs = path.join(dashboardDir, "dist", "src", "js");
-  const origSrcJs = path.join(dashboardDir, "src", "js");
-  if (fs.existsSync(origSrcJs)) {
-    fs.cpSync(origSrcJs, distSrcJs, { recursive: true });
-  }
-
-  console.log(
-    `[BUILD] dist tersalin ke ${path.join(dashboardDir, "dist")} (termasuk root index.html dan src/js)`,
-  );
 }
 
 main();

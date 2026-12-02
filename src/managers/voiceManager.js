@@ -3,7 +3,6 @@
 const { Readable } = require("node:stream");
 const { logger } = require("./logger");
 const googleTTS = require("google-tts-api");
-const env = require("../config/env");
 
 let djsVoice = null;
 function getVoiceLib() {
@@ -14,26 +13,6 @@ function getVoiceLib() {
     djsVoice = false;
   }
   return djsVoice;
-}
-
-let ffmpegPathReady = false;
-/**
- * Pastikan prism-media bisa menemukan binary FFmpeg untuk mendekode mp3.
- * Tanpa ini, createAudioResource() pada file .mp3 gagal senyap di container.
- */
-function ensureFfmpegPath() {
-  if (ffmpegPathReady) return;
-  ffmpegPathReady = true;
-  try {
-    if (!env.FFMPEG_PATH) {
-      const staticPath = require("ffmpeg-static");
-      if (staticPath) {
-        env.FFMPEG_PATH = staticPath;
-      }
-    }
-  } catch (_) {
-    // ffmpeg-static tidak terpasang: andalkan binary di PATH.
-  }
 }
 
 class VoiceManager {
@@ -495,8 +474,6 @@ class VoiceManager {
     // ini selesai, jadi tidak perlu cek isMusicActive di sini. Cek tambahan
     // justru berisiko memblokir intro secara keliru.
 
-    ensureFfmpegPath();
-
     const startedAt = Date.now();
     let session = null;
 
@@ -517,7 +494,7 @@ class VoiceManager {
         );
       } catch (err) {
         logger.warn(
-          `[VoiceManager:playIntroClip] Koneksi native tidak Ready di guild ${gId}: ${err?.message || err}`,
+          `[VoiceManager:playIntroClip] Koneksi native tidak Ready di guild ${gId} (status: ${session.connection.state?.status || "unknown"}, kode voice: ${session.connection.state?.closeCode ?? "unknown"}): ${err?.message || err}`,
         );
         return { success: false, reason: "connection_not_ready" };
       }

@@ -127,7 +127,7 @@ module.exports = {
           // Tampilkan info untuk diri sendiri (draft)
           const p = buildContainerV2({
             title: `Portfolio Kamu, Draft`,
-            description: `Portfolio kamu **belum dipublikasikan**. Gunakan **/portfolio toggle** untuk membuatnya publik.\n\nEdit portfoliomu di dashboard:\n🔗 [${dashboardBase}/portfolio](${dashboardBase}/portfolio)`,
+            description: `Portfolio kamu **belum dipublikasikan**. Gunakan **/portfolio toggle** untuk membuatnya publik.\n\nEdit portfoliomu di dashboard:\n${ui.getEmoji("ui_link")} [${dashboardBase}/portfolio](${dashboardBase}/portfolio)`,
             color: 0x1a1a2e,
             footerText: ui.getFooter("utility"),
             fields: [
@@ -157,8 +157,8 @@ module.exports = {
         const portfolioUrl = `${dashboardBase}/u/${targetUser.id}`;
         return interaction.reply(
           buildContainerV2({
-            title: `${isSelf ? "🌐 Portfolio Kamu" : `🌐 Portfolio ${targetUser.displayName}`}`,
-            description: `${portfolio.tagline ? `*"${portfolio.tagline}"*\n\n` : ""}Lihat portfolio lengkap di sini:\n🔗 [${portfolioUrl}](${portfolioUrl})\n\n${portfolio.viewCount > 0 ? `👁️ Sudah dilihat **${portfolio.viewCount.toLocaleString("id-ID")}** kali` : ""}`,
+            title: `${isSelf ? `${ui.getEmoji("naura_lang")} Portfolio Kamu` : `${ui.getEmoji("naura_lang")} Portfolio ${targetUser.displayName}`}`,
+            description: `${portfolio.tagline ? `*"${portfolio.tagline}"*\n\n` : ""}Lihat portfolio lengkap di sini:\n${ui.getEmoji("ui_link")} [${portfolioUrl}](${portfolioUrl})\n\n${portfolio.viewCount > 0 ? `${ui.getEmoji("ai_vision")} Sudah dilihat **${portfolio.viewCount.toLocaleString("id-ID")}** kali` : ""}`,
             color: 0xffb6c1,
             footerText: ui.getFooter("utility"),
           }),
@@ -176,10 +176,10 @@ module.exports = {
         const dashUrl = `${dashboardBase}/u/${userId}`;
         const p = buildContainerV2({
           title: portfolio.isPublic
-            ? "🌐 Portfolio Dipublikasikan!"
-            : `${ui.getEmoji("mod_lock") || "🔒"} Portfolio Disembunyikan`,
+            ? `${ui.getEmoji("naura_lang")} Portfolio Dipublikasikan!`
+            : `${ui.getEmoji("mod_lock") || `${ui.getEmoji("mod_lock") || "🔒"}`} Portfolio Disembunyikan`,
           description: portfolio.isPublic
-            ? `Portfolio kamu sekarang bisa dilihat siapa pun!\n🔗 [${dashUrl}](${dashUrl})`
+            ? `Portfolio kamu sekarang bisa dilihat siapa pun!\n${ui.getEmoji("ui_link")} [${dashUrl}](${dashUrl})`
             : `Portfolio kamu sekarang hanya bisa kamu lihat sendiri.`,
           color: portfolio.isPublic ? 0x86efac : 0xff6b6b,
           footerText: ui.getFooter("utility"),
@@ -200,7 +200,7 @@ module.exports = {
         await portfolio.save({ fields: ["bio"] });
 
         const p = buildContainerV2({
-          title: "✅ Bio Diperbarui",
+          title: `${ui.getEmoji("ui_check")} Bio Diperbarui`,
           description: `Bio portfolio kamu telah diperbarui, ${displayName}!\n\n> ${teks}`,
           color: 0xffb6c1,
           footerText: ui.getFooter("utility"),
@@ -221,7 +221,7 @@ module.exports = {
         await portfolio.save({ fields: ["tagline"] });
 
         const p = buildContainerV2({
-          title: "✅ Tagline Diperbarui",
+          title: `${ui.getEmoji("ui_check")} Tagline Diperbarui`,
           description: `Tagline portfolio kamu sekarang: *"${teks}"*`,
           color: 0xffb6c1,
           footerText: ui.getFooter("utility"),
@@ -240,7 +240,7 @@ module.exports = {
           const profile = await cacheManager.getUserProfile(userId);
           if (!profile || !profile.isPremium) {
             const p = buildContainerV2({
-              title: `${ui.getEmoji("naura_shard") || "💎"} Fitur Premium`,
+              title: `${ui.getEmoji("naura_shard") || `${ui.getEmoji("naura_shard") || "💎"}`} Fitur Premium`,
               description: `Tema **${tema}** hanya tersedia untuk pengguna Premium.\n\nUpgrade ke Premium untuk membuka semua tema eksklusif, warna aksen kustom, dan lainnya!`,
               color: 0xffd700,
               footerText: ui.getFooter("premium"),
@@ -260,12 +260,12 @@ module.exports = {
 
         const themeEmoji = {
           default: "🌙",
-          sakura: "🌸",
-          cyber: "🤖",
+          sakura: ui.getEmoji("life_sakura"),
+          cyber: ui.getEmoji("ai_robot"),
           midnight: "🌑",
         };
         const p = buildContainerV2({
-          title: "✅ Tema Diperbarui",
+          title: `${ui.getEmoji("ui_check")} Tema Diperbarui`,
           description: `Tema portfolio kamu sekarang: ${themeEmoji[tema] || ""} **${tema}**`,
           color: 0xffb6c1,
           footerText: ui.getFooter("utility"),

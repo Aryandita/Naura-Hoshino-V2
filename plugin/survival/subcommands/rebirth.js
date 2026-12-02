@@ -3,7 +3,7 @@
 /**
  * @module rebirth
  * @description Subcommand /survival rebirth - Prestige system untuk reset progress dengan permanent bonuses.
- * 
+ *
  * Fitur Utama:
  * - Rebirth count tracking
  * - Permanent stat bonus per rebirth
@@ -11,14 +11,12 @@
  * - Legacy title unlock
  */
 
-
 const { ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
 
 // ============================================================================
 // CONSTANTS
 // ============================================================================
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const UserFarm = require("../../../src/models/UserFarm");
 const UserPet = require("../../../src/models/UserPet");
 const UserNPC = require("../../../src/models/UserNPC");
@@ -82,9 +80,7 @@ module.exports = {
    */
   async execute(interaction) {
     const user = interaction.user;
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
+    const survival = (await cacheManager.getUserSurvival(user.id)) || {};
 
     const currentLevel = survival.survival_level || 1;
     if (currentLevel < REQUIRED_LEVEL) {
@@ -194,36 +190,44 @@ module.exports = {
       // sehingga pemain bisa membawa seluruh Pratama Dollar (PD) melewati reinkarnasi.
       // Rule 1.10: reset UserProfile dilakukan lewat cacheManager.resetProfileForRebirth
       // agar antrean tulis dibersihkan dan cache diperbarui secara aman.
-      await cacheManager.resetProfileForRebirth(user.id);
+      const resetComplete = await cacheManager.resetProfileForRebirth(user.id);
+      if (!resetComplete) {
+        await i.editReply(
+          buildContainerV2({
+            accentColorHex: survivalUI.getColor("moss"),
+            authorName: "Gerbang Reinkarnasi",
+            title: "Reinkarnasi belum dapat diproses",
+            description:
+              "Naura belum bisa menyimpan perubahan profilmu. Silakan coba lagi setelah layanan pulih.",
+            footerText: ui.getFooter("survival"),
+          }),
+        );
+        collector.stop();
+        return;
+      }
 
       await UserNPC.destroy({ where: { userId: user.id } });
       await UserFarm.destroy({ where: { userId: user.id } });
       await UserPet.destroy({ where: { userId: user.id } });
 
-      // Rule 1.8: fields eksplisit sesuai daftar kolom yang memang direset.
-      await survival.save({
-        fields: [
-          "hunger",
-          "thirst",
-          "stamina",
-          "hp",
-          "strength",
-          "agility",
-          "intelligence",
-          "luck",
-          "survival_xp",
-          "survival_level",
-          "starFragments",
-          "propertyId",
-          "currentLocation",
-          "vehicle",
-          "inGameDay",
-          "inGameHour",
-          "shop_purchases",
-          "shop_last_reset_day",
-          "rpg_state",
-        ],
-      });
+      const survivalResetComplete = await cacheManager.resetSurvivalForRebirth(
+        user.id,
+        carriedState,
+      );
+      if (!survivalResetComplete) {
+        await i.editReply(
+          buildContainerV2({
+            accentColorHex: survivalUI.getColor("moss"),
+            authorName: "Gerbang Reinkarnasi",
+            title: "Reinkarnasi belum dapat diproses",
+            description:
+              "Naura belum bisa menyimpan perubahan data survivalmu. Silakan coba lagi setelah layanan pulih.",
+            footerText: ui.getFooter("survival"),
+          }),
+        );
+        collector.stop();
+        return;
+      }
 
       // Hadiah keberanian memulai dari nol.
       const coupon = await rollCouponDrop("rebirth", { survival });

@@ -1,66 +1,10 @@
 "use strict";
 
 const express = require("express");
-const env = require("../../../src/config/env");
 const { requireOwner } = require("../../middleware/auth");
 const { pushState } = require("./helpers");
 
 function register(router) {
-  // --- 1. Discord OAuth2 Token Exchange for Activity ---
-  router.post("/discord/token", async (req, res) => {
-    try {
-      const { code } = req.body || {};
-      if (typeof code !== "string" || code.length < 8 || code.length > 512) {
-        return res
-          .status(400)
-          .json({ success: false, error: "Missing authorization code" });
-      }
-
-      if (!env.CLIENT_ID || !env.CLIENT_SECRET) {
-        return res.status(503).json({
-          success: false,
-          error: "Discord OAuth credentials not configured",
-        });
-      }
-
-      const params = new URLSearchParams({
-        client_id: env.CLIENT_ID,
-        client_secret: env.CLIENT_SECRET,
-        grant_type: "authorization_code",
-        code,
-      });
-
-      const tokenResponse = await globalThis.fetch(
-        "https://discord.com/api/v10/oauth2/token",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: params,
-        },
-      );
-
-      const data = await tokenResponse.json();
-      if (!tokenResponse.ok) {
-        return res.status(tokenResponse.status).json({
-          success: false,
-          error: data.error_description || data.error || "Token exchange failed",
-        });
-      }
-
-      res.json({
-        success: true,
-        access_token: data.access_token,
-        token_type: data.token_type,
-        expires_in: data.expires_in,
-        scope: data.scope,
-      });
-      } catch (err) {
-      res.status(502).json({ success: false, error: "Discord OAuth token exchange failed." });
-    }
-  });
-
   // --- 2. Discord Entitlements Webhook ---
   router.post("/discord/entitlements/webhook", async (req, res) => {
     try {
@@ -95,7 +39,12 @@ function register(router) {
 
       res.json({ success: true, received: true });
     } catch (err) {
-      res.status(500).json({ success: false, error: "Failed to register push subscription." });
+      res
+        .status(500)
+        .json({
+          success: false,
+          error: "Failed to register push subscription.",
+        });
     }
   });
 
@@ -105,17 +54,20 @@ function register(router) {
       const targetUserId =
         req.user?.id ||
         (req.body?.userId
-          ? `guest_${String(req.body.userId).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32)}`
+          ? `guest_${String(req.body.userId)
+              .replace(/[^a-zA-Z0-9_-]/g, "")
+              .slice(0, 32)}`
           : "guest");
       const { subscription } = req.body || {};
       if (
         !subscription ||
-        typeof subscription.endpoint !== "string" ||
-        !subscription.endpoint.startsWith("https://")
+        !require("../../../src/utils/pushEndpoint").isAllowedPushEndpoint(
+          subscription.endpoint,
+        )
       ) {
         return res.status(400).json({
           success: false,
-          error: "Invalid subscription payload or non-HTTPS endpoint",
+          error: "Invalid subscription payload or unsupported push endpoint",
         });
       }
 
@@ -131,7 +83,9 @@ function register(router) {
         totalSubscribers: count,
       });
     } catch (err) {
-      res.status(500).json({ success: false, error: "Failed to read VAPID configuration." });
+      res
+        .status(500)
+        .json({ success: false, error: "Failed to read VAPID configuration." });
     }
   });
 
@@ -170,7 +124,11 @@ function register(router) {
     try {
       const webPushService = require("../../../src/services/webPushService");
       const result = await webPushService.notifyWorldBossSpawn(req.body || {});
-      res.json({ success: true, message: "World Boss push notification triggered", result });
+      res.json({
+        success: true,
+        message: "World Boss push notification triggered",
+        result,
+      });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }
@@ -180,7 +138,11 @@ function register(router) {
     try {
       const webPushService = require("../../../src/services/webPushService");
       const result = await webPushService.notifyDailyReset(req.body || {});
-      res.json({ success: true, message: "Daily reset push notification triggered", result });
+      res.json({
+        success: true,
+        message: "Daily reset push notification triggered",
+        result,
+      });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }

@@ -95,13 +95,13 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: theme === "cyberpunk" ? "#00F0FF" : theme === "celestial" ? "#A78BFA" : "#EC4899",
         authorName: "Naura Motion Studio",
-        title: `${ui.getEmoji("ai_sparkle") || "✨"} Dynamic Motion Banner [${theme.toUpperCase()}]`,
+        title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Dynamic Motion Banner [${theme.toUpperCase()}]`,
         description: [
           `Dynamic Motion Banner untuk **${interaction.user.username}** telah berhasil digenerate!`,
           "",
-          `> 🎨 **Tema:** \`${theme}\``,
+          `> ${ui.getEmoji("ui_palette")} **Tema:** \`${theme}\``,
           `> 🎖️ **Badge:** \`${customTitle}\``,
-          `> ⚡ **Rendering Engine:** Dedicated Canvas Worker Threads (Non-blocking)`,
+          `> ${ui.getEmoji("ai_vip_fast")} **Rendering Engine:** Dedicated Canvas Worker Threads (Non-blocking)`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });
@@ -136,7 +136,7 @@ module.exports = {
       );
       if (!hasBanner) {
         return interaction.reply({
-          content: `${ui.getEmoji("cross") || "❌"} Kamu tidak memiliki banner ini! Dapatkan dari Gacha Banner.`,
+          content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Kamu tidak memiliki banner ini! Dapatkan dari Gacha Banner.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -151,7 +151,7 @@ module.exports = {
 
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: "🖼️ Banner Diperbarui",
+      title: `${ui.getEmoji("ui_gallery")} Banner Diperbarui`,
       description: `Banner untuk **${type.toUpperCase()}** berhasil diubah menjadi: \`${bannerId}\`.`,
       footerText: ui.getFooter("utility"),
     });

@@ -26,8 +26,8 @@ const PRESETS = {
     max: 5,
     roles: [
       { id: "duelist", label: "Duelist", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
-      { id: "initiator", label: "Initiator", emoji: "🔍" },
-      { id: "controller", label: "Controller", emoji: "💨" },
+      { id: "initiator", label: "Initiator", emoji: ui.getEmoji("ui_search") },
+      { id: "controller", label: "Controller", emoji: ui.getEmoji("rpg_dodge") },
       { id: "sentinel", label: "Sentinel", emoji: ui.getEmoji("mod_shield") || "🛡️" },
       { id: "flex", label: "Flex", emoji: ui.getEmoji("arcade_target") || "🎯" },
     ],
@@ -40,7 +40,7 @@ const PRESETS = {
       { id: "mid", label: "Mid Lane", emoji: ui.getEmoji("naura_core") || "🔮" },
       { id: "exp", label: "EXP Lane", emoji: ui.getEmoji("mod_shield") || "🛡️" },
       { id: "roam", label: "Roamer", emoji: "💚" },
-      { id: "jungle", label: "Jungler", emoji: "🗡️" },
+      { id: "jungle", label: "Jungler", emoji: ui.getEmoji("rpg_dagger") },
     ],
   },
   genshin: {
@@ -48,7 +48,7 @@ const PRESETS = {
     max: 4,
     roles: [
       { id: "dps", label: "Main DPS", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
-      { id: "subdps", label: "Sub DPS", emoji: "⚡" },
+      { id: "subdps", label: "Sub DPS", emoji: ui.getEmoji("ai_vip_fast") },
       { id: "shielder", label: "Shielder", emoji: ui.getEmoji("mod_shield") || "🛡️" },
       { id: "healer", label: "Healer", emoji: "💚" },
     ],
@@ -58,7 +58,7 @@ const PRESETS = {
     max: 6,
     roles: [
       { id: "miner", label: "Miner", emoji: ui.getEmoji("mc_pickaxe") || "⛏️" },
-      { id: "builder", label: "Builder", emoji: "🏰" },
+      { id: "builder", label: "Builder", emoji: ui.getEmoji("rpg_castle") },
       { id: "farmer", label: "Farmer", emoji: "🌾" },
       { id: "fighter", label: "Fighter", emoji: ui.getEmoji("arcade_duel") || "⚔️" },
     ],
@@ -94,7 +94,7 @@ function buildLfgButtons(preset, state) {
       new ButtonBuilder()
         .setCustomId(`lfg_role_${r.id}`)
         .setLabel(r.label)
-        .setEmoji(r.emoji)
+        .setEmoji(ui.parseEmoji(r.emoji || "🎮"))
         .setStyle(ButtonStyle.Primary)
         .setDisabled(isFull),
     );
@@ -105,17 +105,17 @@ function buildLfgButtons(preset, state) {
     new ButtonBuilder()
       .setCustomId("lfg_leave")
       .setLabel("Keluar")
-      .setEmoji(ui.parseEmoji(ui.getEmoji("logout")) || { name: "🚪" })
+      .setEmoji(ui.parseEmoji("🚪"))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId("lfg_ping")
       .setLabel("Ping Tim")
-      .setEmoji(ui.parseEmoji(ui.getEmoji("bell")) || { name: "🔔" })
+      .setEmoji(ui.parseEmoji(ui.getEmoji("bell") || "🔔"))
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId("lfg_close")
       .setLabel("Tutup Lobby")
-      .setEmoji(ui.parseEmoji(ui.getEmoji("trash_can")) || { name: "🗑️" })
+      .setEmoji(ui.parseEmoji(ui.getEmoji("trash_can") || "🗑️"))
       .setStyle(ButtonStyle.Danger),
   );
 
@@ -145,8 +145,8 @@ function renderLfgDisplay(state, preset) {
   const capacityBar = `${"▰".repeat(filledCount)}${"▱".repeat(emptyCount)} (${currentCount}/${state.maxSlots} Pemain)`;
 
   const statusText = isFull
-    ? "🟢 Tim Lengkap (Lobby Siap Main)"
-    : `🟡 Mencari Rekan Tim (${currentCount}/${state.maxSlots})`;
+    ? `${ui.getEmoji("tier_uncommon")} Tim Lengkap (Lobby Siap Main)`
+    : `${ui.getEmoji("tier_gold_dot")} Mencari Rekan Tim (${currentCount}/${state.maxSlots})`;
 
   return buildContainerV2({
     accentColorHex: isFull ? "#34D399" : ui.getColor("primary") || "#38BDF8",
@@ -270,7 +270,7 @@ module.exports = {
         const closedContainer = buildContainerV2({
           accentColorHex: ui.getColor("error") || "#ef4444",
           authorName: "Lobby LFG Ditutup",
-          title: `${ui.getEmoji("lock") || "🔒"} Lobby ${state.title} telah ditutup`,
+          title: `${ui.getEmoji("mod_lock") || "🔒"} Lobby ${state.title} telah ditutup`,
           description: `Lobby ini telah ditutup oleh <@${i.user.id}>. Terima kasih!`,
           footerText: ui.getFooter("utility"),
         });

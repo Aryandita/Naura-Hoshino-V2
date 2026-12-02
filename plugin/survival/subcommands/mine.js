@@ -49,9 +49,9 @@ const PICKAXES = [
 ];
 
 const STONES = [
-  { id: "red", emoji: "\uD83D\uDD34", label: "Batu Merah" },
+  { id: "red", emoji: ui.getEmoji("tier_red_dot"), label: "Batu Merah" },
   { id: "blue", emoji: "\uD83D\uDD35", label: "Batu Biru" },
-  { id: "green", emoji: "\uD83D\uDFE2", label: "Batu Hijau" },
+  { id: "green", emoji: ui.getEmoji("tier_uncommon"), label: "Batu Hijau" },
 ];
 
 function e(name, fallback) {
@@ -141,7 +141,7 @@ module.exports = {
       row.addComponents(
         new ButtonBuilder()
           .setCustomId(`mine_${stone.id}`)
-          .setEmoji(stone.emoji)
+          .setEmoji(ui.parseEmoji(stone.emoji || "🪨"))
           .setStyle(ButtonStyle.Secondary),
       );
     }

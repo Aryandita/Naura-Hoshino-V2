@@ -21,6 +21,7 @@ class LeaderboardPage {
   }
 
   connectSocket() {
+    if (typeof io !== "function") return;
     this.socket = io("/dashboard", {
       transports: ["websocket", "polling"],
       reconnection: true,
@@ -86,7 +87,9 @@ class LeaderboardPage {
 
   renderPage() {
     const all = this.allEntries || [];
-    const search = (document.getElementById("lbSearch")?.value || "").toLowerCase();
+    const search = (
+      document.getElementById("lbSearch")?.value || ""
+    ).toLowerCase();
     const filtered = search
       ? all.filter((e) => (e.username || "").toLowerCase().includes(search))
       : all;
@@ -94,7 +97,10 @@ class LeaderboardPage {
     const totalPages = Math.max(1, Math.ceil(total / this.pageSize));
     if (this.currentPage > totalPages) this.currentPage = totalPages;
     const start = (this.currentPage - 1) * this.pageSize;
-    this.renderLeaderboard(filtered.slice(start, start + this.pageSize), filtered);
+    this.renderLeaderboard(
+      filtered.slice(start, start + this.pageSize),
+      filtered,
+    );
     this.updatePagination({ total, totalPages });
   }
 
@@ -108,16 +114,28 @@ class LeaderboardPage {
       const nameEl = document.getElementById(`lbPos${pos}Name`);
       const valEl = document.getElementById(`lbPos${pos}Value`);
       const avEl = document.getElementById(`lbPos${pos}Avatar`);
-      if (!entry) return;
+      if (!entry) {
+        if (avEl) {
+          avEl.hidden = true;
+          avEl.removeAttribute("src");
+        }
+        return;
+      }
       if (nameEl) {
         nameEl.textContent = entry.username || entry.displayName || "-";
         nameEl.title = nameEl.textContent;
       }
       if (valEl) valEl.textContent = this.formatValue(entry.value);
       if (avEl) {
-        avEl.src = entry.avatar || "";
-        avEl.alt = `Foto profil ${nameEl ? nameEl.textContent : ""}`;
-        avEl.style.visibility = entry.avatar ? "visible" : "hidden";
+        if (entry.avatar) {
+          avEl.src = entry.avatar;
+          avEl.alt = `Foto profil ${nameEl ? nameEl.textContent : ""}`;
+          avEl.hidden = false;
+          avEl.style.visibility = "visible";
+        } else {
+          avEl.hidden = true;
+          avEl.removeAttribute("src");
+        }
       }
     };
     setPodium(1, top3[0]);

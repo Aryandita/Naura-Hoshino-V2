@@ -13,7 +13,10 @@ function safeParseDuration(str) {
       const parsed = parseDuration(str);
       if (parsed) return parsed;
     } catch (e) {
-      logger.debug("[functionDispatcher:safeParseDuration] Parsing data gagal, menggunakan fallback: " + (e?.message || e));
+      logger.debug(
+        "[functionDispatcher:safeParseDuration] Parsing data gagal, menggunakan fallback: " +
+          (e?.message || e),
+      );
     }
   }
   const match = String(str)
@@ -194,14 +197,22 @@ const tools = [
  */
 function validateFunctionArgs(name, args = {}) {
   const tool = tools.find((t) => t.name === name);
-  if (!tool) return { valid: false, error: `Function "${name}" tidak ditemukan dalam deklarasi tools.` };
+  if (!tool)
+    return {
+      valid: false,
+      error: `Function "${name}" tidak ditemukan dalam deklarasi tools.`,
+    };
 
   const schema = tool.parameters;
   if (!schema) return { valid: true, sanitizedArgs: args };
 
   const required = schema.required || [];
   for (const field of required) {
-    if (args[field] === undefined || args[field] === null || args[field] === "") {
+    if (
+      args[field] === undefined ||
+      args[field] === null ||
+      args[field] === ""
+    ) {
       return {
         valid: false,
         error: `Parameter wajib '${field}' hilang untuk fungsi '${name}'.`,
@@ -286,7 +297,9 @@ async function dispatchFunction(name, rawArgs, message) {
         reputation: profile?.reputation || 0,
         characterClass: profile?.characterClass || "None",
         isPremium: Boolean(
-          profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date(),
+          profile?.isPremium &&
+          profile?.premiumUntil &&
+          new Date(profile.premiumUntil) > new Date(),
         ),
         language: profile?.language || "id",
       };
@@ -295,19 +308,40 @@ async function dispatchFunction(name, rawArgs, message) {
     // 3. PLAY / CONTROL MUSIC
     if (name === "play_music") {
       const action = (args.action || "play").toLowerCase();
-      const musicManager = require("../managers/musicManager");
-      if (!musicManager.poru) {
+      const musicManager = message.client?.musicManager;
+      if (!musicManager?.poru) {
         return { error: "Layanan pemutar musik Naura sedang tidak aktif." };
       }
 
       const guild = message.guild;
-      const member = message.member;
+      const member =
+        message.member ||
+        message.client?.guilds?.cache
+          ?.get(guild?.id)
+          ?.members?.cache?.get(userId);
 
       if (!guild) {
         return { error: "Musik hanya bisa diputar di dalam server Discord." };
       }
 
       const player = musicManager.poru.players.get(guild.id);
+
+      if (action !== "queue") {
+        if (!member?.voice?.channelId)
+          return {
+            error:
+              "Kamu harus bergabung ke dalam Voice Channel terlebih dahulu.",
+          };
+        if (
+          player &&
+          (!player.voiceChannel ||
+            player.voiceChannel !== member.voice.channelId)
+        ) {
+          return {
+            error: "Kamu harus berada di Voice Channel yang sama dengan Naura.",
+          };
+        }
+      }
 
       if (action === "pause") {
         if (!player || !player.isPlaying)
@@ -457,18 +491,22 @@ async function dispatchFunction(name, rawArgs, message) {
         };
       } else {
         const topProfiles = await UserProfile.findAll({
-          order: [["economy_wallet", "DESC"]],
+          order: [["pratamaDollars", "DESC"]],
           limit: 5,
         });
         return {
           type: "economy",
-          leaderboard: topProfiles.map((p, idx) => ({
-            rank: idx + 1,
-            userId: p.userId,
-            wallet: p.economy_wallet || 0,
-            bank: p.economy_bank || 0,
-            total: (p.economy_wallet || 0) + (p.economy_bank || 0),
-          })),
+          leaderboard: topProfiles.map((p, idx) => {
+            const wallet = p.pratamaDollars ?? p.economy_wallet ?? 0;
+            const bank = p.economy_bank || 0;
+            return {
+              rank: idx + 1,
+              userId: p.userId,
+              wallet,
+              bank,
+              total: wallet + bank,
+            };
+          }),
         };
       }
     }
@@ -545,7 +583,9 @@ async function dispatchFunction(name, rawArgs, message) {
 
       const profile = await cacheManager.getUserProfile(userId);
       const isVIP = Boolean(
-        profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date(),
+        profile?.isPremium &&
+        profile?.premiumUntil &&
+        new Date(profile.premiumUntil) > new Date(),
       );
 
       const rewardFragments = isVIP ? 350 : 200;
@@ -596,7 +636,8 @@ async function dispatchFunction(name, rawArgs, message) {
         return {
           status: "empty",
           harvestedCount: 0,
-          message: "Belum ada tanaman yang siap dipanen di kebun hidroponikmu saat ini.",
+          message:
+            "Belum ada tanaman yang siap dipanen di kebun hidroponikmu saat ini.",
         };
       }
 
@@ -606,7 +647,9 @@ async function dispatchFunction(name, rawArgs, message) {
         const res = await greenhouseEngine.harvestSlot(userId, slot.slotIndex);
         if (res && res.success) {
           totalHarvested++;
-          harvestedItems.push(`${res.harvestItem?.name || "Hasil Panen"} x${res.harvestItem?.amount || 1}`);
+          harvestedItems.push(
+            `${res.harvestItem?.name || "Hasil Panen"} x${res.harvestItem?.amount || 1}`,
+          );
         }
       }
 
@@ -621,7 +664,10 @@ async function dispatchFunction(name, rawArgs, message) {
     // 10. CHECK OMIKUJI
     if (name === "check_omikuji") {
       const astralService = require("../services/astralService");
-      const result = await astralService.drawDailyOmikuji(userId, author.username || "Pengelana");
+      const result = await astralService.drawDailyOmikuji(
+        userId,
+        author.username || "Pengelana",
+      );
 
       return {
         status: "success",
@@ -664,7 +710,8 @@ async function dispatchFunction(name, rawArgs, message) {
 
       const rarities = ["common", "uncommon", "rare", "epic", "legendary"];
       const types = ["weapon", "armor", "accessory", "material", "consumable"];
-      const randomRarity = rarities[Math.floor(Math.random() * rarities.length)];
+      const randomRarity =
+        rarities[Math.floor(Math.random() * rarities.length)];
       const randomType = types[Math.floor(Math.random() * types.length)];
 
       return {

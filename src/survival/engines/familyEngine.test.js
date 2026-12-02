@@ -4,6 +4,7 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 
 const UserNPC = require("../../models/UserNPC");
+const cacheManager = require("../../managers/cacheManager");
 const {
   ROMANCEABLE_FEMALES,
   SPOUSAL_DATA,
@@ -18,10 +19,19 @@ const {
   unlockCg,
 } = require("./familyEngine");
 
+let origMutate;
 let origFindAll;
 let origFindOrCreate;
 
 before(() => {
+  origMutate = cacheManager.mutateUserSurvivalJson;
+  cacheManager.mutateUserSurvivalJson = async (_id, _field, mutate) => ({
+    ok: true,
+    value: await mutate({
+      married_to: "ningsih",
+      unlocked_cgs: ["wedding_ningsih"],
+    }),
+  });
   origFindAll = UserNPC.findAll;
   origFindOrCreate = UserNPC.findOrCreate;
   UserNPC.findAll = async () => [];
@@ -36,6 +46,7 @@ before(() => {
 });
 
 after(() => {
+  cacheManager.mutateUserSurvivalJson = origMutate;
   UserNPC.findAll = origFindAll;
   UserNPC.findOrCreate = origFindOrCreate;
 });
@@ -58,8 +69,14 @@ test("SPOUSAL_DATA mendefinisikan janji suci dan sarapan untuk semua wanita roma
   for (const femaleId of ROMANCEABLE_FEMALES) {
     const data = SPOUSAL_DATA[femaleId];
     assert.ok(data, `Data spousal untuk ${femaleId} harus ada`);
-    assert.ok(data.vow.length > 0, `Janji pernikahan ${femaleId} tidak boleh kosong`);
-    assert.ok(data.breakfast.length > 0, `Menu sarapan ${femaleId} tidak boleh kosong`);
+    assert.ok(
+      data.vow.length > 0,
+      `Janji pernikahan ${femaleId} tidak boleh kosong`,
+    );
+    assert.ok(
+      data.breakfast.length > 0,
+      `Menu sarapan ${femaleId} tidak boleh kosong`,
+    );
     assert.ok(data.restoreHp > 0);
   }
 });
@@ -121,7 +138,11 @@ test("triggerParenthood berhasil memicu kelahiran anak dan membuka Family CG bil
     },
   };
 
-  const result = await triggerParenthood("dummy_user_6", survival, "Bintang Hoshino");
+  const result = await triggerParenthood(
+    "dummy_user_6",
+    survival,
+    "Bintang Hoshino",
+  );
   assert.equal(result.ok, true);
   assert.equal(result.cgId, "family_ningsih");
   assert.equal(survival.rpg_state.has_child, true);
@@ -131,6 +152,7 @@ test("triggerParenthood berhasil memicu kelahiran anak dan membuka Family CG bil
 
 test("KEAMANAN GALERI CG: isCgUnlocked dan unlockCg menjaga privasi album kenangan", async () => {
   const survival = {
+    userId: "dummy_gallery",
     rpg_state: {
       unlocked_cgs: ["date_ningsih", "wedding_ningsih"],
     },

@@ -99,7 +99,7 @@ const ACTIONS = {
   },
 
   async tvc_waiting(interaction, ctx) {
-    const waitingName = `\u23f3 Wait - ${interaction.user.username}`;
+    const waitingName = `⏳ Wait - ${interaction.user.username}`;
     const existing = interaction.guild.channels.cache.find(
       (c) => c.name === waitingName && c.parentId === ctx.channel.parentId,
     );
@@ -133,7 +133,7 @@ const ACTIONS = {
   },
 
   async tvc_move(interaction, ctx) {
-    const waitingName = `\u23f3 Wait - ${interaction.user.username}`;
+    const waitingName = `⏳ Wait - ${interaction.user.username}`;
     const waitingRoom = interaction.guild.channels.cache.find(
       (c) => c.name === waitingName && c.parentId === ctx.channel.parentId,
     );
@@ -173,7 +173,7 @@ const ACTIONS = {
     return interaction.showModal(
       textModal(
         "modal_tvc_limit",
-        "\ud83d\udc65 Batas Pengguna",
+        "👥 Batas Pengguna",
         "input_limit",
         "Batas (0 Bebas):",
       ),
@@ -184,7 +184,7 @@ const ACTIONS = {
     return interaction.showModal(
       textModal(
         "modal_tvc_status",
-        "\ud83d\udcac Ubah Voice Status",
+        "💬 Ubah Voice Status",
         "input_status",
         "Status baru:",
       ),

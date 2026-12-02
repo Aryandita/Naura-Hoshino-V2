@@ -32,7 +32,7 @@ module.exports = (client) => {
   const botAvatar = () =>
     client.user
       ? client.user.displayAvatarURL({ extension: "png", size: 512 })
-      : "/assets/dashboard/naura.png";
+      : "/assets/core/avatar.png";
 
   // --- Statistik ringkas untuk kartu di beranda ---
   router.get("/api/stats", async (req, res) => {
@@ -86,8 +86,12 @@ module.exports = (client) => {
 
       const UserSurvival = require("../../src/models/UserSurvival");
       const [totalCoins, totalVouchers, totalUsers] = await Promise.all([
-        UserSurvival.sum("sukamajuCoins").catch(() => UserSurvival.sum("starFragments")).catch(() => 0),
-        UserSurvival.sum("scholarshipVouchers").catch(() => UserSurvival.sum("coupons")).catch(() => 0),
+        UserSurvival.sum("sukamajuCoins")
+          .catch(() => UserSurvival.sum("starFragments"))
+          .catch(() => 0),
+        UserSurvival.sum("scholarshipVouchers")
+          .catch(() => UserSurvival.sum("coupons"))
+          .catch(() => 0),
         UserSurvival.count().catch(() => 0),
       ]);
 
@@ -258,7 +262,7 @@ module.exports = (client) => {
 
       const profileAttributes = [
         "userId",
-        "economy_wallet",
+        "pratamaDollars",
         "economy_bank",
         "leveling_level",
         "leveling_xp",
@@ -297,7 +301,7 @@ module.exports = (client) => {
       } else {
         let orderExpr;
         if (type === "nc") {
-          orderExpr = [["economy_wallet", "DESC"]];
+          orderExpr = [["pratamaDollars", "DESC"]];
         } else if (type === "xp" || type === "chat_level") {
           orderExpr = [
             ["leveling_level", "DESC"],
@@ -309,7 +313,7 @@ module.exports = (client) => {
           orderExpr = [["music_tracksListened", "DESC"]];
         } else if (type === "nsf" || type === "wealth") {
           const topSurvival = await UserSurvival.findAll({
-            order: [["starFragments", "DESC"]],
+            order: [["sukamajuCoins", "DESC"]],
             limit: limitNum,
           });
           const orderedIds = topSurvival.map((s) => s.userId);
@@ -349,7 +353,12 @@ module.exports = (client) => {
           }
         }
 
-        if (type !== "wealth" && type !== "nsf" && type !== "quest" && type !== "rpg_level") {
+        if (
+          type !== "wealth" &&
+          type !== "nsf" &&
+          type !== "quest" &&
+          type !== "rpg_level"
+        ) {
           topProfiles = await UserProfile.findAll({
             attributes: profileAttributes,
             order: orderExpr,
@@ -377,10 +386,10 @@ module.exports = (client) => {
           let avatar = fallbackAvatar;
 
           // Pakai cache dulu agar tidak memukul REST API Discord 20x per request.
-          const cachedUser = client.users.cache.get(u.userId);
+          const cachedUser = client?.users?.cache?.get(u.userId);
           const dUser =
             cachedUser ||
-            (await client.users.fetch(u.userId).catch(() => null));
+            (await client?.users?.fetch?.(u.userId)?.catch(() => null));
           if (dUser) {
             name = dUser.username;
             avatar = dUser.displayAvatarURL({ extension: "png", size: 128 });
@@ -428,7 +437,8 @@ module.exports = (client) => {
 
       let selfRank = null;
       let selfEntry = null;
-      const sessionUserId = req.user?.id || req.session?.passport?.user?.id || null;
+      const sessionUserId =
+        req.user?.id || req.session?.passport?.user?.id || null;
       if (sessionUserId) {
         const selfIdx = entries.findIndex((e) => e.userId === sessionUserId);
         if (selfIdx !== -1) {
@@ -441,7 +451,9 @@ module.exports = (client) => {
             userId: sessionUserId,
             username: req.user?.username || "Kamu",
             displayName: req.user?.displayName || "Kamu",
-            avatar: req.user?.avatar ? `https://cdn.discordapp.com/avatars/${sessionUserId}/${req.user.avatar}.png` : fallbackAvatar,
+            avatar: req.user?.avatar
+              ? `https://cdn.discordapp.com/avatars/${sessionUserId}/${req.user.avatar}.png`
+              : fallbackAvatar,
             level: 1,
             value: 0,
           };
@@ -458,7 +470,8 @@ module.exports = (client) => {
         leaderboard: entries,
       };
 
-      if (redis) await redis.setCache(cacheKey, responseData, LEADERBOARD_CACHE_TTL);
+      if (redis)
+        await redis.setCache(cacheKey, responseData, LEADERBOARD_CACHE_TTL);
       return res.json(responseData);
     } catch (error) {
       logger.error("[API LEADERBOARD] Error:", error);
@@ -565,11 +578,11 @@ module.exports = (client) => {
       let totalBank = 0;
       let totalStarFragments = 0;
       try {
-        totalWallet = (await UserProfile.sum("economy_wallet")) || 0;
+        totalWallet = (await UserProfile.sum("pratamaDollars")) || 0;
         totalBank = (await UserProfile.sum("economy_bank")) || 0;
       } catch (_) {}
       try {
-        totalStarFragments = (await UserSurvival.sum("starFragments")) || 0;
+        totalStarFragments = (await UserSurvival.sum("sukamajuCoins")) || 0;
       } catch (_) {}
 
       const treasuryNsf = treasury

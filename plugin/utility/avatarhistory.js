@@ -88,7 +88,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: `🖼️ Avatar dari ${user.username}`,
+        title: `${ui.getEmoji("ui_gallery")} Avatar dari ${user.username}`,
         description: `[Buka di Browser](${avatarUrl})`,
         footerText: `Diminta oleh ${interaction.user.username}`,
       });
@@ -101,7 +101,7 @@ module.exports = {
 
       if (!fetchedUser.banner) {
         return interaction.reply({
-          content: `${ui.getEmoji("cross") || "❌"} **${user.username}** tidak memiliki banner profil.`,
+          content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} **${user.username}** tidak memiliki banner profil.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -114,7 +114,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: `🖼️ Banner dari ${user.username}`,
+        title: `${ui.getEmoji("ui_gallery")} Banner dari ${user.username}`,
         description: `[Buka di Browser](${bannerUrl})`,
         footerText: `Diminta oleh ${interaction.user.username}`,
       });

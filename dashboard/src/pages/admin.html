@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -41,7 +41,7 @@
       }
       .admin-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
         gap: 20px;
         margin-bottom: 28px;
       }
@@ -95,7 +95,7 @@
           </p>
         </div>
         <div style="display:flex; gap:10px;">
-          <button class="btn btn-secondary" onclick="refreshAdminTelemetry()"><i class="fa-solid fa-arrows-rotate"></i> Refresh Telemetri</button>
+          <button type="button" class="btn btn-secondary" id="btn-refresh-telemetry"><i class="fa-solid fa-arrows-rotate"></i> Refresh Telemetri</button>
         </div>
       </section>
 
@@ -166,19 +166,16 @@
       <!-- Quick Maintenance Actions -->
       <section class="admin-card" style="margin-bottom:28px;">
         <h3 style="margin-top:0; font-size:18px; font-family:var(--font-heading);"><i class="fa-solid fa-screwdriver-wrench"></i> Tindakan Darurat & Pemeliharaan</h3>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-top:16px;">
-          <button class="quick-action-btn" id="btn-backup" onclick="triggerManualBackup()"><i class="fa-solid fa-cloud-arrow-up"></i> Jalankan Auto-Backup DB (#30)</button>
-          <button class="quick-action-btn" id="btn-flush" onclick="triggerFlushCache()"><i class="fa-solid fa-bolt"></i> Paksa Flush Cache (#32)</button>
-          <button class="quick-action-btn" id="btn-heal" onclick="triggerHealPlayer()"><i class="fa-solid fa-heart-pulse"></i> Pulihkan Vitals Pemain (Heal)</button>
-          <button class="quick-action-btn" id="btn-grant-premium" onclick="triggerGrantPremium()"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Suntik VIP Premium Member</button>
-          <button class="quick-action-btn" onclick="location.href='/topology'"><i class="fa-solid fa-network-wired"></i> Buka Topology Inspector</button>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:12px; margin-top:16px;">
+          <button type="button" class="quick-action-btn" id="btn-backup"><i class="fa-solid fa-cloud-arrow-up"></i> Jalankan Auto-Backup DB (#30)</button>
+          <button type="button" class="quick-action-btn" id="btn-flush"><i class="fa-solid fa-bolt"></i> Paksa Flush Cache (#32)</button>
+          <button type="button" class="quick-action-btn" id="btn-heal"><i class="fa-solid fa-heart-pulse"></i> Pulihkan Vitals Pemain (Heal)</button>
+          <button type="button" class="quick-action-btn" id="btn-grant-premium"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Suntik VIP Premium Member</button>
+          <button type="button" class="quick-action-btn" id="btn-topology"><i class="fa-solid fa-network-wired"></i> Buka Topology Inspector</button>
         </div>
       </section>
     </main>
 
-    <script src="/src/js/sharedNav.js"></script>
-    <script src="/js/theme-switcher.js"></script>
-    <script src="/js/pwa-install.js"></script>
     <script>
       async function refreshAdminTelemetry() {
         try {
@@ -312,7 +309,17 @@
         }
       }
 
-      window.addEventListener('DOMContentLoaded', refreshAdminTelemetry);
+      window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btn-refresh-telemetry')?.addEventListener('click', refreshAdminTelemetry);
+        document.getElementById('btn-backup')?.addEventListener('click', triggerManualBackup);
+        document.getElementById('btn-flush')?.addEventListener('click', triggerFlushCache);
+        document.getElementById('btn-heal')?.addEventListener('click', triggerHealPlayer);
+        document.getElementById('btn-grant-premium')?.addEventListener('click', triggerGrantPremium);
+        document.getElementById('btn-topology')?.addEventListener('click', () => {
+          window.location.href = '/topology';
+        });
+        refreshAdminTelemetry();
+      });
     </script>
       <script src="/src/js/naura-os.js"></script>
   </body>

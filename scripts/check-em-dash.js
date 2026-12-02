@@ -46,6 +46,8 @@ const SKIP_DIRS = new Set([
   "tools",
   "test",
   "tests",
+  "playwright-report",
+  "test-results",
 ]);
 
 const SKIP_FILES = new Set([

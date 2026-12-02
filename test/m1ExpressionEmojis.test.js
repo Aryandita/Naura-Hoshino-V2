@@ -1,174 +1,183 @@
 // Lokasi: test/m1ExpressionEmojis.test.js
-// Automated Test Suite for Milestone M1: Core Expression Emoji Assets
+// Automated Test Suite for Milestone M1: Active Expression Artwork & NauraExpression Contract
 "use strict";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const nauraExpression = require("../src/utils/nauraExpression");
 const {
-  createCanvas,
-  loadImage,
-} = require("../src/canvas/canvasRuntime");
+  EXPRESSION_AVATARS,
+} = require("../dashboard/routes/dashboardAssetPaths");
+const { parsePngHeader } = require("../tests/e2e/helpers/emojiTestHelper");
 
-const EMOJI_DIR = path.resolve(__dirname, "../assets/emojis/naura_custom");
-const MAX_DISCORD_BYTES = 256 * 1024; // 256 KB
+const EXPRESSION_DIR = nauraExpression.EXPRESSION_DIR;
+const MAX_HIGHRES_BYTES = 5 * 1024 * 1024; // 5 MB safe limit for Discord attachments
+const MAX_ICON_BYTES = 256 * 1024; // 256 KB Discord custom emoji limit
 
-const REQUIRED_PNG_EMOJIS = [
-  "naura_happy.png",
-  "naura_thinking.png",
-  "naura_cry.png",
-  "naura_angry.png",
-  "naura_shy.png",
-  "naura_sleepy.png",
-  "naura_shocked.png",
-  "naura_eat.png",
-  "naura_cheers.png",
-  "naura_chirping.png",
-  "naura_annoy.png",
-  "naura_blow_kiss.png",
-  "naura_akward.png",
-  "naura_confused.png",
-  "naura_hmph.png",
-  "naura_impressed.png",
-  "naura_read.png",
+const UI_BADGE_FILES = [
+  "NauraAdishaDiamond.png",
+  "NauraBattle.png",
+  "NauraError.png",
+  "NauraGameMedal.png",
+  "NauraLoading.png",
+  "NauraLocked.png",
+  "NauraMoney.png",
+  "NauraMusic.png",
+  "NauraSuccess.png",
+  "NauraWarning.png",
 ];
 
-const REQUIRED_GIF_EMOJIS = [
-  "naura_happy.gif",
-  "naura_thinking.gif",
-  "naura_cry.gif",
-  "naura_angry.gif",
-  "naura_sleepy.gif",
-  "naura_cheers.gif",
-  "naura_chirping.gif",
-  "naura_blow_kiss.gif",
-];
+function readValidRgbaPng(filePath) {
+  assert.ok(fs.existsSync(filePath), `File must exist: ${filePath}`);
+  const buf = fs.readFileSync(filePath);
+  const parsed = parsePngHeader(buf);
+  assert.ok(parsed, `Invalid PNG binary header: ${filePath}`);
+  assert.equal(parsed.bitDepth, 8, `Bit depth must be 8-bit: ${filePath}`);
+  assert.equal(parsed.colorType, 6, `Color type must be 6 (RGBA): ${filePath}`);
+  return { buf, parsed };
+}
 
-test("M1: All 17 Core Static PNG Expression Emojis exist and meet constraints", async (t) => {
-  for (const filename of REQUIRED_PNG_EMOJIS) {
-    await t.test(`Verify static PNG: ${filename}`, async () => {
-      const filePath = path.join(EMOJI_DIR, filename);
-      assert.ok(fs.existsSync(filePath), `File ${filename} must exist in ${EMOJI_DIR}`);
+test("M1: All 17 canonical Naura expressions exist and resolve via nauraExpression", async (t) => {
+  assert.equal(
+    nauraExpression.EXPRESSIONS.length,
+    17,
+    "nauraExpression.EXPRESSIONS must define exactly 17 canonical expressions",
+  );
+  assert.ok(
+    fs.existsSync(EXPRESSION_DIR),
+    `Active expression directory must exist: ${EXPRESSION_DIR}`,
+  );
 
-      const stats = fs.statSync(filePath);
+  for (const expr of nauraExpression.EXPRESSIONS) {
+    await t.test(`Expression asset & resolver: ${expr}`, () => {
+      // TitleCase expression artwork used by dashboard / legacy UI remains intact
+      const titleFile = path.join(EXPRESSION_DIR, `${expr}.png`);
+      const { buf, parsed } = readValidRgbaPng(titleFile);
       assert.ok(
-        stats.size < MAX_DISCORD_BYTES,
-        `File ${filename} size (${stats.size} bytes) must be strictly < 256 KB (262,144 bytes)`
+        buf.length > 100 * 1024 && buf.length < MAX_HIGHRES_BYTES,
+        `${expr}.png size (${buf.length} bytes) must be between 100 KB and 5 MB`,
       );
-      assert.ok(stats.size > 5000, `File ${filename} size (${stats.size} bytes) must be a non-trivial graphic`);
-
-      // Verify PNG binary header
-      const buffer = fs.readFileSync(filePath);
-      const signature = buffer.subarray(0, 8);
-      const expectedSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-      assert.deepEqual(signature, expectedSig, `File ${filename} must have standard PNG signature`);
-
-      const width = buffer.readUInt32BE(16);
-      const height = buffer.readUInt32BE(20);
-      const bitDepth = buffer.readUInt8(24);
-      const colorType = buffer.readUInt8(25);
-
-      assert.equal(width, 128, `File ${filename} width must be exactly 128 px`);
-      assert.equal(height, 128, `File ${filename} height must be exactly 128 px`);
-      assert.equal(bitDepth, 8, `File ${filename} bit depth must be 8-bit`);
-      assert.equal(colorType, 6, `File ${filename} color type must be 6 (Truecolor RGBA with alpha)`);
-
-      // Verify transparency and safe margins with canvas
-      const img = await loadImage(filePath);
-      const canvas = createCanvas(128, 128);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
-      const idata = ctx.getImageData(0, 0, 128, 128).data;
-
-      // 4 corners must be completely transparent (alpha === 0)
-      const corners = [
-        [0, 0],
-        [127, 0],
-        [0, 127],
-        [127, 127],
-      ];
-      for (const [cx, cy] of corners) {
-        const alpha = idata[(cy * 128 + cx) * 4 + 3];
-        assert.equal(alpha, 0, `File ${filename} corner (${cx}, ${cy}) must be 100% transparent (alpha=0)`);
-      }
-
-      // Check bounding box of non-transparent pixels
-      let minX = 128;
-      let maxX = 0;
-      let minY = 128;
-      let maxY = 0;
-      let visiblePixels = 0;
-
-      for (let y = 0; y < 128; y++) {
-        for (let x = 0; x < 128; x++) {
-          const a = idata[(y * 128 + x) * 4 + 3];
-          if (a > 10) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            visiblePixels++;
-          }
-        }
-      }
-
-      assert.ok(visiblePixels > 500, `File ${filename} must have sufficient character silhouette data`);
-      assert.ok(minX >= 9, `File ${filename} left margin must respect 10px safe zone (got ${minX})`);
-      assert.ok(maxX <= 118, `File ${filename} right margin must respect 10px safe zone (got ${127 - maxX})`);
-      assert.ok(minY >= 9, `File ${filename} top margin must respect 10px safe zone (got ${minY})`);
-      assert.ok(maxY <= 118, `File ${filename} bottom margin must respect 10px safe zone (got ${127 - maxY})`);
-
-      // Optical horizontal centering
-      const centerX = (minX + maxX) / 2;
       assert.ok(
-        Math.abs(centerX - 64) <= 3,
-        `File ${filename} horizontal center (${centerX}) must be optically centered at ~64`
+        parsed.width >= 600 && parsed.height >= 600,
+        `${expr}.png dimensions (${parsed.width}x${parsed.height}) must be >= 600px`,
+      );
+      assert.ok(
+        Math.max(parsed.width / parsed.height, parsed.height / parsed.width) <=
+          1.15,
+        `${expr}.png aspect ratio must remain balanced`,
+      );
+
+      // Runtime path resolution (migrated chibi snake_case or TitleCase fallback)
+      assert.equal(
+        nauraExpression.exists(expr),
+        true,
+        `nauraExpression.exists("${expr}") must return true`,
+      );
+      const resolvedPath = nauraExpression.getPath(expr);
+      assert.ok(
+        resolvedPath && fs.existsSync(resolvedPath),
+        `Resolved path must exist: ${resolvedPath}`,
+      );
+      readValidRgbaPng(resolvedPath);
+
+      // Discord custom emoji tag resolution
+      const emojiTag = nauraExpression.getEmoji(expr);
+      assert.match(
+        emojiTag,
+        /^<a?:[a-zA-Z0-9_]{2,32}:\d{17,20}>$/,
+        `getEmoji("${expr}") must return valid Discord custom emoji tag, got "${emojiTag}"`,
       );
     });
   }
 });
 
-test("M1: All 8 Key Animated GIF Expression Emojis exist and meet constraints", async (t) => {
-  for (const filename of REQUIRED_GIF_EMOJIS) {
-    await t.test(`Verify animated GIF: ${filename}`, async () => {
-      const filePath = path.join(EMOJI_DIR, filename);
-      assert.ok(fs.existsSync(filePath), `File ${filename} must exist in ${EMOJI_DIR}`);
+test("M1: Dashboard EXPRESSION_AVATARS and 10 UI badge PNGs are valid RGBA assets", async (t) => {
+  assert.ok(
+    EXPRESSION_AVATARS.length >= 5,
+    "EXPRESSION_AVATARS must not be empty",
+  );
+  for (const url of EXPRESSION_AVATARS) {
+    const filePath = path.join(
+      EXPRESSION_DIR,
+      path.basename(decodeURIComponent(url)),
+    );
+    readValidRgbaPng(filePath);
+  }
 
-      const stats = fs.statSync(filePath);
-      assert.ok(
-        stats.size < MAX_DISCORD_BYTES,
-        `File ${filename} size (${stats.size} bytes) must be strictly < 256 KB`
-      );
-      assert.ok(stats.size > 10000, `File ${filename} size (${stats.size} bytes) must contain animated frame data`);
-
-      // Verify GIF binary header
-      const buffer = fs.readFileSync(filePath);
-      const header = buffer.subarray(0, 6).toString("ascii");
-      assert.ok(header === "GIF89a" || header === "GIF87a", `File ${filename} must have valid GIF header`);
-
-      const width = buffer.readUInt16LE(6);
-      const height = buffer.readUInt16LE(8);
-      assert.equal(width, 128, `File ${filename} width must be exactly 128 px`);
-      assert.equal(height, 128, `File ${filename} height must be exactly 128 px`);
-
-      // Check for Graphic Control Extension (0x21, 0xF9) with transparent color flag
-      let hasTransparentBlock = false;
-      let frameCount = 0;
-      for (let i = 0; i < buffer.length - 8; i++) {
-        if (buffer[i] === 0x21 && buffer[i + 1] === 0xf9 && buffer[i + 2] === 0x04) {
-          frameCount++;
-          const flags = buffer[i + 3];
-          const transparentColorFlag = flags & 0x01;
-          if (transparentColorFlag) hasTransparentBlock = true;
-        }
+  for (const filename of UI_BADGE_FILES) {
+    await t.test(`UI badge PNG: ${filename}`, () => {
+      const filePath = path.join(EXPRESSION_DIR, filename);
+      const { buf, parsed } = readValidRgbaPng(filePath);
+      if (filename === "NauraBattle.png") {
+        assert.equal(
+          parsed.width,
+          parsed.height,
+          "NauraBattle.png must be square",
+        );
+        assert.ok(parsed.width >= 128 && buf.length < MAX_HIGHRES_BYTES);
+      } else {
+        assert.equal(parsed.width, 128, `${filename} width must be 128px`);
+        assert.equal(parsed.height, 128, `${filename} height must be 128px`);
+        assert.ok(
+          buf.length < MAX_ICON_BYTES,
+          `${filename} size (${buf.length} bytes) must stay strictly < 256 KB`,
+        );
       }
-
-      assert.ok(hasTransparentBlock, `File ${filename} must have active GIF transparency flag`);
-      assert.ok(
-        frameCount >= 10,
-        `File ${filename} must contain at least 10 animation frames (found ${frameCount})`
-      );
     });
   }
+});
+
+test("M1: nauraExpression mood routing, attachment naming, and decorate() safety", () => {
+  nauraExpression.clearCache();
+
+  // Case-insensitive and alias resolution
+  assert.equal(nauraExpression.resolveExpression("blow_kiss"), "Blow kiss");
+  assert.equal(nauraExpression.resolveExpression("awkward"), "Akward");
+  assert.equal(nauraExpression.resolveExpression("think"), "Thinking");
+  assert.equal(nauraExpression.resolveExpression("unknown_mood_xyz"), "Happy");
+  assert.equal(nauraExpression.resolveExpression(""), "Happy");
+
+  // Image moment gating
+  assert.equal(nauraExpression.shouldAttachImage("success"), true);
+  assert.equal(nauraExpression.shouldAttachImage("loading"), false);
+
+  // Safe attachment:// URL without spaces
+  const blowKissAtt = nauraExpression.getAttachment("Blow kiss");
+  assert.ok(blowKissAtt, "getAttachment('Blow kiss') must resolve");
+  assert.equal(blowKissAtt.fileName, "naura_blow_kiss.png");
+  assert.equal(blowKissAtt.url, "attachment://naura_blow_kiss.png");
+  assert.ok(
+    !blowKissAtt.fileName.includes(" "),
+    "Attachment filename must never contain spaces",
+  );
+
+  // decorate() respects moment threshold unless force: true
+  const makeMockEmbed = () => ({
+    thumb: null,
+    image: null,
+    author: null,
+    setThumbnail(v) {
+      this.thumb = v;
+    },
+    setImage(v) {
+      this.image = v;
+    },
+    setAuthor(v) {
+      this.author = v;
+    },
+  });
+
+  const nonMoment = nauraExpression.decorate(makeMockEmbed(), "loading");
+  assert.equal(nonMoment.files.length, 0);
+  assert.equal(nonMoment.expression, null);
+
+  const forcedMoment = nauraExpression.decorate(makeMockEmbed(), "loading", {
+    as: "image",
+    force: true,
+  });
+  assert.equal(forcedMoment.files.length, 1);
+  assert.equal(forcedMoment.expression, "Thinking");
+  assert.ok(forcedMoment.embed.image.startsWith("attachment://"));
 });

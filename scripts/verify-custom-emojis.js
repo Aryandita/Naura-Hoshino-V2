@@ -262,7 +262,7 @@ async function runVerification() {
   }
 
   // CHECK 1: 100% File Presence for all 67 Static PNG Emojis
-  let missingPngs = [];
+  const missingPngs = [];
   for (const [cat, keys] of Object.entries(EMOJI_INVENTORY)) {
     for (const key of keys) {
       const p = path.join(EMOJIS_DIR, `${key}.png`);
@@ -285,7 +285,7 @@ async function runVerification() {
   });
 
   // CHECK 2: Key Animated GIF Presence (21 items: 8 expression + 13 action)
-  let missingGifs = [];
+  const missingGifs = [];
   for (const [cat, keys] of Object.entries(EMOJI_INVENTORY)) {
     for (const key of keys) {
       if (REQUIRED_GIF_KEYS.includes(key)) {
@@ -310,7 +310,7 @@ async function runVerification() {
   });
 
   // CHECK 3: Image Dimensions (Strictly 128x128 1:1 Aspect Ratio)
-  let dimensionErrors = [];
+  const dimensionErrors = [];
   for (const [cat, keys] of Object.entries(EMOJI_INVENTORY)) {
     for (const key of keys) {
       const pngPath = path.join(EMOJIS_DIR, `${key}.png`);
@@ -346,7 +346,7 @@ async function runVerification() {
   });
 
   // CHECK 4: Alpha Channel Transparency (8-bit truecolor RGBA colorType 6 + transparent corners)
-  let alphaErrors = [];
+  const alphaErrors = [];
   for (const [cat, keys] of Object.entries(EMOJI_INVENTORY)) {
     for (const key of keys) {
       const pngPath = path.join(EMOJIS_DIR, `${key}.png`);
@@ -377,7 +377,7 @@ async function runVerification() {
   });
 
   // CHECK 5: File Size Constraints (< 256 KB Discord upload limit)
-  let sizeErrors = [];
+  const sizeErrors = [];
   for (const [cat, keys] of Object.entries(EMOJI_INVENTORY)) {
     let catPngBytes = 0;
     let catPngCount = 0;
@@ -430,7 +430,7 @@ async function runVerification() {
   });
 
   // CHECK 6: Manifest Validation (manifest.json schema, 67 items, valid regex, real files)
-  let manifestErrors = [];
+  const manifestErrors = [];
   if (!fs.existsSync(MANIFEST_PATH)) {
     manifestErrors.push("manifest.json file does not exist");
   } else {
@@ -478,7 +478,7 @@ async function runVerification() {
   });
 
   // CHECK 7: Bot Configuration Template Validation (customEmojis.template.js exports all 67 keys)
-  let templateErrors = [];
+  const templateErrors = [];
   if (!fs.existsSync(TEMPLATE_PATH)) {
     templateErrors.push("customEmojis.template.js file does not exist");
   } else {
@@ -507,7 +507,7 @@ async function runVerification() {
   });
 
   // CHECK 8: Zero Em-Dash Policy Compliance (\u2014 strictly forbidden)
-  let emDashErrors = [];
+  const emDashErrors = [];
   const filesToCheckEmDash = [
     MANIFEST_PATH,
     CHECKLIST_PATH,

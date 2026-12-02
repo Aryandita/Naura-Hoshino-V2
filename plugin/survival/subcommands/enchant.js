@@ -98,7 +98,7 @@ module.exports = {
       const socketVisual = (gearData.cosmic_sockets || [])
         .map((s) => `[${e("naura_shard", "💎")} ${s.name}]`)
         .concat(
-          Array(Math.max(0, g.maxSockets - socketCount)).fill("[⚪ Kosong]"),
+          Array(Math.max(0, g.maxSockets - socketCount)).fill(`[${ui.getEmoji("rank_unranked")} Kosong]`),
         )
         .join(" ");
       return `• **${g.name}** (${socketCount}/${g.maxSockets} Socket)\n  ${socketVisual}`;
@@ -278,14 +278,14 @@ module.exports = {
         const successContainer = buildContainerV2({
           accentColorHex: survivalUI.getColor("moss"),
           authorName: "Altar Tempa & Cosmic Enchanter",
-          title: `${e("ai_sparkle", "✨")} Penyematan Permata Berhasil!`,
+          title: `${e("ai_sparkle", `${ui.getEmoji("ai_sparkle") || "✨"}`)} Penyematan Permata Berhasil!`,
           expression: "success",
           description: [
             `Hebat, **${user.displayName || user.username}**! Permata kosmik berhasil disatukan:`,
             "",
-            `${e("naura_shard", "💎")} **Permata:** ${gemDef.name}`,
-            `${e("mod_shield", "🛡️")} **Peralatan:** ${gearConfig.name}`,
-            `${e("ai_sparkle", "✨")} **Efek Aktif:** *${gemDef.description}*`,
+            `${e("naura_shard", `${ui.getEmoji("naura_shard") || "💎"}`)} **Permata:** ${gemDef.name}`,
+            `${e("mod_shield", `${ui.getEmoji("mod_shield") || "🛡️"}`)} **Peralatan:** ${gearConfig.name}`,
+            `${e("ai_sparkle", `${ui.getEmoji("ai_sparkle") || "✨"}`)} **Efek Aktif:** *${gemDef.description}*`,
             "",
             "> *Efek permata ini akan otomatis aktif saat kamu bertarung di Infinite Dungeon dan Duel PvP!*",
           ].join("\n"),

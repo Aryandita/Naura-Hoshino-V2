@@ -5,112 +5,171 @@ const { requireApiLogin, isOwner } = require("../../middleware/auth");
 const { pushState } = require("./helpers");
 const { validate, schemas } = require("../../middleware/validation");
 
-
 function register(router, client) {
   // --- 1. Mutasi Saldo Deposit (Atomic) ---
-  router.post("/economy/deposit", requireApiLogin, validate(schemas.DepositRequest), async (req, res) => {
-    try {
-      const amount = req.validated.amount;
-      const cacheManager = require("../../../src/managers/cacheManager");
-      const debitRes = await cacheManager.debitUserProfile(
-        req.user.id,
-        "economy_wallet",
-        amount,
-      );
-      if (!debitRes.ok) {
-        return res.status(400).json({ error: "Saldo dompet tidak mencukupi." });
+  router.post(
+    "/economy/deposit",
+    requireApiLogin,
+    validate(schemas.DepositRequest),
+    async (req, res) => {
+      try {
+        const amount = req.validated.amount;
+        const cacheManager = require("../../../src/managers/cacheManager");
+        const result = await cacheManager.moveProfileSavings(
+          req.user.id,
+          amount,
+          true,
+        );
+        if (!result.ok) {
+          const insufficient =
+            result.reason === "insufficient" || result.reason === "no_profile";
+          return res
+            .status(insufficient ? 400 : 503)
+            .json({
+              error: insufficient
+                ? "Saldo dompet tidak mencukupi."
+                : "Gagal memproses setoran.",
+            });
+        }
+        return res.json({
+          success: true,
+          message: `Berhasil menyetor ${amount.toLocaleString("id-ID")} NC ke bank.`,
+        });
+      } catch (err) {
+        return res.status(500).json({ error: "Gagal memproses setoran." });
       }
-      await cacheManager.incrementUserProfile(req.user.id, "economy_bank", amount);
-      return res.json({
-        success: true,
-        message: `Berhasil menyetor ${amount.toLocaleString("id-ID")} NC ke bank.`,
-      });
-    } catch (err) {
-      return res.status(500).json({ error: "Gagal memproses setoran." });
-    }
-  });
+    },
+  );
 
   // --- 2. Mutasi Saldo Withdraw (Atomic) ---
-  router.post("/economy/withdraw", requireApiLogin, validate(schemas.WithdrawRequest), async (req, res) => {
-    try {
-      const amount = req.validated.amount;
-      const cacheManager = require("../../../src/managers/cacheManager");
-      const debitRes = await cacheManager.debitUserProfile(
-        req.user.id,
-        "economy_bank",
-        amount,
-      );
-      if (!debitRes.ok) {
-        return res.status(400).json({ error: "Saldo bank tidak mencukupi." });
+  router.post(
+    "/economy/withdraw",
+    requireApiLogin,
+    validate(schemas.WithdrawRequest),
+    async (req, res) => {
+      try {
+        const amount = req.validated.amount;
+        const cacheManager = require("../../../src/managers/cacheManager");
+        const result = await cacheManager.moveProfileSavings(
+          req.user.id,
+          amount,
+          false,
+        );
+        if (!result.ok) {
+          const insufficient =
+            result.reason === "insufficient" || result.reason === "no_profile";
+          return res
+            .status(insufficient ? 400 : 503)
+            .json({
+              error: insufficient
+                ? "Saldo bank tidak mencukupi."
+                : "Gagal memproses penarikan.",
+            });
+        }
+        return res.json({
+          success: true,
+          message: `Berhasil menarik ${amount.toLocaleString("id-ID")} NC dari bank.`,
+        });
+      } catch (err) {
+        return res.status(500).json({ error: "Gagal memproses penarikan." });
       }
-      await cacheManager.incrementUserProfile(req.user.id, "economy_wallet", amount);
-      return res.json({
-        success: true,
-        message: `Berhasil menarik ${amount.toLocaleString("id-ID")} NC dari bank.`,
-      });
-    } catch (err) {
-      return res.status(500).json({ error: "Gagal memproses penarikan." });
-    }
-  });
+    },
+  );
 
   // --- 3. Mutasi Saldo Transfer (Atomic & Validated) ---
-  router.post("/economy/transfer", requireApiLogin, validate(schemas.TransferRequest), async (req, res) => {
-    try {
-      const amount = req.validated.amount;
-      const rawTarget = String(req.validated.target).trim().replace(/^@/, "");
-
-      const UserProfile = require("../../../src/models/UserProfile");
-      let targetUserId = null;
-      if (/^\d{15,21}$/.test(rawTarget)) {
-        targetUserId = rawTarget;
-      } else {
-        const cached = client.users?.cache?.find(
-          (u) =>
-            u.username?.toLowerCase() === rawTarget.toLowerCase() ||
-            u.globalName?.toLowerCase() === rawTarget.toLowerCase(),
+  router.post(
+    "/economy/transfer",
+    requireApiLogin,
+    validate(schemas.TransferRequest),
+    async (req, res) => {
+      try {
+        const amount = req.validated.amount;
+        const rawTarget = String(req.validated.target).trim().replace(/^@/, "");
+        const cacheManager = require("../../../src/managers/cacheManager");
+        const replay = await cacheManager.getProfileTransferReplay(
+          req.user.id,
+          req.validated.requestId,
+          amount,
+          rawTarget,
         );
-        if (cached) {
-          targetUserId = cached.id;
-        } else {
-          const found = await UserProfile.findOne({
-            where: { userId: rawTarget },
+        if (replay?.ok)
+          return res.json({
+            success: true,
+            message: `Berhasil mentransfer ${amount.toLocaleString("id-ID")} NC ke ${rawTarget}.`,
           });
-          if (found) targetUserId = found.userId;
+        if (replay?.reason === "request_conflict")
+          return res
+            .status(409)
+            .json({
+              error: "ID transaksi sudah digunakan untuk transfer lain.",
+            });
+        if (replay)
+          return res.status(503).json({ error: "Gagal memeriksa transfer." });
+
+        const UserProfile = require("../../../src/models/UserProfile");
+        let targetUserId = null;
+        if (/^\d{15,21}$/.test(rawTarget)) {
+          targetUserId = rawTarget;
+        } else {
+          const cached = client.users?.cache?.find(
+            (u) =>
+              u.username?.toLowerCase() === rawTarget.toLowerCase() ||
+              u.globalName?.toLowerCase() === rawTarget.toLowerCase(),
+          );
+          if (cached) {
+            targetUserId = cached.id;
+          } else {
+            const found = await UserProfile.findOne({
+              where: { userId: rawTarget },
+            });
+            if (found) targetUserId = found.userId;
+          }
         }
-      }
 
-      if (!targetUserId) {
-        return res.status(404).json({ error: "Penerima tidak ditemukan." });
-      }
-      if (targetUserId === req.user.id) {
-        return res
-          .status(400)
-          .json({ error: "Tidak dapat mentransfer ke diri sendiri." });
-      }
+        if (!targetUserId) {
+          return res.status(404).json({ error: "Penerima tidak ditemukan." });
+        }
+        if (targetUserId === req.user.id) {
+          return res
+            .status(400)
+            .json({ error: "Tidak dapat mentransfer ke diri sendiri." });
+        }
 
-      const cacheManager = require("../../../src/managers/cacheManager");
-      const debitRes = await cacheManager.debitUserProfile(
-        req.user.id,
-        "economy_wallet",
-        amount,
-      );
-      if (!debitRes.ok) {
-        return res.status(400).json({ error: "Saldo dompet tidak mencukupi." });
+        const transfer = await cacheManager.transferProfileWallet(
+          req.user.id,
+          targetUserId,
+          amount,
+          { requestId: req.validated.requestId, requestTarget: rawTarget },
+        );
+        if (!transfer.ok) {
+          if (transfer.reason === "request_conflict")
+            return res
+              .status(409)
+              .json({
+                error: "ID transaksi sudah digunakan untuk transfer lain.",
+              });
+          if (
+            transfer.reason === "insufficient" ||
+            transfer.reason === "no_profile"
+          )
+            return res
+              .status(400)
+              .json({ error: "Saldo dompet tidak mencukupi." });
+          if (transfer.reason === "recipient_limit")
+            return res
+              .status(400)
+              .json({ error: "Saldo penerima mencapai batas." });
+          return res.status(503).json({ error: "Gagal memproses transfer." });
+        }
+        return res.json({
+          success: true,
+          message: `Berhasil mentransfer ${amount.toLocaleString("id-ID")} NC ke ${rawTarget}.`,
+        });
+      } catch (err) {
+        return res.status(500).json({ error: "Gagal memproses transfer." });
       }
-
-      await cacheManager.incrementUserProfile(
-        targetUserId,
-        "economy_wallet",
-        amount,
-      );
-      return res.json({
-        success: true,
-        message: `Berhasil mentransfer ${amount.toLocaleString("id-ID")} NC ke ${rawTarget}.`,
-      });
-    } catch (err) {
-      return res.status(500).json({ error: "Gagal memproses transfer." });
-    }
-  });
+    },
+  );
 
   // --- 4. Realtime Leaderboard (Economy, Leveling, Survival) ---
   router.get("/realtime/leaderboard", async (req, res) => {
@@ -120,7 +179,8 @@ function register(router, client) {
       const UserProfile = require("../../../src/models/UserProfile");
       const UserSurvival = require("../../../src/models/UserSurvival");
       const { sequelize } = require("../../../src/config/database");
-      const defaultAvatars = require("../dashboardAssetPaths").EXPRESSION_AVATARS;
+      const defaultAvatars =
+        require("../dashboardAssetPaths").EXPRESSION_AVATARS;
 
       const resolveDiscordUser = async (userId) => {
         if (!userId) return null;
@@ -141,8 +201,11 @@ function register(router, client) {
         Number.isFinite(limitRaw) && limitRaw > 0
           ? Math.min(limitRaw, 100)
           : 10;
-      const offset = Number.isFinite(offsetRaw) && offsetRaw > 0 ? offsetRaw : 0;
-      const scopeGuildId = req.query.guildId ? String(req.query.guildId) : "global";
+      const offset =
+        Number.isFinite(offsetRaw) && offsetRaw > 0 ? offsetRaw : 0;
+      const scopeGuildId = req.query.guildId
+        ? String(req.query.guildId)
+        : "global";
 
       let economyRows = [];
       let economyTotal = 0;
@@ -151,7 +214,7 @@ function register(router, client) {
         const profiles = await UserProfile.findAll({
           order: [
             sequelize.literal(
-              "(COALESCE(economy_wallet, 0) + COALESCE(economy_bank, 0)) DESC",
+              '(COALESCE("pratamaDollars", 0) + COALESCE(economy_bank, 0)) DESC',
             ),
           ],
           limit,
@@ -191,7 +254,10 @@ function register(router, client) {
           }),
         );
       } catch (err) {
-        console.warn("[API LEADERBOARD] Error fetching economy rows:", err.message);
+        console.warn(
+          "[API LEADERBOARD] Error fetching economy rows:",
+          err.message,
+        );
       }
 
       let levelingRows = [];
@@ -206,6 +272,25 @@ function register(router, client) {
           limit,
           offset,
         });
+        const UserLeveling = require("../../../src/models/UserLeveling");
+        const { Op } = require("sequelize");
+        const levelingData = await UserLeveling.findAll({
+          where: {
+            userId: { [Op.in]: lvlProfiles.map((profile) => profile.userId) },
+            ...(scopeGuildId !== "global" ? { guildId: scopeGuildId } : {}),
+          },
+          raw: true,
+        });
+        const activityByUser = new Map();
+        for (const entry of levelingData) {
+          const counts = activityByUser.get(entry.userId) || {
+            messageCount: 0,
+            voiceMinutes: 0,
+          };
+          counts.messageCount += Number(entry.messageCount) || 0;
+          counts.voiceMinutes += Number(entry.voiceMinutes) || 0;
+          activityByUser.set(entry.userId, counts);
+        }
 
         levelingRows = await Promise.all(
           lvlProfiles.map(async (p, idx) => {
@@ -229,14 +314,17 @@ function register(router, client) {
               avatar,
               level: p.leveling_level || 1,
               xp,
-              messageCount: xp > 0 ? Math.floor(xp / 15) : 0,
-              voiceMinutes: xp > 0 ? Math.floor(xp / 25) : 0,
+              messageCount: activityByUser.get(p.userId)?.messageCount || 0,
+              voiceMinutes: activityByUser.get(p.userId)?.voiceMinutes || 0,
               isOwner: isOwner(p.userId),
             };
           }),
         );
       } catch (err) {
-        console.warn("[API LEADERBOARD] Error fetching leveling rows:", err.message);
+        console.warn(
+          "[API LEADERBOARD] Error fetching leveling rows:",
+          err.message,
+        );
       }
 
       let survivalRows = [];
@@ -246,7 +334,7 @@ function register(router, client) {
         const survProfiles = await UserSurvival.findAll({
           order: [
             ["survival_level", "DESC"],
-            ["starFragments", "DESC"],
+            ["sukamajuCoins", "DESC"],
           ],
           limit,
           offset,
@@ -279,7 +367,10 @@ function register(router, client) {
           }),
         );
       } catch (err) {
-        console.warn("[API LEADERBOARD] Error fetching survival rows:", err.message);
+        console.warn(
+          "[API LEADERBOARD] Error fetching survival rows:",
+          err.message,
+        );
       }
 
       res.json({
@@ -316,9 +407,11 @@ function register(router, client) {
       let dbSumsOk = false;
 
       try {
-        totalWallet = Number((await UserProfile.sum("economy_wallet")) || 0);
+        totalWallet = Number((await UserProfile.sum("pratamaDollars")) || 0);
         totalBank = Number((await UserProfile.sum("economy_bank")) || 0);
-        totalCoupons = Number((await UserSurvival.sum("coupons")) || 0);
+        totalCoupons = Number(
+          (await UserSurvival.sum("scholarshipVouchers")) || 0,
+        );
         dbSumsOk = true;
       } catch (_) {}
 
@@ -335,9 +428,6 @@ function register(router, client) {
             Number(treasury.noviceAidPool || 0) +
             Number(treasury.wanderingMerchantPool || 0);
         }
-        if (!treasuryBalanceNsf) {
-          treasuryBalanceNsf = (await UserSurvival.sum("starFragments")) || 0;
-        }
       } catch (_) {
         treasuryBalanceNsf = 0;
       }
@@ -345,7 +435,7 @@ function register(router, client) {
       let topUsers = [];
       try {
         const profiles = await UserProfile.findAll({
-          order: [["economy_wallet", "DESC"]],
+          order: [["pratamaDollars", "DESC"]],
           limit: 8,
         });
         topUsers = profiles.map((p) => {
@@ -390,45 +480,10 @@ function register(router, client) {
         }
       } catch (_) {}
 
-      if (stocks.length === 0) {
-        stocks = [
-          {
-            symbol: "TECH_CORP",
-            name: "Naura High-Tech Industries",
-            price: 4250,
-            change: "+4.2%",
-            trend: "up",
-          },
-          {
-            symbol: "HOSHINO_AI",
-            name: "Hoshino Core AI Corp",
-            price: 2420,
-            change: "+1.8%",
-            trend: "up",
-          },
-          {
-            symbol: "ASTRA_FOODS",
-            name: "Astral Culinary Ventures",
-            price: 850,
-            change: "-0.8%",
-            trend: "down",
-          },
-          {
-            symbol: "NAURA_COIN",
-            name: "$NRA Volatile Index",
-            price: 3100,
-            change: "+2.5%",
-            trend: "up",
-          },
-          {
-            symbol: "NEO_ENERGY",
-            name: "Neo-Hoshino Fusion Power",
-            price: 980,
-            change: "+3.5%",
-            trend: "up",
-          },
-        ];
-      }
+      if (!dbSumsOk)
+        return res
+          .status(503)
+          .json({ success: false, error: "Data ekonomi belum tersedia." });
 
       res.json({
         success: true,
@@ -436,8 +491,8 @@ function register(router, client) {
           treasuryBalanceNsf,
           treasuryBalanceNc,
           totalCoupons,
-          totalBank: dbSumsOk ? totalBank : (totalBank || 48500000),
-          totalWallet: dbSumsOk ? totalWallet : (totalWallet || 15420000),
+          totalBank,
+          totalWallet,
           stocks,
           userEconomy: topUsers,
           treasury: {
@@ -477,7 +532,11 @@ function register(router, client) {
         }
       } catch (_) {}
 
-      const currentPrice = stock ? Number(stock.currentPrice || 100) : 100;
+      if (!stock)
+        return res
+          .status(404)
+          .json({ success: false, error: "Saham tidak ditemukan." });
+      const currentPrice = Number(stock.currentPrice) || 0;
       const stockName = stock ? stock.name : "Naura Stock Market";
       const symbol = stock ? stock.ticker : rawSymbol;
 
@@ -497,25 +556,6 @@ function register(router, client) {
         prices = pts.map((p) =>
           Math.round(Number(p.close || p.price || currentPrice)),
         );
-      }
-
-      if (prices.length === 0) {
-        const is30d = period === "30d";
-        const count = is30d ? 30 : 7;
-        const now = Date.now();
-        const basePrice = currentPrice * 0.9;
-
-        for (let i = count - 1; i >= 0; i--) {
-          const d = new Date(now - i * 86400000);
-          labels.push(
-            is30d
-              ? `${d.getDate()}/${d.getMonth() + 1}`
-              : ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][d.getDay()],
-          );
-          const fluctuation = Math.sin(i * 0.7) * (currentPrice * 0.05);
-          prices.push(Math.round(basePrice + fluctuation));
-        }
-        prices[prices.length - 1] = Math.round(currentPrice);
       }
 
       res.json({
@@ -551,11 +591,11 @@ function register(router, client) {
             sequelize
               ? [
                   sequelize.literal(
-                    "COALESCE(economy_wallet, 0) + COALESCE(economy_bank, 0)",
+                    'COALESCE("pratamaDollars", 0) + COALESCE(economy_bank, 0)',
                   ),
                   "DESC",
                 ]
-              : ["economy_wallet", "DESC"],
+              : ["pratamaDollars", "DESC"],
           ],
           limit,
         });
@@ -652,13 +692,8 @@ function register(router, client) {
   // --- 11. Caravan Ambush Alert ---
   router.post("/caravan/ambush-alert", requireApiLogin, async (req, res) => {
     try {
-      const {
-        caravanId,
-        ownerUserId,
-        routeName,
-        raiderName,
-        lootAmount,
-      } = req.body || {};
+      const { caravanId, ownerUserId, routeName, raiderName, lootAmount } =
+        req.body || {};
 
       const tradeEngine = require("../../../src/services/tradeEngine");
       let isAuthorized = false;
@@ -830,7 +865,9 @@ function register(router, client) {
       }
 
       const outlawBountyEngine = require("../../../src/survival/engines/outlawBountyEngine");
-      const wantedBounties = await outlawBountyEngine.getWantedBoard().catch(() => []);
+      const wantedBounties = await outlawBountyEngine
+        .getWantedBoard()
+        .catch(() => []);
 
       return res.json({
         success: true,
@@ -917,30 +954,51 @@ function register(router, client) {
     try {
       const { auctionId } = req.body || {};
       if (!auctionId) {
-        return res.status(400).json({ success: false, error: "ID lelang wajib disertakan." });
+        return res
+          .status(400)
+          .json({ success: false, error: "ID lelang wajib disertakan." });
       }
 
       const buyerId = req.user.id;
       const MarketAuction = require("../../../src/models/MarketAuction");
       const cacheManager = require("../../../src/managers/cacheManager");
-      const { addItemsAtomic } = require("../../../src/survival/engines/inventoryHelper");
-      const { executeAtomicPayment } = require("../../../src/utils/transactionHelper");
+      const {
+        addItemsAtomic,
+      } = require("../../../src/survival/engines/inventoryHelper");
+      const {
+        executeAtomicPayment,
+      } = require("../../../src/utils/transactionHelper");
 
       const auction = await MarketAuction.findOne({
         where: { id: auctionId, status: "active" },
       });
 
       if (!auction) {
-        return res.status(404).json({ success: false, error: "Barang lelang tidak ditemukan atau sudah terjual." });
+        return res
+          .status(404)
+          .json({
+            success: false,
+            error: "Barang lelang tidak ditemukan atau sudah terjual.",
+          });
       }
 
       if (String(auction.sellerId) === String(buyerId)) {
-        return res.status(400).json({ success: false, error: "Kamu tidak bisa membeli barang daganganmu sendiri." });
+        return res
+          .status(400)
+          .json({
+            success: false,
+            error: "Kamu tidak bisa membeli barang daganganmu sendiri.",
+          });
       }
 
-      const price = Number(auction.buyoutPrice || auction.currentBid || auction.startingPrice || 0);
+      const price = Number(
+        auction.buyoutPrice || auction.currentBid || auction.startingPrice || 0,
+      );
       const currency = (auction.currency || "nsf").toLowerCase();
-      const currencyField = currency === "sc" || currency === "nsf" ? "sukamajuCoins" : "starFragments";
+      const currencyField =
+        currency === "sc" || currency === "nsf"
+          ? "sukamajuCoins"
+          : "starFragments";
 
       const paymentResult = await executeAtomicPayment({
         userId: buyerId,
@@ -953,27 +1011,41 @@ function register(router, client) {
           await auction.save();
 
           if (currencyField === "sukamajuCoins") {
-            await cacheManager.incrementUserSurvival(auction.sellerId, { sukamajuCoins: price });
+            await cacheManager.incrementUserSurvival(auction.sellerId, {
+              sukamajuCoins: price,
+            });
           } else {
-            await cacheManager.incrementUserSurvival(auction.sellerId, { starFragments: price });
+            await cacheManager.incrementUserSurvival(auction.sellerId, {
+              starFragments: price,
+            });
           }
 
-          const itemPayload = [{ id: auction.itemId, amount: auction.amount || 1 }];
+          const itemPayload = [
+            { id: auction.itemId, amount: auction.amount || 1 },
+          ];
           await addItemsAtomic(buyerId, itemPayload);
-          return { auctionId, price, itemId: auction.itemId, amount: auction.amount || 1 };
+          return {
+            auctionId,
+            price,
+            itemId: auction.itemId,
+            amount: auction.amount || 1,
+          };
         },
       });
 
       if (!paymentResult.success) {
         return res.status(400).json({
           success: false,
-          error: paymentResult.error || "Saldo tidak mencukupi untuk membeli barang ini.",
+          error:
+            paymentResult.error ||
+            "Saldo tidak mencukupi untuk membeli barang ini.",
         });
       }
 
       return res.json({
         success: true,
-        message: "Transaksi berhasil! Barang telah ditambahkan ke dalam ransel petualangmu.",
+        message:
+          "Transaksi berhasil! Barang telah ditambahkan ke dalam ransel petualangmu.",
         data: paymentResult.result,
       });
     } catch (err) {

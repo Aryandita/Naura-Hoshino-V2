@@ -70,6 +70,42 @@ test("Dashboard API Route - GET /api/health returns correct structure", async ()
   assert.equal(responseData.services.lavalink.connected, 1);
 });
 
+test("health tidak mengarang ping atau status bot saat tidak tersedia", async () => {
+  const router = apiRoutes({ ws: { ping: -1 } });
+  const handler = router.stack.find((layer) => layer.route?.path === "/health")
+    .route.stack[0].handle;
+  const res = {
+    json(data) {
+      this.body = data;
+      return this;
+    },
+    status() {
+      return this;
+    },
+  };
+  await handler({}, res);
+  assert.equal(res.body.bot.ping, null);
+  assert.equal(res.body.bot.online, null);
+});
+
+test("health mempertahankan ping nol dan status bot yang sebenarnya", async () => {
+  const router = apiRoutes({ ws: { ping: 0 }, isReady: () => true });
+  const handler = router.stack.find((layer) => layer.route?.path === "/health")
+    .route.stack[0].handle;
+  const res = {
+    json(data) {
+      this.body = data;
+      return this;
+    },
+    status() {
+      return this;
+    },
+  };
+  await handler({}, res);
+  assert.equal(res.body.bot.ping, 0);
+  assert.equal(res.body.bot.online, true);
+});
+
 test("Dashboard API Route - GET /topology/status returns complete multi-tier telemetry", async () => {
   const mockClient = {
     uptime: 120000,
@@ -126,8 +162,11 @@ test("Dashboard API Route - GET /topology/status returns complete multi-tier tel
     },
   };
 
-  const handler = topologyRoute.route.stack[0].handle;
-  await handler(mockReq, mockRes);
+  const [authorization, handler] = topologyRoute.route.stack;
+  await authorization.handle(mockReq, mockRes, () => assert.fail("Topologi wajib akses owner"));
+  assert.equal(statusCode, 401);
+  statusCode = 200;
+  await handler.handle(mockReq, mockRes);
 
   assert.equal(statusCode, 200);
   assert.equal(responseData.success, true);
@@ -185,7 +224,10 @@ test("Dashboard API Route - GET /automations/pipelines returns structured pipeli
       layer.route.path === "/automations/pipelines" &&
       layer.route.methods.get,
   );
-  assert.ok(pipelineRoute, "Endpoint GET /automations/pipelines harus terdaftar");
+  assert.ok(
+    pipelineRoute,
+    "Endpoint GET /automations/pipelines harus terdaftar",
+  );
 
   let responseData = null;
   let statusCode = 200;
@@ -263,27 +305,49 @@ test("Dashboard API Modular Router - All sub-module endpoints are registered on 
 
   // Telemetry routes
   assert.ok(paths.includes("/health"), "Harus memuat /health");
-  assert.ok(paths.includes("/realtime/overview"), "Harus memuat /realtime/overview");
-  assert.ok(paths.includes("/topology/status"), "Harus memuat /topology/status");
+  assert.ok(
+    paths.includes("/realtime/overview"),
+    "Harus memuat /realtime/overview",
+  );
+  assert.ok(
+    paths.includes("/topology/status"),
+    "Harus memuat /topology/status",
+  );
 
   // Economy routes
-  assert.ok(paths.includes("/economy/deposit"), "Harus memuat /economy/deposit");
-  assert.ok(paths.includes("/economy/withdraw"), "Harus memuat /economy/withdraw");
-  assert.ok(paths.includes("/economy/transfer"), "Harus memuat /economy/transfer");
-  assert.ok(paths.includes("/realtime/leaderboard"), "Harus memuat /realtime/leaderboard");
+  assert.ok(
+    paths.includes("/economy/deposit"),
+    "Harus memuat /economy/deposit",
+  );
+  assert.ok(
+    paths.includes("/economy/withdraw"),
+    "Harus memuat /economy/withdraw",
+  );
+  assert.ok(
+    paths.includes("/economy/transfer"),
+    "Harus memuat /economy/transfer",
+  );
+  assert.ok(
+    paths.includes("/realtime/leaderboard"),
+    "Harus memuat /realtime/leaderboard",
+  );
 
   // Music routes
   assert.ok(paths.includes("/music/state"), "Harus memuat /music/state");
   assert.ok(paths.includes("/music/control"), "Harus memuat /music/control");
 
-  // Activity routes
+  // Activity & Arcade routes
   assert.ok(paths.includes("/chat"), "Harus memuat /chat");
-  assert.ok(paths.includes("/activity/manifest"), "Harus memuat /activity/manifest");
   assert.ok(paths.includes("/arcade/claim"), "Harus memuat /arcade/claim");
 
   // Admin routes
-  assert.ok(paths.includes("/discord/token"), "Harus memuat /discord/token");
+  assert.ok(
+    !paths.includes("/discord/token"),
+    "Tidak boleh memuat /discord/token",
+  );
   assert.ok(paths.includes("/push/subscribe"), "Harus memuat /push/subscribe");
-  assert.ok(paths.includes("/admin/flush-cache"), "Harus memuat /admin/flush-cache");
+  assert.ok(
+    paths.includes("/admin/flush-cache"),
+    "Harus memuat /admin/flush-cache",
+  );
 });
-

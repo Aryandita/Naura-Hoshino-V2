@@ -4,7 +4,9 @@ const { z } = require("zod");
 const env = require("../../src/config/env");
 
 const snowflakePattern = /^\d{17,20}$/;
-const SnowflakeSchema = z.string().regex(snowflakePattern, "Invalid Discord ID format");
+const SnowflakeSchema = z
+  .string()
+  .regex(snowflakePattern, "Invalid Discord ID format");
 
 const PositiveIntSchema = z.number().int().positive();
 const AmountSchema = z.number().int().min(1).max(1_000_000_000);
@@ -20,6 +22,11 @@ const WithdrawRequestSchema = z.object({
 const TransferRequestSchema = z.object({
   amount: AmountSchema,
   target: z.string().min(1).max(100),
+  requestId: z
+    .string()
+    .regex(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    ),
 });
 
 const MusicControlSchema = z.object({
@@ -45,7 +52,9 @@ function validate(schema) {
         type: "https://api.naurahoshino.com/errors/validation",
         title: "Validation Error",
         status: 400,
-        detail: result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
+        detail: result.error.issues
+          .map((i) => `${i.path.join(".")}: ${i.message}`)
+          .join("; "),
         issues: result.error.issues,
       });
     }
@@ -62,7 +71,9 @@ function validateQuery(schema) {
         type: "https://api.naurahoshino.com/errors/validation",
         title: "Validation Error",
         status: 400,
-        detail: result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
+        detail: result.error.issues
+          .map((i) => `${i.path.join(".")}: ${i.message}`)
+          .join("; "),
         issues: result.error.issues,
       });
     }
@@ -100,7 +111,10 @@ function errorHandler(err, req, res, _next) {
       type: "https://api.naurahoshino.com/errors/validation",
       title: "Validation Error",
       status: 400,
-      detail: err.issues?.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") || "Invalid input",
+      detail:
+        err.issues
+          ?.map((i) => `${i.path.join(".")}: ${i.message}`)
+          .join("; ") || "Invalid input",
       issues: err.issues,
     });
   }

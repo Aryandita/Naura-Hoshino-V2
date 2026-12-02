@@ -98,7 +98,7 @@ function rows({ npc, canGreet, stepsLeft, cost }) {
       new ButtonBuilder()
         .setCustomId("roam_greet")
         .setLabel("Sapa dia")
-        .setEmoji(e("npc_talk", "\uD83D\uDCAC"))
+        .setEmoji(ui.parseEmoji(e("npc_talk", "\uD83D\uDCAC")))
         .setStyle(ButtonStyle.Success),
     );
   }
@@ -108,7 +108,7 @@ function rows({ npc, canGreet, stepsLeft, cost }) {
       new ButtonBuilder()
         .setCustomId("roam_gacha")
         .setLabel("Buka Toko Gacha")
-        .setEmoji(e("gacha", "🎰"))
+        .setEmoji(ui.parseEmoji(e("gacha_store", "🎰")))
         .setStyle(ButtonStyle.Primary),
     );
   }
@@ -121,12 +121,13 @@ function rows({ npc, canGreet, stepsLeft, cost }) {
           ? `Jalan lagi (${stepsLeft}, -${cost} stamina)`
           : `Jalan lagi (${stepsLeft})`,
       )
-      .setEmoji(e("run", "\uD83C\uDFC3"))
+      .setEmoji(ui.parseEmoji(e("run", "\uD83C\uDFC3")))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(stepsLeft <= 0),
     new ButtonBuilder()
       .setCustomId("roam_done")
       .setLabel("Cukup dulu")
+      .setEmoji(ui.parseEmoji(e("ui_cross", "✖️")))
       .setStyle(ButtonStyle.Secondary),
   );
 
@@ -251,7 +252,7 @@ async function runRoam({ interaction, location, hour, luck }) {
           } else if (gift.kind === "hint") {
             const hint = await hintLine(user.id);
             if (hint)
-              notes.push(`${e("read", "\uD83D\uDDE3\uFE0F")} *"${hint}"*`);
+              notes.push(`${e("npc_talk", "\uD83D\uDDE3\uFE0F")} *"${hint}"*`);
           }
         }
       } catch (error) {

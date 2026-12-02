@@ -4,7 +4,7 @@
  * 📚 Help System UI Builder - Naura Hoshino V2
  * ---------------------------------------------
  * Builds interactive help menu with Components V2 Discord format.
- * Supports 13 command categories, pagination, and bilingual (ID/EN) content.
+ * Supports 14 command categories, pagination, and bilingual (ID/EN) content.
  *
  * @module src/core/helpView
  */
@@ -33,7 +33,7 @@ const { buildContainerV2, buildErrorContainerV2 } = require("../utils/NauraConta
 
 /** Default category keys if registry unavailable */
 const HELP_CATEGORY_KEYS = [
-  "core", "music", "survival", "card", "ai", "leveling",
+  "core", "music", "survival", "economy", "card", "ai", "leveling",
   "arcade", "fun", "utility", "premium", "naura", "admin", "modmail",
 ];
 
@@ -110,39 +110,49 @@ function formatHelpContent(text) {
  * @param {string} prefix - Bot prefix
  * @returns {string} Formatted quick-start content
  */
-function buildQuickStartContent(isEn, userName, prefix) {
+function buildQuickStartContent(isEn, userName, prefix, categoryCount = HELP_CATEGORY_KEYS.length) {
+  const eSparkle = getEmojiWithFallback("star_sparkle", "✨");
+  const eStart = getEmojiWithFallback("ui_rocket", getEmojiWithFallback("booster", "🚀"));
+  const eMusic = getEmojiWithFallback("help_music", "🎵");
+  const eRpg = getEmojiWithFallback("help_survival", "🏕️");
+  const eAi = getEmojiWithFallback("help_ai", "🤖");
+  const eRank = getEmojiWithFallback("star", "⭐");
+  const eArcade = getEmojiWithFallback("help_game", "🎮");
+  const eCore = getEmojiWithFallback("help_core", "⌨️");
+  const eTip = getEmojiWithFallback("info", "💡");
+
   const lines = [
     isEn
-      ? `Hello **${userName}**! Welcome to **Naura Hoshino Help Center** ✨`
-      : `Halo Kak **${userName}**! Selamat datang di **Pusat Bantuan Naura Hoshino** ✨`,
+      ? `Hello **${userName}**! Welcome to **Naura Hoshino Help Center** ${eSparkle}`
+      : `Halo Kak **${userName}**! Selamat datang di **Pusat Bantuan Naura Hoshino** ${eSparkle}`,
     isEn
-      ? "Here are essential commands to get you started quickly:"
-      : "Berikut adalah panduan perintah esensial untuk memulai:",
+      ? "Browse commands by module below or jump straight in with these essentials:"
+      : "Pilih modul di bawah untuk menelusuri perintah, atau mulai langsung dari perintah utama ini:",
     "",
-    "🚀 **Quick-Start Bento (Perintah Esensial):**",
+    `${eStart} **${isEn ? "Quick-Start Commands:" : "Perintah Esensial:"}**`,
     isEn
-      ? "• 🎵 **/music play <query>** : Play your favorite tunes from YouTube, Spotify, or SoundCloud."
-      : "• 🎵 **/music play <query>** : Putar musik favoritmu dari YouTube, Spotify, atau SoundCloud.",
+      ? `• ${eMusic} **/music play <query>** : Stream music from YouTube, Spotify, or SoundCloud.`
+      : `• ${eMusic} **/music play <query>** : Putar lagu dari YouTube, Spotify, atau SoundCloud.`,
     isEn
-      ? "• 🏕️ **/survival start** : Begin your Naura Wilds survival RPG adventure & claim starter kit."
-      : "• 🏕️ **/survival start** : Mulai petualangan survival RPG Naura Wilds dan klaim Starter Pack.",
+      ? `• ${eRpg} **/rpg start** : Begin your Naura Wilds RPG journey and claim the starter kit.`
+      : `• ${eRpg} **/rpg start** : Mulai petualangan RPG Naura Wilds dan klaim starter pack.`,
     isEn
-      ? "• 🤖 **/ai chat <message>** : Interactive conversations with Naura's Multi-Model AI Ensemble."
-      : "• 🤖 **/ai chat <pesan>** : Obrolan interaktif dan cerdas bersama AI Ensemble Naura.",
+      ? `• ${eAi} **/ai <message>** : Chat directly with Naura AI using conversation memory.`
+      : `• ${eAi} **/ai <pesan>** : Ngobrol langsung dengan Naura AI dengan ingatan konteks.`,
     isEn
-      ? "• ⭐ **/rank** : Check your visual XP card, level progress, and server standing."
-      : "• ⭐ **/rank** : Cek kartu profil level, XP, dan progres keaktifanmu di server.",
+      ? `• ${eRank} **/rank** : View your XP card, level progress, and server rank.`
+      : `• ${eRank} **/rank** : Cek kartu level, XP, dan peringkatmu di server.`,
     isEn
-      ? "• 🎮 **/arcade hub** : Open casual arcade games (Blackjack, TicTacToe, Trivia, Minesweeper)."
-      : "• 🎮 **/arcade hub** : Buka pusat game arcade (Blackjack, TicTacToe, Trivia, Minesweeper).",
-    "",
-    isEn
-      ? `⌨️ **Prefix Support:** You can also type commands with the \`${prefix}\` prefix (e.g. \`${prefix}play\`, \`${prefix}help\`, \`${prefix}rank\`, \`${prefix}ping\`).`
-      : `⌨️ **Dukungan Prefix:** Selain Slash Command, kamu juga bisa mengetik langsung dengan prefix \`${prefix}\` (contoh: \`${prefix}play\`, \`${prefix}help\`, \`${prefix}rank\`, \`${prefix}ping\`).`,
+      ? `• ${eArcade} **/arcade hub** : Open interactive arcade games (Blackjack, TicTacToe, Trivia, Minesweeper).`
+      : `• ${eArcade} **/arcade hub** : Buka pusat game arcade (Blackjack, TicTacToe, Trivia, Minesweeper).`,
     "",
     isEn
-      ? "💡 *Use the dropdown menu below to explore all 13 modules, or look up any command with `/core help command:<name>`.*"
-      : "💡 *Pilih kategori di menu dropdown di bawah untuk menjelajahi 13 modul lengkap, atau cari perintah instan dengan `/core help command:<nama>`.*",
+      ? `${eCore} **Prefix Support:** You can also use \`${prefix}\` (e.g. \`${prefix}play\`, \`${prefix}help\`, \`${prefix}rank\`, \`${prefix}ping\`).`
+      : `${eCore} **Dukungan Prefix:** Bisa juga ketik prefix \`${prefix}\` (contoh: \`${prefix}play\`, \`${prefix}help\`, \`${prefix}rank\`, \`${prefix}ping\`).`,
+    "",
+    isEn
+      ? `${eTip} *Pick any of the ${categoryCount} modules below, or inspect a single command with \`/core help command:<name>\`.*`
+      : `${eTip} *Pilih salah satu dari ${categoryCount} modul di bawah, atau cek detail perintah lewat \`/core help command:<nama>\`.*`,
   ];
   return lines.join("\n");
 }
@@ -207,7 +217,7 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_MUSIC_LABEL",
     descKey: "HELP_CAT_MUSIC_DESC",
     contentKey: "HELP_CONTENT_MUSIC",
-    labelFn: (isEn) => isEn ? "⭐ Music & Audio (Popular)" : "⭐ Musik & Audio (Populer)",
+    labelFn: (isEn) => isEn ? "Music & Audio" : "Musik & Audio",
   },
   {
     id: "survival",
@@ -217,12 +227,24 @@ const CATEGORY_DEFINITIONS = [
     descKey: "HELP_CAT_SURVIVAL_DESC",
     contentKey: "HELP_CONTENT_SURVIVAL",
     labelFn: (isEn) => isEn
-      ? "⭐ RPG Survival & Economy (Featured)"
-      : "⭐ RPG Survival & Ekonomi (Rekomendasi)",
+      ? "Survival RPG & Economy"
+      : "Survival RPG & Ekonomi",
+  },
+  {
+    id: "economy",
+    emojiKey: "help_eco",
+    fallback: "🪙",
+    labelKey: "HELP_CAT_ECONOMY_LABEL",
+    descKey: "HELP_CAT_ECONOMY_DESC",
+    contentKey: "HELP_CONTENT_ECONOMY",
+    labelFn: (isEn) => isEn ? "Economy & Market" : "Ekonomi & Market",
+    descFn: (isEn) => isEn
+      ? "Server economy trends and market balancing insights."
+      : "Analisis tren ekonomi server dan rekomendasi balancing market.",
   },
   {
     id: "card",
-    emojiKey: null,
+    emojiKey: "arcade_card",
     fallback: "🃏",
     labelKey: "HELP_CAT_CARD_LABEL",
     descKey: "HELP_CAT_CARD_DESC",
@@ -239,11 +261,11 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_AI_LABEL",
     descKey: "HELP_CAT_AI_DESC",
     contentKey: "HELP_CONTENT_AI",
-    labelFn: (isEn) => isEn ? "🤖 AI Intelligence" : "🤖 Kecerdasan AI",
+    labelFn: (isEn) => isEn ? "Naura AI" : "Kecerdasan AI",
   },
   {
     id: "leveling",
-    emojiKey: null,
+    emojiKey: "star",
     fallback: "⭐",
     labelKey: "HELP_CAT_LEVELING_LABEL",
     descKey: "HELP_CAT_LEVELING_DESC",
@@ -262,12 +284,12 @@ const CATEGORY_DEFINITIONS = [
   },
   {
     id: "fun",
-    emojiKey: "help_fun",
+    emojiKey: "party",
     fallback: "🎉",
     labelKey: "HELP_CAT_FUN_LABEL",
     descKey: "HELP_CAT_FUN_DESC",
     contentKey: "HELP_CONTENT_FUN",
-    labelFn: (isEn) => isEn ? "🎉 Fun & Social" : "🎉 Hiburan & Sosial",
+    labelFn: (isEn) => isEn ? "Fun & Social" : "Hiburan & Sosial",
     descFn: (isEn) => isEn
       ? "Casual social entertainment without betting or monetary risks."
       : "Perintah seru-seruan tanpa risiko saldo.",
@@ -279,11 +301,11 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_UTILITY_LABEL",
     descKey: "HELP_CAT_UTILITY_DESC",
     contentKey: "HELP_CONTENT_UTILITY",
-    labelFn: (isEn) => isEn ? "🧰 Utility & Tools" : "🧰 Utilitas & Alat",
+    labelFn: (isEn) => isEn ? "Utility & Tools" : "Utilitas & Alat",
   },
   {
     id: "premium",
-    emojiKey: null,
+    emojiKey: "naura_shard",
     fallback: "💎",
     labelKey: "HELP_CAT_PREMIUM_LABEL",
     descKey: "HELP_CAT_PREMIUM_DESC",
@@ -299,7 +321,7 @@ const CATEGORY_DEFINITIONS = [
     labelKey: "HELP_CAT_NAURA_LABEL",
     descKey: "HELP_CAT_NAURA_DESC",
     contentKey: "HELP_CONTENT_NAURA",
-    labelFn: (isEn) => isEn ? "🌸 Naura Companion" : "🌸 Companion Naura",
+    labelFn: (isEn) => isEn ? "Naura Companion" : "Companion Naura",
   },
   {
     id: "admin",
@@ -311,7 +333,7 @@ const CATEGORY_DEFINITIONS = [
   },
   {
     id: "recovery",
-    emojiKey: null,
+    emojiKey: "ui_recycle",
     fallback: "♻️",
     labelKey: "HELP_CAT_RECOVERY_LABEL",
     descKey: "HELP_CAT_RECOVERY_DESC",
@@ -323,7 +345,7 @@ const CATEGORY_DEFINITIONS = [
   },
   {
     id: "modmail",
-    emojiKey: null,
+    emojiKey: "mod_ticket",
     fallback: "📬",
     labelKey: "HELP_CAT_MODMAIL_LABEL",
     descKey: "HELP_CAT_MODMAIL_DESC",
@@ -413,6 +435,7 @@ function buildCategoryBanners() {
     core: ui.getBanner("about") || "./assets/core/banner_about.png",
     music: ui.getBanner("music") || "./assets/general/Music Banner.jpeg",
     survival: ui.getBanner("economy") || "./assets/general/Economy & Market Banner.jpeg",
+    economy: ui.getBanner("economy") || "./assets/general/Economy & Market Banner.jpeg",
     card: ui.getBanner("minigame") || "./assets/general/Minigame & Arcade Banner.jpeg",
     ai: ui.getBanner("about") || "./assets/core/banner_about.png",
     leveling: ui.getBanner("levelUp") || "./assets/core/levelbg.png",
@@ -515,7 +538,7 @@ function buildHelpPayload(options = {}) {
     }
   } else {
     // Overview page with quick-start guide
-    bodyContent = buildQuickStartContent(isEn, userName, prefix);
+    bodyContent = buildQuickStartContent(isEn, userName, prefix, categoryKeys.length);
   }
 
   // Build accent color
@@ -524,11 +547,12 @@ function buildHelpPayload(options = {}) {
   // Build select menu options
   const selectOptions = [];
   if (activeKey) {
+    const overviewEmoji = ui.parseEmoji(getEmojiWithFallback("ui_home", "🏠")) || { name: "🏠" };
     selectOptions.push({
-      label: isEn ? "🏠 Main Overview" : "🏠 Ringkasan Utama",
+      label: isEn ? "Main Overview" : "Ringkasan Utama",
       description: isEn ? "Return to the main help home page" : "Kembali ke beranda utama menu bantuan",
       value: "overview",
-      emoji: { name: "🏠" },
+      emoji: overviewEmoji,
     });
   }
 
@@ -551,7 +575,7 @@ function buildHelpPayload(options = {}) {
 
   const selectMenu = new StringSelectMenuBuilder()
     .setCustomId("help_category_select")
-    .setPlaceholder(`📚 ${selectPlaceholder}`)
+    .setPlaceholder(selectPlaceholder)
     .setDisabled(disabled)
     .addOptions(selectOptions.slice(0, MAX_SELECT_MENU_OPTIONS));
 
@@ -564,23 +588,24 @@ function buildHelpPayload(options = {}) {
 
   let indicatorLabel = "";
   if (isOverview) {
-    indicatorLabel = isEn ? "🏠 Overview" : "🏠 Beranda";
+    indicatorLabel = isEn ? "Overview" : "Beranda";
   } else if (totalSubPages > 1) {
     const catLabel = activeKey === "utility" ? (isEn ? "Utility" : "Utilitas") : activeKey;
-    indicatorLabel = `📄 ${currentSubPage + 1}/${totalSubPages} (${catLabel})`;
+    indicatorLabel = `${currentSubPage + 1}/${totalSubPages} (${catLabel})`;
   } else {
-    indicatorLabel = `📄 ${categoryIndex + 1} / ${categoryKeys.length}`;
+    indicatorLabel = `${categoryIndex + 1} / ${categoryKeys.length}`;
   }
 
   const firstBtn = new ButtonBuilder()
     .setCustomId("help_first")
-    .setLabel("⏮️")
+    .setEmoji(ui.parseEmoji(getEmojiWithFallback("nav_first", "⏮️")) || { name: "⏮️" })
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(disabled || isFirst);
 
   const prevBtn = new ButtonBuilder()
     .setCustomId("help_prev")
-    .setLabel(isEn ? "◀️ Prev" : "◀️ Sebelumnya")
+    .setLabel(isEn ? "Prev" : "Mundur")
+    .setEmoji(ui.parseEmoji(getEmojiWithFallback("nav_prev", "◀️")) || { name: "◀️" })
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(disabled || (isOverview && currentSubPage <= 0));
 
@@ -590,15 +615,21 @@ function buildHelpPayload(options = {}) {
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(true);
 
+  const parsedIndicatorEmoji = ui.parseEmoji(
+    getEmojiWithFallback(isOverview ? "ui_home" : "book", isOverview ? "🏠" : "📄"),
+  );
+  if (parsedIndicatorEmoji) pageIndicator.setEmoji(parsedIndicatorEmoji);
+
   const nextBtn = new ButtonBuilder()
     .setCustomId("help_next")
-    .setLabel(isEn ? "Next ▶️" : "Selanjutnya ▶️")
+    .setLabel(isEn ? "Next" : "Lanjut")
+    .setEmoji(ui.parseEmoji(getEmojiWithFallback("nav_next", "▶️")) || { name: "▶️" })
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(disabled || isLast);
 
   const lastBtn = new ButtonBuilder()
     .setCustomId("help_last")
-    .setLabel("⏭️")
+    .setEmoji(ui.parseEmoji(getEmojiWithFallback("nav_last", "⏭️")) || { name: "⏭️" })
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(disabled || isLast);
 
@@ -746,19 +777,22 @@ function handleCommandDetailHelp(query, langInput) {
     ? "-# *Tip: Use `/core help` or `" + prefix + "help` to return to the interactive guide.*"
     : "-# *Tips: Gunakan `/core help` atau `" + prefix + "help` untuk kembali ke panduan interaktif.*");
 
+  const ePin = getEmojiWithFallback("ui_pin", "📌");
+  const homeBtn = new ButtonBuilder()
+    .setCustomId("help_first")
+    .setLabel(isEn ? "Help Home" : "Beranda Bantuan")
+    .setStyle(ButtonStyle.Primary);
+  const parsedHomeEmoji = ui.parseEmoji(getEmojiWithFallback("ui_home", "🏠"));
+  if (parsedHomeEmoji) homeBtn.setEmoji(parsedHomeEmoji);
+
   return buildContainerV2({
-    title: `📌 ${isEn ? "Command Guide" : "Panduan Perintah"}: /${detail.name}`,
+    title: `${ePin} ${isEn ? "Command Guide" : "Panduan Perintah"}: /${detail.name}`,
     authorName: `NAURA SYSTEM • [${categoryName}]`,
     description: lines.join("\n"),
     accentColorHex: ui.getColor("primary") || "#FFB6C1",
     footerText: ui.getFooter("core"),
     buttonsRow: [
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId("help_first")
-          .setLabel(isEn ? "🏠 Help Home" : "🏠 Beranda Bantuan")
-          .setStyle(ButtonStyle.Primary),
-      ),
+      new ActionRowBuilder().addComponents(homeBtn),
     ],
   });
 }

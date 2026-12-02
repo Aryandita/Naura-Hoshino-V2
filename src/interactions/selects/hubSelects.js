@@ -188,13 +188,13 @@ module.exports = [
           return interaction.reply({
             ...buildContainerV2({
               authorName: "Naura Multimodal Vision",
-              title: "👁️ Analisis Gambar Multimodal",
+              title: `${ui.getEmoji("ai_vision")} Analisis Gambar Multimodal`,
               description: [
                 "Untuk menganalisis gambar menggunakan AI Naura:",
                 "",
                 "1. Unggah gambar ke Discord chat.",
                 "2. Gunakan perintah </ai:0> atau mention Naura sambil menyertakan gambar.",
-                "3. Naura akan mendeskripsikan, membaca teks OCR, atau menjawab pertanyaan terkait gambarmu! ✨",
+                `3. Naura akan mendeskripsikan, membaca teks OCR, atau menjawab pertanyaan terkait gambarmu! ${ui.getEmoji("ai_sparkle")}`,
               ].join("\n"),
               accentColorHex: "#38BDF8",
               lang: interaction.localeLang,

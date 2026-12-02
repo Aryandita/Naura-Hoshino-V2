@@ -81,7 +81,7 @@ test("transactionHelper - pratamaDollars didebit dari profil", async () => {
   }
 });
 
-test("transactionHelper - executeAtomicPayment compensatory rollback on action failure", async () => {
+test("transactionHelper - error aksi tidak memicu refund saat hasil belum pasti", async () => {
   const origDebit = cacheManager.debitUserSurvival;
   const origInc = cacheManager.incrementUserSurvival;
 
@@ -111,10 +111,10 @@ test("transactionHelper - executeAtomicPayment compensatory rollback on action f
     });
 
     assert.equal(debited, true);
-    assert.equal(rolledBack, true);
+    assert.equal(rolledBack, false);
     assert.equal(res.ok, false);
-    assert.equal(res.reason, "ACTION_FAILED");
-    assert.equal(res.error, "Simulated inventory full");
+    assert.equal(res.reason, "ACTION_UNCONFIRMED");
+    assert.match(res.reference, /^[a-f0-9-]{36}$/);
   } finally {
     cacheManager.debitUserSurvival = origDebit;
     cacheManager.incrementUserSurvival = origInc;

@@ -25,7 +25,7 @@ function renderNotificationPanel(displayName, currentPrefs) {
     `${eCafe} **Panen Kafe & Vivarium:** ${statusIcon(currentPrefs.idle_revenue)}\n` +
     `${eVote} **Pengingat Vote Cooldown:** ${statusIcon(currentPrefs.vote_reminder)}\n` +
     `🧭 **Adventure Digest:** ${statusIcon(currentPrefs.adventure_digest)}\n` +
-    `🎯 **Reset Misi Harian:** ${statusIcon(currentPrefs.quest_reset)}\n\n` +
+    `${ui.getEmoji("arcade_target")} **Reset Misi Harian:** ${statusIcon(currentPrefs.quest_reset)}\n\n` +
     "*Klik tombol di bawah ini untuk mengubah status notifikasi secara instan:*";
 
   const row1 = new ActionRowBuilder().addComponents(
@@ -64,12 +64,12 @@ function renderNotificationPanel(displayName, currentPrefs) {
       .setCustomId("toggle_notif_adventure_digest")
       .setLabel(`Digest: ${currentPrefs.adventure_digest ? "ON" : "OFF"}`)
       .setStyle(currentPrefs.adventure_digest ? ButtonStyle.Success : ButtonStyle.Secondary)
-      .setEmoji(ui.parseEmoji("🧭") || { name: "🧭" }),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("edu_map")) || { name: "🧭" }),
     new ButtonBuilder()
       .setCustomId("toggle_notif_quest_reset")
       .setLabel(`Misi: ${currentPrefs.quest_reset ? "ON" : "OFF"}`)
       .setStyle(currentPrefs.quest_reset ? ButtonStyle.Success : ButtonStyle.Secondary)
-      .setEmoji(ui.parseEmoji("🎯") || { name: "🎯" }),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_target")) || { name: "🎯" }),
   );
 
   return buildContainerV2({

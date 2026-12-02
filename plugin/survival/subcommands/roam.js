@@ -39,21 +39,21 @@ const { createManagedCollector } = require("../../../src/utils/interactionPipeli
 
 const LOCATION_EMOJIS = {
   warung: "🍜",
-  sekolah: "🏫",
-  kebun: "🌿",
-  sungai: "🌊",
+  sekolah: ui.getEmoji("edu_school"),
+  kebun: ui.getEmoji("rpg_fiber"),
+  sungai: ui.getEmoji("rpg_wave"),
   balai_desa: "🏛️",
-  cafe: "☕",
+  cafe: ui.getEmoji("life_cafe"),
   klinik: "🏥",
   pasar_kota: ui.getEmoji("eco_shop") || "🏪",
   perpustakaan: ui.getEmoji("naura_read") || "📚",
   taman_kota: "🌳",
-  pondok_herbal: "🌿",
-  hutan_belantara: "🌲",
+  pondok_herbal: ui.getEmoji("rpg_fiber"),
+  hutan_belantara: ui.getEmoji("rpg_pine"),
   gua_tersembunyi: "🕳️",
-  aula_utama: "🏰",
-  ruang_takhta: "👑",
-  perpustakaan_kuno: "📜",
+  aula_utama: ui.getEmoji("rpg_castle"),
+  ruang_takhta: ui.getEmoji("ui_crown"),
+  perpustakaan_kuno: ui.getEmoji("rpg_scroll"),
 };
 
 const TYPE_LABELS = {
@@ -203,9 +203,12 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
     .setPlaceholder("Pilih tempat yang ingin dikunjungi...")
     .addOptions(
       locations.slice(0, 25).map((loc) => ({
-        label: `${LOCATION_EMOJIS[loc.id] || "📍"} ${loc.name}`,
+        label: loc.name.substring(0, 100),
         description: `[${TYPE_LABELS[loc.type] || loc.type}] ${loc.description.substring(0, 60)}`,
         value: loc.id,
+        emoji: ui.parseEmoji(
+          LOCATION_EMOJIS[loc.id] || ui.getEmoji("ui_location") || "📍",
+        ),
       })),
     );
 
@@ -215,7 +218,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
     new ButtonBuilder()
       .setCustomId("roam_back_survival")
       .setLabel("Kembali ke Survival")
-      .setEmoji("🏠")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_home")) || { name: "🏠" })
       .setStyle(ButtonStyle.Secondary),
   );
 
@@ -263,7 +266,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
       if (i.isStringSelectMenu() && i.customId === "roam_location_select") {
         await i.deferUpdate().catch(() => {});
         const locationId = i.values[0];
-        const locEmoji = LOCATION_EMOJIS[locationId] || "📍";
+        const locEmoji = LOCATION_EMOJIS[locationId] || ui.getEmoji("ui_location");
 
         const result = await roamEngine.executeRoam(userId, areaId, locationId);
 
@@ -292,11 +295,11 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
         if (result.event && result.event.type === "location_event") {
           const ev = result.event.event;
           const rewardParts = [];
-          if (ev?.reward?.itemId) rewardParts.push(`🎒 ${ev.reward.itemId} x${ev.reward.amount || 1}`);
+          if (ev?.reward?.itemId) rewardParts.push(`${ui.getEmoji("rpg_backpack")} ${ev.reward.itemId} x${ev.reward.amount || 1}`);
           if (ev?.reward?.currency) {
             rewardParts.push(`${currency.emojiOf(ev.reward.currency)} +${ev.reward.amount}`);
           }
-          if (ev?.reward?.stamina) rewardParts.push(`⚡ Stamina +${ev.reward.stamina}`);
+          if (ev?.reward?.stamina) rewardParts.push(`${ui.getEmoji("ai_vip_fast")} Stamina +${ev.reward.stamina}`);
           if (ev?.reward?.hunger) rewardParts.push(`🍖 Lapar +${ev.reward.hunger}`);
 
           const eventPayload = buildContainerV2({
@@ -327,13 +330,17 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
 
         if (locData?.type === "shop" && locData.shopItems) {
           const currencyEmoji = currency.emojiOf(areaData.currency);
+          const currencyCode = currency.nameOf(areaData.currency);
+          const parsedCurrencyEmoji = ui.parseEmoji(currencyEmoji);
           for (const shopItem of locData.shopItems.slice(0, 3)) {
-            actionButtons.push(
-              new ButtonBuilder()
-                .setCustomId(`roam_buy_${shopItem.itemId}`)
-                .setLabel(`${shopItem.itemId} (${shopItem.price} ${currencyEmoji})`)
-                .setStyle(ButtonStyle.Success),
-            );
+            const buyBtn = new ButtonBuilder()
+              .setCustomId(`roam_buy_${shopItem.itemId}`)
+              .setLabel(`${shopItem.itemId} (${shopItem.price} ${currencyCode})`)
+              .setStyle(ButtonStyle.Success);
+            if (parsedCurrencyEmoji) {
+              buyBtn.setEmoji(parsedCurrencyEmoji);
+            }
+            actionButtons.push(buyBtn);
           }
         }
 
@@ -342,7 +349,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
             new ButtonBuilder()
               .setCustomId(`roam_work_${locationId}`)
               .setLabel("Bekerja di sini")
-              .setEmoji(ui.getEmoji("eco_work") || "💼")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("eco_work") || "💼"))
               .setStyle(ButtonStyle.Primary),
           );
         }
@@ -351,7 +358,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
           new ButtonBuilder()
             .setCustomId("roam_explore_again")
             .setLabel("Jelajah Lagi")
-            .setEmoji(ui.getEmoji("edu_map") || "🗺️")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("edu_map") || "🗺️"))
             .setStyle(ButtonStyle.Secondary),
         );
 
@@ -370,7 +377,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
           description: [
             `Kamu menghabiskan **${result.timeCost} menit** menjelajahi **${result.location.name}**.`,
             "",
-            `⏱️ Waktu: **-${result.timeCost} menit** · ⚡ Stamina: **-${result.staminaCost}**`,
+            `${ui.getEmoji("ui_stopwatch")} Waktu: **-${result.timeCost} menit** · ${ui.getEmoji("ai_vip_fast")} Stamina: **-${result.staminaCost}**`,
             `${newStamina.bar} **${Math.round(updatedSurvival?.stamina || 0)}/100**`,
           ].join("\n"),
           buttonsRow: buttonRows,
@@ -414,18 +421,18 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
               const shopItem = locData.shopItems.find((si) => si.itemId === itemId);
 
               const restores = [];
-              if (shopItem?.restores?.stamina) restores.push(`⚡ +${shopItem.restores.stamina}`);
+              if (shopItem?.restores?.stamina) restores.push(`${ui.getEmoji("ai_vip_fast")} +${shopItem.restores.stamina}`);
               if (shopItem?.restores?.hunger) restores.push(`🍖 +${shopItem.restores.hunger}`);
-              if (shopItem?.restores?.thirst) restores.push(`💧 +${shopItem.restores.thirst}`);
+              if (shopItem?.restores?.thirst) restores.push(`${ui.getEmoji("rpg_droplet")} +${shopItem.restores.thirst}`);
 
               const buySuccessPayload = buildContainerV2({
                 accentColorHex: survivalUI.getColor("emerald"),
                 authorName: "Naura Wilds • Toko Sekitar",
-                title: "✅ Berhasil Membeli!",
+                title: `${ui.getEmoji("ui_check")} Berhasil Membeli!`,
                 description: [
                   `Membeli **${itemId}** seharga **${shopItem?.price || 0}** ${currencyEmoji}.`,
                   restores.length > 0 ? restores.join(" · ") : "",
-                  `💰 Sisa saldo: **${shopResult.newBalance}** ${currencyEmoji}`,
+                  `${ui.getEmoji("rpg_moneybag")} Sisa saldo: **${shopResult.newBalance}** ${currencyEmoji}`,
                 ]
                   .filter(Boolean)
                   .join("\n"),
@@ -463,8 +470,8 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
                 title: `${ui.getEmoji("eco_work") || "💼"} Selesai Bekerja!`,
                 description: [
                   "Pekerjaanmu selesai dengan baik.",
-                  `💰 Upah: **${workResult.reward.amount}** ${currencyEmoji}`,
-                  `⭐ EXP: **+${workResult.reward.exp}**`,
+                  `${ui.getEmoji("rpg_moneybag")} Upah: **${workResult.reward.amount}** ${currencyEmoji}`,
+                  `${ui.getEmoji("ui_star")} EXP: **+${workResult.reward.exp}**`,
                 ].join("\n"),
                 footerText: ui.getFooter("survival"),
               });
@@ -522,8 +529,8 @@ async function handleWork(interaction, userId, areaId, locationId, survival, lan
     description: [
       "Kamu menyelesaikan pekerjaanmu dengan baik.",
       "",
-      `💰 Upah: **${result.reward.amount}** ${currencyEmoji}`,
-      `⭐ EXP: **+${result.reward.exp}**`,
+      `${ui.getEmoji("rpg_moneybag")} Upah: **${result.reward.amount}** ${currencyEmoji}`,
+      `${ui.getEmoji("ui_star")} EXP: **+${result.reward.exp}**`,
     ].join("\n"),
     buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
     footerText: ui.getFooter("survival"),
@@ -575,30 +582,30 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
   }
 
   const currencyEmoji = currency.emojiOf(areaData.currency);
-  const shopEmoji = LOCATION_EMOJIS[shopLocation.id] || "🛒";
+  const shopEmoji = LOCATION_EMOJIS[shopLocation.id] || ui.getEmoji("ui_cart");
 
   let description;
   if (result.isTicket) {
     description = [
       `Kamu membeli **${shopItem.itemId}** seharga **${shopItem.price}** ${currencyEmoji}.`,
       "",
-      "🎟️ Tiket ditambahkan ke inventaris!",
+      `${ui.getEmoji("rpg_ticket_vip")} Tiket ditambahkan ke inventaris!`,
       "Gunakan tombol **Ajak Kencan** pada NPC romansa untuk menggunakannya.",
       "",
-      `💰 Sisa saldo: **${result.newBalance}** ${currencyEmoji}`,
+      `${ui.getEmoji("rpg_moneybag")} Sisa saldo: **${result.newBalance}** ${currencyEmoji}`,
     ].join("\n");
   } else {
     const restores = [];
-    if (shopItem.restores.stamina) restores.push(`⚡ Stamina +${shopItem.restores.stamina}`);
+    if (shopItem.restores.stamina) restores.push(`${ui.getEmoji("ai_vip_fast")} Stamina +${shopItem.restores.stamina}`);
     if (shopItem.restores.hunger) restores.push(`🍖 Lapar +${shopItem.restores.hunger}`);
-    if (shopItem.restores.thirst) restores.push(`💧 Haus +${shopItem.restores.thirst}`);
+    if (shopItem.restores.thirst) restores.push(`${ui.getEmoji("rpg_droplet")} Haus +${shopItem.restores.thirst}`);
 
     description = [
       `Kamu membeli **${shopItem.itemId}** seharga **${shopItem.price}** ${currencyEmoji}.`,
       "",
       restores.join(" · "),
       "",
-      `💰 Sisa saldo: **${result.newBalance}** ${currencyEmoji}`,
+      `${ui.getEmoji("rpg_moneybag")} Sisa saldo: **${result.newBalance}** ${currencyEmoji}`,
     ].join("\n");
   }
 

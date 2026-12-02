@@ -85,6 +85,14 @@ class MongoManager {
    * @returns {Promise<boolean>}
    */
   async connect() {
+    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    if (isPrologueStagingMode()) {
+      logger.info(
+        "[MongoDB] PROLOGUE_STAGING_MODE aktif. Koneksi MongoDB dinonaktifkan untuk isolasi staging.",
+      );
+      return false;
+    }
+
     const uri = env.MONGODB_URI;
     if (!uri) {
       logger.warn(

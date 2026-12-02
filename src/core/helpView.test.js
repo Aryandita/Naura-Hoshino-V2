@@ -10,11 +10,12 @@ const {
 } = require("./helpView");
 const commandRegistry = require("../services/commandRegistry");
 
-test("helpView - HELP_CATEGORY_KEYS contains exactly 13 public categories", () => {
-  assert.equal(HELP_CATEGORY_KEYS.length, 13);
+test("helpView - HELP_CATEGORY_KEYS contains exactly 14 public categories", () => {
+  assert.equal(HELP_CATEGORY_KEYS.length, 14);
   assert.ok(HELP_CATEGORY_KEYS.includes("core"));
   assert.ok(HELP_CATEGORY_KEYS.includes("music"));
   assert.ok(HELP_CATEGORY_KEYS.includes("survival"));
+  assert.ok(HELP_CATEGORY_KEYS.includes("economy"));
   assert.ok(HELP_CATEGORY_KEYS.includes("utility"));
   assert.ok(!HELP_CATEGORY_KEYS.includes("owner"));
 });
@@ -79,7 +80,7 @@ test("helpView - handleCommandDetailHelp returns detail for known command and su
   assert.ok(typoPayload);
 });
 
-test("helpView - buildHelpPayload renders all 13 categories in both 'id' and 'en' locales", () => {
+test("helpView - buildHelpPayload renders all 14 categories in both 'id' and 'en' locales", () => {
   const mockUser = { username: "Tester", id: "12345" };
 
   for (let i = 0; i < HELP_CATEGORY_KEYS.length; i++) {

@@ -18,24 +18,6 @@ const {
 } = require("../../utils/NauraContainerBuilder");
 const RateLimiter = require("../../utils/rateLimiter");
 
-// Subcommand yang perlu dibuang dari argumen sebelum dibaca sebagai teks bebas.
-const SUBCOMMAND_WORDS = Object.freeze([
-  "balance",
-  "buy",
-  "ping",
-  "set",
-  "add",
-  "remove",
-  "play",
-  "chat",
-  "imagine",
-  "anime",
-  "movie",
-  "run",
-  "npm",
-  "github",
-]);
-
 // Pemetaan alias subcommand ke nama subcommand kanonisnya
 const SUBCOMMAND_ALIAS_MAP = Object.freeze({
   // Music
@@ -168,24 +150,23 @@ function buildMockInteraction(
   };
 
   const cmdJson = targetCommand?.data
-    ? (typeof targetCommand.data.toJSON === "function"
-        ? targetCommand.data.toJSON()
-        : targetCommand.data)
+    ? typeof targetCommand.data.toJSON === "function"
+      ? targetCommand.data.toJSON()
+      : targetCommand.data
     : null;
 
   const rawTokens = [...commandArguments];
   const firstToken = rawTokens[0]?.toLowerCase();
   let activeSubcommand = null;
 
+  const candidateSubcommand = SUBCOMMAND_ALIAS_MAP[firstToken] || firstToken;
   if (
-    firstToken &&
-    (SUBCOMMAND_ALIAS_MAP[firstToken] ||
-      SUBCOMMAND_WORDS.includes(firstToken) ||
-      cmdJson?.options?.some(
-        (opt) => opt.type === 1 && opt.name.toLowerCase() === firstToken,
-      ))
+    candidateSubcommand &&
+    cmdJson?.options?.some(
+      (opt) => opt.type === 1 && opt.name.toLowerCase() === candidateSubcommand,
+    )
   ) {
-    activeSubcommand = SUBCOMMAND_ALIAS_MAP[firstToken] || firstToken;
+    activeSubcommand = candidateSubcommand;
     rawTokens.shift();
   }
 
@@ -392,13 +373,17 @@ module.exports = async function handlePrefixCommand(message, client) {
   if (!targetCommandName) return true;
 
   // Guard Clause 2.5: Bot sedang dalam proses shutdown/maintenance
-  const isOwnerUser = env.OWNER_IDS && env.OWNER_IDS.includes(message.author.id);
+  const isOwnerUser =
+    env.OWNER_IDS && env.OWNER_IDS.includes(message.author.id);
   if (client.isShuttingDown || (client.isMaintenance && !isOwnerUser)) {
     const msg = client.isShuttingDown
       ? "Naura sedang dalam proses shutdown / restart server. Mohon tunggu beberapa saat ya!"
-      : (client.maintenanceReason || "Naura sedang dalam mode pemeliharaan sistem. Hanya Developer yang dapat berinteraksi saat ini.");
+      : client.maintenanceReason ||
+        "Naura sedang dalam mode pemeliharaan sistem. Hanya Developer yang dapat berinteraksi saat ini.";
     const errPayload = buildErrorContainerV2({
-      title: client.isShuttingDown ? "Sedang Restart / Shutdown" : "Mode Pemeliharaan Sistem",
+      title: client.isShuttingDown
+        ? "Sedang Restart / Shutdown"
+        : "Mode Pemeliharaan Sistem",
       errorMessage: msg,
       description: msg,
       footerText: "Naura Hoshino Ecosystem • Maintenance Guard",
@@ -421,7 +406,9 @@ module.exports = async function handlePrefixCommand(message, client) {
       commandTokens.unshift(...aliasParts);
     }
   } catch (err) {
-    logger.debug("[prefixCommand] Subrutin layanan gagal: " + (err?.message || err));
+    logger.debug(
+      "[prefixCommand] Subrutin layanan gagal: " + (err?.message || err),
+    );
   }
 
   const targetCommand = resolveCommand(client, targetCommandName);
@@ -430,11 +417,17 @@ module.exports = async function handlePrefixCommand(message, client) {
     try {
       const { findClosestCommand } = require("../../utils/levenshteinSuggest");
       const availableNames = Array.from(client.commands.keys());
-      const suggestion = findClosestCommand(targetCommandName, availableNames, 2);
+      const suggestion = findClosestCommand(
+        targetCommandName,
+        availableNames,
+        2,
+      );
 
       if (suggestion) {
         const ui = require("../../config/ui");
-        const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
+        const {
+          buildContainerV2,
+        } = require("../../utils/NauraContainerBuilder");
         const suggestionPayload = buildContainerV2({
           accentColorHex: ui.getColor("warning") || "#F59E0B",
           authorName: "Naura Smart Assistant",
@@ -443,14 +436,18 @@ module.exports = async function handlePrefixCommand(message, client) {
             `Perintah \`${configuredPrefix}${targetCommandName}\` tidak ditemukan.`,
             "",
             `Maksud Kakak mungkin: \`${configuredPrefix}${suggestion.name}\`?`,
-            "- # *Ketik `" + configuredPrefix + "help` untuk melihat seluruh panduan perintah.*",
+            "- # *Ketik `" +
+              configuredPrefix +
+              "help` untuk melihat seluruh panduan perintah.*",
           ].join("\n"),
           footerText: ui.getFooter("core"),
         });
         await message.reply(suggestionPayload).catch(() => {});
       }
     } catch (err) {
-      logger.debug("[prefixCommand] Subrutin layanan gagal: " + (err?.message || err));
+      logger.debug(
+        "[prefixCommand] Subrutin layanan gagal: " + (err?.message || err),
+      );
     }
     return true;
   }
@@ -483,7 +480,9 @@ module.exports = async function handlePrefixCommand(message, client) {
       const metricsManager = require("../../managers/metricsManager");
       metricsManager.logCommand(targetCommandName);
     } catch (err) {
-      logger.warn("[prefixCommand] Operasi cache Redis gagal: " + (err?.message || err));
+      logger.warn(
+        "[prefixCommand] Operasi cache Redis gagal: " + (err?.message || err),
+      );
     }
 
     // Resolusi Subcommand Alias: jika command yang dipanggil adalah alias dari subcommand
@@ -558,3 +557,5 @@ module.exports = async function handlePrefixCommand(message, client) {
 
   return true;
 };
+
+module.exports.buildMockInteraction = buildMockInteraction;

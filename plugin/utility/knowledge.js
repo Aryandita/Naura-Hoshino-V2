@@ -86,7 +86,7 @@ module.exports = {
       return interaction.reply({
         ...buildErrorContainerV2({
           title: "Khusus Server",
-          description: `${ui.getEmoji("cross") || "❌"} Perintah ini hanya dapat digunakan di dalam server Discord.`,
+          description: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Perintah ini hanya dapat digunakan di dalam server Discord.`,
           footerText: ui.getFooter("utility"),
         }),
         flags: MessageFlags.Ephemeral,
@@ -102,7 +102,7 @@ module.exports = {
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Izin Tidak Cukup",
-            description: `${ui.getEmoji("cross") || "❌"} Kamu memerlukan izin **Kelola Server (Manage Server)** untuk mengunggah berkas pengetahuan.`,
+            description: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Kamu memerlukan izin **Kelola Server (Manage Server)** untuk mengunggah berkas pengetahuan.`,
             footerText: ui.getFooter("utility"),
           }),
           flags: MessageFlags.Ephemeral,
@@ -149,14 +149,14 @@ module.exports = {
 
         const payload = buildSuccessContainerV2({
           authorName: "Naura Knowledge Hub",
-          title: `${ui.getEmoji("book") || "📚"} Dokumen Berhasil Dipelajari!`,
+          title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Dokumen Berhasil Dipelajari!`,
           description:
             `Naura telah selesai membaca dan memahami berkas pengetahuan server:\n\n` +
             `📄 **Nama Berkas:** \`${parsed.fileName}\`\n` +
             `📂 **Tipe Format:** \`${parsed.fileType.toUpperCase()}\`\n` +
             `🏷️ **Kategori:** \`${kategori}\`\n` +
             `🧩 **Jumlah Potongan:** \`${ingestRes.chunksIngested} chunks terindeks\`\n\n` +
-            `💡 *Warga server sekarang bisa menanyakan isi dokumen ini via* \`/knowledge ask\` *atau* \`/faq ask\`!`,
+            `${ui.getEmoji("ui_idea")} *Warga server sekarang bisa menanyakan isi dokumen ini via* \`/knowledge ask\` *atau* \`/faq ask\`!`,
           footerText: ui.getFooter("utility"),
         });
 
@@ -165,7 +165,7 @@ module.exports = {
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Gagal Membaca Dokumen",
-            description: `${ui.getEmoji("cross") || "❌"} ${err.message}`,
+            description: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} ${err.message}`,
             footerText: ui.getFooter("utility"),
           }),
         );
@@ -181,7 +181,7 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: ui.getColor("primary") || "#FFB6C1",
           authorName: "Naura Knowledge Hub",
-          title: `${ui.getEmoji("book") || "📚"} Dokumen Pengetahuan Server`,
+          title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Dokumen Pengetahuan Server`,
           description:
             `Belum ada dokumen yang diunggah di server ini.\n` +
             `Admin dapat mengunggah buku aturan (PDF/Word/Excel) via \`/knowledge upload\`!`,
@@ -200,7 +200,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Knowledge Hub",
-        title: `${ui.getEmoji("book") || "📚"} Dokumen Pengetahuan ${interaction.guild.name}`,
+        title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Dokumen Pengetahuan ${interaction.guild.name}`,
         description:
           `Berikut adalah daftar berkas yang telah dipelajari Naura di server ini:\n\n${docList}\n\n` +
           `*Gunakan \`/knowledge ask <pertanyaan>\` untuk bertanya berdasarkan dokumen di atas.*`,
@@ -219,7 +219,7 @@ module.exports = {
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Izin Tidak Cukup",
-            description: `${ui.getEmoji("cross") || "❌"} Kamu memerlukan izin **Kelola Server (Manage Server)** untuk menghapus berkas pengetahuan.`,
+            description: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Kamu memerlukan izin **Kelola Server (Manage Server)** untuk menghapus berkas pengetahuan.`,
             footerText: ui.getFooter("utility"),
           }),
           flags: MessageFlags.Ephemeral,
@@ -242,7 +242,7 @@ module.exports = {
 
       const payload = buildSuccessContainerV2({
         authorName: "Naura Knowledge Hub",
-        title: "🗑️ Berkas Pengetahuan Dihapus",
+        title: `${ui.getEmoji("ui_trash")} Berkas Pengetahuan Dihapus`,
         description: `Seluruh memori semantik (\`${res.deletedCount} chunks\`) untuk berkas **${fileName}** telah dihapus dari basis data server.`,
         footerText: ui.getFooter("utility"),
       });
@@ -313,7 +313,7 @@ module.exports = {
 
         const citationText =
           citedFiles.size > 0
-            ? `\n\n📌 *Sumber rujukan:* ${Array.from(citedFiles).map((f) => `\`${f}\``).join(", ")}`
+            ? `\n\n${ui.getEmoji("ui_pin")} *Sumber rujukan:* ${Array.from(citedFiles).map((f) => `\`${f}\``).join(", ")}`
             : "";
 
         const payload = buildContainerV2({
@@ -329,7 +329,7 @@ module.exports = {
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Gagal Menjawab",
-            description: `${ui.getEmoji("cross") || "❌"} Terjadi kendala saat memproses jawaban AI: ${err.message}`,
+            description: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kendala saat memproses jawaban AI: ${err.message}`,
             footerText: ui.getFooter("utility"),
           }),
         );

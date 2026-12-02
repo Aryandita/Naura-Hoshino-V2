@@ -1,12 +1,18 @@
 "use strict";
 
-const { createCanvas, loadImage, logger, drawRoundedRect, drawRoundedProgressBar } = require("./helpers/canvasPrimitives");
+const {
+  createCanvas,
+  loadImage,
+  logger,
+  drawRoundedRect,
+  drawRoundedProgressBar,
+} = require("./helpers/canvasPrimitives");
 const leveling = require("../survival/engines/survivalLeveling");
+const currency = require("../survival/engines/currency");
 const { BOT_VERSION } = require("../config/version");
 
-
 // ==========================================
-// ðŸŽ® SURVIVAL RPG PROFILE CANVAS  -  V3
+// 🎮 SURVIVAL RPG PROFILE CANVAS  -  V3
 // Canvas: 1000 x 640px  -  Extended Layout
 // ==========================================
 async function generateSurvivalProfileImage(
@@ -27,14 +33,20 @@ async function generateSurvivalProfileImage(
     botAvatar = null,
     gear = null,
     isRegistered = false,
+    locationName = null,
+    mainObjective = null,
+    spouseName = null,
   } = extras;
 
   const currentLevel = parseInt(survival.survival_level, 10) || 1;
   const currentXP = parseInt(survival.survival_xp, 10) || 0;
   const reqXP = leveling.getExpRequirement(currentLevel);
   const maxStatCap = leveling.getMaxStatCap(currentLevel);
-  const maxHP = 100 + Math.min(survival.strength || 1, maxStatCap) * 10;
   const rpgState = survival.rpg_state || {};
+  const maxHP = leveling.calculateMaxHp(
+    survival,
+    rpgState.class_bonus?.hp || 0,
+  );
 
   // ──────────────────────────────────────────
   // 1. BACKGROUND (location-aware)
@@ -139,7 +151,10 @@ async function generateSurvivalProfileImage(
     ctx.drawImage(avaImg, AVA_CX - AVA_R, AVA_CY - AVA_R, AVA_R * 2, AVA_R * 2);
     ctx.restore();
   } catch (err) {
-    logger.warn("[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+    logger.warn(
+      "[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " +
+        (err?.message || err),
+    );
   }
 
   // ──────────────────────────────────────────
@@ -152,7 +167,11 @@ async function generateSurvivalProfileImage(
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
   ctx.font = 'bold 26px "MontserratBold", sans-serif';
-  ctx.fillText(user.displayName.toUpperCase(), INFO_X, AVA_CY - 18);
+  ctx.fillText(
+    (user.displayName || user.username || "Petualang").toUpperCase(),
+    INFO_X,
+    AVA_CY - 18,
+  );
 
   ctx.fillStyle = "#FFD700";
   ctx.font = '14px "Inter", sans-serif';
@@ -187,17 +206,23 @@ async function generateSurvivalProfileImage(
   const walletItems = [
     {
       label: "PRATAMA DOLLAR",
-      value: (profile.economy_wallet || 0).toLocaleString("id-ID"),
+      value: currency
+        .balanceOf(currency.COIN, { profile, survival })
+        .toLocaleString("id-ID"),
       color: "#FFD700",
     },
     {
       label: "SUKAMAJU KOIN",
-      value: (survival.starFragments || 0).toLocaleString("id-ID"),
+      value: currency
+        .balanceOf(currency.FRAGMENT, { profile, survival })
+        .toLocaleString("id-ID"),
       color: "#00D9FF",
     },
     {
       label: "VOUCHER BEASISWA",
-      value: (survival.scholarshipVouchers || 0).toLocaleString("id-ID"),
+      value: currency
+        .balanceOf(currency.COUPON, { profile, survival })
+        .toLocaleString("id-ID"),
       color: "#FFB6C1",
     },
   ];
@@ -329,7 +354,8 @@ async function generateSurvivalProfileImage(
     prison: "Penjara Kota",
   };
   const locKey = survival.currentLocation || "desa";
-  const locName = LOCATION_NAMES_C[locKey] || locKey.toUpperCase();
+  const locName =
+    locationName || LOCATION_NAMES_C[locKey] || locKey.toUpperCase();
   const locChipY = barY + 4;
   drawRoundedRect(ctx, C1_X + 14, locChipY, BAR_W, 30, 8, "rgba(0,0,0,0.35)");
   ctx.textAlign = "left";
@@ -457,7 +483,7 @@ async function generateSurvivalProfileImage(
   ctx.fillStyle = "#8e98b0";
   ctx.font = '10px "InterBold", sans-serif';
   ctx.fillText("BERKAH AKTIF", C3_X + 22, skY + 13);
-  ctx.fillStyle = perkCount > 0 ? "#00FA9A" : "#555";
+  ctx.fillStyle = perkCount > 0 ? "#00FA9A" : "#c1c9d8";
   ctx.font = 'bold 12px "MontserratBold", sans-serif';
   ctx.fillText(
     perkCount > 0 ? `${perkCount} berkah` : "Belum ada",
@@ -468,9 +494,8 @@ async function generateSurvivalProfileImage(
 
   // Pasif bonus
   const passives = [];
-  if ((survival.strength || 1) > 1)
-    passives.push(`HP +${(Math.min(survival.strength, maxStatCap) - 1) * 10}`);
-  if ((survival.luck || 1) > 1) passives.push(`Hoki +${survival.luck - 1}`);
+  if (Number(rpgState.class_bonus?.hp) > 0)
+    passives.push(`HP kelas +${Number(rpgState.class_bonus.hp)}`);
   if (passives.length > 0) {
     drawRoundedRect(ctx, C3_X + 14, skY, SKILL_W, 36, 8, "rgba(0,0,0,0.20)");
     ctx.textAlign = "left";
@@ -540,6 +565,9 @@ async function generateSurvivalProfileImage(
   if (!isRegistered) {
     questText = "Daftar via /survival start";
     questColor = "#FF8C00";
+  } else if (mainObjective?.title) {
+    questText = mainObjective.title;
+    questColor = "#FFD700";
   } else if (gear && !gear.axe && !gear.pickaxe) {
     questText = "Tempa alat pertamamu!";
     questColor = "#FFD700";
@@ -587,14 +615,14 @@ async function generateSurvivalProfileImage(
       C2_X + 14,
       BOT_TOP + 58,
     );
-    ctx.fillStyle = "#555";
+    ctx.fillStyle = "#c1c9d8";
     ctx.font = '10px "Inter", sans-serif';
     ctx.fillText("Efek bonus aktif", C2_X + 14, BOT_TOP + 73);
   } else {
     ctx.fillStyle = "#555";
     ctx.font = '12px "Inter", sans-serif';
     ctx.fillText("Belum ada teman berbulu", C2_X + 14, BOT_TOP + 46);
-    ctx.fillStyle = "#444";
+    ctx.fillStyle = "#aab5c8";
     ctx.font = '11px "Inter", sans-serif';
     ctx.fillText("Pelihara di /survival pet", C2_X + 14, BOT_TOP + 63);
   }
@@ -608,25 +636,25 @@ async function generateSurvivalProfileImage(
     Array.isArray(marriedNPCs) && marriedNPCs.length > 0
       ? marriedNPCs[0]
       : null;
-  if (npc) {
-    const npcId = npc.npcId || "NPC";
+  if (npc || spouseName) {
+    const npcId = spouseName || npc?.npcId || "NPC";
     ctx.fillStyle = "#FFB6C1";
     ctx.font = 'bold 13px "MontserratBold", sans-serif';
     ctx.fillText(npcId, C3_X + 14, BOT_TOP + 42);
     ctx.fillStyle = "#8e98b0";
     ctx.font = '11px "Inter", sans-serif';
     ctx.fillText("Status: Menikah", C3_X + 14, BOT_TOP + 58);
-    const npcAffection = npc.affection || npc.affectionPoints || 0;
+    const npcAffection = npc?.affection || npc?.affectionPoints || 0;
     if (npcAffection > 0) {
       ctx.fillStyle = "#FF64A0";
       ctx.font = '11px "Inter", sans-serif';
       ctx.fillText(`Kasih sayang: ${npcAffection}`, C3_X + 14, BOT_TOP + 73);
     }
   } else {
-    ctx.fillStyle = "#555";
+    ctx.fillStyle = "#c1c9d8";
     ctx.font = '12px "Inter", sans-serif';
     ctx.fillText("Masih sendiri~", C3_X + 14, BOT_TOP + 46);
-    ctx.fillStyle = "#444";
+    ctx.fillStyle = "#aab5c8";
     ctx.font = '11px "Inter", sans-serif';
     ctx.fillText("Kunjungi NPC di /npc chat", C3_X + 14, BOT_TOP + 63);
   }
@@ -695,7 +723,10 @@ async function generateSurvivalProfileImage(
       );
       ctx.restore();
     } catch (err) {
-      logger.warn("[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[CanvasUtils:generateSurvivalProfileImage] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 

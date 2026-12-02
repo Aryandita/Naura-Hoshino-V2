@@ -152,8 +152,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "NAURA LIVING ROOM 2.5D",
-        title: `🛋️ Cyber Pod Milik ${targetDisplayName}`,
-        description: `Selamat datang di ruang santai **${targetDisplayName}**! Kamar ini tertata dengan suasana futuristik dan kenyamanan hangat.\n\n📊 **Statistik Kamar:**\n• Level Kamar: \`Level ${room.level || 1}\`\n• Skor Kenyamanan: \`${room.comfortScore || 120}/1000\`\n• Total Disukai: \`${room.likesCount || 0} ❤️\`\n\n${ui.getEmoji("edu_word") || "📖"} **Buku Tamu Terkini:**\n${guestEntries}`,
+        title: `${ui.getEmoji("life_sofa")} Cyber Pod Milik ${targetDisplayName}`,
+        description: `Selamat datang di ruang santai **${targetDisplayName}**! Kamar ini tertata dengan suasana futuristik dan kenyamanan hangat.\n\n${ui.getEmoji("ui_poll")} **Statistik Kamar:**\n• Level Kamar: \`Level ${room.level || 1}\`\n• Skor Kenyamanan: \`${room.comfortScore || 120}/1000\`\n• Total Disukai: \`${room.likesCount || 0} ❤️\`\n\n${ui.getEmoji("edu_word") || "📖"} **Buku Tamu Terkini:**\n${guestEntries}`,
         mediaUrl: "attachment://cyber-room.png",
         footerText: ui.getFooter("survival"),
       });
@@ -174,7 +174,7 @@ module.exports = {
         const payload = buildContainerV2({
           authorName: "NAURA LIVING ROOM 2.5D",
           title: "✦ Buku Tamu Sendiri ✦",
-          description: `Kamu tidak bisa menulis di buku tamu kamarmu sendiri ya, **${authorDisplayName}**! Kunjungi kamar temanmu untuk meninggalkan pesan hangat~ ${ui.getEmoji("ai_sparkle") || "✨"}`,
+          description: `Kamu tidak bisa menulis di buku tamu kamarmu sendiri ya, **${authorDisplayName}**! Kunjungi kamar temanmu untuk meninggalkan pesan hangat~ ${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`}`,
           footerText: ui.getFooter("survival"),
         });
         return interaction.editReply({
@@ -208,7 +208,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "NAURA LIVING ROOM 2.5D",
-        title: "✉️ Pesan Hologram Terpasang!",
+        title: `${ui.getEmoji("ui_envelope")} Pesan Hologram Terpasang!`,
         description: `Pesan hangat dari **${authorDisplayName}** berhasil diabadikan di buku tamu kamar **${targetUser.username}**!\n\n> *"${message}"*\n\n❤️ *Skor disukai kamar temanmu bertambah +1!*`,
         footerText: ui.getFooter("survival"),
       });
@@ -244,8 +244,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "NAURA LIVING ROOM 2.5D",
-        title: "☕ Secangkir Kopi Kosmik Dikirimkan!",
-        description: `**${authorDisplayName}** menyuguhkan secangkir kopi hangat ke kamar **${targetUser.username}**!\n\n${ui.getEmoji("ai_sparkle") || "✨"} **Efek Kado:**\n• Stamina **${targetUser.username}** bertambah: \`+20 Stamina\`!`,
+        title: `${ui.getEmoji("life_cafe")} Secangkir Kopi Kosmik Dikirimkan!`,
+        description: `**${authorDisplayName}** menyuguhkan secangkir kopi hangat ke kamar **${targetUser.username}**!\n\n${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Efek Kado:**\n• Stamina **${targetUser.username}** bertambah: \`+20 Stamina\`!`,
         footerText: ui.getFooter("survival"),
       });
 
@@ -260,7 +260,7 @@ module.exports = {
       const payload = buildContainerV2({
         authorName: "NAURA LIVING ROOM 2.5D",
         title: "🛠️ Studio Dekorasi Kamar",
-        description: `Halo, **${authorDisplayName}**! Kamu bisa mengatur dan membeli furnitur kamar baru melalui Web Dashboard di **http://localhost:19130/portfolio** atau gunakan koin RPG untuk memperluas luas grid kamarmu!\n\n${ui.getEmoji("ai_sparkle") || "✨"} *Setiap furnitur baru yang kamu pasang akan meningkatkan skor kenyamanan dan regenerasi staminamu.*`,
+        description: `Halo, **${authorDisplayName}**! Kamu bisa mengatur dan membeli furnitur kamar baru melalui Web Dashboard di **http://localhost:19130/portfolio** atau gunakan koin RPG untuk memperluas luas grid kamarmu!\n\n${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Setiap furnitur baru yang kamu pasang akan meningkatkan skor kenyamanan dan regenerasi staminamu.*`,
         footerText: ui.getFooter("survival"),
       });
       return interaction.editReply({
@@ -302,15 +302,15 @@ module.exports = {
       }
 
       // Tentukan ikon furnitur
-      let itemIcon = "🛋️";
+      let itemIcon = ui.getEmoji("life_sofa");
       const lowerName = itemName.toLowerCase();
       if (lowerName.includes("bed") || lowerName.includes("kasur")) itemIcon = "🛏️";
       else if (lowerName.includes("desk") || lowerName.includes("meja kerja") || lowerName.includes("komputer")) itemIcon = "🖥️";
       else if (lowerName.includes("table") || lowerName.includes("meja")) itemIcon = "🍵";
       else if (lowerName.includes("plant") || lowerName.includes("bonsai") || lowerName.includes("tanaman")) itemIcon = "🪴";
       else if (lowerName.includes("synth") || lowerName.includes("piano") || lowerName.includes("musik")) itemIcon = "🎹";
-      else if (lowerName.includes("sofa") || lowerName.includes("kursi")) itemIcon = "🛋️";
-      else itemIcon = "📦";
+      else if (lowerName.includes("sofa") || lowerName.includes("kursi")) itemIcon = ui.getEmoji("life_sofa");
+      else itemIcon = ui.getEmoji("ui_box");
 
       let buffer;
       try {
@@ -342,13 +342,13 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "NAURA LIVING ROOM 2.5D",
-        title: "📐 Pratinjau Penataan Furnitur (Live Grid Placement)",
+        title: `${ui.getEmoji("edu_math")} Pratinjau Penataan Furnitur (Live Grid Placement)`,
         description: [
           `Halo, **${authorDisplayName}**! Berikut adalah visualisasi pratinjau penataan furnitur pada grid kamar 2.5D:`,
           "",
           `• **Furnitur:** \`${itemName}\` (${itemIcon})`,
           `• **Koordinat Target:** Grid \`(${px}, ${py})\``,
-          `• **Estimasi Kenyamanan:** \`+25 Comfort Score\` ${ui.getEmoji("ai_sparkle") || "✨"}`,
+          `• **Estimasi Kenyamanan:** \`+25 Comfort Score\` ${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`}`,
           "",
           "> *Jika tata letak sudah pas, simpan pengaturan dekorasi kamarmu melalui Web Dashboard atau menu `/room decorate`.*",
         ].join("\n"),

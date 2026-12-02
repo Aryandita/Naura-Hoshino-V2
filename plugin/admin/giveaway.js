@@ -48,7 +48,7 @@ const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
 // ============================================================================
 
 /** @const {string} PARTY - Emoji pesta untuk giveaway */
-const PARTY = "\u{1F389}";
+const PARTY = ui.getEmoji("ui_party");
 
 /** @const {number} MIN_DURATION_MS - Durasi minimum giveaway dalam milidetik (10 detik) */
 const MIN_DURATION_MS = 10000;
@@ -463,7 +463,7 @@ module.exports = {
         ephemeral(
           buildContainerV2({
             accentColorHex: ui.getColor("primary"),
-            title: "🔄 Sedang Re-roll...",
+            title: `${ui.getEmoji("ui_refresh")} Sedang Re-roll...`,
             description:
               "Naura mengundi ulang pemenang baru dari peserta yang sama!",
             footerText: ui.getFooter("core"),
@@ -494,7 +494,7 @@ module.exports = {
           ephemeral(
             buildContainerV2({
               accentColorHex: "#93C5FD",
-              title: "📋 Daftar Giveaway Aktif",
+              title: `${ui.getEmoji("ui_clipboard")} Daftar Giveaway Aktif`,
               description: "Belum ada giveaway yang aktif di server ini.",
               footerText: ui.getFooter("core"),
             }),
@@ -518,7 +518,7 @@ module.exports = {
         ephemeral(
           buildContainerV2({
             accentColorHex: "#93C5FD",
-            title: `📋 ${activeGiveaways.length} Giveaway Aktif`,
+            title: `${ui.getEmoji("ui_clipboard")} ${activeGiveaways.length} Giveaway Aktif`,
             description: lines.join("\n\n"),
             footerText: ui.getFooter("core"),
           }),

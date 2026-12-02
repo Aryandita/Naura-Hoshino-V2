@@ -23,7 +23,7 @@ module.exports = {
     if (user1.id === user2.id) {
       return interaction.reply({
         content:
-          "Mencintai diri sendiri itu penting, tapi coba tag orang lain! 😅",
+          `Mencintai diri sendiri itu penting, tapi coba tag orang lain! ${ui.getEmoji("naura_akward")}`,
         flags: MessageFlags.Ephemeral,
       });
     }

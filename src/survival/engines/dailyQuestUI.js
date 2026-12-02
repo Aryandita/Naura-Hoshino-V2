@@ -3,6 +3,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const survivalUI = require("../../utils/survivalUIHelper");
+const ui = require("../../config/ui");
 
 /**
  * Render empty quest state card.
@@ -53,12 +54,12 @@ function renderEmptyQuest(lang = "id", streakInfo = null, tierInfo = null) {
       .setCustomId("btn_dailyquest_generate")
       .setLabel(btnLabel)
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("📜"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")) || { name: "📜" }),
     new ButtonBuilder()
       .setCustomId("btn_weeklyquest_view")
       .setLabel(isEn ? "Weekly Board" : "Papan Mingguan")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("🗓️"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_calendar")) || { name: "🗓️" }),
   );
 
   return buildContainerV2({
@@ -164,7 +165,7 @@ function renderQuestCard(state, lang = "id", streakInfo = null, tierInfo = null)
         .setCustomId("btn_dailyquest_claim")
         .setLabel(isEn ? "Claim Reward" : "Klaim Hadiah")
         .setStyle(ButtonStyle.Success)
-        .setEmoji("🎁"),
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gift")) || { name: "🎁" }),
     );
   }
 
@@ -174,7 +175,7 @@ function renderQuestCard(state, lang = "id", streakInfo = null, tierInfo = null)
         .setCustomId("btn_dailyquest_reroll")
         .setLabel(isEn ? "Reroll Quest" : "Ulangi Quest")
         .setStyle(ButtonStyle.Secondary)
-        .setEmoji("🔄"),
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")) || { name: "🔄" }),
     );
   }
 
@@ -183,7 +184,7 @@ function renderQuestCard(state, lang = "id", streakInfo = null, tierInfo = null)
       .setCustomId("btn_weeklyquest_view")
       .setLabel(isEn ? "Weekly Board" : "Papan Mingguan")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("🗓️"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_calendar")) || { name: "🗓️" }),
   );
 
   const buttonRow = new ActionRowBuilder().addComponents(buttons);
@@ -245,12 +246,12 @@ function renderClaimResult(result, lang = "id") {
       .setCustomId("btn_dailyquest_view")
       .setLabel(isEn ? "View Daily Quest" : "Lihat Quest Harian")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("📜"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")) || { name: "📜" }),
     new ButtonBuilder()
       .setCustomId("btn_weeklyquest_view")
       .setLabel(isEn ? "Weekly Board" : "Papan Mingguan")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("🗓️"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_calendar")) || { name: "🗓️" }),
   );
 
   return buildContainerV2({
@@ -325,7 +326,7 @@ function renderWeeklyBoard(board, lang = "id") {
           .setCustomId(`btn_weeklyquest_claim_${idx}`)
           .setLabel(`Klaim Misi #${idx + 1}`)
           .setStyle(ButtonStyle.Success)
-          .setEmoji("🎁"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gift")) || { name: "🎁" }),
       );
     }
   });
@@ -345,7 +346,8 @@ function renderWeeklyBoard(board, lang = "id") {
     actionButtons.unshift(
       new ButtonBuilder()
         .setCustomId("btn_weeklyquest_claim_grand")
-        .setLabel("Buka Peti Berkah 🏆")
+        .setLabel("Buka Peti Berkah")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_trophy")) || { name: "🏆" })
         .setStyle(ButtonStyle.Success),
     );
   } else {
@@ -361,7 +363,7 @@ function renderWeeklyBoard(board, lang = "id") {
       .setCustomId("btn_dailyquest_view")
       .setLabel(isEn ? "Daily Quest" : "Quest Harian")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("📜"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")) || { name: "📜" }),
   );
 
   const buttonRows = [];
@@ -412,12 +414,12 @@ function renderWeeklyClaimResult(result, lang = "id") {
       .setCustomId("btn_weeklyquest_view")
       .setLabel(isEn ? "Weekly Board" : "Papan Mingguan")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("🗓️"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_calendar")) || { name: "🗓️" }),
     new ButtonBuilder()
       .setCustomId("btn_dailyquest_view")
       .setLabel(isEn ? "Daily Quest" : "Quest Harian")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("📜"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")) || { name: "📜" }),
   );
 
   return buildContainerV2({

@@ -10,6 +10,31 @@ const {
 const ui = require("../config/ui");
 
 describe("NauraContainerBuilder & UI Localization V2", () => {
+  it("memasang gambar ekspresi sebagai thumbnail dengan lampiran yang sesuai", () => {
+    const payload = buildContainerV2({
+      title: "Uji ekspresi",
+      expression: "confused",
+      expressionImage: true,
+    });
+    const header = payload.components[0].components[0];
+    assert.strictEqual(
+      header.accessory.media.url,
+      "attachment://naura_confused.png",
+    );
+    assert.ok(payload.files.some((file) => file.name === "naura_confused.png"));
+  });
+
+  it("memakai emoji ekspresi kustom ketika gambar tidak diminta", () => {
+    const payload = buildContainerV2({
+      title: "Uji ekspresi",
+      expression: "angry",
+      expressionImage: false,
+    });
+    assert.ok(
+      JSON.stringify(payload.components).includes(ui.getEmoji("naura_angry")),
+    );
+  });
+
   it("ui.getFooter mengembalikan teks lokalisasi sesuai bahasa", () => {
     const footerId = ui.getFooter("core", "id");
     const footerEn = ui.getFooter("core", "en");
@@ -180,9 +205,19 @@ describe("NauraContainerBuilder & UI Localization V2", () => {
     assert.ok(!JSON.stringify(payload).includes("naura_cheers.png"));
   });
 
-  it("nauraExpression.getPath memilih art baru dan jatuh ke berkas lama bila belum ada", () => {
+  it("nauraExpression.getPath memilih art baru dan jatuh ke berkas lama bila belum ada", (t) => {
+    const fs = require("node:fs");
     const nauraExpression = require("./nauraExpression");
     assert.ok(nauraExpression.getPath("Cheers").endsWith("naura_cheers.png"));
+    const happyArt = nauraExpression.getPath("Happy");
+    assert.ok(happyArt.endsWith("naura_happy.png"));
+
+    const existsSync = fs.existsSync;
+    t.mock.method(fs, "existsSync", (candidate) => {
+      return candidate !== happyArt && existsSync(candidate);
+    });
+    nauraExpression.clearCache();
+    t.after(() => nauraExpression.clearCache());
     assert.ok(nauraExpression.getPath("Happy").endsWith("Happy.png"));
   });
 

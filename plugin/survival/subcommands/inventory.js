@@ -119,7 +119,7 @@ module.exports = {
             amount,
             tier: catalogItem ? catalogItem.tier : item.tier || 1,
             tierColor: catalogItem ? catalogItem.tierColor : "#9CA3AF",
-            emoji: item.emoji || (catalogItem ? catalogItem.emoji : "📦"),
+            emoji: item.emoji || (catalogItem ? catalogItem.emoji : ui.getEmoji("ui_box")),
           });
         }
       }
@@ -176,15 +176,15 @@ module.exports = {
         .setCustomId("inv_filter_select")
         .setPlaceholder("🔍 Filter Kategori atau Urutkan Barang...")
         .addOptions(
-          { label: "Semua Kategori (Bawaan)", value: "all", emoji: "🎒" },
-          { label: "Senjata (Weapon)", value: "weapon", emoji: e("arcade_duel", "⚔️") },
-          { label: "Zirah (Armor)", value: "armor", emoji: e("mod_shield", "🛡️") },
-          { label: "Alat Kerja (Tool)", value: "tool", emoji: e("mc_pickaxe", "⛏️") },
-          { label: "Konsumsi (Consumable)", value: "consumable", emoji: "🧪" },
-          { label: "Material & Bahan Mentah", value: "material", emoji: e("naura_shard", "💎") },
-          { label: "Urutkan: Tier Tertinggi", value: "sort_tier", emoji: "⭐" },
-          { label: "Urutkan: Jumlah Terbanyak", value: "sort_amount", emoji: "📊" },
-          { label: "Urutkan: Nilai Jual Tertinggi", value: "sort_price", emoji: e("eco_cash", "🪙") },
+          { label: "Semua Kategori (Bawaan)", value: "all", emoji: ui.parseEmoji(ui.getEmoji("rpg_backpack")) },
+          { label: "Senjata (Weapon)", value: "weapon", emoji: ui.parseEmoji(e("arcade_duel", "⚔️")) },
+          { label: "Zirah (Armor)", value: "armor", emoji: ui.parseEmoji(e("mod_shield", "🛡️")) },
+          { label: "Alat Kerja (Tool)", value: "tool", emoji: ui.parseEmoji(e("mc_pickaxe", "⛏️")) },
+          { label: "Konsumsi (Consumable)", value: "consumable", emoji: ui.parseEmoji(ui.getEmoji("rpg_potion")) },
+          { label: "Material & Bahan Mentah", value: "material", emoji: ui.parseEmoji(e("naura_shard", "💎")) },
+          { label: "Urutkan: Tier Tertinggi", value: "sort_tier", emoji: ui.parseEmoji(ui.getEmoji("ui_star")) },
+          { label: "Urutkan: Jumlah Terbanyak", value: "sort_amount", emoji: ui.parseEmoji(ui.getEmoji("ui_poll")) },
+          { label: "Urutkan: Nilai Jual Tertinggi", value: "sort_price", emoji: ui.parseEmoji(e("eco_cash", "🪙")) },
         );
       const selectRow = new ActionRowBuilder().addComponents(filterSelect);
 
@@ -192,24 +192,24 @@ module.exports = {
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("inv_cta_consume")
-          .setLabel("🧪 Konsumsi Makanan")
+          .setLabel("Konsumsi Makanan").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_potion")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("inv_cta_craft")
-          .setLabel("🔨 Bengkel Tempa")
+          .setLabel("Bengkel Tempa").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_forge")))
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId("inv_cta_shop")
-          .setLabel("🛒 Kunjungi Toko")
+          .setLabel("Kunjungi Toko").setEmoji(ui.parseEmoji(ui.getEmoji("ui_cart")))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("inv_cta_info")
-          .setLabel("👤 Status Profil")
+          .setLabel("Status Profil").setEmoji(ui.parseEmoji(ui.getEmoji("ui_user")))
           .setStyle(ButtonStyle.Secondary),
       );
 
       // Deskripsi & Catatan Naura
-      let descriptionText = `🎒 **Ransel Petualang ${displayName}** tersusun rapi dengan sabuk kulit dan pengait kuningan.\n`;
+      let descriptionText = `${ui.getEmoji("rpg_backpack")} **Ransel Petualang ${displayName}** tersusun rapi dengan sabuk kulit dan pengait kuningan.\n`;
       if (uniqueTypesCount === 0) {
         descriptionText += `> *Ranselmu masih kosong. Jelajahi alam liar dengan \`/survival gather collect\` atau tebang kayu untuk mengisinya!*`;
       } else if (uniqueTypesCount > 15) {
@@ -220,7 +220,7 @@ module.exports = {
 
       const inventoryFields = [
         {
-          name: `📊 Kapasitas & Muatan`,
+          name: `${ui.getEmoji("ui_poll")} Kapasitas & Muatan`,
           value: [
             `> ${e("box", "📦")} **Jenis Item Unik:** \`${uniqueTypesCount}\` jenis`,
             `> ${e("inventory", "🎒")} **Total Muatan:** \`${totalUnits}\` unit barang`,
@@ -229,10 +229,10 @@ module.exports = {
           inline: true,
         },
         {
-          name: `📦 Kategori Muatan`,
+          name: `${ui.getEmoji("ui_box")} Kategori Muatan`,
           value: [
             `> ${e("arcade_duel", "⚔️")} **Senjata:** \`${categoryCounts.weapon}\` • ${e("mod_shield", "🛡️")} **Zirah:** \`${categoryCounts.armor}\``,
-            `> ${e("mc_pickaxe", "⛏️")} **Alat:** \`${categoryCounts.tool}\` • 🧪 **Konsumsi:** \`${categoryCounts.consumable}\``,
+            `> ${e("mc_pickaxe", "⛏️")} **Alat:** \`${categoryCounts.tool}\` • ${ui.getEmoji("rpg_potion")} **Konsumsi:** \`${categoryCounts.consumable}\``,
             `> ${e("naura_shard", "💎")} **Bahan Baku:** \`${categoryCounts.material}\``,
           ].join("\n"),
           inline: true,
@@ -244,7 +244,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: survivalUI.getColor("emerald") || "#86EFAC",
         authorName: `Naura Wilds • Sistem Manajemen Ransel Petualang`,
-        title: `🎒 Isi Ransel Petualang: ${displayName}`,
+        title: `${ui.getEmoji("rpg_backpack")} Isi Ransel Petualang: ${displayName}`,
         iconURL: user.displayAvatarURL(),
         expression: uniqueTypesCount > 0 ? "Cheers" : "idle",
         description: descriptionText,
@@ -310,7 +310,7 @@ module.exports = {
             const updatePayload = buildContainerV2({
               accentColorHex: survivalUI.getColor("emerald") || "#86EFAC",
               authorName: `Naura Wilds • Sistem Manajemen Ransel Petualang`,
-              title: `🎒 Filter Ransel [${selectedVal.toUpperCase()}]: ${displayName}`,
+              title: `${ui.getEmoji("rpg_backpack")} Filter Ransel [${selectedVal.toUpperCase()}]: ${displayName}`,
               description: [
                 `Menampilkan hasil filter atau pengurutan item:`,
                 "",

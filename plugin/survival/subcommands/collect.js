@@ -171,29 +171,29 @@ module.exports = {
         description: [
           `Pilih lokasi alam yang ingin kamu kunjungi untuk mengumpulkan bahan baku petualangan:`,
           "",
-          `🌲 **Pohon (Hutan)** : Kayu, Serat, Apel liar, Batu`,
+          `${ui.getEmoji("rpg_pine")} **Pohon (Hutan)** : Kayu, Serat, Apel liar, Batu`,
           `${e("mc_pickaxe", "⛏️")} **Batu (Tambang)** : Bebatuan alam, Bijih Besi, Perak, Berlian`,
-          `🌊 **Air (Laut)** : Ikan Salmon, Ikan Emas, Umpan pancing`,
-          `🌿 **Rerumputan (Desa)** : Dedaunan, Serat herbal, Air mineral`,
+          `${ui.getEmoji("rpg_wave")} **Air (Laut)** : Ikan Salmon, Ikan Emas, Umpan pancing`,
+          `${ui.getEmoji("rpg_fiber")} **Rerumputan (Desa)** : Dedaunan, Serat herbal, Air mineral`,
           "",
           `> *Pastikan staminamu cukup sebelum berangkat mengais sumber daya!*`,
         ].join("\n"),
         buttonsRow: new ActionRowBuilder().addComponents(
           new ButtonBuilder()
             .setCustomId("gather_loc_hutan")
-            .setLabel("🌲 Hutan")
+            .setLabel("Hutan").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_pine")))
             .setStyle(ButtonStyle.Success),
           new ButtonBuilder()
             .setCustomId("gather_loc_tambang")
-            .setLabel("⛏️ Tambang")
+            .setLabel("Tambang").setEmoji(ui.parseEmoji(ui.getEmoji("mc_pickaxe")))
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("gather_loc_laut")
-            .setLabel("🌊 Laut")
+            .setLabel("Laut").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_wave")))
             .setStyle(ButtonStyle.Primary),
           new ButtonBuilder()
             .setCustomId("gather_loc_desa")
-            .setLabel("🌿 Desa")
+            .setLabel("Desa").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_fiber")))
             .setStyle(ButtonStyle.Secondary),
         ),
         footerText: ui.getFooter("survival"),

@@ -97,7 +97,7 @@ const playlistEngine = {
 
       const importedSuccessPayload = buildContainerV2({
         accentColorHex: "#1DB954",
-        title: `${ui.getEmoji("success") || "✅"} Berhasil Diimpor`,
+        title: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Berhasil Diimpor`,
         description: `**Nama:** \`${playlistName}\`\n**Total:** \`${tracksToSave.length} Trek\`${durText}\n**ID Playlist:** \`${created.id}\`\n\nGunakan \`/music playlist query:${created.id}\` untuk memutar!`,
         footerText: ui.getFooter("music"),
       });
@@ -273,7 +273,7 @@ const playlistEngine = {
 
     const sharePayload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
-      title: "🔗 Playlist Dibagikan!",
+      title: `${ui.getEmoji("ui_link")} Playlist Dibagikan!`,
       description: `Playlist **${playlist.name}** milikmu siap dibagikan!\n\nBagikan kode ini ke temanmu:\n\`\`\`\n${encodedCode}\n\`\`\`\nMereka bisa menggunakan \`/music load <kode>\` untuk menyalinnya.`,
       footerText: ui.getFooter("music"),
     });
@@ -322,7 +322,7 @@ const playlistEngine = {
 
       const copyPayload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#22c55e",
-        title: `${ui.getEmoji("success") || "✅"} Berhasil Menyalin`,
+        title: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Berhasil Menyalin`,
         description: `**Nama:** \`${newName}\`\n**Total:** \`${sourcePlaylist.tracks.length} Trek\`\n\nGunakan \`/music playlist query:${newName}\` untuk memutar!`,
         footerText: ui.getFooter("music"),
       });
@@ -519,7 +519,7 @@ const playlistEngine = {
       }
       const syncPayload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#22c55e",
-        title: `${ui.getEmoji("success") || "✅"} Sinkronisasi Selesai`,
+        title: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Sinkronisasi Selesai`,
         description: `**Nama:** \`${playlist.name}\`\n**Berhasil Dimuat:** \`${loaded} / ${trackList.length} Lagu\``,
         footerText: ui.getFooter("music"),
       });

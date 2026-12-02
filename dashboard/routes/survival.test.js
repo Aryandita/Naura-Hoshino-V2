@@ -131,7 +131,8 @@ function installCacheFakes(t, initialState) {
   };
   cacheManager.incrementUserSurvival = async (_userId, deltas) => {
     for (const [field, amount] of Object.entries(deltas)) {
-      state.survival[field] = Number(state.survival[field] || 0) + Number(amount);
+      state.survival[field] =
+        Number(state.survival[field] || 0) + Number(amount);
     }
     return { ...state.survival };
   };
@@ -190,8 +191,16 @@ test("Dashboard Survival: seluruh route mutasi menolak request tanpa autentikasi
       nextCalled = true;
     });
 
-    assert.equal(nextCalled, false, `POST ${routePath} tidak boleh meneruskan request guest`);
-    assert.equal(request.getStatus(), 401, `POST ${routePath} harus membalas HTTP 401`);
+    assert.equal(
+      nextCalled,
+      false,
+      `POST ${routePath} tidak boleh meneruskan request guest`,
+    );
+    assert.equal(
+      request.getStatus(),
+      401,
+      `POST ${routePath} harus membalas HTTP 401`,
+    );
     assert.equal(request.getJson()?.success, false);
   }
 });
@@ -261,6 +270,47 @@ test("Dashboard Survival: dua pembelian kendaraan paralel hanya mendebit sekali"
   assert.equal(state.survival.sukamajuCoins, 50);
 });
 
+test("Dashboard Survival: hasil penyimpanan kendaraan yang tidak pasti tidak memicu refund", async (t) => {
+  const state = installCacheFakes(t, {
+    survival: { sukamajuCoins: 400, vehicle: null },
+  });
+  let refunds = 0;
+  cacheManager.updateUserSurvival = async (_id, patch) => {
+    Object.assign(state.survival, patch);
+    return false;
+  };
+  cacheManager.incrementUserSurvival = async () => {
+    refunds++;
+    return true;
+  };
+  const route = findRoute(createSurvivalRouter(), "post", "/world/vehicle/buy");
+  const request = createReqRes({ vehicleId: "motor_bebek_sukamaju" });
+  await invokeRoute(route, request.req, request.res);
+  assert.equal(request.getStatus(), 409);
+  assert.equal(request.getJson().code, "TRANSACTION_UNCONFIRMED");
+  assert.match(request.getJson().reference, /^[a-f0-9-]{36}$/);
+  assert.ok(request.getJson().error.includes(request.getJson().reference));
+  assert.equal(state.survival.vehicle, "motor_bebek_sukamaju");
+  assert.equal(state.survival.sukamajuCoins, 50);
+  assert.equal(refunds, 0);
+});
+
+test("Dashboard Survival: error debit tidak dianggap saldo kurang", async (t) => {
+  installCacheFakes(t, { survival: { sukamajuCoins: 20 } });
+  cacheManager.debitUserSurvival = async () => ({ ok: false, reason: "error" });
+  const route = findRoute(createSurvivalRouter(), "post", "/world/shop/buy");
+  const request = createReqRes({
+    areaId: "desa_sukamaju",
+    locationId: "warung",
+    itemId: "nasi_goreng",
+  });
+  await invokeRoute(route, request.req, request.res);
+  assert.equal(request.getStatus(), 409);
+  assert.equal(request.getJson().code, "TRANSACTION_UNCONFIRMED");
+  assert.match(request.getJson().reference, /^[a-f0-9-]{36}$/);
+  assert.ok(request.getJson().error.includes(request.getJson().reference));
+});
+
 test("Dashboard Survival: dua penjualan kendaraan paralel hanya memberi satu refund", async (t) => {
   const state = installCacheFakes(t, {
     survival: {
@@ -291,4 +341,60 @@ test("Dashboard Survival: dua penjualan kendaraan paralel hanya memberi satu ref
   );
   assert.equal(state.survival.vehicle, null);
   assert.equal(state.survival.sukamajuCoins, 245);
+});
+
+test("Dashboard Survival: pelepasan kendaraan yang tidak pasti tidak langsung dikredit", async (t) => {
+  const state = installCacheFakes(t, {
+    survival: { sukamajuCoins: 0, vehicle: "motor_bebek_sukamaju" },
+  });
+  let credits = 0;
+  cacheManager.updateUserSurvival = async (_id, patch) => {
+    Object.assign(state.survival, patch);
+    return false;
+  };
+  cacheManager.incrementUserSurvival = async () => {
+    credits++;
+    return true;
+  };
+  const route = findRoute(
+    createSurvivalRouter(),
+    "post",
+    "/world/vehicle/sell",
+  );
+  const request = createReqRes();
+  await invokeRoute(route, request.req, request.res);
+  assert.equal(request.getStatus(), 409);
+  assert.equal(request.getJson().code, "TRANSACTION_UNCONFIRMED");
+  assert.match(request.getJson().reference, /^[a-f0-9-]{36}$/);
+  assert.equal(state.survival.vehicle, null);
+  assert.equal(state.survival.sukamajuCoins, 0);
+  assert.equal(credits, 0);
+});
+
+test("Dashboard Survival: kredit penjualan yang gagal dilaporkan tidak pasti", async (t) => {
+  installCacheFakes(t, {
+    survival: { sukamajuCoins: 0, vehicle: "motor_bebek_sukamaju" },
+  });
+  cacheManager.incrementUserSurvival = async () => false;
+  const route = findRoute(
+    createSurvivalRouter(),
+    "post",
+    "/world/vehicle/sell",
+  );
+  const request = createReqRes();
+  await invokeRoute(route, request.req, request.res);
+  assert.equal(request.getStatus(), 409);
+  assert.equal(request.getJson().code, "TRANSACTION_UNCONFIRMED");
+});
+
+test("pengguna biasa dapat menjelajah Adisha dari API web dengan akun sesi sendiri", async (t) => {
+  const state = installCacheFakes(t, { survival: { currentLocation: "desa_sukamaju" } });
+  const route = findRoute(createSurvivalRouter(), "post", "/world/roam");
+  const params = { targetAreaId: "desa_sukamaju", targetLocationId: "balai_desa" };
+  const request = createReqRes(params);
+  await invokeRoute(route, request.req, request.res);
+  assert.equal(request.getStatus(), 200);
+  assert.equal(request.getJson().success, true);
+  assert.equal(state.survival.currentSubLocation, "balai_desa");
+  assert.ok(state.survival.stamina < 50);
 });

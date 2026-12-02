@@ -15,7 +15,7 @@ module.exports = [
       if (!interaction.member.permissions.has("ManageGuild")) {
         return interaction.reply({
           content:
-            "❌ Maaf, hanya Admin server yang bisa menggunakan tombol setup ini.",
+            `${ui.getEmoji("ui_cross")} Maaf, hanya Admin server yang bisa menggunakan tombol setup ini.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -64,8 +64,8 @@ module.exports = [
 
         // Render container hasil
         const container = buildContainerV2({
-          title: `✅ Preset ${preset.toUpperCase()} Berhasil Diterapkan!`,
-          description: `${description}\n\nTerima kasih! Naura sudah menyesuaikan fitur server sesuai pilihan kakak:\n\n**Status Fitur:**\n- 🌟 Leveling: **${features.leveling ? "ON" : "OFF"}**\n- 💰 Ekonomi: **${features.economy ? "ON" : "OFF"}**\n- 🎵 Musik: **${features.music ? "ON" : "OFF"}**\n\nUntuk pengaturan lebih detail, kakak bisa gunakan \`/setup\`.`,
+          title: `${ui.getEmoji("ui_check")} Preset ${preset.toUpperCase()} Berhasil Diterapkan!`,
+          description: `${description}\n\nTerima kasih! Naura sudah menyesuaikan fitur server sesuai pilihan kakak:\n\n**Status Fitur:**\n- ${ui.getEmoji("ui_glow_star")} Leveling: **${features.leveling ? "ON" : "OFF"}**\n- ${ui.getEmoji("rpg_moneybag")} Ekonomi: **${features.economy ? "ON" : "OFF"}**\n- ${ui.getEmoji("naura_chirping")} Musik: **${features.music ? "ON" : "OFF"}**\n\nUntuk pengaturan lebih detail, kakak bisa gunakan \`/setup\`.`,
           color: "#10B981",
           footerText: ui.getFooter("admin"),
         });
@@ -73,7 +73,7 @@ module.exports = [
         return interaction.update(container);
       } catch (error) {
         return interaction.reply({
-          content: "❌ Terjadi kesalahan saat menyimpan pengaturan preset.",
+          content: `${ui.getEmoji("ui_cross")} Terjadi kesalahan saat menyimpan pengaturan preset.`,
           flags: MessageFlags.Ephemeral,
         });
       }

@@ -9,9 +9,11 @@
  */
 
 const env = require("../../src/config/env");
+const { dashboardAccess: messages } = require("../../assets/language/id.json");
 
 // Discord permission bit untuk MANAGE_GUILD (1 << 5).
 const MANAGE_GUILD = 1n << 5n;
+const ADMINISTRATOR = 1n << 3n;
 
 // Pola validasi Discord Snowflake ID (17-20 digit angka)
 const SNOWFLAKE_REGEX = /^\d{17,20}$/;
@@ -34,7 +36,8 @@ function getOwnerIds() {
  */
 function isOwner(userId) {
   if (!userId) return false;
-  return getOwnerIds().includes(String(userId));
+  return typeof userId === "string" &&
+    SNOWFLAKE_REGEX.test(userId) && getOwnerIds().includes(userId);
 }
 
 /** Apakah request punya sesi login Discord yang sah? */
@@ -68,7 +71,8 @@ function requireLogin(req, res, next) {
 
   return res.status(401).json({
     success: false,
-    error: "Autentikasi akun Discord resmi diperlukan untuk mengakses endpoint ini.",
+    error:
+      "Autentikasi akun Discord resmi diperlukan untuk mengakses endpoint ini.",
   });
 }
 
@@ -83,6 +87,7 @@ function requireApiLogin(req, res, next) {
 
 /** Endpoint khusus owner bot. */
 function requireOwner(req, res, next) {
+  res.set?.("Cache-Control", "private, no-store");
   if (!isLoggedIn(req)) {
     return res.status(401).json({
       success: false,
@@ -112,66 +117,94 @@ function canManageGuild(user, guildId) {
 
   try {
     const perms = BigInt(guild.permissions ?? guild.permissions_new ?? 0);
-    return (perms & MANAGE_GUILD) === MANAGE_GUILD;
+    return (perms & (MANAGE_GUILD | ADMINISTRATOR)) !== 0n;
   } catch {
     return false;
   }
 }
 
-/**
- * Penjaga untuk semua penulisan pengaturan guild.
- *
- * guildId diambil dari body atau query, lalu diverifikasi DI SISI SERVER.
- * Browser tidak pernah dipercaya.
- */
-function requireGuildManager(req, res, next) {
-  const guildId =
-    req.params?.guildId || req.body?.guildId || req.query?.guildId || req.params?.id;
+function getGuildScope(req) {
+  const candidates = [req.params?.guildId ?? req.params?.id, req.body?.guildId, req.query?.guildId]
+    .filter((id) => id !== undefined);
+  const guildId = candidates[0];
+  return candidates.every((id) => id === guildId) ? guildId : null;
+}
 
-  // Dukungan Hybrid Mode: Sandbox / Demo Server dapat diakses tanpa login
-  if (guildId === "sandbox" || guildId === "demo") {
+/** Verifikasi keanggotaan dan izin terbaru untuk pasangan guild dan pengguna. */
+async function guildManagerStatus(client, user, guildId) {
+  const userId = user?.id;
+  if (typeof guildId !== "string" || !SNOWFLAKE_REGEX.test(guildId) ||
+      typeof userId !== "string" || !SNOWFLAKE_REGEX.test(userId)) return 403;
+  if (!Array.isArray(user.guilds) || !user.guilds.some((guild) => guild?.id === guildId)) return 403;
+
+  // Fungsi ini juga dijalankan pada cluster Discord yang memiliki guild target.
+  async function verify(remoteClient, context) {
+    const guild = remoteClient?.guilds?.cache?.get(context.guildId);
+    if (!guild?.members?.fetch) return 503;
+    try {
+      const member = await guild.members.fetch({ user: context.userId, force: true });
+      return member?.id === context.userId && member.guild?.id === context.guildId &&
+        member.permissions?.has(32n) ? 200 : 403;
+    } catch (error) {
+      return error?.code === 10007 ? 403 : 503;
+    }
+  }
+
+  const context = { guildId, userId };
+  try {
+    if (client?.guilds?.cache?.has(guildId)) return await verify(client, context);
+    const sharding = client?.cluster?.broadcastEval ? client.cluster : client?.shard;
+    if (!sharding?.broadcastEval) return 503;
+    const values = await sharding.broadcastEval(verify, { context, timeout: 5000 });
+    const results = Array.isArray(values) ? values : [values];
+    if (results.includes(403)) return 403;
+    return results.includes(200) ? 200 : 503;
+  } catch {
+    return 503;
+  }
+}
+
+function guildAccessError(res, status) {
+  const error = {
+    400: messages.chooseGuild,
+    401: messages.loginRequired,
+    403: messages.noGuildPermission,
+    503: messages.verificationUnavailable,
+  }[status];
+  return res.status(status).json({ success: false, error });
+}
+
+async function authorizeGuild(req, res, next, allowLegacy = false) {
+  res.set?.("Cache-Control", "private, no-store");
+  if (!allowLegacy && !isLoggedIn(req)) return guildAccessError(res, 401);
+  const guildId = getGuildScope(req);
+  if (allowLegacy && (guildId === "sandbox" || guildId === "demo")) {
     req.guildId = "sandbox";
     req.isSandbox = true;
     return next();
   }
-
-  if (!isLoggedIn(req)) {
-    return res.status(401).json({
-      success: false,
-      error: "Kamu belum login ya. Masuk dulu lewat Discord.",
-    });
+  if (!isLoggedIn(req)) return guildAccessError(res, 401);
+  if (guildId == null || guildId === "current") return guildAccessError(res, 400);
+  if (typeof guildId !== "string" || !SNOWFLAKE_REGEX.test(guildId)) {
+    return res.status(400).json({ success: false, error: messages.invalidGuildId });
   }
+  if (allowLegacy && !canManageGuild(req.user, guildId)) return guildAccessError(res, 403);
 
-  if (!guildId) {
-    return res
-      .status(400)
-      .json({ success: false, error: "Guild ID belum dikirim." });
+  if (!(allowLegacy && isOwner(req.user.id))) {
+    const status = await guildManagerStatus(req.app?.locals?.discordClient, req.user, guildId);
+    if (status !== 200) return guildAccessError(res, status);
   }
-
-  if (guildId === "current") {
-    return res.status(400).json({
-      success: false,
-      error: "Pilih server yang dikelola sebelum menjalankan aksi dashboard.",
-    });
-  }
-
-  if (!SNOWFLAKE_REGEX.test(String(guildId))) {
-    return res.status(400).json({
-      success: false,
-      error: "Format Guild ID tidak valid. ID Discord harus berupa 17-20 digit numerik.",
-    });
-  }
-
-  if (!canManageGuild(req.user, guildId)) {
-    return res.status(403).json({
-      success: false,
-      error: "Kamu tidak punya izin Kelola Server di server itu.",
-    });
-  }
-
-  req.guildId = String(guildId);
+  req.guildId = guildId;
   req.isSandbox = false;
   return next();
+}
+
+function requireGuildManager(req, res, next) {
+  return authorizeGuild(req, res, next, true);
+}
+
+function requireLiveGuildManager(req, res, next) {
+  return authorizeGuild(req, res, next);
 }
 
 /**
@@ -218,7 +251,8 @@ function requireSelfOrOwner(req, res, next) {
     ) {
       return res.status(403).json({
         success: false,
-        error: "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
+        error:
+          "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
       });
     }
 
@@ -235,7 +269,8 @@ function requireSelfOrOwner(req, res, next) {
     ) {
       return res.status(403).json({
         success: false,
-        error: "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
+        error:
+          "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
       });
     }
   } else {
@@ -243,13 +278,17 @@ function requireSelfOrOwner(req, res, next) {
     if (String(targetId) !== String(req.user.id) && !isOwner(req.user.id)) {
       return res.status(403).json({
         success: false,
-        error: "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
+        error:
+          "Akses ditolak: Kamu hanya boleh melihat atau mengubah datamu sendiri.",
       });
     }
   }
 
   const targetUserIdStr = String(targetId);
-  if (targetUserIdStr !== "demo_user" && !SNOWFLAKE_REGEX.test(targetUserIdStr)) {
+  if (
+    targetUserIdStr !== "demo_user" &&
+    !SNOWFLAKE_REGEX.test(targetUserIdStr)
+  ) {
     return res.status(400).json({
       success: false,
       error: "User ID tidak valid. Format Snowflake Discord diperlukan.",
@@ -270,5 +309,9 @@ module.exports = {
   requireApiLogin,
   requireOwner,
   requireGuildManager,
+  requireLiveGuildManager,
+  getGuildScope,
+  guildManagerStatus,
+  guildAccessError,
   requireSelfOrOwner,
 };

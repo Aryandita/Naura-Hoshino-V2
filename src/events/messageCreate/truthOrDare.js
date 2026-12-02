@@ -37,17 +37,25 @@ function choiceRow(playerId) {
       .setCustomId(`tod_chan_truth_${playerId}`)
       .setLabel("Truth")
       .setStyle(ButtonStyle.Success)
-      .setEmoji(ui.getEmoji("read") || "\uD83D\uDCDD"),
+      .setEmoji(
+        ui.parseEmoji(
+          ui.getEmoji("ui_notes") || ui.getEmoji("naura_read") || "\uD83D\uDCDD",
+        ),
+      ),
     new ButtonBuilder()
       .setCustomId(`tod_chan_dare_${playerId}`)
       .setLabel("Dare")
       .setStyle(ButtonStyle.Danger)
-      .setEmoji(ui.getEmoji("hmph") || "\uD83D\uDE08"),
+      .setEmoji(
+        ui.parseEmoji(
+          ui.getEmoji("arcade_dare") || ui.getEmoji("naura_hmph") || "\uD83D\uDE08",
+        ),
+      ),
     new ButtonBuilder()
       .setCustomId(`tod_chan_spin_${playerId}`)
       .setLabel("Spin")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji(ui.getEmoji("chirping") || "\uD83D\uDD04"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("chirping") || "\uD83D\uDD04")),
   );
 }
 
@@ -80,7 +88,7 @@ module.exports = async function handleTruthOrDare(message, client, ctx) {
   collector.on("collect", async (i) => {
     if (i.user.id !== currentPlayerId) {
       return i.reply({
-        content: `${ui.getEmoji("akward") || "\u274C"} Tombol ini punya <@${currentPlayerId}>, yaa. Sabar sebentar!`,
+        content: `${ui.getExpressionEmoji("awkward") || ui.getEmoji("ui_cross") || "\u274C"} Tombol ini punya <@${currentPlayerId}>, yaa. Sabar sebentar!`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -136,7 +144,7 @@ module.exports = async function handleTruthOrDare(message, client, ctx) {
 
       const spun = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFC0CB",
-        title: `${ui.getEmoji("shocked") || "🔄"} Botolnya berhenti!`,
+        title: `${ui.getExpressionEmoji("shocked") || "🔄"} Botolnya berhenti!`,
         description: `Waah, botolnya nunjuk <@${currentPlayerId}>!\n\nSekarang giliran kamu pilih **Truth** atau **Dare**, yaa!`,
         headerIconURL: chosen.displayAvatarURL(),
         buttonsRow: choiceRow(currentPlayerId),
@@ -149,8 +157,8 @@ module.exports = async function handleTruthOrDare(message, client, ctx) {
     const isTruth = i.customId.startsWith("tod_chan_truth_");
     const label = isTruth ? "Truth" : "Dare";
     const labelEmoji = isTruth
-      ? ui.getEmoji("read") || "📝"
-      : ui.getEmoji("hmph") || "😈";
+      ? ui.getEmoji("ui_notes") || ui.getEmoji("naura_read") || "📝"
+      : ui.getEmoji("arcade_dare") || ui.getEmoji("naura_hmph") || "😈";
 
     const thinking = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFC0CB",

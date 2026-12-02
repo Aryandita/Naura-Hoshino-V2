@@ -47,17 +47,17 @@ module.exports = [
           new ButtonBuilder()
             .setCustomId(`roleshop_buy_${roleId}_nsf`)
             .setLabel(`Bayar pakai NSF (${item.prices.nsf})`)
-            .setEmoji("💠")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_gem")))
             .setStyle(ButtonStyle.Primary),
           new ButtonBuilder()
             .setCustomId(`roleshop_buy_${roleId}_coin`)
             .setLabel(`Bayar pakai Coin (${item.prices.coin})`)
-            .setEmoji("🪙")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("eco_cash")))
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId(`roleshop_buy_${roleId}_coupon`)
             .setLabel(`Bayar pakai Coupon (${item.prices.coupon})`)
-            .setEmoji("🎫")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("mod_ticket")))
             .setStyle(ButtonStyle.Success),
         );
 
@@ -97,7 +97,7 @@ module.exports = [
 
       if (balance < price) {
         return interaction.reply({
-          content: `${ui.getEmoji("cross") || "❌"} Saldo **${currencyName}** kamu tidak cukup! (Butuh: ${price})`,
+          content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Saldo **${currencyName}** kamu tidak cukup! (Butuh: ${price})`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -107,7 +107,7 @@ module.exports = [
         await interaction.member.roles.add(roleObj);
       } catch (err) {
         return interaction.reply({
-          content: `${ui.getEmoji("cross") || "❌"} Gagal memberikan role. Pastikan bot memiliki izin Manage Roles dan posisi role bot berada di atas role **${roleObj.name}**!`,
+          content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Gagal memberikan role. Pastikan bot memiliki izin Manage Roles dan posisi role bot berada di atas role **${roleObj.name}**!`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -126,7 +126,7 @@ module.exports = [
         // Rollback pemberian role jika pemotongan saldo gagal
         await interaction.member.roles.remove(roleObj).catch(() => {});
         return interaction.reply({
-          content: `${ui.getEmoji("cross") || "❌"} Saldo **${currencyName}** kamu tidak mencukupi saat proses transaksi!`,
+          content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Saldo **${currencyName}** kamu tidak mencukupi saat proses transaksi!`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -142,7 +142,7 @@ module.exports = [
 
       const successPayload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#22C55E",
-        title: "🎉 Pembelian Berhasil!",
+        title: `${ui.getEmoji("ui_party")} Pembelian Berhasil!`,
         description: `Kamu telah berhasil menyewa role **${roleObj.name}** selama **${item.days} Hari**.\nRole akan dicabut otomatis pada <t:${Math.floor(expiresAt.getTime() / 1000)}:f>.`,
         footerText: ui.getFooter("core"),
       });

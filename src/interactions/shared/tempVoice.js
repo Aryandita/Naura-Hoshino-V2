@@ -12,6 +12,7 @@ const UserProfile = require("../../models/UserProfile");
 const tempVoiceRegistry = require("../../managers/tempVoiceRegistry");
 const { logger } = require("../../managers/logger");
 const env = require("../../config/env");
+const ui = require("../../config/ui");
 
 /**
  * Pemeriksaan kepemilikan berbasis nama channel.
@@ -100,7 +101,7 @@ async function resolveVoiceContext(interaction) {
 }
 
 const PREMIUM_ONLY = (feature) =>
-  `\ud83d\udc51 **Fitur Eksklusif!** ${feature} hanya untuk pengguna Premium.`;
+  `${ui.getEmoji("ui_crown")} **Fitur Eksklusif!** ${feature} hanya untuk pengguna Premium.`;
 
 module.exports = {
   resolveVoiceContext,

@@ -1,9 +1,15 @@
 ﻿"use strict";
-const { test, describe, beforeEach } = require("node:test");
+const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const arcade = require("../plugin/arcade/arcade");
 const ArcadeEngine = require("../src/arcade/arcadeEngine");
-const { cid, genGameId, parseCid, rewardOnce, makeFilter } = require("../src/arcade/arcadeSession");
+const {
+  cid,
+  genGameId,
+  parseCid,
+  rewardOnce,
+  makeFilter,
+} = require("../src/arcade/arcadeSession");
 
 describe("Arcade game loop coverage (win/lose/timeout/other-user)", () => {
   test("GAME_CONFIG equals ALL_GAMES keys", () => {
@@ -20,15 +26,28 @@ describe("Arcade game loop coverage (win/lose/timeout/other-user)", () => {
   });
   test("tictactoe: board win checker (X win, O win, DRAW, ongoing)", () => {
     const checkWin = (b) => {
-      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-      for (const w of wins) if (b[w[0]] === b[w[1]] && b[w[1]] === b[w[2]]) return b[w[0]];
+      const wins = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+      ];
+      for (const w of wins)
+        if (b[w[0]] === b[w[1]] && b[w[1]] === b[w[2]]) return b[w[0]];
       if (b.every((c) => c === "X" || c === "O")) return "DRAW";
       return null;
     };
-    assert.equal(checkWin(["X","X","X",1,1,1,1,1,1]), "X");
-    assert.equal(checkWin(["O","O","O",1,1,1,1,1,1]), "O");
-    assert.equal(checkWin(["X","O","X","O","X","O","O","X","O"]), "DRAW");
-    assert.equal(checkWin([0,1,2,3,4,5,6,7,8]), null);
+    assert.equal(checkWin(["X", "X", "X", 1, 1, 1, 1, 1, 1]), "X");
+    assert.equal(checkWin(["O", "O", "O", 1, 1, 1, 1, 1, 1]), "O");
+    assert.equal(
+      checkWin(["X", "O", "X", "O", "X", "O", "O", "X", "O"]),
+      "DRAW",
+    );
+    assert.equal(checkWin([0, 1, 2, 3, 4, 5, 6, 7, 8]), null);
   });
   test("trivia/wordle/hangman/memory/minesweeper/math/tebakkata/tebakgambar/tts edu banks non-empty", () => {
     const shared = require("../plugin/arcade/helpers/minigameShared");
@@ -55,8 +74,14 @@ describe("Arcade game loop coverage (win/lose/timeout/other-user)", () => {
   test("collector filter rejects other user (double-click / other user)", () => {
     const gid = genGameId("rps", "777");
     const f = makeFilter(gid, "777");
-    assert.equal(f({ customId: cid(gid, "rps_batu"), user: { id: "777" } }), true);
-    assert.equal(f({ customId: cid(gid, "rps_batu"), user: { id: "888" } }), false);
+    assert.equal(
+      f({ customId: cid(gid, "rps_batu"), user: { id: "777" } }),
+      true,
+    );
+    assert.equal(
+      f({ customId: cid(gid, "rps_batu"), user: { id: "888" } }),
+      false,
+    );
   });
   test("all subcommand modules export execute", async () => {
     for (const [key] of Object.entries(arcade.ALL_GAMES)) {

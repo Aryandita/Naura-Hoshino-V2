@@ -4,9 +4,48 @@ const { logger } = require("../../managers/logger");
 const ui = require("../../config/ui");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const { cleanSongTitle } = require("../../canvas/artworkResolver");
-const { lavalinkClusterManager } = require("../../managers/lavalinkClusterManager");
+const {
+  lavalinkClusterManager,
+} = require("../../managers/lavalinkClusterManager");
+
+function selectMatchingTrack(original, candidates) {
+  const words = (value) =>
+    String(value || "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  const expected = words(cleanSongTitle(original?.info?.title || ""));
+  if (!expected.length) return null;
+  const author = words(
+    String(original?.info?.author || "").replace(/ - Topic$/i, ""),
+  );
+  return (
+    candidates.find((candidate) => {
+      const title = new Set(
+        words(cleanSongTitle(candidate?.info?.title || "")),
+      );
+      const actual = new Set([...title, ...words(candidate?.info?.author)]);
+      const titleMatches =
+        expected.filter((word) => actual.has(word)).length / expected.length >=
+        0.8;
+      const authorMatches =
+        !author.length || author.some((word) => actual.has(word));
+      const originalLength = Number(original?.info?.length || 0);
+      const candidateLength = Number(candidate?.info?.length || 0);
+      const durationMatches =
+        !originalLength ||
+        !candidateLength ||
+        Math.abs(originalLength - candidateLength) <=
+          Math.max(30000, originalLength * 0.2);
+      return titleMatches && authorMatches && durationMatches;
+    }) || null
+  );
+}
 
 module.exports = {
+  selectMatchingTrack,
   async execute(manager, player, track, error) {
     const trackTitle = track?.info?.title || "Lagu tidak diketahui";
     const errorMessage =
@@ -15,18 +54,18 @@ module.exports = {
       error?.error ||
       (typeof error === "string" ? error : "Lavalink gagal memutar stream");
 
-    const isBotDetection =
+    const isSourceFailure =
       /sign in|confirm you.re not a bot|bot detection|video unavailable|this video is unavailable|requires login|All clients failed to load the item/i.test(
         errorMessage,
       );
 
-    if (isBotDetection) {
+    if (isSourceFailure) {
       const compactError = String(errorMessage)
         .split(/\r?\n/)[0]
         .trim()
         .slice(0, 240);
       logger.info(
-        `[trackError] YouTube menolak stream [${trackTitle}] (${compactError}). Fallback SoundCloud dijalankan.`,
+        `[trackError] Sumber stream gagal [${trackTitle}] (${compactError}). Mencoba fallback SoundCloud.`,
       );
     } else {
       logger.error(
@@ -34,8 +73,7 @@ module.exports = {
       );
     }
 
-    // Berikan penalti pada node yang gagal memutar stream agar node sehat diprioritaskan
-    if (player?.node) {
+    if (!isSourceFailure && player?.node) {
       player.node.penalties = (Number(player.node.penalties) || 0) + 500;
       if (player.node.name && lavalinkClusterManager?.recordFailure) {
         lavalinkClusterManager.recordFailure(player.node.name, errorMessage);
@@ -54,7 +92,12 @@ module.exports = {
     }
 
     // Coba pemulihan otomatis lintas sumber & lintas node bila lagu gagal diputar (misal limitasi YouTube / node 1.18.1)
-    if (track && !track.isTTS && !track._fallbackAttempted && !player.destroyed) {
+    if (
+      track &&
+      !track.isTTS &&
+      !track._fallbackAttempted &&
+      !player.destroyed
+    ) {
       track._fallbackAttempted = true;
       player.isRecoveringTrack = true;
 
@@ -84,15 +127,14 @@ module.exports = {
         );
 
         const requester = track.info?.requester || manager.client.user;
-        const fallbackQueries = [
-          `scsearch:${queryTerm}`,
-          `spsearch:${queryTerm}`,
-        ];
+        const fallbackQueries = [`scsearch:${queryTerm}`];
         if (queryTerm !== rawTitle && rawTitle) {
           fallbackQueries.push(`scsearch:${rawTitle}`);
         }
+        fallbackQueries.push(`spsearch:${queryTerm}`);
 
         let fallbackRes = null;
+        let fallbackTrack = null;
         for (const fbQuery of fallbackQueries) {
           try {
             const candidateRes = await manager.poru.resolve({
@@ -103,16 +145,25 @@ module.exports = {
               candidateRes &&
               Array.isArray(candidateRes.tracks) &&
               candidateRes.tracks.length > 0 &&
-              !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(candidateRes.loadType)
+              !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(
+                candidateRes.loadType,
+              )
             ) {
-              fallbackRes = candidateRes;
-              break;
+              fallbackTrack = selectMatchingTrack(track, candidateRes.tracks);
+              if (fallbackTrack) {
+                fallbackRes = candidateRes;
+                break;
+              }
             }
           } catch (_) {}
         }
 
         // Jika SoundCloud/Spotify tidak menemukan hasil, coba ytsearch di node sehat selain node yang gagal
-        if (!fallbackRes || !Array.isArray(fallbackRes.tracks) || fallbackRes.tracks.length === 0) {
+        if (
+          !fallbackRes ||
+          !Array.isArray(fallbackRes.tracks) ||
+          fallbackRes.tracks.length === 0
+        ) {
           const altNodes = [...(manager.poru.nodes?.values?.() || [])].filter(
             (n) =>
               Boolean(n.isConnected ?? n.connected) &&
@@ -129,21 +180,21 @@ module.exports = {
                 altRes &&
                 Array.isArray(altRes.tracks) &&
                 altRes.tracks.length > 0 &&
-                !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(altRes.loadType)
+                !["error", "empty", "LOAD_FAILED", "NO_MATCHES"].includes(
+                  altRes.loadType,
+                )
               ) {
-                fallbackRes = altRes;
-                break;
+                fallbackTrack = selectMatchingTrack(track, altRes.tracks);
+                if (fallbackTrack) {
+                  fallbackRes = altRes;
+                  break;
+                }
               }
             } catch (_) {}
           }
         }
 
-        if (
-          fallbackRes &&
-          Array.isArray(fallbackRes.tracks) &&
-          fallbackRes.tracks.length > 0
-        ) {
-          const fallbackTrack = fallbackRes.tracks[0];
+        if (fallbackTrack) {
           fallbackTrack._fallbackAttempted = true;
           fallbackTrack._forceNodeSwitch = true;
           fallbackTrack.info.originalSource =
@@ -151,8 +202,10 @@ module.exports = {
           fallbackTrack.info.requester = requester;
 
           if (track.info?.skipDj) fallbackTrack.info.skipDj = true;
-          if (track.ttsMessageId) fallbackTrack.ttsMessageId = track.ttsMessageId;
-          if (track.info?.ttsMessageId) fallbackTrack.info.ttsMessageId = track.info.ttsMessageId;
+          if (track.ttsMessageId)
+            fallbackTrack.ttsMessageId = track.ttsMessageId;
+          if (track.info?.ttsMessageId)
+            fallbackTrack.info.ttsMessageId = track.info.ttsMessageId;
 
           const targetNodeName =
             fallbackTrack._resolvedNodeName ||
@@ -166,7 +219,9 @@ module.exports = {
             targetNodeName !== failedNodeName &&
             typeof manager.switchPlayerNode === "function"
           ) {
-            await manager.switchPlayerNode(player, targetNodeName).catch(() => {});
+            await manager
+              .switchPlayerNode(player, targetNodeName)
+              .catch(() => {});
           }
 
           player.queue.unshift(fallbackTrack);
@@ -175,9 +230,7 @@ module.exports = {
 
           await player.play();
 
-          const channel = manager.client.channels.cache.get(
-            player.textChannel,
-          );
+          const channel = manager.client.channels.cache.get(player.textChannel);
           if (channel) {
             const noticePayload = buildContainerV2({
               accentColorHex: "#FF7700",
@@ -213,8 +266,8 @@ module.exports = {
           authorName: "Naura Music Guard",
           title: `${ui.getEmoji("cross") || "⚠️"} Gagal Memutar Lagu`,
           description: (() => {
-            if (isBotDetection) {
-              return `Maaf ya, Naura tidak dapat memutar **${trackTitle}** karena YouTube mendeteksi akses otomatis.\n\n💡 **Solusi:** Gunakan prefix \`sc:\` untuk mencari via SoundCloud, atau gunakan link Spotify langsung.`;
+            if (isSourceFailure) {
+              return `Maaf ya, Naura tidak dapat memutar **${trackTitle}** karena sumber YouTube tidak berhasil memuat audio.\n\n💡 **Solusi:** Gunakan prefix \`sc:\` untuk mencari via SoundCloud, atau gunakan link Spotify langsung.`;
             }
             return `Maaf ya, Naura tidak dapat memutar **${trackTitle}** karena sumber audio tidak merespons atau dibatasi.\n\n> *Detail:* \`${errorMessage}\``;
           })(),

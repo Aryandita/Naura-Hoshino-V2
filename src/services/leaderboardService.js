@@ -4,7 +4,7 @@
  * @module leaderboardService
  * @description Layanan papan peringkat global dengan Redis Sorted Sets untuk performa O(log N).
  * Menyediakan sistem peringkat terpaginasi untuk berbagai kategori ekonomi dan gameplay.
- * 
+ *
  * Fitur Utama:
  * - 7 kategori peringkat (Wallet, Bank, Fragments, Level, Survival, Card ELO, Reputation)
  * - Redis Sorted Sets untuk ranking O(1) dan pagination O(log N + M)
@@ -13,13 +13,12 @@
  * - Format skor lokal Indonesia (toLocaleString)
  * - Medal emoji untuk top 3
  * - Real-time score update via ZADD
- * 
+ *
  * Arsitektur:
  * - Dual-layer: Redis primary + Database fallback
  * - Sorted Set key pattern: leaderboard:zset:{categoryId}
  * - Graceful degradation saat Redis offline
  */
-
 
 const UserProfile = require("../models/UserProfile");
 const UserSurvival = require("../models/UserSurvival");
@@ -36,8 +35,9 @@ const LEADERBOARD_CATEGORIES = [
     emoji: "💰",
     description: "Peringkat koin aktif di dompet pemain",
     model: "UserProfile",
-    order: [["economy_wallet", "DESC"]],
-    formatScore: (row) => `${(row.economy_wallet || 0).toLocaleString("id-ID")} NC`,
+    order: [["pratamaDollars", "DESC"]],
+    formatScore: (row) =>
+      `${(row.pratamaDollars ?? row.economy_wallet ?? 0).toLocaleString("id-ID")} NC`,
   },
   {
     id: "bank",
@@ -46,7 +46,8 @@ const LEADERBOARD_CATEGORIES = [
     description: "Peringkat saldo tersimpan di bank",
     model: "UserProfile",
     order: [["economy_bank", "DESC"]],
-    formatScore: (row) => `${(row.economy_bank || 0).toLocaleString("id-ID")} NC`,
+    formatScore: (row) =>
+      `${(row.economy_bank || 0).toLocaleString("id-ID")} NC`,
   },
   {
     id: "fragments",
@@ -54,8 +55,9 @@ const LEADERBOARD_CATEGORIES = [
     emoji: "⭐",
     description: "Peringkat mata uang survival Naura Wilds",
     model: "UserSurvival",
-    order: [["starFragments", "DESC"]],
-    formatScore: (row) => `${(row.starFragments || 0).toLocaleString("id-ID")} NSF`,
+    order: [["sukamajuCoins", "DESC"]],
+    formatScore: (row) =>
+      `${(row.sukamajuCoins ?? row.starFragments ?? 0).toLocaleString("id-ID")} NSF`,
   },
   {
     id: "level",
@@ -67,7 +69,8 @@ const LEADERBOARD_CATEGORIES = [
       ["leveling_level", "DESC"],
       ["leveling_xp", "DESC"],
     ],
-    formatScore: (row) => `Lv. ${row.leveling_level || 1} (${(row.leveling_xp || 0).toLocaleString("id-ID")} XP)`,
+    formatScore: (row) =>
+      `Lv. ${row.leveling_level || 1} (${(row.leveling_xp || 0).toLocaleString("id-ID")} XP)`,
   },
   {
     id: "survival_level",
@@ -79,7 +82,8 @@ const LEADERBOARD_CATEGORIES = [
       ["survival_level", "DESC"],
       ["survival_xp", "DESC"],
     ],
-    formatScore: (row) => `Lv. ${row.survival_level || 1} (${(row.survival_xp || 0).toLocaleString("id-ID")} EXP)`,
+    formatScore: (row) =>
+      `Lv. ${row.survival_level || 1} (${(row.survival_xp || 0).toLocaleString("id-ID")} EXP)`,
   },
   {
     id: "card_elo",
@@ -88,7 +92,8 @@ const LEADERBOARD_CATEGORIES = [
     description: "Peringkat kecakapan bertarung kartu",
     model: "UserCardDeck",
     order: [["eloRating", "DESC"]],
-    formatScore: (row) => `${row.eloRating || 1000} ELO (${row.wins || 0} Menang)`,
+    formatScore: (row) =>
+      `${row.eloRating || 1000} ELO (${row.wins || 0} Menang)`,
   },
   {
     id: "reputation",
@@ -97,7 +102,8 @@ const LEADERBOARD_CATEGORIES = [
     description: "Peringkat kehormatan & apresiasi komunitas",
     model: "UserProfile",
     order: [["reputation", "DESC"]],
-    formatScore: (row) => `${(row.reputation || 0).toLocaleString("id-ID")} Rep`,
+    formatScore: (row) =>
+      `${(row.reputation || 0).toLocaleString("id-ID")} Rep`,
   },
 ];
 
@@ -108,7 +114,10 @@ const LEADERBOARD_CATEGORIES = [
  */
 function getCategoryConfig(categoryId) {
   const normalized = (categoryId || "wallet").toLowerCase();
-  return LEADERBOARD_CATEGORIES.find((c) => c.id === normalized) || LEADERBOARD_CATEGORIES[0];
+  return (
+    LEADERBOARD_CATEGORIES.find((c) => c.id === normalized) ||
+    LEADERBOARD_CATEGORIES[0]
+  );
 }
 
 /**
@@ -119,9 +128,11 @@ function getCategoryConfig(categoryId) {
  * @returns {Promise<{category: object, page: number, totalPages: number, totalCount: number, items: Array}>}
  */
 function extractNumericScore(config, row) {
-  if (config.id === "wallet") return Number(row.economy_wallet) || 0;
+  if (config.id === "wallet")
+    return Number(row.pratamaDollars ?? row.economy_wallet) || 0;
   if (config.id === "bank") return Number(row.economy_bank) || 0;
-  if (config.id === "fragments") return Number(row.starFragments) || 0;
+  if (config.id === "fragments")
+    return Number(row.sukamajuCoins ?? row.starFragments) || 0;
   if (config.id === "level") return Number(row.leveling_xp) || 0;
   if (config.id === "survival_level") return Number(row.survival_xp) || 0;
   if (config.id === "card_elo") return Number(row.eloRating) || 1000;
@@ -163,7 +174,11 @@ async function getUserRank(categoryId, userId) {
  * @param {number} pageSize - Jumlah entri per halaman.
  * @returns {Promise<{category: object, page: number, totalPages: number, totalCount: number, items: Array}>}
  */
-async function fetchLeaderboard(categoryId = "wallet", page = 1, pageSize = 10) {
+async function fetchLeaderboard(
+  categoryId = "wallet",
+  page = 1,
+  pageSize = 10,
+) {
   const config = getCategoryConfig(categoryId);
   const safePage = Math.max(1, parseInt(page, 10) || 1);
   const safePageSize = Math.min(25, Math.max(1, parseInt(pageSize, 10) || 10));
@@ -283,8 +298,17 @@ async function fetchLeaderboard(categoryId = "wallet", page = 1, pageSize = 10) 
  * @param {import('discord.js').Client} [client]
  * @returns {Promise<object>}
  */
-async function renderLeaderboardPayload(categoryId = "wallet", page = 1, client = null) {
-  const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require("discord.js");
+async function renderLeaderboardPayload(
+  categoryId = "wallet",
+  page = 1,
+  client = null,
+) {
+  const {
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+    StringSelectMenuBuilder,
+  } = require("discord.js");
   const { buildContainerV2 } = require("../utils/NauraContainerBuilder");
   const ui = require("../config/ui");
 
@@ -303,7 +327,9 @@ async function renderLeaderboardPayload(categoryId = "wallet", page = 1, client 
 
   let descriptionLines = [];
   if (items.length === 0) {
-    descriptionLines.push("*Belum ada petualang yang tercatat dalam kategori ini.*");
+    descriptionLines.push(
+      "*Belum ada petualang yang tercatat dalam kategori ini.*",
+    );
   } else {
     descriptionLines = items.map((item) => {
       const userMention = `<@${item.userId}>`;
@@ -312,7 +338,9 @@ async function renderLeaderboardPayload(categoryId = "wallet", page = 1, client 
   }
 
   descriptionLines.push("");
-  descriptionLines.push(`-# Menampilkan ${items.length} dari total ${totalCount} petualang terdaftar.`);
+  descriptionLines.push(
+    `-# Menampilkan ${items.length} dari total ${totalCount} petualang terdaftar.`,
+  );
 
   // Dropdown Select Menu Kategori
   const selectMenu = new StringSelectMenuBuilder()

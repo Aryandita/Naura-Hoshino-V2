@@ -1,29 +1,165 @@
 "use strict";
 
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
+const env = require("../config/env");
 const { logger } = require("./logger");
 
-const BACKUP_DIR = path.join(__dirname, "../../backups");
+const DEFAULT_BACKUP_DIR = path.join(__dirname, "../../backups");
+const ENCRYPTED_BACKUP_MAGIC = Buffer.from("NHBKP1", "utf8");
+const PBKDF2_ITERATIONS = 210000;
+const SALT_BYTES = 16;
+const IV_BYTES = 12;
+const AUTH_TAG_BYTES = 16;
+const KEY_BYTES = 32;
 
-async function cleanOldBackups() {
-  try {
-    if (!fs.existsSync(BACKUP_DIR)) return;
-    const files = fs.readdirSync(BACKUP_DIR);
-    const now = Date.now();
-    const MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 hari
-
-    files.forEach((file) => {
-      const filePath = path.join(BACKUP_DIR, file);
-      const stats = fs.statSync(filePath);
-      if (now - stats.mtime.getTime() > MAX_AGE) {
-        fs.unlinkSync(filePath);
-        logger.info(`[BACKUP] Menghapus cadangan lama: ${file}`);
-      }
-    });
-  } catch (err) {
-    logger.error("[BACKUP] Gagal membersihkan cadangan lama:", err);
+function resolveBackupDir(customDir) {
+  const configured = customDir || env.BACKUP_OUTPUT_DIR;
+  if (configured && String(configured).trim()) {
+    return path.resolve(String(configured).trim());
   }
+  return DEFAULT_BACKUP_DIR;
+}
+
+/**
+ * Mengenkripsi buffer cadangan secara portabel lintas mesin (tanpa ketergantungan DPAPI Windows)
+ * menggunakan kompresi Gzip + PBKDF2-HMAC-SHA256 (210.000 iterasi) + AES-256-GCM.
+ *
+ * Format biner: [6B Magic "NHBKP1"][16B Salt][12B IV][16B AuthTag][Ciphertext]
+ *
+ * @param {Buffer|string} plainInput
+ * @param {string} passphrase
+ * @returns {Buffer}
+ */
+function encryptBackupBuffer(plainInput, passphrase) {
+  const secret = String(passphrase || "").trim();
+  if (secret.length < 12) {
+    throw new Error(
+      "BACKUP_PASSPHRASE minimal harus 12 karakter untuk enkripsi portabel.",
+    );
+  }
+
+  const rawBuffer = Buffer.isBuffer(plainInput)
+    ? plainInput
+    : Buffer.from(String(plainInput), "utf8");
+  const compressed = zlib.gzipSync(rawBuffer, {
+    level: zlib.constants.Z_BEST_COMPRESSION,
+  });
+  const salt = crypto.randomBytes(SALT_BYTES);
+  const iv = crypto.randomBytes(IV_BYTES);
+  const key = crypto.pbkdf2Sync(
+    secret,
+    salt,
+    PBKDF2_ITERATIONS,
+    KEY_BYTES,
+    "sha256",
+  );
+
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+
+  return Buffer.concat([ENCRYPTED_BACKUP_MAGIC, salt, iv, authTag, encrypted]);
+}
+
+/**
+ * Mendekripsi buffer cadangan portabel yang dienkripsi oleh encryptBackupBuffer.
+ *
+ * @param {Buffer} encryptedBuffer
+ * @param {string} passphrase
+ * @returns {Buffer}
+ */
+function decryptBackupBuffer(encryptedBuffer, passphrase) {
+  const secret = String(passphrase || "").trim();
+  if (!secret) {
+    throw new Error("BACKUP_PASSPHRASE diperlukan untuk mendekripsi cadangan.");
+  }
+  const buf = Buffer.isBuffer(encryptedBuffer)
+    ? encryptedBuffer
+    : Buffer.from(encryptedBuffer);
+
+  const headerSize =
+    ENCRYPTED_BACKUP_MAGIC.length + SALT_BYTES + IV_BYTES + AUTH_TAG_BYTES;
+  if (buf.length <= headerSize) {
+    throw new Error(
+      "Format berkas cadangan terenkripsi tidak valid atau terpotong.",
+    );
+  }
+
+  const magic = buf.subarray(0, ENCRYPTED_BACKUP_MAGIC.length);
+  if (!magic.equals(ENCRYPTED_BACKUP_MAGIC)) {
+    throw new Error(
+      "Header magic berkas cadangan tidak dikenali (bukan NHBKP1).",
+    );
+  }
+
+  let offset = ENCRYPTED_BACKUP_MAGIC.length;
+  const salt = buf.subarray(offset, offset + SALT_BYTES);
+  offset += SALT_BYTES;
+  const iv = buf.subarray(offset, offset + IV_BYTES);
+  offset += IV_BYTES;
+  const authTag = buf.subarray(offset, offset + AUTH_TAG_BYTES);
+  offset += AUTH_TAG_BYTES;
+  const ciphertext = buf.subarray(offset);
+
+  const key = crypto.pbkdf2Sync(
+    secret,
+    salt,
+    PBKDF2_ITERATIONS,
+    KEY_BYTES,
+    "sha256",
+  );
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAuthTag(authTag);
+
+  const compressed = Buffer.concat([
+    decipher.update(ciphertext),
+    decipher.final(),
+  ]);
+  return zlib.gunzipSync(compressed);
+}
+
+function writeBackupArtifact(
+  filePath,
+  rawContent,
+  passphrase = env.BACKUP_PASSPHRASE,
+) {
+  const secret = String(passphrase || "").trim();
+  if (secret) {
+    const encryptedPath = filePath.endsWith(".enc")
+      ? filePath
+      : `${filePath}.enc`;
+    const payload = encryptBackupBuffer(rawContent, secret);
+    fs.writeFileSync(encryptedPath, payload, { flag: "wx" });
+    return encryptedPath;
+  }
+  fs.writeFileSync(filePath, rawContent, { flag: "wx" });
+  return filePath;
+}
+
+function readBackupArtifact(filePath, passphrase = env.BACKUP_PASSPHRASE) {
+  const raw = fs.readFileSync(filePath);
+  if (
+    filePath.endsWith(".enc") ||
+    (raw.length > ENCRYPTED_BACKUP_MAGIC.length &&
+      raw
+        .subarray(0, ENCRYPTED_BACKUP_MAGIC.length)
+        .equals(ENCRYPTED_BACKUP_MAGIC))
+  ) {
+    return decryptBackupBuffer(raw, passphrase);
+  }
+  return raw;
+}
+
+const BACKUP_DIR = resolveBackupDir();
+
+async function cleanOldBackups(backupDir = BACKUP_DIR) {
+  // Nama berkas saja tidak membuktikan kepemilikan; simpan sampai ada
+  // manifest retensi yang dapat diverifikasi dan backup pengganti yang valid.
+  logger.warn(`[BACKUP] Retensi otomatis dinonaktifkan untuk ${backupDir}.`);
+  return { deleted: 0 };
 }
 
 async function backupPostgres(sequelize, dateStr, createdFiles) {
@@ -46,20 +182,32 @@ async function backupPostgres(sequelize, dateStr, createdFiles) {
 
       try {
         const rows = await sequelize.query(
-          `SELECT * FROM "${tableName}" LIMIT 5000`,
+          `SELECT * FROM "${tableName.replace(/"/g, '""')}" LIMIT 5001`,
           { type: sequelize.QueryTypes.SELECT },
         );
+        if (rows.length > 5000)
+          throw new Error(
+            `Tabel ${tableName} melebihi batas ekspor 5000 baris`,
+          );
         backupData.tables[tableName] = rows;
       } catch (tableErr) {
-        logger.warn(`[BACKUP] Gagal mengekspor tabel ${tableName}: ${tableErr.message}`);
+        throw new Error(
+          `Gagal mengekspor tabel ${tableName}: ${tableErr.message}`,
+        );
       }
     }
 
-    fs.writeFileSync(backupFile, JSON.stringify(backupData, null, 2));
-    createdFiles.push(backupFile);
-    logger.success(`[BACKUP] PostgreSQL / Supabase berhasil dicadangkan ke ${backupFile}`);
+    const savedPath = writeBackupArtifact(
+      backupFile,
+      JSON.stringify(backupData, null, 2),
+    );
+    createdFiles.push(savedPath);
+    logger.info(
+      `[BACKUP] Ekspor data PostgreSQL tersimpan ke ${savedPath}; bukan backup lengkap.`,
+    );
   } catch (err) {
     logger.error("[BACKUP] PostgreSQL Backup Gagal:", err.message);
+    throw err;
   }
 }
 
@@ -114,11 +262,14 @@ async function backupMySQL(sequelize, dateStr, createdFiles) {
     }
 
     sqlContent += `SET FOREIGN_KEY_CHECKS = 1;\n`;
-    fs.writeFileSync(backupFile, sqlContent);
-    createdFiles.push(backupFile);
-    logger.success(`[BACKUP] MySQL Database berhasil dicadangkan ke ${backupFile}`);
+    const savedPath = writeBackupArtifact(backupFile, sqlContent);
+    createdFiles.push(savedPath);
+    logger.info(
+      `[BACKUP] Ekspor data MySQL tersimpan ke ${savedPath}; bukan backup terverifikasi.`,
+    );
   } catch (err) {
     logger.error("[BACKUP] MySQL Backup Gagal:", err.message);
+    throw err;
   }
 }
 
@@ -129,7 +280,9 @@ async function backupMongo(dateStr, createdFiles) {
 
     const backupFile = path.join(BACKUP_DIR, `mongo_backup_${dateStr}.json`);
     const mongoose = require("mongoose");
-    const collections = await mongoose.connection.db.listCollections().toArray();
+    const collections = await mongoose.connection.db
+      .listCollections()
+      .toArray();
     const mongoDump = {
       timestamp: new Date().toISOString(),
       collections: {},
@@ -139,27 +292,42 @@ async function backupMongo(dateStr, createdFiles) {
       const data = await mongoose.connection.db
         .collection(col.name)
         .find({})
-        .limit(2000)
+        .limit(2001)
         .toArray();
+      if (data.length > 2000)
+        throw new Error(
+          `Koleksi ${col.name} melebihi batas ekspor 2000 dokumen`,
+        );
       mongoDump.collections[col.name] = data;
     }
 
-    fs.writeFileSync(backupFile, JSON.stringify(mongoDump, null, 2));
-    createdFiles.push(backupFile);
-    logger.success(`[BACKUP] MongoDB Atlas berhasil dicadangkan ke ${backupFile}`);
+    const savedPath = writeBackupArtifact(
+      backupFile,
+      JSON.stringify(mongoDump, null, 2),
+    );
+    createdFiles.push(savedPath);
+    logger.info(
+      `[BACKUP] Ekspor data MongoDB tersimpan ke ${savedPath}; bukan backup lengkap.`,
+    );
   } catch (err) {
     logger.warn(`[BACKUP] MongoDB export dilewati atau gagal: ${err.message}`);
+    throw err;
   }
 }
 
 async function runBackup() {
   const createdFiles = [];
   try {
+    if (String(env.BACKUP_PASSPHRASE || "").trim().length < 12) {
+      throw new Error(
+        "BACKUP_PASSPHRASE minimal 12 karakter diperlukan untuk backup terenkripsi.",
+      );
+    }
     if (!fs.existsSync(BACKUP_DIR)) {
       fs.mkdirSync(BACKUP_DIR, { recursive: true });
     }
 
-    const dateStr = new Date().toISOString().split("T")[0];
+    const dateStr = `${new Date().toISOString().replace(/[:.]/g, "-")}_${crypto.randomUUID()}`;
     const { sequelize } = require("./dbManager");
     const dialect = sequelize ? sequelize.getDialect() : "sqlite";
 
@@ -176,10 +344,17 @@ async function runBackup() {
       );
 
       if (fs.existsSync(sqliteSource)) {
-        fs.copyFileSync(sqliteSource, backupFile);
-        createdFiles.push(backupFile);
+        const secret = String(env.BACKUP_PASSPHRASE || "").trim();
+        const savedPath = secret
+          ? writeBackupArtifact(
+              backupFile,
+              fs.readFileSync(sqliteSource),
+              secret,
+            )
+          : (fs.copyFileSync(sqliteSource, backupFile), backupFile);
+        createdFiles.push(savedPath);
         logger.success(
-          `[BACKUP] SQLite Database berhasil dicadangkan ke ${backupFile}`,
+          `[BACKUP] SQLite Database berhasil dicadangkan ke ${savedPath}`,
         );
       }
     }
@@ -187,12 +362,26 @@ async function runBackup() {
     // MongoDB backup jika terkoneksi
     await backupMongo(dateStr, createdFiles);
 
-    await cleanOldBackups();
-    return { success: true, files: createdFiles };
+    if (createdFiles.length === 0)
+      throw new Error("Tidak ada data yang berhasil diekspor.");
+    return {
+      success: false,
+      files: createdFiles,
+      error:
+        "Ekspor data tersimpan, tetapi belum merupakan backup database lengkap yang terverifikasi; gunakan prosedur dump dan restore yang telah diuji.",
+    };
   } catch (error) {
     logger.error("[BACKUP] Proses pencadangan mengalami kendala:", error);
-    return { success: false, error: error.message };
+    return { success: false, files: createdFiles, error: error.message };
   }
 }
 
-module.exports = { runBackup, cleanOldBackups };
+module.exports = {
+  runBackup,
+  cleanOldBackups,
+  resolveBackupDir,
+  encryptBackupBuffer,
+  decryptBackupBuffer,
+  writeBackupArtifact,
+  readBackupArtifact,
+};

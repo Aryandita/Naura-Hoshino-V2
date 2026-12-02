@@ -31,6 +31,15 @@ const INDEX_HTML = path.join(
   "pages",
   "index.html",
 );
+const LOUNGE_HTML = path.join(
+  __dirname,
+  "..",
+  "..",
+  "dashboard",
+  "src",
+  "pages",
+  "lounge.html",
+);
 const HERO_CONTROLLER = path.join(
   __dirname,
   "..",
@@ -69,15 +78,23 @@ function read(file) {
   return fs.readFileSync(file, "utf8");
 }
 
-test("index.html menginisialisasi hero viewer", () => {
-  const source = read(INDEX_HTML);
+test("index.html menyediakan tautan ke 3D Lounge dan lounge.html memuat nauraLounge3D", () => {
+  const indexHtml = read(INDEX_HTML);
   assert.ok(
-    /nauraHero3D/.test(source),
-    "index.html harus memuat modul boot hero nauraHero3D, kalau tidak canvas tidak pernah hidup",
+    /href="\/lounge"/.test(indexHtml),
+    "index.html PRD v2.5 harus menyediakan akses cepat menuju /lounge",
+  );
+
+  const source = read(LOUNGE_HTML);
+  assert.ok(
+    /nauraLounge3D/.test(source),
+    "lounge.html harus memuat modul boot 3D nauraLounge3D, kalau tidak canvas tidak pernah hidup",
   );
   assert.ok(
-    /type="module"[^>]*nauraHero3D|nauraHero3D[^>]*type="module"|src="[^"]*nauraHero3D/.test(source),
-    "modul hero harus dimuat sebagai script module",
+    /type="module"[^>]*nauraLounge3D|nauraLounge3D[^>]*type="module"|src="[^"]*nauraLounge3D/.test(
+      source,
+    ),
+    "modul 3D Lounge harus dimuat sebagai script module",
   );
 });
 
@@ -104,33 +121,29 @@ test("heroController memakai path model yang ter-encode", () => {
   );
 });
 
-test("semua elemen yang dibutuhkan initHeroViewer ada di index.html", () => {
-  const html = read(INDEX_HTML);
+test("semua elemen yang dibutuhkan 3D Lounge viewer ada di lounge.html", () => {
+  const html = read(LOUNGE_HTML);
   const required = [
-    "naura-hero-3d-canvas",
-    "naura3d-canvas-wrapper",
-    "naura3d-loading",
-    "naura3d-loading-text",
-    "naura3d-error",
-    "naura3d-status-text",
-    "naura3d-format-badge",
-    "btn-model-new",
-    "btn-model-vrm",
-    "btn-model-glb",
+    "loungeCanvas",
+    "loungeLoading",
+    "loungeError",
+    "loungeStatusText",
+    "loungeFormatBadge",
+    "loungeBtnModelNew",
+    "loungeBtnModelVrm",
+    "loungeBtnModelGlb",
   ];
 
-  const missing = required.filter(
-    (id) => !new RegExp(`id="${id}"`).test(html),
-  );
+  const missing = required.filter((id) => !new RegExp(`id="${id}"`).test(html));
   assert.deepStrictEqual(
     missing,
     [],
-    `elemen ini wajib ada supaya viewer bisa controlling UI: ${missing.join(", ")}`,
+    `elemen ini wajib ada supaya viewer 3D Lounge bisa mengendalikan UI: ${missing.join(", ")}`,
   );
 });
 
 test("tombol model memakai path ter-encode", () => {
-  const html = read(INDEX_HTML);
+  const html = read(LOUNGE_HTML);
   const rawSpace = html.match(/data-model="[^"]* [^"]*"/g) || [];
   assert.deepStrictEqual(
     rawSpace,
@@ -154,13 +167,13 @@ test("initHeroViewer dijalankan setelah DOM siap", () => {
 
 test("pesan gagal hero 3D bisa ditindaklanjuti user", () => {
   // Anti-slop: pesan error tidak boleh menyuruh user mendebug di konsol.
-  // Pasca migrasi, pesan gagal ada di elemen #naura3d-error pada index.html
-  // dan ditampilkan oleh showError() modul boot. Harus memberi langkah
-  // pemulihan yang nyata (mis. buka studio 3D lengkap), bukan istilah internal.
-  const source = read(INDEX_HTML);
-  const idx = source.indexOf('id="naura3d-error"');
-  assert.ok(idx > -1, "harus ada elemen error hero yang bisa ditampilkan");
-  const block = source.slice(idx, idx + 700);
+  // Pesan gagal ada di elemen #loungeError pada lounge.html
+  // dan ditampilkan saat kegagalan render. Harus memberi langkah
+  // pemulihan yang nyata (mis. kembali ke Dashboard), bukan istilah internal.
+  const source = read(LOUNGE_HTML);
+  const idx = source.indexOf('id="loungeError"');
+  assert.ok(idx > -1, "harus ada elemen error 3D yang bisa ditampilkan");
+  const block = source.slice(idx, idx + 1500);
 
   assert.ok(
     !/periksa konsol|konsol browser|stack trace/i.test(block),
@@ -172,7 +185,9 @@ test("pesan gagal hero 3D bisa ditindaklanjuti user", () => {
   );
   // Minimal satu langkah pemulihan yang bisa diklik user.
   assert.ok(
-    /href="\/lounge"|muat ulang|coba lagi|Studio 3D/i.test(block),
+    /href="\/"|href="\/lounge"|muat ulang|coba lagi|Kembali ke Dashboard/i.test(
+      block,
+    ),
     "pesan gagal harus menyertakan langkah pemulihan yang bisa ditindaklanjuti",
   );
 });
@@ -183,7 +198,9 @@ test("toast tidak mengulang aksi yang baru saja ditekan user", () => {
   // file tidak terlihat, jadi toast di sana tetap diperlukan.
   // Hanya string yang benar-benar tampil yang diperiksa, bukan komentar.
   const source = read(HERO_CONTROLLER);
-  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);
+  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map(
+    (m) => m[1],
+  );
   assert.ok(shown.length > 0, "harus ada toast yang bisa diperiksa");
   assert.ok(
     !shown.some((t) => /kamera/i.test(t)),
@@ -198,7 +215,9 @@ test("toast tidak mengulang aksi yang baru saja ditekan user", () => {
 test("pesan profil gagal menyertakan langkah pemulihannya", () => {
   const source = read(AUTH_MANAGER);
   // Hanya teks yang benar-benar dirender ke layar, bukan komentar kode.
-  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);
+  const shown = [...source.matchAll(/showToast\(\s*["'`]([^"'`]+)["'`]/g)].map(
+    (m) => m[1],
+  );
   assert.ok(shown.length > 0, "harus ada toast profil");
   assert.ok(
     !shown.some((t) => /mungkin kosong/i.test(t)),
@@ -288,4 +307,3 @@ test("watchdog hero punya jalur keluar dan tidak menggantung", () => {
     "showError wajib menyembunyikan overlay loading",
   );
 });
-

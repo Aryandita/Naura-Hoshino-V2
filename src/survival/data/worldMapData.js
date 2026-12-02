@@ -317,7 +317,7 @@ const REGIONS = {
         icon: "fa-solid fa-briefcase",
         emoji: "💼",
         atmosphere:
-          "Pusat lowongan kerja resmi bagi petualang untuk mengumpulkan Naura Coin (NC) lewat berbagai profesi.",
+          "Pusat lowongan kerja resmi bagi petualang untuk mengumpulkan Pratama Dolar (PD) lewat berbagai profesi.",
         facilities: [
           "ambil_pekerjaan_nc",
           "klaim_gaji_harian",
@@ -439,7 +439,7 @@ const REGIONS = {
       { name: "Vaksin Imunitas Dokter Wira", emoji: "💉", rarity: "Epik" },
       { name: "Tiket Lelang Gelap Mbak Rini", emoji: "🎟️", rarity: "Epik" },
       { name: "Kacamata Cyber Shino", emoji: "👓", rarity: "Langka" },
-      { name: "Obligasi Pasar Modal NC", emoji: "📊", rarity: "Epik" },
+      { name: "Obligasi Pasar Modal PD", emoji: "📊", rarity: "Epik" },
       { name: "Baterai Sel Energi Bersih", emoji: "🔋", rarity: "Tidak Biasa" },
       { name: "Kartu Akses Menara Karir", emoji: "💳", rarity: "Tidak Biasa" },
       { name: "Drone Pengintai Miniatur", emoji: "🛸", rarity: "Legendaris" },
@@ -457,7 +457,7 @@ const REGIONS = {
     ],
     name: "Desa Khul'Khas",
     title: "Wilayah Pegunungan Salju Abadi & Altar Kristal Es",
-    primaryCurrency: "Kristal Es Salju & NSF Langka",
+    primaryCurrency: "Kristal Es Salju & SC Langka",
     currencyCode: "starFragments",
     themeColor: "#38BDF8",
     description:
@@ -559,7 +559,7 @@ const REGIONS = {
     ],
     name: "Hutan Dha Mhai",
     title: "Kanopi Purba & Sanctuary Pohon Penjaga Rimba",
-    primaryCurrency: "NSF & Resin Damar Mistik",
+    primaryCurrency: "SC & Resin Damar Mistik",
     currencyCode: "starFragments",
     themeColor: "#8B5CF6",
     description:
@@ -680,7 +680,7 @@ const REGIONS = {
     ],
     name: "Desa Lauh Than",
     title: "Pesisir Samudra Selatan & Dermaga Ekspedisi Bawah Laut",
-    primaryCurrency: "NSF & Koin Nelayan Laut Dalam",
+    primaryCurrency: "SC & Koin Nelayan Laut Dalam",
     currencyCode: "starFragments",
     themeColor: "#0EA5E9",
     description:

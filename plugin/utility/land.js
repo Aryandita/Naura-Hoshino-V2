@@ -87,7 +87,7 @@ module.exports = {
     const survival = await cacheManager.getUserSurvival(userId);
     if (!survival || !survival.clanId) {
       const err = buildErrorContainerV2({
-        title: "🏰 Akses Tanah Ditolak",
+        title: `${ui.getEmoji("rpg_castle")} Akses Tanah Ditolak`,
         description: "Kamu harus menjadi anggota klan terlebih dahulu untuk mengelola kapling tanah Metaverse!",
         footerText: ui.getFooter("survival"),
       });
@@ -97,7 +97,7 @@ module.exports = {
     const clan = await GuildClan.findByPk(survival.clanId);
     if (!clan) {
       const err = buildErrorContainerV2({
-        title: "🏰 Klan Tidak Ditemukan",
+        title: `${ui.getEmoji("rpg_castle")} Klan Tidak Ditemukan`,
         description: "Data klanmu tidak ditemukan di sistem.",
         footerText: ui.getFooter("survival"),
       });
@@ -125,16 +125,16 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#3B82F6",
         authorName: "Naura Metaverse Land",
-        title: `🏰 Metaverse Land & Castles: ${clan.name}`,
+        title: `${ui.getEmoji("rpg_castle")} Metaverse Land & Castles: ${clan.name}`,
         description: [
           `Pusat teritorial dan tanah virtual milik klan **${clan.name}** di server ini.`,
           "",
-          `📊 **Total Kapling Dimiliki:** \`${clanStats.plotsOwned} Plot\``,
-          `${ui.getEmoji("mod_shield") || "🛡️"} **Bonus Pertahanan Klan:** \`+${clanStats.totalDefense} DEF\``,
-          `💰 **Kapasitas Ekstra Brankas:** \`+${clanStats.totalVaultBonus.toLocaleString("id-ID")} SC\``,
-          `👥 **Kapasitas Ekstra Anggota:** \`+${clanStats.maxMembersBonus} Member\``,
+          `${ui.getEmoji("ui_poll")} **Total Kapling Dimiliki:** \`${clanStats.plotsOwned} Plot\``,
+          `${ui.getEmoji("mod_shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} **Bonus Pertahanan Klan:** \`+${clanStats.totalDefense} DEF\``,
+          `${ui.getEmoji("rpg_moneybag")} **Kapasitas Ekstra Brankas:** \`+${clanStats.totalVaultBonus.toLocaleString("id-ID")} SC\``,
+          `${ui.getEmoji("npc_group")} **Kapasitas Ekstra Anggota:** \`+${clanStats.maxMembersBonus} Member\``,
           "",
-          "📍 **Daftar Kapling & Fasilitas:**",
+          `${ui.getEmoji("ui_location")} **Daftar Kapling & Fasilitas:**`,
           plotList,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
@@ -156,7 +156,7 @@ module.exports = {
 
       if (!result.success) {
         const err = buildErrorContainerV2({
-          title: "❌ Gagal Mengklaim Tanah",
+          title: `${ui.getEmoji("ui_cross")} Gagal Mengklaim Tanah`,
           description: result.error,
           footerText: ui.getFooter("survival"),
         });
@@ -166,12 +166,12 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#22C55E",
         authorName: "Naura Metaverse Land",
-        title: `${ui.getEmoji("ai_sparkle") || "✨"} Kapling Tanah Berhasil Diklaim!`,
+        title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Kapling Tanah Berhasil Diklaim!`,
         description: [
           `Selamat! Klan **${clan.name}** berhasil mengklaim kapling virtual di koordinat **(${x}, ${y})**.`,
           "",
-          "> 🏰 **Struktur Awal:** Frontier Outpost (Lv. 1)",
-          "> 💰 **Biaya Konstruksi:** `1.000 Star Fragments` (Dipotong dari Kas Klan)",
+          `> ${ui.getEmoji("rpg_castle")} **Struktur Awal:** Frontier Outpost (Lv. 1)`,
+          `> ${ui.getEmoji("rpg_moneybag")} **Biaya Konstruksi:** \`1.000 Star Fragments\` (Dipotong dari Kas Klan)`,
           "> 🛠️ **Langkah Berikutnya:** Gunakan `/land upgrade` untuk mendirikan Menara Pertahanan atau Lab Riset!",
         ].join("\n"),
         footerText: ui.getFooter("survival"),
@@ -195,7 +195,7 @@ module.exports = {
 
       if (!result.success) {
         const err = buildErrorContainerV2({
-          title: "❌ Gagal Upgrade Struktur",
+          title: `${ui.getEmoji("ui_cross")} Gagal Upgrade Struktur`,
           description: result.error,
           footerText: ui.getFooter("survival"),
         });
@@ -205,13 +205,13 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#8B5CF6",
         authorName: "Naura Metaverse Land",
-        title: "⚡ Konstruksi Fasilitas Berhasil!",
+        title: `${ui.getEmoji("ai_vip_fast")} Konstruksi Fasilitas Berhasil!`,
         description: [
           `Fasilitas di kapling **(${x}, ${y})** berhasil ditingkatkan!`,
           "",
           `> 🏗️ **Bangunan:** \`${result.structureName}\` (Level ${result.newLevel})`,
-          `> 💰 **Biaya:** \`${result.cost.toLocaleString("id-ID")} Star Fragments\``,
-          "> 📈 **Dampak:** Manfaat bonus pertahanan atau riset klan langsung diterapkan secara otomatis.",
+          `> ${ui.getEmoji("rpg_moneybag")} **Biaya:** \`${result.cost.toLocaleString("id-ID")} Star Fragments\``,
+          `> ${ui.getEmoji("ui_chart_up")} **Dampak:** Manfaat bonus pertahanan atau riset klan langsung diterapkan secara otomatis.`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
       });
@@ -233,10 +233,10 @@ module.exports = {
         description: [
           "Fasilitas riset teknologi memberikan buff pasif bagi seluruh anggota klan.",
           "",
-          "📜 **Status Riset Aktif:**",
+          `${ui.getEmoji("rpg_scroll")} **Status Riset Aktif:**`,
           buffLines,
           "",
-          "-# 💡 *Bangun dan upgrade Tech Lab di `/land upgrade` untuk membuka teknologi baru!*",
+          `-# ${ui.getEmoji("ui_idea")} *Bangun dan upgrade Tech Lab di \`/land upgrade\` untuk membuka teknologi baru!*`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
       });

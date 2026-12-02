@@ -79,7 +79,7 @@ module.exports = {
       const errorMsg =
         str.error || "Terjadi kesalahan saat menyimpan pengaturan bahasa.";
       const payload = buildContainerV2({
-        title: `${ui.getEmoji("error") || "❌"} Gagal`,
+        title: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Gagal`,
         description: errorMsg,
         color: "#FF0000",
         footerText: ui.getFooter("core"),

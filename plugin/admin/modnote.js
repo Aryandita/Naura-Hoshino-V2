@@ -98,7 +98,7 @@ function detectCategory(text) {
     return { name: "Transaksi", badge: "💳 Transaksi" };
   }
   if (/(bug|crash|spam|bot|raid|teknis|error|script|glitch|nuke)/i.test(lower)) {
-    return { name: "Teknis", badge: "⚙️ Teknis" };
+    return { name: "Teknis", badge: `${ui.getEmoji("ui_gear")} Teknis` };
   }
   return { name: "Perilaku", badge: "🚨 Perilaku" };
 }

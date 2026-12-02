@@ -6,10 +6,10 @@ const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const ui = require("../../config/ui");
 
 const PALETTE_NAMES = {
-  neon_pink: "🌸 Cyber Neon Pink",
-  cyber_blue: "🌊 Stellar Cyber Blue",
-  emerald_nature: "🌿 Naura Wilds Emerald",
-  sunset_gold: "🌟 Cosmic Solar Gold",
+  neon_pink: `${ui.getEmoji("life_sakura")} Cyber Neon Pink`,
+  cyber_blue: `${ui.getEmoji("rpg_wave")} Stellar Cyber Blue`,
+  emerald_nature: `${ui.getEmoji("rpg_fiber")} Naura Wilds Emerald`,
+  sunset_gold: `${ui.getEmoji("ui_glow_star")} Cosmic Solar Gold`,
   dark_obsidian: "🌑 Midnight Obsidian",
 };
 
@@ -35,7 +35,7 @@ module.exports = [
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Profile Studio",
-        title: "🎨 Tema Kartu Profil Diperbarui!",
+        title: `${ui.getEmoji("ui_palette")} Tema Kartu Profil Diperbarui!`,
         description: [
           `Palet warna kartu profil kamu berhasil diubah ke: **${themeName}**!`,
           "",

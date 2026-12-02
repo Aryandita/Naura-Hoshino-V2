@@ -27,7 +27,7 @@ module.exports = [
         await targetMember.voice.setChannel(ownerVoice);
         return ui.sendError(
           interaction,
-          `\u2705 Berhasil memindahkan <@${targetId}> ke ruanganmu!`,
+          `${ui.getEmoji("ui_check")} Berhasil memindahkan <@${targetId}> ke ruanganmu!`,
           true,
         );
       } catch (error) {
@@ -47,13 +47,13 @@ module.exports = [
       try {
         await memberVoice.setRTCRegion(region === "auto" ? null : region);
         return interaction.reply({
-          content: `\u2705 Voice Region diubah ke **${region}**.`,
+          content: `${ui.getEmoji("ui_check")} Voice Region diubah ke **${region}**.`,
           flags: MessageFlags.Ephemeral,
         });
       } catch (error) {
         return interaction.reply({
           content:
-            "\u274c Gagal mengubah region. Pastikan bot punya izin yang cukup.",
+            `${ui.getEmoji("ui_cross")} Gagal mengubah region. Pastikan bot punya izin yang cukup.`,
           flags: MessageFlags.Ephemeral,
         });
       }

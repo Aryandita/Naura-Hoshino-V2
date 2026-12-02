@@ -1,12 +1,12 @@
 /**
  * @module CacheManager
  * @description Write-Behind Caching Layer untuk Naura Hoshino V2
- * 
+ *
  * Sistem caching dua tingkat (L1: In-Memory Write Queue, L2: Redis) yang dirancang
  * untuk menangani beban tinggi dengan minimal query database. Menggunakan pola
  * "Write-Behind" di mana perubahan data dikumpulkan dalam antrean memori dan
  * di-flush ke database secara berkala (setiap 5 detik).
- * 
+ *
  * KEY FEATURES:
  * 1. Write-Behind Queue - Mengurangi load database hingga 80% dengan batching writes
  * 2. Read-Through Cache - Auto-fetch dari DB jika cache miss, lalu simpan ke Redis
@@ -18,21 +18,21 @@
  * 8. Slow Query Detection - Log otomatis untuk query > 100ms
  * 9. Distributed Locking - Via redisLockHelper untuk operasi kritis lintas shard
  * 10. Flush Metrics - Monitoring performa dan history flush operations
- * 
+ *
  * ARCHITECTURE NOTES:
  * - Write Queue: Map<userId, {set: {}, inc: {}}> untuk UserProfile & UserSurvival
  * - Flush Interval: 5000ms (kompromi antara performa dan risiko data loss)
  * - TTL Strategy: Profile=1h, Survival=30m, Guild=5m
  * - Column Validation: Regex SAFE_COLUMN mencegah SQL injection via field names
  * - Debit vs Increment: debit*() untuk pengurangan bersyarat (cek saldo), increment*() untuk akumulasi
- * 
+ *
  * CRITICAL RULES (dari AGENTS.md):
  * 1. Nilai absolut (nama, status) -> update*()
  * 2. Nilai akumulatif (koin, XP) -> increment*()
  * 3. Pengurangan bersyarat -> debit*() (bukan increment negatif!)
  * 4. Kolom JSON -> mutate*Json() dengan row locking
  * 5. Selalu flushAll() saat shutdown
- * 
+ *
  * @see {@link RedisManager} untuk L2 caching layer
  * @see {@link dbManager} untuk koneksi database Sequelize
  * @see {@link src/utils/redisLockHelper.js} untuk distributed locking
@@ -41,13 +41,23 @@
 // === SECTION: DEPENDENCIES ===
 
 // src/managers/cacheManager.js
-const { Op } = require("sequelize");
+const { Op, Transaction } = require("sequelize");
 const redisManager = require("./redisManager");
+const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
 const { logger } = require("../managers/logger");
 const { sequelize } = require("./dbManager");
 const UserProfile = require("../models/UserProfile");
 const UserSurvival = require("../models/UserSurvival");
 const GuildSettings = require("../models/GuildSettings");
+const EconomyTransferTax = require("../models/EconomyTransferTax");
+const EconomyEventOutbox = require("../models/EconomyEventOutbox");
+const { createHash } = require("node:crypto");
+const {
+  defineBusinessOperation,
+  businessOperationId,
+} = require("./idempotentBusinessTransaction");
+const BusinessOperation =
+  sequelize.models.BusinessOperation || defineBusinessOperation(sequelize);
 
 // === SECTION: CONSTANTS & CONFIGURATION ===
 // Jeda pengumpulan tulisan sebelum dikirim ke database. Semakin besar semakin
@@ -93,7 +103,10 @@ function cloneJson(value) {
   try {
     return structuredClone(value);
   } catch (err) {
-    logger.debug("[cacheManager:cloneJson] Parsing data gagal, menggunakan fallback: " + (err?.message || err));
+    logger.debug(
+      "[cacheManager:cloneJson] Parsing data gagal, menggunakan fallback: " +
+        (err?.message || err),
+    );
   }
   try {
     return JSON.parse(JSON.stringify(value));
@@ -117,6 +130,23 @@ function cleanUserId(userId) {
   return clean;
 }
 
+function transferFingerprint(
+  senderId,
+  recipientId,
+  amount,
+  taxAmount,
+  requestTarget,
+) {
+  const target = requestTarget === undefined ? recipientId : requestTarget;
+  const kind =
+    requestTarget === undefined
+      ? "wallet_transfer_v1"
+      : "dashboard_transfer_v1";
+  return createHash("sha256")
+    .update(JSON.stringify([kind, senderId, target, amount, taxAmount]))
+    .digest("hex");
+}
+
 /**
  * Helper untuk mengukur performa query database dan log slow queries.
  * @param {string} queryName - Nama query untuk identifikasi di log
@@ -129,19 +159,22 @@ async function measureQuery(queryName, queryFn, thresholdMs = 100) {
   try {
     const result = await queryFn();
     const duration = Date.now() - start;
-    
+
     if (duration > thresholdMs) {
-      logger.warn(`[SLOW QUERY] ${queryName} took ${duration}ms (threshold: ${thresholdMs}ms)`);
+      logger.warn(
+        `[SLOW QUERY] ${queryName} took ${duration}ms (threshold: ${thresholdMs}ms)`,
+      );
     }
-    
+
     return result;
   } catch (error) {
     const duration = Date.now() - start;
-    logger.error(`[QUERY ERROR] ${queryName} failed after ${duration}ms: ${error.message}`);
+    logger.error(
+      `[QUERY ERROR] ${queryName} failed after ${duration}ms: ${error.message}`,
+    );
     throw error;
   }
 }
-
 
 // === SECTION: MAIN CACHE MANAGER CLASS ===
 /**
@@ -167,6 +200,12 @@ class CacheManager {
     this.flushTimer = null;
     this.isFlushing = false;
     this._currentFlush = null;
+    this._userFlushes = new Map();
+    // Batch yang hasil SQL-nya tidak pasti tidak boleh diulang tanpa idempotensi.
+    this._uncertainWrites = new Map([
+      [this.writeQueue, new Map()],
+      [this.survivalQueue, new Map()],
+    ]);
     this.flushMetrics = {
       totalFlushed: 0,
       flushCount: 0,
@@ -179,7 +218,20 @@ class CacheManager {
 
   /** Jumlah user yang masih menunggu ditulis ke database. */
   get pendingWrites() {
-    return this.writeQueue.size + this.survivalQueue.size;
+    return (
+      this.writeQueue.size +
+      this.survivalQueue.size +
+      [...this._uncertainWrites.values()].reduce(
+        (sum, entries) => sum + entries.size,
+        0,
+      )
+    );
+  }
+
+  _hasUncertainWrite(userId) {
+    return [...this._uncertainWrites.values()].some((entries) =>
+      entries.has(userId),
+    );
   }
 
   /**
@@ -202,6 +254,10 @@ class CacheManager {
   // ==========================================
 
   _enqueue(queue, rawUserId, { set = null, inc = null } = {}) {
+    if (isPrologueStagingMode()) {
+      logger.debug("[CacheManager] PROLOGUE_STAGING_MODE aktif; antrean write-behind produksi diblokir.");
+      return;
+    }
     const userId = cleanUserId(rawUserId);
     if (!userId) return;
     if (!queue.has(userId)) queue.set(userId, { set: {}, inc: {} });
@@ -248,22 +304,38 @@ class CacheManager {
    * yang tumpang tindih akan menunggu putaran yang sedang berjalan.
    */
   async flushAll() {
-    if (this.isFlushing && this._currentFlush) {
-      await this._currentFlush;
+    if (isPrologueStagingMode()) {
+      logger.debug("[CacheManager] PROLOGUE_STAGING_MODE aktif; flushAll ke tabel produksi dilewati.");
+      return;
     }
-    if (this.pendingWrites === 0) return;
+    if (this._currentFlush) {
+      await this._currentFlush;
+      return this.flushAll();
+    }
 
     const startTime = Date.now();
     const countBefore = this.pendingWrites;
 
     this.isFlushing = true;
-    this._currentFlush = Promise.all([
-      this._flushQueue(this.writeQueue, UserProfile, "UserProfile"),
-      this._flushQueue(this.survivalQueue, UserSurvival, "UserSurvival"),
-    ]);
+    this._currentFlush = Promise.resolve()
+      .then(() =>
+        Promise.allSettled([
+          this._flushQueue(this.writeQueue, UserProfile, "UserProfile"),
+          this._flushQueue(this.survivalQueue, UserSurvival, "UserSurvival"),
+        ]),
+      )
+      .then((results) => {
+        const errors = results
+          .filter((result) => result.status === "rejected")
+          .map((result) => result.reason);
+        if (errors.length)
+          throw new AggregateError(errors, "Flush cache belum selesai");
+      });
 
+    let succeeded = false;
     try {
       await this._currentFlush;
+      succeeded = true;
     } finally {
       const durationMs = Date.now() - startTime;
       this.isFlushing = false;
@@ -272,16 +344,48 @@ class CacheManager {
       this.flushMetrics.flushCount++;
       this.flushMetrics.lastFlushDurationMs = durationMs;
       this.flushMetrics.lastFlushTimestamp = new Date().toISOString();
-      this.flushMetrics.totalFlushed += countBefore;
+      if (succeeded) this.flushMetrics.totalFlushed += countBefore;
       this.flushMetrics.history.unshift({
         timestamp: this.flushMetrics.lastFlushTimestamp,
         durationMs,
-        flushedCount: countBefore,
+        flushedCount: succeeded ? countBefore : 0,
       });
       if (this.flushMetrics.history.length > 20) {
         this.flushMetrics.history.pop();
       }
     }
+  }
+
+  /**
+   * Kurangi dan periksa antrean legacy milik proses ini untuk persiapan cutover.
+   * Pemanggil harus menghentikan ingress, menunggu penulis yang masih berjalan,
+   * lalu mengumpulkan hasil dari setiap instance. Hasil ini hanyalah snapshot:
+   * ia tidak membekukan penulis baru, memverifikasi persistensi setiap baris,
+   * atau memverifikasi shard lain. maxRounds bukan timeout untuk query database.
+   */
+  async drainLocalLegacyQueues({ maxRounds = 20 } = {}) {
+    if (!Number.isSafeInteger(maxRounds) || maxRounds < 1 || maxRounds > 1000) {
+      throw new Error("Batas putaran drain tidak valid");
+    }
+    for (let round = 1; round <= maxRounds; round++) {
+      await this.flushAll();
+      if (
+        this.pendingWrites === 0 &&
+        !this._currentFlush &&
+        this._userFlushes.size === 0
+      ) {
+        return {
+          ok: true,
+          scope: "current_instance_snapshot",
+          rounds: round,
+          requiresQuiescence: true,
+          persistenceVerified: false,
+        };
+      }
+    }
+    throw new Error(
+      "Antrean lokal masih berubah; hentikan penulis sebelum cutover",
+    );
   }
 
   /**
@@ -294,20 +398,38 @@ class CacheManager {
   async flushUser(rawUserId) {
     const userId = cleanUserId(rawUserId);
     if (!userId) return;
-    await this._flushOne(this.writeQueue, UserProfile, "UserProfile", userId);
-    await this._flushOne(
-      this.survivalQueue,
-      UserSurvival,
-      "UserSurvival",
-      userId,
-    );
+    if (this._currentFlush) await this._currentFlush;
+    const previous = this._userFlushes.get(userId);
+    const pending = (async () => {
+      if (previous) await previous;
+      await this._flushOne(this.writeQueue, UserProfile, "UserProfile", userId);
+      await this._flushOne(
+        this.survivalQueue,
+        UserSurvival,
+        "UserSurvival",
+        userId,
+      );
+    })();
+    this._userFlushes.set(userId, pending);
+    try {
+      await pending;
+    } finally {
+      if (this._userFlushes.get(userId) === pending)
+        this._userFlushes.delete(userId);
+    }
   }
 
   async _flushOne(queue, Model, label, userId) {
+    const uncertain = this._uncertainWrites.get(queue);
+    if (uncertain?.has(userId))
+      throw new Error(
+        `Hasil flush ${label} untuk ${userId} belum pasti dan memerlukan rekonsiliasi`,
+      );
     const entry = queue.get(userId);
     if (!entry) return;
     queue.delete(userId);
 
+    let phase = "set";
     try {
       const validAttributes =
         Model && Model.rawAttributes ? Model.rawAttributes : null;
@@ -324,56 +446,38 @@ class CacheManager {
         await Model.update(safeSet, { where: { userId } });
       }
       if (incKeys.length > 0) {
+        phase = "increment";
         const safeInc = {};
         for (const k of incKeys) safeInc[k] = entry.inc[k];
         await Model.increment(safeInc, { where: { userId } });
       }
     } catch (error) {
+      uncertain?.set(userId, { entry, phase, error: error.message });
+      this.flushMetrics.flushErrors++;
       logger.error(
         `[CacheManager] Gagal menulis ${label} untuk ${userId}:`,
         error.message,
       );
+      throw error;
     }
   }
 
   async _flushQueue(queue, Model, label) {
-    if (queue.size === 0) return;
-
-    const entries = Array.from(queue.entries());
-    queue.clear();
-
-    const validAttributes =
-      Model && Model.rawAttributes ? Model.rawAttributes : null;
-
-    for (const [userId, { set, inc }] of entries) {
+    await Promise.all(this._userFlushes.values());
+    const users = new Set([
+      ...queue.keys(),
+      ...(this._uncertainWrites.get(queue)?.keys() || []),
+    ]);
+    const errors = [];
+    for (const userId of users) {
       try {
-        const setKeys = Object.keys(set).filter(
-          (k) =>
-            SAFE_COLUMN.test(k) && (!validAttributes || validAttributes[k]),
-        );
-        const incKeys = Object.keys(inc).filter(
-          (k) =>
-            SAFE_COLUMN.test(k) && (!validAttributes || validAttributes[k]),
-        );
-
-        if (setKeys.length > 0) {
-          const safeSet = {};
-          for (const k of setKeys) safeSet[k] = set[k];
-          await Model.update(safeSet, { where: { userId } });
-        }
-        if (incKeys.length > 0) {
-          const safeInc = {};
-          for (const k of incKeys) safeInc[k] = inc[k];
-          await Model.increment(safeInc, { where: { userId } });
-        }
+        await this._flushOne(queue, Model, label, userId);
       } catch (error) {
-        this.flushMetrics.flushErrors++;
-        logger.error(
-          `[CacheManager] Gagal menulis ${label} untuk ${userId}:`,
-          error.message,
-        );
+        errors.push(error);
       }
     }
+    if (errors.length)
+      throw new AggregateError(errors, `Flush ${label} belum selesai`);
   }
 
   /**
@@ -422,8 +526,11 @@ class CacheManager {
       const current = await loader();
       if (current) {
         for (const [canonicalField, delta] of Object.entries(canonicalDeltas)) {
-          current[canonicalField] = (Number(current[canonicalField]) || 0) + delta;
-          for (const [alias, target] of Object.entries(CURRENCY_COLUMN_ALIASES)) {
+          current[canonicalField] =
+            (Number(current[canonicalField]) || 0) + delta;
+          for (const [alias, target] of Object.entries(
+            CURRENCY_COLUMN_ALIASES,
+          )) {
             if (target === canonicalField) {
               current[alias] = current[canonicalField];
             }
@@ -465,9 +572,8 @@ class CacheManager {
     if (value === 0) return { ok: true, amount: 0 };
     if (!SAFE_COLUMN.test(field)) return { ok: false, reason: "invalid_field" };
 
-    await this.flushUser(userId);
-
     try {
+      await this.flushUser(userId);
       const column = quoteColumn(field);
       const [affected] = await Model.update(
         { [field]: sequelize.literal(`${column} - ${value}`) },
@@ -540,13 +646,12 @@ class CacheManager {
 
     // Antrean tulis harus mendarat lebih dulu. Tanpa ini mutator membaca nilai
     // lama dari database, lalu flush lima detik kemudian menimpa hasil mutasi.
-    await this.flushUser(userId);
-
     // SQLite tidak mengenal SELECT ... FOR UPDATE. Di berkas SQLite penulisan
     // sudah diserialkan, jadi kuncinya cukup dilewati.
     const rowLock = sequelize.getDialect() === "sqlite" ? {} : { lock: true };
 
     try {
+      await this.flushUser(userId);
       const outcome = await sequelize.transaction(async (t) => {
         let row = await Model.findOne({
           where: { userId },
@@ -587,7 +692,13 @@ class CacheManager {
       if (outcome.ok) {
         // Cache dihapus, bukan ditambal. Nilai yang benar hanya diketahui
         // database setelah transaksi ditutup.
-        await redisManager.deleteCache(cacheKey);
+        try {
+          await redisManager.deleteCache(cacheKey);
+        } catch (cacheError) {
+          logger.warn(
+            `[CacheManager] Gagal menghapus cache setelah mutasi ${label}: ${cacheError.message}`,
+          );
+        }
       }
       return outcome;
     } catch (error) {
@@ -613,6 +724,588 @@ class CacheManager {
       cacheKey: `user:profile:${userId}`,
       label: "UserProfile",
     });
+  }
+
+  /** Pindahkan saldo antara dompet dan rekening dalam satu transaksi. */
+  async moveProfileSavings(rawUserId, amount, toBank) {
+    const userId = cleanUserId(rawUserId);
+    if (
+      !userId ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      typeof toBank !== "boolean"
+    ) {
+      return { ok: false, reason: "invalid" };
+    }
+    try {
+      await this.flushUser(userId);
+      const isSqlite = sequelize.getDialect() === "sqlite";
+      const options = isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {};
+      const result = await sequelize.transaction(
+        options,
+        async (transaction) => {
+          const row = await UserProfile.findOne({
+            where: { userId },
+            paranoid: false,
+            transaction,
+            ...(isSqlite ? {} : { lock: true }),
+          });
+          if (!row || row.deletedAt) return { ok: false, reason: "no_profile" };
+          const wallet = Number(row.pratamaDollars) || 0;
+          const bank = Number(row.economy_bank) || 0;
+          const available = toBank ? wallet : bank;
+          if (available < amount)
+            return {
+              ok: false,
+              reason: "insufficient",
+              shortage: amount - available,
+            };
+          const nextWallet = wallet + (toBank ? -amount : amount);
+          const nextBank = bank + (toBank ? amount : -amount);
+          row.set("pratamaDollars", nextWallet);
+          row.set("economy_bank", nextBank);
+          await row.save({
+            fields: ["pratamaDollars", "economy_bank"],
+            transaction,
+          });
+          return { ok: true, wallet: nextWallet, bank: nextBank };
+        },
+      );
+      if (result.ok) {
+        try {
+          await redisManager.deleteCache(`user:profile:${userId}`);
+        } catch (cacheError) {
+          logger.warn(
+            `[CacheManager] Gagal menghapus cache setelah pemindahan saldo: ${cacheError.message}`,
+          );
+        }
+      }
+      return result;
+    } catch (error) {
+      logger.error(
+        `[CacheManager] Gagal memindahkan saldo untuk ${userId}:`,
+        error.message,
+      );
+      return { ok: false, reason: "error" };
+    }
+  }
+
+  /** Pindahkan saldo dompet antarprofil dalam satu transaksi database. */
+  async transferProfileWallet(
+    rawSenderId,
+    rawRecipientId,
+    amount,
+    { taxAmount = 0, requestId, requestTarget } = {},
+  ) {
+    const senderId = cleanUserId(rawSenderId);
+    const recipientId = cleanUserId(rawRecipientId);
+    if (
+      !senderId ||
+      !recipientId ||
+      senderId === recipientId ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      amount > 2147483647 ||
+      !Number.isSafeInteger(taxAmount) ||
+      taxAmount < 0 ||
+      taxAmount > amount ||
+      (requestId !== undefined &&
+        (typeof requestId !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+            requestId,
+          )))
+    )
+      return { ok: false, reason: "invalid" };
+    const abort = (reason) => {
+      const error = new Error("Transfer dibatalkan");
+      error.transferReason = reason;
+      throw error;
+    };
+    const operationId = requestId
+      ? businessOperationId(
+          "wallet_transfer",
+          senderId,
+          requestId.toLowerCase(),
+        )
+      : null;
+    const fingerprint = operationId
+      ? transferFingerprint(
+          senderId,
+          recipientId,
+          amount,
+          taxAmount,
+          requestTarget,
+        )
+      : null;
+    const existingResult = (entry) => {
+      if (entry.fingerprint !== fingerprint) abort("request_conflict");
+      return entry.result;
+    };
+    const ids = [senderId, recipientId].sort();
+    const invalidate = async (targetId = recipientId) => {
+      for (const id of [senderId, targetId]) {
+        try {
+          await redisManager.deleteCache(`user:profile:${id}`);
+        } catch (error) {
+          logger.warn(
+            `[CacheManager] Gagal menghapus cache setelah transfer: ${error.message}`,
+          );
+        }
+      }
+    };
+    try {
+      if (operationId) {
+        const previous = await BusinessOperation.findOne({
+          where: { operationId },
+        });
+        if (previous) {
+          const result = existingResult(previous);
+          await invalidate(result.recipientId || recipientId);
+          return { ...result, replayed: true };
+        }
+      }
+      for (const id of ids) await this.flushUser(id);
+      const isSqlite = sequelize.getDialect() === "sqlite";
+      const result = await sequelize.transaction(
+        isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {},
+        async (transaction) => {
+          const rows = new Map();
+          for (const id of ids) {
+            const options = {
+              where: { userId: id },
+              paranoid: false,
+              transaction,
+              ...(isSqlite ? {} : { lock: true }),
+            };
+            let row = await UserProfile.findOne(options);
+            if (!row && id === recipientId) {
+              await UserProfile.findOrCreate({
+                where: { userId: id },
+                defaults: { userId: id },
+                paranoid: false,
+                transaction,
+              });
+              row = await UserProfile.findOne(options);
+            }
+            if (!row || (id === senderId && row.deletedAt)) abort("no_profile");
+            if (row.deletedAt) await row.restore({ transaction });
+            rows.set(id, row);
+          }
+          if (operationId) {
+            const previous = await BusinessOperation.findOne({
+              where: { operationId },
+              transaction,
+            });
+            if (previous) {
+              const replay = new Error("Transfer sudah tercatat");
+              replay.transferReplay = existingResult(previous);
+              throw replay;
+            }
+          }
+          const sender = rows.get(senderId);
+          const recipient = rows.get(recipientId);
+          const senderBalance = Number(sender.pratamaDollars ?? 0);
+          const recipientBalance = Number(recipient.pratamaDollars ?? 0);
+          if (
+            ![senderBalance, recipientBalance].every(
+              (value) =>
+                Number.isSafeInteger(value) &&
+                value >= 0 &&
+                value <= 2147483647,
+            )
+          )
+            throw new Error("Saldo transfer tidak valid");
+          if (senderBalance < amount) abort("insufficient");
+          const netAmount = amount - taxAmount;
+          if (recipientBalance + netAmount > 2147483647)
+            abort("recipient_limit");
+          sender.set("pratamaDollars", senderBalance - amount);
+          recipient.set("pratamaDollars", recipientBalance + netAmount);
+          await sender.save({ fields: ["pratamaDollars"], transaction });
+          await recipient.save({ fields: ["pratamaDollars"], transaction });
+          if (taxAmount)
+            await EconomyTransferTax.create(
+              { amount: taxAmount },
+              { transaction },
+            );
+          if (operationId) {
+            await BusinessOperation.create(
+              { operationId, fingerprint, result: { ok: true, recipientId } },
+              { transaction },
+            );
+            await EconomyEventOutbox.create(
+              {
+                eventId: operationId,
+                payload: {
+                  type: "TRANSFER",
+                  from: senderId,
+                  to: recipientId,
+                  grossAmount: amount,
+                  taxAmount,
+                  netAmount,
+                  timestamp: Date.now(),
+                },
+              },
+              { transaction },
+            );
+          }
+          return { ok: true };
+        },
+      );
+      if (result.ok) await invalidate();
+      return result;
+    } catch (error) {
+      if (error.transferReplay) {
+        await invalidate(error.transferReplay.recipientId || recipientId);
+        return { ...error.transferReplay, replayed: true };
+      }
+      if (error.transferReason)
+        return { ok: false, reason: error.transferReason };
+      if (operationId && error.name === "SequelizeUniqueConstraintError") {
+        try {
+          const previous = await BusinessOperation.findOne({
+            where: { operationId },
+          });
+          if (previous) {
+            const result = existingResult(previous);
+            await invalidate(result.recipientId || recipientId);
+            return { ...result, replayed: true };
+          }
+        } catch (lookupError) {
+          if (lookupError.transferReason)
+            return { ok: false, reason: lookupError.transferReason };
+        }
+      }
+      logger.error(`[CacheManager] Gagal mentransfer saldo: ${error.message}`);
+      return { ok: false, reason: "error" };
+    }
+  }
+
+  /** Temukan hasil transfer dashboard sebelum melakukan resolusi username ulang. */
+  async getProfileTransferReplay(
+    rawSenderId,
+    requestId,
+    amount,
+    requestTarget,
+  ) {
+    const senderId = cleanUserId(rawSenderId);
+    if (
+      !senderId ||
+      typeof requestId !== "string" ||
+      typeof requestTarget !== "string"
+    )
+      return { ok: false, reason: "invalid" };
+    try {
+      const operationId = businessOperationId(
+        "wallet_transfer",
+        senderId,
+        requestId.toLowerCase(),
+      );
+      const entry = await BusinessOperation.findOne({ where: { operationId } });
+      if (!entry) return null;
+      if (
+        entry.fingerprint !==
+        transferFingerprint(senderId, null, amount, 0, requestTarget)
+      )
+        return { ok: false, reason: "request_conflict" };
+      const recipientId = entry.result?.recipientId;
+      if (typeof recipientId !== "string" || !recipientId)
+        return { ok: false, reason: "error" };
+      for (const id of [senderId, recipientId]) {
+        try {
+          await redisManager.deleteCache(`user:profile:${id}`);
+        } catch (error) {
+          logger.warn(
+            `[CacheManager] Gagal menghapus cache setelah transfer: ${error.message}`,
+          );
+        }
+      }
+      return { ok: true };
+    } catch (error) {
+      logger.error(`[CacheManager] Gagal memeriksa transfer: ${error.message}`);
+      return { ok: false, reason: "error" };
+    }
+  }
+
+  /** Buat deposito dan potong bank dalam transaksi yang sama. */
+  async openBankDeposit(rawUserId, amount, term) {
+    const userId = cleanUserId(rawUserId);
+    if (!userId || !Number.isSafeInteger(amount) || amount <= 0 || !term)
+      return { ok: false, reason: "invalid" };
+    try {
+      await this.flushUser(userId);
+      const isSqlite = sequelize.getDialect() === "sqlite";
+      const options = isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {};
+      const result = await sequelize.transaction(
+        options,
+        async (transaction) => {
+          const row = await UserProfile.findOne({
+            where: { userId },
+            paranoid: false,
+            transaction,
+            ...(isSqlite ? {} : { lock: true }),
+          });
+          if (!row) return { ok: false, reason: "no_profile" };
+          if (row.deletedAt) await row.restore({ transaction });
+          const survival = await UserSurvival.findOne({
+            where: { userId },
+            transaction,
+          });
+          if (!survival) return { ok: false, reason: "no_profile" };
+          const currentDay = survival.inGameDay || 1;
+          if (Number(row.economy_deposit?.amount) > 0)
+            return { ok: false, reason: "already_active" };
+          const bank = Number(row.economy_bank) || 0;
+          if (bank < amount)
+            return {
+              ok: false,
+              reason: "insufficient",
+              shortage: Math.max(1, amount - bank),
+            };
+          const unlockDay = currentDay + term.days;
+          row.set("economy_bank", bank - amount);
+          row.set("economy_deposit", {
+            amount,
+            unlockDay,
+            interestRate: term.rate,
+            termName: term.name,
+          });
+          row.changed("economy_deposit", true);
+          await row.save({
+            fields: ["economy_deposit", "economy_bank"],
+            transaction,
+          });
+          return { ok: true, amount, term, unlockDay };
+        },
+      );
+      if (result.ok) {
+        try {
+          await redisManager.deleteCache(`user:profile:${userId}`);
+        } catch (cacheError) {
+          logger.warn(
+            `[CacheManager] Gagal menghapus cache setelah pembukaan deposito: ${cacheError.message}`,
+          );
+        }
+      }
+      return result;
+    } catch (error) {
+      logger.error(
+        `[CacheManager] Gagal membuka deposito untuk ${userId}:`,
+        error.message,
+      );
+      return { ok: false, reason: "write_failed" };
+    }
+  }
+
+  /** Cairkan deposito dan kreditkan bank dalam transaksi yang sama. */
+  async claimBankDeposit(rawUserId) {
+    const userId = cleanUserId(rawUserId);
+    if (!userId) return { ok: false, reason: "no_profile" };
+    try {
+      await this.flushUser(userId);
+      const isSqlite = sequelize.getDialect() === "sqlite";
+      const options = isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {};
+      const result = await sequelize.transaction(
+        options,
+        async (transaction) => {
+          const row = await UserProfile.findOne({
+            where: { userId },
+            paranoid: false,
+            transaction,
+            ...(isSqlite ? {} : { lock: true }),
+          });
+          if (!row) return { ok: false, reason: "no_profile" };
+          if (row.deletedAt) await row.restore({ transaction });
+          const survival = await UserSurvival.findOne({
+            where: { userId },
+            transaction,
+          });
+          if (!survival) return { ok: false, reason: "no_profile" };
+          const currentDay = survival.inGameDay || 1;
+          const deposit = row.economy_deposit || {};
+          const amount = Number(deposit.amount) || 0;
+          if (amount <= 0) return { ok: false, reason: "no_deposit" };
+          const unlockDay = Number(deposit.unlockDay || 0);
+          if (currentDay < unlockDay)
+            return {
+              ok: false,
+              reason: "locked",
+              daysLeft: unlockDay - currentDay,
+            };
+          const interest = Math.floor(
+            amount * (Number(deposit.interestRate) || 0),
+          );
+          const payout = amount + interest;
+          row.set("economy_deposit", {});
+          row.set("economy_bank", (Number(row.economy_bank) || 0) + payout);
+          row.changed("economy_deposit", true);
+          await row.save({
+            fields: ["economy_deposit", "economy_bank"],
+            transaction,
+          });
+          return {
+            ok: true,
+            amount,
+            interest,
+            payout,
+            termName: deposit.termName || "Deposito",
+          };
+        },
+      );
+      if (result.ok) {
+        try {
+          await redisManager.deleteCache(`user:profile:${userId}`);
+        } catch (cacheError) {
+          logger.warn(
+            `[CacheManager] Gagal menghapus cache setelah pencairan deposito: ${cacheError.message}`,
+          );
+        }
+      }
+      return result;
+    } catch (error) {
+      logger.error(
+        `[CacheManager] Gagal mencairkan deposito untuk ${userId}:`,
+        error.message,
+      );
+      return { ok: false, reason: "write_failed" };
+    }
+  }
+
+  /** Beli atau jual satu posisi investasi bersama perubahan saldo bank. */
+  async tradeBankInvestment(rawUserId, assetKey, amount, buying) {
+    const userId = cleanUserId(rawUserId);
+    const { assetOf, MIN_INVEST_COIN } = require("../survival/data/bankConfig");
+    const asset = typeof assetKey === "string" ? assetOf(assetKey) : null;
+    if (
+      !userId ||
+      !asset ||
+      typeof buying !== "boolean" ||
+      (buying && (!Number.isSafeInteger(amount) || amount < MIN_INVEST_COIN))
+    )
+      return { ok: false, reason: "invalid_amount" };
+    try {
+      await this.flushUser(userId);
+      const isSqlite = sequelize.getDialect() === "sqlite";
+      const result = await sequelize.transaction(
+        isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {},
+        async (transaction) => {
+          const row = await UserProfile.findOne({
+            where: { userId },
+            paranoid: false,
+            transaction,
+            ...(isSqlite ? {} : { lock: true }),
+          });
+          if (!row || row.deletedAt) return { ok: false, reason: "no_profile" };
+          const survival = await UserSurvival.findOne({
+            where: { userId },
+            transaction,
+          });
+          if (!survival) return { ok: false, reason: "no_profile" };
+          const day = Number(survival.inGameDay) || 1;
+          const bank = Number(row.economy_bank ?? 0);
+          if (
+            !Number.isSafeInteger(day) ||
+            day < 1 ||
+            !Number.isSafeInteger(bank) ||
+            bank < 0 ||
+            bank > 2147483647
+          )
+            throw new Error("Saldo atau hari investasi tidak valid");
+          const current = row.economy_investments;
+          if (
+            current != null &&
+            (typeof current !== "object" || Array.isArray(current))
+          )
+            throw new Error("Portofolio tidak valid");
+          const investments = { ...(current || {}) };
+          const position = investments[assetKey];
+          const legacy =
+            typeof position === "number" || typeof position === "string";
+          if (
+            position != null &&
+            !legacy &&
+            (typeof position !== "object" ||
+              Array.isArray(position) ||
+              !Object.hasOwn(position, "principal"))
+          )
+            throw new Error("Posisi investasi tidak valid");
+          const principal = Number(
+            legacy ? position : (position?.principal ?? 0),
+          );
+          if (!Number.isSafeInteger(principal) || principal < 0)
+            throw new Error("Posisi investasi tidak valid");
+          if (buying) {
+            if (principal > 0) return { ok: false, reason: "already_active" };
+            if (bank < amount)
+              return {
+                ok: false,
+                reason: "insufficient",
+                shortage: Math.max(1, amount - bank),
+              };
+            investments[assetKey] = { principal: amount, buyDay: day };
+            row.set("economy_bank", bank - amount);
+          } else {
+            if (principal <= 0) return { ok: false, reason: "no_asset" };
+            const buyDay =
+              Number(
+                legacy ? investments[`${assetKey}BuyDay`] : position.buyDay,
+              ) || 1;
+            if (
+              !Number.isSafeInteger(principal) ||
+              !Number.isSafeInteger(buyDay) ||
+              buyDay < 1
+            )
+              throw new Error("Posisi investasi tidak valid");
+            const elapsed = Math.max(0, day - buyDay);
+            const value = Math.max(0, asset.calcValue(principal, elapsed));
+            if (!Number.isSafeInteger(value) || value + bank > 2147483647)
+              throw new Error("Hasil investasi di luar rentang saldo");
+            delete investments[assetKey];
+            if (legacy) delete investments[`${assetKey}BuyDay`];
+            row.set("economy_bank", bank + value);
+            row.set("economy_investments", investments);
+            row.changed("economy_investments", true);
+            await row.save({
+              fields: ["economy_investments", "economy_bank"],
+              transaction,
+            });
+            const profit = value - principal;
+            return {
+              ok: true,
+              asset,
+              principal,
+              elapsed,
+              value,
+              profit,
+              roi: (profit / principal) * 100,
+            };
+          }
+          row.set("economy_investments", investments);
+          row.changed("economy_investments", true);
+          await row.save({
+            fields: ["economy_investments", "economy_bank"],
+            transaction,
+          });
+          return { ok: true, asset, amount };
+        },
+      );
+      if (result.ok) {
+        try {
+          await redisManager.deleteCache(`user:profile:${userId}`);
+        } catch (error) {
+          logger.warn(
+            `[CacheManager] Gagal menghapus cache setelah investasi: ${error.message}`,
+          );
+        }
+      }
+      return result;
+    } catch (error) {
+      logger.error(
+        `[CacheManager] Gagal memproses investasi untuk ${userId}:`,
+        error.message,
+      );
+      return { ok: false, reason: "write_failed" };
+    }
   }
 
   /** Mengubah kolom JSON UserSurvival: rpg_state dan shop_purchases. */
@@ -650,7 +1343,9 @@ class CacheManager {
       try {
         const cachedProfile = await Promise.race([
           redisManager.getCache(cacheKey),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('Redis timeout')), 100))
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Redis timeout")), 100),
+          ),
         ]);
         if (cachedProfile) return cachedProfile;
       } catch (redisError) {
@@ -660,12 +1355,14 @@ class CacheManager {
       // 2. Jika tidak ada di Redis, ambil dari Database Utama (findOrCreate)
       // Gunakan paranoid: false agar record yang pernah di-soft-delete dapat dipulihkan
       // tanpa memicu SequelizeUniqueConstraintError pada primary key userId.
-      const [dbProfile] = await measureQuery('getUserProfile.findOrCreate', () =>
-        UserProfile.findOrCreate({
-          where: { userId },
-          paranoid: false,
-          defaults: { userId }, // Provide defaults to speed up creation
-        })
+      const [dbProfile] = await measureQuery(
+        "getUserProfile.findOrCreate",
+        () =>
+          UserProfile.findOrCreate({
+            where: { userId },
+            paranoid: false,
+            defaults: { userId }, // Provide defaults to speed up creation
+          }),
       );
       if (dbProfile) {
         if (dbProfile.deletedAt) {
@@ -673,7 +1370,9 @@ class CacheManager {
         }
         const profileData = dbProfile.toJSON();
         // Set cache dengan fire-and-forget untuk tidak blocking response
-        redisManager.setCache(cacheKey, profileData, PROFILE_TTL).catch(() => {});
+        redisManager
+          .setCache(cacheKey, profileData, PROFILE_TTL)
+          .catch(() => {});
         return profileData;
       }
 
@@ -682,26 +1381,31 @@ class CacheManager {
       const errMsg =
         error?.errors && Array.isArray(error.errors)
           ? error.errors.map((e) => `${e.path}: ${e.message}`).join(", ")
-          : (error?.message || error);
+          : error?.message || error;
       logger.error(`[CacheManager] Error getUserProfile (${userId}):`, errMsg);
       // Fallback: Jika redis down, tembak DB langsung dengan timeout
       try {
         const [dbProfile] = await Promise.race([
-          measureQuery('getUserProfile.findOrCreate', () =>
+          measureQuery("getUserProfile.findOrCreate", () =>
             UserProfile.findOrCreate({
               where: { userId },
               paranoid: false,
               defaults: { userId },
-            })
+            }),
           ),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('DB timeout')), 5000))
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("DB timeout")), 5000),
+          ),
         ]);
         if (dbProfile && dbProfile.deletedAt) {
           await dbProfile.restore();
         }
         return dbProfile ? dbProfile.toJSON() : null;
       } catch (dbError) {
-        logger.error(`[CacheManager] DB fallback failed for ${userId}:`, dbError.message);
+        logger.error(
+          `[CacheManager] DB fallback failed for ${userId}:`,
+          dbError.message,
+        );
         return null;
       }
     }
@@ -804,8 +1508,8 @@ class CacheManager {
    */
   async resetProfileForRebirth(userId, resetOverrides = {}) {
     if (!userId) return false;
+    if (this._hasUncertainWrite(cleanUserId(userId))) return false;
     const cacheKey = `user:profile:${userId}`;
-    this.writeQueue.delete(userId);
 
     const resetData = {
       economy_wallet: 0,
@@ -823,12 +1527,73 @@ class CacheManager {
     };
 
     try {
+      await this.flushUser(userId);
       const targetModel = UserProfile;
       await targetModel.update(resetData, { where: { userId } });
       await redisManager.deleteCache(cacheKey);
       return true;
     } catch (error) {
-      logger.error("[CacheManager] Error resetProfileForRebirth:", error.message);
+      logger.error(
+        "[CacheManager] Error resetProfileForRebirth:",
+        error.message,
+      );
+      return false;
+    }
+  }
+
+  /**
+   * Mereset data survival pemain untuk proses Rebirth secara atomik dan membersihkan cache.
+   * Menghapus antrean penulisan tertunda dan mereset status hidup, lokasi, dan progres survival.
+   *
+   * @param {string} rawUserId - ID Discord User
+   * @param {Object} [carriedState={}] - rpg_state yang dipertahankan
+   * @param {Object} [resetOverrides={}] - Field tambahan yang ingin direset
+   * @returns {Promise<boolean>}
+   */
+  async resetSurvivalForRebirth(
+    rawUserId,
+    carriedState = {},
+    resetOverrides = {},
+  ) {
+    const userId = cleanUserId(rawUserId);
+    if (!userId) return false;
+    if (this._hasUncertainWrite(userId)) return false;
+    const cacheKey = `user:survival:${userId}`;
+
+    const resetData = {
+      hunger: 100,
+      thirst: 100,
+      stamina: 100,
+      hp: 100,
+      strength: 1,
+      agility: 1,
+      intelligence: 1,
+      luck: 1,
+      survival_xp: 0,
+      survival_level: 1,
+      sukamajuCoins: 0,
+      starFragments: 0,
+      propertyId: "jalanan",
+      currentLocation: "desa",
+      vehicle: null,
+      inGameDay: 1,
+      inGameHour: 6,
+      shop_purchases: {},
+      shop_last_reset_day: 1,
+      rpg_state: carriedState,
+      ...resetOverrides,
+    };
+
+    try {
+      await this.flushUser(userId);
+      await UserSurvival.update(resetData, { where: { userId } });
+      await redisManager.deleteCache(cacheKey);
+      return true;
+    } catch (error) {
+      logger.error(
+        "[CacheManager] Error resetSurvivalForRebirth:",
+        error.message,
+      );
       return false;
     }
   }
@@ -948,11 +1713,11 @@ class CacheManager {
       const cached = await redisManager.getCache(cacheKey);
       if (cached) return cached;
 
-      const [db] = await measureQuery('getUserSurvival.findOrCreate', () =>
+      const [db] = await measureQuery("getUserSurvival.findOrCreate", () =>
         UserSurvival.findOrCreate({
           where: { userId },
           paranoid: false,
-        })
+        }),
       );
       if (db) {
         if (db.deletedAt) {
@@ -967,15 +1732,15 @@ class CacheManager {
       const errMsg =
         error?.errors && Array.isArray(error.errors)
           ? error.errors.map((e) => `${e.path}: ${e.message}`).join(", ")
-          : (error?.message || error);
+          : error?.message || error;
       logger.error(`[CacheManager] Error getUserSurvival (${userId}):`, errMsg);
       try {
-        const [db] = await measureQuery('getUserSurvival.findOrCreate', () =>
-        UserSurvival.findOrCreate({
-          where: { userId },
-          paranoid: false,
-        })
-      );
+        const [db] = await measureQuery("getUserSurvival.findOrCreate", () =>
+          UserSurvival.findOrCreate({
+            where: { userId },
+            paranoid: false,
+          }),
+        );
         if (db && db.deletedAt) {
           await db.restore();
         }
@@ -1066,11 +1831,13 @@ class CacheManager {
   async broadcastSurvivalLeaderboard(data) {
     const redisManager = require("./redisManager");
     if (redisManager && redisManager.isReady) {
-      await redisManager.publish("leaderboard:live", {
-        type: "SURVIVAL_LEADERBOARD_UPDATE",
-        payload: data,
-        timestamp: Date.now(),
-      }).catch(() => {});
+      await redisManager
+        .publish("leaderboard:live", {
+          type: "SURVIVAL_LEADERBOARD_UPDATE",
+          payload: data,
+          timestamp: Date.now(),
+        })
+        .catch(() => {});
     }
   }
 
@@ -1168,7 +1935,10 @@ class CacheManager {
         await canvasRuntime.smartInvalidateUserCanvas(userId);
       }
     } catch (err) {
-      logger.warn("[cacheManager:smartInvalidateUserCanvas] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+      logger.warn(
+        "[cacheManager:smartInvalidateUserCanvas] Render visual canvas atau pemuatan aset gagal: " +
+          (err?.message || err),
+      );
     }
   }
 

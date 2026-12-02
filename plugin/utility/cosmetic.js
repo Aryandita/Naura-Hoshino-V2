@@ -12,6 +12,7 @@ const CanvasAsset = require("../../src/models/CanvasAsset");
 const UserCosmetic = require("../../src/models/UserCosmetic");
 const cacheManager = require("../../src/managers/cacheManager");
 const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
+const ui = require("../../src/config/ui");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -49,12 +50,12 @@ async function handleShop(interaction, userId) {
   try {
     assets = await CanvasAsset.findAll();
   } catch (err) {
-    return interaction.editReply("❌ Terjadi kesalahan saat memuat data toko.");
+    return interaction.editReply(`${ui.getEmoji("ui_cross")} Terjadi kesalahan saat memuat data toko.`);
   }
 
   if (!assets || assets.length === 0) {
     return interaction.editReply(
-      "🛒 Toko kosmetik saat ini sedang kosong. Harap tunggu update selanjutnya!",
+      `${ui.getEmoji("ui_cart")} Toko kosmetik saat ini sedang kosong. Harap tunggu update selanjutnya!`,
     );
   }
 
@@ -66,17 +67,21 @@ async function handleShop(interaction, userId) {
   const options = assets.map((asset) => {
     const isOwned = ownedAssetIds.includes(asset.id);
     const label = `[${asset.type.toUpperCase()}] ${asset.name}`;
-    let description = `Harga: ${asset.price} NC ${asset.isPremiumOnly ? "| 👑 VIP Only" : ""}`;
+    let description = `Harga: ${asset.price} NC ${asset.isPremiumOnly ? `| ${ui.getEmoji("ui_crown")} VIP Only` : ""}`;
 
     if (isOwned) {
-      description = "✅ Sudah Dimiliki";
+      description = `${ui.getEmoji("ui_check")} Sudah Dimiliki`;
     }
 
     return {
       label: label,
       description: description,
       value: asset.id.toString(),
-      emoji: asset.type === "background" ? "🖼️" : "🎨",
+      emoji: ui.parseEmoji(
+        asset.type === "background"
+          ? ui.getEmoji("ui_gallery") || "🖼️"
+          : ui.getEmoji("ui_palette") || "🎨",
+      ),
     };
   });
 
@@ -89,7 +94,7 @@ async function handleShop(interaction, userId) {
 
   const shopPayload = buildContainerV2({
     accentColorHex: "#00d9ff",
-    title: "🛒 Toko Kosmetik Naura",
+    title: `${ui.getEmoji("ui_cart")} Toko Kosmetik Naura`,
     description: `Uang kamu: **${userProfile.economy_wallet} Naura Coins**\n\nGunakan menu di bawah ini untuk memilih aset yang ingin dibeli. Aset yang sudah dibeli akan otomatis masuk ke inventori kamu.`,
     buttonsRow: [row],
     footerText: "Naura Cosmetic System",
@@ -110,21 +115,21 @@ async function handleShop(interaction, userId) {
 
     if (ownedAssetIds.includes(selectedAssetId)) {
       return i.reply({
-        content: "❌ Kamu sudah memiliki kosmetik ini.",
+        content: `${ui.getEmoji("ui_cross")} Kamu sudah memiliki kosmetik ini.`,
         flags: MessageFlags.Ephemeral,
       });
     }
 
     if (asset.isPremiumOnly && !userProfile.isPremium) {
       return i.reply({
-        content: "❌ Kosmetik ini eksklusif untuk member VIP.",
+        content: `${ui.getEmoji("ui_cross")} Kosmetik ini eksklusif untuk member VIP.`,
         flags: MessageFlags.Ephemeral,
       });
     }
 
     if (userProfile.economy_wallet < asset.price) {
       return i.reply({
-        content: `❌ Uangmu tidak cukup. Kosmetik ini harganya **${asset.price} NC**, tapi kamu hanya punya **${userProfile.economy_wallet} NC**.`,
+        content: `${ui.getEmoji("ui_cross")} Uangmu tidak cukup. Kosmetik ini harganya **${asset.price} NC**, tapi kamu hanya punya **${userProfile.economy_wallet} NC**.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -136,7 +141,7 @@ async function handleShop(interaction, userId) {
     );
     if (!debitSuccess?.ok) {
       return i.reply({
-        content: `❌ Transaksi gagal, uangmu tidak cukup.`,
+        content: `${ui.getEmoji("ui_cross")} Transaksi gagal, uangmu tidak cukup.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -150,7 +155,7 @@ async function handleShop(interaction, userId) {
     ownedAssetIds.push(asset.id);
 
     await i.reply({
-      content: `✅ Berhasil membeli **${asset.name}** seharga **${asset.price} NC**. Gunakan \`/cosmetic equip\` untuk menggunakannya.`,
+      content: `${ui.getEmoji("ui_check")} Berhasil membeli **${asset.name}** seharga **${asset.price} NC**. Gunakan \`/cosmetic equip\` untuk menggunakannya.`,
       flags: MessageFlags.Ephemeral,
     });
   });
@@ -175,9 +180,11 @@ async function handleEquip(interaction, userId) {
     .map((uc) => {
       return {
         label: `[${uc.asset.type.toUpperCase()}] ${uc.asset.name}`,
-        description: uc.isActive ? "✅ Sedang dipakai" : "Klik untuk memakai",
+        description: uc.isActive ? `${ui.getEmoji("ui_check")} Sedang dipakai` : "Klik untuk memakai",
         value: uc.id.toString(),
-        emoji: uc.isActive ? "🌟" : "⬜",
+        emoji: ui.parseEmoji(
+          uc.isActive ? ui.getEmoji("ui_glow_star") || "🌟" : "⬜",
+        ),
       };
     });
 
@@ -219,7 +226,7 @@ async function handleEquip(interaction, userId) {
       await UserCosmetic.update({ isActive: false }, { where: { userId } });
       return i.reply({
         content:
-          "✅ Semua kosmetik telah dilepas. Profilmu kembali ke desain default.",
+          `${ui.getEmoji("ui_check")} Semua kosmetik telah dilepas. Profilmu kembali ke desain default.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -232,7 +239,7 @@ async function handleEquip(interaction, userId) {
 
       if (!selectedCosmetic || !selectedCosmetic.asset) {
         return i.reply({
-          content: "❌ Terjadi kesalahan, aset tidak ditemukan.",
+          content: `${ui.getEmoji("ui_cross")} Terjadi kesalahan, aset tidak ditemukan.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -254,7 +261,7 @@ async function handleEquip(interaction, userId) {
       await selectedCosmetic.save({ fields: ["isActive"] });
 
       await i.reply({
-        content: `✅ Kosmetik **${selectedCosmetic.asset.name}** berhasil dipakai! Cek profilmu dengan \`/profile\`.`,
+        content: `${ui.getEmoji("ui_check")} Kosmetik **${selectedCosmetic.asset.name}** berhasil dipakai! Cek profilmu dengan \`/profile\`.`,
         flags: MessageFlags.Ephemeral,
       });
     }

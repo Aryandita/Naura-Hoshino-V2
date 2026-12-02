@@ -1,17 +1,69 @@
+document.documentElement.dataset.nauraConsoleShell = "1";
+import("/src/js/consoleShell.js")
+  .then((mod) => mod?.mountConsoleShell?.())
+  .catch(() => {});
+
 /**
  * Naura OS v2.5 - Core Interaction System
- * Modern minimalist dashboard interactions: sidebar, theme, density, toasts, modals, etc.
+ * Unified Dual-Theme helpers, notifications, and modals.
  */
 
 (function () {
   "use strict";
 
-  // ── State ────────────────────────────────────────────────────────
+  function escapeHtmlText(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  if (typeof window.escapeHtml !== "function") {
+    window.escapeHtml = escapeHtmlText;
+  }
+
+  function normalizeThemeId(raw) {
+    if (raw === "light" || raw === "light-horizon") return "light";
+    if (!raw) return "";
+    return "dark";
+  }
+
+  function resolveInitialTheme(saved) {
+    try {
+      const consoleTheme = localStorage.getItem("naura_console_theme_v1");
+      if (consoleTheme === "light" || consoleTheme === "dark") {
+        return consoleTheme;
+      }
+      const legacyTheme = localStorage.getItem("naura_theme");
+      const normalizedLegacy = normalizeThemeId(legacyTheme);
+      if (normalizedLegacy) return normalizedLegacy;
+    } catch {
+      // Ignore restricted storage.
+    }
+    if (saved && saved.theme) {
+      const normalizedSaved = normalizeThemeId(saved.theme);
+      if (normalizedSaved) return normalizedSaved;
+    }
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return prefersDark ? "dark" : "light";
+  }
+
+  // Synchronize root theme before first paint finishes to avoid flash.
+  document.documentElement.setAttribute(
+    "data-theme",
+    resolveInitialTheme(null),
+  );
+
   const state = {
     sidebarCollapsed: false,
     sidebarOpen: false,
     legacySidebar: false,
-    theme: "midnight",
+    theme: "light",
     density: "comfortable",
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
       .matches,
@@ -41,8 +93,6 @@
     pillarIndicator: document.getElementById("pillarIndicator"),
   };
 
-  // ── Utility Functions ────────────────────────────────────────────
-  const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) =>
     Array.from(root.querySelectorAll(selector));
 
@@ -58,20 +108,43 @@
   }
 
   function loadState() {
+    let saved = {};
     try {
-      const saved = JSON.parse(localStorage.getItem("nauraOS") || "{}");
-      state.sidebarCollapsed = saved.sidebarCollapsed ?? false;
-      state.theme = saved.theme ?? "midnight";
-      state.density = saved.density ?? "comfortable";
+      saved = JSON.parse(localStorage.getItem("nauraOS") || "{}");
     } catch {
       /* ignore */
     }
+    state.sidebarCollapsed = saved.sidebarCollapsed ?? false;
+    state.theme = resolveInitialTheme(saved);
+    state.density = saved.density ?? "comfortable";
   }
 
-  function applyTheme(theme) {
-    state.theme = theme;
-    els.html.setAttribute("data-theme", theme);
-    saveState();
+  function applyTheme(theme, { persist = true } = {}) {
+    const normalized = normalizeThemeId(theme) || "light";
+    state.theme = normalized;
+    els.html.setAttribute("data-theme", normalized);
+    if (document.body) {
+      document.body.setAttribute("data-theme", normalized);
+    }
+    if (persist) {
+      try {
+        localStorage.setItem("naura_console_theme_v1", normalized);
+        localStorage.setItem(
+          "naura_theme",
+          normalized === "light" ? "light-horizon" : "midnight",
+        );
+      } catch {
+        // Ignore storage restriction.
+      }
+      saveState();
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        "content",
+        normalized === "light" ? "#f7f4f8" : "#110d14",
+      );
+    }
   }
 
   function applyDensity(density) {
@@ -123,11 +196,11 @@
 
   // ── Theme System ─────────────────────────────────────────────────
   const themes = [
-    { id: "midnight", label: "Midnight", icon: "fa-solid fa-moon" },
+    { id: "light", label: "Mode Terang", icon: "fa-solid fa-sun" },
+    { id: "dark", label: "Mode Malam", icon: "fa-solid fa-moon" },
     { id: "sakura", label: "Sakura Blossom", icon: "fa-solid fa-seedling" },
     { id: "cyber-neon", label: "Cyber Neon", icon: "fa-solid fa-bolt" },
     { id: "wilds", label: "Emerald Wilds", icon: "fa-solid fa-tree" },
-    { id: "light", label: "Light Horizon", icon: "fa-solid fa-sun" },
     { id: "oled", label: "OLED Obsidian", icon: "fa-solid fa-circle" },
   ];
 
@@ -359,18 +432,18 @@
     return toastContainer;
   }
 
-  window.showToast = function ({
-    title,
-    message,
-    type = "info",
-    duration = 5000,
-    action,
-  }) {
-    const container = getToastContainer();
-    const toast = document.createElement("div");
-    toast.className = `toast toast-${type}`;
-    toast.setAttribute("role", "alert");
-    toast.setAttribute("aria-live", "assertive");
+  window.showToast = function (optsOrMessage = {}, legacyType = "info") {
+    const normalizedOpts =
+      typeof optsOrMessage === "string"
+        ? { title: "Notifikasi", message: optsOrMessage, type: legacyType }
+        : optsOrMessage || {};
+    const {
+      title = "Notifikasi",
+      message = "",
+      type: rawType = "info",
+      duration = 5000,
+      action,
+    } = normalizedOpts;
 
     const icons = {
       success: "fa-solid fa-circle-check",
@@ -378,23 +451,29 @@
       warning: "fa-solid fa-triangle-exclamation",
       info: "fa-solid fa-circle-info",
     };
+    const type = Object.hasOwn(icons, rawType) ? rawType : "info";
+    const container = getToastContainer();
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    toast.setAttribute("role", "alert");
+    toast.setAttribute("aria-live", "assertive");
 
     toast.innerHTML = `
       <div class="toast-icon" aria-hidden="true">
         <i class="${icons[type]}"></i>
       </div>
       <div class="toast-content">
-        <div class="toast-title">${title}</div>
-        ${message ? `<div class="toast-message">${message}</div>` : ""}
+        <div class="toast-title">${escapeHtmlText(title)}</div>
+        ${message ? `<div class="toast-message">${escapeHtmlText(message)}</div>` : ""}
       </div>
-      ${action ? `<button type="button" class="toast-action btn btn-ghost btn-sm">${action.label}</button>` : ""}
+      ${action && action.label ? `<button type="button" class="toast-action btn btn-ghost btn-sm">${escapeHtmlText(action.label)}</button>` : ""}
       <button type="button" class="toast-close" aria-label="Tutup notifikasi">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     `;
 
     if (action && action.onClick) {
-      toast.querySelector(".toast-action").addEventListener("click", () => {
+      toast.querySelector(".toast-action")?.addEventListener("click", () => {
         action.onClick();
         removeToast(toast);
       });
@@ -406,7 +485,6 @@
 
     container.appendChild(toast);
 
-    // Auto-remove
     if (duration > 0) {
       setTimeout(() => removeToast(toast), duration);
     }
@@ -454,12 +532,13 @@
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-labelledby", "modal-title");
-    modal.style.maxWidth =
+    const safeSize =
       size === "sm" ? "400px" : size === "lg" ? "720px" : "560px";
+    modal.style.maxWidth = safeSize;
 
     modal.innerHTML = `
       <div class="modal-header">
-        <h2 id="modal-title" class="modal-title">${title}</h2>
+        <h2 id="modal-title" class="modal-title">${escapeHtmlText(title)}</h2>
         <button type="button" class="modal-close" aria-label="Tutup dialog">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
@@ -472,9 +551,9 @@
           ${actions
             .map(
               (a, i) => `
-            <button type="button" class="btn ${a.variant || "btn-ghost"} ${a.class || ""}" data-action="${i}">
-              ${a.icon ? `<i class="${a.icon}" aria-hidden="true"></i>` : ""}
-              ${a.label}
+            <button type="button" class="btn ${escapeHtmlText(a.variant || "btn-ghost")} ${escapeHtmlText(a.class || "")}" data-action="${i}">
+              ${a.icon ? `<i class="${escapeHtmlText(a.icon)}" aria-hidden="true"></i>` : ""}
+              ${escapeHtmlText(a.label)}
             </button>
           `,
             )
@@ -557,110 +636,105 @@
     }
   }
 
-  // ── Keyboard Shortcuts ───────────────────────────────────────────
   function handleKeyboard(e) {
-    // Ctrl/Cmd + B: Toggle sidebar collapse
-    if ((e.ctrlKey || e.metaKey) && e.key === "b") {
+    const unified = document.documentElement.dataset.nauraConsoleShell === "1";
+
+    if (!unified && (e.ctrlKey || e.metaKey) && e.key === "b") {
       e.preventDefault();
       if (els.sidebarCollapseBtn) els.sidebarCollapseBtn.click();
     }
 
-    // Ctrl/Cmd + K: Command palette (future)
-    if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      showToast({
-        title: "Command Palette",
-        message: "Coming soon: Global search & actions (Ctrl+K)",
-        type: "info",
-      });
+      const searchInput = document.getElementById("homeSearchInput");
+      if (searchInput) {
+        searchInput.focus();
+      } else if (typeof window.openCommandPalette === "function") {
+        window.openCommandPalette();
+      }
     }
 
-    // Ctrl/Cmd + Shift + T: Toggle theme
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "T") {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toUpperCase() === "T") {
       e.preventDefault();
-      if (els.themeToggle) els.themeToggle.click();
+      if (unified) {
+        const next = state.theme === "dark" ? "light" : "dark";
+        applyTheme(next, { persist: true });
+      } else if (els.themeToggle) {
+        els.themeToggle.click();
+      }
     }
 
-    // Escape: Close sidebar on mobile
-    if (e.key === "Escape" && state.sidebarOpen && !state.legacySidebar) {
+    if (
+      !unified &&
+      e.key === "Escape" &&
+      state.sidebarOpen &&
+      !state.legacySidebar
+    ) {
       applySidebarOpen(false);
     }
   }
 
-  // ── Initialize ───────────────────────────────────────────────────
   function init() {
     loadState();
-    // Markup lama (sidebar-overlay) dikendalikan penuh oleh sharedNav.js.
-    // Naura OS hanya mengelola tema/densitas/toast/modal agar tidak double-bind.
-    state.legacySidebar = !!document.querySelector(".sidebar-overlay");
-    if (state.legacySidebar) {
-      // Tema legacy dikelola sharedNav.js via kunci "naura_theme"; jangan timpa.
-      try {
-        state.theme = localStorage.getItem("naura_theme") || state.theme;
-      } catch {
-        /* ignore */
-      }
-    } else {
-      applyTheme(state.theme);
-    }
-    applyDensity(state.density);
-    if (!state.legacySidebar) applySidebarCollapsed(state.sidebarCollapsed);
+    const unified = document.documentElement.dataset.nauraConsoleShell === "1";
+    state.legacySidebar =
+      unified || !!document.querySelector(".sidebar-overlay");
 
-    // Sidebar toggle (collapse)
+    let hasExplicitPref = false;
+    try {
+      hasExplicitPref = !!(
+        localStorage.getItem("naura_console_theme_v1") ||
+        localStorage.getItem("naura_theme")
+      );
+    } catch {
+      hasExplicitPref = false;
+    }
+    applyTheme(state.theme, { persist: hasExplicitPref });
+
+    if (window.matchMedia) {
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", (e) => {
+          try {
+            if (
+              localStorage.getItem("naura_console_theme_v1") ||
+              localStorage.getItem("naura_theme")
+            ) {
+              return;
+            }
+          } catch {
+            return;
+          }
+          applyTheme(e.matches ? "dark" : "light", { persist: false });
+        });
+    }
+
+    applyDensity(state.density);
     if (!state.legacySidebar) {
+      applySidebarCollapsed(state.sidebarCollapsed);
+
       els.sidebarCollapseBtn?.addEventListener("click", () => {
         applySidebarCollapsed(!state.sidebarCollapsed);
       });
-
-      // Sidebar close (mobile)
       els.sidebarCloseBtn?.addEventListener("click", () =>
         applySidebarOpen(false),
       );
       els.sidebarBackdrop?.addEventListener("click", () =>
         applySidebarOpen(false),
       );
-
-      // Hamburger (mobile)
       els.hamburgerBtn?.addEventListener("click", () => {
         applySidebarOpen(!state.sidebarOpen);
       });
-    }
-
-    // Theme toggle
-    els.themeToggle?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openThemeMenu();
-    });
-
-    // Density toggle
-    els.densityToggle?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openDensityMenu();
-    });
-
-    // Nav items: close sidebar on mobile after navigation
-    if (els.sidebar) {
-      $$(".nav-item", els.sidebar).forEach((item) => {
-        item.addEventListener("click", () => {
-          if (!state.legacySidebar && window.innerWidth <= 768) applySidebarOpen(false);
-          // Update active state
-          $$(".nav-item", els.sidebar).forEach((i) =>
-            i.classList.remove("active"),
-          );
-          item.classList.add("active");
-        });
+      els.themeToggle?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openThemeMenu();
+      });
+      els.densityToggle?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDensityMenu();
       });
     }
 
-    // Mobile nav items
-    $$(".mobile-nav-item").forEach((item) => {
-      item.addEventListener("click", () => {
-        $$(".mobile-nav-item").forEach((i) => i.classList.remove("active"));
-        item.classList.add("active");
-      });
-    });
-
-    // Keyboard shortcuts
     document.addEventListener("keydown", handleKeyboard);
 
     // Reduced motion detection
@@ -698,11 +772,17 @@
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        if (!state.legacySidebar && window.innerWidth > 768 && state.sidebarOpen) {
+        if (
+          !state.legacySidebar &&
+          window.innerWidth > 768 &&
+          state.sidebarOpen
+        ) {
           applySidebarOpen(false);
         }
       }, 100);
     });
+
+    applyInlineAuthGuards();
 
     // Announce ready
     console.log("[Naura OS] Core interaction system initialized", {
@@ -711,6 +791,49 @@
       sidebarCollapsed: state.sidebarCollapsed,
       reducedMotion: state.reducedMotion,
     });
+  }
+
+  function applyInlineAuthGuards() {
+    const guarded = $$('[data-auth-required="true"]');
+    if (
+      !guarded.length ||
+      window.NauraAuth ||
+      typeof window.fetch !== "function"
+    ) {
+      return;
+    }
+    window
+      .fetch("/auth/status", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then((auth) => {
+        const isAuth = Boolean(auth && auth.authenticated);
+        guarded.forEach((el) => {
+          el.classList.toggle("is-auth-locked", !isAuth);
+          let overlay = el.querySelector(".naura-auth-lock-overlay");
+          if (!isAuth) {
+            if (!overlay) {
+              overlay = document.createElement("div");
+              overlay.className = "naura-auth-lock-overlay";
+              const title = escapeHtmlText(
+                el.getAttribute("data-auth-title") || "Akses Akun Naura",
+              );
+              const desc = escapeHtmlText(
+                el.getAttribute("data-auth-message") ||
+                  "Masuk dengan Discord dulu ya untuk menggunakan fitur ini.",
+              );
+              overlay.innerHTML = `<div class="naura-auth-lock-card"><div class="lock-icon-box"><i class="fa-solid fa-lock" aria-hidden="true"></i></div><div class="lock-title">${title}</div><div class="lock-desc">${desc}</div><a href="/auth/discord" class="btn btn-primary btn-sm lock-btn"><i class="fa-brands fa-discord" aria-hidden="true"></i> Masuk dengan Discord</a></div>`;
+              if (getComputedStyle(el).position === "static") {
+                el.style.position = "relative";
+              }
+              el.appendChild(overlay);
+            }
+            overlay.style.display = "flex";
+          } else if (overlay) {
+            overlay.style.display = "none";
+          }
+        });
+      })
+      .catch(() => {});
   }
 
   // Run on DOM ready

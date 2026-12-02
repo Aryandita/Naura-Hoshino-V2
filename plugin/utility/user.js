@@ -83,7 +83,7 @@ module.exports = {
       } catch (error) {
         console.error("Unified Profile Error:", error);
         return interaction.editReply({
-          content: "❌ Gagal memuat profil terpadu. Silakan coba lagi nanti.",
+          content: `${ui.getEmoji("ui_cross")} Gagal memuat profil terpadu. Silakan coba lagi nanti.`,
         });
       }
     }

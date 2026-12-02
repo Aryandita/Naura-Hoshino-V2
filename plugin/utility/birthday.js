@@ -79,7 +79,7 @@ module.exports = {
 
       if (day > daysInMonth[month - 1]) {
         return interaction.reply({
-          content: `${ui.getEmoji("cross") || "❌"} Tanggal tidak valid! Bulan ${month} hanya memiliki ${daysInMonth[month - 1]} hari.`,
+          content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Tanggal tidak valid! Bulan ${month} hanya memiliki ${daysInMonth[month - 1]} hari.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -112,7 +112,7 @@ module.exports = {
       ];
 
       await interaction.reply({
-        content: `${ui.getEmoji("success") || "✅"} Berhasil mencatat ulang tahunmu pada **${day} ${monthNames[month - 1]}${year ? ` ${year}` : ""}**!`,
+        content: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Berhasil mencatat ulang tahunmu pada **${day} ${monthNames[month - 1]}${year ? ` ${year}` : ""}**!`,
       });
     } else if (subcommand === "check") {
       const user = interaction.options.getUser("user");
@@ -120,7 +120,7 @@ module.exports = {
 
       if (!bday) {
         return interaction.reply({
-          content: `${ui.getEmoji("cross") || "❌"} **${user.username}** belum mengatur tanggal ulang tahunnya.`,
+          content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} **${user.username}** belum mengatur tanggal ulang tahunnya.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -162,7 +162,7 @@ module.exports = {
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: `🎂 Ulang Tahun ${user.username}`,
         iconURL: user.displayAvatarURL(),
-        description: `Lahir pada: **${bday.day} ${monthNames[bday.month - 1]}${bday.year ? ` ${bday.year}` : ""}**\n\nUlang tahun berikutnya dalam **${daysLeft} hari**! 🎉`,
+        description: `Lahir pada: **${bday.day} ${monthNames[bday.month - 1]}${bday.year ? ` ${bday.year}` : ""}**\n\nUlang tahun berikutnya dalam **${daysLeft} hari**! ${ui.getEmoji("ui_party")}`,
         footerText,
       });
 
@@ -222,7 +222,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("accent") || "#FFB6C1",
-        title: "🎉 10 Ulang Tahun Terdekat di Server Ini",
+        title: `${ui.getEmoji("ui_party")} 10 Ulang Tahun Terdekat di Server Ini`,
         description: desc,
         footerText: ui.getFooter("core"),
       });

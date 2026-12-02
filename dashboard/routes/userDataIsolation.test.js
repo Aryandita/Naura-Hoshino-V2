@@ -25,7 +25,8 @@ function createMockReqRes(options = {}) {
     params: options.params || {},
     path: options.path || "/",
     originalUrl: options.originalUrl || options.path || "/",
-    accepts: (type) => (options.accepts ? options.accepts.includes(type) : false),
+    accepts: (type) =>
+      options.accepts ? options.accepts.includes(type) : false,
     ...options.reqOverrides,
   };
 
@@ -78,7 +79,11 @@ test("Security: requireSelfOrOwner menolak request yang belum login dengan HTTP 
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil saat unauthenticated");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil saat unauthenticated",
+  );
   assert.equal(getStatus(), 401);
   assert.equal(getJson()?.success, false);
 });
@@ -97,7 +102,11 @@ test("Security: requireSelfOrOwner menolak Pengguna A yang mencoba melihat/mengu
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil saat mengakses data user lain");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil saat mengakses data user lain",
+  );
   assert.equal(getStatus(), 403, "Harus mengembalikan HTTP 403 Forbidden");
   assert.equal(getJson()?.success, false);
   assert.match(getJson()?.error, /Akses ditolak/i);
@@ -116,7 +125,11 @@ test("Security: requireSelfOrOwner mengizinkan Pengguna A melihat/mengubah datan
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, true, "next() harus dipanggil saat user mengakses datanya sendiri");
+  assert.equal(
+    nextCalled,
+    true,
+    "next() harus dipanggil saat user mengakses datanya sendiri",
+  );
   assert.equal(getStatus(), 200);
   assert.equal(req.targetUserId, "111111111111111111");
 });
@@ -170,7 +183,13 @@ test("Security: requireGuildManager menolak request tanpa parameter guildId (HTT
 test("Security: requireGuildManager menolak scope guild current yang tidak terverifikasi", () => {
   const user = {
     id: "123",
-    guilds: [{ id: "123456789012345678", permissions: String(MANAGE_GUILD), owner: false }],
+    guilds: [
+      {
+        id: "123456789012345678",
+        permissions: String(MANAGE_GUILD),
+        owner: false,
+      },
+    ],
   };
   const { req, res, getStatus, getJson } = createMockReqRes({
     user,
@@ -178,7 +197,9 @@ test("Security: requireGuildManager menolak scope guild current yang tidak terve
   });
   let nextCalled = false;
 
-  requireGuildManager(req, res, () => { nextCalled = true; });
+  requireGuildManager(req, res, () => {
+    nextCalled = true;
+  });
 
   assert.equal(nextCalled, false);
   assert.equal(getStatus(), 400);
@@ -205,9 +226,7 @@ test("Security: requireGuildManager menolak format guildId bukan snowflake 17-20
 test("Security: requireGuildManager menolak pengguna yang tidak memiliki izin MANAGE_GUILD pada server target (HTTP 403)", () => {
   const user = {
     id: "123",
-    guilds: [
-      { id: "123456789012345678", permissions: "0", owner: false },
-    ],
+    guilds: [{ id: "123456789012345678", permissions: "0", owner: false }],
   };
 
   const { req, res, getStatus, getJson } = createMockReqRes({
@@ -225,11 +244,15 @@ test("Security: requireGuildManager menolak pengguna yang tidak memiliki izin MA
   assert.match(getJson()?.error, /tidak punya izin/i);
 });
 
-test("Security: requireGuildManager mengizinkan pengguna dengan izin MANAGE_GUILD sah", () => {
+test("Security: requireGuildManager mengizinkan pengguna dengan izin MANAGE_GUILD sah", async () => {
   const user = {
-    id: "123",
+    id: "111111111111111111",
     guilds: [
-      { id: "123456789012345678", permissions: String(MANAGE_GUILD), owner: false },
+      {
+        id: "123456789012345678",
+        permissions: String(MANAGE_GUILD),
+        owner: false,
+      },
     ],
   };
 
@@ -237,9 +260,33 @@ test("Security: requireGuildManager mengizinkan pengguna dengan izin MANAGE_GUIL
     user,
     query: { guildId: "123456789012345678" },
   });
+  req.app = {
+    locals: {
+      discordClient: {
+        guilds: {
+          cache: new Map([
+            [
+              "123456789012345678",
+              {
+                members: {
+                  fetch: async () => ({
+                    id: user.id,
+                    guild: { id: "123456789012345678" },
+                    permissions: {
+                      has: (permission) => permission === MANAGE_GUILD,
+                    },
+                  }),
+                },
+              },
+            ],
+          ]),
+        },
+      },
+    },
+  };
 
   let nextCalled = false;
-  requireGuildManager(req, res, () => {
+  await requireGuildManager(req, res, () => {
     nextCalled = true;
   });
 
@@ -342,7 +389,11 @@ test("Security M2: POST /api/music/:action menolak akses tanpa autentikasi (HTTP
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil untuk user yang belum login");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil untuk user yang belum login",
+  );
   assert.equal(getStatus(), 401, "Harus mengembalikan HTTP 401 Unauthorized");
   assert.equal(getJson()?.success, false);
 });
@@ -399,7 +450,10 @@ test("Security M2: POST /api/inventory/action tidak dapat di-bypass dengan ?prev
       layer.route.path === "/api/inventory/action" &&
       layer.route.methods.post,
   );
-  assert.ok(inventoryActionRoute, "Route POST /api/inventory/action harus terdaftar");
+  assert.ok(
+    inventoryActionRoute,
+    "Route POST /api/inventory/action harus terdaftar",
+  );
 
   // Penyerang mencoba bypass auth dengan parameter ?preview=1 pada POST
   const { req, res, getStatus, getJson } = createMockReqRes({
@@ -415,7 +469,65 @@ test("Security M2: POST /api/inventory/action tidak dapat di-bypass dengan ?prev
     nextCalled = true;
   });
 
-  assert.equal(nextCalled, false, "next() tidak boleh dipanggil saat bypass preview dicoba pada POST");
+  assert.equal(
+    nextCalled,
+    false,
+    "next() tidak boleh dipanggil saat bypass preview dicoba pada POST",
+  );
   assert.equal(getStatus(), 401, "Harus menolak akses dengan HTTP 401");
   assert.equal(getJson()?.success, false);
+});
+
+test("daftar tiket pribadi dan tiket staf memakai scope yang berbeda", async (t) => {
+  const UserTicket = require("../../src/models/UserTicket");
+  const userId = "111111111111111111";
+  const guildA = "123456789012345678";
+  const guildB = "223456789012345678";
+  const otherUser = "333333333333333333";
+  const scopes = [];
+  const fixtures = [
+    { id: 1, guildId: guildA, userId, ticketId: "own" },
+    { id: 2, guildId: guildA, userId: otherUser, ticketId: "guild" },
+    { id: 3, guildId: guildB, userId: otherUser, ticketId: "other" },
+  ];
+  t.mock.method(UserTicket, "findAll", async ({ where }) => {
+    scopes.push(where);
+    return fixtures;
+  });
+  const client = {
+    guilds: {
+      cache: new Map([[guildA, {
+        members: {
+          async fetch({ user, force }) {
+            assert.equal(force, true);
+            return { id: user, guild: { id: guildA }, permissions: { has: () => true } };
+          },
+        },
+      }]]),
+    },
+  };
+  const router = ticketRoutes(client);
+  const route = router.stack.find(layer => layer.route?.path === "/api/tickets");
+  const [login, scope, list] = route.route.stack;
+  const user = { id: userId, guilds: [{ id: guildA, permissions: "32" }] };
+  const access = async (query) => {
+    const data = createMockReqRes({
+      user,
+      query,
+      reqOverrides: { app: { locals: { discordClient: client } } },
+    });
+    await login.handle(data.req, data.res, () =>
+      scope.handle(data.req, data.res, () => list.handle(data.req, data.res)),
+    );
+    return data;
+  };
+
+  const mine = await access({});
+  assert.deepEqual(scopes[0], { userId });
+  assert.deepEqual(mine.getJson().tickets.map(t => t.ticketId), ["own"]);
+  const managed = await access({ guildId: guildA });
+  assert.deepEqual(scopes[1], { guildId: guildA });
+  assert.deepEqual(managed.getJson().tickets.map(t => t.ticketId), ["own", "guild"]);
+  assert.equal((await access({ guildId: guildB })).getStatus(), 403);
+  assert.equal(scopes.length, 2);
 });

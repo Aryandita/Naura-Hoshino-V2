@@ -12,7 +12,7 @@ const { DomainError } = require("../../src/errors/DomainError");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("vision")
-    .setDescription("Analisis gambar, screenshot game, error koding, atau meme bertenaga Gemini Flash.")
+    .setDescription("Analisis gambar, screenshot game, error koding, atau meme dengan Naura AI Vision.")
     .addAttachmentOption((opt) =>
       opt
         .setName("image")
@@ -82,17 +82,17 @@ module.exports = {
         authorName: displayName,
       });
 
-      let modeBadge = "🔍 Analisis Visual Umum";
+      let modeBadge = `${ui.getEmoji("ui_search")} Analisis Visual Umum`;
       let accentColor = "#F9A8D4";
 
       if (mode === "game_build") {
         modeBadge = "🎮 Analisis Gaming Build & Gear";
         accentColor = "#86EFAC";
       } else if (mode === "code_error") {
-        modeBadge = "💻 Debugging Kode & Error";
+        modeBadge = `${ui.getEmoji("naura_cpu")} Debugging Kode & Error`;
         accentColor = "#93C5FD";
       } else if (mode === "rate_meme") {
-        modeBadge = "🎭 Rating Humor & Estetika Meme";
+        modeBadge = `${ui.getEmoji("ui_mask")} Rating Humor & Estetika Meme`;
         accentColor = "#FBBF24";
       }
 
@@ -103,7 +103,7 @@ module.exports = {
           (userPrompt ? `**Pertanyaan:** *"${userPrompt}"*\n\n` : "") +
           `${analysisResult}`,
         color: accentColor,
-        footerText: "Naura Cyber-Eye • Multimodal Gemini Flash Engine",
+        footerText: "Naura Cyber-Eye • Multimodal Vision Engine",
       });
 
       await interaction.editReply(container);

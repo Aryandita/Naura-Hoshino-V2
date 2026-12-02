@@ -28,7 +28,7 @@ module.exports = (client) => {
       // Hitung total ekonomi
       const ecoStats = await UserProfile.findAll({
         attributes: [
-          [fn("SUM", col("economy_wallet")), "totalWallet"],
+          [fn("SUM", col("pratamaDollars")), "totalWallet"],
           [fn("SUM", col("economy_bank")), "totalBank"],
         ],
         raw: true,
@@ -36,8 +36,8 @@ module.exports = (client) => {
 
       const survivalStats = await UserSurvival.findAll({
         attributes: [
-          [fn("SUM", col("coupons")), "totalCoupons"],
-          [fn("SUM", col("starFragments")), "totalFragments"],
+          [fn("SUM", col("scholarshipVouchers")), "totalCoupons"],
+          [fn("SUM", col("sukamajuCoins")), "totalFragments"],
         ],
         raw: true,
       });
@@ -66,15 +66,23 @@ module.exports = (client) => {
   router.get("/economy-distribution", async (req, res) => {
     try {
       const topProfiles = await UserProfile.findAll({
-        attributes: ["userId", "economy_wallet", "economy_bank"],
-        order: [[literal("economy_wallet + economy_bank"), "DESC"]],
+        attributes: ["userId", "pratamaDollars", "economy_bank"],
+        order: [
+          [
+            literal(
+              'COALESCE("pratamaDollars", 0) + COALESCE("economy_bank", 0)',
+            ),
+            "DESC",
+          ],
+        ],
         limit: 10,
         raw: true,
       });
 
       const topHolders = topProfiles.map((p) => ({
         userId: p.userId,
-        totalWealth: (p.economy_wallet || 0) + (p.economy_bank || 0),
+        totalWealth:
+          (p.pratamaDollars ?? p.economy_wallet ?? 0) + (p.economy_bank || 0),
       }));
 
       res.json({

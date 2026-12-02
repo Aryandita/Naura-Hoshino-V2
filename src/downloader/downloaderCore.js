@@ -87,12 +87,15 @@ class CleanupManager {
   }
 
   cleanupPasslog(passlogPrefix) {
-    for (const ext of [".log", ".log.mbtree"]) {
+    for (const ext of [".log", ".log.mbtree", "-0.log", "-0.log.mbtree"]) {
       const logFile = `${passlogPrefix}${ext}`;
       try {
         if (fs.existsSync(logFile)) fs.unlinkSync(logFile);
       } catch (err) {
-        logger.debug("[downloaderCore:cleanupPasslog] Operasi berkas/proses sistem gagal: " + (err?.message || err));
+        logger.debug(
+          "[downloaderCore:cleanupPasslog] Operasi berkas/proses sistem gagal: " +
+            (err?.message || err),
+        );
       }
     }
   }
@@ -144,25 +147,25 @@ const dropCachedResult = (url) => urlCache.delete(url);
 // ==========================================
 
 const detectPlatform = (url) => {
-  let hn=""; try{ hn=new URL(url).hostname.toLowerCase(); }catch{ hn=""; }
-  const has=(d)=>hn===d||hn.endsWith("."+d);
+  let hn = "";
+  try {
+    hn = new URL(url).hostname.toLowerCase();
+  } catch {
+    hn = "";
+  }
+  const has = (d) => hn === d || hn.endsWith("." + d);
   if (has("tiktok.com")) return "tiktok";
   if (has("instagram.com")) return "instagram";
-  if (has("twitter.com")||has("x.com")) return "twitter";
-  if (has("facebook.com")||has("fb.watch"))
-    return "facebook";
-  if (has("youtube.com")||has("youtu.be")) return "youtube";
-  if (has("pinterest.com")||has("pin.it"))
-    return "pinterest";
-  if (has("reddit.com")||has("redd.it")) return "reddit";
-  if (has("threads.net")||has("threads.com"))
-    return "threads";
+  if (has("twitter.com") || has("x.com")) return "twitter";
+  if (has("facebook.com") || has("fb.watch")) return "facebook";
+  if (has("youtube.com") || has("youtu.be")) return "youtube";
+  if (has("pinterest.com") || has("pin.it")) return "pinterest";
+  if (has("reddit.com") || has("redd.it")) return "reddit";
+  if (has("threads.net") || has("threads.com")) return "threads";
   if (has("linkedin.com")) return "linkedin";
-  if (has("vk.com")||has("vk.ru")||has("vkvideo.ru"))
-    return "vk";
-  if (has("douyin.com")||has("iesdouyin.com"))
-    return "douyin";
-  if (has("bilibili.com")||has("b23.tv")) return "bilibili";
+  if (has("vk.com") || has("vk.ru") || has("vkvideo.ru")) return "vk";
+  if (has("douyin.com") || has("iesdouyin.com")) return "douyin";
+  if (has("bilibili.com") || has("b23.tv")) return "bilibili";
   return "other";
 };
 
@@ -208,29 +211,103 @@ const getMediaDownloadHeaders = (platform) => {
 };
 
 const dns = require("dns").promises;
-function isPrivateIP(ip){
-  const v=String(ip||"").trim().toLowerCase();
-  if(v==="::1"||v==="::"||v==="127.0.0.1"||v.startsWith("127."))return true;
-  if(v.startsWith("10.")||v.startsWith("192.168.")||v.startsWith("169.254."))return true;
-  const m=v.match(/^172\.(\d+)\./); if(m){const n=parseInt(m[1],10); if(n>=16&&n<=31)return true;}
-  if(v.startsWith("fe80:")||v.startsWith("fc")||v.startsWith("fd"))return true;
-  const m2=v.match(/^::ffff:(\d+)\.(\d+)\.(\d+)\.(\d+)$/); if(m2)return isPrivateIP(m2.slice(1).join("."));
+function isPrivateIP(ip) {
+  const v = String(ip || "")
+    .trim()
+    .toLowerCase();
+  if (v === "::1" || v === "::" || v === "127.0.0.1" || v.startsWith("127."))
+    return true;
+  if (
+    v.startsWith("10.") ||
+    v.startsWith("192.168.") ||
+    v.startsWith("169.254.")
+  )
+    return true;
+  const m = v.match(/^172\.(\d+)\./);
+  if (m) {
+    const n = parseInt(m[1], 10);
+    if (n >= 16 && n <= 31) return true;
+  }
+  if (v.startsWith("fe80:") || v.startsWith("fc") || v.startsWith("fd"))
+    return true;
+  const m2 = v.match(/^::ffff:(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (m2) return isPrivateIP(m2.slice(1).join("."));
   return false;
 }
-function isPrivateHostname(host){const h=String(host||"").toLowerCase();return h==="localhost"||h.endsWith(".local")||h.endsWith(".internal")||h==="metadata.google.internal"||h==="metadata";}
-const ALLOWED_HOSTS=new Set(["tiktok.com","instagram.com","twitter.com","x.com","facebook.com","fb.watch","youtube.com","youtu.be","pinterest.com","pin.it","reddit.com","redd.it","threads.net","linkedin.com","vk.com","vk.ru","vkvideo.ru","douyin.com","iesdouyin.com","bilibili.com","b23.tv","api.cobalt.tools","co.wuk.sh","cobalt.q0.ro","tiktokcdn.com","byteimg.com","fbcdn.net","cdninstagram.com","twimg.com","ytimg.com","ggpht.com"]);
-function hostAllowed(hostname){const h=String(hostname||"").toLowerCase();if(isPrivateHostname(h))return false;for(const a of ALLOWED_HOSTS){if(h===a||h.endsWith("."+a))return true;}return false;}
-async function assertSsrSafeUrl(raw){
-  let u; try{u=new URL(raw);}catch{return {ok:false,reason:"invalid-url"};}
-  if(u.protocol!=="https:"&&u.protocol!=="http:")return {ok:false,reason:"protocol"};
-  if(isPrivateHostname(u.hostname))return {ok:false,reason:"private-host"};
-  try{
-    const {address}=await dns.lookup(u.hostname,{all:false});
-    if(address&&isPrivateIP(address))return {ok:false,reason:"private-ip",ip:address};
-  }catch(e){ if(e&&e.code!=="ENOTFOUND"){} }
-  return {ok:true,url:u.hostname};
+function isPrivateHostname(host) {
+  const h = String(host || "").toLowerCase();
+  return (
+    h === "localhost" ||
+    h.endsWith(".local") ||
+    h.endsWith(".internal") ||
+    h === "metadata.google.internal" ||
+    h === "metadata"
+  );
 }
-const ssrfGuard={assertSsrSafeUrl,hostAllowed,isPrivateIP};
+const ALLOWED_HOSTS = new Set([
+  "tiktok.com",
+  "instagram.com",
+  "twitter.com",
+  "x.com",
+  "facebook.com",
+  "fb.watch",
+  "youtube.com",
+  "youtu.be",
+  "pinterest.com",
+  "pin.it",
+  "reddit.com",
+  "redd.it",
+  "threads.net",
+  "linkedin.com",
+  "vk.com",
+  "vk.ru",
+  "vkvideo.ru",
+  "douyin.com",
+  "iesdouyin.com",
+  "bilibili.com",
+  "b23.tv",
+  "api.cobalt.tools",
+  "co.wuk.sh",
+  "cobalt.q0.ro",
+  "tiktokcdn.com",
+  "byteimg.com",
+  "fbcdn.net",
+  "cdninstagram.com",
+  "twimg.com",
+  "ytimg.com",
+  "ggpht.com",
+]);
+function hostAllowed(hostname) {
+  const h = String(hostname || "").toLowerCase();
+  if (isPrivateHostname(h)) return false;
+  for (const a of ALLOWED_HOSTS) {
+    if (h === a || h.endsWith("." + a)) return true;
+  }
+  return false;
+}
+async function assertSsrSafeUrl(raw) {
+  let u;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { ok: false, reason: "invalid-url" };
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:")
+    return { ok: false, reason: "protocol" };
+  if (isPrivateHostname(u.hostname))
+    return { ok: false, reason: "private-host" };
+  try {
+    const { address } = await dns.lookup(u.hostname, { all: false });
+    if (address && isPrivateIP(address))
+      return { ok: false, reason: "private-ip", ip: address };
+  } catch (e) {
+    if (e && e.code !== "ENOTFOUND") {
+      logger.debug(`[Downloader] DNS lookup failed for ${u.hostname}: ${e.code || e.message}`);
+    }
+  }
+  return { ok: true, url: u.hostname };
+}
+const ssrfGuard = { assertSsrSafeUrl, hostAllowed, isPrivateIP };
 const resolveShortUrl = async (url) => {
   try {
     const res = await axios.get(url, {
@@ -272,8 +349,9 @@ const isBrandingHost = (link) => {
  * @returns {Promise<{ ok: boolean, contentType: string, sizeBytes: number }>}
  */
 const probeUrl = async (link, platform) => {
-  const ssrfCheck = await assertSsrSafeUrl(link).catch(()=>({ok:false}));
-  if(!ssrfCheck.ok) return { ok:false, contentType:"", sizeBytes:0, blocked:true };
+  const ssrfCheck = await assertSsrSafeUrl(link).catch(() => ({ ok: false }));
+  if (!ssrfCheck.ok)
+    return { ok: false, contentType: "", sizeBytes: 0, blocked: true };
   const headers = getMediaDownloadHeaders(platform);
   const readFrom = (res, isRange) => {
     const contentType = res.headers["content-type"] || "";

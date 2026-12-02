@@ -40,9 +40,9 @@ const LEADERBOARD_LIMIT = 10;
 
 /** @const {Object} MEDAL_EMOJIS - Emoji medali untuk peringkat top 3 */
 const MEDAL_EMOJIS = {
-  FIRST: "🥇",
-  SECOND: "🥈",
-  THIRD: "🥉",
+  FIRST: ui.getEmoji("ui_medal_gold") || "🥇",
+  SECOND: ui.getEmoji("ui_medal_silver") || "🥈",
+  THIRD: ui.getEmoji("ui_medal_bronze") || "🥉",
 };
 
 /** @const {Object} MENU_ACTIONS - Daftar aksi menu yang tersedia */
@@ -240,9 +240,9 @@ async function handleStats(interaction) {
       accentColorHex: ui.getColor("success"),
       authorName: user.username,
       iconURL: user.displayAvatarURL(),
-      title: "📊 Statistik Arena (PvP)",
+      title: `${ui.getEmoji("ui_poll")} Statistik Arena (PvP)`,
       description: [
-        `**MMR (Matchmaking Rating):** ${record.mmr} 🏆`,
+        `**MMR (Matchmaking Rating):** ${record.mmr} ${ui.getEmoji("ui_trophy")}`,
         `**Total Pertandingan:** ${record.matchesPlayed}`,
         `**Win Rate:** ${wr}% (${record.wins} Menang / ${record.losses} Kalah)`,
         `**K/D Ratio:** ${kd} (${record.kills} Kill / ${record.deaths} Death)`,
@@ -302,16 +302,16 @@ async function handleColiseumMatch(interaction) {
       : survivalUI.getColor("danger"),
     authorName: "⚔️ Galactic Coliseum, 3v3 Championship",
     title: battleRes.isVictory
-      ? `🎉 KEMENANGAN ARENA (${battleRes.score})!`
+      ? `${ui.getEmoji("ui_party")} KEMENANGAN ARENA (${battleRes.score})!`
       : `☠️ KEKALAHAN ARENA (${battleRes.score})!`,
     description: [
       `Kamu bertanding melawan formasi **${battleRes.opponentName}** (${battleRes.opponentElo} ELO)!`,
       "",
       ...battleRes.logs,
       "",
-      `📊 **Hasil Rating:** \`${formatEloChange(battleRes.eloChange)} ELO\` (Total: \`${battleRes.newElo} ELO\` | Divisi: **${battleRes.newDivision}**)`,
+      `${ui.getEmoji("ui_poll")} **Hasil Rating:** \`${formatEloChange(battleRes.eloChange)} ELO\` (Total: \`${battleRes.newElo} ELO\` | Divisi: **${battleRes.newDivision}**)`,
       battleRes.rewardCoins > 0
-        ? `💰 **Hadiah Kemenangan:** \`+${battleRes.rewardCoins} SC\``
+        ? `${ui.getEmoji("rpg_moneybag")} **Hadiah Kemenangan:** \`+${battleRes.rewardCoins} SC\``
         : "",
     ]
       .filter(Boolean)
@@ -355,10 +355,10 @@ async function handleColiseumTeam(interaction) {
     description: [
       "Formasi 3v3 ini akan bertarung saat kamu menantang pemain lain atau saat timmu diserang saat offline!",
       "",
-      `👑 **Divisi:** \`${team.divisionTier}\` (Rating: \`${team.eloRating} ELO\`)`,
-      `🏆 **Rekor Tempur:** \`${team.wins} Menang / ${team.losses} Kalah\``,
+      `${ui.getEmoji("ui_crown")} **Divisi:** \`${team.divisionTier}\` (Rating: \`${team.eloRating} ELO\`)`,
+      `${ui.getEmoji("ui_trophy")} **Rekor Tempur:** \`${team.wins} Menang / ${team.losses} Kalah\``,
       "",
-      "👥 **Anggota Formasi Skuad:**",
+      `${ui.getEmoji("npc_group")} **Anggota Formasi Skuad:**`,
       fighterList,
     ].join("\n"),
     footerText: ui.getFooter("survival"),
@@ -386,7 +386,7 @@ async function handleColiseumLeaderboard(interaction) {
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getRarityColor("legendary"),
     authorName: "👑 Papan Peringkat Divisi Master Galactic Coliseum",
-    title: "🏆 Top 10 Juara Global",
+    title: `${ui.getEmoji("ui_trophy")} Top 10 Juara Global`,
     description: lbList || "*Belum ada tim yang bertanding di Coliseum musim ini.*",
     footerText: ui.getFooter("survival"),
   });
@@ -496,16 +496,16 @@ async function handlePetLeaderboard(interaction) {
     authorName: "NAURA WILDS • Pet Battle Arena Leaderboard",
     title: "🐾 Hall of Fame Pet Masters",
     description: [
-      `📊 **Peringkat Pribadimu:** \`${userArena.mmr || 1000} MMR\` (${division.badge} Divisi: **${division.name}**)`,
-      `🏆 **Rekor Tempur:** \`${userArena.wins || 0} Menang / ${userArena.losses || 0} Kalah\` (Streak: **${userArena.streak || 0}** 🔥)`,
+      `${ui.getEmoji("ui_poll")} **Peringkat Pribadimu:** \`${userArena.mmr || 1000} MMR\` (${division.badge} Divisi: **${division.name}**)`,
+      `${ui.getEmoji("ui_trophy")} **Rekor Tempur:** \`${userArena.wins || 0} Menang / ${userArena.losses || 0} Kalah\` (Streak: **${userArena.streak || 0}** ${ui.getEmoji("ui_fire")})`,
       "",
-      "👑 **Tingkatan Divisi Pet Arena:**",
-      `• 👑 **Master Rimba** (≥ ${PET_DIVISION_THRESHOLDS.MASTER} MMR)`,
-      `• 💠 **Diamond** (${PET_DIVISION_THRESHOLDS.DIAMOND} - ${PET_DIVISION_THRESHOLDS.MASTER - 1} MMR)`,
+      `${ui.getEmoji("ui_crown")} **Tingkatan Divisi Pet Arena:**`,
+      `• ${ui.getEmoji("ui_crown")} **Master Rimba** (≥ ${PET_DIVISION_THRESHOLDS.MASTER} MMR)`,
+      `• ${ui.getEmoji("rpg_gem")} **Diamond** (${PET_DIVISION_THRESHOLDS.DIAMOND} - ${PET_DIVISION_THRESHOLDS.MASTER - 1} MMR)`,
       `• ${ui.getEmoji("naura_shard") || "💎"} **Platinum** (${PET_DIVISION_THRESHOLDS.PLATINUM} - ${PET_DIVISION_THRESHOLDS.DIAMOND - 1} MMR)`,
-      `• 🥇 **Gold** (${PET_DIVISION_THRESHOLDS.GOLD} - ${PET_DIVISION_THRESHOLDS.PLATINUM - 1} MMR)`,
-      `• 🥈 **Silver** (${PET_DIVISION_THRESHOLDS.SILVER} - ${PET_DIVISION_THRESHOLDS.GOLD - 1} MMR)`,
-      `• 🥉 **Bronze** (< ${PET_DIVISION_THRESHOLDS.SILVER} MMR)`,
+      `• ${ui.getEmoji("badge_gold") || "🥇"} **Gold** (${PET_DIVISION_THRESHOLDS.GOLD} - ${PET_DIVISION_THRESHOLDS.PLATINUM - 1} MMR)`,
+      `• ${ui.getEmoji("badge_silver") || "🥈"} **Silver** (${PET_DIVISION_THRESHOLDS.SILVER} - ${PET_DIVISION_THRESHOLDS.GOLD - 1} MMR)`,
+      `• ${ui.getEmoji("badge_bronze") || "🥉"} **Bronze** (< ${PET_DIVISION_THRESHOLDS.SILVER} MMR)`,
       "",
       "- # *Tantang lawan baru di arena dengan memilih `/survival arena menu:pet_battle`!*",
     ].join("\n"),
@@ -515,7 +515,7 @@ async function handlePetLeaderboard(interaction) {
           .setCustomId("btn_petarena_match")
           .setLabel("Cari Lawan Pet Arena")
           .setStyle(ButtonStyle.Primary)
-          .setEmoji(ui.getEmoji("arcade_duel") || "⚔️"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel") || "⚔️")),
       ),
     ],
     footerText: ui.getFooter("survival"),

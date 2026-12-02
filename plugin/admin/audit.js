@@ -87,7 +87,7 @@ module.exports = {
     ) {
       const errPayload = buildErrorContainerV2({
         title: "Akses Ditolak",
-        description: `${ui.getEmoji("error") || "❌"} Kamu tidak memiliki izin View Audit Log.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Kamu tidak memiliki izin View Audit Log.`,
         footerText: ui.getFooter("core"),
       });
       return interaction.reply({
@@ -117,7 +117,7 @@ module.exports = {
         const emptyPayload = buildContainerV2({
           accentColorHex: ui.getColor("primary") || "#2b2d31",
           title: `${ui.getEmoji("clipboard") || "📋"} Audit Log: ${aksi}`,
-          description: `${ui.getEmoji("success") || "✅"} Tidak ada catatan terbaru untuk aksi **${aksi}** di server ini.`,
+          description: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Tidak ada catatan terbaru untuk aksi **${aksi}** di server ini.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply(emptyPayload);
@@ -168,7 +168,7 @@ module.exports = {
       logger.error("[Audit Log Error]", error);
       const errPayload = buildErrorContainerV2({
         title: "Gagal Audit Log",
-        description: `${ui.getEmoji("error") || "❌"} Gagal mengambil Audit Log. Pastikan bot memiliki izin View Audit Log.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Gagal mengambil Audit Log. Pastikan bot memiliki izin View Audit Log.`,
         footerText: ui.getFooter("core"),
       });
       await interaction.editReply(errPayload);

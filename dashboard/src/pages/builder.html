@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -30,7 +30,7 @@
 
       /* Form controls styling */
       .builder-panel {
-        background: linear-gradient(180deg, rgba(16, 21, 38, 0.7) 0%, rgba(10, 13, 24, 0.85) 100%);
+        background: var(--bg-layer);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-xl);
         padding: 24px;
@@ -448,10 +448,6 @@
               <span class="nav-icon"><i class="fa-solid fa-map"></i></span>
               <span>Survival Map</span>
             </a>
-            <a href="/activity" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gamepad"></i></span>
-              <span>Activity Hub</span>
-            </a>
           </div>
 
           <!-- Configuration -->
@@ -507,13 +503,12 @@
             </div>
           </div>
           <div class="header-right">
-            <button class="btn btn-secondary btn-sm" id="btnCopyJson"><i class="fa-solid fa-code"></i> Salin JSON</button>
-            <button class="btn btn-primary btn-sm" id="btnCopyCode"><i class="fa-solid fa-copy"></i> Salin Snippet JS</button>
+            <a href="/" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
           </div>
         </header>
 
         <main class="page-content">
-          <div class="page-header-bar animate-in">
+          <div class="page-header-bar animate-in" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
               <h1 class="page-heading">
                 <span class="page-heading-icon" style="background:var(--primary-dim);border:1px solid var(--border-primary);">
@@ -522,6 +517,10 @@
                 Discord Components V2 Builder
               </h1>
               <p class="page-sub">Rancang pesan Discord interaktif menggunakan arsitektur 5-lapisan NauraContainerBuilder dengan pratinjau langsung.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyJson"><i class="fa-solid fa-code"></i> Salin JSON</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnCopyCode"><i class="fa-solid fa-copy"></i> Salin Snippet JS</button>
             </div>
           </div>
 
@@ -601,9 +600,9 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
               <!-- Buttons Row Section -->
               <div class="form-section">
                 <div class="section-label"><i class="fa-solid fa-square-check" style="color:var(--accent-green);"></i> Lapisan 4: Tombol Interaktif</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                   <span style="font-size:12px;color:var(--text-muted);">Action Row (Maks 5 Tombol)</span>
-                  <button class="btn btn-ghost btn-sm" id="btnAddBtn" style="font-size:11px;"><i class="fa-solid fa-plus"></i> Tambah Tombol</button>
+                  <button class="btn btn-ghost btn-sm" id="btnAddBtn" style="font-size:11px;white-space:nowrap;"><i class="fa-solid fa-plus"></i> Tambah Tombol</button>
                 </div>
                 <div id="buttonsContainer">
                   <div class="btn-row-item">
@@ -722,7 +721,6 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
       </div>
     </nav>
 
-    <script src="/src/js/sharedNav.js"></script>
     <script>
       let currentColor = '#f472b6';
 
@@ -740,6 +738,7 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
       const fieldsContainer = document.getElementById('fieldsContainer');
       const buttonsContainer = document.getElementById('buttonsContainer');
       const builderToast = document.getElementById('builderToast');
+      const safeBuilderHtml = (v) => (typeof window.escapeHtml === 'function' ? window.escapeHtml(v) : String(v ?? ''));
 
       function updatePreview() {
         prevAuthor.textContent = inputAuthor.value || 'Naura Hoshino';
@@ -757,8 +756,8 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
           if (name || val) {
             const div = document.createElement('div');
             div.innerHTML = `
-              <div class="d-field-name">${name || 'FIELD'}</div>
-              <div class="d-field-val">${val || '-'}</div>
+              <div class="d-field-name">${safeBuilderHtml(name || 'FIELD')}</div>
+              <div class="d-field-val">${safeBuilderHtml(val || '-')}</div>
             `;
             prevFieldsGrid.appendChild(div);
           }

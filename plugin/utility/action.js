@@ -62,7 +62,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#ff9ff3",
-        title: "🎭 Anime Roleplay",
+        title: `${ui.getEmoji("ui_mask")} Anime Roleplay`,
         description: `**${interaction.user.username}** ${actionText} **${target.username}**!`,
         bannerAttachmentName: data?.url,
         footerText: ui.getFooter("core"),

@@ -31,7 +31,7 @@ const crypto = require("crypto");
 const cors = require("cors");
 const session = require("express-session");
 const passport = require("passport");
-const DiscordStrategy = require("passport-discord").Strategy;
+const DiscordStrategy = require("./middleware/discordStrategy");
 const { Server } = require("socket.io");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
@@ -39,6 +39,12 @@ const env = require("../src/config/env");
 
 const { logger } = require("../src/managers/logger");
 const { requireLogin, requireApiLogin } = require("./middleware/auth");
+const { sanitizeRedirectUrl } = require("./middleware/redirectSafety");
+const {
+  getDashboardAccess,
+  protectDashboardDocuments,
+  registerPrivilegedPages,
+} = require("./middleware/dashboardAccess");
 
 /** Daftar origin yang boleh memanggil dashboard dari domain lain. */
 function parseOrigins() {
@@ -47,7 +53,7 @@ function parseOrigins() {
     .filter(Boolean);
 }
 
-module.exports = (containerOrClient) => {
+module.exports = (containerOrClient, opts = {}) => {
   let client;
   let container = null;
   let eventBus;
@@ -55,21 +61,18 @@ module.exports = (containerOrClient) => {
   if (containerOrClient && typeof containerOrClient.resolve === "function") {
     container = containerOrClient;
     client = container.resolve("client");
-    eventBus = container.has("eventBus") ? container.resolve("eventBus") : require("../src/core/eventBus");
+    eventBus = container.has("eventBus")
+      ? container.resolve("eventBus")
+      : require("../src/core/eventBus");
   } else {
     client = containerOrClient;
     eventBus = require("../src/core/eventBus");
   }
 
-  // ==================================================================
-  // 1. Server webhook (bisa diakses via port webhook tersendiri maupun port web utama)
-  // ==================================================================
-  const webhookApp = require("./routes/webhooks")(client);
-
   const isProduction = env.NODE_ENV === "production";
 
   // ==================================================================
-  // 2. Prasyarat keamanan
+  // 1. Prasyarat keamanan
   // ==================================================================
   //
   // Kunci sesi menentukan siapa yang dipercaya sebagai Owner. Bila nilainya
@@ -83,7 +86,13 @@ module.exports = (containerOrClient) => {
         "[DASHBOARD] SESSION_SECRET belum diatur. Dashboard TIDAK dinyalakan " +
           "karena sesi Owner bisa dipalsukan. Isi SESSION_SECRET di .env lalu jalankan ulang.",
       );
-      return { webApp: null, webServer: null, io: null };
+      return {
+        webApp: null,
+        webServer: null,
+        io: null,
+        webhookServer: null,
+        close: async () => {},
+      };
     }
     logger.warn(
       "[DASHBOARD] SESSION_SECRET belum diatur. Memakai kunci acak sementara " +
@@ -99,12 +108,12 @@ module.exports = (containerOrClient) => {
   // 3. Server web utama
   // ==================================================================
   const webApp = express();
+  webApp.locals.discordClient = client;
   // Baca port dari env.DASHBOARD_PORT (didahulukan) → PORT (Pterodactyl) → fallback 3000
   // Ini menghormati konfigurasi panel Pterodactyl tanpa override manual.
   const webPort = env.DASHBOARD_PORT;
 
-  // Percayai proxy reverse (Cloud Run, Nginx, Pterodactyl) untuk IP header X-Forwarded-For
-  webApp.set("trust proxy", 1);
+  webApp.set("trust proxy", env.TRUST_PROXY);
 
   // --- Header keamanan dasar ---
   // Halaman MPA masih memiliki skrip/style inline, jadi CSP memakai unsafe-inline
@@ -134,7 +143,15 @@ module.exports = (containerOrClient) => {
           imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
           mediaSrc: ["'self'", "data:", "blob:", "https:", "http:"],
           workerSrc: ["'self'", "blob:"],
-          connectSrc: ["'self'", "blob:", "data:", "https:", "http:", "ws:", "wss:"],
+          connectSrc: [
+            "'self'",
+            "blob:",
+            "data:",
+            "https:",
+            "http:",
+            "ws:",
+            "wss:",
+          ],
           frameSrc: ["'self'"],
           upgradeInsecureRequests: null,
         },
@@ -147,12 +164,28 @@ module.exports = (containerOrClient) => {
     }),
   );
 
-  // Bersihkan cache HSTS browser jika diakses via HTTP (misal IP:Port Pterodactyl)
+  // Kelola HSTS & pengalihan HTTPS opsional bila berjalan di belakang reverse proxy TLS
   webApp.use((req, res, next) => {
-    if (!req.secure) {
-      res.setHeader("Strict-Transport-Security", "max-age=0");
+    if (req.secure) {
+      if (env.HTTPS_REDIRECT) {
+        res.setHeader(
+          "Strict-Transport-Security",
+          "max-age=31536000; includeSubDomains",
+        );
+      }
+      return next();
     }
-    next();
+    if (
+      env.HTTPS_REDIRECT &&
+      env.TRUST_PROXY &&
+      req.path !== "/api/health" &&
+      req.path !== "/health" &&
+      req.headers.host
+    ) {
+      return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+    }
+    res.setHeader("Strict-Transport-Security", "max-age=0");
+    return next();
   });
 
   // --- CORS ---
@@ -218,8 +251,25 @@ module.exports = (containerOrClient) => {
   // sempat berjalan, sehingga perbandingan mtime di view() tidak pernah dipakai
   // dan halaman "/" selalu menyajikan build lama walau src/ sudah lebih baru.
   // Static assets: /src dipetakan duluan agar perubahan dev langsung aktif
+  webApp.use(protectDashboardDocuments);
+  webApp.get("/favicon.ico", (_req, res) =>
+    res.sendFile(
+      path.join(
+        __dirname,
+        "..",
+        "assets",
+        "discord_profile",
+        "naura_discord_avatar.png",
+      ),
+    ),
+  );
   webApp.use("/src", express.static(path.join(__dirname, "src")));
-  webApp.use(express.static(path.join(__dirname, "dist"), { index: false }));
+  const serveDist = express.static(path.join(__dirname, "dist"), {
+    index: false,
+  });
+  webApp.use((req, res, next) =>
+    req.isProtectedTranscript ? next() : serveDist(req, res, next),
+  );
   // Jangan sajikan berkas di folder /transcripts secara statis publik.
   // Transkrip memuat percakapan privat tiket dan WAJIB melewati router terproteksi di tickets.js.
   webApp.use((req, res, next) => {
@@ -281,6 +331,8 @@ module.exports = (containerOrClient) => {
   // --- Webhook Routes Mounting ---
   // Pasang rute webhook ke webApp utama sebelum sesi agar tidak memicu pembuatan cookie sesi untuk external webhooks
   const donationWebhooksApp = require("./routes/donationWebhooks")(client);
+  const webhookApp = require("./routes/webhooks")(client, opts);
+  const webhookServer = webhookApp?.webhookServer || null;
   webApp.use(donationWebhooksApp);
   if (webhookApp) {
     webApp.use(webhookApp);
@@ -303,53 +355,45 @@ module.exports = (containerOrClient) => {
   webApp.use(sessionMiddleware);
   webApp.use(passport.initialize());
   webApp.use(passport.session());
-  passport.serializeUser((user, done) => done(null, user));
-  passport.deserializeUser((obj, done) => done(null, obj));
+  passport.serializeUser((user, done) =>
+    done(null, DiscordStrategy.sanitizeProfile(user)),
+  );
+  passport.deserializeUser((obj, done) =>
+    done(null, DiscordStrategy.sanitizeProfile(obj)),
+  );
 
   // --- Pembatas laju ---
-  // Longgar untuk API biasa, ketat untuk pintu masuk dan God Mode.
+  // Longgar untuk API & status sesi biasa, ketat untuk pintu login dan God Mode.
+  const buildRateLimitOptions = (limit, extra = {}) => ({
+    windowMs: 60_000,
+    limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: {
+      xForwardedForHeader: false,
+      forwardedHeader: false,
+      default: false,
+    },
+    ...extra,
+  });
+  const isReadOnlyAuthCheck = (req) =>
+    req.method === "GET" &&
+    (req.path === "/status" || req.path === "/dashboard-access");
+
+  webApp.use("/api", rateLimit(buildRateLimitOptions(300)));
   webApp.use(
-    "/api",
-    rateLimit({
-      windowMs: 60_000,
-      limit: 300,
-      standardHeaders: true,
-      legacyHeaders: false,
-      validate: {
-        xForwardedForHeader: false,
-        forwardedHeader: false,
-        default: false,
-      },
-    }),
+    ["/auth/status", "/auth/dashboard-access"],
+    rateLimit(buildRateLimitOptions(300)),
   );
   webApp.use(
     "/auth",
-    rateLimit({
-      windowMs: 60_000,
-      limit: 20,
-      standardHeaders: true,
-      legacyHeaders: false,
-      validate: {
-        xForwardedForHeader: false,
-        forwardedHeader: false,
-        default: false,
-      },
-    }),
+    rateLimit(
+      buildRateLimitOptions(20, {
+        skip: isReadOnlyAuthCheck,
+      }),
+    ),
   );
-  webApp.use(
-    "/api/owner",
-    rateLimit({
-      windowMs: 60_000,
-      limit: 30,
-      standardHeaders: true,
-      legacyHeaders: false,
-      validate: {
-        xForwardedForHeader: false,
-        forwardedHeader: false,
-        default: false,
-      },
-    }),
-  );
+  webApp.use("/api/owner", rateLimit(buildRateLimitOptions(30)));
 
   // --- Login Discord ---
   if (!env.CLIENT_ID || !env.CLIENT_SECRET) {
@@ -364,31 +408,16 @@ module.exports = (containerOrClient) => {
           clientSecret: env.CLIENT_SECRET,
           callbackURL: env.CALLBACK_URL,
           scope: ["identify", "guilds"],
+          state: true,
         },
         (accessToken, refreshToken, profile, done) => done(null, profile),
       ),
     );
 
-    // Sanitasi URL pengalihan untuk mencegah serangan Open Redirect
-    const sanitizeRedirectUrl = (url) => {
-      if (!url || typeof url !== "string") return "/";
-      const trimmed = url.trim();
-      if (
-        trimmed.startsWith("/") &&
-        !trimmed.startsWith("//") &&
-        !trimmed.startsWith("/\\") &&
-        !trimmed.includes("://") &&
-        !/[\r\n\t\0]/.test(trimmed)
-      ) {
-        return trimmed;
-      }
-      return "/";
-    };
-
     webApp.get("/auth/discord", (req, res, next) => {
       const returnTo = req.query.returnTo || req.query.redirect;
       if (returnTo && req.session) {
-        req.session.returnTo = sanitizeRedirectUrl(String(returnTo));
+        req.session.returnTo = sanitizeRedirectUrl(String(returnTo), "/");
       }
       passport.authenticate("discord")(req, res, next);
     });
@@ -397,7 +426,7 @@ module.exports = (containerOrClient) => {
       passport.authenticate("discord", { failureRedirect: "/login?failed=1" }),
       (req, res) => {
         const rawReturnTo = req.session?.returnTo || "/";
-        const returnTo = sanitizeRedirectUrl(rawReturnTo);
+        const returnTo = sanitizeRedirectUrl(rawReturnTo, "/");
         if (req.session) {
           delete req.session.returnTo;
         }
@@ -418,6 +447,7 @@ module.exports = (containerOrClient) => {
   });
 
   // --- Rute API ---
+  webApp.get("/auth/dashboard-access", getDashboardAccess);
   webApp.use(require("./routes/auth")(client));
   webApp.use(require("./routes/public")(client));
   webApp.use(require("./routes/user")(client));
@@ -449,7 +479,8 @@ module.exports = (containerOrClient) => {
 
     if (!isLocalhost && !isAuthorizedToken && !isOwnerUser) {
       return res.status(403).json({
-        error: "Akses telemetri metrics dibatasi hanya untuk internal dan owner.",
+        error:
+          "Akses telemetri metrics dibatasi hanya untuk internal dan owner.",
       });
     }
 
@@ -534,13 +565,18 @@ module.exports = (containerOrClient) => {
   webApp.get("/mobile", (req, res) => res.redirect(301, "/"));
   webApp.get("/mobile/", (req, res) => res.redirect(301, "/"));
   webApp.get("/mobile/config", (req, res) => res.redirect(301, "/settings"));
-  webApp.get("/mobile/:page", (req, res) => res.redirect(301, `/${req.params.page}`));
+  webApp.get("/mobile/:page", (req, res) => {
+    const page = /^[a-z0-9-]+$/i.test(req.params.page || "")
+      ? `/${req.params.page}`
+      : "/";
+    return res.redirect(301, page);
+  });
 
   // --- Mobile: single responsive entry + opt-in /mobile ---
   // UA-sniffing 302 dihapus. Semua UA mendapat halaman responsif yang sama.
   // /mobile tetap tersedia sebagai app khusus; tautan keluar ditandai Vary.
   webApp.use((req, res, next) => {
-    if (req.path.startsWith('/mobile')) res.setHeader('Vary', 'User-Agent');
+    if (req.path.startsWith("/mobile")) res.setHeader("Vary", "User-Agent");
     next();
   });
 
@@ -553,8 +589,16 @@ module.exports = (containerOrClient) => {
    *
    * @returns {string|null} Path absolut berkas, atau null bila tidak ada.
    */
-  const srcCssFile = path.join(__dirname, "src/css/stellar.css");
-  const srcNavFile = path.join(__dirname, "src/js/sharedNav.js");
+  const watchedSharedAssets = [
+    "src/css/bot-console.css",
+    "src/css/naura-os.css",
+    "src/js/consoleShell.js",
+    "src/js/dashboardAccessNav.js",
+    "src/js/homeSearch.js",
+    "src/js/naura-os.js",
+    "src/js/sharedNav.js",
+    "src/js/pages/status.js",
+  ].map((relPath) => path.join(__dirname, relPath));
 
   const pickPage = (name) => {
     const distFile = path.join(distPages, name);
@@ -566,18 +610,18 @@ module.exports = (containerOrClient) => {
     if (hasDist && hasSrc) {
       try {
         const distMtime = fs.statSync(distFile).mtimeMs;
-        const srcMtime = Math.max(
-          fs.statSync(srcFile).mtimeMs,
-          fs.existsSync(srcCssFile) ? fs.statSync(srcCssFile).mtimeMs : 0,
-          fs.existsSync(srcNavFile) ? fs.statSync(srcNavFile).mtimeMs : 0,
-        );
-        // src, CSS, atau sharedNav lebih baru berarti hasil build belum menyusul.
-        // Sajikan src supaya perubahan langsung terlihat tanpa perlu build ulang.
+        let srcMtime = fs.statSync(srcFile).mtimeMs;
+        for (const assetPath of watchedSharedAssets) {
+          if (fs.existsSync(assetPath)) {
+            srcMtime = Math.max(srcMtime, fs.statSync(assetPath).mtimeMs);
+          }
+        }
+        // Serve src when source templates or shared shell assets are newer than dist.
         if (srcMtime > distMtime) {
           return srcFile;
         }
       } catch (_) {
-        // stat gagal: pakai dist yang sudah pasti ada.
+        // Fallback to dist when stat fails.
       }
     }
     if (hasDist) return distFile;
@@ -591,17 +635,12 @@ module.exports = (containerOrClient) => {
     return res.sendFile(file);
   };
 
+  registerPrivilegedPages(webApp, view);
   webApp.get("/", view("index.html"));
   webApp.get("/leaderboard", view("leaderboard.html"));
-  webApp.get("/settings", requireLogin, view("settings.html"));
   webApp.get("/tickets", requireLogin, view("tickets.html"));
-  webApp.get("/welcomer", requireLogin, view("welcomer.html"));
-  webApp.get("/automations", requireLogin, view("automations.html"));
-  webApp.get("/automod", view("automod.html"));
-  webApp.get("/activity", view("activity.html"));
-  webApp.get("/activity.html", (req, res) => res.redirect(301, "/activity"));
-  webApp.get("/pages/activity.html", (req, res) => res.redirect(301, "/activity"));
   webApp.get("/music", requireLogin, view("music.html"));
+  webApp.get("/player", view("player.html"));
   webApp.get("/economy", view("economy.html"));
   webApp.get("/status", view("status.html"));
   webApp.get("/world", view("adisha-map.html"));
@@ -614,8 +653,6 @@ module.exports = (containerOrClient) => {
   webApp.get("/portfolio", view("portfolio.html"));
   // /portfolio/me/edit, halaman edit portfolio (sama dengan portfolio.html, data diambil via API)
   webApp.get("/portfolio/me/edit", requireLogin, view("portfolio.html"));
-  webApp.get("/owner", view("portfolio.html"));
-  webApp.get("/topology", view("topology.html"));
   webApp.get("/builder", view("builder.html"));
   webApp.get("/survival-map", view("survival-map.html"));
   webApp.get("/soundboard", view("soundboard.html"));
@@ -623,16 +660,24 @@ module.exports = (containerOrClient) => {
   webApp.get("/lounge", view("lounge.html"));
   webApp.get("/chat", view("chat.html"));
   webApp.get("/war-room", view("war-room.html"));
-webApp.get("/treasury", view("treasury.html"));
+  webApp.get("/treasury", view("treasury.html"));
   webApp.get("/clan", view("clan.html"));
   webApp.get("/marketplace", view("marketplace.html"));
-  webApp.get("/admin", requireLogin, view("admin.html"));
   webApp.get("/inventory", requireLogin, view("inventory.html"));
   webApp.get("/arcade", view("arcade.html"));
   webApp.get("/achievements", view("achievements.html"));
   webApp.get("/login", (req, res, next) => {
-    if (typeof req.isAuthenticated === "function" && req.isAuthenticated() && req.user) {
-      return res.redirect(req.query.redirect || "/profile");
+    if (
+      typeof req.isAuthenticated === "function" &&
+      req.isAuthenticated() &&
+      req.user
+    ) {
+      return res.redirect(
+        sanitizeRedirectUrl(
+          req.query.redirect || req.query.returnTo,
+          "/profile",
+        ),
+      );
     }
     return view("login.html")(req, res, next);
   });
@@ -681,7 +726,16 @@ webApp.get("/treasury", view("treasury.html"));
       for (const row of counts) {
         const loc = String(row.currentLocation || "desa").toLowerCase();
         const countVal = parseInt(row.count, 10) || 0;
-        if (["desa", "village", "desa_sukamaju", "hutan", "tambang", "laut"].includes(loc)) {
+        if (
+          [
+            "desa",
+            "village",
+            "desa_sukamaju",
+            "hutan",
+            "tambang",
+            "laut",
+          ].includes(loc)
+        ) {
           locationCounts.desa_sukamaju += countVal;
           locationCounts.desa += countVal;
         } else if (["kota", "city", "kota_pratama", "academy"].includes(loc)) {
@@ -689,7 +743,9 @@ webApp.get("/treasury", view("treasury.html"));
           locationCounts.kota += countVal;
         } else if (["khulkhas", "desa_khulkhas", "gurun"].includes(loc)) {
           locationCounts.desa_khulkhas += countVal;
-        } else if (["draken", "istana_draken", "dungeon", "abyss"].includes(loc)) {
+        } else if (
+          ["draken", "istana_draken", "dungeon", "abyss"].includes(loc)
+        ) {
           locationCounts.istana_draken += countVal;
         } else if (locationCounts[loc] !== undefined) {
           locationCounts[loc] += countVal;
@@ -742,27 +798,60 @@ webApp.get("/treasury", view("treasury.html"));
   const RealtimeBridge = require("./services/realtimeBridge");
   const CacheInvalidationService = require("./services/cacheInvalidation");
 
-  const realtimeBridge = new RealtimeBridge(io);
-  new CacheInvalidationService({ realtimeBridge });
+  const realtimeBridge = new RealtimeBridge(io, client);
+  const cacheInvalidationService = new CacheInvalidationService({
+    realtimeBridge,
+  });
+  const { createEconomyOutboxDispatcher } = require("./services/economyOutbox");
+  const { sequelize } = require("../src/config/database");
+  const EconomyEventOutbox = require("../src/models/EconomyEventOutbox");
+  const economyOutbox = createEconomyOutboxDispatcher({
+    sequelize,
+    Outbox: EconomyEventOutbox,
+    eventBus,
+    logger,
+  });
 
-  eventBus.on("system:log", (data) => io.emit("system_log", data));
-  eventBus.on("system:broadcast", (data) => io.emit("system_broadcast", data));
-  eventBus.on("music:analytics", (data) => io.emit("music_analytics_update", data));
-  eventBus.on("music:state", (data) => {
-    if (data && data.guildId) {
-      io.to(String(data.guildId)).emit("music_state", data);
-    } else {
-      io.emit("music_state", data);
+  const eventBusHandlers = [];
+  const onEventBus = (eventName, handler) => {
+    eventBusHandlers.push([eventName, handler]);
+    eventBus.on(eventName, handler);
+  };
+
+  let cleanedUp = false;
+  const cleanupResources = () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    economyOutbox.stop();
+    io.cleanupSockets?.();
+    realtimeBridge.destroy?.();
+    cacheInvalidationService.destroy?.();
+    for (const [eventName, handler] of eventBusHandlers) {
+      eventBus.removeListener(eventName, handler);
     }
+    eventBusHandlers.length = 0;
+  };
+  webServer.once("close", cleanupResources);
+
+  onEventBus("system:log", (data) => {
+    for (const ownerId of env.OWNER_IDS || [])
+      realtimeBridge.emitToUser(String(ownerId), "system_log", data);
   });
-  eventBus.on("soundboard:played", (data) => {
-    if (data && data.guildId) {
-      io.to(String(data.guildId)).emit("soundboard_played", data);
-    } else {
-      io.emit("soundboard_played", data);
-    }
+  onEventBus("system:broadcast", (data) => io.emit("system_broadcast", data));
+  onEventBus("music:analytics", (data) =>
+    io.emit("music_analytics_update", data),
+  );
+  onEventBus("music:state", (data) => {
+    require("./services/guildEvents").emitGuildEvent(io, "music_state", data);
   });
-  eventBus.on("dashboard:feed", (data) => {
+  onEventBus("soundboard:played", (data) => {
+    require("./services/guildEvents").emitGuildEvent(
+      io,
+      "soundboard_played",
+      data,
+    );
+  });
+  onEventBus("dashboard:feed", (data) => {
     io.emit("dashboard_feed_activity", data);
   });
 
@@ -773,22 +862,53 @@ webApp.get("/treasury", view("treasury.html"));
   require("./sockets")(client, io, { sessionMiddleware });
 
   webServer.on("error", (err) => {
-    logger.error(`[DASHBOARD] Server error pada port ${webPort}: ${err.message}`);
-  });
-
-  webServer.listen(webPort, "0.0.0.0", () => {
-    // Tampilkan URL yang benar-benar bisa diakses:
-    // - Jika DASHBOARD_ORIGIN diset (domain/subdomain publik), pakai itu.
-    // - Jika tidak, tampilkan alamat loopback dengan port aktif.
-    const publicOrigins = parseOrigins();
-    const displayUrl =
-      publicOrigins.length > 0
-        ? publicOrigins[0]
-        : `http://localhost:${webPort}`;
-    logger.info(
-      `[DASHBOARD] Web UI berjalan di ${displayUrl}  (port ${webPort})`,
+    economyOutbox.stop();
+    logger.error(
+      `[DASHBOARD] Server error pada port ${webPort}: ${err.message}`,
     );
   });
 
-  return { webApp, webServer, io };
+  const closeHttpServer = (server) =>
+    new Promise((resolve) => {
+      if (!server) return resolve();
+      server.closeAllConnections?.();
+      if (!server.listening && !server._handle) return resolve();
+      server.close(() => resolve());
+    });
+
+  let closePromise = null;
+  const close = () => {
+    if (closePromise) return closePromise;
+    closePromise = (async () => {
+      cleanupResources();
+      webServer.closeAllConnections?.();
+      await new Promise((resolve) => {
+        io.close(() => resolve());
+      });
+      await closeHttpServer(webServer);
+      await closeHttpServer(webhookServer);
+    })();
+    return closePromise;
+  };
+
+  if (opts.listen !== false) {
+    webServer.listen(webPort, env.DASHBOARD_HOST || "0.0.0.0", () => {
+      if (!webServer.listening) return;
+      economyOutbox.start();
+      const actualPort = webServer.address()?.port ?? webPort;
+      // Tampilkan URL yang benar-benar bisa diakses:
+      // - Jika DASHBOARD_ORIGIN diset (domain/subdomain publik), pakai itu.
+      // - Jika tidak, tampilkan alamat loopback dengan port aktif.
+      const publicOrigins = parseOrigins();
+      const displayUrl =
+        publicOrigins.length > 0
+          ? publicOrigins[0]
+          : `http://localhost:${actualPort}`;
+      logger.info(
+        `[DASHBOARD] Web UI berjalan di ${displayUrl}  (port ${actualPort})`,
+      );
+    });
+  }
+
+  return { webApp, webServer, io, webhookServer, close };
 };

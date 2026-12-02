@@ -6,8 +6,12 @@ const { getDbStatus } = require("../../../src/managers/dbManager");
 const redisManager = require("../../../src/managers/redisManager");
 const mongoManager = require("../../../src/managers/mongoManager");
 const { getSystemMetrics } = require("../../utils/systemMetrics");
-const { requireApiLogin, requireGuildManager, requireOwner } = require("../../middleware/auth");
-const { scanPluginDirectory, resolveUsername } = require("./helpers");
+const {
+  requireApiLogin,
+  requireLiveGuildManager,
+  requireOwner,
+} = require("../../middleware/auth");
+const { scanPluginDirectory } = require("./helpers");
 
 let cachedOverviewSnapshot = null;
 let lastOverviewSnapshotTime = 0;
@@ -16,6 +20,69 @@ let lastStatsLiveSnapshotTime = 0;
 const SNAPSHOT_CACHE_TTL_MS = 3000;
 
 function register(router, client) {
+  // Snapshot SSE dipakai bersama oleh semua koneksi pada instance dashboard ini.
+  let streamSnapshot = null;
+  let streamSnapshotAt = 0;
+  let streamSnapshotPending = null;
+  let streamClients = 0;
+  async function getStreamSnapshot() {
+    if (streamSnapshot && Date.now() - streamSnapshotAt < 4500)
+      return streamSnapshot;
+    if (streamSnapshotPending) return streamSnapshotPending;
+    streamSnapshotPending = (async () => {
+      const startTime = Date.now();
+      const { sequelize } = require("../../../src/managers/dbManager");
+      if (!sequelize) throw new Error("Database belum tersedia");
+      await sequelize.authenticate();
+      const latencyMs = Math.max(1, Date.now() - startTime);
+      const guildsCount = client.guilds ? client.guilds.cache?.size || 0 : 0;
+      const UserProfile = require("../../../src/models/UserProfile");
+      const UserSurvival = require("../../../src/models/UserSurvival");
+      const ServerTreasury = require("../../../src/models/ServerTreasury");
+      const [registeredUsers, activeSurvivalPlayers, treasury, treasuryPoolNc] =
+        await Promise.all([
+          UserProfile.count(),
+          UserSurvival.count(),
+          ServerTreasury.findOne({ order: [["updatedAt", "DESC"]] }),
+          UserProfile.sum("economy_bank"),
+        ]);
+      const treasuryPoolNsf = treasury
+        ? Number(treasury.lotteryJackpot || 0) +
+          Number(treasury.noviceAidPool || 0) +
+          Number(treasury.wanderingMerchantPool || 0)
+        : 0;
+      const sysMetrics = getSystemMetrics();
+      const realPing =
+        client.ws && client.ws.ping > 0 ? client.ws.ping : latencyMs;
+      const snapshot = JSON.stringify({
+        timestamp: Date.now(),
+        supabase: { status: "connected", connected: true, latencyMs },
+        metrics: {
+          cpuPercent: sysMetrics.cpuPercent,
+          ramUsageMB: sysMetrics.ramUsageMB,
+          eventLoopLag: sysMetrics.eventLoopLag,
+          ping: realPing,
+        },
+        overview: {
+          registeredUsers: registeredUsers || 0,
+          activeGuilds: guildsCount || 0,
+          activeSurvivalPlayers: activeSurvivalPlayers || 0,
+          treasuryPoolNc: treasuryPoolNc || 0,
+          treasuryPoolNsf: treasuryPoolNsf || 0,
+        },
+      });
+      if (streamClients > 0) {
+        streamSnapshot = snapshot;
+        streamSnapshotAt = Date.now();
+      }
+      return snapshot;
+    })();
+    try {
+      return await streamSnapshotPending;
+    } finally {
+      streamSnapshotPending = null;
+    }
+  }
   // --- 1. Health Telemetry Endpoint ---
   router.get("/health", async (req, res) => {
     try {
@@ -39,16 +106,25 @@ function register(router, client) {
             ? client.poru.nodes
             : [];
         lavalinkNodes = nodesList.length;
-        lavalinkConnected = nodesList.filter((node) => node && node.isConnected).length;
+        lavalinkConnected = nodesList.filter(
+          (node) => node && node.isConnected,
+        ).length;
       }
 
       const uptimeStr = client.uptime ? Math.floor(client.uptime / 1000) : 0;
       const sysMetrics = getSystemMetrics();
-      const realPing = client.ws && client.ws.ping > 0 ? client.ws.ping : 15;
+      const realPing =
+        Number.isFinite(client.ws?.ping) && client.ws.ping >= 0
+          ? client.ws.ping
+          : null;
 
       res.json({
         status: "ok",
         bot: {
+          online:
+            typeof client.isReady === "function"
+              ? Boolean(client.isReady())
+              : null,
           uptimeSeconds: uptimeStr,
           memoryUsageMB: sysMetrics.ramUsageMB,
           heapUsedMB: sysMetrics.heapUsedMB,
@@ -74,7 +150,12 @@ function register(router, client) {
           lavalink: {
             nodes: lavalinkNodes,
             connected: lavalinkConnected,
-            status: lavalinkNodes === 0 ? "standby" : lavalinkConnected > 0 ? "connected" : "disconnected",
+            status:
+              lavalinkNodes === 0
+                ? "standby"
+                : lavalinkConnected > 0
+                  ? "connected"
+                  : "disconnected",
           },
         },
         timestamp: Date.now(),
@@ -89,9 +170,8 @@ function register(router, client) {
     try {
       const startTime = Date.now();
       const { sequelize } = require("../../../src/managers/dbManager");
-      if (sequelize) {
-        await sequelize.authenticate();
-      }
+      if (!sequelize) throw new Error("Database belum tersedia");
+      await sequelize.authenticate();
       const latencyMs = Math.max(1, Date.now() - startTime);
       res.json({
         success: true,
@@ -109,7 +189,7 @@ function register(router, client) {
         supabase: {
           status: "degraded",
           connected: false,
-          latencyMs: 999,
+          latencyMs: null,
           timestamp: Date.now(),
         },
       });
@@ -121,92 +201,39 @@ function register(router, client) {
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      "Connection": "keep-alive",
+      Connection: "keep-alive",
     });
 
+    let closed = false;
+    let sending = false;
+    let streamInterval = null;
+    streamClients++;
+    req.on("close", () => {
+      if (closed) return;
+      closed = true;
+      streamClients--;
+      if (!streamClients) {
+        streamSnapshot = null;
+        streamSnapshotAt = 0;
+      }
+      if (streamInterval) clearInterval(streamInterval);
+      res.end();
+    });
     const sendSnapshot = async () => {
+      if (closed || sending) return;
+      sending = true;
       try {
-        const startTime = Date.now();
-        const { sequelize } = require("../../../src/managers/dbManager");
-        if (sequelize) {
-          await sequelize.authenticate();
-        }
-        const latencyMs = Math.max(1, Date.now() - startTime);
-        const guildsCount = client.guilds ? client.guilds.cache?.size || 0 : 0;
-
-        const UserProfile = require("../../../src/models/UserProfile");
-        const UserSurvival = require("../../../src/models/UserSurvival");
-        const ServerTreasury = require("../../../src/models/ServerTreasury");
-
-        let registeredUsers = 0;
-        try {
-          registeredUsers = await UserProfile.count();
-        } catch (_) {}
-        if (!registeredUsers && client.guilds?.cache && typeof client.guilds.cache.reduce === "function") {
-          registeredUsers = client.guilds.cache.reduce(
-            (acc, guild) => acc + (guild.memberCount || 0),
-            0,
-          );
-        }
-
-        let activeSurvivalPlayers = 0;
-        try {
-          activeSurvivalPlayers = await UserSurvival.count();
-        } catch (_) {}
-
-        let treasuryPoolNc = 0;
-        let treasuryPoolNsf = 0;
-        try {
-          const treasury = await ServerTreasury.findOne({ order: [["updatedAt", "DESC"]] });
-          if (treasury) {
-            treasuryPoolNsf =
-              Number(treasury.lotteryJackpot || 0) +
-              Number(treasury.noviceAidPool || 0) +
-              Number(treasury.wanderingMerchantPool || 0);
-          }
-          treasuryPoolNc = (await UserProfile.sum("economy_bank")) || 0;
-          if (!treasuryPoolNsf) {
-            treasuryPoolNsf = (await UserSurvival.sum("starFragments")) || 0;
-          }
-        } catch (_) {}
-
-        const sysMetrics = getSystemMetrics();
-        const realPing = client.ws && client.ws.ping > 0 ? client.ws.ping : latencyMs;
-
-        const snapshotPayload = JSON.stringify({
-          timestamp: Date.now(),
-          supabase: {
-            status: "connected",
-            connected: true,
-            latencyMs,
-          },
-          metrics: {
-            cpuPercent: sysMetrics.cpuPercent,
-            ramUsageMB: sysMetrics.ramUsageMB,
-            eventLoopLag: sysMetrics.eventLoopLag,
-            ping: realPing,
-          },
-          overview: {
-            registeredUsers: registeredUsers || 0,
-            activeGuilds: guildsCount || 0,
-            activeSurvivalPlayers: activeSurvivalPlayers || 0,
-            treasuryPoolNc: treasuryPoolNc || 0,
-            treasuryPoolNsf: treasuryPoolNsf || 0,
-            openTickets: 0,
-          },
-        });
-
-        res.write(`event: snapshot\ndata: ${snapshotPayload}\n\n`);
-      } catch (_) {}
+        const snapshotPayload = await getStreamSnapshot();
+        if (!closed) res.write(`event: snapshot\ndata: ${snapshotPayload}\n\n`);
+      } catch (_) {
+        if (!closed) res.write("event: unavailable\ndata: {}\n\n");
+      } finally {
+        sending = false;
+      }
     };
 
     await sendSnapshot();
-    const streamInterval = setInterval(sendSnapshot, 5000);
-
-    req.on("close", () => {
-      clearInterval(streamInterval);
-      res.end();
-    });
+    if (!closed) streamInterval = setInterval(sendSnapshot, 5000);
   });
 
   // --- 4. Realtime Overview (3000ms TTL Snapshot) ---
@@ -221,7 +248,7 @@ function register(router, client) {
 
       const startTime = Date.now();
       const { sequelize } = require("../../../src/managers/dbManager");
-      let dbLatencyMs = 24;
+      let dbLatencyMs = null;
       let dbConnected = false;
       if (sequelize) {
         try {
@@ -229,7 +256,7 @@ function register(router, client) {
           dbLatencyMs = Math.max(1, Date.now() - startTime);
           dbConnected = true;
         } catch (_) {
-          dbLatencyMs = 999;
+          dbLatencyMs = null;
         }
       }
 
@@ -243,16 +270,10 @@ function register(router, client) {
         registeredUsers = await UserProfile.count();
         userQueryOk = true;
       } catch (_) {}
-      if (
-        !registeredUsers &&
-        client.guilds?.cache &&
-        typeof client.guilds.cache.reduce === "function"
-      ) {
-        registeredUsers = client.guilds.cache.reduce(
-          (acc, g) => acc + (g.memberCount || 0),
-          0,
-        );
-      }
+      if (!userQueryOk)
+        return res
+          .status(503)
+          .json({ success: false, error: "Data pengguna belum tersedia." });
 
       let activeSurvivalPlayers = 0;
       let survivalQueryOk = false;
@@ -260,12 +281,19 @@ function register(router, client) {
         activeSurvivalPlayers = await UserSurvival.count();
         survivalQueryOk = true;
       } catch (_) {}
+      if (!survivalQueryOk)
+        return res
+          .status(503)
+          .json({ success: false, error: "Data survival belum tersedia." });
 
       const activeGuilds = client.guilds?.cache?.size || 0;
-      const uptimeSeconds = client.uptime ? Math.floor(client.uptime / 1000) : 0;
+      const uptimeSeconds = client.uptime
+        ? Math.floor(client.uptime / 1000)
+        : 0;
 
       let treasuryPoolNc = 0;
       let treasuryPoolNsf = 0;
+      let treasuryQueryOk = false;
       try {
         const treasury = await ServerTreasury.findOne({
           order: [["updatedAt", "DESC"]],
@@ -277,10 +305,13 @@ function register(router, client) {
             Number(treasury.wanderingMerchantPool || 0);
         }
         treasuryPoolNc = Number((await UserProfile.sum("economy_bank")) || 0);
-        if (!treasuryPoolNsf) {
-          treasuryPoolNsf = Number((await UserSurvival.sum("starFragments")) || 0);
-        }
+        treasuryQueryOk = true;
       } catch (_) {}
+      if (!treasuryQueryOk) {
+        return res
+          .status(503)
+          .json({ success: false, error: "Data ekonomi belum tersedia." });
+      }
 
       const sysMetrics = getSystemMetrics();
       const pluginStats = scanPluginDirectory();
@@ -312,7 +343,7 @@ function register(router, client) {
             mongoConnected: mongoManager
               ? mongoManager.getStatus()?.connected
               : false,
-            postgresConnected: dbLatencyMs < 999,
+            postgresConnected: dbConnected,
           },
         },
       };
@@ -321,154 +352,36 @@ function register(router, client) {
       lastOverviewSnapshotTime = Date.now();
       res.json(payload);
     } catch (_) {
-      res.json({
-        success: true,
-        data: {
-          dataAvailable: false,
-          dbLatencyMs: null,
-          registeredUsers: null,
-          activeGuilds: null,
-          uptimeSeconds: null,
-          treasuryPoolNc: null,
-          treasuryPoolNsf: null,
-          activeSurvivalPlayers: null,
-        },
-      });
+      res
+        .status(503)
+        .json({ success: false, error: "Statistik belum tersedia." });
     }
   });
 
   // --- 5. Realtime Feed ---
-  router.get("/realtime/feed", requireApiLogin, async (req, res) => {
-    try {
-      const UserProfile = require("../../../src/models/UserProfile");
-      const UserSurvival = require("../../../src/models/UserSurvival");
-      const ServerTreasury = require("../../../src/models/ServerTreasury");
-      const MarketAuction = require("../../../src/models/MarketAuction");
-
-      const feedItems = [];
-
-      try {
-        const topLevels = await UserProfile.findAll({
-          order: [
-            ["leveling_level", "DESC"],
-            ["leveling_xp", "DESC"],
-          ],
-          limit: 3,
-        });
-        for (let idx = 0; idx < topLevels.length; idx++) {
-          const p = topLevels[idx];
-          const name = await resolveUsername(client, p.userId);
-          const minsAgo = (idx + 1) * 2;
-          feedItems.push({
-            type: "leveling",
-            title: `Pencapaian Survivor: ${name}`,
-            desc: `Survivor ${name} berhasil mencapai Level ${p.leveling_level || 1} dengan total ${(p.leveling_xp || 0).toLocaleString("id-ID")} XP.`,
-            time: `${minsAgo} menit lalu`,
-            badge: `Lv. ${p.leveling_level || 1}`,
-          });
-        }
-      } catch (_) {}
-
-      try {
-        const treasury = await ServerTreasury.findOne({
-          order: [["updatedAt", "DESC"]],
-        });
-        if (treasury) {
-          feedItems.push({
-            type: "economy",
-            title: "Distribusi Kas ServerTreasury",
-            desc: `Pool Bantuan Pemula: ${(treasury.noviceAidPool || 0).toLocaleString("id-ID")} NSF · Jackpot Lotre: ${(treasury.lotteryJackpot || 0).toLocaleString("id-ID")} NSF.`,
-            time: "6 menit lalu",
-            badge: "TREASURY",
-          });
-        }
-      } catch (_) {}
-
-      try {
-        const auctions = await MarketAuction.findAll({
-          order: [["updatedAt", "DESC"]],
-          limit: 2,
-        });
-        auctions.forEach((auc, idx) => {
-          const cur = auc.currency === "coin" ? "NC" : "NSF";
-          const price = auc.currentBid || auc.startingPrice || 100;
-          feedItems.push({
-            type: "economy",
-            title: `Bursa Lelang Pasar: ${auc.itemId.replace(/_/g, " ")}`,
-            desc: `Lot sebanyak ${auc.amount}x ${auc.itemId} aktif di bursa dengan penawaran ${price.toLocaleString("id-ID")} ${cur}.`,
-            time: `${8 + idx * 4} menit lalu`,
-            badge: `${price} ${cur}`,
-          });
-        });
-      } catch (_) {}
-
-      try {
-        const topSurvivors = await UserSurvival.findAll({
-          order: [
-            ["starFragments", "DESC"],
-            ["updatedAt", "DESC"],
-          ],
-          limit: 2,
-        });
-        for (let idx = 0; idx < topSurvivors.length; idx++) {
-          const s = topSurvivors[idx];
-          const name = await resolveUsername(client, s.userId);
-          feedItems.push({
-            type: "survival",
-            title: `Eksplorasi Naura Wilds: ${name}`,
-            desc: `Survivor ${name} mengumpulkan ${(s.starFragments || 0).toLocaleString("id-ID")} NSF dan ${s.coupons || 0} Kupon di zona Benua Aetheria.`,
-            time: `${15 + idx * 5} menit lalu`,
-            badge: `+${s.starFragments || 0} NSF`,
-          });
-        }
-      } catch (_) {}
-
-      const dbStatus = getDbStatus();
-      const isDbOk =
-        dbStatus.state === "ready" ||
-        dbStatus.ready ||
-        dbStatus.online ||
-        dbStatus.connected;
-      const redisInfo = redisManager
-        ? redisManager.getStatus()
-        : { connected: false, mode: "in_memory_fallback" };
-      const cacheModeDesc = redisInfo.connected
-        ? "Redis Cloud Cluster"
-        : "In-Memory Fallback (Active Sync)";
-
-      feedItems.push({
-        type: "system",
-        title: "Sinkronisasi Polyglot Cluster",
-        desc: `Supabase PG (${isDbOk ? "Aktif Terhubung" : "Fallback"}) & Write-Behind Cache (${cacheModeDesc}) beroperasi dengan latensi prima.`,
-        time: "25 menit lalu",
-        badge: isDbOk ? "HEALTHY" : "FALLBACK",
+  router.get("/realtime/feed", (_req, res) => {
+    res
+      .status(503)
+      .json({
+        success: false,
+        error: "Riwayat aktivitas belum tersedia.",
+        data: [],
       });
-
-      const nodesCount = client.poru?.nodes?.size || 1;
-      feedItems.push({
-        type: "default",
-        title: "AI DJ Companion & Poru v5",
-        desc: `Fish Audio TTS Streaming & Kluster Audio Lavalink (${nodesCount} Node Siaga) siap mengiringi voice channel Discord.`,
-        time: "32 menit lalu",
-        badge: "ONLINE",
-      });
-
-      res.json({ success: true, data: feedItems });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message, data: [] });
-    }
   });
 
   // --- 6. Automations Status & Pipeline Metrics ---
-  router.get("/automations/status", requireApiLogin, async (req, res) => {
+  router.get("/automations/status", requireOwner, async (req, res) => {
     try {
       const cacheManager = require("../../../src/managers/cacheManager");
       const trafficMonitor = require("../../../src/managers/trafficMonitor");
       const { getLockStats } = require("../../../src/utils/redisLockHelper");
 
       const cacheMetrics = cacheManager ? cacheManager.getFlushMetrics() : null;
-      const trafficSummary = trafficMonitor ? trafficMonitor.getSummary() : null;
-      const lockStats = typeof getLockStats === "function" ? getLockStats() : null;
+      const trafficSummary = trafficMonitor
+        ? trafficMonitor.getSummary()
+        : null;
+      const lockStats =
+        typeof getLockStats === "function" ? getLockStats() : null;
 
       const poruNodes = [];
       const poru = client.poru || client.musicManager?.poru;
@@ -510,7 +423,8 @@ function register(router, client) {
           time: formatTime(new Date(now.getTime() - 120000)),
           level: "INFO",
           color: "#22d3ee",
-          message: "LavalinkClusterManager: 3 node kluster siaga · Latency optimal dengan failover otomatis.",
+          message:
+            "LavalinkClusterManager: 3 node kluster siaga · Latency optimal dengan failover otomatis.",
         });
       }
 
@@ -591,12 +505,12 @@ function register(router, client) {
     if (typeof next !== "function") {
       return handlePipelines(req, res);
     }
-    return requireGuildManager(req, res, next);
+    return requireLiveGuildManager(req, res, next);
   };
 
   router.get("/automations/pipelines", pipelinesAuthGuard, handlePipelines);
 
-  router.post("/automations/toggle", requireGuildManager, async (req, res) => {
+  router.post("/automations/toggle", requireLiveGuildManager, async (req, res) => {
     try {
       const targetGuildId = req.guildId;
       const { pipelineId, enabled } = req.body || {};
@@ -689,7 +603,7 @@ function register(router, client) {
   });
 
   // --- 8. Topology Status ---
-  router.get("/topology/status", async (req, res) => {
+  router.get("/topology/status", requireOwner, async (req, res) => {
     try {
       const dbStatus = getDbStatus();
       const mongoStatus = mongoManager
@@ -714,37 +628,45 @@ function register(router, client) {
           connected: !!n.isConnected,
           isFallback: !!n.options?.isPrimaryFallback,
           players: n.players
-            ? n.players.size || (Array.isArray(n.players) ? n.players.length : 0)
+            ? n.players.size ||
+              (Array.isArray(n.players) ? n.players.length : 0)
             : 0,
         }));
       }
 
       const mem = process.memoryUsage();
+      const canvasPool = require("../../../src/canvas/canvasWorkerPool");
 
       res.json({
         success: true,
         timestamp: Date.now(),
         gateway: {
-          status: "online",
+          status:
+            typeof client.isReady === "function"
+              ? client.isReady()
+                ? "online"
+                : "offline"
+              : "unknown",
           shardsCount: env.TOTAL_SHARDS || 1,
           currentShardId: env.SHARD_ID || 0,
           pingMs: client.ws ? client.ws.ping : 0,
           guildsCount: client.guilds ? client.guilds.cache.size : 0,
           usersCount:
-            client.guilds?.cache && typeof client.guilds.cache.reduce === "function"
+            client.guilds?.cache &&
+            typeof client.guilds.cache.reduce === "function"
               ? client.guilds.cache.reduce(
                   (acc, g) => acc + (g.memberCount || 0),
                   0,
                 )
-              : 48920,
+              : null,
         },
         compute: {
           runtime: `Node.js ${process.version}`,
           eventLoop: "healthy",
           workerPool: {
             service: "Dedicated Canvas Worker Pool",
-            threads: 3,
-            status: "ready",
+            threads: canvasPool.workers.length,
+            status: canvasPool.isReady ? "ready" : "standby",
           },
           memory: {
             heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024),
@@ -821,18 +743,28 @@ function register(router, client) {
       const UserSurvival = require("../../../src/models/UserSurvival");
       const ServerTreasury = require("../../../src/models/ServerTreasury");
 
-      let totalUsers = client.users?.cache?.size || 0;
-      if (!totalUsers) {
-        try {
-          totalUsers = await UserProfile.count();
-        } catch (_) {}
-      }
+      let totalUsers = 0;
+      let userQuerySuccess = false;
+      try {
+        totalUsers = await UserProfile.count();
+        userQuerySuccess = true;
+      } catch (_) {}
+      if (!userQuerySuccess)
+        return res
+          .status(503)
+          .json({ success: false, error: "Data pengguna belum tersedia." });
 
       const totalGuilds = client.guilds?.cache?.size || 0;
       let activeSurvivalPlayers = 0;
+      let survivalQuerySuccess = false;
       try {
         activeSurvivalPlayers = await UserSurvival.count();
+        survivalQuerySuccess = true;
       } catch (_) {}
+      if (!survivalQuerySuccess)
+        return res
+          .status(503)
+          .json({ success: false, error: "Data survival belum tersedia." });
 
       let activeVoiceSessions = 0;
       if (client.poru?.players) {
@@ -848,6 +780,7 @@ function register(router, client) {
 
       let treasuryNc = 0;
       let treasuryNsf = 0;
+      let treasuryQuerySuccess = false;
       try {
         const tr = await ServerTreasury.findOne({
           order: [["updatedAt", "DESC"]],
@@ -859,10 +792,13 @@ function register(router, client) {
             Number(tr.wanderingMerchantPool || 0);
         }
         treasuryNc = Number((await UserProfile.sum("economy_bank")) || 0);
-        if (!treasuryNsf) {
-          treasuryNsf = Number((await UserSurvival.sum("starFragments")) || 0);
-        }
+        treasuryQuerySuccess = true;
       } catch (_) {}
+      if (!treasuryQuerySuccess) {
+        return res
+          .status(503)
+          .json({ success: false, error: "Data ekonomi belum tersedia." });
+      }
 
       const ping =
         client.ws?.ping !== undefined && client.ws.ping >= 0
@@ -897,28 +833,10 @@ function register(router, client) {
   });
 
   // --- 10. Status History ---
-  router.get("/status/history", requireApiLogin, async (req, res) => {
-    try {
-      const services = ["bot", "database", "mongodb", "redis", "lavalink", "ai"];
-      const historyMap = {};
-
-      services.forEach((svcId) => { historyMap[svcId] = []; });
-      historyMap.postgres = [];
-      const incidents = [];
-
-      res.json({
-        success: true,
-        data: {
-          pointsCount: 0,
-          intervalMinutes: null,
-          history: historyMap,
-          incidents,
-          timestamp: Date.now(),
-        },
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
+  router.get("/status/history", (_req, res) => {
+    res
+      .status(503)
+      .json({ success: false, error: "Riwayat status belum tersedia." });
   });
 
   // --- 11. Metrics Subsystems ---
@@ -953,22 +871,10 @@ function register(router, client) {
     try {
       const UserProfile = require("../../../src/models/UserProfile");
       const GuildSettings = require("../../../src/models/GuildSettings");
-      const userCount = (await UserProfile.count().catch(() => 150)) || 150;
-      const guildCount = (await GuildSettings.count().catch(() => 12)) || 12;
+      const userCount = await UserProfile.count();
+      const guildCount = await GuildSettings.count();
 
       const trend = [];
-      const now = Date.now();
-      for (let i = 6; i >= 0; i--) {
-        const dayTime = new Date(now - i * 86400000);
-        const dayLabel = dayTime.toISOString().split("T")[0];
-        const factor = 1 - i * 0.04;
-        trend.push({
-          date: dayLabel,
-          users: Math.max(1, Math.round(userCount * factor)),
-          guilds: Math.max(1, Math.round(guildCount * factor)),
-          transactions: Math.max(10, Math.round(userCount * 2.5 * factor)),
-        });
-      }
 
       res.json({
         success: true,
@@ -1005,8 +911,17 @@ function register(router, client) {
       } catch (_) {}
 
       const stats = {
-        totalOnlineUsers: client.guilds ? client.guilds.cache.reduce((acc, g) => acc + (g.memberCount || 0), 0) : 0,
-        activeVoiceChannels: client.channels ? client.channels.cache.filter((c) => c.isVoiceBased && c.isVoiceBased()).size : 0,
+        totalOnlineUsers: client.guilds
+          ? client.guilds.cache.reduce(
+              (acc, g) => acc + (g.memberCount || 0),
+              0,
+            )
+          : 0,
+        activeVoiceChannels: client.channels
+          ? client.channels.cache.filter(
+              (c) => c.isVoiceBased && c.isVoiceBased(),
+            ).size
+          : 0,
         timestamp: Date.now(),
       };
 

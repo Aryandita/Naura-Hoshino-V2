@@ -133,9 +133,9 @@ module.exports = {
         description: [
           `> *"${auraData.description}"*`,
           "",
-          `• **Signature Track:** ${ui.getEmoji("naura_chirping") || "🎵"} ${auraData.signatureTrack}`,
+          `• **Signature Track:** ${ui.getEmoji("naura_chirping") || `${ui.getEmoji("music_play") || "🎵"}`} ${auraData.signatureTrack}`,
           `• **Dominant Genres:** ${Array.isArray(auraData.genres) ? auraData.genres.join(", ") : "Lo-Fi, Synthwave"}`,
-          `• **Vibe Energy:** ⚡ ${auraData.energy}% | **Tempo:** 🎚️ ${auraData.tempo} BPM`,
+          `• **Vibe Energy:** ${ui.getEmoji("ai_vip_fast")} ${auraData.energy}% | **Tempo:** 🎚️ ${auraData.tempo} BPM`,
         ].join("\n"),
         files: [file],
         footerText: ui.getFooter("music"),
@@ -204,8 +204,8 @@ module.exports = {
       const hours = (stats.totalDurationMs / (1000 * 60 * 60)).toFixed(1);
       const wrappedPayload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: `${ui.getEmoji("ai_sparkle") || "✨"} Naura Music Wrapped: ${target.displayName || target.username}`,
-        description: `Kilas balik petualangan musik **${target.displayName || target.username}** bersama Naura!\n\n🎧 **Total Lagu Didengar:** \`${stats.tracksListened} lagu\`\n${ui.getEmoji("naura_uptime") || "⏳"} **Waktu Berputar:** \`${hours} jam\`\n${ui.getEmoji("naura_chirping") || "🎵"} **Lagu Teratas:** \`${stats.topTracks[0] || "Belum ada data"}\`\n🏰 **Server Favorit:** \`${stats.topServers[0] || guild.name}\`\n\n*Terima kasih telah mewarnai harimu bersama alunan musik Naura Hoshino~* 🌸`,
+        title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Naura Music Wrapped: ${target.displayName || target.username}`,
+        description: `Kilas balik petualangan musik **${target.displayName || target.username}** bersama Naura!\n\n🎧 **Total Lagu Didengar:** \`${stats.tracksListened} lagu\`\n${ui.getEmoji("naura_uptime") || "⏳"} **Waktu Berputar:** \`${hours} jam\`\n${ui.getEmoji("naura_chirping") || `${ui.getEmoji("music_play") || "🎵"}`} **Lagu Teratas:** \`${stats.topTracks[0] || "Belum ada data"}\`\n${ui.getEmoji("rpg_castle")} **Server Favorit:** \`${stats.topServers[0] || guild.name}\`\n\n*Terima kasih telah mewarnai harimu bersama alunan musik Naura Hoshino~* ${ui.getEmoji("life_sakura")}`,
         bannerAttachmentName: "naura-wrapped.png",
         footerText: ui.getFooter("music"),
       });

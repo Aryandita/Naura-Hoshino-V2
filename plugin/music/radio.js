@@ -193,8 +193,8 @@ async function handleLofi(interaction, displayName) {
 
   const payload = buildContainerV2({
     authorName: "NAURA VIRTUAL RADIO 2.1",
-    title: "🌧️ Midnight Lo-Fi & Starlight Chill Aktif!",
-    description: `Suasana radio telah dialihkan ke gelombang santai **Midnight Lo-Fi & Rintik Hujan** untuk **${displayName}** dan seluruh kawan-kawan di server!\n\n☕ *Selamat bersantai, belajar, dan beristirahat di bawah naungan bintang kosmik.*`,
+    title: `${ui.getEmoji("weather_rain")} Midnight Lo-Fi & Starlight Chill Aktif!`,
+    description: `Suasana radio telah dialihkan ke gelombang santai **Midnight Lo-Fi & Rintik Hujan** untuk **${displayName}** dan seluruh kawan-kawan di server!\n\n${ui.getEmoji("life_cafe")} *Selamat bersantai, belajar, dan beristirahat di bawah naungan bintang kosmik.*`,
     footerText: ui.getFooter("music"),
   });
 

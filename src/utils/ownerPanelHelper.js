@@ -26,17 +26,17 @@ function buildOwnerPanelPayload() {
       .setCustomId("owner_profile_heal_self")
       .setLabel("Pulihkan Vitalku (Heal 100%)")
       .setStyle(ButtonStyle.Success)
-      .setEmoji("🩹"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_bandage")) || { name: "🩹" }),
     new ButtonBuilder()
       .setCustomId("incident_flush_cache")
       .setLabel("Flush Cache")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("🧹"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_broom")) || { name: "🧹" }),
     new ButtonBuilder()
       .setCustomId("incident_release_locks")
       .setLabel("Lepas Deadlock")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("🔓"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_unlock")) || { name: "🔓" }),
   );
 
   const container = buildContainerV2({

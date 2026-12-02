@@ -26,22 +26,42 @@ const INVALIDATION_EVENTS = {
 class CacheInvalidationService {
   constructor(options = {}) {
     this.realtimeBridge = options.realtimeBridge || null;
+    this._eventBusHandlers = [];
+    this._ttlRefreshTimer = null;
     this._setupEventListeners();
     this._startTTLRefreshLoop();
   }
 
   _setupEventListeners() {
+    if (!Array.isArray(this._eventBusHandlers)) {
+      this._eventBusHandlers = [];
+    }
     for (const [eventName, patterns] of Object.entries(INVALIDATION_EVENTS)) {
-      eventBus.on(eventName, async (data) => {
-        await this._handleInvalidation(eventName, patterns, data);
-      });
+      const handler = async (data, options) => {
+        await this._handleInvalidation(eventName, patterns, data, options);
+      };
+      this._eventBusHandlers.push([eventName, handler]);
+      eventBus.on(eventName, handler);
     }
   }
 
-  async _handleInvalidation(eventName, patterns, data) {
-
+  async _handleInvalidation(eventName, patterns, data, options = {}) {
     for (const pattern of patterns) {
       try {
+        if (
+          options.strict &&
+          pattern === "user:profile:*" &&
+          data.from &&
+          data.to
+        ) {
+          for (const id of new Set([data.from, data.to]))
+            await redisManager.deleteCacheStrict(`user:profile:${id}`);
+          continue;
+        }
+        if (options.strict && pattern.endsWith(":*")) {
+          await redisManager.deleteByPrefixStrict(pattern.slice(0, -1));
+          continue;
+        }
         if (pattern === "*") {
           await this._invalidateAll();
         } else if (pattern.endsWith(":*")) {
@@ -56,9 +76,14 @@ class CacheInvalidationService {
           await this._invalidateKey(pattern);
         }
 
-        logger.debug(`[CacheInvalidation] ${eventName} -> invalidated ${pattern}`);
+        logger.debug(
+          `[CacheInvalidation] ${eventName} -> invalidated ${pattern}`,
+        );
       } catch (err) {
-        logger.error(`[CacheInvalidation] Failed to invalidate ${pattern}: ${err.message}`);
+        if (options.strict) throw err;
+        logger.error(
+          `[CacheInvalidation] Failed to invalidate ${pattern}: ${err.message}`,
+        );
       }
     }
 
@@ -92,10 +117,14 @@ class CacheInvalidationService {
       const keys = await redisManager.getKeysByPattern(`${prefix}*`);
       if (keys && keys.length > 0) {
         await redisManager.deleteMultiple(keys);
-        logger.debug(`[CacheInvalidation] Deleted ${keys.length} keys matching ${prefix}*`);
+        logger.debug(
+          `[CacheInvalidation] Deleted ${keys.length} keys matching ${prefix}*`,
+        );
       }
     } catch (err) {
-      logger.warn(`[CacheInvalidation] Pattern delete failed for ${prefix}: ${err.message}`);
+      logger.warn(
+        `[CacheInvalidation] Pattern delete failed for ${prefix}: ${err.message}`,
+      );
     }
   }
 
@@ -111,14 +140,23 @@ class CacheInvalidationService {
   _startTTLRefreshLoop() {
     const REFRESH_INTERVAL_MS = 60_000;
 
-    setInterval(async () => {
+    if (this._ttlRefreshTimer) {
+      clearInterval(this._ttlRefreshTimer);
+    }
+
+    this._ttlRefreshTimer = setInterval(async () => {
       try {
         const timeBasedPatterns = Object.entries(CACHE_TTL_POLICIES)
-          .filter(([, policy]) => policy.strategy === "time-based" || policy.strategy === "hybrid")
+          .filter(
+            ([, policy]) =>
+              policy.strategy === "time-based" || policy.strategy === "hybrid",
+          )
           .map(([pattern]) => pattern);
 
         for (const pattern of timeBasedPatterns) {
-          const prefix = pattern.endsWith(":*") ? pattern.slice(0, -1) : pattern;
+          const prefix = pattern.endsWith(":*")
+            ? pattern.slice(0, -1)
+            : pattern;
           const keys = await redisManager.getKeysByPattern(`${prefix}*`);
 
           if (keys && keys.length > 0) {
@@ -133,12 +171,16 @@ class CacheInvalidationService {
       } catch (err) {
         logger.debug(`[CacheInvalidation] TTL refresh error: ${err.message}`);
       }
-    }, REFRESH_INTERVAL_MS).unref();
+    }, REFRESH_INTERVAL_MS);
+    this._ttlRefreshTimer.unref?.();
   }
 
   getPolicyForPattern(pattern) {
     for (const [key, policy] of Object.entries(CACHE_TTL_POLICIES)) {
-      if (key === pattern || (key.endsWith(":*") && pattern.startsWith(key.slice(0, -1)))) {
+      if (
+        key === pattern ||
+        (key.endsWith(":*") && pattern.startsWith(key.slice(0, -1)))
+      ) {
         return policy;
       }
     }
@@ -146,7 +188,24 @@ class CacheInvalidationService {
   }
 
   async forceInvalidate(pattern) {
-    eventBus.emit("cache:force:invalidate", { pattern, timestamp: Date.now() }, { broadcast: true });
+    eventBus.emit(
+      "cache:force:invalidate",
+      { pattern, timestamp: Date.now() },
+      { broadcast: true },
+    );
+  }
+
+  destroy() {
+    if (Array.isArray(this._eventBusHandlers)) {
+      for (const [eventName, handler] of this._eventBusHandlers) {
+        eventBus.removeListener(eventName, handler);
+      }
+      this._eventBusHandlers = [];
+    }
+    if (this._ttlRefreshTimer) {
+      clearInterval(this._ttlRefreshTimer);
+      this._ttlRefreshTimer = null;
+    }
   }
 }
 

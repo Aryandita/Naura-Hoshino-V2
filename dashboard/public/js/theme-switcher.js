@@ -6,26 +6,38 @@
  */
 
 (function () {
+  function normalizeThemeId(themeId) {
+    if (!themeId || themeId === "stellar-dark" || themeId === "midnight") return "dark";
+    if (themeId === "light-horizon") return "light";
+    return themeId;
+  }
+
   function applyTheme(themeId) {
-    if (!themeId || themeId === "stellar-dark" || themeId === "midnight") {
-      document.documentElement.removeAttribute("data-theme");
-      if (document.body) document.body.removeAttribute("data-theme");
-    } else {
-      document.documentElement.setAttribute("data-theme", themeId);
-      if (document.body) document.body.setAttribute("data-theme", themeId);
-    }
+    const clean = normalizeThemeId(themeId);
+    document.documentElement.setAttribute("data-theme", clean);
+    if (document.body) document.body.setAttribute("data-theme", clean);
     try {
-      localStorage.setItem("naura_theme", themeId);
-      localStorage.setItem("naura-theme", themeId);
+      if (clean === "light" || clean === "dark") {
+        localStorage.setItem("naura_console_theme_v1", clean);
+      }
+      localStorage.setItem("naura_theme", clean);
+      localStorage.setItem("naura-theme", clean);
     } catch (_) {}
   }
 
-  // Load saved theme immediately to prevent FOUC
+  // Load saved theme immediately matching Bot Console preference + OS fallback
   const savedTheme = (function () {
     try {
-      return localStorage.getItem("naura_theme") || localStorage.getItem("naura-theme") || "midnight";
+      const consolePref = localStorage.getItem("naura_console_theme_v1");
+      if (consolePref === "light" || consolePref === "dark") return consolePref;
+      const legacy = localStorage.getItem("naura_theme") || localStorage.getItem("naura-theme");
+      if (legacy) return normalizeThemeId(legacy);
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+      }
+      return "light";
     } catch (_) {
-      return "midnight";
+      return "light";
     }
   })();
   applyTheme(savedTheme);

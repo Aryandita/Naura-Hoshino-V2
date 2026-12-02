@@ -115,7 +115,7 @@ function formatDishSummary(dishes) {
   return entries
     .map(([id, count]) => {
       const r = getRecipeById(id);
-      const emoji = r ? r.emoji : "🍽️";
+      const emoji = r ? r.emoji : ui.getEmoji("life_meal");
       const name = r ? r.name : id;
       const price = r ? r.price : 200;
       return `- ${emoji} **${name}**: \`${count} porsi\` (*${price} SC*)`;
@@ -135,15 +135,15 @@ function buildCafeButtonsRow() {
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(BUTTON_IDS.SERVE)
-      .setLabel("👥 Layani Tamu")
+      .setLabel("Layani Tamu").setEmoji(ui.parseEmoji(ui.getEmoji("npc_group")))
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId(BUTTON_IDS.COLLECT)
-      .setLabel("💰 Klaim Pendapatan")
+      .setLabel("Klaim Pendapatan").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_moneybag")))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(BUTTON_IDS.MENU)
-      .setLabel("📖 Buku Resep")
+      .setLabel("Buku Resep").setEmoji(ui.parseEmoji(ui.getEmoji("edu_word")))
       .setStyle(ButtonStyle.Secondary),
   );
 }
@@ -157,7 +157,7 @@ function formatRecipeBook() {
     const ingList = r.ingredients
       .map((i) => `${i.amount}x ${i.name}`)
       .join(", ");
-    return `### ${r.emoji} ${r.name} (\`${r.id}\`)\n- **Kategori:** \`${r.category}\` | **Harga Jual:** \`${r.price} ⭐\`\n- **Bahan Diperlukan:** ${ingList}\n- **Efek Buff:** *${r.buff.description}*`;
+    return `### ${r.emoji} ${r.name} (\`${r.id}\`)\n- **Kategori:** \`${r.category}\` | **Harga Jual:** \`${r.price} ${ui.getEmoji("ui_star")}\`\n- **Bahan Diperlukan:** ${ingList}\n- **Efek Buff:** *${r.buff.description}*`;
   }).join("\n\n");
 }
 
@@ -210,7 +210,7 @@ function getOrderFailMessage(reason, targetUserId, targetRecipe, price) {
 
 module.exports = {
   name: "cafe",
-  description: "☕ Kelola Cozy Cyber-Cafe & Maid Lounge, masak menu, dan layani pelanggan!",
+  description: `${ui.getEmoji("life_cafe")} Kelola Cozy Cyber-Cafe & Maid Lounge, masak menu, dan layani pelanggan!`,
 
   /**
    * Eksekusi subcommand cafe
@@ -275,18 +275,18 @@ async function handleStatus(interaction, userId, username) {
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.CAFE_PINK,
     authorName: "☕ Cozy Cyber-Cafe & Maid Lounge",
-    title: `${ui.getEmoji("ai_sparkle") || "✨"} ${cafe.cafeName} (Level ${cafe.level})`,
+    title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} ${cafe.cafeName} (Level ${cafe.level})`,
     description: [
       "Selamat datang di lounge santaimu! Tempat berkumpul hangat para petualang Neo-Hoshino.",
       "",
-      `⭐ **Reputasi Kafe:** \`${cafe.reputation} REP\` (Level Up: \`${cafe.level * 100} REP\`)`,
-      `👥 **Total Tamu Dilayani:** \`${cafe.customersServed} Orang\``,
-      `💰 **Pendapatan Pasif Siap Klaim:** \`${Number(cafe.uncollectedRevenue || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
+      `${ui.getEmoji("ui_star")} **Reputasi Kafe:** \`${cafe.reputation} REP\` (Level Up: \`${cafe.level * 100} REP\`)`,
+      `${ui.getEmoji("npc_group")} **Total Tamu Dilayani:** \`${cafe.customersServed} Orang\``,
+      `${ui.getEmoji("rpg_moneybag")} **Pendapatan Pasif Siap Klaim:** \`${Number(cafe.uncollectedRevenue || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
       "",
-      "🍽️ **Menu Aktif di Etalase:**",
+      `${ui.getEmoji("life_meal")} **Menu Aktif di Etalase:**`,
       dishSummary,
       "",
-      "-# 💡 *Tips: Gunakan tombol di bawah atau command `/survival life cafe aksi:cook resep:sakura_latte`!*",
+      `-# ${ui.getEmoji("ui_idea")} *Tips: Gunakan tombol di bawah atau command \`/survival life cafe aksi:cook resep:sakura_latte\`!*`,
     ].join("\n"),
     footerText: ui.getFooter("survival"),
     buttonsRow,
@@ -303,7 +303,7 @@ async function handleStatus(interaction, userId, username) {
   collector.on("collect", async (btnInteraction) => {
     if (btnInteraction.user.id !== userId) {
       return btnInteraction.reply({
-        content: "❌ Ini adalah panel kafe milik pemain lain!",
+        content: `${ui.getEmoji("ui_cross")} Ini adalah panel kafe milik pemain lain!`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -348,7 +348,7 @@ async function handleCollectorCollect(interaction, userId) {
   return interaction.followUp({
     ...buildContainerV2({
       accentColorHex: ACCENT_COLORS.SUCCESS_GREEN,
-      title: "💰 Pendapatan Berhasil Diklaim!",
+      title: `${ui.getEmoji("rpg_moneybag")} Pendapatan Berhasil Diklaim!`,
       description: `Kamu berhasil mengumpulkan **+${collectRes.collectedAmount.toLocaleString("id-ID")} Sukamaju Koin (SC)** dari pendapatan pasif tokomu!`,
       footerText: ui.getFooter("survival"),
     }),
@@ -382,13 +382,13 @@ async function handleCollectorServe(interaction, userId) {
   return interaction.followUp({
     ...buildContainerV2({
       accentColorHex: ACCENT_COLORS.SERVE_BLUE,
-      title: "👥 Pelanggan Telah Dilayani!",
+      title: `${ui.getEmoji("npc_group")} Pelanggan Telah Dilayani!`,
       description: [
         `Pelanggan baru saja membeli **${serveRes.soldQuantity}x ${serveRes.emoji} ${serveRes.dishName}**!`,
         "",
         `💵 **Hasil Penjualan:** \`+${serveRes.earnings.toLocaleString("id-ID")} SC\` (Termasuk tips \`${serveRes.tips} SC\`)`,
-        `📦 **Sisa Stok:** \`${serveRes.remainingStock} Porsi\``,
-        `👥 **Total Tamu:** \`${serveRes.customersServed} Orang\``,
+        `${ui.getEmoji("ui_box")} **Sisa Stok:** \`${serveRes.remainingStock} Porsi\``,
+        `${ui.getEmoji("npc_group")} **Total Tamu:** \`${serveRes.customersServed} Orang\``,
       ].join("\n"),
       footerText: ui.getFooter("survival"),
     }),
@@ -442,10 +442,10 @@ async function handleCollectorCook(interaction, userId) {
       description: [
         `Kamu berhasil memasak **1x ${cookRes.emoji} ${cookRes.dishName}** dan menaruhnya di etalase kafe!`,
         "",
-        `⭐ **Reputasi:** \`+${cookRes.repGain} REP\` (Total: \`${cookRes.currentRep} REP\`)`,
-        `📦 **Total Stok Etalase:** \`${cookRes.totalStock} Porsi\``,
+        `${ui.getEmoji("ui_star")} **Reputasi:** \`+${cookRes.repGain} REP\` (Total: \`${cookRes.currentRep} REP\`)`,
+        `${ui.getEmoji("ui_box")} **Total Stok Etalase:** \`${cookRes.totalStock} Porsi\``,
         cookRes.levelUp
-          ? `\n🎉 **KAFE NAIK LEVEL!** Sekarang kafe milikmu berada di **Level ${cookRes.newLevel}**!`
+          ? `\n${ui.getEmoji("ui_party")} **KAFE NAIK LEVEL!** Sekarang kafe milikmu berada di **Level ${cookRes.newLevel}**!`
           : "",
       ].join("\n"),
       footerText: ui.getFooter("survival"),
@@ -480,15 +480,15 @@ async function handleCook(interaction, userId, recipeId) {
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.CAFE_PINK,
     authorName: "🍳 Dapur Cozy Cafe",
-    title: `${ui.getEmoji("ai_sparkle") || "✨"} Masakan Selesai & Masuk Etalase!`,
+    title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Masakan Selesai & Masuk Etalase!`,
     description: [
       `Kamu telah selesai memasak **1x ${cookRes.emoji} ${cookRes.dishName}**!`,
       "",
-      `⭐ **Reputasi Kafe:** \`+${cookRes.repGain} REP\` (Total: \`${cookRes.currentRep} REP\`)`,
-      `📦 **Stok Saat Ini:** \`${cookRes.totalStock} Porsi\``,
-      `${ui.getEmoji("ai_sparkle") || "✨"} **Khasiat Buff:** *${cookRes.buff.description}*`,
+      `${ui.getEmoji("ui_star")} **Reputasi Kafe:** \`+${cookRes.repGain} REP\` (Total: \`${cookRes.currentRep} REP\`)`,
+      `${ui.getEmoji("ui_box")} **Stok Saat Ini:** \`${cookRes.totalStock} Porsi\``,
+      `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Khasiat Buff:** *${cookRes.buff.description}*`,
       cookRes.levelUp
-        ? `\n🎉 **KAFE NAIK LEVEL!** Kafe kini mencapai **Level ${cookRes.newLevel}**!`
+        ? `\n${ui.getEmoji("ui_party")} **KAFE NAIK LEVEL!** Kafe kini mencapai **Level ${cookRes.newLevel}**!`
         : "",
     ].join("\n"),
     footerText: ui.getFooter("survival"),
@@ -523,13 +523,13 @@ async function handleServe(interaction, userId) {
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.SERVE_BLUE,
     authorName: "👥 Layanan Tamu Kafe",
-    title: `${ui.getEmoji("ai_sparkle") || "✨"} Pelanggan Menikmati Pesanan!`,
+    title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Pelanggan Menikmati Pesanan!`,
     description: [
       `Tamu baru saja membeli dan menghabiskan **${serveRes.soldQuantity}x ${serveRes.emoji} ${serveRes.dishName}**!`,
       "",
-      `💵 **Pendapatan Bersih:** \`+${serveRes.earnings.toLocaleString("id-ID")} ⭐\` (Tips: \`${serveRes.tips} ⭐\`)`,
-      `📦 **Sisa Stok:** \`${serveRes.remainingStock} Porsi\``,
-      `👥 **Total Tamu Dilayani:** \`${serveRes.customersServed} Orang\``,
+      `💵 **Pendapatan Bersih:** \`+${serveRes.earnings.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}\` (Tips: \`${serveRes.tips} ${ui.getEmoji("ui_star")}\`)`,
+      `${ui.getEmoji("ui_box")} **Sisa Stok:** \`${serveRes.remainingStock} Porsi\``,
+      `${ui.getEmoji("npc_group")} **Total Tamu Dilayani:** \`${serveRes.customersServed} Orang\``,
     ].join("\n"),
     buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
     footerText: ui.getFooter("survival"),
@@ -560,12 +560,12 @@ async function handleCollect(interaction, userId) {
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.SUCCESS_GREEN,
     authorName: "💰 Kasir Kafe",
-    title: `${ui.getEmoji("ai_sparkle") || "✨"} Pendapatan Pasif Diklaim!`,
+    title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Pendapatan Pasif Diklaim!`,
     description: [
       `Kamu telah memanen hasil usaha dari **${collectRes.cafeName}**!`,
       "",
-      `💰 **Total Koin Masuk:** \`+${collectRes.collectedAmount.toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
-      `📈 **Level Usaha:** \`Level ${collectRes.level}\``,
+      `${ui.getEmoji("rpg_moneybag")} **Total Koin Masuk:** \`+${collectRes.collectedAmount.toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
+      `${ui.getEmoji("ui_chart_up")} **Level Usaha:** \`Level ${collectRes.level}\``,
     ].join("\n"),
     buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
     footerText: ui.getFooter("survival"),
@@ -618,14 +618,14 @@ async function handleOrder(interaction, userId, username, targetUser, recipeId) 
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.ORDER_PURPLE,
     authorName: "🛍️ Pesanan Kafe Antar-Pemain",
-    title: `${ui.getEmoji("ai_sparkle") || "✨"} Pesanan Kuliner Berhasil!`,
+    title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Pesanan Kuliner Berhasil!`,
     description: [
       `Kamu berhasil membeli **1x ${orderRes.emoji} ${orderRes.dishName}** dari **${orderRes.sellerCafeName}** (<@${targetUser.id}>)!`,
       "",
       `💸 **Biaya:** \`${orderRes.price} Sukamaju Koin (SC)\``,
-      `${ui.getEmoji("ai_sparkle") || "✨"} **Khasiat Buff Aktif:** *${orderRes.buff.description}* (Berlaku selama ${orderRes.buff.durationHours} jam)`,
+      `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Khasiat Buff Aktif:** *${orderRes.buff.description}* (Berlaku selama ${orderRes.buff.durationHours} jam)`,
       "",
-      "-# 💡 *Koin telah langsung dikirimkan ke pemilik kafe dan reputasi kafenya bertambah!*",
+      `-# ${ui.getEmoji("ui_idea")} *Koin telah langsung dikirimkan ke pemilik kafe dan reputasi kafenya bertambah!*`,
     ].join("\n"),
     buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
     footerText: ui.getFooter("survival"),

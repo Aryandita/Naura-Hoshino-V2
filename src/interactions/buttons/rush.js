@@ -18,7 +18,7 @@ module.exports = [
 
       if (!result.success) {
         return interaction.reply({
-          content: `❌ ${result.message}`,
+          content: `${ui.getEmoji("ui_cross")} ${result.message}`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -26,7 +26,7 @@ module.exports = [
       const successPayload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#10B981",
         authorName: "Naura Survival Cooldown",
-        title: "⚡ Rush Cooldown Berhasil!",
+        title: `${ui.getEmoji("ai_vip_fast")} Rush Cooldown Berhasil!`,
         description: [
           result.message,
           "",

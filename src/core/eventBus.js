@@ -85,7 +85,8 @@ class EventBus extends EventEmitter {
       await this.redisManager.initPubSub(REDIS_EVENT_CHANNEL, (message) => {
         try {
           // Parse message if string, otherwise use as-is (already parsed)
-          const packet = typeof message === "string" ? JSON.parse(message) : message;
+          const packet =
+            typeof message === "string" ? JSON.parse(message) : message;
 
           // Ignore messages from this process to prevent echo loops
           if (packet && packet.origin === this.origin) return;
@@ -97,7 +98,10 @@ class EventBus extends EventEmitter {
         } catch (error) {
           // Log malformed packets in development for debugging
           if (env.NODE_ENV !== "production") {
-            console.debug("[EventBus] Malformed packet received:", error.message);
+            console.debug(
+              "[EventBus] Malformed packet received:",
+              error.message,
+            );
           }
         }
       });
@@ -144,12 +148,29 @@ class EventBus extends EventEmitter {
       // Publish to Redis channel (fire-and-forget, errors are non-fatal)
       this.redisManager.publish(REDIS_EVENT_CHANNEL, packet).catch((error) => {
         if (env.NODE_ENV !== "production") {
-          console.debug("[EventBus] Failed to publish to Redis:", error.message);
+          console.debug(
+            "[EventBus] Failed to publish to Redis:",
+            error.message,
+          );
         }
       });
     }
 
     return result;
+  }
+
+  /** Panggil seluruh listener lokal dan tunggu penyelesaiannya. */
+  async emitAsync(event, data, options = {}) {
+    const listeners = this.rawListeners(event);
+    if (!listeners.length) return false;
+    const outcomes = await Promise.allSettled(
+      listeners.map((listener) =>
+        Promise.resolve().then(() => listener.call(this, data, options)),
+      ),
+    );
+    const failed = outcomes.find((outcome) => outcome.status === "rejected");
+    if (failed) throw failed.reason;
+    return true;
   }
 
   /**

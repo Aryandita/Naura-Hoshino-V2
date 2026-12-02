@@ -312,8 +312,8 @@ module.exports = {
             `**Moderator:** ${interaction.user}`,
             `**Alasan:** ${reason}`,
             ``,
-            `⚠️ **Total Peringatan:** ${totalWarns || 1} | **Strikes:** ${currentStrikes}/5`,
-            finalAction ? `⚡ **Eskalasi Otomatis:** ${finalAction.toUpperCase()}` : null,
+            `${ui.getEmoji("mod_warn")} **Total Peringatan:** ${totalWarns || 1} | **Strikes:** ${currentStrikes}/5`,
+            finalAction ? `${ui.getEmoji("ai_vip_fast")} **Eskalasi Otomatis:** ${finalAction.toUpperCase()}` : null,
           ].filter(Boolean).join("\n"),
           footerText: ui.getFooter("core"),
         }),
@@ -332,9 +332,9 @@ module.exports = {
             description: [
               `Kamu menerima peringatan **${urutan}** di server **${interaction.guild.name}**.`,
               ``,
-              `📝 **Alasan:** ${reason}`,
-              `🛡️ **Moderator:** ${interaction.user.tag}`,
-              `⚠️ **Status Akumulasi:** ${totalWarns || 1} Peringatan (${currentStrikes}/5 Strike)`,
+              `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+              `${ui.getEmoji("mod_shield")} **Moderator:** ${interaction.user.tag}`,
+              `${ui.getEmoji("mod_warn")} **Status Akumulasi:** ${totalWarns || 1} Peringatan (${currentStrikes}/5 Strike)`,
               ``,
               `Harap patuhi norma komunitas server agar akun tetap aman dari pembatasan akses.`,
             ].join("\n"),
@@ -377,13 +377,13 @@ module.exports = {
       const strikes = strikeRecord ? strikeRecord.strikes : 0;
 
       let severityColor = SEVERITY_COLOR_LOW;
-      let severityBadge = "🟢 Ringan (1-2)";
+      let severityBadge = `${ui.getEmoji("tier_uncommon")} Ringan (1-2)`;
       if (warns.length >= 5 || strikes >= STRIKE_THRESHOLD_BAN) {
         severityColor = SEVERITY_COLOR_HIGH;
-        severityBadge = "🔴 Kritis (5+)";
+        severityBadge = `${ui.getEmoji("tier_red_dot")} Kritis (5+)`;
       } else if (warns.length >= 3 || strikes >= STRIKE_THRESHOLD_TEMPBAN) {
         severityColor = SEVERITY_COLOR_MEDIUM;
-        severityBadge = "🟡 Peringatan Serius (3-4)";
+        severityBadge = `${ui.getEmoji("tier_gold_dot")} Peringatan Serius (3-4)`;
       }
 
       let desc = "";
@@ -392,11 +392,11 @@ module.exports = {
       } else {
         const warnLines = warns.map((w, idx) => {
           const time = Math.floor(new Date(w.createdAt).getTime() / 1000);
-          return `**#${idx + 1}** ID: \`${w.id}\` | Mod: <@${w.moderatorId}> | <t:${time}:R>\n> 📝 ${w.reason}`;
+          return `**#${idx + 1}** ID: \`${w.id}\` | Mod: <@${w.moderatorId}> | <t:${time}:R>\n> ${ui.getEmoji("ui_notes")} ${w.reason}`;
         });
         desc = [
-          `📊 **Tingkat Keparahan:** ${severityBadge}`,
-          `⚠️ **Total Peringatan:** ${warns.length} | **Strikes:** ${strikes}/5`,
+          `${ui.getEmoji("ui_poll")} **Tingkat Keparahan:** ${severityBadge}`,
+          `${ui.getEmoji("mod_warn")} **Total Peringatan:** ${warns.length} | **Strikes:** ${strikes}/5`,
           ``,
           `**Riwayat Pelanggaran Terakhir:**`,
           warnLines.join("\n\n"),
@@ -469,11 +469,11 @@ module.exports = {
       description: [
         `Apakah Anda yakin ingin menghapus seluruh riwayat peringatan milik anggota ini?`,
         ``,
-        `👤 **Target:** <@${user.id}> (\`${user.tag || user.username}\`)`,
-        `🗑️ **Jumlah Peringatan Dihapus:** ${warnCount} catatan`,
-        `🛡️ **Moderator:** <@${interaction.user.id}>`,
+        `${ui.getEmoji("ui_user")} **Target:** <@${user.id}> (\`${user.tag || user.username}\`)`,
+        `${ui.getEmoji("ui_trash")} **Jumlah Peringatan Dihapus:** ${warnCount} catatan`,
+        `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
         ``,
-        `⚠️ Tindakan ini permanen dan akan mereset strike ke nol. Klik konfirmasi dalam 30 detik.`,
+        `${ui.getEmoji("mod_warn")} Tindakan ini permanen dan akan mereset strike ke nol. Klik konfirmasi dalam 30 detik.`,
       ].join("\n"),
       buttonsRow: confirmRow,
       footerText: ui.getFooter("core"),

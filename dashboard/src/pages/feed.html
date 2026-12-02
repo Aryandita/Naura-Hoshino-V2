@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -59,7 +59,7 @@
       }
 
       .feed-item {
-        background: linear-gradient(180deg, rgba(20, 26, 46, 0.6) 0%, rgba(10, 14, 26, 0.75) 100%);
+        background: var(--bg-layer);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-lg);
         padding: 16px 20px;
@@ -206,10 +206,6 @@
               <span class="nav-icon"><i class="fa-solid fa-map"></i></span>
               <span>Survival Map</span>
             </a>
-            <a href="/activity" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gamepad"></i></span>
-              <span>Activity Hub</span>
-            </a>
           </div>
 
           <!-- Configuration -->
@@ -265,17 +261,12 @@
             </div>
           </div>
           <div class="header-right">
-            <button class="btn btn-ghost btn-sm" id="btnToggleStream">
-              <i class="fa-solid fa-pause" id="streamIcon"></i> <span id="streamLbl">Jeda Stream</span>
-            </button>
-             <button class="btn btn-secondary btn-sm" id="btnSimulateEvent">
-               <i class="fa-solid fa-rotate"></i> Muat Ulang Feed
-            </button>
+            <a href="/" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
           </div>
         </header>
 
         <main class="page-content">
-          <div class="page-header-bar animate-in">
+          <div class="page-header-bar animate-in" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
               <h1 class="page-heading">
                 <span class="page-heading-icon" style="background:var(--primary-dim);border:1px solid var(--border-primary);">
@@ -284,6 +275,14 @@
                 Live Activity Audit Stream
               </h1>
               <p class="page-sub">Pantau seluruh pergerakan ekonomi, kemajuan survival RPG, leveling, dan moderasi server secara real-time.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnToggleStream">
+                <i class="fa-solid fa-pause" id="streamIcon"></i> <span id="streamLbl">Jeda Stream</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSimulateEvent">
+                <i class="fa-solid fa-rotate"></i> Muat Ulang Feed
+              </button>
             </div>
           </div>
 
@@ -319,7 +318,6 @@
       </div>
     </nav>
 
-    <script src="/src/js/sharedNav.js"></script>
     <script>
       let isStreaming = true;
       const btnToggle = document.getElementById('btnToggleStream');
@@ -402,7 +400,13 @@
       async function loadRealFeed() {
         try {
           const res = await fetch('/api/realtime/feed');
-          if (!res.ok) return;
+          if (!res.ok) {
+            eventCountBadge.textContent = '0';
+            if (!feedContainer.querySelector('.feed-item')) {
+              feedContainer.innerHTML = '<div class="naura-state"><div class="naura-state__title">Aliran aktivitas sedang offline</div><p class="naura-state__body">Store aktivitas realtime belum tersedia pada sesi ini. Event baru akan muncul otomatis saat bot aktif.</p></div>';
+            }
+            return;
+          }
           const json = await res.json();
            if (json.success && Array.isArray(json.data)) {
              feedContainer.innerHTML = '';
@@ -444,7 +448,14 @@
       });
 
       // Realtime Server-Sent Events (SSE) Stream
-      function initLiveActivityStream() {
+      async function initLiveActivityStream() {
+        try {
+          const authRes = await fetch('/auth/status', { credentials: 'same-origin' });
+          const auth = authRes.ok ? await authRes.json() : { authenticated: false };
+          if (!auth?.authenticated) return;
+        } catch (_) {
+          return;
+        }
         if (!window.EventSource) {
           setInterval(loadRealFeed, 10000);
           return;

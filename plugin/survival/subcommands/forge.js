@@ -86,11 +86,11 @@ module.exports = {
       const descLines = [
         "> *Bengkel Pandai Besi Bagas kini dilengkapi fasilitas dekonstruksi material.*",
         "",
-        "🔨 **Layanan Bengkel Pandai Besi:**",
+        `${ui.getEmoji("rpg_forge")} **Layanan Bengkel Pandai Besi:**`,
         "• **Daur Ulang (Salvage):** Bongkar alat rusak atau aus menjadi batangan logam mentah dan bonus SC.",
         "• **Tempa & Rakit:** Buka meja perakitan untuk merakit senjata atau melebur bahan mentah.",
         "",
-        `🎒 **Total Peralatan di Tas:** \`${salvageableItems.length}\` unit dapat didaur ulang.`,
+        `${ui.getEmoji("rpg_backpack")} **Total Peralatan di Tas:** \`${salvageableItems.length}\` unit dapat didaur ulang.`,
       ];
 
       if (extraDesc) {
@@ -115,16 +115,16 @@ module.exports = {
             .setCustomId("forge_open_craft")
             .setLabel("Buka Meja Tempa & Rakit")
             .setStyle(ButtonStyle.Primary)
-            .setEmoji("🔨"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_forge"))),
           new ButtonBuilder()
             .setCustomId("forge_ai_advisor")
-            .setLabel("💡 Rekomendasi Resep AI")
+            .setLabel("Rekomendasi Resep AI").setEmoji(ui.parseEmoji(ui.getEmoji("ui_idea")))
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("forge_salvage_all")
             .setLabel("Bongkar Semua Alat Rusak (0%)")
             .setStyle(ButtonStyle.Danger)
-            .setEmoji("♻️"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_recycle")) || { name: "♻️" }),
         ),
       );
 
@@ -181,16 +181,16 @@ module.exports = {
             .join("\n");
 
           snippet = [
-            `💡 **Rekomendasi Resep Pandai Besi (AI Advisor):**`,
+            `${ui.getEmoji("ui_idea")} **Rekomendasi Resep Pandai Besi (AI Advisor):**`,
             sugLines,
             "",
-            `💬 *${advisorRes.explanation}*`,
-            advisorRes.trendBonus ? `🔥 *Sedang populer di kalangan petualang server!*` : "",
+            `${ui.getEmoji("npc_talk")} *${advisorRes.explanation}*`,
+            advisorRes.trendBonus ? `${ui.getEmoji("ui_fire")} *Sedang populer di kalangan petualang server!*` : "",
           ]
             .filter(Boolean)
             .join("\n");
         } else {
-          snippet = `💡 **Rekomendasi Resep AI:** ${advisorRes.explanation || "Belum ada rekomendasi yang sesuai dengan material di tas Anda."}`;
+          snippet = `${ui.getEmoji("ui_idea")} **Rekomendasi Resep AI:** ${advisorRes.explanation || "Belum ada rekomendasi yang sesuai dengan material di tas Anda."}`;
         }
 
         currentPayload = buildPayload(snippet);
@@ -219,7 +219,7 @@ module.exports = {
             `♻️ **Daur Ulang Massal Berhasil!**`,
             `Kamu membongkar **${allRes.count}** peralatan rusak menjadi:`,
             matLines,
-            `💰 Total Hasil Kas Daur Ulang: \`+${allRes.nsfAwarded} SC\``,
+            `${ui.getEmoji("rpg_moneybag")} Total Hasil Kas Daur Ulang: \`+${allRes.nsfAwarded} SC\``,
           ].join("\n");
         } else {
           snippet = `${ui.getEmoji("mod_warn") || "⚠️"} **Daur Ulang Massal:** ${allRes.message || "Tidak ada barang yang dibongkar."}`;
@@ -245,7 +245,7 @@ module.exports = {
             `♻️ **Dekonstruksi Berhasil!**`,
             `Kamu membongkar **${salvageRes.salvagedItem.name || itemId}** dan memperoleh:`,
             matLines,
-            `💰 Bonus Kas Daur Ulang: \`+${salvageRes.nsfAwarded} SC\``,
+            `${ui.getEmoji("rpg_moneybag")} Bonus Kas Daur Ulang: \`+${salvageRes.nsfAwarded} SC\``,
           ].join("\n");
         } else {
           snippet = `${ui.getEmoji("mod_warn") || "⚠️"} **Gagal Daur Ulang:** ${salvageRes.message || "Barang tidak dapat dibongkar."}`;

@@ -37,6 +37,7 @@ const {
   renderWeeklyClaimResult,
 } = require("../../../src/survival/engines/dailyQuestUI");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
+const ui = require("../../../src/config/ui");
 
 const STARTER_FLAG = "survival_started";
 
@@ -92,7 +93,7 @@ module.exports = {
                   .setCustomId("btn_dailyquest_view")
                   .setLabel("Lihat Quest")
                   .setStyle(ButtonStyle.Primary)
-                  .setEmoji("📜")
+                  .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")))
               ),
             ],
           });

@@ -126,8 +126,8 @@ module.exports = {
         });
         const successPayload = buildContainerV2({
           accentColorHex: ui.getColor("success") || "#22c55e",
-          title: "🚀 Deploy Server Berhasil",
-          description: `${ui.getEmoji("success") || "✅"} Berhasil registrasi **${commandsData.length}** commands ke Server (${guildId}).\n\nGunakan \`n!deploy global\` untuk sinkronisasi semua server (bisa memakan waktu 1 jam).`,
+          title: `${ui.getEmoji("ui_rocket")} Deploy Server Berhasil`,
+          description: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Berhasil registrasi **${commandsData.length}** commands ke Server (${guildId}).\n\nGunakan \`n!deploy global\` untuk sinkronisasi semua server (bisa memakan waktu 1 jam).`,
           footerText: ui.getFooter("core"),
         });
         await msg.edit(successPayload);
@@ -138,7 +138,7 @@ module.exports = {
         const successPayload = buildContainerV2({
           accentColorHex: ui.getColor("success") || "#22c55e",
           title: "🌍 Deploy Global Berhasil",
-          description: `${ui.getEmoji("success") || "✅"} Berhasil registrasi **${commandsData.length}** commands secara GLOBAL.\n\nPerubahan mungkin membutuhkan waktu hingga 1 jam untuk sinkronisasi.`,
+          description: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Berhasil registrasi **${commandsData.length}** commands secara GLOBAL.\n\nPerubahan mungkin membutuhkan waktu hingga 1 jam untuk sinkronisasi.`,
           footerText: ui.getFooter("core"),
         });
         await msg.edit(successPayload);
@@ -147,7 +147,7 @@ module.exports = {
       logger.error("[DEPLOY ERROR]", error);
       const errPayload = buildErrorContainerV2({
         title: "Deploy Error",
-        description: `${ui.getEmoji("error") || "❌"} Gagal deploy command. Periksa log console.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Gagal deploy command. Periksa log console.`,
         footerText: ui.getFooter("core"),
       });
       await msg.edit(errPayload);

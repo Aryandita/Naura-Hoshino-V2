@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard" data-pillar="kontrol">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -63,7 +63,7 @@
       .treasury-card h3 {
         margin: 0;
         font-size: 14px;
-        color: #86efac;
+        color: var(--accent-green);
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -72,7 +72,7 @@
         font-family: var(--font-mono);
         font-size: 24px;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--text-primary);
       }
       .treasury-card .pct {
         font-family: var(--font-mono);
@@ -128,7 +128,7 @@
         font-family: var(--font-mono);
         font-size: 24px;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--text-primary);
       }
       .updated-badge {
         display: inline-flex;
@@ -136,17 +136,17 @@
         gap: 8px;
         margin-top: 18px;
         padding: 6px 14px;
-        background: rgba(34, 211, 238, 0.1);
-        border: 1px solid rgba(34, 211, 238, 0.3);
+        background: var(--cyan-dim);
+        border: 1px solid var(--border-cyan);
         border-radius: 999px;
         font-size: 12px;
-        color: #22d3ee;
+        color: var(--accent-cyan);
       }
       .error-msg {
-        color: #f87171;
+        color: var(--color-danger);
         padding: 16px;
-        background: rgba(248, 113, 113, 0.1);
-        border: 1px solid rgba(248, 113, 113, 0.25);
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.25);
         border-radius: 12px;
       }
     </style>
@@ -156,14 +156,14 @@
     <main class="treasury-container">
       <header class="treasury-hero">
         <div>
-          <h1 style="margin: 0 0 6px; font-family: var(--font-heading); font-size: 24px; color: #fff;">
-            <i class="fa-solid fa-vault" style="color: #34d399; margin-right: 8px;"></i> Kas Server Treasury
+          <h1 style="margin: 0 0 6px; font-family: var(--font-heading); font-size: 24px; color: var(--text-primary);">
+            <i class="fa-solid fa-vault" style="color: var(--accent-green); margin-right: 8px;"></i> Kas Server Treasury
           </h1>
           <p style="margin: 0; color: var(--text-secondary); font-size: 13.5px;">
             Transparansi alokasi kas server Naura Hoshino V2 (Sirkulasi Ekonomi Tertutup V2)
           </p>
         </div>
-        <div style="display: flex; gap: 10px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
           <a href="/economy" class="btn btn-secondary btn-sm"><i class="fa-solid fa-coins"></i> Halaman Ekonomi</a>
           <a href="/marketplace" class="btn btn-ghost btn-sm"><i class="fa-solid fa-shop"></i> Balai Lelang</a>
         </div>
@@ -182,8 +182,8 @@
         <div class="treasury-grid" id="allocationGrid"></div>
 
         <div class="chart-wrap">
-          <h3 style="margin: 0 0 16px 0; font-family: var(--font-heading); font-size: 16px; color: #ffffff;">
-            <i class="fa-solid fa-chart-pie" style="color: #22d3ee; margin-right: 8px;"></i> Proporsi 4 Saluran Kas Server
+          <h3 style="margin: 0 0 16px 0; font-family: var(--font-heading); font-size: 16px; color: var(--text-primary);">
+            <i class="fa-solid fa-chart-pie" style="color: var(--accent-cyan); margin-right: 8px;"></i> Proporsi 4 Saluran Kas Server
           </h3>
           <div class="chart-canvas-box">
             <canvas id="treasuryChart"></canvas>
@@ -193,11 +193,11 @@
         <div id="treasuryUpdated" class="updated-badge"></div>
       </div>
     </main>
-    <script src="/src/js/sharedNav.js"></script>
     <script>
       const API_BASE = '/api/treasury';
-      const COLORS = { moss: '#34D399', amber: '#FBBF24', emerald: '#86EFAC', danger: '#F87171' };
+      const COLORS = { moss: '#047857', amber: '#b45309', emerald: '#047857', danger: '#dc2626' };
       function fmt(n) { return Number(n || 0).toLocaleString('id-ID'); }
+      function safeText(v) { return typeof window.escapeHtml === 'function' ? window.escapeHtml(v) : String(v ?? ''); }
       async function fetchTreasury() {
         const loading = document.getElementById('treasuryLoading');
         const error = document.getElementById('treasuryError');
@@ -211,10 +211,10 @@
           content.style.display = 'block';
           const poolStats = document.getElementById('poolStats');
           poolStats.innerHTML = `
-            <div class="pool-stat"><div class="label">Dompet Server (NC)</div><div class="number">${fmt(data.pools_nc.total_wallet)}</div></div>
-            <div class="pool-stat"><div class="label">Bank Server (NC)</div><div class="number">${fmt(data.pools_nc.total_bank)}</div></div>
-            <div class="pool-stat"><div class="label">Star Fragments (NSF)</div><div class="number">${fmt(data.pools_nsf.total_star_fragments)}</div></div>
-            <div class="pool-stat"><div class="label">Total Treasury (NSF)</div><div class="number" style="color:${COLORS.amber};">${fmt(data.pools_nsf.treasury_total)}</div></div>
+            <div class="pool-stat"><div class="label">Dompet Server (PD)</div><div class="number">${fmt(data.pools_nc.total_wallet)}</div></div>
+            <div class="pool-stat"><div class="label">Bank Server (PD)</div><div class="number">${fmt(data.pools_nc.total_bank)}</div></div>
+            <div class="pool-stat"><div class="label">Sukamaju Coin (SC)</div><div class="number">${fmt(data.pools_nsf.total_star_fragments)}</div></div>
+            <div class="pool-stat"><div class="label">Total Treasury (SC)</div><div class="number" style="color:var(--accent-amber);">${fmt(data.pools_nsf.treasury_total)}</div></div>
           `;
           const grid = document.getElementById('allocationGrid');
           const alloc = data.allocation;
@@ -224,15 +224,16 @@
             const color = a.color || COLORS.moss;
             return `
               <div class="treasury-card">
-                <h3>${a.label} <span class="pct">${a.pct}%</span></h3>
-                <div class="value">${fmt(a.value)} NSF</div>
-                <div class="treasury-bar"><div class="treasury-bar-fill" style="width:0%; background:${color};" data-pct="${a.pct}"></div></div>
+                <h3>${safeText(a.label)} <span class="pct">${Number(a.pct || 0)}%</span></h3>
+                <div class="value">${fmt(a.value)} SC</div>
+                <div class="treasury-bar"><div class="treasury-bar-fill" style="width:0%; background:${safeText(color)};" data-pct="${Number(a.pct || 0)}"></div></div>
               </div>
             `;
           }).join('');
           setTimeout(() => { document.querySelectorAll('.treasury-bar-fill').forEach(el => { el.style.width = el.dataset.pct + '%'; }); }, 100);
           if (typeof Chart !== 'undefined') {
             const ctx = document.getElementById('treasuryChart').getContext('2d');
+            const legendColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#6b6172';
             const values = order.map(k => Math.max(1, Number(alloc[k].value) || Number(alloc[k].pct) || 1));
             new Chart(ctx, {
               type: 'doughnut',
@@ -249,7 +250,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                  legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 12 } } },
+                  legend: { position: 'bottom', labels: { color: legendColor, font: { size: 12 } } },
                   title: { display: false }
                 },
                 cutout: '68%'

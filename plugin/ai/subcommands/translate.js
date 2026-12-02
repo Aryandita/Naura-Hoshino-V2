@@ -76,7 +76,7 @@ module.exports = async function translateText(interaction) {
     title: `${e("read", "🌐")} Terjemahan selesai`,
     iconURL: interaction.client.user.displayAvatarURL(),
     description,
-    footerText: `Powered by Advanced Neural Translation • Diminta oleh ${interaction.user.username}`,
+    footerText: `Naura Neural Translation • Diminta oleh ${interaction.user.username}`,
   });
 
   return interaction.editReply(payload);

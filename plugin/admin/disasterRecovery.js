@@ -245,7 +245,7 @@ module.exports = {
     ) {
       const errPayload = buildErrorContainerV2({
         title: "Akses Ditolak",
-        description: `${ui.getEmoji("error") || "❌"} Anda memerlukan izin **Administrator** atau **Manage Server** untuk menggunakan perintah pemulihan.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda memerlukan izin **Administrator** atau **Manage Server** untuk menggunakan perintah pemulihan.`,
         footerText: ui.getFooter("core"),
       });
       return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -278,7 +278,7 @@ async function handleUnbanAll(interaction) {
     if (bans.size === 0) {
       const emptyPayload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3B82F6",
-        title: "ℹ️ Tidak Ada Ban Aktif",
+        title: `${ui.getEmoji("ui_info")} Tidak Ada Ban Aktif`,
         expression: "info",
         description: "Server ini tidak memiliki pengguna yang sedang diblokir.",
         footerText: ui.getFooter("core"),
@@ -291,7 +291,7 @@ async function handleUnbanAll(interaction) {
         .setCustomId("confirm_unban_all")
         .setLabel(`Ya, Unban ${bans.size} User`)
         .setStyle(ButtonStyle.Danger)
-        .setEmoji("🔓"),
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_unlock"))),
       new ButtonBuilder()
         .setCustomId("cancel_unban_all")
         .setLabel("Batalkan")
@@ -300,18 +300,18 @@ async function handleUnbanAll(interaction) {
 
     const confirmPayload = buildContainerV2({
       accentColorHex: "#F97316",
-      title: "⚠️ Konfirmasi Unban Massal",
+      title: `${ui.getEmoji("mod_warn")} Konfirmasi Unban Massal`,
       expression: "warning",
       description: [
         `Anda akan membuka blokir **${bans.size} pengguna** secara massal.`,
         "",
-        "📋 **Daftar User yang Akan Di-unban:**",
+        `${ui.getEmoji("ui_clipboard")} **Daftar User yang Akan Di-unban:**`,
         ...Array.from(bans.values()).slice(0, 10).map((ban) => 
           `- \`${ban.user.id}\` (${ban.user.tag || ban.user.username})`
         ),
         bans.size > 10 ? `- ... dan ${bans.size - 10} lainnya` : null,
         "",
-        "⚠️ Tindakan ini tidak dapat dibatalkan. Pastikan ini memang diperlukan.",
+        `${ui.getEmoji("mod_warn")} Tindakan ini tidak dapat dibatalkan. Pastikan ini memang diperlukan.`,
       ].filter(Boolean).join("\n"),
       buttonsRow: confirmRow,
       footerText: ui.getFooter("core"),
@@ -364,21 +364,21 @@ async function handleUnbanAll(interaction) {
 
       const resultPayload = buildContainerV2({
         accentColorHex: successCount > 0 ? (ui.getColor("success") || "#22c55e") : "#F59E0B",
-        title: successCount > 0 ? "✅ Unban Massal Selesai" : "⚠️ Unban Massal Selesai dengan Error",
+        title: successCount > 0 ? `${ui.getEmoji("ui_check")} Unban Massal Selesai` : `${ui.getEmoji("mod_warn")} Unban Massal Selesai dengan Error`,
         expression: successCount > 0 ? "success" : "warning",
         description: [
           `Proses unban massal telah selesai.`,
           "",
-          `🔓 **Berhasil Di-unban:** ${successCount} user`,
-          `❌ **Gagal:** ${failCount} user`,
+          `${ui.getEmoji("ui_unlock")} **Berhasil Di-unban:** ${successCount} user`,
+          `${ui.getEmoji("ui_cross")} **Gagal:** ${failCount} user`,
           failCount > 0 ? "" : null,
           failCount > 0 ? "**Detail Kegagalan:**" : null,
           ...failedUsers.slice(0, 5).map((f) => `- ${f}`),
           failCount > 5 ? `- ... dan ${failCount - 5} lainnya` : null,
           "",
-          `🛡️ **Dieksekusi Oleh:** <@${interaction.user.id}>`,
-          `📝 **Alasan:** ${reason}`,
-          `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+          `${ui.getEmoji("mod_shield")} **Dieksekusi Oleh:** <@${interaction.user.id}>`,
+          `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+          `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
         ].filter(Boolean).join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -402,7 +402,7 @@ async function handleUnbanAll(interaction) {
     logger.error("[DisasterRecovery] Unban-all error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Melakukan Unban Massal",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -441,16 +441,16 @@ async function handleSnapshotRoles(interaction) {
 
     const successPayload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: "✅ Snapshot Role Berhasil Dibuat",
+      title: `${ui.getEmoji("ui_check")} Snapshot Role Berhasil Dibuat`,
       expression: "success",
       description: [
         `Backup role assignments telah disimpan ke database.`,
         "",
-        `👥 **Total Member:** ${members.size}`,
-        `📋 **Member dengan Role:** ${roleData.length}`,
-        snapshot ? `🆔 **Snapshot ID:** \`${snapshot._id}\`` : "⚠️ Snapshot hanya tersimpan sementara (MongoDB offline)",
-        `⏰ **Waktu Backup:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-        `🛡️ **Dibuat Oleh:** <@${interaction.user.id}>`,
+        `${ui.getEmoji("npc_group")} **Total Member:** ${members.size}`,
+        `${ui.getEmoji("ui_clipboard")} **Member dengan Role:** ${roleData.length}`,
+        snapshot ? `🆔 **Snapshot ID:** \`${snapshot._id}\`` : `${ui.getEmoji("mod_warn")} Snapshot hanya tersimpan sementara (penyimpanan arsip sedang offline)`,
+        `${ui.getEmoji("ui_alarm")} **Waktu Backup:** <t:${Math.floor(Date.now() / 1000)}:F>`,
+        `${ui.getEmoji("mod_shield")} **Dibuat Oleh:** <@${interaction.user.id}>`,
         "",
         "-# Gunakan `/recovery restore-roles` untuk memulihkan dari snapshot ini.",
       ].join("\n"),
@@ -462,7 +462,7 @@ async function handleSnapshotRoles(interaction) {
     logger.error("[DisasterRecovery] Snapshot roles error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Membuat Snapshot",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -501,7 +501,7 @@ async function handleRestoreRoles(interaction) {
         .setCustomId("confirm_restore_roles")
         .setLabel("Ya, Pulihkan Role")
         .setStyle(ButtonStyle.Primary)
-        .setEmoji("♻️"),
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_recycle")) || { name: "♻️" }),
       new ButtonBuilder()
         .setCustomId("cancel_restore_roles")
         .setLabel("Batalkan")
@@ -510,17 +510,17 @@ async function handleRestoreRoles(interaction) {
 
     const confirmPayload = buildContainerV2({
       accentColorHex: "#F97316",
-      title: "⚠️ Konfirmasi Restore Role",
+      title: `${ui.getEmoji("mod_warn")} Konfirmasi Restore Role`,
       expression: "warning",
       description: [
         `Anda akan memulihkan role assignments dari snapshot berikut:`,
         "",
         `🆔 **Snapshot ID:** \`${snapshot._id}\``,
-        `👥 **Jumlah Member:** ${snapshot.data.memberCount}`,
-        `📅 **Waktu Backup:** <t:${Math.floor(new Date(snapshot.createdAt).getTime() / 1000)}:F>`,
-        `🛡️ **Dibuat Oleh:** ${snapshot.createdBy}`,
+        `${ui.getEmoji("npc_group")} **Jumlah Member:** ${snapshot.data.memberCount}`,
+        `${ui.getEmoji("ui_calendar")} **Waktu Backup:** <t:${Math.floor(new Date(snapshot.createdAt).getTime() / 1000)}:F>`,
+        `${ui.getEmoji("mod_shield")} **Dibuat Oleh:** ${snapshot.createdBy}`,
         "",
-        "⚠️ **Peringatan:**",
+        `${ui.getEmoji("mod_warn")} **Peringatan:**`,
         "- Role yang tidak ada lagi di server akan dilewati",
         "- Bot dan member yang keluar server akan dilewati",
         "- Proses dapat memakan waktu tergantung jumlah member",
@@ -592,18 +592,18 @@ async function handleRestoreRoles(interaction) {
 
       const resultPayload = buildContainerV2({
         accentColorHex: restoredCount > 0 ? (ui.getColor("success") || "#22c55e") : "#F59E0B",
-        title: restoredCount > 0 ? "✅ Restore Role Selesai" : "⚠️ Restore Role Selesai dengan Catatan",
+        title: restoredCount > 0 ? `${ui.getEmoji("ui_check")} Restore Role Selesai` : `${ui.getEmoji("mod_warn")} Restore Role Selesai dengan Catatan`,
         expression: restoredCount > 0 ? "success" : "warning",
         description: [
           `Proses pemulihan role dari snapshot telah selesai.`,
           "",
           `♻️ **Berhasil Dipulihkan:** ${restoredCount} member`,
-          `⏭️ **Dilewati:** ${skippedCount} member (keluar server/role tidak valid)`,
-          `❌ **Error:** ${errorCount} member`,
+          `${ui.getEmoji("music_skip")} **Dilewati:** ${skippedCount} member (keluar server/role tidak valid)`,
+          `${ui.getEmoji("ui_cross")} **Error:** ${errorCount} member`,
           "",
           `🆔 **Snapshot:** \`${snapshot._id}\``,
-          `🛡️ **Dieksekusi Oleh:** <@${interaction.user.id}>`,
-          `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+          `${ui.getEmoji("mod_shield")} **Dieksekusi Oleh:** <@${interaction.user.id}>`,
+          `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -627,7 +627,7 @@ async function handleRestoreRoles(interaction) {
     logger.error("[DisasterRecovery] Restore roles error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Memulihkan Role",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -643,7 +643,7 @@ async function handleListSnapshots(interaction) {
     if (snapshots.length === 0) {
       const emptyPayload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3B82F6",
-        title: "ℹ️ Tidak Ada Snapshot Tersimpan",
+        title: `${ui.getEmoji("ui_info")} Tidak Ada Snapshot Tersimpan`,
         expression: "info",
         description: [
           "Server ini belum memiliki snapshot role yang tersimpan.",
@@ -660,14 +660,14 @@ async function handleListSnapshots(interaction) {
       const isExpired = new Date() > new Date(s.expiresAt);
       return [
         `**${idx + 1}.** Snapshot \`${s._id}\``,
-        `   👥 ${s.data.memberCount} member | 📅 <t:${Math.floor(date.getTime() / 1000)}:F>`,
-        `   🛡️ Oleh: ${s.createdBy} | ${isExpired ? "⚠️ KEDALUWARSA" : "✅ Aktif"}`,
+        `   ${ui.getEmoji("npc_group")} ${s.data.memberCount} member | ${ui.getEmoji("ui_calendar")} <t:${Math.floor(date.getTime() / 1000)}:F>`,
+        `   ${ui.getEmoji("mod_shield")} Oleh: ${s.createdBy} | ${isExpired ? `${ui.getEmoji("mod_warn")} KEDALUWARSA` : `${ui.getEmoji("ui_check")} Aktif`}`,
       ].join("\n");
     });
 
     const listPayload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
-      title: "📋 Daftar Snapshot Recovery",
+      title: `${ui.getEmoji("ui_clipboard")} Daftar Snapshot Recovery`,
       description: [
         "Berikut snapshot role yang tersimpan untuk server ini:",
         "",
@@ -683,7 +683,7 @@ async function handleListSnapshots(interaction) {
     logger.error("[DisasterRecovery] List snapshots error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Mengambil Daftar Snapshot",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -701,7 +701,7 @@ async function handleConfig(interaction) {
     if (retentionDays === null) {
       const infoPayload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3B82F6",
-        title: "⚙️ Konfigurasi Recovery Saat Ini",
+        title: `${ui.getEmoji("ui_gear")} Konfigurasi Recovery Saat Ini`,
         expression: "info",
         description: [
           `**Retensi Snapshot:** ${currentRetention} hari`,
@@ -720,7 +720,7 @@ async function handleConfig(interaction) {
     if (!success) {
       const errPayload = buildErrorContainerV2({
         title: "Gagal Menyimpan Konfigurasi",
-        description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan saat menyimpan pengaturan retensi.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan saat menyimpan pengaturan retensi.`,
         footerText: ui.getFooter("core"),
       });
       return interaction.editReply(errPayload);
@@ -728,13 +728,13 @@ async function handleConfig(interaction) {
 
     const successPayload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: "✅ Konfigurasi Recovery Diperbarui",
+      title: `${ui.getEmoji("ui_check")} Konfigurasi Recovery Diperbarui`,
       expression: "success",
       description: [
         `Pengaturan retensi snapshot telah diperbarui.`,
         "",
-        `📅 **Retensi Baru:** ${retentionDays} hari`,
-        `🔄 **Sebelumnya:** ${currentRetention} hari`,
+        `${ui.getEmoji("ui_calendar")} **Retensi Baru:** ${retentionDays} hari`,
+        `${ui.getEmoji("ui_refresh")} **Sebelumnya:** ${currentRetention} hari`,
         "",
         "Snapshot baru yang dibuat akan menggunakan periode retensi ini.",
         "Snapshot lama tetap menggunakan periode retensi saat dibuat.",
@@ -747,7 +747,7 @@ async function handleConfig(interaction) {
     logger.error("[DisasterRecovery] Config error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Mengatur Konfigurasi",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -778,7 +778,7 @@ async function handleUnbanAll(interaction) {
     if (bans.size === 0) {
       const emptyPayload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3B82F6",
-        title: "ℹ️ Tidak Ada Ban Aktif",
+        title: `${ui.getEmoji("ui_info")} Tidak Ada Ban Aktif`,
         expression: "info",
         description: "Server ini tidak memiliki pengguna yang sedang diblokir.",
         footerText: ui.getFooter("core"),
@@ -791,7 +791,7 @@ async function handleUnbanAll(interaction) {
         .setCustomId("confirm_unban_all")
         .setLabel(`Ya, Unban ${bans.size} User`)
         .setStyle(ButtonStyle.Danger)
-        .setEmoji("🔓"),
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_unlock"))),
       new ButtonBuilder()
         .setCustomId("cancel_unban_all")
         .setLabel("Batalkan")
@@ -800,18 +800,18 @@ async function handleUnbanAll(interaction) {
 
     const confirmPayload = buildContainerV2({
       accentColorHex: "#F97316",
-      title: "⚠️ Konfirmasi Unban Massal",
+      title: `${ui.getEmoji("mod_warn")} Konfirmasi Unban Massal`,
       expression: "warning",
       description: [
         `Anda akan membuka blokir **${bans.size} pengguna** secara massal.`,
         "",
-        "📋 **Daftar User yang Akan Di-unban:**",
+        `${ui.getEmoji("ui_clipboard")} **Daftar User yang Akan Di-unban:**`,
         ...Array.from(bans.values()).slice(0, UNBAN_PREVIEW_LIMIT).map((ban) => 
           `- \`${ban.user.id}\` (${ban.user.tag || ban.user.username})`
         ),
         bans.size > 10 ? `- ... dan ${bans.size - 10} lainnya` : null,
         "",
-        "⚠️ Tindakan ini tidak dapat dibatalkan. Pastikan ini memang diperlukan.",
+        `${ui.getEmoji("mod_warn")} Tindakan ini tidak dapat dibatalkan. Pastikan ini memang diperlukan.`,
       ].filter(Boolean).join("\n"),
       buttonsRow: confirmRow,
       footerText: ui.getFooter("core"),
@@ -864,21 +864,21 @@ async function handleUnbanAll(interaction) {
 
       const resultPayload = buildContainerV2({
         accentColorHex: successCount > 0 ? (ui.getColor("success") || "#22c55e") : "#F59E0B",
-        title: successCount > 0 ? "✅ Unban Massal Selesai" : "⚠️ Unban Massal Selesai dengan Error",
+        title: successCount > 0 ? `${ui.getEmoji("ui_check")} Unban Massal Selesai` : `${ui.getEmoji("mod_warn")} Unban Massal Selesai dengan Error`,
         expression: successCount > 0 ? "success" : "warning",
         description: [
           `Proses unban massal telah selesai.`,
           "",
-          `🔓 **Berhasil Di-unban:** ${successCount} user`,
-          `❌ **Gagal:** ${failCount} user`,
+          `${ui.getEmoji("ui_unlock")} **Berhasil Di-unban:** ${successCount} user`,
+          `${ui.getEmoji("ui_cross")} **Gagal:** ${failCount} user`,
           failCount > 0 ? "" : null,
           failCount > 0 ? "**Detail Kegagalan:**" : null,
           ...failedUsers.slice(0, FAILED_USERS_DISPLAY_LIMIT).map((f) => `- ${f}`),
           failCount > 5 ? `- ... dan ${failCount - 5} lainnya` : null,
           "",
-          `🛡️ **Dieksekusi Oleh:** <@${interaction.user.id}>`,
-          `📝 **Alasan:** ${reason}`,
-          `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+          `${ui.getEmoji("mod_shield")} **Dieksekusi Oleh:** <@${interaction.user.id}>`,
+          `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+          `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
         ].filter(Boolean).join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -902,7 +902,7 @@ async function handleUnbanAll(interaction) {
     logger.error("[DisasterRecovery] Unban-all error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Melakukan Unban Massal",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -953,16 +953,16 @@ async function handleSnapshotRoles(interaction) {
 
     const successPayload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: "✅ Snapshot Role Berhasil Dibuat",
+      title: `${ui.getEmoji("ui_check")} Snapshot Role Berhasil Dibuat`,
       expression: "success",
       description: [
         `Backup role assignments telah disimpan ke database.`,
         "",
-        `👥 **Total Member:** ${members.size}`,
-        `📋 **Member dengan Role:** ${roleData.length}`,
-        snapshot ? `🆔 **Snapshot ID:** \`${snapshot._id}\`` : "⚠️ Snapshot hanya tersimpan sementara (MongoDB offline)",
-        `⏰ **Waktu Backup:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-        `🛡️ **Dibuat Oleh:** <@${interaction.user.id}>`,
+        `${ui.getEmoji("npc_group")} **Total Member:** ${members.size}`,
+        `${ui.getEmoji("ui_clipboard")} **Member dengan Role:** ${roleData.length}`,
+        snapshot ? `🆔 **Snapshot ID:** \`${snapshot._id}\`` : `${ui.getEmoji("mod_warn")} Snapshot hanya tersimpan sementara (penyimpanan arsip sedang offline)`,
+        `${ui.getEmoji("ui_alarm")} **Waktu Backup:** <t:${Math.floor(Date.now() / 1000)}:F>`,
+        `${ui.getEmoji("mod_shield")} **Dibuat Oleh:** <@${interaction.user.id}>`,
         "",
         "-# Gunakan `/recovery restore-roles` untuk memulihkan dari snapshot ini.",
       ].join("\n"),
@@ -974,7 +974,7 @@ async function handleSnapshotRoles(interaction) {
     logger.error("[DisasterRecovery] Snapshot roles error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Membuat Snapshot",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -1025,7 +1025,7 @@ async function handleRestoreRoles(interaction) {
         .setCustomId("confirm_restore_roles")
         .setLabel("Ya, Pulihkan Role")
         .setStyle(ButtonStyle.Primary)
-        .setEmoji("♻️"),
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_recycle")) || { name: "♻️" }),
       new ButtonBuilder()
         .setCustomId("cancel_restore_roles")
         .setLabel("Batalkan")
@@ -1034,17 +1034,17 @@ async function handleRestoreRoles(interaction) {
 
     const confirmPayload = buildContainerV2({
       accentColorHex: "#F97316",
-      title: "⚠️ Konfirmasi Restore Role",
+      title: `${ui.getEmoji("mod_warn")} Konfirmasi Restore Role`,
       expression: "warning",
       description: [
         `Anda akan memulihkan role assignments dari snapshot berikut:`,
         "",
         `🆔 **Snapshot ID:** \`${snapshot._id}\``,
-        `👥 **Jumlah Member:** ${snapshot.data.memberCount}`,
-        `📅 **Waktu Backup:** <t:${Math.floor(new Date(snapshot.createdAt).getTime() / 1000)}:F>`,
-        `🛡️ **Dibuat Oleh:** ${snapshot.createdBy}`,
+        `${ui.getEmoji("npc_group")} **Jumlah Member:** ${snapshot.data.memberCount}`,
+        `${ui.getEmoji("ui_calendar")} **Waktu Backup:** <t:${Math.floor(new Date(snapshot.createdAt).getTime() / 1000)}:F>`,
+        `${ui.getEmoji("mod_shield")} **Dibuat Oleh:** ${snapshot.createdBy}`,
         "",
-        "⚠️ **Peringatan:**",
+        `${ui.getEmoji("mod_warn")} **Peringatan:**`,
         "- Role yang tidak ada lagi di server akan dilewati",
         "- Bot dan member yang keluar server akan dilewati",
         "- Proses dapat memakan waktu tergantung jumlah member",
@@ -1116,18 +1116,18 @@ async function handleRestoreRoles(interaction) {
 
       const resultPayload = buildContainerV2({
         accentColorHex: restoredCount > 0 ? (ui.getColor("success") || "#22c55e") : "#F59E0B",
-        title: restoredCount > 0 ? "✅ Restore Role Selesai" : "⚠️ Restore Role Selesai dengan Catatan",
+        title: restoredCount > 0 ? `${ui.getEmoji("ui_check")} Restore Role Selesai` : `${ui.getEmoji("mod_warn")} Restore Role Selesai dengan Catatan`,
         expression: restoredCount > 0 ? "success" : "warning",
         description: [
           `Proses pemulihan role dari snapshot telah selesai.`,
           "",
           `♻️ **Berhasil Dipulihkan:** ${restoredCount} member`,
-          `⏭️ **Dilewati:** ${skippedCount} member (keluar server/role tidak valid)`,
-          `❌ **Error:** ${errorCount} member`,
+          `${ui.getEmoji("music_skip")} **Dilewati:** ${skippedCount} member (keluar server/role tidak valid)`,
+          `${ui.getEmoji("ui_cross")} **Error:** ${errorCount} member`,
           "",
           `🆔 **Snapshot:** \`${snapshot._id}\``,
-          `🛡️ **Dieksekusi Oleh:** <@${interaction.user.id}>`,
-          `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+          `${ui.getEmoji("mod_shield")} **Dieksekusi Oleh:** <@${interaction.user.id}>`,
+          `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -1151,7 +1151,7 @@ async function handleRestoreRoles(interaction) {
     logger.error("[DisasterRecovery] Restore roles error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Memulihkan Role",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -1178,7 +1178,7 @@ async function handleListSnapshots(interaction) {
     if (snapshots.length === 0) {
       const emptyPayload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3B82F6",
-        title: "ℹ️ Tidak Ada Snapshot Tersimpan",
+        title: `${ui.getEmoji("ui_info")} Tidak Ada Snapshot Tersimpan`,
         expression: "info",
         description: [
           "Server ini belum memiliki snapshot role yang tersimpan.",
@@ -1195,14 +1195,14 @@ async function handleListSnapshots(interaction) {
       const isExpired = new Date() > new Date(s.expiresAt);
       return [
         `**${idx + 1}.** Snapshot \`${s._id}\``,
-        `   👥 ${s.data.memberCount} member | 📅 <t:${Math.floor(date.getTime() / 1000)}:F>`,
-        `   🛡️ Oleh: ${s.createdBy} | ${isExpired ? "⚠️ KEDALUWARSA" : "✅ Aktif"}`,
+        `   ${ui.getEmoji("npc_group")} ${s.data.memberCount} member | ${ui.getEmoji("ui_calendar")} <t:${Math.floor(date.getTime() / 1000)}:F>`,
+        `   ${ui.getEmoji("mod_shield")} Oleh: ${s.createdBy} | ${isExpired ? `${ui.getEmoji("mod_warn")} KEDALUWARSA` : `${ui.getEmoji("ui_check")} Aktif`}`,
       ].join("\n");
     });
 
     const listPayload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
-      title: "📋 Daftar Snapshot Recovery",
+      title: `${ui.getEmoji("ui_clipboard")} Daftar Snapshot Recovery`,
       description: [
         "Berikut snapshot role yang tersimpan untuk server ini:",
         "",
@@ -1218,7 +1218,7 @@ async function handleListSnapshots(interaction) {
     logger.error("[DisasterRecovery] List snapshots error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Mengambil Daftar Snapshot",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -1247,7 +1247,7 @@ async function handleConfig(interaction) {
     if (retentionDays === null) {
       const infoPayload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3B82F6",
-        title: "⚙️ Konfigurasi Recovery Saat Ini",
+        title: `${ui.getEmoji("ui_gear")} Konfigurasi Recovery Saat Ini`,
         expression: "info",
         description: [
           `**Retensi Snapshot:** ${currentRetention} hari`,
@@ -1266,7 +1266,7 @@ async function handleConfig(interaction) {
     if (!success) {
       const errPayload = buildErrorContainerV2({
         title: "Gagal Menyimpan Konfigurasi",
-        description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan saat menyimpan pengaturan retensi.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan saat menyimpan pengaturan retensi.`,
         footerText: ui.getFooter("core"),
       });
       return interaction.editReply(errPayload);
@@ -1274,13 +1274,13 @@ async function handleConfig(interaction) {
 
     const successPayload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: "✅ Konfigurasi Recovery Diperbarui",
+      title: `${ui.getEmoji("ui_check")} Konfigurasi Recovery Diperbarui`,
       expression: "success",
       description: [
         `Pengaturan retensi snapshot telah diperbarui.`,
         "",
-        `📅 **Retensi Baru:** ${retentionDays} hari`,
-        `🔄 **Sebelumnya:** ${currentRetention} hari`,
+        `${ui.getEmoji("ui_calendar")} **Retensi Baru:** ${retentionDays} hari`,
+        `${ui.getEmoji("ui_refresh")} **Sebelumnya:** ${currentRetention} hari`,
         "",
         "Snapshot baru yang dibuat akan menggunakan periode retensi ini.",
         "Snapshot lama tetap menggunakan periode retensi saat dibuat.",
@@ -1293,7 +1293,7 @@ async function handleConfig(interaction) {
     logger.error("[DisasterRecovery] Config error:", err);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Mengatur Konfigurasi",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);

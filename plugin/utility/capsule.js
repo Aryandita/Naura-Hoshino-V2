@@ -93,12 +93,12 @@ module.exports = {
         description: [
           `Pesan kenangan dari **${displayName}** telah disegel aman di dalam Brankas Memori Bintang!`,
           ``,
-          `📜 **Judul Kapsul:** **${capsule.title}**`,
+          `${ui.getEmoji("rpg_scroll")} **Judul Kapsul:** **${capsule.title}**`,
           `🔑 **Kode Kapsul:** \`${capsule.capsuleCode}\``,
-          `${ui.getEmoji("mod_lock") || "🔒"} **Durasi Kunci:** \`${duration} Bulan\``,
-          `${ui.getEmoji("ai_sparkle") || "✨"} **Tanggal Pembukaan:** <t:${unlockTs}:D> (<t:${unlockTs}:R>)`,
+          `${ui.getEmoji("mod_lock") || `${ui.getEmoji("mod_lock") || "🔒"}`} **Durasi Kunci:** \`${duration} Bulan\``,
+          `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Tanggal Pembukaan:** <t:${unlockTs}:D> (<t:${unlockTs}:R>)`,
           ``,
-          `-# 💡 *Saat tanggal pembukaan tiba, gunakan \`/capsule reveal ${capsule.capsuleCode}\` untuk membuka kenangan masa lalu ini bersama seluruh server!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Saat tanggal pembukaan tiba, gunakan \`/capsule reveal ${capsule.capsuleCode}\` untuk membuka kenangan masa lalu ini bersama seluruh server!*`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });
@@ -117,7 +117,7 @@ module.exports = {
         const payload = buildContainerV2({
           authorName: "NAURA CHRONICLE & TIME CAPSULE",
           title: `${ui.getEmoji("naura_uptime") || "⏳"} Daftar Kapsul Waktu Server`,
-          description: `Belum ada Kapsul Waktu yang dikubur di server ini.\n\n💡 *Gunakan \`/capsule bury\` untuk menyegel pesan berharga pertama servermu!*`,
+          description: `Belum ada Kapsul Waktu yang dikubur di server ini.\n\n${ui.getEmoji("ui_idea")} *Gunakan \`/capsule bury\` untuk menyegel pesan berharga pertama servermu!*`,
           footerText: ui.getFooter("utility"),
         });
         return interaction.editReply({
@@ -129,7 +129,7 @@ module.exports = {
       const lines = capsules.map((c) => {
         const unlockTs = Math.floor(new Date(c.unlockDate).getTime() / 1000);
         const status = c.isUnlocked
-          ? "🔓 Telah Dibuka"
+          ? `${ui.getEmoji("ui_unlock")} Telah Dibuka`
           : `${ui.getEmoji("mod_lock") || "🔒"} Terkunci (Buka <t:${unlockTs}:R>)`;
         return `• \`${c.capsuleCode}\` **${c.title}** (oleh ${c.authorName})\n  └ ${status}`;
       });
@@ -180,14 +180,14 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "NAURA CHRONICLE & TIME CAPSULE",
-        title: `🔓 Kapsul Waktu Terbuka: "${cap.title}"`,
+        title: `${ui.getEmoji("ui_unlock")} Kapsul Waktu Terbuka: "${cap.title}"`,
         description: [
           `Kapsul waktu yang disegel oleh **${cap.authorName}** pada <t:${buryTs}:D> (<t:${buryTs}:R>) kini terbuka di hadapan **${displayName}** dan seluruh kawan server!`,
           ``,
           `💌 **Pesan Masa Lalu:**`,
           `>>> *"${cap.message}"*`,
           ``,
-          `${ui.getEmoji("ai_sparkle") || "✨"} **Kilas Balik AI:**`,
+          `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Kilas Balik AI:**`,
           `_${cap.aiNostalgiaSummary || "Kenangan indah melintasi waktu, menghubungkan masa lalu dengan hari ini."}_`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),

@@ -414,6 +414,44 @@ function generateCssVariables() {
   return lines.join("\n");
 }
 
+/**
+ * Dual-Theme Web Console Tokens (PRD v2.5 - Referensi /overview & Mode Malam)
+ */
+const CONSOLE_THEMES = Object.freeze({
+  light: Object.freeze({
+    canvas: "#f7f4f8",
+    surface: "#ffffff",
+    surfaceSoft: "#fbf8fc",
+    border: "#ece4ef",
+    borderStrong: "#dbd0e0",
+    ink: "#1c1620",
+    inkSoft: "#6b6172",
+    inkFaint: "#9a91a3",
+    primary: "#e8368f",
+    primaryStrong: "#c11d72",
+    violet: "#8b5cf6",
+    success: "#0f9d76",
+    warning: "#b7791f",
+    danger: "#d93a5c",
+  }),
+  dark: Object.freeze({
+    canvas: "#110d14",
+    surface: "#1a1420",
+    surfaceSoft: "#221a2a",
+    border: "#31253c",
+    borderStrong: "#463655",
+    ink: "#f7f3fa",
+    inkSoft: "#c0b3cc",
+    inkFaint: "#8e7f9c",
+    primary: "#f0489c",
+    primaryStrong: "#ff79bd",
+    violet: "#a78bfa",
+    success: "#34d399",
+    warning: "#fbbf24",
+    danger: "#fb7185",
+  }),
+});
+
 module.exports = {
   BRAND,
   SURVIVAL,
@@ -423,6 +461,7 @@ module.exports = {
   SEMANTIC,
   PILLARS,
   SHARED_PRIMITIVES,
+  CONSOLE_THEMES,
   getPillar,
   getPillarColor,
   getColorHex,

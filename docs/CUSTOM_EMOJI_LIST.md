@@ -1,161 +1,240 @@
-# Panduan & Daftar Inventaris Emoji Kustom Naura Hoshino
+# Panduan & Daftar Inventaris Emoji Kustom Naura Hoshino V2
 
-Dokumen ini memuat panduan artistik dan daftar 67 emoji kustom Naura Hoshino (17 ekspresi wajah Naura + 50 kategori fitur bot) yang disiapkan untuk digambar sendiri dan diunggah ke server Discord.
-
----
-
-## 1. Spesifikasi Teknis Pembuatan Aset
-
-| Properti | Format Statis | Format Animasi |
-| :--- | :--- | :--- |
-| **Dimensi Kanvas** | 128 x 128 piksel | 128 x 128 piksel |
-| **Format File** | `.png` (RGB + Alpha 32-bit) | `.gif` (Palet teroptimasi, loop infinite) |
-| **Batas Ukuran File** | < 256 KB (rekomendasi < 128 KB) | < 256 KB (syarat Discord Nitro/Server Emoji) |
-| **Latar Belakang** | Transparan 100% (Alpha Channel) | Transparan 100% |
-| **Padding / Margin** | 4-6px dari batas kanvas (agar tidak terpotong) | 4-6px dari batas kanvas |
-| **Frame Rate (GIF)** | - | 12 - 20 FPS (durasi loop 1.0 - 2.5 detik) |
-
-### Karakteristik Visual Naura Hoshino
-- **Rambut**: Twin-tail panjang berwarna soft sakura pink (`#f472b6` hingga `#ec4899`), dengan highlight putih/lavender.
-- **Mata**: Toska cerah / cyan kristal (`#06b6d4` / `#22d3ee`) dengan pantulan bintang atau binar lembut di pupil.
-- **Aksesoris Kepala**: Cat-ear cyber headphone putih dengan aksen strip cyan/toska yang menyala lembut.
-- **Pakaian**: Cyber hoodie oversized warna putih bersih (`#ffffff` / `#f1f5f9`), tali hoodie toska, dengan aksen panel kode/data digital toska (`#06b6d4`).
-- **Gaya Gambar**: Chibi anime ekspresif, garis outline tegas (dark navy/charcoal `#0f172a`, bukan hitam mati), warna cerah, dan bayangan sel-shading bersih.
+Dokumen ini menjadi sumber rujukan utama untuk mengelola seluruh emoji kustom Discord Naura Hoshino V2, baik **67 emoji utama Naura** maupun **emoji pengganti Unicode** agar tampil seragam dalam gaya anime modern cel-shaded.
 
 ---
 
-## 2. Kategori 1: Ekspresi Wajah Naura (17 Item)
+## 1. Spesifikasi Pack & Folder Siap Unggah
 
-Ekspresi wajah karakter Naura Hoshino digunakan dalam dialog bot, AI companion, reaksi pesan, dan feedback interaksi.
+| Properti | Keterangan |
+| :--- | :--- |
+| **Folder Pack Upload Discord** | `assets/emojis/naura_custom/` (`128x128` piksel, PNG 8-bit RGBA / GIF89a, `< 256 KB`) |
+| **Folder Master Resolusi Penuh** | `assets/Naura_Expression/` (`1024x1024` untuk ekspresi & fitur) dan `assets/emojis/PNG/` (ikon pengganti Unicode) |
+| **Aset Profil Bot Discord** | Banner profil: `assets/discord_profile/naura_discord_banner.png` (`1500x600`, siap pakai) \| Avatar profil: disiapkan di `assets/discord_profile/` |
+| **File Konfigurasi ID Bot** | [src/config/ui/customEmojis.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/customEmojis.js) |
+| **Template Konfigurasi** | [src/config/ui/customEmojis.template.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/customEmojis.template.js) |
 
-| No | Nama Discord | Tipe | Emotikon Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 1 | `naura_happy` | GIF | 😊 | Senyum ceria lebar, mata menyipit bahagia berbentuk bulan sabit terbalik, pipi merona merah muda hangat, binar bintang di sekitar kepala. |
-| 2 | `naura_thinking` | GIF | 🤔 | Ujung jari telunjuk menyentuh dagu, mata melirik ke kanan atas, alis bertaut penasaran, gelembung pikiran kecil berkedip di atas kepala. |
-| 3 | `naura_cry` | GIF | 😭 | Menangis terisak tersedu-sedu, aliran air mata anime mengalir dari kedua sudut mata, mulut gemetar melengkung ke bawah, mata berkilau basah. |
-| 4 | `naura_angry` | GIF | 😡 | Pout merengut kesal, alis menukik tajam, pipi menggembung merah, stiker urat kemarahan merah berdenyut di pelipis kanan. |
-| 5 | `naura_shy` | PNG | 😳 | Wajah merona merah padam hingga ke telinga, kedua ujung jari telunjuk saling bertemu dan mengetuk malu-malu di depan dada, pandangan melirik ke bawah. |
-| 6 | `naura_sleepy` | GIF | 😴 | Kelopak mata sayu terkantuk-kantuk, mulut menguap kecil dengan tangan menutup bibir, balon gelembung tidur "Zzz" mengapung dan pecah perlahan. |
-| 7 | `naura_shocked` | PNG | 😲 | Mata bulat membesar dengan pupil mengecil, mulut terbuka membentuk huruf "O", garis-garis kejut vertikal biru di dahi. |
-| 8 | `naura_eat` | PNG | 😋 | Kedua pipi menggembung penuh mengunyah kue/biskuit bintang, mata tertutup menikmati rasa enak, remah-remah biskuit di sudut bibir. |
-| 9 | `naura_cheers` | GIF | 🥂 | Mengedipkan satu mata ceria, mengangkat gelas jus/sparkler mini ke udara merayakan pencapaian, kembang api confetti meledak lembut di latar. |
-| 10 | `naura_chirping` | GIF | 🎵 | Mulut terbuka menyanyi riang, nada balok musik warna-warni melayang keluar dari dekat bibir, headphone berkedip mengikuti irama. |
-| 11 | `naura_annoy` | PNG | 😜 | Menjulurkan lidah (akanbe) sambil menarik kelopak mata bawah dengan satu jari, pose usil dan menggoda yang menggemaskan. |
-| 12 | `naura_blow_kiss` | GIF | 😘 | Mengedipkan mata manis sambil meniup ciuman, hati bercahaya pink melayang keluar dari telapak tangannya menuju ke arah penonton. |
-| 13 | `naura_akward` | PNG | 😅 | Senyum miring kaku canggung, sebutir tetesan keringat anime besar (sweatdrop) menetes di dahi samping, mata melirik ragu. |
-| 14 | `naura_confused` | PNG | 🤨 | Kepala dimiringkan 25 derajat ke kiri, tanda tanya besar warna toska mengambang di samping kepala, tatapan bingung dan polos. |
-| 15 | `naura_hmph` | PNG | 😤 | Kepala menoleh menyamping membuang muka, kedua mata tertutup bangga dengan alis terangkat, hembusan napas kecil keluar dari hidung. |
-| 16 | `naura_impressed` | PNG | 🤩 | Kedua mata berubah menjadi bintang emas berkilauan penuh kekaguman, kedua tangan ditangkupkan di depan dada, rona wajah penuh antusiasme. |
-| 17 | `naura_read` | PNG | 📚 | Memakai kacamata baca bulat retro, kedua tangan memegang buku panduan bersampul bintang, mata fokus membaca dengan serius. |
+> **Catatan Kuota Discord:**
+> - **Discord Application Emojis** (Developer Portal -> Bot -> Emojis) mendukung hingga 2.000 emoji dan otomatis aktif di seluruh server tempat bot berada.
+> - **Guild Server Emojis** (Server Settings -> Emoji) dibatasi **50 statis + 50 animasi** per server tanpa Boost (Tier 0).
 
 ---
 
-## 3. Kategori 2: Modul & Fitur Naura OS (50 Item)
+## 2. Bagian 1: 67 Emoji Utama Naura Hoshino
 
-Digunakan untuk navigasi menu embed Discord Components V2, status sistem, tombol reaksi, dan transaksi ekonomi.
+### 1.1 Ekspresi Wajah Naura (17 Item - Selaras Style Modern)
+Semua 17 PNG `128x128` sudah disinkronkan di `assets/emojis/naura_custom/` sesuai 17 potret TitleCase di `assets/Naura_Expression/`.
+203 emoji terdaftar di aplikasi Naura Hoshino (67 emoji utama + 136 emoji pengganti Unicode) dan dipetakan di `src/config/ui/customEmojis.js`. Sebanyak 21 di antaranya menggunakan GIF animasi dan seluruh slot Batch 1, Batch 2, Seasonal, Batch 3, serta Batch 4 telah terhubung ke ID Discord Developer Portal aktif.
 
-### A. Inti Sistem & Metrik (8 Item)
-| No | Nama Discord | Tipe | Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 18 | `naura_core` | PNG | 🔮 | Chibi Naura memeluk orb inti cyber bercahaya violet-toska di dadanya dengan senyum lembut. |
-| 19 | `naura_ping` | GIF | 📶 | Naura memakai bando antena radar mini dengan gelombang sinyal hijau berkedip, memegang stopwatch futuristik. |
-| 20 | `naura_uptime` | PNG | ⏳ | Naura duduk bersandar santai di samping jam pasir cyber raksasa dengan butiran pasir kristal bercahaya. |
-| 21 | `naura_cpu` | PNG | 💻 | Naura mengangkat microchip prosesor berhias sirkuit digital toska bercahaya neon. |
-| 22 | `naura_ram` | PNG | 💾 | Naura memeluk modul stick RAM komputer berkilau emas dengan ekspresi bangga. |
-| 23 | `naura_shard` | PNG | 💎 | Naura melakukan juggling 3 kristal cluster bercahaya warna pink, cyan, dan violet. |
-| 24 | `naura_lang` | PNG | 🌐 | Naura memegang dua balon teks bahasa bergambar bendera ID dan EN dengan senyum ramah. |
-| 25 | `naura_donate` | GIF | ☕ | Naura memegang cangkir kopi Saweria dengan kepulan uap berbentuk hati dan koin emas jatuh ke samping cangkir. |
+| No | Nama Discord | Fallback | Status Pack | Deskripsi Singkat |
+| :-: | :--- | :-: | :--- | :--- |
+| 1 | `naura_happy` | 😊 | Terdaftar | Senyum ceria lebar, binar bintang di mata biru, twin-tail pink berujung lavender |
+| 2 | `naura_thinking` | 🤔 | Terdaftar | Jari telunjuk menyentuh dagu, mata melirik penasaran, cardigan lavender |
+| 3 | `naura_cry` | 😭 | Terdaftar | Mata berkaca-kaca mengalirkan air mata anime, ekspresi terisak |
+| 4 | `naura_angry` | 😡 | Terdaftar | Alis menukik tajam, pout merengut kesal, hoodie gelap beraksen merah |
+| 5 | `naura_shy` | 😳 | Terdaftar | Pipi merona hangat, kedua tangan malu-malu, tatapan lembut |
+| 6 | `naura_sleepy` | 😴 | Terdaftar | Kelopak mata sayu mengantuk dengan piyama garis biru-putih |
+| 7 | `naura_shocked` | 😲 | Terdaftar | Mata membulat kaget dengan mulut terbuka kaget |
+| 8 | `naura_eat` | 😋 | Terdaftar | Mengunyah makanan lezat dengan kedua pipi penuh penuh semangat |
+| 9 | `naura_cheers` | 🥂 | Terdaftar | Pose selebrasi ceria penuh antusias merayakan pencapaian |
+| 10 | `naura_chirping` | 🎵 | Terdaftar | Bersenandung riang menikmati musik lewat headphone putih-cyan |
+| 11 | `naura_annoy` | 😜 | Terdaftar | Ekspresi usil menggoda khas anime (akanbe ringan / menyeringai nakal) |
+| 12 | `naura_blow_kiss` | 😘 | Terdaftar | Mengedipkan sebelah mata sambil meniup ciuman hangat |
+| 13 | `naura_akward` | 😅 | Terdaftar | Senyum canggung miring dengan tetesan keringat tipis di pelipis |
+| 14 | `naura_confused` | 🤨 | Terdaftar | Kepala sedikit miring penuh tanda tanya dengan tatapan polos |
+| 15 | `naura_hmph` | 😤 | Terdaftar | Menoleh menyamping dengan ekspresi ngambek manis |
+| 16 | `naura_impressed` | 🤩 | Terdaftar | Mata berbinar kagum penuh kekaguman dan pose siap |
+| 17 | `naura_read` | 📚 | Terdaftar | Memakai kacamata baca bulat emas, fokus membaca buku |
 
-### B. Kecerdasan Buatan & AI Companion (6 Item)
-| No | Nama Discord | Tipe | Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 26 | `ai_sparkle` | GIF | ✨ | Ujung-ujung jari tangan Naura memancarkan binar sihir neural berkilauan emas dan toska. |
-| 27 | `ai_thinking` | PNG | 🧠 | Naura menopang pipi dengan latar belakang pola diagram jaringan saraf tiruan (neural net) holografis. |
-| 28 | `ai_vision` | PNG | 👁️ | Naura mengenakan kacamata visor holografis semi-transparan dengan antarmuka HUD scanner toska. |
-| 29 | `ai_voice` | PNG | 🎙️ | Naura berbicara merdu di depan mikrofon kondenser studio melayang dengan gelombang suara audio neon. |
-| 30 | `ai_openrouter` | PNG | 🔀 | Naura mengarahkan kabel serat optik berpendar di atas switchboard multi-model AI. |
-| 31 | `ai_vip_fast` | GIF | ⚡ | Naura mengenakan kacamata kecepatan turbo dengan mahkota kilat berdenyut cepat. |
+### 1.2 Inti Sistem & Metrik (8 Item)
+`naura_core` (🔮), `naura_ping` (📶), `naura_uptime` (⏳), `naura_cpu` (💻), `naura_ram` (💾), `naura_shard` (💎), `naura_lang` (🌐), `naura_donate` (☕).
 
-### C. Game & Retro Arcade (9 Item)
-| No | Nama Discord | Tipe | Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 32 | `arcade_hub` | PNG | 🕹️ | Naura berdiri di samping mesin dingdong mini retro dengan joystick merah menyala. |
-| 33 | `arcade_dice` | GIF | 🎲 | Naura melempar sepasang dadu kubus 3D berpendar angka 6 keberuntungan. |
-| 34 | `arcade_card` | PNG | 🃏 | Naura memamerkan kipas kartu remi (Ace of Spades & Hearts) sambil mengedipkan sebelah mata. |
-| 35 | `arcade_duel` | PNG | ⚔️ | Naura mengenakan ikat kepala petarung dengan pose silang pedang kayu latihan. |
-| 36 | `arcade_target` | PNG | 🎯 | Naura membidik anak panah mainan tepat di tengah sasaran bullseye target warna-warni. |
-| 37 | `edu_math` | PNG | 📐 | Naura mengenakan kacamata guru sambil menunjuk papan tulis kecil bertuliskan rumus matematika ceria. |
-| 38 | `edu_map` | PNG | 🗺️ | Naura membuka gulungan peta harta karun pulau petualangan dengan kompas jarum berputar. |
-| 39 | `edu_flag` | PNG | 🚩 | Naura mengibarkan bendera semaphore mini dengan penuh semangat. |
-| 40 | `edu_word` | PNG | 📖 | Naura memegang balok kayu huruf alfabet menyusun kata teka-teki silang. |
+### 1.3 AI Companion & ML (6 Item)
+`ai_sparkle` (✨), `ai_thinking` (🧠), `ai_vision` (👁️), `ai_voice` (🎙️), `ai_openrouter` (🔀), `ai_vip_fast` (⚡).
 
-### D. Sistem Ekonomi & Moneter (6 Item)
-| No | Nama Discord | Tipe | Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 41 | `eco_cash` | GIF | 🪙 | Naura melemparkan koin emas Naura Coin (NC) berlogo bintang yang berputar berkilauan di udara. |
-| 42 | `eco_bank` | PNG | 🏦 | Naura berdiri gagah di depan pintu brankas baja bank dengan roda kemudi emas. |
-| 43 | `eco_shop` | PNG | 🏪 | Naura memakai celemek pedagang ramah di balik meja etalase toko bertenda garis putih-pink. |
-| 44 | `eco_work` | PNG | 💼 | Naura memakai helm proyek kuning memegang papan catatan audit kerja harian. |
-| 45 | `eco_heist` | PNG | 🕵️ | Naura mengenakan tudung kucing ninja gelap berjalan mengendap-endap membawa karung berlogo koin. |
-| 46 | `eco_trade` | PNG | 🤝 | Naura menyodorkan kotak hadiah berpita merah muda dengan kedua tangan untuk barter bersahabat. |
+### 1.4 Arcade & Edukasi (9 Item)
+`arcade_hub` (🕹️), `arcade_dice` (🎲), `arcade_card` (🃏), `arcade_duel` (⚔️), `arcade_target` (🎯), `edu_math` (📐), `edu_map` (🗺️), `edu_flag` (🚩), `edu_word` (📖).
 
-### E. Moderasi & Keamanan Guild (7 Item)
-| No | Nama Discord | Tipe | Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 47 | `mod_shield` | PNG | 🛡️ | Naura memasang tameng perisai pelindung cyber heksagon biru transparan menjaga server. |
-| 48 | `mod_warn` | GIF | ⚠️ | Naura mengangkat rambu peringatan segitiga kuning dengan tanda seru berkedip waspada. |
-| 49 | `mod_mute` | PNG | 🔇 | Naura meletakkan jari telunjuk di depan bibir memberi isyarat diam dengan gembok tertutup di sampingnya. |
-| 50 | `mod_kick` | PNG | 👢 | Naura melakukan tendangan salto karate dinamis ke arah luar kanvas. |
-| 51 | `mod_ban` | GIF | 🔨 | Naura mengangkat palu vonis hakim raksasa dengan kilat ungu siap diketokkan. |
-| 52 | `mod_lock` | PNG | 🔒 | Naura memutar kunci emas mengunci gembok gerbang keamanan channel. |
-| 53 | `mod_ticket` | PNG | 🎫 | Naura menyerahkan amplop surat bantuan berstempel stiker kelinci resmi OSIS. |
+### 1.5 Ekonomi & Bisnis (6 Item)
+`eco_cash` (🪙), `eco_bank` (🏦), `eco_shop` (🏪), `eco_work` (💼), `eco_heist` (🕵️), `eco_trade` (🤝).
 
-### F. Musik, Audio & DJ Lavalink (6 Item)
-| No | Nama Discord | Tipe | Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 54 | `music_play` | GIF | ▶️ | Naura menyentuh tombol play segitiga hijau neon yang memancarkan riak gelombang suara. |
-| 55 | `music_pause` | PNG | ⏸️ | Naura mengangkat kedua telapak tangan ke depan tanda jeda tenang dengan dua garis neon vertikal. |
-| 56 | `music_skip` | PNG | ⏭️ | Naura mengibaskan tangan ke depan dengan jejak anak panah ganda berkecepatan tinggi. |
-| 57 | `music_queue` | PNG | 📑 | Naura membaca lembaran daftar putar lagu tersusun rapi dengan hiasan kunci G musik. |
-| 58 | `music_bass` | GIF | 🔊 | Naura bergoyang riang di depan speaker subwoofer dentuman bass yang bergetar bertenaga. |
-| 59 | `music_disc` | GIF | 💿 | Naura bergaya sebagai DJ profesional memutar piringan hitam vinyl berputar di atas turntable. |
+### 1.6 Moderasi & Keamanan (7 Item)
+`mod_shield` (🛡️), `mod_warn` (⚠️), `mod_mute` (🔇), `mod_kick` (👢), `mod_ban` (🔨), `mod_lock` (🔒), `mod_ticket` (🎫).
 
-### G. Utilitas, Minecraft & Media (8 Item)
-| No | Nama Discord | Tipe | Fallback | Panduan Visual & Pose Wajah Naura |
-| :-: | :--- | :-: | :-: | :--- |
-| 60 | `mc_pickaxe` | PNG | ⛏️ | Naura memanggul beliung berlian piksel (diamond pickaxe) di pundaknya dengan senyum petualang. |
-| 61 | `mc_steve` | PNG | 🧱 | Naura berdiri berdampingan bersama balok figur Steve dengan jempol teracung. |
-| 62 | `mc_ping` | PNG | 📡 | Naura memantau antena radar parabola satelit sinyal server Minecraft. |
-| 63 | `weather_sun` | PNG | ☀️ | Naura memakai topi pantai jerami dan kacamata hitam di bawah sinar matahari cerah hangat. |
-| 64 | `weather_rain` | GIF | 🌧️ | Naura memegang payung bening bergambar bintang di bawah rintik hujan digital. |
-| 65 | `media_anime` | PNG | 🍿 | Naura memangku mangkuk popcorn dengan mata berbinar-binar menonton anime favorit. |
-| 66 | `media_movie` | PNG | 🎬 | Naura memegang papan clapperboard sutradara film siap memulai syuting. |
-| 67 | `dl_cobalt` | GIF | ⚡ | Naura memegang kilat petir biru kobalt melesat mengunduh file media berkecepatan tinggi. |
+### 1.7 Musik & Audio (6 Item)
+`music_play` (▶️), `music_pause` (⏸️), `music_skip` (⏭️), `music_queue` (📑), `music_bass` (🔊), `music_disc` (💿).
+
+### 1.8 Utilitas, Minecraft & Media (8 Item)
+`mc_pickaxe` (⛏️), `mc_steve` (🧱), `mc_ping` (📡), `weather_sun` (☀️), `weather_rain` (🌧️), `media_anime` (🍿), `media_movie` (🎬), `dl_cobalt` (⚡).
 
 ---
 
-## 4. Alur Integrasi ke Discord & Bot
+## 3. Bagian 2: Emoji Pengganti Unicode (Dideduplikasi & Dikelompokkan)
 
-Setelah kamu selesai menggambar aset emoji:
+Seluruh slot Unicode dan UI pada [emojis_base.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/emojis_base.js), [emojis_game.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/emojis_game.js), dan [emojis_media.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/emojis_media.js) sudah dihubungkan lewat fungsi `resolveSlot()` di [customEmojis.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/customEmojis.js) ke **136 key terkelompok** di bawah ini (plus pemakaian ulang key Bagian 1 untuk `eco_trade` 🤝, `eco_heist` 🕵️‍♂️, `arcade_card` 🃏, dan `music_bass` 🔊).
 
-1. **Unggah ke Discord Server**:
-   - Buka `Server Settings` > `Emoji` > `Upload Emoji`.
-   - Unggah file gambar statis (`.png`) atau animasi (`.gif`).
-   - Beri nama emoji persis sesuai kolom **Nama Discord** di tabel atas (misal: `naura_happy`, `eco_cash`).
+### 2.1 UI, Status & Aksi (`ui_*` - 50 Item)
+| Key di `customEmojis.js` | Unicode | Dipakai / Menggantikan | Tema Visual |
+| :--- | :-: | :--- | :--- |
+| `ui_check` | ✅ | Sukses / terverifikasi UI | Tanda centang neon cyan-mint cel-shaded |
+| `ui_cross` | ❌ | Batal / galat / ditolak UI | Tanda silang kristal merah-pink tegas |
+| `ui_star` | ⭐ | Rating / sorotan umum UI | Bintang emas berkilau tepian navy |
+| `ui_glow_star` | 🌟 | Highlight spesial / bonus | Bintang berpendar cyan-emas |
+| `ui_idea` | 💡 | Tips / petunjuk bantuan UI | Bohlam ide bercahaya kuning-cyan |
+| `ui_trophy` | 🏆 | Pemenang / turnamen / top | Piala juara emas aksen cyan |
+| `ui_gift` | 🎁 | Hadiah event / reward UI | Kotak kado pita pink-cyan |
+| `ui_stopwatch` | ⏱️ | Timer / cooldown singkat UI | Stopwatch digital cyan |
+| `ui_clipboard` | 📋 | Daftar tugas / log ringkas | Papan klip catatan modern |
+| `ui_unlock` | 🔓 | Status terbuka / akses dibuka | Gembok terbuka kilau cyan |
+| `ui_flag_white` | 🏳️ | `flag_white` (menyerah duel/trade) | Bendera putih lembut bertangkai |
+| `ui_pin` | 📌 | `pin`, `pushpin` | Pin papan pengumuman pink-cyan |
+| `ui_notes` | 📝 | `notes`, `tod_truth` | Kertas catatan + pena anime |
+| `ui_envelope` | ✉️ | `envelope` (vote/mail) | Amplop surat bersegel bintang |
+| `ui_mailbox` | 📫 | `mailbox` | Kotak pos tertutup aksen biru |
+| `ui_mailbox_open` | 📬 | `mailbox_open` | Kotak pos terbuka isi surat |
+| `ui_fire` | 🔥 | `fire` (streak / populer) | Api stylised cyan-orange cerah |
+| `ui_heart` | 💖 | `heart`, `heal_aura` | Hati bercahaya sakura pink |
+| `ui_heart_broken` | 💔 | `heart_broken`, `npc_broken_heart` | Hati retak warna ungu-pink |
+| `ui_heart_mending` | ❤️‍🩹 | `heart_mending` | Hati terbalut perban hangat |
+| `ui_heart_arrow` | 💘 | `heart_arrow` | Hati tertusuk panah asmara |
+| `ui_chart_up` | 📈 | `chart` (grafik naik) | Kurva grafik naik neon mint |
+| `ui_chart_down` | 📉 | `chart_down` (grafik turun) | Kurva grafik turun coral merah |
+| `ui_poll` | 📊 | `poll` (statistik/voting) | Diagram batang tiga warna pastel |
+| `ui_gallery` | 🖼️ | `gallery` | Bingkai foto karakter kecil |
+| `ui_box` | 📦 | `shop_box` | Paket boks logistik bersegel bintang |
+| `ui_mask` | 🎭 | `mask` (modmail/anonim) | Topeng teater ganda neon pastel |
+| `ui_inbox` | 📥 | `deposit` | Baki masuk panah cyan |
+| `ui_briefcase` | 💼 | `briefcase`, `npc_briefcase` | Tas kerja kulit modern elegan |
+| `ui_refresh` | 🔄 | `tod_spin` | Panah putar halus gradient cyan |
+| `ui_bell` | 🔔 | `sound_bell` | Lonceng notifikasi emas-cyan |
+| `ui_party` | 🎉 | `ui_party` (`<:ui_party:1577432890411851867>`) | Konfeti perayaan sakura-cyan |
+| `ui_user` | 👤 | `ui_user`, `user` (`<:ui_user:1577432912280952832>`) | Siluet profil pengguna modern |
+| `ui_palette` | 🎨 | `ui_palette`, `palette` (`<:ui_palette:1577432884615061607>`) | Palet warna kuas anime pastel |
+| `ui_location` | 📍 | `ui_location`, `location` (`<:ui_location:1577432879879815208>`) | Pin lokasi peta bercahaya pink |
+| `ui_crown` | 👑 | `ui_crown`, `crown` (`<:ui_crown:1577432858627276973>`) | Mahkota emas elegan berpermata |
+| `ui_cart` | 🛒 | `ui_cart`, `cart` (`<:ui_cart:1577432853761761544>`) | Keranjang belanja toko cyan-pink |
+| `ui_alarm` | ⏰ | `ui_alarm` (`<:ui_alarm:1577432844635078806>`) | Jam alarm pengingat anime |
+| `ui_search` | 🔍 | `ui_search`, `search` (`<:ui_search:1577432900754739272>`) | Kaca pembesar pencarian biru |
+| `ui_calendar` | 📅 | `ui_calendar`, `calendar` (`<:ui_calendar:1577432849382899722>`) | Kalender jadwal harian pastel |
+| `ui_gear` | ⚙️ | `ui_gear`, `gear` (`<:ui_gear:1577432863295406101>`) | Roda gigi pengaturan mekanik |
+| `ui_trash` | 🗑️ | `ui_trash` (`<:ui_trash:1577432907507568669>`) | Tong sampah hapus aksi bersih |
+| `ui_info` | ℹ️ | `ui_info` (`<:ui_info:1577432867892502750>`) | Lencana informasi biru bercahaya |
+| `ui_rocket` | 🚀 | `ui_rocket`, `rocket` (`<:ui_rocket:1577432896241799341>`) | Roket peluncuran cepat cyan-pink |
+| `ui_link` | 🔗 | `ui_link`, `link` (`<:ui_link:1577432872606765137>`) | Tautan rantai metalik berkilau |
+| `ui_broom` | 🧹 | `ui_broom` (`<:ui_broom:1577433253508288543>`) | Sapu pembersihan / moderasi pesan |
+| `ui_home` | 🏠 | `ui_home` (`<:ui_home:1577433272701681746>`) | Ikon beranda & properti survival |
+| `ui_recycle` | ♻️ | `ui_recycle` (`<:ui_recycle:1577433277457764575>`) | Ikon daur ulang & recycling pool |
+| `ui_rename` | ✏️ | `ui_rename`, `rename`, `setup_vanity` (`<:ui_rename:1577488690274640106>`) | Pena ubah nama / vanity |
+| `ui_restart` | 🔄 | `ui_restart`, `power` (`<:ui_restart:1577488695018389666>`) | Ikon restart / muat ulang sistem |
 
-2. **Dapatkan ID Emoji dari Discord**:
-   - Di Discord chat, ketikkan backslash sebelum nama emoji: `\:naura_happy:` lalu tekan Enter.
-   - Discord akan membalas dengan format:
-     - Statis: `<:naura_happy:123456789012345678>`
-     - Animasi: `<a:naura_happy:123456789012345678>`
-   - Salin string ID tersebut.
+### 2.2 RPG, Item, Dungeon & Survival (`rpg_*` - 38 Item)
+| Key di `customEmojis.js` | Unicode | Slot Terhubung | Tema Visual |
+| :--- | :-: | :--- | :--- |
+| `rpg_gem` | 💠 | `gem`, `badge_platinum` | Permata kristal biru berlapis |
+| `rpg_fiber` | 🌿 | `fiber` | Rumpun daun serat alam hijau |
+| `rpg_fish` | 🐟 | `small_fish`, `fish` | Ikan biru kecil gaya cel-shaded |
+| `rpg_goldfish` | 🐠 | `goldfish`, `aquarium` | Ikan hias tropis oranye-emas |
+| `rpg_fish_rare` | 🐡 | `fish_rare` | Ikan buntal langka lucu |
+| `rpg_fish_legendary` | 🦈 | `fish_legendary` | Hiu biru legendaris berarmor kilau |
+| `rpg_salmon` | 🍣 | `salmon` | Sushi salmon segar |
+| `rpg_fishing_net` | 🎣 | `fishing_net` | Kail & jaring pancing |
+| `rpg_axe` | 🪓 | `axe` | Kapak kayu-baja penebang |
+| `rpg_dagger` | 🗡️ | `dagger` | Belati siber berbilah biru |
+| `rpg_forge` | 🔨 | `craft_forge` | Palu tempa pandai besi |
+| `rpg_potion` | 🧪 | `potion`, `craft_potion` | Tabung ramuan alkimia cyan |
+| `rpg_bandage` | 🩹 | `bandage` | Plester penyembuh pastel |
+| `rpg_medicine` | 💊 | `medicine` | Kapsul obat energi pink-putih |
+| `rpg_skull` | 💀 | `skull`, `dungeon_skull` | Tengkorak dungeon stylised |
+| `rpg_bomb` | 💣 | `bomb` | Bom bulat sumbu menyala |
+| `rpg_magic` | 🧞 | `magic` | Roh lentera sihir / aura mistis |
+| `rpg_flee` | 🏃 | `run`, `dungeon_flee` | Siluet lari cepat efek angin |
+| `rpg_dodge` | 💨 | `dungeon_dodge` | Kepulan asap penghindaran kilat |
+| `rpg_strike` | 💥 | `boss_strike` | Ledakan hantaman energi boss |
+| `rpg_orb` | 🔮 | `star_resonance` | Bola resonansi bintang ungu-cyan |
+| `rpg_soil` | 🟫 | `farm_soil` | Petak tanah subur RPG |
+| `rpg_pine` | 🌲 | `wood_mahogany` | Pohon pinus/mahoni tinggi |
+| `rpg_fuel` | ⛽ | `fuel` | Pompa bahan bakar kendaraan |
+| `rpg_bare_hands` | 🖐️ | `bare_hands` | Telapak tangan kosong bertahan |
+| `rpg_coat` | 🧥 | `raincoat`, `rain_coat`, `jacket` | Jaket pelindung cuaca hujan |
+| `rpg_thief` | 🥷 | `thief` | Siluet pencuri bertudung gelap |
+| `rpg_prison` | ⛓️ | `prison` | Rantai besi penjara RPG |
+| `rpg_pet_egg` | 🥚 | `pet_egg` | Telur peliharaan bermotif bintang |
+| `rpg_wave` | 🌊 | `vivarium` | Gelombang ombak air jernih |
+| `rpg_guild_banner` | 🎌 | `guild_banner` | Panji bendera silang guild |
+| `rpg_backpack` | 🎒 | Ikon tas inventaris UI | Ransel petualang putih-cyan |
+| `rpg_moneybag` | 💰 | Ikon kantong uang/saldo UI | Kantong koin emas berlogo bintang |
+| `rpg_ticket_vip` | 🎟️ | Ikon tiket / voucher UI | Tiket VIP beraksen emas-pink |
+| `rpg_castle` | 🏰 | `rpg_castle`, `castle` (`<:rpg_castle:1577432830001291314>`) | Kastil benteng guild & kerajaan |
+| `rpg_scroll` | 📜 | `rpg_scroll`, `scroll` (`<:rpg_scroll:1577432839807438938>`) | Gulungan perkamen quest & mantra |
+| `rpg_droplet` | 💧 | `rpg_droplet`, `droplet` (`<:rpg_droplet:1577432834929594519>`) | Tetesan air jernih vitalitas |
+| `rpg_paw` | 🐾 | `rpg_paw`, `cat_pet` (`<:rpg_paw:1577433247971807334>`) | Jejak kaki hewan peliharaan |
 
-3. **Tempelkan ke Konfigurasi Bot**:
-   - Buka file [src/config/ui/customEmojis.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/customEmojis.js).
-   - Isi ID emoji pada masing-masing key:
-   ```javascript
-   naura_happy: '<a:naura_happy:ID_KAMU_DISINI>',
-   eco_cash: '<a:eco_cash:ID_KAMU_DISINI>',
-   ```
-   - Bot Naura secara otomatis akan menggunakan emoji kustom resolusi tinggi ini di seluruh plugin, embed, dan button interaktif!
+### 2.3 Kehidupan, Kafe, NPC, Musim & Edukasi (`life_*`, `npc_*`, `edu_*`, `season_*` - 13 Item)
+| Key di `customEmojis.js` | Unicode | Slot Terhubung | Tema Visual |
+| :--- | :-: | :--- | :--- |
+| `life_cafe` | ☕ | `cafe`, `coffee` | Cangkir kopi kafe hangat berlatar pastel |
+| `life_meal` | 🍽️ | `meal` | Piring sajian makan malam lengkap |
+| `life_sofa` | 🛋️ | `sofa` | Sofa santai ruang tamu cozy |
+| `life_sakura` | 🌸 | `bonsai` | Bunga sakura 5 kelopak merah muda |
+| `life_habitat` | 🏡 | `habitat` | Rumah taman kecil asri |
+| `life_ring` | 💍 | `wedding_ring` | Cincin berlian biru pernikahan |
+| `npc_group` | 👥 | `npc_group` | Ikon kelompok warga NPC |
+| `npc_talk` | 💬 | `npc_talk` | Balon dialog percakapan biru |
+| `npc_greet` | 🗣️ | `npc_greet` | Ikon sapaan interaktif NPC |
+| `edu_school` | 🏫 | `study_school` | Gedung sekolah bernuansa hangat |
+| `edu_grad` | 🎓 | `study_grad`, `certificate` | Toga kelulusan berumbai emas |
+| `edu_book_blue` | 📘 | `blue_book` | Buku panduan tebal sampul biru |
+| `season_autumn` | 🍂 | `autumn` (`<:season_autumn:1577432917460783305>`) | Daun musim gugur keemasan cel-shaded |
 
+### 2.4 Rarity, Arcade, Media, Musik & Navigasi (`tier_*`, `rank_*`, `arcade_*`, `media_*`, `ui_medal_*`, `music_*`, `nav_*`, `voice_*`, `ai_*`, `eco_*` - 35 Item)
+| Key di `customEmojis.js` | Unicode | Slot Terhubung | Tema Visual |
+| :--- | :-: | :--- | :--- |
+| `tier_uncommon` | 🟢 | `uncommon` | Lencana/orb rarity hijau bercahaya |
+| `tier_epic` | 🟣 | `epic` | Lencana/orb rarity ungu epik |
+| `tier_gold_dot` | 🟡 | `ore_gold` | Bongkahan/orb bijih emas |
+| `tier_red_dot` | 🔴 | `ore_ruby` | Bongkahan/orb permata rubi |
+| `rank_unranked` | ⚪ | `badge_unranked` | Lencana abu-perak unranked |
+| `arcade_counting` | 🔢 | `counting` | Kubus angka 1234 minigame |
+| `arcade_dare` | 😈 | `tod_dare` | Ikon tantangan Truth or Dare usil |
+| `arcade_roulette` | 🎡 | `roulette` | Roda bianglala / roda keberuntungan |
+| `arcade_hanafuda` | 🎴 | `arcade_hanafuda`, `hanafuda` (`<:arcade_hanafuda:1577432825177710793>`) | Kartu bunga Hanafuda klasik |
+| `media_camera` | 📸 | `camera_with_flash` | Kamera flash media/downloader |
+| `media_bird` | 🐦 | `bird` | Burung media sosial biru muda |
+| `media_thread` | 🧵 | `thread` | Gulungan benang utas thread |
+| `media_tv` | 📺 | `tv` | Layar TV hiburan anime/film |
+| `ai_robot` | 🤖 | `robot` | Kepala bot cyber putih-cyan mini |
+| `eco_crime` | 🦹 | `crime` | Ikon misi kriminal / heist bertopeng |
+| `ui_medal_gold` | 🥇 | `ui_medal_gold`, `badge_gold`, `achievement_unlocked` (`<:ui_medal_gold:1577433262920302662>`) | Medali juara pertama emas cel-shaded |
+| `ui_medal_silver` | 🥈 | `ui_medal_silver`, `badge_silver` (`<:ui_medal_silver:1577433267806797936>`) | Medali juara kedua perak cel-shaded |
+| `ui_medal_bronze` | 🥉 | `ui_medal_bronze`, `badge_bronze` (`<:ui_medal_bronze:1577433258247856260>`) | Medali juara ketiga perunggu cel-shaded |
+| `music_headphones` | 🎧 | `music_headphones`, `musicListener`, `audio_stereo` (`<:music_headphones:1577433242586325139>`) | Headphone audio stereo cel-shaded |
+| `music_autoplay` | ♾️ | `musicAutoplay` (`<:music_autoplay:1577488598641545317>`) | Tombol autoplay musik berkelanjutan |
+| `music_filter` | 🎛️ | `filter`, `music_filter`, `music_equalizer` (`<:music_filter:1577488610985382028>`) | Tombol filter DSP & equalizer musik |
+| `music_loop` | 🔁 | `musicLoop` (`<:music_loop:1577488616408617060>`) | Tombol pengulangan lagu / antrean |
+| `music_lyrics` | 📜 | `musicLyrics`, `soundboard`, `music_hq` (`<:music_lyrics:1577488622712782878>`) | Tombol lirik lagu & studio audio |
+| `music_playpause` | ⏯️ | `musicPlayPause` (`<:music_playpause:1577488627632705698>`) | Tombol putar / jeda pemutar musik |
+| `music_shuffle` | 🔀 | `musicShuffle` (`<:music_shuffle:1577488632225202259>`) | Tombol acak urutan antrean musik |
+| `music_stop` | ⏹️ | `musicStop` (`<:music_stop:1577488637233209424>`) | Tombol hentikan pemutar musik |
+| `music_vol_down` | 🔉 | `musicVolDown` (`<:music_vol_down:1577488642048401639>`) | Tombol turunkan volume pemutar |
+| `music_vol_up` | 🔊 | `musicVolUp` (`<:music_vol_up:1577488646934896785>`) | Tombol naikkan volume pemutar |
+| `nav_first` | ⏮️ | `nav_first` (`<:nav_first:1577488652521447474>`) | Tombol navigasi halaman pertama |
+| `nav_last` | ⏭️ | `nav_last` (`<:nav_last:1577488675116290188>`) | Tombol navigasi halaman terakhir |
+| `nav_next` | ▶️ | `nav_next` (`<:nav_next:1577488680203845672>`) | Tombol navigasi halaman berikutnya |
+| `nav_prev` | ◀️ | `nav_prev` (`<:nav_prev:1577488685182615592>`) | Tombol navigasi halaman sebelumnya |
+| `voice_hide` | 🙈 | `voice_hide`, `hide` (`<:voice_hide:1577488700202557520>`) | Tombol sembunyikan channel TempVoice |
+| `voice_stage` | 🎙️ | `voice_stage`, `stage`, `waiting`, `musicArtist` (`<:voice_stage:1577488705957138442>`) | Ikon stage & ruang tunggu TempVoice |
+| `voice_unhide` | 👁️ | `voice_unhide`, `unhide` (`<:voice_unhide:1577488710919004242>`) | Tombol tampilkan kembali channel TempVoice |
+
+---
+
+## 4. Cara Mengunggah & Memasang ID Emoji ke Bot
+
+1. Buka folder `assets/emojis/naura_custom/` lalu unggah seluruh berkas `.png`/`.gif` (`128x128`, `< 256 KB`) ke **Discord Developer Portal -> Application Emojis** (atau ke Server Discord tujuan dengan nama sama persis).
+2. Di Discord chat, ketik `\:nama_emoji:` lalu tekan Enter untuk menyalin format ID (`<:nama_emoji:123456789012345678>` atau `<a:nama_emoji:123456789012345678>`).
+3. Tempelkan tag tersebut ke [src/config/ui/customEmojis.js](file:///d:/Naura%20Hoshino%20V2/src/config/ui/customEmojis.js) pada bagian `customEmojis` (untuk 67 emoji utama) atau `unicodeReplacementEmojis` (untuk 136 emoji pengganti Unicode).
+4. Apabila ada slot yang belum memiliki tag ID numerik valid, `resolveSlot()` dan `getCustomEmoji()` otomatis menampilkan emoji Unicode bawaan agar pesan bot tetap rapi.
+
+> **Pengecualian Wajib Tetap Unicode (Tidak Perlu Diubah ke Custom Emoji):**
+> - Footer container & `authorName` (`container.footers.*` di `assets/language/*.json`): Discord tidak merender custom emoji di footer/author dan `NauraContainerBuilder.js` membersihkan tag `<:...:id>` secara otomatis.
+> - Status Discord Presence (`src/config/bot-activity.js`): aktivitas status bot hanya mendukung Unicode standar.
+> - Ikon flavor item katalog panjang (`src/survival/data/items_catalog.js`) tetap menggunakan Unicode agar hemat slot kuota emoji.

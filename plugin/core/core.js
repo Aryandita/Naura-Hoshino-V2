@@ -66,7 +66,7 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("core")
     .setDescription("Pusat Informasi & Sistem Inti Naura Hoshino / Core System")
-    .addSubcommand((s) => s.setName("ping").setDescription("Cek respons latensi Discord, Supabase, & Lavalink."))
+    .addSubcommand((s) => s.setName("ping").setDescription("Cek respons latensi gateway, database, dan audio Naura."))
     .addSubcommand((s) => s.setName("stats").setDescription("Lihat diagnostik spesifikasi server, RAM, dan OS Naura."))
     .addSubcommand((s) => s.setName("info").setDescription("Tampilkan info spesifik server saat ini atau info bot."))
     .addSubcommand((s) => s.setName("about").setDescription("Kenalan lebih dekat dengan Naura dan Aryandita!"))

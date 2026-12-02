@@ -77,34 +77,10 @@ async function moveSavings(userId, rawAmount, toBank) {
   if (!Number.isFinite(amount) || amount <= 0)
     return { ok: false, reason: "invalid_amount" };
 
-  const { profile, holders } = await freshData(userId);
+  const { profile } = await freshData(userId);
   if (!profile) return { ok: false, reason: "no_profile" };
-
-  const bank = Number(profile.economy_bank) || 0;
-  const wallet = currencyHelper.balanceOf(COIN, holders);
-
-  const source = toBank ? PD_FIELD : "economy_bank";
-  const target = toBank ? "economy_bank" : PD_FIELD;
-  const available = toBank ? wallet : bank;
-
-  const debit = await cacheManager.debitUserProfile(userId, source, amount);
-  if (!debit.ok)
-    return {
-      ok: false,
-      reason: "insufficient",
-      shortage: Math.max(1, amount - available),
-    };
-
-  await cacheManager.incrementUserProfile(userId, { [target]: amount });
-
-  const fresh = await cacheManager.getUserProfile(userId);
-  return {
-    ok: true,
-    amount,
-    toBank,
-    bank: Number((fresh || {}).economy_bank) || 0,
-    wallet: Number((fresh || {})[PD_FIELD]) || 0,
-  };
+  const result = await cacheManager.moveProfileSavings(userId, amount, toBank);
+  return result.ok ? { ...result, amount, toBank } : result;
 }
 
 // ==========================================
@@ -122,83 +98,11 @@ async function createDeposit(userId, termKey, rawAmount) {
   const { survival, profile } = await freshData(userId);
   if (!survival || !profile) return { ok: false, reason: "no_profile" };
 
-  const existing = profile.economy_deposit || {};
-  if (Number(existing.amount) > 0)
-    return { ok: false, reason: "already_active" };
-
-  const bank = Number(profile.economy_bank) || 0;
-  const debit = await cacheManager.debitUserProfile(
-    userId,
-    "economy_bank",
-    amount,
-  );
-  if (!debit.ok)
-    return {
-      ok: false,
-      reason: "insufficient",
-      shortage: Math.max(1, amount - bank),
-    };
-
-  const currentDay = survival.inGameDay || 1;
-  const written = await cacheManager.mutateUserProfileJson(
-    userId,
-    "economy_deposit",
-    () => ({
-      amount,
-      unlockDay: currentDay + term.days,
-      interestRate: term.rate,
-      termName: term.name,
-    }),
-  );
-
-  // Uang sudah keluar dari rekening; bila pencatatan depositonya gagal, uang itu
-  // harus dikembalikan alih-alih menghilang.
-  if (!written?.ok) {
-    await cacheManager.incrementUserProfile(userId, { economy_bank: amount });
-    return { ok: false, reason: "write_failed" };
-  }
-
-  return { ok: true, amount, term, unlockDay: currentDay + term.days };
+  return cacheManager.openBankDeposit(userId, amount, term);
 }
 
 async function claimDeposit(userId) {
-  const { survival, profile } = await freshData(userId);
-  if (!survival || !profile) return { ok: false, reason: "no_profile" };
-
-  const dep = profile.economy_deposit || {};
-  const amount = Number(dep.amount) || 0;
-  if (amount <= 0) return { ok: false, reason: "no_deposit" };
-
-  const currentDay = survival.inGameDay || 1;
-  if (currentDay < Number(dep.unlockDay || 0)) {
-    return {
-      ok: false,
-      reason: "locked",
-      daysLeft: Number(dep.unlockDay) - currentDay,
-    };
-  }
-
-  // Depositonya dikosongkan LEBIH DULU. Klik kedua yang datang bersamaan akan
-  // membaca deposito kosong dan berhenti di 'no_deposit', bukan mencairkan
-  // bunga untuk kedua kalinya.
-  const cleared = await cacheManager.mutateUserProfileJson(
-    userId,
-    "economy_deposit",
-    () => ({}),
-  );
-  if (!cleared?.ok) return { ok: false, reason: "write_failed" };
-
-  const interest = Math.floor(amount * (Number(dep.interestRate) || 0));
-  const payout = amount + interest;
-  await cacheManager.incrementUserProfile(userId, { economy_bank: payout });
-
-  return {
-    ok: true,
-    amount,
-    interest,
-    payout,
-    termName: dep.termName || "Deposito",
-  };
+  return cacheManager.claimBankDeposit(userId);
 }
 
 // ==========================================
@@ -218,41 +122,7 @@ async function buyInvestment(userId, assetKey, rawAmount) {
   const { survival, profile } = await freshData(userId);
   if (!survival || !profile) return { ok: false, reason: "no_profile" };
 
-  const investments = { ...(profile.economy_investments || {}) };
-  if (investments[assetKey] && Number(investments[assetKey].principal) > 0) {
-    return { ok: false, reason: "already_active" };
-  }
-
-  const bank = Number(profile.economy_bank) || 0;
-  const debit = await cacheManager.debitUserProfile(
-    userId,
-    "economy_bank",
-    amount,
-  );
-  if (!debit.ok)
-    return {
-      ok: false,
-      reason: "insufficient",
-      shortage: Math.max(1, amount - bank),
-    };
-
-  const currentDay = survival.inGameDay || 1;
-  const written = await cacheManager.mutateUserProfileJson(
-    userId,
-    "economy_investments",
-    (current) => {
-      const invs = { ...(current || {}) };
-      invs[assetKey] = { principal: amount, buyDay: currentDay };
-      return invs;
-    },
-  );
-
-  if (!written?.ok) {
-    await cacheManager.incrementUserProfile(userId, { economy_bank: amount });
-    return { ok: false, reason: "write_failed" };
-  }
-
-  return { ok: true, asset, amount };
+  return cacheManager.tradeBankInvestment(userId, assetKey, amount, true);
 }
 
 async function sellInvestment(userId, assetKey) {
@@ -262,40 +132,7 @@ async function sellInvestment(userId, assetKey) {
   const { survival, profile } = await freshData(userId);
   if (!survival || !profile) return { ok: false, reason: "no_profile" };
 
-  const investments = { ...(profile.economy_investments || {}) };
-  const entry = investments[assetKey];
-  const principal = entry ? Number(entry.principal) || 0 : 0;
-  if (principal <= 0) return { ok: false, reason: "no_asset" };
-
-  const elapsed = Math.max(
-    0,
-    (survival.inGameDay || 1) - (Number(entry.buyDay) || 1),
-  );
-  const value = Math.max(0, asset.calcValue(principal, elapsed));
-  const profit = value - principal;
-
-  const cleared = await cacheManager.mutateUserProfileJson(
-    userId,
-    "economy_investments",
-    (current) => {
-      const investments = { ...(current || {}) };
-      delete investments[assetKey];
-      return investments;
-    },
-  );
-  if (!cleared?.ok) return { ok: false, reason: "write_failed" };
-
-  await cacheManager.incrementUserProfile(userId, { economy_bank: value });
-
-  return {
-    ok: true,
-    asset,
-    principal,
-    elapsed,
-    value,
-    profit,
-    roi: principal > 0 ? (profit / principal) * 100 : 0,
-  };
+  return cacheManager.tradeBankInvestment(userId, assetKey, null, false);
 }
 
 /** Nilai portofolio saat ini untuk ditampilkan di papan investasi. */
@@ -303,10 +140,12 @@ function valuate(investments, day) {
   const result = {};
   Object.entries(investments || {}).forEach(([key, entry]) => {
     const asset = assetOf(key);
-    const principal = entry ? Number(entry.principal) || 0 : 0;
+    const legacy = typeof entry === "number" || typeof entry === "string";
+    const principal = Number(legacy ? entry : entry?.principal) || 0;
     if (!asset || principal <= 0) return;
-    const elapsed = Math.max(0, day - (Number(entry.buyDay) || 1));
-    const value = asset.calcValue(principal, elapsed);
+    const buyDay = legacy ? investments[`${key}BuyDay`] : entry.buyDay;
+    const elapsed = Math.max(0, day - (Number(buyDay) || 1));
+    const value = Math.max(0, asset.calcValue(principal, elapsed));
     result[key] = {
       principal,
       elapsed,

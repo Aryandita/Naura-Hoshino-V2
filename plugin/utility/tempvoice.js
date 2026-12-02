@@ -92,7 +92,7 @@ module.exports = {
 
       await tempVoiceRegistry.setOwner(voiceChannel.id, target.id);
       const payload = buildContainerV2({
-        title: `${ui.getEmoji("success") || "✅"} Transfer Berhasil`,
+        title: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Transfer Berhasil`,
         description: `Kepemilikan ruangan suara ini telah ditransfer kepada <@${target.id}>.`,
         color: "#10B981",
         footerText: ui.getFooter("utility"),
@@ -110,7 +110,7 @@ module.exports = {
           Connect: null,
         });
         const payload = buildContainerV2({
-          title: `${ui.getEmoji("unlock") || "🔓"} Ruangan Dibuka`,
+          title: `${ui.getEmoji("unlock") || `${ui.getEmoji("key") || "🔓"}`} Ruangan Dibuka`,
           description: "Ruangan suara sekarang terbuka untuk umum.",
           color: "#10B981",
           footerText: ui.getFooter("utility"),
@@ -121,7 +121,7 @@ module.exports = {
           Connect: false,
         });
         const payload = buildContainerV2({
-          title: `${ui.getEmoji("lock") || "🔒"} Ruangan Dikunci`,
+          title: `${ui.getEmoji("lock") || `${ui.getEmoji("mod_lock") || "🔒"}`} Ruangan Dikunci`,
           description: "Ruangan suara sekarang dikunci!",
           color: "#EF4444",
           footerText: ui.getFooter("utility"),

@@ -19,7 +19,7 @@ module.exports = {
 
     if (!/^[0-9A-Fa-f]{6}$/i.test(hex)) {
       return interaction.reply({
-        content: `${ui.getEmoji("cross") || "❌"} Format kode warna tidak valid. Gunakan 6 karakter HEX (contoh: FF0000).`,
+        content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Format kode warna tidak valid. Gunakan 6 karakter HEX (contoh: FF0000).`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -36,7 +36,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: hexColor,
-        title: `🎨 Warna: ${name}`,
+        title: `${ui.getEmoji("ui_palette")} Warna: ${name}`,
         description: `**HEX:** \`${hexColor}\`\n**RGB:** \`${rgb}\`\n**HSL:** \`${hsl}\`\n**CMYK:** \`${cmyk}\``,
         footerText: ui.getFooter("core"),
       });
@@ -45,7 +45,7 @@ module.exports = {
     } catch (error) {
       logger.error("[Color Error]", error);
       await interaction.reply({
-        content: `${ui.getEmoji("cross") || "❌"} Terjadi kesalahan saat mengambil informasi warna.`,
+        content: `${ui.getEmoji("cross") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan saat mengambil informasi warna.`,
         flags: MessageFlags.Ephemeral,
       });
     }

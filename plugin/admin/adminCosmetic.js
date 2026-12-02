@@ -28,6 +28,7 @@ const {
 const { logger } = require("../../src/managers/logger");
 const CanvasAsset = require("../../src/models/CanvasAsset");
 const env = require("../../src/config/env");
+const ui = require("../../src/config/ui");
 
 // ============================================================================
 // SECTION 1: KONSTANTA
@@ -114,7 +115,7 @@ module.exports = {
     if (!ownerIds.includes(interaction.user.id)) {
       return interaction.reply({
         content:
-          "\u274c Anda tidak memiliki izin. Hanya Bot Owner yang dapat menggunakan command ini.",
+          `${ui.getEmoji("ui_cross")} Anda tidak memiliki izin. Hanya Bot Owner yang dapat menggunakan command ini.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -143,12 +144,12 @@ module.exports = {
         });
 
         return interaction.editReply(
-          `\u2705 Berhasil menambahkan aset!\n**ID:** \`${newAsset.id}\`\n**Nama:** ${newAsset.name}\n**Tipe:** ${newAsset.type}\n**Harga:** ${newAsset.price} NC`,
+          `${ui.getEmoji("ui_check")} Berhasil menambahkan aset!\n**ID:** \`${newAsset.id}\`\n**Nama:** ${newAsset.name}\n**Tipe:** ${newAsset.type}\n**Harga:** ${newAsset.price} NC`,
         );
       } catch (err) {
         logger.error("[ADMIN] Gagal menambah aset:", err);
         return interaction.editReply(
-          "\u274c Terjadi kesalahan saat menyimpan ke database.",
+          `${ui.getEmoji("ui_cross")} Terjadi kesalahan saat menyimpan ke database.`,
         );
       }
     }
@@ -162,16 +163,16 @@ module.exports = {
         const deleted = await CanvasAsset.destroy({ where: { id: id } });
         if (deleted) {
           return interaction.editReply(
-            `\u2705 Aset dengan ID \`${id}\` berhasil dihapus.`,
+            `${ui.getEmoji("ui_check")} Aset dengan ID \`${id}\` berhasil dihapus.`,
           );
         } else {
           return interaction.editReply(
-            `\u274c Aset dengan ID \`${id}\` tidak ditemukan.`,
+            `${ui.getEmoji("ui_cross")} Aset dengan ID \`${id}\` tidak ditemukan.`,
           );
         }
       } catch (err) {
         return interaction.editReply(
-          "\u274c Terjadi kesalahan database saat menghapus aset.",
+          `${ui.getEmoji("ui_cross")} Terjadi kesalahan database saat menghapus aset.`,
         );
       }
     }
@@ -197,7 +198,7 @@ module.exports = {
         return interaction.editReply(text);
       } catch (err) {
         return interaction.editReply(
-          "\u274c Terjadi kesalahan saat mengambil daftar.",
+          `${ui.getEmoji("ui_cross")} Terjadi kesalahan saat mengambil daftar.`,
         );
       }
     }

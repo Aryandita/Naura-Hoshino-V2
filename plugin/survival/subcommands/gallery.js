@@ -41,11 +41,11 @@ const MAX_OPTIONS = 25;
 
 const RELATIONSHIP_NAMES = ["Kenalan", "Teman", "Sahabat", "Pacar", "Menikah"];
 const RELATIONSHIP_EMOJI = [
-  "🤝",
-  "😊",
-  "✨",
-  "💖",
-  "💍",
+  ui.getEmoji("eco_trade"),
+  ui.getEmoji("naura_happy"),
+  ui.getEmoji("ai_sparkle"),
+  ui.getEmoji("ui_heart"),
+  ui.getEmoji("life_ring"),
 ];
 
 const CAPTIONS = [
@@ -127,7 +127,7 @@ module.exports = {
           `> *"${pick(CAPTIONS)}"*`,
           "",
           `${e("naura", "💖")} Foto warga terbuka: **${met.length}** • Favorit: **${saved}**`,
-          `🖼️ Visual Romance CG terbuka: **${unlockedCgs.length}** foto momen spesial`,
+          `${ui.getEmoji("ui_gallery")} Visual Romance CG terbuka: **${unlockedCgs.length}** foto momen spesial`,
           "",
           "Pilih salah satu foto yang sudah kamu buka di bawah untuk melihat kenangannya!",
         ].join("\n"),
@@ -139,7 +139,7 @@ module.exports = {
     const selectRow = () => {
       const options = met.slice(0, MAX_OPTIONS).map((bond) => {
         const npc = npcs[bond.npcId];
-        const mark = album.includes(bond.npcId) ? "⭐ " : "";
+        const mark = album.includes(bond.npcId) ? `${ui.getEmoji("ui_star")} ` : "";
         return {
           label: `${mark}${npc.name}`.substring(0, 100),
           value: bond.npcId,
@@ -148,7 +148,7 @@ module.exports = {
               0,
               100,
             ),
-          emoji: "📸",
+          emoji: ui.parseEmoji(ui.getEmoji("media_camera")),
         };
       });
 
@@ -211,13 +211,13 @@ module.exports = {
       const hasFamilyCg = unlockedCgs.includes(`family_${bond.npcId}`);
 
       const extraCgStatus = [];
-      if (hasWeddingCg) extraCgStatus.push("💍 Foto Pernikahan: Terbuka");
+      if (hasWeddingCg) extraCgStatus.push(`${ui.getEmoji("life_ring")} Foto Pernikahan: Terbuka`);
       if (hasFamilyCg) extraCgStatus.push("👶 Potret Keluarga: Terbuka");
 
       return buildContainerV2({
         accentColorHex: survivalUI.getColor("emerald"),
         authorName: `${npc.name} - ${npc.title || "Warga"}`,
-        title: `${isFavorite ? "⭐" : e("gallery", "📸")} Kenangan bersama ${npc.name}`,
+        title: `${isFavorite ? ui.getEmoji("ui_star") : e("gallery", "📸")} Kenangan bersama ${npc.name}`,
         iconURL: user.displayAvatarURL(),
         description: [
           `> *"${pick(CAPTIONS)}"*`,
@@ -244,7 +244,7 @@ module.exports = {
         opened = met.find((b) => b.npcId === i.values[0]) || null;
         if (!opened) {
           return i.followUp({
-            content: `${e("mod_lock", "🔒")} Foto ini belum berhasil kamu dapatkan di petualanganmu.`,
+            content: `${e("mod_lock", `${ui.getEmoji("mod_lock") || "🔒"}`)} Foto ini belum berhasil kamu dapatkan di petualanganmu.`,
             flags: MessageFlags.Ephemeral,
           });
         }

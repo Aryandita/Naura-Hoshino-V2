@@ -131,7 +131,7 @@ module.exports = [
       if (resultMessage.error) {
         return interaction.reply({
           ...buildErrorContainerV2({
-            title: `${e("cry", "❌")} Gagal`,
+            title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} Gagal`,
             description: resultMessage.error,
             footerText: ui.getFooter("core"),
           }),

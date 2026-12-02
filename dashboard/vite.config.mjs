@@ -37,6 +37,7 @@ export default defineConfig({
           }
         : {
             index: resolve(__dirname, "src/pages/index.html"),
+            overview: resolve(__dirname, "src/pages/overview.html"),
             status: resolve(__dirname, "src/pages/status.html"),
             music: resolve(__dirname, "src/pages/music.html"),
             leaderboard: resolve(__dirname, "src/pages/leaderboard.html"),
@@ -49,7 +50,6 @@ export default defineConfig({
             welcomer: resolve(__dirname, "src/pages/welcomer.html"),
             world: resolve(__dirname, "src/pages/world.html"),
             adishaMap: resolve(__dirname, "src/pages/adisha-map.html"),
-            activity: resolve(__dirname, "src/pages/activity.html"),
             portfolio: resolve(__dirname, "src/pages/portfolio.html"),
             topology: resolve(__dirname, "src/pages/topology.html"),
             builder: resolve(__dirname, "src/pages/builder.html"),
@@ -83,6 +83,10 @@ export default defineConfig({
     // DILARANG proxy /assets agar bundler internal Vite (JS, CSS, chunk)
     // dan asset statis di public/assets tidak terblokir dengan ECONNREFUSED.
     proxy: {
+      "^/(?:admin|owner|overview|topology|settings|automod|welcomer|automations|tickets|moderation/tickets)(?:[/?]|$)": {
+        target: apiTarget,
+        changeOrigin: true,
+      },
       "/api": {
         target: apiTarget,
         changeOrigin: true,
@@ -115,6 +119,17 @@ export default defineConfig({
       name: "mpa-clean-urls",
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
+          let pathname;
+          try {
+            pathname = decodeURIComponent(req.url.split("?")[0]).replaceAll("\\", "/");
+          } catch {
+            res.statusCode = 400;
+            return res.end();
+          }
+          if (/\/(?:admin|overview|topology|settings|automod|welcomer|automations|tickets)\.html$/i.test(pathname)) {
+            res.statusCode = 404;
+            return res.end();
+          }
           if (
             req.method === "GET" &&
             req.url &&
@@ -125,7 +140,10 @@ export default defineConfig({
           ) {
             const cleanPath = req.url.split("?")[0].replace(/^\//, "");
             if (cleanPath) {
-              const htmlFile = resolve(__dirname, `src/pages/${cleanPath}.html`);
+              const htmlFile = resolve(
+                __dirname,
+                `src/pages/${cleanPath}.html`,
+              );
               if (fs.existsSync(htmlFile)) {
                 req.url =
                   `/src/pages/${cleanPath}.html` +
@@ -143,12 +161,15 @@ export default defineConfig({
         // Otomatis salin dist/src/pages/index.html ke dist/index.html
         // agar root URL '/' langsung menyajikan Dashboard Utama
         try {
-          const distDir = resolve(__dirname, "dist");
+          const distDir =
+            process.env.NAURA_DASHBOARD_OUT_DIR || resolve(__dirname, "dist");
           const srcIndex = path.join(distDir, "src", "pages", "index.html");
           const destIndex = path.join(distDir, "index.html");
           if (fs.existsSync(srcIndex)) {
             fs.copyFileSync(srcIndex, destIndex);
-            console.log("[Vite] dist/index.html tersinkronisasi dari src/pages/index.html");
+            console.log(
+              "[Vite] dist/index.html tersinkronisasi dari src/pages/index.html",
+            );
           }
         } catch {
           // Abaikan kesalahan bila folder dist belum tersedia saat build parsial

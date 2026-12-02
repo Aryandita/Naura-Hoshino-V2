@@ -9,7 +9,7 @@ const {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("shorten")
-    .setDescription("🔗 Pendekkan URL yang panjang (Powered by is.gd).")
+    .setDescription("Pendekkan URL panjang dengan cepat lewat Naura Link Shortener.")
     .addStringOption((opt) =>
       opt
         .setName("url")

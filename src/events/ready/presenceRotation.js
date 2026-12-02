@@ -1,9 +1,23 @@
 const { logger } = require("../../managers/logger");
 const botActivity = require("../../config/bot-activity");
+const { isPrologueStagingMode } = require("../../config/prologueStagingIsolation");
 
 module.exports = {
   name: "presenceRotation",
   execute(client) {
+    if (isPrologueStagingMode()) {
+      if (client?.user && typeof client.user.setPresence === "function") {
+        client.user.setPresence({
+          activities: [{ name: "Prologue Staging (/survival profile story)", type: 0 }],
+          status: "online",
+        });
+      }
+      logger.info(
+        "[PRESENCE] PROLOGUE_STAGING_MODE aktif. Rotasi dinamis, query GuildSettings/UserProfile, dan probe Lavalink dinonaktifkan.",
+      );
+      return;
+    }
+
     const activities = botActivity.activities;
     const spotifyConfig = botActivity.spotify || {};
 

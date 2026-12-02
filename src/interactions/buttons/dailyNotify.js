@@ -1,6 +1,7 @@
 "use strict";
 const { MessageFlags } = require("discord.js");
 const cacheManager = require("../../managers/cacheManager");
+const ui = require("../../config/ui");
 
 module.exports = [
   {
@@ -12,7 +13,7 @@ module.exports = [
 
       if (interaction.user.id !== targetUserId) {
         return interaction.reply({
-          content: "\u274c Tombol ini bukan untukmu.",
+          content: `${ui.getEmoji("ui_cross")} Tombol ini bukan untukmu.`,
           flags: MessageFlags.Ephemeral,
         });
       }

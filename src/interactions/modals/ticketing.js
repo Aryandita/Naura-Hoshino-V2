@@ -49,7 +49,7 @@ module.exports = [
         const btnClose = new ButtonBuilder()
           .setCustomId("btn_ticket_close")
           .setLabel("Tutup Tiket")
-          .setEmoji(ui.getEmoji("lock") || "🔒")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("mod_lock") || "🔒"))
           .setStyle(ButtonStyle.Danger);
 
         const row = new ActionRowBuilder().addComponents(btnClose);

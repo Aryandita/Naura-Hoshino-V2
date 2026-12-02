@@ -270,16 +270,16 @@ module.exports = {
 
       const statusBadge =
         market.status === "OPEN"
-          ? "🟢 Terbuka"
+          ? `${ui.getEmoji("tier_uncommon")} Terbuka`
           : market.status === "LOCKED"
             ? `${ui.getEmoji("mod_lock") || "🔒"} Terkunci`
             : market.status === "RESOLVED"
-              ? "🏆 Selesai"
-              : "❌ Dibatalkan";
+              ? `${ui.getEmoji("ui_trophy")} Selesai`
+              : `${ui.getEmoji("ui_cross")} Dibatalkan`;
 
       const optionLines = [
-        `**1. ${options[0]?.label || "Opsi A"}**\n↳ Pool: \`${pool1.toLocaleString("id-ID")}\` ⭐ (${percent1}%) • Pengali: \`${odds1}x\``,
-        `**2. ${options[1]?.label || "Opsi B"}**\n↳ Pool: \`${pool2.toLocaleString("id-ID")}\` ⭐ (${percent2}%) • Pengali: \`${odds2}x\``,
+        `**1. ${options[0]?.label || "Opsi A"}**\n↳ Pool: \`${pool1.toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")} (${percent1}%) • Pengali: \`${odds1}x\``,
+        `**2. ${options[1]?.label || "Opsi B"}**\n↳ Pool: \`${pool2.toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")} (${percent2}%) • Pengali: \`${odds2}x\``,
       ];
 
       const buttonsRow = new ActionRowBuilder().addComponents(
@@ -347,9 +347,9 @@ module.exports = {
         if (result.reason === "MARKET_LOCKED_OR_CLOSED")
           msg = "Pasar prediksi telah dikunci atau selesai.";
         if (result.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments kamu tidak mencukupi! (Saldumu: \`${(result.balance || 0).toLocaleString("id-ID")}\` ⭐)`;
+          msg = `Saldo Star Fragments kamu tidak mencukupi! (Saldumu: \`${(result.balance || 0).toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")})`;
         if (result.reason === "EXCEEDS_MAX_BET")
-          msg = `Jumlah taruhan melebihi batas maksimal (\`${result.maxBet.toLocaleString("id-ID")}\` ⭐).`;
+          msg = `Jumlah taruhan melebihi batas maksimal (\`${result.maxBet.toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")}).`;
 
         return interaction.reply({
           ...buildErrorContainerV2({

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="naura">
+<html lang="id" data-pillar="naura">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,6 +16,18 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="/src/css/naura-os.css" />
     <script src="/socket.io/socket.io.js"></script>
+    <style>
+      .profile-summary-layout {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr) auto;
+        gap: var(--space-6);
+        align-items: start;
+        padding: var(--space-6);
+      }
+      @media (max-width: 800px) {
+        .profile-summary-layout { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
   </head>
   <body>
     <a href="#mainContent" class="skip-link">Lewati ke konten utama</a>
@@ -128,10 +140,6 @@
             <a href="/arcade" class="nav-item">
               <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>
               <span class="nav-item-label">Retro Arcade</span>
-            </a>
-            <a href="/activity" class="nav-item">
-              <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
-              <span class="nav-item-label">Activity Hub</span>
             </a>
           </div>
 
@@ -251,9 +259,6 @@
                   <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
                 </button>
               </div>
-              <div style="width:36px; height:36px; border-radius:var(--radius-full); background:var(--ui-primary-glow); border:1px solid var(--hairline-brand); display:flex; align-items:center; justify-content:center;">
-                <span style="width:10px; height:10px; border-radius:var(--radius-full); background:var(--ui-primary); box-shadow:0 0 10px var(--ui-primary-glow); animation:badge-pulse 2s var(--ease-in-out) infinite;"></span>
-              </div>
             </div>
           </div>
 
@@ -261,7 +266,7 @@
           <section aria-labelledby="profileHeaderTitle" class="animate-slide-up stagger-1" style="margin-top:var(--space-6);">
             <article class="card" style="background:linear-gradient(135deg, var(--bg-layer) 0%, var(--bg-elevated) 100%); border-color:var(--hairline-brand); overflow:hidden;">
               <div style="position:absolute; top:0; left:0; right:0; height:6px; background:linear-gradient(90deg, var(--ui-primary), var(--accent-cyan), var(--color-success));"></div>
-              <div style="padding:var(--space-6); display:grid; grid-template-columns:180px 1fr auto; gap:var(--space-6); align-items:start;">
+              <div class="profile-summary-layout">
                 <!-- Avatar -->
                 <div style="display:flex; flex-direction:column; align-items:center; gap:var(--space-3);">
                   <div class="profile-avatar-wrapper" style="position:relative; width:140px; height:140px;">
@@ -361,19 +366,19 @@
                     </h3>
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:var(--space-3);">
                       <div class="stat-card" style="padding:var(--space-3); text-align:center;">
-                        <div class="stat-label">NC</div>
+                        <div class="stat-label">PD</div>
                         <div class="stat-value text-warning" id="profileNC">0</div>
                       </div>
                       <div class="stat-card" style="padding:var(--space-3); text-align:center;">
-                        <div class="stat-label">Bank</div>
+                        <div class="stat-label">Bank (PD)</div>
                         <div class="stat-value text-success" id="profileBank">0</div>
                       </div>
                       <div class="stat-card" style="padding:var(--space-3); text-align:center;">
-                        <div class="stat-label">VP</div>
+                        <div class="stat-label">SC</div>
                         <div class="stat-value" style="color:var(--premium-voter);" id="profileVP">0</div>
                       </div>
                       <div class="stat-card" style="padding:var(--space-3); text-align:center;">
-                        <div class="stat-label">BP</div>
+                        <div class="stat-label">VB</div>
                         <div class="stat-value" style="color:var(--premium-friends);" id="profileBP">0</div>
                       </div>
                     </div>
@@ -385,8 +390,8 @@
                   <button type="button" class="btn btn-primary" id="profileBtnDaily">
                     <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Daily Reward
                   </button>
-                  <button type="button" class="btn btn-ghost" id="profileBtnWork">
-                    <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Work
+                  <button type="button" class="btn btn-ghost" id="profileBtnWork" title="Jalankan /survival work di Discord atau pilih kerja di Peta Adisha">
+                    <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Kerja (Discord)
                   </button>
                   <button type="button" class="btn btn-ghost" id="profileBtnInventory">
                     <i class="fa-solid fa-backpack" aria-hidden="true"></i> Inventaris
@@ -408,7 +413,7 @@
           <!-- Tabs Section -->
           <section aria-labelledby="profileTabsTitle" class="animate-slide-up stagger-2" style="margin-top:var(--space-6);">
             <div class="card" style="overflow:hidden;">
-              <div style="display:flex; border-bottom:1px solid var(--hairline); overflow-x:auto; scrollbar-width:thin;" role="tablist" aria-label="Tab profil">
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-1); border-bottom:1px solid var(--hairline);" role="tablist" aria-label="Tab profil">
                 <button type="button" role="tab" aria-selected="true" class="btn btn-ghost profile-tab-btn active" data-tab="inventory" style="padding:var(--space-3) var(--space-5); border-radius:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; font-size:var(--text-sm); font-weight:500; color:var(--text-secondary); transition:all var(--spring-gentle);">
                   <i class="fa-solid fa-backpack" aria-hidden="true" style="margin-right:var(--space-2);"></i> Inventaris
                 </button>
@@ -611,7 +616,7 @@
 
                 <!-- Charts -->
                 <div class="bento-grid" style="margin-top:var(--space-6);">
-                  <article class="card" style="grid-column:span 8; display:flex; flex-direction:column;">
+                  <article class="card bento-col-8" style="display:flex; flex-direction:column;">
                     <div class="card-header">
                       <div class="card-title" style="color:var(--accent-cyan);">Progress Level & XP (30 Hari)</div>
                     </div>
@@ -619,7 +624,7 @@
                       <canvas id="profileXpChart" aria-label="Grafik progress XP 30 hari"></canvas>
                     </div>
                   </article>
-                  <article class="card" style="grid-column:span 4; display:flex; flex-direction:column;">
+                  <article class="card bento-col-4" style="display:flex; flex-direction:column;">
                     <div class="card-header">
                       <div class="card-title" style="color:var(--color-success);">Distribusi Aktivitas</div>
                     </div>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -173,12 +173,27 @@
       </section>
     </main>
 
-    <script src="/src/js/sharedNav.js"></script>
-    <script src="/js/theme-switcher.js"></script>
-    <script src="/js/pwa-install.js"></script>
     <script>
       let activeCategory = 'all';
       let marketItems = [];
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function notifyMarketplace(msg) {
+        if (window.NauraOS?.showToast) {
+          window.NauraOS.showToast({ title: 'Balai Lelang Galaksi', message: msg, type: 'info' });
+        } else if (window.showNauraToast) {
+          window.showNauraToast(msg, 'info');
+        }
+      }
 
       async function loadMarketplace() {
         const grid = document.getElementById('auction-grid');
@@ -206,7 +221,7 @@
           const cat = (item.category || 'material').toLowerCase();
           const matchCat = activeCategory === 'all' || cat.includes(activeCategory);
           const matchQuery = !query || 
-            item.name.toLowerCase().includes(query) || 
+            (item.name || '').toLowerCase().includes(query) || 
             (item.sellerName && item.sellerName.toLowerCase().includes(query)) ||
             (item.description && item.description.toLowerCase().includes(query));
           return matchCat && matchQuery;
@@ -218,20 +233,21 @@
         }
 
         grid.innerHTML = filtered.map(item => {
-          const rarity = (item.rarity || 'Rare').toLowerCase();
+          const rarityRaw = item.rarity || 'Rare';
+          const rarity = String(rarityRaw).toLowerCase();
           const badgeClass = rarity.includes('mythic') ? 'badge-mythic' : (rarity.includes('legend') ? 'badge-legendary' : 'badge-rare');
-          const cur = item.currency || 'NSF';
+          const cur = escapeHtml(item.currency || 'SC');
           const buyHtml = item.buyoutPrice
             ? `<div class="buyout-val">${Number(item.buyoutPrice).toLocaleString('id-ID')} ${cur}</div>`
             : `<div style="font-size:12px; color:var(--text-muted);">-</div>`;
 
           return `
-            <div class="auction-card" data-category="${item.category || 'material'}">
+            <div class="auction-card" data-category="${escapeHtml(item.category || 'material')}">
               <div>
-                <span class="item-badge ${badgeClass}">${item.rarity || 'Rare'}</span>
-                <h3 style="margin:4px 0 6px; font-family:var(--font-heading); font-size:17px;">${item.name} ${item.amount > 1 ? `x${item.amount}` : ''}</h3>
-                <p style="margin:0; font-size:13px; color:var(--text-secondary);">${item.description || 'Barang komoditas lelang Naura Wilds.'}</p>
-                <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Penjual: <strong>${item.sellerName || 'Anonim'}</strong></div>
+                <span class="item-badge ${badgeClass}">${escapeHtml(rarityRaw)}</span>
+                <h3 style="margin:4px 0 6px; font-family:var(--font-heading); font-size:17px;">${escapeHtml(item.name)} ${item.amount > 1 ? `x${Number(item.amount)}` : ''}</h3>
+                <p style="margin:0; font-size:13px; color:var(--text-secondary);">${escapeHtml(item.description || 'Barang komoditas lelang Naura Wilds.')}</p>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Penjual: <strong>${escapeHtml(item.sellerName || 'Anonim')}</strong></div>
               </div>
               <div>
                 <div class="price-row">
@@ -244,13 +260,19 @@
                     ${buyHtml}
                   </div>
                 </div>
-                <button class="btn btn-secondary" style="width:100%; font-size:13px;" onclick="alert('Ketik /survival auction bid id:${item.id} di Discord!')">
-                  <i class="fa-solid fa-gavel"></i> Tawar di Discord
+                <button type="button" class="btn btn-secondary market-bid-btn" style="width:100%; font-size:13px;" data-bid-id="${escapeHtml(item.id)}">
+                  <i class="fa-solid fa-gavel" aria-hidden="true"></i> Tawar di Discord
                 </button>
               </div>
             </div>
           `;
         }).join('');
+
+        grid.querySelectorAll('.market-bid-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            notifyMarketplace(`Ketik /survival auction bid id:${btn.dataset.bidId} di Discord!`);
+          });
+        });
       }
 
       function renderEmptyMarket() {

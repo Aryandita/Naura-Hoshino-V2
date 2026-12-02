@@ -392,7 +392,7 @@ const storyData = [
         dialogue: [
           {
             speaker: "Pak Damar",
-            text: "Selamat datang di Kota Pratama, kota metropolitan tempat perputaran jutaan Naura Coin dan kemajuan teknologi dimensi!",
+            text: "Selamat datang di Kota Pratama, kota metropolitan tempat perputaran jutaan Pratama Dolar dan kemajuan teknologi dimensi!",
           },
           {
             speaker: "Bripka Agus",
@@ -540,7 +540,7 @@ const storyData = [
         challenge: {
           type: "coin",
           reqAmount: 5000,
-          btnLabel: "Beli Perlengkapan Ekspedisi (5,000 NC)",
+          btnLabel: "Beli Perlengkapan Ekspedisi (5,000 PD)",
           get btnEmoji() {
             return "🪙";
           },

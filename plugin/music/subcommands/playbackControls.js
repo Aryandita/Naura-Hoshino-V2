@@ -144,7 +144,7 @@ module.exports = {
     } catch {
       const fallbackPayload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: `${ui.getEmoji("nowplaying") || "🎶"} Memutar Saat Ini`,
+        title: `${ui.getEmoji("nowplaying") || `${ui.getEmoji("naura_chirping") || "🎶"}`} Memutar Saat Ini`,
         description: `### ${sourceIcon} [${track.title}](${track.uri})\n**Artis:** \`${track.author || "Tidak diketahui"}\`\n**Durasi:** \`${formatDuration(player.position)} / ${formatDuration(track.length)}\``,
         footerText: ui.getFooter("music"),
       });
@@ -188,10 +188,10 @@ module.exports = {
         const reqStr = ct.requester?.id
           ? `<@${ct.requester.id}>`
           : ct.requester?.username || "Autoplay/Radio";
-        desc += `### 🎧 Sedang Diputar\n${nowIcon} [${ct.title}](${ct.uri})\n⏱️ \`${formatDuration(ct.length)}\` • Pemohon: ${reqStr}\n\n`;
+        desc += `### 🎧 Sedang Diputar\n${nowIcon} [${ct.title}](${ct.uri})\n${ui.getEmoji("ui_stopwatch")} \`${formatDuration(ct.length)}\` • Pemohon: ${reqStr}\n\n`;
       }
 
-      desc += `### 📋 Lagu Berikutnya (${player.queue.length} Lagu)\n`;
+      desc += `### ${ui.getEmoji("ui_clipboard")} Lagu Berikutnya (${player.queue.length} Lagu)\n`;
       if (currentQueue.length > 0) {
         desc += currentQueue
           .map((t, i) => {
@@ -223,7 +223,7 @@ module.exports = {
 
       return buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: `📜 Antrean Musik • Halaman ${page + 1} / ${totalPages}`,
+        title: `${ui.getEmoji("rpg_scroll")} Antrean Musik • Halaman ${page + 1} / ${totalPages}`,
         description: desc,
         buttonsRow: row,
         footerText: `Total Antrean: ${player.queue.length} Lagu • Durasi: ${formatDuration(totalQueueMs)}`,
@@ -246,7 +246,7 @@ module.exports = {
       if (i.user.id !== user.id) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: "❌ Hanya pemanggil command yang bisa mengubah halaman.",
+          description: `${ui.getEmoji("ui_cross")} Hanya pemanggil command yang bisa mengubah halaman.`,
           footerText: ui.getFooter("music"),
         });
         return i.reply({
@@ -306,7 +306,7 @@ module.exports = {
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
       title: "Loop Off",
-      description: "❌ | Mode pengulangan **DIMATIKAN**.",
+      description: `${ui.getEmoji("ui_cross")} | Mode pengulangan **DIMATIKAN**.`,
       footerText: ui.getFooter("music"),
     });
     return sendReply(payload, true);
@@ -328,7 +328,7 @@ module.exports = {
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
       title: "Shuffle",
-      description: "🔀 | Urutan antrean telah diacak.",
+      description: `${ui.getEmoji("ai_openrouter")} | Urutan antrean telah diacak.`,
       footerText: ui.getFooter("music"),
     });
     return sendReply(payload, true);
@@ -350,7 +350,7 @@ module.exports = {
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
       title: "Clear Queue",
-      description: "🗑️ | Seluruh antrean lagu dibersihkan.",
+      description: `${ui.getEmoji("ui_trash")} | Seluruh antrean lagu dibersihkan.`,
       footerText: ui.getFooter("music"),
     });
     return sendReply(payload, true);
@@ -496,7 +496,8 @@ module.exports = {
     const voteRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`btn_vote_skip_${guild.id}`)
-        .setLabel(`${ui.getEmoji("music_skip") || "⏭️"} Vote Skip (${currentVotes.size}/${requiredVotes})`)
+        .setLabel(`Vote Skip (${currentVotes.size}/${requiredVotes})`)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("music_skip")))
         .setStyle(ButtonStyle.Primary),
     );
 
@@ -696,7 +697,7 @@ module.exports = {
       const cancelled = client.musicManager?.cancelSleepTimer(guild.id);
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: "⏰ Timer Tidur Dibatalkan",
+        title: `${ui.getEmoji("ui_alarm")} Timer Tidur Dibatalkan`,
         description: cancelled
           ? `Timer tidur telah dinonaktifkan. Naura akan terus memutar musik seperti biasa!\n${divider}`
           : `Tidak ada timer tidur yang sedang aktif untuk dibatalkan.\n${divider}`,

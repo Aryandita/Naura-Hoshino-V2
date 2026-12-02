@@ -6,6 +6,7 @@ const { addItemsAtomic } = require("./inventoryHelper");
 const { PASSIVE_BUFFS } = require("../helpers/petActions");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const survivalUI = require("../../utils/survivalUIHelper");
+const ui = require("../../config/ui");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 
 const PET_ARENA_STATE = "petArena";
@@ -409,12 +410,12 @@ function renderPetBattleCard(battleResult, user, lang = "id") {
       .setCustomId("btn_petarena_match")
       .setLabel("Tanding Lagi")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("⚔️"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")) || { name: "⚔️" }),
     new ButtonBuilder()
       .setCustomId("btn_petarena_leaderboard")
       .setLabel("Papan Peringkat")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("🏆"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_trophy")) || { name: "🏆" }),
   );
 
   return buildContainerV2({

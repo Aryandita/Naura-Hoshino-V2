@@ -15,7 +15,7 @@
 4. [Core User Journeys & Gameplay Loops](#4-core-user-journeys--gameplay-loops)
 5. [Spesifikasi Kebutuhan Fungsional (6 Pilar Utama)](#5-spesifikasi-kebutuhan-fungsional-6-pilar-utama)
    - [Pilar 1: Bot Engine & Discord Components V2](#pilar-1-bot-engine--discord-components-v2)
-   - [Pilar 2: Web Dashboard V2 & 3D Avatar Viewer](#pilar-2-web-dashboard-v2--3d-avatar-viewer)
+   - [Pilar 2: Web Dashboard V2 (Referensi Bot Console & Dual-Theme)](#pilar-2-web-dashboard-v2-referensi-bot-console--dual-theme)
    - [Pilar 3: Audio & Virtual AI DJ Companion](#pilar-3-audio--virtual-ai-dj-companion)
    - [Pilar 4: Polyglot Database & Arsitektur Atomik](#pilar-4-polyglot-database--arsitektur-atomik)
    - [Pilar 5: Survival RPG (Naura Wilds)](#pilar-5-survival-rpg-naura-wilds)
@@ -35,8 +35,8 @@
 
 ### 1.2 DNA & Ciri Khas Brand
 - **Living Character DNA:** Selalu menyapa anggota server dengan nama personal (`{displayName}` atau `{username}`), menghindari sebutan generik seperti *Master*, serta memiliki memori kontekstual terhadap interaksi lampau.
-- **Glassmorphism Visual Identity:** Antarmuka visual bot di Discord mengadopsi standar Discord Components V2 lima lapisan yang bersih, ramah layar ponsel, serta kartu profil Canvas berstandar 60fps-like tanpa memblokir sistem.
-- **Polyglot Atomic Reliability:** Menjamin zero duplication glitch pada ekonomi dan inventaris pemain melalui arsitektur multi-database terisolasi.
+- **Editorial Dual-Theme Web Identity (Referensi `/overview`):** Antarmuka Web Dashboard Utama mengadopsi konsep *Bot Console* editorial yang bersih dan terstruktur dari prototipe `/overview` (`dashboard/src/pages/overview.html`, `dashboard/src/css/bot-console.css`), menawarkan dua mode visual harmonis: **Mode Terang** berlatar kanvas pastel lembut (*rose-tinted* `#f7f4f8`) dengan aksen pink-violet dan **Mode Malam** berlatar *midnight plum* (`#110d14`) yang nyaman untuk pemakaian jangka panjang. Di sisi Discord, respons bot memakai standar Discord Components V2 lima lapisan serta kartu Canvas non-blocking berstandar 60fps-like.
+- **Polyglot Atomic Reliability:** Menjamin zero duplication glitch pada ekonomi dan inventaris pemain melalui arsitektur multi-database terisolasi, sekaligus menyajikan status kesehatan database dan data nyata secara jujur di dashboard tanpa angka rekaan.
 
 ### 1.3 Standar Penomoran Versi Produk (X.Y.Z)
 Untuk memudahkan identifikasi rilis bagi pengguna dan developer, produk menggunakan sistem tiga tingkat terpadu:
@@ -58,7 +58,7 @@ Untuk memudahkan identifikasi rilis bagi pengguna dan developer, produk mengguna
 - **All-in-One Cyber-Anime Ecosystem:** Menyatukan 6 pilar besar (Engine, Web 3D, Audio/DJ, Polyglot DB, Survival RPG, Living AI) dalam satu tata kelola terintegrasi.
 - **AI DJ Voice Streaming:** Mampu membuat intro siaran radio kustom bersuara natural (Fish Audio TTS) sebelum lagu diputar, menyebut lagu yang diminta dan nama peminta secara real-time.
 - **Survival Naura Wilds Berbasis Transaksi Atomik:** Memiliki gameplay survival orisinil dengan indikator vital 3-warna, inventaris terkunci (`SELECT FOR UPDATE`), dan sistem dungeon kooperatif.
-- **Web Dashboard 3D Avatar Interaktif:** Dilengkapi viewer 3D Three.js PBR rendering di browser yang tersinkronisasi langsung dengan status bot di Discord.
+- **Web Dashboard Bot Console Dual-Theme (Referensi `/overview`):** Menyediakan konsol kendali terpusat berbasis domain plugin nyata di `plugin/` dengan dukungan **Mode Terang & Mode Malam** persisten, grafik distribusi SVG interaktif, serta pemantauan jujur atas database polyglot (`PostgreSQL`, `Supabase REST`, `MongoDB`, `Redis`, dan `Poru/Lavalink`) yang menjadi rujukan desain untuk Web Dashboard Utama, sembari tetap kompatibel dengan pendamping 3D Avatar Viewer (`Three.js`).
 
 ---
 
@@ -158,12 +158,23 @@ Untuk memastikan setiap fitur dibangun dengan fokus yang tajam, produk ini diran
 - **FR-1.4 (Bilingual Support):** Sistem bahasa dinamis (ID & EN) tersimpan per guild dan per user dengan paritas kamus 100%.
 - **FR-1.5 (Multimodal & Context Menu Standard):** Mendukung interaksi klik kanan pesan (*Discord Context Menu*) dan slash command `/vision` untuk inspeksi visual cepat.
 
-### Pilar 2: Web Dashboard V2 & 3D Avatar Viewer
-- **FR-2.1 (Vite MPA Frontend):** Dashboard web berbasis Multi-Page Application (MPA) yang terisolasi dari bot client.
-- **FR-2.2 (3D Interactive Mascot & VRM):** Menampilkan model 3D Naura Hoshino (`Naura Hoshino 3D.glb` dan `naura.vrm`) dengan Three.js berbasis material PBR (*Physically Based Rendering*), SpringBones physics, pencahayaan Cyberpunk, interaksi mouse look-at tracking, dan verifikasi otomatis via Headless Chrome CDP (`scripts/verify_dashboard_3d.js`).
-- **FR-2.3 (Telemetri Real-Time):** Mengalirkan metrik penggunaan memori, CPU, status shard, dan kontrol guild aktif via Socket.IO.
-- **FR-2.4 (Otentikasi Discord OAuth2):** Login aman admin untuk mengubah pengaturan bot tanpa memasukkan token.
-- **FR-2.5 (Web Soundboard Studio):** Soundboard interaktif bertenaga WebSocket Socket.IO dan Poru audio overlay untuk memicu pemutaran sound effect instan ke Voice Channel bot (`/soundboard`).
+### Pilar 2: Web Dashboard V2 (Referensi Bot Console & Dual-Theme)
+
+Pilar Web Dashboard Utama mengadopsi konsep, struktur antarmuka, dan sistem tema dari implementasi referensi `/overview` ([`overview.html`](dashboard/src/pages/overview.html), [`bot-console.css`](dashboard/src/css/bot-console.css), [`overview.js`](dashboard/src/js/pages/overview.js), dan [`console.js`](dashboard/routes/api/console.js)) sebagai standar visual dan fungsional resmi.
+
+- **FR-2.1 (Arsitektur Bot Console MPA & Navigasi Berbasis Domain Plugin):** Dashboard utama berbasis Multi-Page Application (MPA) Vite yang terisolasi dari bot client menggunakan tata letak grid konsol (`264px` sidebar navigasi terkelompok + sticky header berfitur pencarian global pintasan `/` + konten `max-width: 1440px` + slide drawer mobile `< 1024px`). Menu navigasi dipetakan langsung ke domain modul repository nyata di `plugin/`:
+  - *Utama:* Ringkasan (`#overview`)
+  - *Modul Plugin:* Ekonomi & Pasar (`plugin/economy`), Survival Wilds (`plugin/survival`), Musik & Audio (`plugin/music`), Living AI (`plugin/ai`), Arcade & Rank (`plugin/arcade`, `plugin/leveling`)
+  - *Tata Kelola:* Moderasi & Tiket (`plugin/admin`, `plugin/modmail`), Inventaris Plugin & Infrastruktur DB (`plugin/utility`, `core`, `card`, `premium`, `naura`, `owner`)
+- **FR-2.2 (Sistem Tema Ganda: Mode Terang & Mode Malam sebagai Standar Dashboard Utama):** Seluruh halaman web dashboard utama wajib mengadopsi sistem token ganda (`CSS Custom Properties` pada `bot-console.css`) dengan tombol pengalih tema persisten (`localStorage`: `naura_console_theme_v1`) dan transisi halus (`200ms ease-in-out`):
+  - **Mode Terang (`[data-theme="light"]`, default editorial):** Kanvas `--color-canvas: #f7f4f8`, permukaan `--color-surface: #ffffff` dan `--color-surface-soft: #fbf8fc`, border `#ece4ef` / `#dbd0e0`, teks `#1c1620` / `#6b6172` / `#9a91a3`, aksen rose-pink ke violet (`#e8368f`, `#c11d72`, `#8b5cf6`), serta status semantik (`#0f9d76` sukses, `#b7791f` peringatan, `#d93a5c` bahaya).
+  - **Mode Malam (`[data-theme="dark"]`):** Kanvas *midnight plum* `#110d14`, permukaan elevated `#1a1420` / `#221a2a`, border `#31253c` / `#463655`, teks `#f7f3fa` / `#c0b3cc` / `#8e7f9c`, aksen pink bercahaya `#f0489c` / `#ff79bd` dan `#a78bfa`, dengan kalibrasi ulang latar gradien tile KPI, bayangan kartu, grafik SVG, serta kartu audio agar kontras tetap memenuhi WCAG AA.
+- **FR-2.3 (Tipografi, Komponen Standar, & Keamanan CSP):**
+  - Tipografi memakai `Plus Jakarta Sans` (Display/Body dengan `font-variant-numeric: tabular-nums` pada KPI dan tabel) serta `JetBrains Mono` untuk badge numerik, shortcut keyboard, dan chip slash command.
+  - Komponen baku meliputi 4 varian *Stat Tile* bergradien halus (`pink`, `neutral`, `violet`, `success`), panel strip status koneksi DB 5-mesin, grafik kurva Bezier SVG adaptif tema lengkap dengan tabel `<details>` aksesibel, daftar toggle modul per domain, feed diagnostik/audit, dan kartu pemutar Poru v5.
+  - Seluruh ikon UI dirender via **inline SVG Lucide** (`dashboard/src/js/icons/lucide.js`) dan modul JS eksternal (`type="module"`) tanpa script inline ataupun CDN ikon pihak ketiga agar lolos ketat Helmet CSP dan `check-inline-scripts`.
+- **FR-2.4 (Keterbukaan Data Database & Telemetri Nyata):** Endpoint snapshot konsol (`GET /api/console/snapshot`, `POST /api/console/sync`) memadukan status koneksi Sequelize PostgreSQL, fallback otomatis ke Supabase JS REST (`@supabase/supabase-js`), MongoDB Atlas, Redis/CacheManager, Poru/Lavalink, kesiapan provider Living AI, dan pemindaian direktori `plugin/`. Antarmuka wajib menampilkan keadaan jujur (status `Terputus`/`Standby`/`HTTP 200`, angka `0`, dan state kosong informatif) alih-alih metrik tiruan saat tabel kosong, serta menyamarkan pengenal sensitif (`USR-xxxx`) bagi sesi belum login.
+- **FR-2.5 (Otentikasi Discord OAuth2 & Kompatibilitas Fitur Lanjutan):** Login admin berbasis Discord OAuth2 melindungi aksi mutasi guild, pengaturan modul server, kontrol musik/Soundboard WebSocket (`/soundboard`), serta akses ke modul pendamping interaktif seperti 3D Avatar Viewer (`Three.js` PBR/VRM) saat diintegrasikan pada halaman dashboard utama.
 
 ### Pilar 3: Audio & Virtual AI DJ Companion
 - **FR-3.1 (Lavalink v4 & Poru v5):** Menghubungkan client Discord ke node Lavalink v4 dengan dukungan resolusi trek YouTube, SoundCloud, dan Spotify.
@@ -218,6 +229,7 @@ Untuk memastikan setiap fitur dibangun dengan fokus yang tajam, produk ini diran
 | **Keamanan Kredensial** | Bebas kebocoran token bot, string database, dan API key. | Sentralisasi konfigurasi di `src/config/env.js`. Larangan keras commit file `.env`. |
 | **Keamanan Webhook** | Verifikasi otentikasi webhook donasi/vote. | Verifikasi token wajib memakai `crypto.timingSafeEqual` (anti timing attack). |
 | **Standardisasi Gaya Teks** | Larangan karakter em dash (`\u2014`) pada seluruh kode dan kamus. | Verifikasi otomatis melalui `node scripts/check-em-dash.js`. |
+| **Tema & Aksesibilitas Web Dashboard** | Mode Terang & Mode Malam konsol memenuhi kontras WCAG AA, responsif (`1440px` ke mobile `< 1024px`), mendukung `prefers-reduced-motion`, serta bebas inline `<script>` (CSP safe). | Terapkan CSS Custom Properties `bot-console.css`, ikon SVG inline `lucide.js`, `check-inline-scripts.js`, dan uji Chrome DevTools/Vitest. |
 | **Ketersediaan Layanan** | Target 99.9% bot uptime di panel Pterodactyl. | Error catching defensif di interaction handler (`safeExecute`) dan sharding restart mandiri. |
 
 ---
@@ -234,15 +246,17 @@ Untuk menjamin kualitas dan stabilitas rilis, fitur diklasifikasikan ke dalam 4 
 │ • Engine Discord Components V2       │ • Web Soundboard Studio              │
 │ • Transaksi atomik saldo & item      │ • Town Square Living City NPC        │
 │ • Currency V2 Closed-Loop Pool       │ • Co-Op The Neo-Abyss Celestial Raid │
-│ • AI Ensemble Router & CircuitBreak  │ • Hologram Item Card & Music Aura    │
-│ • Lavalink Cluster Manager MultiTier │ • Paritas kamus bilingual 100%       │
-│ • 3D Mascot PBR & VRM Three.js       │ • Global Guild Federation Hub        │
+│ • AI Ensemble Router & CircuitBreak  │ • Adopsi Penuh Tema `/overview` ke   │
+│ • Lavalink Cluster Manager MultiTier │   Seluruh Halaman Dashboard Utama    │
+│ • Konsol `/overview` Dual-Theme      │ • Paritas kamus bilingual 100%       │
+│   (Mode Terang & Mode Malam)         │ • Global Guild Federation Hub        │
 │ • Total Canvas Worker Offloading     │ • Cross-Server Caravan Cartel PvP    │
 ├──────────────────────────────────────┼──────────────────────────────────────┤
 │ 🟢 COULD-HAVE (Penyempurnaan Nanti)  │ ⚪ WON'T-HAVE (Di Luar Cakupan v2.5) │
-│ • Chibi 2.5D Room Decorator Live Grid│ • Integrasi Blockchain / Web3 / NFT  │
-│ • Galactic Caravan Live Radar Web    │ • Transaksi uang nyata antar pemain  │
-│ • Voice Intermezzo Federation Raid   │ • Self-hosted LLM on-premise lokal   │
+│ • Integrasi 3D Mascot VRM pada Shell │ • Integrasi Blockchain / Web3 / NFT  │
+│   Bot Console Terbaru                │ • Transaksi uang nyata antar pemain  │
+│ • Galactic Caravan Live Radar Web    │ • Self-hosted LLM on-premise lokal   │
+│ • Voice Intermezzo Federation Raid   │                                      │
 └──────────────────────────────────────┴──────────────────────────────────────┘
 ```
 
@@ -323,8 +337,8 @@ Sebagai pengembang atau agen AI yang berkontribusi pada repositori ini, posisika
 | Dokumen | Sumber Kebenaran (*Source of Truth*) | Pertanyaan Utama yang Dijawab |
 | :--- | :--- | :--- |
 | [`README.md`](README.md) | **Portal & Instalasi Publik** | "Bagaimana cara memasang, mengonfigurasi env, dan melihat ringkasan fitur?" |
-| [`PRD.md`](PRD.md) | **Kebutuhan Produk & Personas** | "Apa yang sedang dibangun, mengapa dibuat, untuk siapa, dan apa batasan prioritasnya?" |
-| [`DESIGN.md`](DESIGN.md) | **Sistem Desain & Visual Tokens** | "Bagaimana aturan warna, glassmorphism, 3D avatar viewer, dan Components V2?" |
+| [`PRD.md`](PRD.md) | **Kebutuhan Produk & Personas** | "Apa yang sedang dibangun, mengapa dibuat, untuk siapa, dan apa batasan prioritasnya? (Termasuk acuan tema konsol `/overview` Light/Dark untuk adopsi Web Dashboard Utama)" |
+| [`DESIGN.md`](DESIGN.md) | **Sistem Desain & Visual Tokens** | "Bagaimana aturan warna, komponen UI, dan Components V2? *(Catatan migrasi desain: spesifikasi token Mode Terang & Mode Malam di `PRD.md` Pilar 2 serta [`bot-console.css`](dashboard/src/css/bot-console.css) menjadi referensi penyelarasan Web Dashboard Utama berikutnya)*" |
 | [`RULES.md`](RULES.md) | **Konstitusi & Standar Teknis** | "Bagaimana hukum kode, transaksi atomik database, keamanan, dan anti-crash?" |
 | [`AGENTS.md`](AGENTS.md) | **Navigasi & SOP AI Agent** | "Di mana letak file-nya, bagaimana alur data interaksi ke database, dan apa checklist QA?" |
 | [`TODO.md`](TODO.md) | **Roadmap & Sprint Backlog** | "Pekerjaan apa yang sedang berlangsung dan apa prioritas berikutnya?" |

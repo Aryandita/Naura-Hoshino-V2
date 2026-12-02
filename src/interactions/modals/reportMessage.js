@@ -36,7 +36,7 @@ module.exports = [
       if (staffChannel) {
         const staffPayload = buildContainerV2({
           accentColorHex: ui.getColor("warning") || "#F59E0B",
-          title: "🛡️ Laporan Pelanggaran Pesan Baru",
+          title: `${ui.getEmoji("mod_shield")} Laporan Pelanggaran Pesan Baru`,
           expression: "warning",
           description: [
             `**Pelapor:** <@${interaction.user.id}> (\`${interaction.user.tag}\`)`,
@@ -45,11 +45,11 @@ module.exports = [
             targetMsg ? `**Penulis Pesan:** <@${targetMsg.author.id}> (\`${targetMsg.author.tag}\`)` : "",
             targetMsg?.url ? `**Tautan Pesan:** [Lompat ke Pesan](${targetMsg.url})` : "",
             "",
-            `📝 **Alasan Pelaporan:**`,
+            `${ui.getEmoji("ui_notes")} **Alasan Pelaporan:**`,
             `> ${reason}`,
             "",
             targetMsg?.content
-              ? `💬 **Kutipan Isi Pesan:**\n\`\`\`\n${targetMsg.content.slice(0, 1000)}\n\`\`\``
+              ? `${ui.getEmoji("npc_talk")} **Kutipan Isi Pesan:**\n\`\`\`\n${targetMsg.content.slice(0, 1000)}\n\`\`\``
               : "",
           ].filter(Boolean).join("\n"),
           footerText: ui.getFooter("core"),
@@ -66,13 +66,13 @@ module.exports = [
 
       const reporterPayload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#10B981",
-        title: "🛡️ Laporan Berhasil Dikirim!",
+        title: `${ui.getEmoji("mod_shield")} Laporan Berhasil Dikirim!`,
         expression: "celebrate",
         description: [
           `Terima kasih telah melaporkan pesan yang melanggar ketentuan.`,
           "",
           `Tim staf dan moderator server telah menerima rincian laporanmu untuk ditindaklanjuti.`,
-          `Bantuanmu sangat berharga dalam menjaga kenyamanan dan keamanan komunitas kita! 💖`,
+          `Bantuanmu sangat berharga dalam menjaga kenyamanan dan keamanan komunitas kita! ${ui.getEmoji("ui_heart")}`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });

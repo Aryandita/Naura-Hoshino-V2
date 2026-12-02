@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const fs = require("node:fs");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
@@ -12,71 +12,7 @@ const rewards = {
   grandmaster: { coin: 1000, score: 100, time: 15000, color: "#FFD700" },
 };
 
-const triviaDBFallback = {
-  pemula: [
-    {
-      q: "Apa ibukota negara Indonesia?",
-      options: ["Jakarta", "Bandung", "Surabaya", "Medan"],
-      a: "Jakarta",
-    },
-    {
-      q: "Benda langit yang mengelilingi bumi adalah?",
-      options: ["Matahari", "Bulan", "Bintang", "Mars"],
-      a: "Bulan",
-    },
-  ],
-  lanjut: [
-    {
-      q: "Siapa penemu bola lampu pijar?",
-      options: [
-        "Albert Einstein",
-        "Thomas Edison",
-        "Nikola Tesla",
-        "Isaac Newton",
-      ],
-      a: "Thomas Edison",
-    },
-    {
-      q: "Gunung tertinggi di Pulau Jawa adalah?",
-      options: [
-        "Gunung Merapi",
-        "Gunung Bromo",
-        "Gunung Semeru",
-        "Gunung Rinjani",
-      ],
-      a: "Gunung Semeru",
-    },
-  ],
-  master: [
-    {
-      q: "Tahun berapa VOC dibubarkan secara resmi?",
-      options: ["1799", "1602", "1800", "1945"],
-      a: "1799",
-    },
-    {
-      q: "Gas apa yang paling banyak terdapat di atmosfer Bumi?",
-      options: ["Oksigen", "Karbondioksida", "Nitrogen", "Hidrogen"],
-      a: "Nitrogen",
-    },
-  ],
-  grandmaster: [
-    {
-      q: "Siapa nama asli Kapitan Pattimura?",
-      options: [
-        "Thomas Matulessy",
-        "Yohanis Matulessy",
-        "Martha Tiahahu",
-        "Anthony Matulessy",
-      ],
-      a: "Thomas Matulessy",
-    },
-    {
-      q: "Berapa jumlah tulang pada tubuh manusia dewasa normal?",
-      options: ["206", "208", "210", "212"],
-      a: "206",
-    },
-  ],
-};
+const triviaDBFallback = require("../../../src/arcade/triviaQuestions");
 
 function generateMath(difficulty) {
   let num1, num2, num3, question, answer;
@@ -177,7 +113,7 @@ const ttsDB = [
 const MINIGAME_INFOS = {
   math: {
     title: "Kuis Matematika Kecepatan",
-    emoji: "ðŸ§®",
+    emoji: ui.getEmoji("edu_math") || "🧮",
     description:
       "Uji seberapa cepat otakmu berhitung di bawah tekanan waktu!\n\n" +
       "**Cara Bermain:**\n" +
@@ -188,7 +124,7 @@ const MINIGAME_INFOS = {
   },
   trivia: {
     title: "Kuis Pengetahuan Umum AI",
-    emoji: "ðŸ§ ",
+    emoji: ui.getEmoji("ai_thinking") || "🧠",
     description:
       "Tantang wawasan dan pengetahuanmu bersama AI Naura!\n\n" +
       "**Cara Bermain:**\n" +
@@ -199,18 +135,18 @@ const MINIGAME_INFOS = {
   },
   rps: {
     title: "Batu Gunting Kertas",
-    emoji: "âœ‚ï¸",
+    emoji: ui.getEmoji("arcade_duel") || "✂️",
     description:
       "Permainan klasik adu insting dan keberuntungan!\n\n" +
       "**Cara Bermain:**\n" +
       "> 1. Pasang taruhan SC dan pilih lawan bermain (AI Naura atau temanmu).\n" +
-      "> 2. Pilih antara Batu ðŸª¨, Gunting âœ‚ï¸, atau Kertas ðŸ“„.\n" +
+      "> 2. Pilih antara Batu 🪨, Gunting ✂️, atau Kertas 📄.\n" +
       "> 3. Pemenang berhak membawa pulang seluruh taruhan SC!",
     tip: "Batu mengalahkan gunting, gunting memotong kertas, kertas membungkus batu!",
   },
   tictactoe: {
     title: "Tic-Tac-Toe Arena",
-    emoji: "â­•",
+    emoji: ui.getEmoji("arcade_target") || "⭕",
     description:
       "Adu strategi kotak 3x3 klasik yang legendaris!\n\n" +
       "**Cara Bermain:**\n" +
@@ -221,18 +157,18 @@ const MINIGAME_INFOS = {
   },
   wordle: {
     title: "Wordle 5 Huruf",
-    emoji: "ðŸŸ©",
+    emoji: ui.getEmoji("edu_word") || "🟩",
     description:
       "Tebak kata rahasia 5 huruf dalam 6 kesempatan!\n\n" +
       "**Arti Warna Kotak:**\n" +
-      "> ðŸŸ© Hijau: Huruf tepat di posisi yang benar\n" +
-      "> ðŸŸ¨ Kuning: Huruf ada di dalam kata tapi posisinya salah\n" +
-      "> â¬› Abu-abu: Huruf tidak ada di dalam kata",
+      "> 🟩 Hijau: Huruf tepat di posisi yang benar\n" +
+      "> 🟨 Kuning: Huruf ada di dalam kata tapi posisinya salah\n" +
+      "> ⬛ Abu-abu: Huruf tidak ada di dalam kata",
     tip: "Gunakan kata pertama yang mengandung banyak vokal (A, I, U, E, O)!",
   },
   akinator: {
     title: "Akinator AI Tebak Karakter",
-    emoji: "ðŸ§ž",
+    emoji: ui.getEmoji("rpg_magic") || "🧞",
     description:
       "Pikirkan satu karakter anime, game, atau tokoh nyata, dan biarkan Naura menebaknya!\n\n" +
       "**Cara Bermain:**\n" +
@@ -243,7 +179,7 @@ const MINIGAME_INFOS = {
   },
   hangman: {
     title: "Hangman Klasik",
-    emoji: "ðŸª¢",
+    emoji: ui.getEmoji("rpg_flee") || "🪢",
     description:
       "Tebak huruf demi huruf untuk melengkapi kata rahasia!\n\n" +
       "**Cara Bermain:**\n" +
@@ -254,7 +190,7 @@ const MINIGAME_INFOS = {
   },
   memory: {
     title: "Memory Match Emoji",
-    emoji: "ðŸŽ´",
+    emoji: ui.getEmoji("hanafuda") || "🎴",
     description:
       "Uji daya ingat visualmu dengan mencocokkan pasangan kartu!\n\n" +
       "**Cara Bermain:**\n" +
@@ -265,7 +201,7 @@ const MINIGAME_INFOS = {
   },
   tebakkata: {
     title: "Tebak Kata Anagram",
-    emoji: "ðŸ” ",
+    emoji: ui.getEmoji("edu_word") || "🔠",
     description:
       "Susun huruf-huruf yang berantakan menjadi kata yang bermakna!\n\n" +
       "**Cara Bermain:**\n" +
@@ -276,7 +212,7 @@ const MINIGAME_INFOS = {
   },
   tebakgambar: {
     title: "Tebak Gambar Misteri",
-    emoji: "ðŸ–¼ï¸",
+    emoji: ui.getEmoji("ui_gallery") || "🖼️",
     description:
       "Tebak objek atau makna tersembunyi dari gambar petunjuk!\n\n" +
       "**Cara Bermain:**\n" +
@@ -287,7 +223,7 @@ const MINIGAME_INFOS = {
   },
   tts: {
     title: "Teka-Teki Silang Mini",
-    emoji: "ðŸ“",
+    emoji: ui.getEmoji("ui_notes") || "📝",
     description:
       "Isi kotak mendatar dan menurun dengan jawaban cerdasmu!\n\n" +
       "**Cara Bermain:**\n" +
@@ -298,7 +234,7 @@ const MINIGAME_INFOS = {
   },
   tod: {
     title: "Truth or Dare Party",
-    emoji: "ðŸŽ­",
+    emoji: ui.getEmoji("ui_mask") || "🎭",
     description:
       "Game seru penguji kejujuran dan keberanian bersama teman!\n\n" +
       "**Cara Bermain:**\n" +
@@ -309,7 +245,7 @@ const MINIGAME_INFOS = {
   },
   blackjack: {
     title: "Blackjack 21 Kasino",
-    emoji: "ðŸƒ",
+    emoji: ui.getEmoji("arcade_card") || "🃏",
     description:
       "Tantang dealer Naura dalam permainan kartu Blackjack 21 standar!\n\n" +
       "**Cara Bermain:**\n" +
@@ -321,13 +257,13 @@ const MINIGAME_INFOS = {
   },
   typerace: {
     title: "TypeRacer Kecepatan Ketik",
-    emoji: "âŒ¨ï¸",
+    emoji: ui.getEmoji("arcade_hub") || "⌨️",
     description:
       "Uji kecepatan jari dan ketelitian mengetikmu dalam arena TypeRacer!\n\n" +
       "**Cara Bermain:**\n" +
       "> 1. Pilih tingkat kesulitan (Mudah, Sedang, Sulit) dan pasang taruhan opsional.\n" +
       "> 2. Baca teks kutipan target yang diberikan.\n" +
-      "> 3. Tekan tombol **Mulai Ketik ðŸ** untuk membuka jendela modal input.\n" +
+      "> 3. Tekan tombol **Mulai Ketik 🏁** untuk membuka jendela modal input.\n" +
       "> 4. Ketik teks secepat dan seakurat mungkin sebelum batas waktu 90 detik habis!",
     tip: "Akurasi minimal 85% wajib dipenuhi agar kecepatan WPM menghasilkan hadiah Star Fragments!",
   },
@@ -352,11 +288,13 @@ async function showMinigameIntro(interaction, subcommand, onStart) {
   const rowIntro = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`mg_intro_start_${interaction.user.id}`)
-      .setLabel("Lanjutkan Bermain ðŸš€")
+      .setLabel("Lanjutkan Bermain")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_hub")) || { name: "🚀" })
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(`mg_intro_cancel_${interaction.user.id}`)
       .setLabel("Batal")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cross")) || { name: "❌" })
       .setStyle(ButtonStyle.Secondary),
   );
 
@@ -368,8 +306,8 @@ async function showMinigameIntro(interaction, subcommand, onStart) {
     expression: "cheers",
     description:
       `${info.description}\n\n` +
-      `ðŸ’¡ **Tips Naura:** *${info.tip}*\n\n` +
-      `Tekan tombol **Lanjutkan Bermain ðŸš€** di bawah jika kamu sudah siap!`,
+      `${ui.getEmoji("ui_idea") || "💡"} **Tips Naura:** *${info.tip}*\n\n` +
+      `Tekan tombol **Lanjutkan Bermain** di bawah jika kamu sudah siap!`,
     bannerAttachmentName,
     bannerPosition: "bottom",
     files,

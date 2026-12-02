@@ -75,7 +75,7 @@ module.exports = [
         const successPayload = buildContainerV2({
           accentColorHex: ui.getColor("success") || "#10B981",
           authorName: "Naura Medical Ops",
-          title: "💖 Vitalitas Berhasil Dipulihkan 100%",
+          title: `${ui.getEmoji("ui_heart")} Vitalitas Berhasil Dipulihkan 100%`,
           description: [
             `Seluruh status vital petualang **${interaction.user.username}** telah dipulihkan secara penuh:`,
             "",

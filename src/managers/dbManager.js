@@ -1,11 +1,11 @@
-﻿/**
+/**
  * @module dbManager
  * @description Database Connection Management untuk Naura Hoshino V2
- * 
+ *
  * Manajer koneksi database yang menghandle Sequelize ORM setup, model registration,
  * association definitions, migration execution, dan health monitoring. Mendukung
  * multiple database backends (PostgreSQL/Supabase, MySQL, SQLite fallback).
- * 
+ *
  * KEY FEATURES:
  * 1. Multi-Backend Support - PostgreSQL (Supabase), MySQL, SQLite fallback otomatis
  * 2. Exponential Backoff Retry - 3 percobaan dengan jeda 2s, 4s, 8s untuk koneksi
@@ -17,33 +17,33 @@
  * 8. Shard-Aware Migration - Hanya primary shard (SHARD_ID=0) yang jalankan migrasi
  * 9. Production Safe-Sync - alter: false di production untuk mencegah data loss
  * 10. Connection Status API - getDbStatus() untuk monitoring dan health endpoints
- * 
+ *
  * ARCHITECTURE NOTES:
  * - Config Source: src/config/database.js (sequelize instance, pool settings)
  * - Models Location: src/models/*.js (UserProfile, UserSurvival, GuildSettings, dll)
  * - Migrator: src/managers/dbMigrator.js (versioned migrations dengan tracking table)
  * - Supabase Integration: src/managers/supabaseManager.js untuk SDK client
  * - Environment Detection: NODE_ENV=production vs development untuk behavior berbeda
- * 
+ *
  * MIGRATION STRATEGY:
  * - Production: TIDAK auto-migrate saat boot. Wajib jalankan `npm run db:migrate` terpisah
  * - Development: Auto-migrate oleh primary shard (SHARD_ID=0 atau undefined)
  * - Reasoning: Mencegah multiple shards jalankan ALTER TABLE bersamaan (deadlock risk)
  * - Tracking: schema_migrations table mencatat versi yang sudah dijalankan
- * 
+ *
  * HEALTH MONITORING:
  * - Interval: 30000ms (30 detik)
  * - Method: sequelize.authenticate() dengan retry
  * - On Failure: Log alert + automatic reconnect attempt
  * - On Success: Reset isDbOnline flag + sync fallback data jika perlu
  * - Timer unref(): Mencegah event loop tetap hidup saat shutdown
- * 
+ *
  * FALLBACK BEHAVIOR:
  * - Trigger: Tidak ada DATABASE_URL atau kredensial Supabase/MySQL
  * - Action: Gunakan SQLite file ./naura_fallback.sqlite
  * - Warning: Ditampilkan di console dengan highlight kuning
  * - Sync: Data fallback dipindah ke production DB saat reconnect berhasil
- * 
+ *
  * @see {@link CacheManager} untuk caching layer di atas database
  * @see {@link RedisManager} untuk distributed caching dan pub/sub
  * @see {@link src/managers/dbMigrator.js} untuk migration system
@@ -90,7 +90,16 @@ async function dbRetryWithBackoff(fn, options = {}) {
           DB_BACKOFF_SEQUENCE_MS[attempt] ??
           DB_BACKOFF_SEQUENCE_MS[DB_BACKOFF_SEQUENCE_MS.length - 1];
         logger.warn(
-          "[DB] " + label + " gagal (percobaan " + (attempt + 1) + "/" + max + "), retry dalam " + delay + "ms: " + err.message,
+          "[DB] " +
+            label +
+            " gagal (percobaan " +
+            (attempt + 1) +
+            "/" +
+            max +
+            "), retry dalam " +
+            delay +
+            "ms: " +
+            err.message,
         );
         await dbSleep(delay);
       }
@@ -98,7 +107,6 @@ async function dbRetryWithBackoff(fn, options = {}) {
   }
   throw lastErr;
 }
-
 
 // === SECTION: MODULE EXPORTS ===
 // ==========================================
@@ -150,6 +158,10 @@ require("../models/UserCardDeck");
 require("../models/UserPlaylist");
 require("../models/WorldBoss");
 require("../models/ServerTreasury");
+require("../models/EconomyTransferTax");
+require("../models/EconomyEventOutbox");
+const { defineBusinessOperation } = require("./idempotentBusinessTransaction");
+if (!sequelize.models.BusinessOperation) defineBusinessOperation(sequelize);
 
 // === SECTION: MODEL ASSOCIATIONS ===
 // ==========================================
@@ -236,7 +248,10 @@ function setupAssociations() {
       });
     }
   } catch (e) {
-    logger.debug("[dbManager:setupAssociations] Galat pada rutinitas aplikasi: " + (e?.message || e));
+    logger.debug(
+      "[dbManager:setupAssociations] Galat pada rutinitas aplikasi: " +
+        (e?.message || e),
+    );
   }
 }
 setupAssociations();
@@ -268,7 +283,27 @@ const isPrimaryProcess =
 
 // === SECTION: MAIN CONNECTION FUNCTION ===
 const connectToDatabase = async () => {
+  const {
+    isPrologueStagingMode,
+    assertPrologueStagingSafety,
+    verifyPrologueStagingDatabase,
+  } = require("../config/prologueStagingIsolation");
+  const stagingMode = isPrologueStagingMode();
+
   try {
+    if (stagingMode) {
+      const safety = assertPrologueStagingSafety();
+      await dbRetryWithBackoff(() => sequelize.authenticate(), {
+        label: "koneksi database staging",
+      });
+      await verifyPrologueStagingDatabase(sequelize);
+      isDbOnline = true;
+      logger.info(
+        `Database Staging Prolog terhubung (${safety.projectId}, dialek=${sequelize.options.dialect}, tanpa sync 35 model).`,
+      );
+      return true;
+    }
+
     // Inisialisasi Supabase SDK Client jika konfigurasi tersedia
     if (hasSupabaseConfig || env.SUPABASE_URL) {
       supabaseManager.initSupabase();
@@ -365,6 +400,12 @@ const connectToDatabase = async () => {
     return true;
   } catch (error) {
     isDbOnline = false;
+    if (stagingMode) {
+      logger.error(
+        `[DB STAGING] Gagal memverifikasi atau menghubungkan database staging prolog: ${error.message}`,
+      );
+      throw error;
+    }
     const dbType = sequelize.options.dialect.toUpperCase();
     logger.error(
       `\n\x1b[41m\x1b[37m 💥 DATABASE ERROR \x1b[0m \x1b[31mKoneksi ${dbType} ditolak atau terputus:\x1b[0m`,
@@ -469,59 +510,73 @@ module.exports.getDbStatus = getDbStatus;
 // ==========================================
 let isReconnecting = false;
 // === SECTION: HEALTH CHECK TIMER ===
-const healthCheckTimer = setInterval(async () => {
-  try {
-    await sequelize.query("SELECT 1");
-    isDbOnline = true;
-  } catch (err) {
-    isDbOnline = false;
-    if (isReconnecting) return;
-    isReconnecting = true;
-    const dbType = sequelize.options.dialect.toUpperCase();
-    logger.error(
-      `\n\x1b[41m\x1b[37m 🚨 DB ALERT \x1b[0m \x1b[31mKONEKSI ${dbType} TERPUTUS!\x1b[0m`,
-    );
-    logger.error(`\x1b[31mDetail Error: ${err.message}\x1b[0m`);
-    logger.error(
-      "\x1b[33m[DB MONITOR] Sistem mencoba melakukan reconnect di latar belakang...\x1b[0m\n",
-    );
+const disableHealthCheckTimer =
+  env.NODE_ENV === "test" || env.STORY_DISABLE_DB_HEALTH_TIMER;
 
-    try {
-      await dbRetryWithBackoff(() => sequelize.authenticate(), {
-        label: "reconnect database",
-        max: DB_RETRY_MAX,
-      });
-      isDbOnline = true;
-      logger.success(
-        `\x1b[42m\x1b[30m ✨ RECONNECTED \x1b[0m \x1b[32mBerhasil terhubung kembali ke database ${dbType}.\x1b[0m`,
-      );
+let healthCheckTimer = disableHealthCheckTimer
+  ? null
+  : setInterval(async () => {
+      try {
+        await sequelize.query("SELECT 1");
+        isDbOnline = true;
+      } catch (err) {
+        isDbOnline = false;
+        if (isReconnecting) return;
+        isReconnecting = true;
+        const dbType = sequelize.options.dialect.toUpperCase();
+        logger.error(
+          `\n\x1b[41m\x1b[37m 🚨 DB ALERT \x1b[0m \x1b[31mKONEKSI ${dbType} TERPUTUS!\x1b[0m`,
+        );
+        logger.error(`\x1b[31mDetail Error: ${err.message}\x1b[0m`);
+        logger.error(
+          "\x1b[33m[DB MONITOR] Sistem mencoba melakukan reconnect di latar belakang...\x1b[0m\n",
+        );
 
-      if (hasMySQLConfig && isPrimaryProcess) {
-        const { syncFallbackToMySQL } = require("./dbMigrator");
-        const syncResult = await syncFallbackToMySQL(sequelize);
-        if (syncResult && syncResult.ok === false) {
-          logger.warn(
-            `\x1b[33m[DB] Sinkronisasi fallback setelah reconnect belum lengkap: ` +
-              `${syncResult.failedTables.length} tabel gagal. ` +
-              `File fallback dipertahankan untuk dicoba lagi.\x1b[0m`,
+        try {
+          await dbRetryWithBackoff(() => sequelize.authenticate(), {
+            label: "reconnect database",
+            max: DB_RETRY_MAX,
+          });
+          isDbOnline = true;
+          logger.success(
+            `\x1b[42m\x1b[30m ✨ RECONNECTED \x1b[0m \x1b[32mBerhasil terhubung kembali ke database ${dbType}.\x1b[0m`,
           );
+
+          const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+          if (hasMySQLConfig && isPrimaryProcess && !isPrologueStagingMode()) {
+            const { syncFallbackToMySQL } = require("./dbMigrator");
+            const syncResult = await syncFallbackToMySQL(sequelize);
+            if (syncResult && syncResult.ok === false) {
+              logger.warn(
+                `\x1b[33m[DB] Sinkronisasi fallback setelah reconnect belum lengkap: ` +
+                  `${syncResult.failedTables.length} tabel gagal. ` +
+                  `File fallback dipertahankan untuk dicoba lagi.\x1b[0m`,
+              );
+            }
+          }
+        } catch (reconnectErr) {
+          isDbOnline = false;
+          logger.error(
+            "\x1b[41m\x1b[37m 💥 FATAL \x1b[0m \x1b[31mGagal reconnect: " +
+              reconnectErr.message +
+              "\x1b[0m",
+          );
+        } finally {
+          isReconnecting = false;
         }
       }
-    } catch (reconnectErr) {
-      isDbOnline = false;
-      logger.error(
-        "\x1b[41m\x1b[37m 💥 FATAL \x1b[0m \x1b[31mGagal reconnect: " +
-          reconnectErr.message +
-          "\x1b[0m",
-      );
-    } finally {
-      isReconnecting = false;
-    }
-  }
-}, 30000);
+    }, 30000);
 
 // Tanpa unref(), interval ini menahan event loop tetap hidup. Akibatnya script
 // singkat seperti `npm run db:migrate` dan test tidak pernah berakhir sendiri.
-if (healthCheckTimer.unref) healthCheckTimer.unref();
+if (healthCheckTimer && healthCheckTimer.unref) healthCheckTimer.unref();
+
+function stopDatabaseHealthCheck() {
+  if (healthCheckTimer) {
+    clearInterval(healthCheckTimer);
+    healthCheckTimer = null;
+  }
+}
 
 module.exports.healthCheckTimer = healthCheckTimer;
+module.exports.stopDatabaseHealthCheck = stopDatabaseHealthCheck;

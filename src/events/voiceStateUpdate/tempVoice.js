@@ -181,27 +181,27 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId("tvc_lock")
             .setLabel("Kunci")
-            .setEmoji("🔒")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("lock")) || { name: "🔒" })
             .setStyle(ButtonStyle.Danger),
           new ButtonBuilder()
             .setCustomId("tvc_unlock")
             .setLabel("Buka")
-            .setEmoji("🔓")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("unlock")) || { name: "🔓" })
             .setStyle(ButtonStyle.Success),
           new ButtonBuilder()
             .setCustomId("tvc_hide")
             .setLabel("Sembunyikan")
-            .setEmoji("👻")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("hide")) || { name: "👻" })
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("tvc_unhide")
             .setLabel("Tampilkan")
-            .setEmoji("👁️")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("unhide")) || { name: "👁️" })
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("tvc_status")
             .setLabel("Status")
-            .setEmoji("💬")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("npc_talk")) || { name: "💬" })
             .setStyle(ButtonStyle.Primary),
         );
 
@@ -209,27 +209,27 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId("tvc_rename")
             .setLabel("Ganti Nama")
-            .setEmoji("✏️")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("rename")) || { name: "✏️" })
             .setStyle(ButtonStyle.Primary),
           new ButtonBuilder()
             .setCustomId("tvc_limit")
             .setLabel("Limit User")
-            .setEmoji("👥")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("limit")) || { name: "👥" })
             .setStyle(ButtonStyle.Primary),
           new ButtonBuilder()
             .setCustomId("tvc_region")
             .setLabel("Region")
-            .setEmoji("🌍")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("naura_lang")) || { name: "🌍" })
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("tvc_stage")
             .setLabel("Stage Mode")
-            .setEmoji("🎙️")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("stage")) || { name: "🎙️" })
             .setStyle(ButtonStyle.Danger),
           new ButtonBuilder()
             .setCustomId("tvc_waiting")
             .setLabel("Waiting Room")
-            .setEmoji("⏳")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("naura_uptime") || "⏳"))
             .setStyle(ButtonStyle.Success),
         );
 
@@ -237,12 +237,12 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId("tvc_save")
             .setLabel("Simpan Sesi")
-            .setEmoji("💾")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("naura_ram")) || { name: "💾" })
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("tvc_move")
             .setLabel("Pindah User")
-            .setEmoji("📲")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("move")) || { name: "📲" })
             .setStyle(ButtonStyle.Primary),
         );
 

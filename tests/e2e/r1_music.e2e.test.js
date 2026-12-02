@@ -8,6 +8,7 @@ const {
   parseTimestampToMs,
   clampSeekPosition,
 } = require("../../plugin/music/helpers/musicShared");
+const ui = require("../../src/config/ui");
 const playbackControls = require("../../plugin/music/subcommands/playbackControls");
 const MusicManager = require("../../src/managers/musicManager");
 
@@ -62,7 +63,7 @@ describe("R1 Music E2E - Tier 1: Feature Coverage", () => {
     assert.equal(formatDuration(45000), "0:45");
     assert.equal(formatDuration(90000), "1:30");
     assert.equal(formatDuration(3665000), "1:01:05");
-    assert.equal(formatDuration(8640000000), "🔴 LIVE");
+    assert.equal(formatDuration(8640000000), `${ui.getEmoji("tier_red_dot")} LIVE`);
   });
 
   it("TC-M1.6: clampSeekPosition restricts seek within [0, trackLength]", () => {

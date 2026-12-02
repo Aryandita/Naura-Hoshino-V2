@@ -101,9 +101,18 @@ function wrapInteractionSafe(interaction) {
     return options;
   }
   const originalReply = interaction.reply?.bind(interaction);
+  const originalDeferReply = interaction.deferReply?.bind(interaction);
   const originalUpdate = interaction.update?.bind(interaction);
   const originalEditReply = interaction.editReply?.bind(interaction);
   const originalFollowUp = interaction.followUp?.bind(interaction);
+  if (originalDeferReply) {
+    interaction.deferReply = async function (options) {
+      if (this.deferred || this.replied) {
+        return undefined;
+      }
+      return await originalDeferReply(options);
+    };
+  }
   if (originalReply) {
     interaction.reply = async function (options) {
       options = ensureComponentsV2Flags(options);

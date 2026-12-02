@@ -17,10 +17,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test --test-timeout=60000 --test-concurrency=true \"src/**/*.test.js\" \"dashboard/**/*.test.js\" \"plugin/**/*.test.js\" \"test/**/*.test.js\" \"tests/**/*.test.js\"",
-    "test:quick": "node --test --test-timeout=10000 --test-concurrency=true \"src/**/*.test.js\" \"dashboard/**/*.test.js\"",
-    "test:fast": "node --test --test-timeout=10000 --test-concurrency=true \"src/**/*.test.js\" \"dashboard/**/*.test.js\" \"plugin/**/*.test.js\" --test-name-pattern=\"^(?!.*(WorldEventNarrator|duplexVoiceAgent|aiEnsembleRouter.*User Chat|adventureDigest)).*$\"",
-    "test:slow": "node --test --test-timeout=120000 \"test/worldEventNarrator.test.js\" \"test/adventureDigest.test.js\" \"src/ai/duplexVoiceAgent.test.js\" \"src/ai/aiEnsembleRouter.test.js\"",
+    "test": "node scripts/run-isolated-tests.js --all",
+    "test:quick": "node scripts/run-isolated-tests.js --test-timeout=10000 \"src/**/*.test.js\" \"dashboard/**/*.test.js\"",
+    "test:fast": "node scripts/run-isolated-tests.js --test-timeout=10000 --test-name-pattern=\"^(?!.*(WorldEventNarrator|duplexVoiceAgent|aiEnsembleRouter.*User Chat|adventureDigest)).*$\" \"src/**/*.test.js\" \"dashboard/**/*.test.js\" \"plugin/**/*.test.js\"",
+    "test:slow": "node scripts/run-isolated-tests.js --test-timeout=120000 \"test/worldEventNarrator.test.js\" \"test/adventureDigest.test.js\" \"src/ai/duplexVoiceAgent.test.js\" \"src/ai/aiEnsembleRouter.test.js\"",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
@@ -35,8 +35,6 @@
     "dashboard:dev": "npm run build:css && vite --config dashboard/vite.config.mjs dashboard",
     "dashboard:build": "node scripts/build-dashboard.js",
     "dashboard:preview": "vite preview --config dashboard/vite.config.mjs dashboard",
-    "android:sync": "node scripts/sync-android-assets.js",
-    "android:build": "node scripts/build-apk.js",
     "locales:check": "node scripts/validate-locales.js",
     "locales:check:strict": "node scripts/validate-locales.js --strict",
     "test:requires": "node scripts/check-requires.js",
@@ -76,7 +74,7 @@
   "author": "Aryandita",
   "license": "ISC",
   "dependencies": {
-    "@discordjs/voice": "^0.18.0",
+    "@discordjs/voice": "^0.19.2",
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@google/genai": "^1.46.0",
     "@iamtraction/google-translate": "^2.0.1",
@@ -91,7 +89,7 @@
     "axios": "^1.8.2",
     "chart.js": "^4.4.7",
     "cors": "^2.8.6",
-    "discord-html-transcripts": "3.2.0",
+    "discord-html-transcripts": "^3.2.0",
     "discord-hybrid-sharding": "^3.0.1",
     "discord.js": "^14.26.4",
     "express": "^5.2.1",
@@ -102,9 +100,10 @@
     "google-tts-api": "^2.0.2",
     "googlethis": "^1.8.0",
     "helmet": "^8.3.0",
+    "ipaddr.js": "2.3.0",
     "lyrics-finder": "^21.7.0",
     "mcstatus": "^1.0.1",
-    "mongoose": "^9.9.3",
+    "mongoose": "9.11.4",
     "ms": "^2.1.3",
     "msedge-tts": "^1.1.0",
     "node_extra_ca_certs_mozilla_bundle": "^1.0.6",
@@ -114,7 +113,7 @@
     "opusscript": "^0.1.1",
     "parse-duration": "^2.1.6",
     "passport": "^0.7.0",
-    "passport-discord": "^0.1.4",
+    "passport-oauth2": "^1.8.0",
     "pg": "^8.23.0",
     "pg-hstore": "^2.3.4",
     "poru": "^5.3.0",
@@ -123,13 +122,15 @@
     "sequelize": "^6.37.8",
     "socket.io": "^4.8.3",
     "spotify-url-info": "^3.3.0",
+    "sqlite3": "^6.0.1",
     "tailwindcss": "^4.3.3",
     "three": "^0.177.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "~1.62.1",
     "@vitejs/plugin-legacy": "^6.1.1",
-    "eslint": "^10.4.1",
+    "eslint": "^10.15.0",
     "prettier": "^3.8.3",
     "vite": "^6.4.5"
   },
@@ -141,7 +142,9 @@
     "esbuild@0.25.12": true,
     "ffmpeg-static@5.3.0": true,
     "node_extra_ca_certs_mozilla_bundle@1.0.7": true,
-    "protobufjs@7.6.6": true
+    "protobufjs@7.6.6": true,
+    "sqlite3@6.0.1": true,
+    "tesseract.js@7.0.0": false
   },
   "overrides": {
     "axios": "^1.8.2",
@@ -160,13 +163,13 @@
     "@iamtraction/google-translate": {
       "undici": "^6.29.1"
     },
-    "discord-html-transcripts": {
-      "undici": "^6.29.1"
-    },
     "tar": "^7.5.22",
     "@tootallnate/once": "^2.0.1",
     "sequelize": {
       "uuid": "^11.1.1"
+    },
+    "discord-html-transcripts": {
+      "undici": "^6.29.1"
     }
   }
 }

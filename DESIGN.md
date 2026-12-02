@@ -1,11 +1,44 @@
 ---
 version: 2.5.0-naura-os
 name: Naura Hoshino OS
-description: Antarmuka sistem kontrol Naura OS v2.5.0 dengan arsitektur 3-Pillar Theme Ecosystem (Ekskul, Dunia Adisha, Studio Kontrol OSIS), navigasi 3-Pillar Dock Switcher, dan interaksi 3D Tactile Micro-Tilt Anti-Slop.
+description: Antarmuka sistem kontrol Naura OS v2.5.0 dengan arsitektur Bot Console Dual-Theme (Mode Terang & Mode Malam dari referensi /overview) serta dukungan sub-tema 3-Pillar (Ekskul, Dunia Adisha, Studio Kontrol OSIS) dan Components V2.
 brand:
   identity-color: "#FFC0CB"
-  ui-color: "#F472B6"
-  live-color: "#22D3EE"
+  ui-color: "#E8368F"
+  live-color: "#0F9D76"
+consoleThemes:
+  light:
+    name: "Mode Terang (Editorial Rose-Tinted)"
+    canvas: "#f7f4f8"
+    surface: "#ffffff"
+    surfaceSoft: "#fbf8fc"
+    border: "#ece4ef"
+    borderStrong: "#dbd0e0"
+    ink: "#1c1620"
+    inkSoft: "#6b6172"
+    inkFaint: "#9a91a3"
+    primary: "#e8368f"
+    primaryStrong: "#c11d72"
+    violet: "#8b5cf6"
+    success: "#0f9d76"
+    warning: "#b7791f"
+    danger: "#d93a5c"
+  dark:
+    name: "Mode Malam (Midnight Plum)"
+    canvas: "#110d14"
+    surface: "#1a1420"
+    surfaceSoft: "#221a2a"
+    border: "#31253c"
+    borderStrong: "#463655"
+    ink: "#f7f3fa"
+    inkSoft: "#c0b3cc"
+    inkFaint: "#8e7f9c"
+    primary: "#f0489c"
+    primaryStrong: "#ff79bd"
+    violet: "#a78bfa"
+    success: "#34d399"
+    warning: "#fbbf24"
+    danger: "#fb7185"
 pillars:
   naura:
     name: "Senja Ruang Ekskul"
@@ -87,6 +120,17 @@ colors:
   premium-friends: "#A855F7"
   premium-vip: "#FFD700"
 typography:
+  console-display:
+    fontFamily: "'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif"
+    fontSize: 32px
+    fontWeight: 800
+    lineHeight: 1.15
+    letterSpacing: -0.035em
+  console-body:
+    fontFamily: "'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.5
   display-xl:
     fontFamily: "'Orbitron', sans-serif"
     fontSize: 48px

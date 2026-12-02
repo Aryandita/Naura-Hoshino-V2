@@ -7,7 +7,27 @@ const path = require("node:path");
 const os = require("node:os");
 
 const env = require("../src/config/env");
-const { lavalinkClusterManager } = require("../src/managers/lavalinkClusterManager");
+const originalCwd = process.cwd();
+const originalCookiePath = env.YOUTUBE_COOKIE_PATH;
+const fixtureDir = fs.mkdtempSync(
+  path.join(os.tmpdir(), "naura_audio_cookie_"),
+);
+test.before(() => {
+  process.chdir(fixtureDir);
+  env.YOUTUBE_COOKIE_PATH = "cookies.txt";
+  fs.writeFileSync(
+    path.join(fixtureDir, "cookies.txt"),
+    "# Netscape HTTP Cookie File\n",
+  );
+});
+test.after(() => {
+  env.YOUTUBE_COOKIE_PATH = originalCookiePath;
+  process.chdir(originalCwd);
+  fs.rmSync(fixtureDir, { recursive: true, force: true });
+});
+const {
+  lavalinkClusterManager,
+} = require("../src/managers/lavalinkClusterManager");
 const { MusicManager } = require("../src/managers/musicManager");
 const {
   resolveCookiePath,
@@ -33,12 +53,20 @@ test("CHALLENGE 1: getYoutubeCookieConfig with valid default cookies.txt", (t) =
     assert.ok(typeof config.path === "string", "Path harus berupa string");
     assert.ok(path.isAbsolute(config.path), "Path harus berupa path absolut");
     assert.equal(config.filename, "cookies.txt", "Filename harus cookies.txt");
-    assert.ok(fs.existsSync(config.path), "Path berkas harus benar-benar ada di disk");
-    assert.ok(fs.statSync(config.path).isFile(), "Path berkas harus berupa berkas reguler");
+    assert.ok(
+      fs.existsSync(config.path),
+      "Path berkas harus benar-benar ada di disk",
+    );
+    assert.ok(
+      fs.statSync(config.path).isFile(),
+      "Path berkas harus berupa berkas reguler",
+    );
   } finally {
     env.YOUTUBE_COOKIE_PATH = orig;
     if (created && fs.existsSync(cookiePath)) {
-      try { fs.unlinkSync(cookiePath); } catch (_) {}
+      try {
+        fs.unlinkSync(cookiePath);
+      } catch (_) {}
     }
   }
 });
@@ -50,9 +78,21 @@ test("CHALLENGE 2: getYoutubeCookieConfig with non-existent cookie file path", (
     const config = lavalinkClusterManager.getYoutubeCookieConfig();
 
     assert.ok(config, "Config harus berupa objek");
-    assert.equal(config.exists, false, "exists harus false untuk berkas fiktif");
-    assert.equal(config.path, null, "path harus null saat berkas tidak ditemukan");
-    assert.equal(config.filename, null, "filename harus null saat berkas tidak ditemukan");
+    assert.equal(
+      config.exists,
+      false,
+      "exists harus false untuk berkas fiktif",
+    );
+    assert.equal(
+      config.path,
+      null,
+      "path harus null saat berkas tidak ditemukan",
+    );
+    assert.equal(
+      config.filename,
+      null,
+      "filename harus null saat berkas tidak ditemukan",
+    );
   } finally {
     env.YOUTUBE_COOKIE_PATH = orig;
   }
@@ -61,7 +101,10 @@ test("CHALLENGE 2: getYoutubeCookieConfig with non-existent cookie file path", (
 test("CHALLENGE 3: getYoutubeCookieConfig with custom YOUTUBE_COOKIE_PATH (relative and absolute)", () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura_cookie_test_"));
   const tempCookieFile = path.join(tempDir, "custom_secret_cookies.txt");
-  fs.writeFileSync(tempCookieFile, "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t2147483647\tTEST_KEY\tTEST_VAL\n");
+  fs.writeFileSync(
+    tempCookieFile,
+    "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t2147483647\tTEST_KEY\tTEST_VAL\n",
+  );
 
   const orig = env.YOUTUBE_COOKIE_PATH;
   try {
@@ -69,9 +112,21 @@ test("CHALLENGE 3: getYoutubeCookieConfig with custom YOUTUBE_COOKIE_PATH (relat
     env.YOUTUBE_COOKIE_PATH = tempCookieFile;
     const configAbs = lavalinkClusterManager.getYoutubeCookieConfig();
 
-    assert.equal(configAbs.exists, true, "Harus mendeteksi berkas kustom via path absolut");
-    assert.equal(configAbs.path, tempCookieFile, "Path harus sesuai dengan berkas kustom");
-    assert.equal(configAbs.filename, "custom_secret_cookies.txt", "Filename harus sesuai nama berkas kustom");
+    assert.equal(
+      configAbs.exists,
+      true,
+      "Harus mendeteksi berkas kustom via path absolut",
+    );
+    assert.equal(
+      configAbs.path,
+      tempCookieFile,
+      "Path harus sesuai dengan berkas kustom",
+    );
+    assert.equal(
+      configAbs.filename,
+      "custom_secret_cookies.txt",
+      "Filename harus sesuai nama berkas kustom",
+    );
 
     // 3B: Relative path within workspace
     const workspaceRelPath = "test_custom_workspace_cookie.txt";
@@ -82,9 +137,21 @@ test("CHALLENGE 3: getYoutubeCookieConfig with custom YOUTUBE_COOKIE_PATH (relat
       env.YOUTUBE_COOKIE_PATH = workspaceRelPath;
       const configRel = lavalinkClusterManager.getYoutubeCookieConfig();
 
-      assert.equal(configRel.exists, true, "Harus mendeteksi berkas kustom via path relatif");
-      assert.equal(configRel.path, absWorkspacePath, "Path harus ter-resolve ke root workspace");
-      assert.equal(configRel.filename, workspaceRelPath, "Filename harus sesuai nama berkas relatif");
+      assert.equal(
+        configRel.exists,
+        true,
+        "Harus mendeteksi berkas kustom via path relatif",
+      );
+      assert.equal(
+        configRel.path,
+        absWorkspacePath,
+        "Path harus ter-resolve ke root workspace",
+      );
+      assert.equal(
+        configRel.filename,
+        workspaceRelPath,
+        "Filename harus sesuai nama berkas relatif",
+      );
     } finally {
       if (fs.existsSync(absWorkspacePath)) {
         fs.unlinkSync(absWorkspacePath);
@@ -106,9 +173,21 @@ test("CHALLENGE 4: getYoutubeCookieConfig with directory path instead of file", 
     const config = lavalinkClusterManager.getYoutubeCookieConfig();
 
     assert.ok(config, "Config harus dikembalikan");
-    assert.equal(config.exists, false, "Direktori tidak boleh dianggap sebagai berkas cookie valid");
-    assert.equal(config.path, null, "path harus null bila target adalah direktori");
-    assert.equal(config.filename, null, "filename harus null bila target adalah direktori");
+    assert.equal(
+      config.exists,
+      false,
+      "Direktori tidak boleh dianggap sebagai berkas cookie valid",
+    );
+    assert.equal(
+      config.path,
+      null,
+      "path harus null bila target adalah direktori",
+    );
+    assert.equal(
+      config.filename,
+      null,
+      "filename harus null bila target adalah direktori",
+    );
   } finally {
     env.YOUTUBE_COOKIE_PATH = orig;
   }
@@ -121,7 +200,10 @@ test("CHALLENGE 5: getYoutubeCookieConfig with invalid/corrupt path (exception h
     env.YOUTUBE_COOKIE_PATH = "\0illegal_byte_path.txt";
     const config = lavalinkClusterManager.getYoutubeCookieConfig();
 
-    assert.ok(config, "getYoutubeCookieConfig tidak boleh crash jika filesystem throw");
+    assert.ok(
+      config,
+      "getYoutubeCookieConfig tidak boleh crash jika filesystem throw",
+    );
     assert.equal(config.exists, false);
     assert.equal(config.path, null);
     assert.equal(config.filename, null);
@@ -137,7 +219,11 @@ test("CHALLENGE 6: getYoutubeCookieConfig with empty string falls back to defaul
     const config = lavalinkClusterManager.getYoutubeCookieConfig();
 
     assert.ok(config);
-    assert.equal(config.exists, true, "Fallback harus mengarah ke cookies.txt yang ada");
+    assert.equal(
+      config.exists,
+      true,
+      "Fallback harus mengarah ke cookies.txt yang ada",
+    );
     assert.equal(config.filename, "cookies.txt");
   } finally {
     env.YOUTUBE_COOKIE_PATH = orig;
@@ -176,7 +262,10 @@ test("CHALLENGE 8: musicManager.buildNodes attaches .cookieConfig to 100% of nod
 
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
-      assert.ok(node.cookieConfig, `Node ke-${i} (${node.name}) wajib memiliki properti cookieConfig`);
+      assert.ok(
+        node.cookieConfig,
+        `Node ke-${i} (${node.name}) wajib memiliki properti cookieConfig`,
+      );
       assert.equal(
         node.cookieConfig.exists,
         true,
@@ -188,7 +277,8 @@ test("CHALLENGE 8: musicManager.buildNodes attaches .cookieConfig to 100% of nod
         `Node ke-${i} cookieConfig.filename harus cookies.txt`,
       );
       assert.ok(
-        typeof node.cookieConfig.path === "string" && path.isAbsolute(node.cookieConfig.path),
+        typeof node.cookieConfig.path === "string" &&
+          path.isAbsolute(node.cookieConfig.path),
         `Node ke-${i} cookieConfig.path harus berupa path absolut`,
       );
     }
@@ -207,10 +297,25 @@ test("CHALLENGE 9: musicManager.buildNodes propagates missing cookie status to a
 
     assert.ok(Array.isArray(nodes) && nodes.length > 0);
     for (const node of nodes) {
-      assert.ok(node.cookieConfig, `Node ${node.name} harus tetap memiliki objek cookieConfig`);
-      assert.equal(node.cookieConfig.exists, false, `Node ${node.name} exists harus false`);
-      assert.equal(node.cookieConfig.path, null, `Node ${node.name} path harus null`);
-      assert.equal(node.cookieConfig.filename, null, `Node ${node.name} filename harus null`);
+      assert.ok(
+        node.cookieConfig,
+        `Node ${node.name} harus tetap memiliki objek cookieConfig`,
+      );
+      assert.equal(
+        node.cookieConfig.exists,
+        false,
+        `Node ${node.name} exists harus false`,
+      );
+      assert.equal(
+        node.cookieConfig.path,
+        null,
+        `Node ${node.name} path harus null`,
+      );
+      assert.equal(
+        node.cookieConfig.filename,
+        null,
+        `Node ${node.name} filename harus null`,
+      );
     }
   } finally {
     env.YOUTUBE_COOKIE_PATH = origCookie;
@@ -224,21 +329,40 @@ test("CHALLENGE 10: musicManager.buildNodes attaches cookieConfig across all nod
   try {
     // Strategy A: JSON Array
     env.LAVA_NODES = JSON.stringify([
-      { name: "JsonNode1", host: "10.0.0.1", port: 2333, password: "p1", secure: false },
-      { name: "JsonNode2", host: "10.0.0.2", port: 2333, password: "p2", secure: true },
+      {
+        name: "JsonNode1",
+        host: "10.0.0.1",
+        port: 2333,
+        password: "p1",
+        secure: false,
+      },
+      {
+        name: "JsonNode2",
+        host: "10.0.0.2",
+        port: 2333,
+        password: "p2",
+        secure: true,
+      },
     ]);
     const jsonNodes = musicManager.buildNodes();
     assert.ok(jsonNodes.some((n) => n.name === "JsonNode1"));
     for (const n of jsonNodes) {
-      assert.ok(n.cookieConfig, `Strategy JSON: Node ${n.name} harus memiliki cookieConfig`);
+      assert.ok(
+        n.cookieConfig,
+        `Strategy JSON: Node ${n.name} harus memiliki cookieConfig`,
+      );
     }
 
     // Strategy B: Comma-Separated
-    env.LAVA_NODES = "CsvNode1@10.0.0.3:2333:p3:false,CsvNode2@10.0.0.4:2333:p4:true";
+    env.LAVA_NODES =
+      "CsvNode1@10.0.0.3:2333:p3:false,CsvNode2@10.0.0.4:2333:p4:true";
     const csvNodes = musicManager.buildNodes();
     assert.ok(csvNodes.some((n) => n.name === "CsvNode1"));
     for (const n of csvNodes) {
-      assert.ok(n.cookieConfig, `Strategy CSV: Node ${n.name} harus memiliki cookieConfig`);
+      assert.ok(
+        n.cookieConfig,
+        `Strategy CSV: Node ${n.name} harus memiliki cookieConfig`,
+      );
     }
 
     // Strategy C: Empty / Fallback pool
@@ -246,7 +370,10 @@ test("CHALLENGE 10: musicManager.buildNodes attaches cookieConfig across all nod
     const fallbackNodes = musicManager.buildNodes();
     assert.ok(fallbackNodes.length > 0);
     for (const n of fallbackNodes) {
-      assert.ok(n.cookieConfig, `Strategy Fallback: Node ${n.name} harus memiliki cookieConfig`);
+      assert.ok(
+        n.cookieConfig,
+        `Strategy Fallback: Node ${n.name} harus memiliki cookieConfig`,
+      );
     }
   } finally {
     env.LAVA_NODES = origLavaNodes;
@@ -321,7 +448,11 @@ test("CHALLENGE 11: Security Audit - Zero credential or cookie token leakage in 
     const resolved = resolveCookiePath();
     assert.equal(resolved, tempCookieFile);
 
-    const args = buildYtdlpArgs("https://www.youtube.com/watch?v=leak_test", "out.mp4", resolved);
+    const args = buildYtdlpArgs(
+      "https://www.youtube.com/watch?v=leak_test",
+      "out.mp4",
+      resolved,
+    );
     assert.ok(args.includes("--cookies"));
 
     // 4. TryYtdlp with mock execution

@@ -76,7 +76,7 @@ module.exports = {
   async execute(interaction) {
     if (!interaction.guild) {
       return interaction.reply({
-        content: "❌ Command ini hanya dapat digunakan di server Discord.",
+        content: `${ui.getEmoji("ui_cross")} Command ini hanya dapat digunakan di server Discord.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -104,16 +104,16 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#C084FC",
         authorName: "🤖 AI Multi-Persona Studio",
-        title: `${ui.getEmoji("ai_sparkle") || "✨"} Persona Baru Terdaftar: ${persona.name}`,
+        title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Persona Baru Terdaftar: ${persona.name}`,
         description: [
           `Sub-persona AI berhasil diaktifkan untuk server ini!`,
           ``,
-          `🎭 **Gaya Bicara:** \`${persona.voiceTone}\``,
-          `📍 **Channel Khusus:** ${persona.channelId ? `<#${persona.channelId}>` : "*Berlaku di seluruh server*"}`,
-          `📜 **Instruksi Karakter:**`,
+          `${ui.getEmoji("ui_mask")} **Gaya Bicara:** \`${persona.voiceTone}\``,
+          `${ui.getEmoji("ui_location")} **Channel Khusus:** ${persona.channelId ? `<#${persona.channelId}>` : "*Berlaku di seluruh server*"}`,
+          `${ui.getEmoji("rpg_scroll")} **Instruksi Karakter:**`,
           `> *"${persona.systemPrompt}"*`,
           ``,
-          `-# 💡 *Gunakan \`/persona chat pesan:<teks>\` untuk mulai mengobrol!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Gunakan \`/persona chat pesan:<teks>\` untuk mulai mengobrol!*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });

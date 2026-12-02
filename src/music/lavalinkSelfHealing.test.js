@@ -3,6 +3,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { LavalinkClusterManager } = require("../managers/lavalinkClusterManager");
+const {
+  CircuitBreakerManager,
+  CB_STATE,
+  extractHttpStatusCode,
+  isUpstreamGatewayError,
+} = require("../managers/lavalink/circuitBreaker");
+const MusicManager = require("./../managers/musicManager");
 
 test("LavalinkClusterManager - calculatePacketDropRate Math", () => {
   const manager = new LavalinkClusterManager();
@@ -139,4 +146,69 @@ test("LavalinkClusterManager - evaluateShardHealth Predictive Autoscaler", () =>
   const downRes = manager.evaluateShardHealth(downShards);
   assert.equal(downRes.healthy, false);
   assert.equal(downRes.disconnectedShards, 1);
+});
+
+test("CircuitBreaker & LavalinkClusterManager - Segera Karantina Error HTTP 502 / Gateway", () => {
+  assert.equal(
+    extractHttpStatusCode(new Error("Unexpected server response: 502")),
+    502,
+  );
+  assert.equal(
+    isUpstreamGatewayError(new Error("Unexpected server response: 502")),
+    true,
+  );
+  assert.equal(
+    isUpstreamGatewayError("<html><title>502 Bad Gateway</title></html>"),
+    true,
+  );
+  assert.equal(isUpstreamGatewayError(new Error("Track blocked")), false);
+
+  const breaker = new CircuitBreakerManager();
+  breaker.quarantineNode("Test-502-Node", "HTTP 502", 60000);
+  assert.equal(breaker.isNodeQuarantined("Test-502-Node"), true);
+  assert.equal(breaker.getState("Test-502-Node").state, CB_STATE.OPEN);
+
+  const cluster = new LavalinkClusterManager();
+  cluster.nodeTiers.set("Millohost Public Node", 3);
+  cluster.recordNodeError(
+    "Millohost Public Node",
+    new Error("Unexpected server response: 502"),
+  );
+  assert.equal(cluster.isNodeQuarantined("Millohost Public Node"), true);
+  const state = cluster.circuitBreaker.getState("Millohost Public Node");
+  assert.equal(state.state, CB_STATE.OPEN);
+});
+
+test("MusicManager - Guard Node Menormalkan HTML 502 REST dan Mencegah Crash Reconnect Overflow", async () => {
+  const manager = new MusicManager(null);
+  let reconnectCalled = 0;
+
+  const mockNode = {
+    name: "Serenetia Public Node",
+    options: { name: "Serenetia Public Node" },
+    attempt: 6,
+    reconnectTries: 5,
+    isDestroyed: false,
+    rest: {
+      async get() {
+        return "<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head></html>";
+      },
+    },
+    async reconnect() {
+      reconnectCalled += 1;
+      throw new Error("Should not call unsafe reconnect past reconnectTries");
+    },
+  };
+
+  manager._guardPoruNode(mockNode, { nodes: new Map() });
+
+  const loadRes = await mockNode.rest.get("/v4/loadtracks?identifier=test");
+  assert.equal(loadRes.loadType, "error");
+  assert.equal(loadRes.data.cause, "UPSTREAM_HTTP_GATEWAY");
+
+  const infoRes = await mockNode.rest.get("/v4/info");
+  assert.equal(infoRes, null);
+
+  await assert.doesNotReject(() => mockNode.reconnect());
+  assert.equal(reconnectCalled, 0);
 });

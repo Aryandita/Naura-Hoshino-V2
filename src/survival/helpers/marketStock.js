@@ -6,10 +6,10 @@
 // Seluruh transaksi sekarang lewat modul ini supaya kejadian itu tidak terulang.
 
 const cacheManager = require("../../managers/cacheManager");
-const UserSurvival = require("../../models/UserSurvival");
 const items = require("../data/items");
 const currencyHelper = require("../engines/currency");
 const { sellMultiplier } = require("./specialEffects");
+const { getDifficultyConfig } = require("./difficultyHelper");
 const {
   safeParseInventory,
   addOrStackItem,
@@ -134,37 +134,53 @@ function decode(value) {
 /** Jual barang dari tas. Uangnya benar-benar masuk ke dompet kali ini. */
 async function sell(userId, itemId, sellAll) {
   const profile = await cacheManager.getUserProfile(userId);
-  const survival = await UserSurvival.findOne({ where: { userId } });
+  const survival = await cacheManager.getUserSurvival(userId);
   if (!profile || !survival) return { ok: false, reason: "no_profile" };
 
   const item = findItem(itemId);
   if (!item) return { ok: false, reason: "unknown_item" };
 
-  const inventory = safeParseInventory(profile.inventory);
-  const kept = [];
-  let owned = 0;
-
-  inventory.forEach((entry) => {
-    if (entry && entry.id === itemId) owned += Number(entry.amount) || 1;
-    else kept.push(entry);
-  });
-
-  if (owned <= 0) return { ok: false, reason: "not_owned" };
-
   const multiplier = sellMultiplier(survival);
   const unitPrice = Math.floor(baseSellPrice(item) * multiplier);
   if (unitPrice <= 0) return { ok: false, reason: "worthless" };
 
-  const qty = sellAll ? owned : 1;
-  const earned = unitPrice * qty;
-  const left = owned - qty;
+  let qty = 0;
+  let earned = 0;
+  let left = 0;
+  let notOwned = false;
 
-  const nextInv =
-    left > 0
-      ? addOrStackItem(kept, { id: itemId, name: item.name, amount: left })
-      : kept;
+  const mutation = await cacheManager.mutateUserProfileJson(
+    userId,
+    "inventory",
+    (curInv) => {
+      const inventory = safeParseInventory(curInv);
+      const kept = [];
+      let owned = 0;
 
-  await cacheManager.mutateUserProfileJson(userId, "inventory", () => nextInv);
+      inventory.forEach((entry) => {
+        if (entry && entry.id === itemId) owned += Number(entry.amount) || 1;
+        else kept.push(entry);
+      });
+
+      if (owned <= 0) {
+        notOwned = true;
+        return inventory;
+      }
+
+      qty = sellAll ? owned : 1;
+      earned = unitPrice * qty;
+      left = owned - qty;
+
+      return left > 0
+        ? addOrStackItem(kept, { id: itemId, name: item.name, amount: left })
+        : kept;
+    },
+  );
+
+  if (!mutation || !mutation.ok)
+    return { ok: false, reason: "inventory_unconfirmed" };
+  if (notOwned) return { ok: false, reason: "not_owned" };
+
   const balance = await currencyHelper.reward(
     FRAGMENT,
     { survival, profile },
@@ -186,9 +202,25 @@ async function sell(userId, itemId, sellAll) {
 /** Beli barang dari pasar, termasuk gudang tua dan sepeda. */
 async function buy(userId, itemId, price) {
   const profile = await cacheManager.getUserProfile(userId);
-  const survival = await UserSurvival.findOne({ where: { userId } });
+  const survival = await cacheManager.getUserSurvival(userId);
   if (!profile || !survival) return { ok: false, reason: "no_profile" };
 
+  const difficulty = getDifficultyConfig(
+    survival.rpg_state?.difficulty || "Normal",
+  );
+  const matches = Object.keys(CATEGORIES)
+    .flatMap((category) => poolFor(category, difficulty))
+    .filter((entry) => entry.id === itemId);
+  if (matches.length !== 1) return { ok: false, reason: "invalid_item" };
+  const catalogPrice = matches[0].finalPrice;
+  if (
+    !Number.isSafeInteger(catalogPrice) ||
+    catalogPrice < 1 ||
+    !Number.isSafeInteger(price) ||
+    price !== catalogPrice
+  ) {
+    return { ok: false, reason: "price_changed" };
+  }
   const holders = { survival, profile };
   const balanceBefore = currencyHelper.balanceOf(FRAGMENT, holders);
   if (balanceBefore < price) {
@@ -208,25 +240,24 @@ async function buy(userId, itemId, price) {
     };
 
   if (itemId === "prop_gudang") {
-    survival.propertyId = "gudang";
-    await survival.save({ fields: ["propertyId"] });
+    await cacheManager.updateUserSurvival(userId, { propertyId: "gudang" });
     return { ok: true, itemName: "Gudang Tua", price, balance };
   }
 
   if (itemId === "veh_bicycle") {
-    survival.vehicle = "bicycle";
-    await survival.save({ fields: ["vehicle"] });
+    await cacheManager.updateUserSurvival(userId, { vehicle: "bicycle" });
     return { ok: true, itemName: "Sepeda Kayuh", price, balance };
   }
 
   const item = findItem(itemId);
   const itemName = item ? item.name : itemId;
-  const nextInv = addOrStackItem(safeParseInventory(profile.inventory), {
-    id: itemId,
-    name: itemName,
-    amount: 1,
-  });
-  await cacheManager.mutateUserProfileJson(userId, "inventory", () => nextInv);
+  await cacheManager.mutateUserProfileJson(userId, "inventory", (curInv) =>
+    addOrStackItem(safeParseInventory(curInv), {
+      id: itemId,
+      name: itemName,
+      amount: 1,
+    }),
+  );
 
   return { ok: true, itemName, price, balance };
 }

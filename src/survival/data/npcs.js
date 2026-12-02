@@ -28,7 +28,7 @@ module.exports = {
     type: "romansa", // ❤️ Bisa dinikahi
     personality:
       "Polos, pekerja keras, sangat menyukai tanaman dan bunga, sedikit pemalu saat dipuji.",
-    image: "ningsih.jpeg",
+    image: "ningsih_profile_v2.png",
   },
   bidan_sari: {
     id: "bidan_sari",
@@ -108,7 +108,7 @@ module.exports = {
     type: "teman",
     personality:
       "Gahar, pendiam, penuh bekas luka, sangat serius dan menghormati kekuatan sejati.",
-    image: "gatot.jpeg",
+    image: "gatot_profile_v2.png",
   },
   budi: {
     id: "budi",
@@ -345,7 +345,7 @@ module.exports = {
     type: "teman",
     personality:
       "Misterius, tenang bagai malam gurun, penjaga sejarah Altar Astral Kuno.",
-    image: "ki_ageng_joyo.png",
+    image: null,
   },
   elsa_frost: {
     id: "elsa_frost",
@@ -355,7 +355,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Anggun, tenang, memiliki mata sebiru gletser purba dan ahli menenun kristal es abadi.",
-    image: "ningsih.jpeg",
+    image: null,
   },
   boris_es: {
     id: "boris_es",
@@ -365,7 +365,8 @@ module.exports = {
     type: "teman",
     personality:
       "Berbadan tegap, berjaket bulu tebal, tangguh menghadapi badai salju dan ahli melacak jejak hewan kutub.",
-    image: "penambang2.jpeg",
+    image: null,
+    portraitStoryId: "boris",
   },
   fatimah_salju: {
     id: "fatimah_salju",
@@ -375,7 +376,8 @@ module.exports = {
     type: "romansa",
     personality:
       "Ramah, murah senyum, putri Syeikh Malik yang mengelola kedai perapian hangat bagi para pengelana.",
-    image: "laras.jpeg",
+    image: null,
+    portraitStoryId: "fatimah",
   },
   pandai_es_tarek: {
     id: "pandai_es_tarek",
@@ -385,7 +387,8 @@ module.exports = {
     type: "teman",
     personality:
       "Fokus, pendiam, memiliki teknik rahasia menempa senjata dari bijih es beku tanpa melelehkannya.",
-    image: "bagas.jpeg",
+    image: null,
+    portraitStoryId: "tarek",
   },
   lama_norbu: {
     id: "lama_norbu",
@@ -395,7 +398,7 @@ module.exports = {
     type: "teman",
     personality:
       "Bijaksana, berbicara perlahan penuh perenungan, memahami siklus badai es dan aliran energi gunung.",
-    image: "ki_prawiro.jpeg",
+    image: null,
   },
 
   // === HUTAN DHA MHAI (Barat Laut) ===
@@ -407,7 +410,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Lincah, waspada, menyatu dengan alam kanopi dan mahir membidik sasaran dengan busur akar kayu.",
-    image: "tari.jpeg",
+    image: null,
   },
   pak_wojo: {
     id: "pak_wojo",
@@ -417,7 +420,7 @@ module.exports = {
     type: "teman",
     personality:
       "Berpengalaman puluhan tahun, mengenali setiap suara dahan ranting dan bau jejak monster di Hutan Dha Mhai.",
-    image: "mang_ujang.jpeg",
+    image: null,
   },
   kakek_danu: {
     id: "kakek_danu",
@@ -427,7 +430,7 @@ module.exports = {
     type: "teman",
     personality:
       "Pekerja ulet yang sabar, hafal lokasi pohon-pohon tertua penghasil resin damar purba bernilai tinggi.",
-    image: "ki_ageng_joyo.png",
+    image: null,
   },
   embun_puri: {
     id: "embun_puri",
@@ -437,17 +440,17 @@ module.exports = {
     type: "romansa",
     personality:
       "Lembut, penuh rasa ingin tahu, menghabiskan hari meneliti jamur spora ungu dan khasiat tanaman langka.",
-    image: "bidan_sari.jpeg",
+    image: null,
   },
   raden_bram: {
     id: "raden_bram",
-    name: "Raden Bram",
+    name: "Bram",
     title: "Ksatria Pengelana Rimba",
     location: "dha_mhai",
     type: "teman",
     personality:
       "Ksatria bertapa yang melindungi peziarah dari ancaman monster buas di jalur hutan barat laut.",
-    image: "gatot.jpeg",
+    image: null,
   },
 
   // === DESA LAUH THAN (Pesisir Selatan & Dermaga Bawah Laut) ===
@@ -459,7 +462,7 @@ module.exports = {
     type: "teman",
     personality:
       "Tegas, berwibawa, navigator ulung yang memimpin armada kapal layar dan perintis ekspedisi bawah laut.",
-    image: "mang_ujang.jpeg",
+    image: null,
   },
   nyai_bahari: {
     id: "nyai_bahari",
@@ -469,7 +472,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Anggun berkharisma, penjaga kearifan maritim, ahli membuat jimat kerang penolak amukan ombak samudra.",
-    image: "bu_ratna.jpeg",
+    image: null,
   },
   doro_penyelam: {
     id: "doro_penyelam",
@@ -479,7 +482,8 @@ module.exports = {
     type: "teman",
     personality:
       "Pemberani, bernapas panjang di dalam air, suka menyelam ke gua karang mencari mutiara palung hitam.",
-    image: "budi.jpeg",
+    image: null,
+    portraitStoryId: "doro",
   },
   mbok_darmi: {
     id: "mbok_darmi",
@@ -489,7 +493,7 @@ module.exports = {
     type: "teman",
     personality:
       "Ceria, suka mengobrol dengan nelayan, mengolah hasil tangkapan laut menjadi kuliner pemulih tenaga terlezat.",
-    image: "mbak_siti.png",
+    image: null,
   },
   laksamana_bayu: {
     id: "laksamana_bayu",
@@ -499,7 +503,7 @@ module.exports = {
     type: "teman",
     personality:
       "Disiplin, siaga menjaga dermaga dari serangan monster laut dalam dan menjaga ketertiban perdagangan.",
-    image: "bripka_agus.jpeg",
+    image: null,
   },
 
   gargoyle_malakor: {
@@ -511,7 +515,6 @@ module.exports = {
     type: "teman",
     personality:
       "Tegas, menggelegar, hanya menghormati petualang berjiwa baja yang berani menantang kegelapan.",
-    image: "gatot.jpeg",
+    image: null,
   },
 };
-

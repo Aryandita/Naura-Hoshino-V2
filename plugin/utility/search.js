@@ -39,7 +39,7 @@ const SYSTEM_COMMANDS = [
   { id: "cmd_farm", name: "/survival farm", desc: "Bercocok tanam di greenhouse hidroponik", category: "Command" },
   { id: "cmd_dungeon", name: "/survival dungeon", desc: "Masuk ke Infinite Dungeon dan hadapi monster", category: "Command" },
   { id: "cmd_abyss", name: "/survival activity abyss", desc: "Ekspedisi co-op Celestial Raid The Neo-Abyss", category: "Command" },
-  { id: "cmd_music", name: "/music", desc: "Putar lagu berkualitas tinggi bertenaga Lavalink Cluster", category: "Command" },
+  { id: "cmd_music", name: "/music", desc: "Putar lagu berkualitas tinggi dengan Naura Audio Cluster", category: "Command" },
   { id: "cmd_dj", name: "/music dj", desc: "Aktifkan AI Smart DJ Companion untuk memandu siaran musik", category: "Command" },
   { id: "cmd_astral", name: "/astral", desc: "Ramalan Omikuji tarot harian dan cuaca astral server", category: "Command" },
   { id: "cmd_predict", name: "/predict", desc: "Bursa prediksi server pari-mutuel bertenaga odds dinamis", category: "Command" },
@@ -252,7 +252,7 @@ module.exports = {
           "**Saran Pencarian Serupa:**",
           suggestionText,
           "",
-          "-# 💡 *Gunakan fitur autocomplete saat mengetik untuk memilih opsi resmi.*",
+          `-# ${ui.getEmoji("ui_idea")} *Gunakan fitur autocomplete saat mengetik untuk memilih opsi resmi.*`,
         ].filter(Boolean).join("\n"),
       });
 
@@ -268,7 +268,7 @@ module.exports = {
 
     if (type === "item") {
       accentColor = detail.tierColor || ui.getColor("primary");
-      title = `${detail.emoji || "📦"} ${detail.name} (Tier ${detail.tier})`;
+      title = `${detail.emoji || ui.getEmoji("ui_box")} ${detail.name} (Tier ${detail.tier})`;
       descLines = [
         `*${detail.description || "Tidak ada deskripsi item."}*`,
         "",
@@ -294,7 +294,7 @@ module.exports = {
       });
     } else if (type.startsWith("recipe_")) {
       accentColor = "#F59E0B";
-      title = `📜 ${exactMatch.cleanName.toUpperCase()}`;
+      title = `${ui.getEmoji("rpg_scroll")} ${exactMatch.cleanName.toUpperCase()}`;
 
       if (type === "recipe_cafe") {
         descLines = [
@@ -337,18 +337,18 @@ module.exports = {
       }
     } else if (type === "command") {
       accentColor = ui.getColor("primary") || "#8B5CF6";
-      title = `⚡ Perintah Bot: ${detail.name}`;
+      title = `${ui.getEmoji("ai_vip_fast")} Perintah Bot: ${detail.name}`;
       descLines = [
         `**Fungsi:** ${detail.desc}`,
         "",
         `• **Kategori:** \`${detail.category}\``,
         `• **Sintaks:** \`${detail.name}\``,
         "",
-        "-# 💡 *Ketik tanda slash (\`/\`) lalu nama perintah untuk melihat parameter lengkapnya.*",
+        `-# ${ui.getEmoji("ui_idea")} *Ketik tanda slash (\`/\`) lalu nama perintah untuk melihat parameter lengkapnya.*`,
       ];
     } else if (type === "dungeon") {
       accentColor = "#EF4444";
-      title = `🏰 ${detail.name}`;
+      title = `${ui.getEmoji("rpg_castle")} ${detail.name}`;
       descLines = [
         `**Zona Petualangan:** ${detail.desc}`,
         "",
@@ -363,7 +363,7 @@ module.exports = {
         "",
         `• **Kategori Panduan:** \`${detail.category}\``,
         "",
-        "-# 💡 *Ingin bertanya pertanyaan spesifik? Gunakan \`/faq ask pertanyaan:...\`*",
+        `-# ${ui.getEmoji("ui_idea")} *Ingin bertanya pertanyaan spesifik? Gunakan \`/faq ask pertanyaan:...\`*`,
       ];
     }
 

@@ -120,16 +120,29 @@ async function grantVoteRewards(
     }
   }
 
-  // Catatan vote ditulis LEBIH DULU, dan hanya kolom rpg_state yang disentuh.
-  survival.rpg_state = {
+  // Catatan vote ditulis LEBIH DULU lewat mutateUserSurvivalJson, hanya kolom rpg_state.
+  const votedAt = new Date().toISOString();
+  const updatedState = await cacheManager.mutateUserSurvivalJson(
+    userId,
+    "rpg_state",
+    (cur) => {
+      const base = cur && typeof cur === "object" ? cur : {};
+      return {
+        ...base,
+        last_vote_at: votedAt,
+        vote_streak: streak,
+        vote_days_streak: daysStreak,
+        vote_total: (Number(base.vote_total ?? state.vote_total) || 0) + 1,
+      };
+    },
+  );
+  survival.rpg_state = updatedState || {
     ...(survival.rpg_state || {}),
-    last_vote_at: new Date().toISOString(),
+    last_vote_at: votedAt,
     vote_streak: streak,
     vote_days_streak: daysStreak,
     vote_total: (Number(state.vote_total) || 0) + 1,
   };
-  survival.changed("rpg_state", true);
-  await survival.save({ fields: ["rpg_state"] });
 
   const coupons = isWeekend ? COUPON_WEEKEND : COUPON_PER_VOTE;
   const totalCoupons = await currency.reward(

@@ -27,10 +27,10 @@ const GENRE_COLORS = {
 
 const GENRE_ICONS = {
   Fantasy: "🧙‍♂️",
-  SciFi: "🚀",
+  SciFi: ui.getEmoji("ui_rocket"),
   Horror: "👻",
-  Romance: "💖",
-  Cyberpunk: "⚡",
+  Romance: ui.getEmoji("ui_heart"),
+  Cyberpunk: ui.getEmoji("ai_vip_fast"),
 };
 
 const SESSION_TTL = 3 * 60 * 60; // 3 jam sesi aktif
@@ -102,7 +102,7 @@ async function runStoryTurn(
   const currentChapter = session.chapter;
   const genre = session.genre;
   const genreColor = GENRE_COLORS[genre] || "#9B59B6";
-  const genreIcon = GENRE_ICONS[genre] || "📜";
+  const genreIcon = GENRE_ICONS[genre] || ui.getEmoji("rpg_scroll");
 
   const systemInstruction = `Kamu adalah AI Dungeon Master untuk game RPG interaktif (Genre: ${genre}).
 Pemain (${interaction.user.username}) saat ini berada di Babak (Chapter) ${currentChapter} dari 10.
@@ -191,12 +191,12 @@ ${
   let desc = `${genreIcon} **Genre:** ${genre} \u2022 **Progress:** ${progress.bar} (${currentChapter}/10)\n\n`;
   desc += `${narrative}\n\n`;
   desc += `─────────\n`;
-  desc += `🎁 **Hadiah Babak Ini:** +${rewards.fragments} Star Fragments ⭐, +${rewards.xp} XP 🌟${
-    rewards.coupons > 0 ? `, +${rewards.coupons} Naura Coupon 🎟️` : ""
+  desc += `${ui.getEmoji("ui_gift")} **Hadiah Babak Ini:** +${rewards.fragments} Star Fragments ${ui.getEmoji("ui_star")}, +${rewards.xp} XP ${ui.getEmoji("ui_glow_star")}${
+    rewards.coupons > 0 ? `, +${rewards.coupons} Naura Coupon ${ui.getEmoji("rpg_ticket_vip")}` : ""
   }\n`;
 
   if (isFinale) {
-    desc += `\n🏆 **PETUALANGAN SELESAI (FINALE)!**\nTotal hadiah yang kamu kumpulkan: **+${session.totalRewards.fragments} ⭐**, **+${session.totalRewards.xp} XP**, dan **+${session.totalRewards.coupons} 🎟️**!\nGunakan \`/story start\` untuk memulai kisah baru.`;
+    desc += `\n${ui.getEmoji("ui_trophy")} **PETUALANGAN SELESAI (FINALE)!**\nTotal hadiah yang kamu kumpulkan: **+${session.totalRewards.fragments} ${ui.getEmoji("ui_star")}**, **+${session.totalRewards.xp} XP**, dan **+${session.totalRewards.coupons} ${ui.getEmoji("rpg_ticket_vip")}**!\nGunakan \`/story start\` untuk memulai kisah baru.`;
   } else {
     desc += `\n**Pilihan Langkah Berikutnya:**\n`;
     options.forEach((opt, idx) => {
@@ -219,14 +219,15 @@ ${
     buttons.push(
       new ButtonBuilder()
         .setCustomId("story_btn_reset")
-        .setLabel("🔄 Reset")
+        .setLabel("Reset").setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")))
         .setStyle(ButtonStyle.Danger),
     );
   } else {
     buttons.push(
       new ButtonBuilder()
         .setCustomId("story_btn_restart")
-        .setLabel(`${ui.getEmoji("ai_sparkle") || "✨"} Mulai Petualangan Baru`)
+        .setLabel("Mulai Petualangan Baru")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")))
         .setStyle(ButtonStyle.Success),
     );
   }
@@ -262,8 +263,8 @@ ${
     accentColorHex: genreColor,
     authorName: `Dungeon Master Naura (${genre})`,
     title: isFinale
-      ? `👑 Babak Akhir (10/10): Konklusi Petualangan`
-      : `📜 Babak ${currentChapter}/10: Petualangan Berlanjut`,
+      ? `${ui.getEmoji("ui_crown")} Babak Akhir (10/10): Konklusi Petualangan`
+      : `${ui.getEmoji("rpg_scroll")} Babak ${currentChapter}/10: Petualangan Berlanjut`,
     iconURL: interaction.client.user.displayAvatarURL(),
     bannerAttachmentName: fileAttachment ? "story_scene.png" : null,
     description: desc,
@@ -293,7 +294,7 @@ ${
     if (btnInteraction.user.id !== userId) {
       return btnInteraction.reply({
         content:
-          "❌ Ini adalah buku petualangan pemain lain! Gunakan `/story start` untuk membuka ceritamu sendiri.",
+          `${ui.getEmoji("ui_cross")} Ini adalah buku petualangan pemain lain! Gunakan \`/story start\` untuk membuka ceritamu sendiri.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -305,7 +306,7 @@ ${
       await redisManager.deleteCache(sessionKey);
       const resetPayload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3498DB",
-        title: "🔄 Petualangan Direset",
+        title: `${ui.getEmoji("ui_refresh")} Petualangan Direset`,
         description:
           "Sesi petualanganmu telah dibersihkan. Gunakan `/story start` kapan pun kamu siap bertualang kembali!",
         footerText: ui.getFooter("utility"),
@@ -393,7 +394,7 @@ module.exports = {
       await redisManager.deleteCache(`story:session:${userId}`);
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#3498DB",
-        title: "🔄 Petualangan Direset",
+        title: `${ui.getEmoji("ui_refresh")} Petualangan Direset`,
         description:
           "Catatan petualanganmu telah dibersihkan. Gunakan `/story start` untuk membuka babak baru!",
         footerText: ui.getFooter("utility"),

@@ -33,10 +33,10 @@ module.exports = [
       await languageManager.setUserLanguage(userId, targetLang);
 
       const titles = {
-        id: "🌐 Bahasa Berhasil Diubah!",
-        en: "🌐 Language Successfully Updated!",
-        ja: "🌐 言語が正常に更新されました！",
-        es: "🌐 ¡Idioma Actualizado Correctamente!",
+        id: `${ui.getEmoji("naura_lang")} Bahasa Berhasil Diubah!`,
+        en: `${ui.getEmoji("naura_lang")} Language Successfully Updated!`,
+        ja: `${ui.getEmoji("naura_lang")} 言語が正常に更新されました！`,
+        es: `${ui.getEmoji("naura_lang")} ¡Idioma Actualizado Correctamente!`,
       };
 
       const descriptions = {

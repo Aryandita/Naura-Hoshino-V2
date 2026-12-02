@@ -10,7 +10,6 @@ const {
   aggregateUserReadiness,
   buildAdventureDigestContainer,
   checkAndDispatchAdventureDigest,
-  DEFAULT_DIGEST_COOLDOWN_MS,
   digestCooldownCache,
 } = notificationCenter;
 
@@ -61,7 +60,12 @@ describe("Adventure Digest Unit & Integration Tests", () => {
       const readiness = await aggregateUserReadiness(mockUserId, null, {
         survivalData: { stamina: 100 },
         profile: { cooldowns: {} },
-        prefs: { stamina_full: true, quest_reset: false, idle_revenue: false, daily_streak: false },
+        prefs: {
+          stamina_full: true,
+          quest_reset: false,
+          idle_revenue: false,
+          daily_streak: false,
+        },
       });
 
       assert.equal(readiness.stamina.ready, true);
@@ -82,7 +86,12 @@ describe("Adventure Digest Unit & Integration Tests", () => {
           uncollectedRevenue: 600,
           lastCollectedAt: new Date(),
         },
-        prefs: { stamina_full: false, quest_reset: false, idle_revenue: true, daily_streak: false },
+        prefs: {
+          stamina_full: false,
+          quest_reset: false,
+          idle_revenue: true,
+          daily_streak: false,
+        },
       });
 
       assert.equal(readiness.cafe.ready, true);
@@ -104,7 +113,12 @@ describe("Adventure Digest Unit & Integration Tests", () => {
             daily_streak: 5,
           },
         },
-        prefs: { stamina_full: false, quest_reset: false, idle_revenue: false, daily_streak: true },
+        prefs: {
+          stamina_full: false,
+          quest_reset: false,
+          idle_revenue: false,
+          daily_streak: true,
+        },
       });
 
       assert.equal(readiness.streak.ready, true);
@@ -127,7 +141,12 @@ describe("Adventure Digest Unit & Integration Tests", () => {
             daily_streak: 7,
           },
         },
-        prefs: { stamina_full: false, quest_reset: false, idle_revenue: false, daily_streak: true },
+        prefs: {
+          stamina_full: false,
+          quest_reset: false,
+          idle_revenue: false,
+          daily_streak: true,
+        },
       });
 
       assert.equal(readiness.streak.ready, true);
@@ -165,10 +184,26 @@ describe("Adventure Digest Unit & Integration Tests", () => {
 
       const readiness = {
         userId: mockUser.id,
-        stamina: { ready: true, progressBar: "[██████████] 100/100", percentage: 100 },
-        quest: { ready: true, status: "READY_TO_CLAIM", progress: 3, target: 3, questTitle: "Dungeon Master" },
+        stamina: {
+          ready: true,
+          progressBar: "[██████████] 100/100",
+          percentage: 100,
+        },
+        quest: {
+          ready: true,
+          status: "READY_TO_CLAIM",
+          progress: 3,
+          target: 3,
+          questTitle: "Dungeon Master",
+        },
         cafe: { ready: true, totalRevenue: 1250 },
-        streak: { ready: true, currentStreak: 7, canClaim: true, isExpiring: false, nextRewardDay: 1 },
+        streak: {
+          ready: true,
+          currentStreak: 7,
+          canClaim: true,
+          isExpiring: false,
+          nextRewardDay: 1,
+        },
         eligibleItems: ["stamina", "quest", "cafe", "streak"],
       };
 
@@ -189,20 +224,42 @@ describe("Adventure Digest Unit & Integration Tests", () => {
       assert.ok(Array.isArray(rootContainer.components));
 
       // Temukan action row (type 1)
-      const actionRow = rootContainer.components.find((comp) => comp.type === 1);
+      const actionRow = rootContainer.components.find(
+        (comp) => comp.type === 1,
+      );
       assert.ok(actionRow, "ActionRow (type 1) harus ditemukan");
-      assert.equal(actionRow.components.length, 4, "ActionRow harus memuat tepat 4 tombol cepat");
+      assert.equal(
+        actionRow.components.length,
+        4,
+        "ActionRow harus memuat tepat 4 tombol cepat",
+      );
 
       // Validasi 4 tombol sesuai kontrak
       const customIds = actionRow.components.map((btn) => btn.custom_id);
-      assert.ok(customIds.includes("btn_dailyquest_view"), "Tombol Buka Quest harus ada");
-      assert.ok(customIds.includes(`survival_act_info:${mockUser.id}`), "Tombol Masuk RPG harus ada");
-      assert.ok(customIds.includes("btn_daily_claim"), "Tombol Daily harus ada");
-      assert.ok(customIds.includes("btn_notif_manage"), "Tombol Kelola Notif harus ada");
+      assert.ok(
+        customIds.includes("btn_dailyquest_view"),
+        "Tombol Buka Quest harus ada",
+      );
+      assert.ok(
+        customIds.includes(`survival_act_info:${mockUser.id}`),
+        "Tombol Masuk RPG harus ada",
+      );
+      assert.ok(
+        customIds.includes("btn_daily_claim"),
+        "Tombol Daily harus ada",
+      );
+      assert.ok(
+        customIds.includes("btn_notif_manage"),
+        "Tombol Kelola Notif harus ada",
+      );
 
       // Validasi tombol style
-      const questBtn = actionRow.components.find((b) => b.custom_id === "btn_dailyquest_view");
-      const dailyBtn = actionRow.components.find((b) => b.custom_id === "btn_daily_claim");
+      const questBtn = actionRow.components.find(
+        (b) => b.custom_id === "btn_dailyquest_view",
+      );
+      const dailyBtn = actionRow.components.find(
+        (b) => b.custom_id === "btn_daily_claim",
+      );
       assert.equal(questBtn.style, 1, "Buka Quest harus Primary (style 1)");
       assert.equal(dailyBtn.style, 3, "Daily Claim harus Success (style 3)");
     });
@@ -214,7 +271,12 @@ describe("Adventure Digest Unit & Integration Tests", () => {
         stamina: { ready: false, progressBar: "[██░░░░░░░░] 20/100" },
         quest: { ready: false, status: "IN_PROGRESS" },
         cafe: { ready: false, totalRevenue: 50 },
-        streak: { ready: true, currentStreak: 5, isExpiring: true, hoursLeftBeforeReset: 4 },
+        streak: {
+          ready: true,
+          currentStreak: 5,
+          isExpiring: true,
+          hoursLeftBeforeReset: 4,
+        },
         eligibleItems: ["streak"],
       };
 
@@ -251,9 +313,12 @@ describe("Adventure Digest Unit & Integration Tests", () => {
       };
 
       // Mock cacheManager untuk profil yang sudah autorisasi DM dan memiliki status stamina penuh
-      const origGetUserProfile = require("../src/managers/cacheManager").getUserProfile;
-      const origGetUserSurvival = require("../src/managers/cacheManager").getUserSurvival;
-      const origMutate = require("../src/managers/cacheManager").mutateUserProfileJson;
+      const origGetUserProfile =
+        require("../src/managers/cacheManager").getUserProfile;
+      const origGetUserSurvival =
+        require("../src/managers/cacheManager").getUserSurvival;
+      const origMutate =
+        require("../src/managers/cacheManager").mutateUserProfileJson;
 
       const profileStore = {
         [mockUserId]: {
@@ -270,43 +335,69 @@ describe("Adventure Digest Unit & Integration Tests", () => {
         },
       };
 
-      require("../src/managers/cacheManager").getUserProfile = async (id) => profileStore[id];
-      require("../src/managers/cacheManager").getUserSurvival = async () => ({ stamina: 100 });
-      require("../src/managers/cacheManager").mutateUserProfileJson = async (id, key, mutator) => {
+      require("../src/managers/cacheManager").getUserProfile = async (id) =>
+        profileStore[id];
+      require("../src/managers/cacheManager").getUserSurvival = async () => ({
+        stamina: 100,
+      });
+      require("../src/managers/cacheManager").mutateUserProfileJson = async (
+        id,
+        key,
+        mutator,
+      ) => {
         profileStore[id][key] = mutator(profileStore[id][key]);
         return profileStore[id][key];
       };
 
       try {
         // Trigger pertama: Berhasil kirim DM
-        const firstDispatch = await checkAndDispatchAdventureDigest(mockUserId, mockClient, {
-          trigger: "stamina_full",
-        });
+        const firstDispatch = await checkAndDispatchAdventureDigest(
+          mockUserId,
+          mockClient,
+          {
+            trigger: "stamina_full",
+          },
+        );
 
         assert.equal(firstDispatch.sent, true);
         assert.equal(sentCount, 1, "DM pertama harus berhasil dikirim");
 
         // Trigger kedua beberapa detik kemudian: Harus tertahan oleh cooldown window
-        const secondDispatch = await checkAndDispatchAdventureDigest(mockUserId, mockClient, {
-          trigger: "cafe_revenue",
-        });
+        const secondDispatch = await checkAndDispatchAdventureDigest(
+          mockUserId,
+          mockClient,
+          {
+            trigger: "cafe_revenue",
+          },
+        );
 
         assert.equal(secondDispatch.sent, false);
         assert.equal(secondDispatch.reason, "COOLDOWN_ACTIVE");
-        assert.equal(sentCount, 1, "DM kedua tidak boleh dikirim karena cooldown aktif");
+        assert.equal(
+          sentCount,
+          1,
+          "DM kedua tidak boleh dikirim karena cooldown aktif",
+        );
 
         // Trigger ketiga dengan force: true: Harus bisa melewati cooldown
-        const forcedDispatch = await checkAndDispatchAdventureDigest(mockUserId, mockClient, {
-          trigger: "manual_test",
-          force: true,
-        });
+        const forcedDispatch = await checkAndDispatchAdventureDigest(
+          mockUserId,
+          mockClient,
+          {
+            trigger: "manual_test",
+            force: true,
+          },
+        );
 
         assert.equal(forcedDispatch.sent, true);
         assert.equal(sentCount, 2, "Force dispatch harus mengirim DM");
       } finally {
-        require("../src/managers/cacheManager").getUserProfile = origGetUserProfile;
-        require("../src/managers/cacheManager").getUserSurvival = origGetUserSurvival;
-        require("../src/managers/cacheManager").mutateUserProfileJson = origMutate;
+        require("../src/managers/cacheManager").getUserProfile =
+          origGetUserProfile;
+        require("../src/managers/cacheManager").getUserSurvival =
+          origGetUserSurvival;
+        require("../src/managers/cacheManager").mutateUserProfileJson =
+          origMutate;
       }
     });
 
@@ -314,7 +405,8 @@ describe("Adventure Digest Unit & Integration Tests", () => {
       const mockUserId = "123456789012345678";
       const mockClient = { users: { fetch: async () => ({}) } };
 
-      const origGetUserProfile = require("../src/managers/cacheManager").getUserProfile;
+      const origGetUserProfile =
+        require("../src/managers/cacheManager").getUserProfile;
       require("../src/managers/cacheManager").getUserProfile = async () => ({
         userId: mockUserId,
         notification_prefs: {
@@ -324,11 +416,15 @@ describe("Adventure Digest Unit & Integration Tests", () => {
       });
 
       try {
-        const result = await checkAndDispatchAdventureDigest(mockUserId, mockClient);
+        const result = await checkAndDispatchAdventureDigest(
+          mockUserId,
+          mockClient,
+        );
         assert.equal(result.sent, false);
         assert.equal(result.reason, "DIGEST_DISABLED");
       } finally {
-        require("../src/managers/cacheManager").getUserProfile = origGetUserProfile;
+        require("../src/managers/cacheManager").getUserProfile =
+          origGetUserProfile;
       }
     });
   });
@@ -337,11 +433,26 @@ describe("Adventure Digest Unit & Integration Tests", () => {
     it("should export daily claim buttons and sub-actions in dailyButtons.js", () => {
       assert.ok(Array.isArray(dailyButtons));
       const ids = dailyButtons.map((b) => b.id);
-      assert.ok(ids.includes("btn_daily_claim"), "btn_daily_claim harus terdaftar");
-      assert.ok(ids.includes("daily_btn_claim"), "daily_btn_claim harus terdaftar");
-      assert.ok(ids.includes("digest_btn_daily"), "digest_btn_daily alias harus terdaftar");
-      assert.ok(ids.includes("daily_btn_quests"), "daily_btn_quests harus terdaftar");
-      assert.ok(ids.includes("daily_btn_shield"), "daily_btn_shield harus terdaftar");
+      assert.ok(
+        ids.includes("btn_daily_claim"),
+        "btn_daily_claim harus terdaftar",
+      );
+      assert.ok(
+        ids.includes("daily_btn_claim"),
+        "daily_btn_claim harus terdaftar",
+      );
+      assert.ok(
+        ids.includes("digest_btn_daily"),
+        "digest_btn_daily alias harus terdaftar",
+      );
+      assert.ok(
+        ids.includes("daily_btn_quests"),
+        "daily_btn_quests harus terdaftar",
+      );
+      assert.ok(
+        ids.includes("daily_btn_shield"),
+        "daily_btn_shield harus terdaftar",
+      );
 
       for (const entry of dailyButtons) {
         assert.equal(typeof entry.handler, "function");
@@ -353,8 +464,14 @@ describe("Adventure Digest Unit & Integration Tests", () => {
       const ids = notificationButtons.map((b) => b.id).filter(Boolean);
       const prefixes = notificationButtons.map((b) => b.prefix).filter(Boolean);
 
-      assert.ok(ids.includes("btn_notif_manage"), "btn_notif_manage harus terdaftar");
-      assert.ok(prefixes.includes("toggle_notif_"), "toggle_notif_ prefix harus terdaftar");
+      assert.ok(
+        ids.includes("btn_notif_manage"),
+        "btn_notif_manage harus terdaftar",
+      );
+      assert.ok(
+        prefixes.includes("toggle_notif_"),
+        "toggle_notif_ prefix harus terdaftar",
+      );
 
       for (const entry of notificationButtons) {
         assert.equal(typeof entry.handler, "function");

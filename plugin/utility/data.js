@@ -89,7 +89,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#FF0000",
         authorName: "Naura Privacy Center",
-        title: `${ui.getEmoji("warning") || "⚠️"} Konfirmasi Penghapusan Data`,
+        title: `${ui.getEmoji("warning") || `${ui.getEmoji("warning") || "⚠️"}`} Konfirmasi Penghapusan Data`,
         description:
           "Kamu yakin ingin menghapus **SELURUH** datamu?\n\nIni akan menghapus secara permanen:\n- Seluruh level, balance (koin/kupon)\n- Inventaris RPG, pet, farm\n- Pengaturan profil & history premium\n\n**Tindakan ini tidak bisa dibatalkan!**",
         buttonsRow: row,
@@ -126,7 +126,7 @@ module.exports = {
           await i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("success"),
-              title: `${ui.getEmoji("success") || "✅"} Data Berhasil Dihapus`,
+              title: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Data Berhasil Dihapus`,
               description:
                 "Seluruh datamu telah dihapus secara permanen dari database Naura.",
               footerText: ui.getFooter("core"),
@@ -136,7 +136,7 @@ module.exports = {
           await i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("utility"),
-              title: `${ui.getEmoji("error") || "❌"} Penghapusan Dibatalkan`,
+              title: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Penghapusan Dibatalkan`,
               description: "Penghapusan data dibatalkan. Datamu tetap aman.",
               footerText: ui.getFooter("core"),
             }),

@@ -117,13 +117,13 @@ module.exports = {
 
       return interaction.editReply(
         buildSuccessContainerV2({
-          title: "🏰 Dungeon Berhasil Dibangun!",
+          title: `${ui.getEmoji("rpg_castle")} Dungeon Berhasil Dibangun!`,
           description: [
             `Selamat! Dungeon **${dungeonName}** (\`${res.dungeon.dungeonId}\`) siap ditantang!`,
             `• **Tema:** \`${theme}\` | **Tiket Masuk:** \`${entryFee.toLocaleString("id-ID")}\` Koin`,
             `• **Lore/Narasi:** *${deskripsi.substring(0, 150)}*`,
             ``,
-            `💡 *Kamu akan menerima royalti otomatis setiap ada pemain yang menantang dungeon ini!*`,
+            `${ui.getEmoji("ui_idea")} *Kamu akan menerima royalti otomatis setiap ada pemain yang menantang dungeon ini!*`,
           ].join("\n"),
           footerText: ui.getFooter("survival"),
         }),
@@ -137,7 +137,7 @@ module.exports = {
         return interaction.editReply(
           buildContainerV2({
             accentColorHex: ui.getColor("primary") || "#FFB6C1",
-            title: "🏰 Bursa Dungeon Komunitas Masih Kosong",
+            title: `${ui.getEmoji("rpg_castle")} Bursa Dungeon Komunitas Masih Kosong`,
             description:
               "Belum ada dungeon yang dirancang di server ini. Jadilah arsitek pertama dengan `/dungeon-maker create`!",
             footerText: ui.getFooter("survival"),
@@ -148,14 +148,14 @@ module.exports = {
       const list = dungeons
         .map(
           (d, idx) =>
-            `**#${idx + 1}. ${d.dungeonName}** (\`${d.dungeonId}\`)\n• Tema: \`${d.theme}\` | Tiket: \`${d.entryFee}\` Koin | Rating: ⭐ \`${d.ratingAverage} / 5.0\``,
+            `**#${idx + 1}. ${d.dungeonName}** (\`${d.dungeonId}\`)\n• Tema: \`${d.theme}\` | Tiket: \`${d.entryFee}\` Koin | Rating: ${ui.getEmoji("ui_star")} \`${d.ratingAverage} / 5.0\``,
         )
         .join("\n\n");
 
       return interaction.editReply(
         buildContainerV2({
           accentColorHex: ui.getColor("primary") || "#FFB6C1",
-          title: "🏰 Daftar Dungeon Komunitas Server",
+          title: `${ui.getEmoji("rpg_castle")} Daftar Dungeon Komunitas Server`,
           description: list,
           footerText: ui.getFooter("survival"),
         }),
@@ -180,7 +180,7 @@ module.exports = {
       return interaction.editReply(
         buildContainerV2({
           accentColorHex: res.cleared ? "#10B981" : "#EF4444",
-          title: res.cleared ? "🏆 Dungeon Berhasil Ditaklukkan!" : "💀 Tereliminasi di Dalam Dungeon",
+          title: res.cleared ? `${ui.getEmoji("ui_trophy")} Dungeon Berhasil Ditaklukkan!` : `${ui.getEmoji("rpg_skull")} Tereliminasi di Dalam Dungeon`,
           description: [
             res.cleared
               ? `Hebat! Kamu berhasil menuntaskan seluruh ruangan dan mengklaim hadiah \`${res.reward}\` Koin!`
@@ -208,7 +208,7 @@ module.exports = {
 
       return interaction.editReply(
         buildSuccessContainerV2({
-          title: "💰 Royalti Berhasil Dicairkan!",
+          title: `${ui.getEmoji("rpg_moneybag")} Royalti Berhasil Dicairkan!`,
           description: `Kamu berhasil mencairkan \`${res.amount.toLocaleString("id-ID")}\` Koin royalti dari dungeonmu!`,
           footerText: ui.getFooter("survival"),
         }),

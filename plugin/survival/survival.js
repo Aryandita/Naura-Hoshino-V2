@@ -30,6 +30,11 @@ const {
   attachAutoDelete,
   createMockInteraction,
 } = require("../../src/survival/helpers/survivalContext");
+const {
+  isPrologueStagingMode,
+  isAllowedPrologueStagingInteraction,
+  getSyntheticUserProfile,
+} = require("../../src/config/prologueStagingIsolation");
 
 // ============================================================================
 // DYNAMIC SUBCOMMAND LOADING
@@ -92,6 +97,9 @@ module.exports = {
    * @returns {Promise<void>}
    */
   async autocomplete(interaction, client) {
+    if (isPrologueStagingMode() && !isAllowedPrologueStagingInteraction(interaction)) {
+      return interaction.respond([]).catch(() => {});
+    }
     const subCommandName = interaction.options.getSubcommand(false);
     if (!subCommandName) return interaction.respond([]).catch(() => {});
 
@@ -134,11 +142,21 @@ module.exports = {
    * @returns {Promise<void>}
    */
   async execute(interaction) {
+    const stagingMode = isPrologueStagingMode();
     const subCommandName = (
       typeof interaction.options.getSubcommand === "function"
         ? interaction.options.getSubcommand(false)
         : null
     ) || "hub";
+
+    if (stagingMode && !isAllowedPrologueStagingInteraction(interaction)) {
+      return ui.sendError(
+        interaction,
+        "Mode staging prolog hanya mengizinkan `/survival profile story`.",
+        true,
+      );
+    }
+
     const cmd = subcommands.get(subCommandName);
 
     // Attach auto-delete handler
@@ -155,7 +173,9 @@ module.exports = {
 
     // Check player registration (except for /start command)
     if (subCommandName !== "start") {
-      const profile = await cacheManager.getUserProfile(interaction.user.id);
+      const profile = stagingMode
+        ? getSyntheticUserProfile(interaction.user.id)
+        : await cacheManager.getUserProfile(interaction.user.id);
       const inv = safeParseInventory(profile.inventory);
       const hasStarted = inv.some(
         (item) => item && item.id === "survival_started",
@@ -204,6 +224,9 @@ module.exports = {
    * @returns {Promise<void>}
    */
   async executePrefix(message, args, client) {
+    if (isPrologueStagingMode()) {
+      return;
+    }
     // Parse subcommand from arguments
     let inputSubCmd = args[0] ? args[0].toLowerCase() : "hub";
 

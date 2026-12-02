@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { createCanvas, loadImage } = require("@napi-rs/canvas");
+const { createCanvas, loadImage } = require("../src/canvas/canvasRuntime");
 
 /**
  * Memproses gambar PNG untuk menghapus background putih/polosan
@@ -17,7 +17,12 @@ async function removePlainBackground(filePath) {
   const h = img.height;
 
   if (w < 16 || h < 16) {
-    return { file: filePath, removedPct: 0, modified: false, reason: "too_small" };
+    return {
+      file: filePath,
+      removedPct: 0,
+      modified: false,
+      reason: "too_small",
+    };
   }
 
   const canvas = createCanvas(w, h);
@@ -34,11 +39,21 @@ async function removePlainBackground(filePath) {
   }
   const existingPct = (existingTransparent / (w * h)) * 100;
   if (existingPct > 15) {
-    return { file: filePath, removedPct: existingPct, modified: false, reason: "already_transparent" };
+    return {
+      file: filePath,
+      removedPct: existingPct,
+      modified: false,
+      reason: "already_transparent",
+    };
   }
 
   // Cek warna sudut perimeter (setidaknya 2 sudut harus putih/near-white atau salah satu sisi atas putih)
-  const cornerIdxs = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
+  const cornerIdxs = [
+    0,
+    (w - 1) * 4,
+    (h - 1) * w * 4,
+    ((h - 1) * w + w - 1) * 4,
+  ];
   let whiteCorners = 0;
   for (const idx of cornerIdxs) {
     if (data[idx] >= 225 && data[idx + 1] >= 225 && data[idx + 2] >= 225) {
@@ -62,7 +77,12 @@ async function removePlainBackground(filePath) {
   }
 
   if (!isWhiteBgCandidate) {
-    return { file: filePath, removedPct: 0, modified: false, reason: "not_plain_white" };
+    return {
+      file: filePath,
+      removedPct: 0,
+      modified: false,
+      reason: "not_plain_white",
+    };
   }
 
   function isBgPixel(idx) {
@@ -73,7 +93,7 @@ async function removePlainBackground(filePath) {
     const b = data[idx + 2];
     const minC = Math.min(r, g, b);
     const maxC = Math.max(r, g, b);
-    return minC >= 228 && (maxC - minC) <= 28;
+    return minC >= 228 && maxC - minC <= 28;
   }
 
   const isBg = new Uint8Array(w * h);
@@ -124,7 +144,12 @@ async function removePlainBackground(filePath) {
   const removedPct = (removedCount / (w * h)) * 100;
   if (removedPct < 2) {
     // Kurang dari 2% background yang teridentifikasi, lewati
-    return { file: filePath, removedPct, modified: false, reason: "insufficient_bg" };
+    return {
+      file: filePath,
+      removedPct,
+      modified: false,
+      reason: "insufficient_bg",
+    };
   }
 
   // 2. Haluskan tepian (anti-aliasing) untuk menghilangkan pinggiran putih kasar
@@ -132,7 +157,8 @@ async function removePlainBackground(filePath) {
     for (let x = 1; x < w - 1; x++) {
       const idx = y * w + x;
       if (!isBg[idx]) {
-        const isBorder = isBg[idx - 1] || isBg[idx + 1] || isBg[idx - w] || isBg[idx + w];
+        const isBorder =
+          isBg[idx - 1] || isBg[idx + 1] || isBg[idx - w] || isBg[idx + w];
         if (isBorder) {
           const pIdx = idx * 4;
           const r = data[pIdx];
@@ -202,13 +228,19 @@ async function main() {
       const res = await removePlainBackground(f);
       if (res.modified) {
         modifiedCount++;
-        console.log(`[${i + 1}/${filesToProcess.length}] [OK] ${path.relative(process.cwd(), f)} (${res.removedPct.toFixed(1)}% bg)`);
+        console.log(
+          `[${i + 1}/${filesToProcess.length}] [OK] ${path.relative(process.cwd(), f)} (${res.removedPct.toFixed(1)}% bg)`,
+        );
       } else {
         skippedCount++;
-        console.log(`[${i + 1}/${filesToProcess.length}] [SKIP] ${path.relative(process.cwd(), f)} (${res.reason})`);
+        console.log(
+          `[${i + 1}/${filesToProcess.length}] [SKIP] ${path.relative(process.cwd(), f)} (${res.reason})`,
+        );
       }
     } catch (err) {
-      console.error(`[${i + 1}/${filesToProcess.length}] [ERR] ${path.relative(process.cwd(), f)}: ${err.message}`);
+      console.error(
+        `[${i + 1}/${filesToProcess.length}] [ERR] ${path.relative(process.cwd(), f)}: ${err.message}`,
+      );
     }
   }
 
@@ -226,4 +258,3 @@ if (require.main === module) {
 }
 
 module.exports = { removePlainBackground };
-

@@ -5,6 +5,10 @@ const { buildErrorContainerV2 } = require("./NauraContainerBuilder");
 const { logger } = require("../managers/logger");
 const ui = require("../config/ui");
 const { safeDeleteMessage, isUnknownMessageError } = require("./messageHelper");
+const {
+  isPrologueStagingMode,
+  isAllowedPrologueStagingInteraction,
+} = require("../config/prologueStagingIsolation");
 
 /**
  * Registry kolektor pesan aktif global untuk mencegah kebocoran listener dan race condition.
@@ -100,6 +104,32 @@ function createManagedCollector(message, user, options = {}) {
   registerCollector(message.id, collector);
 
   collector.on("collect", async (i) => {
+    // 0. Validasi isolasi staging & konsistensi server asal pesan
+    if (
+      (isPrologueStagingMode() && !isAllowedPrologueStagingInteraction(i)) ||
+      (message?.guildId && i?.guildId && i.guildId !== message.guildId)
+    ) {
+      const stagingErrPayload = buildErrorContainerV2({
+        title: "Akses Ditolak",
+        description: "Interaksi ini hanya diizinkan pada server Discord uji yang aktif.",
+        footerText: ui.getFooter(footerCategory),
+      });
+      try {
+        if (!i.deferred && !i.replied) {
+          await i.reply({
+            ...stagingErrPayload,
+            flags: (Number(stagingErrPayload?.flags) || 0) | MessageFlags.Ephemeral,
+          });
+        }
+      } catch (err) {
+        logger.debug(
+          "[InteractionPipeline] Gagal mengirim reply penolakan guild/staging: " +
+            (err?.message || err),
+        );
+      }
+      return;
+    }
+
     // 1. Validasi kepemilikan interaksi (author-only check)
     if (user && i.user && i.user.id !== user.id) {
       const errPayload = buildErrorContainerV2({
@@ -132,7 +162,8 @@ function createManagedCollector(message, user, options = {}) {
   });
 
   collector.on("end", async (collected, reason) => {
-    activeCollectors.delete(message.id);
+    // Kolektor lama dapat berhenti setelah kolektor baru terdaftar pada pesan yang sama.
+    if (activeCollectors.get(message.id) === collector) activeCollectors.delete(message.id);
 
     if (deleteOnEnd || (reason === "time" && deleteOnTimeout)) {
       try {

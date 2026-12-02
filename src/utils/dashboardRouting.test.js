@@ -23,13 +23,7 @@ const path = require("node:path");
 // Test di bawah mengunci kedua hal pada level source, karena test ini tidak
 // menyalakan server.
 
-const SERVER = path.join(
-  __dirname,
-  "..",
-  "..",
-  "dashboard",
-  "server.js",
-);
+const SERVER = path.join(__dirname, "..", "..", "dashboard", "server.js");
 const INDEX_HTML = path.join(
   __dirname,
   "..",
@@ -56,12 +50,12 @@ function read(file) {
 
 test("express.static untuk dist memakai index: false", () => {
   const source = read(SERVER);
-  const line = source
-    .split("\n")
-    .find((l) => /express\.static\(\s*path\.join\(__dirname,\s*"dist"\)/.test(l));
-  assert.ok(line, "static handler untuk dist harus ada");
+  const match = source.match(
+    /express\.static\(\s*path\.join\(__dirname,\s*"dist"\)\s*,([\s\S]{0,120}?)\)/,
+  );
+  assert.ok(match, "static handler untuk dist harus ada");
   assert.ok(
-    /index:\s*false/.test(line),
+    /index:\s*false/.test(match[1]),
     "dist WAJIB memakai { index: false } supaya tidak memblokir handler view()",
   );
 });
@@ -91,7 +85,16 @@ test("tidak ada penutup IIFE yang salah pada blok addEventListener", () => {
   // "TypeError: ... is not a function", menghentikan pemuatan data halaman.
   // Pasca migrasi MPA, logika boot pindah dari inline index.html ke modul
   // eksternal index.js, maka penjaga membaca modul tersebut.
-  const indexModule = path.join(__dirname, "..", "..", "dashboard", "src", "js", "pages", "index.js");
+  const indexModule = path.join(
+    __dirname,
+    "..",
+    "..",
+    "dashboard",
+    "src",
+    "js",
+    "pages",
+    "index.js",
+  );
   const source = read(indexModule);
 
   assert.ok(
@@ -101,7 +104,9 @@ test("tidak ada penutup IIFE yang salah pada blok addEventListener", () => {
 
   // Pastikan listener DOM-ready benar-benar ada dan ditutup dengan `});`.
   assert.ok(
-    /addEventListener\(['"]DOMContentLoaded['"][\s\S]{0,40000}?\}\);/.test(source),
+    /addEventListener\(['"]DOMContentLoaded['"][\s\S]{0,40000}?\}\);/.test(
+      source,
+    ),
     "penutup addEventListener('DOMContentLoaded', ...) harus `});`",
   );
 });
@@ -111,7 +116,8 @@ test("halaman utama memuat model hero dengan URL ter-encode", () => {
   // dan membuat overlay loading tidak pernah selesai.
   const source = read(INDEX_HTML);
   assert.ok(
-    /naura%20NEW\.vrm/.test(source) || /naura%20NEW\.vrm/.test(read(HERO_CONTROLLER)),
+    /naura%20NEW\.vrm/.test(source) ||
+      /naura%20NEW\.vrm/.test(read(HERO_CONTROLLER)),
     "path model hero harus ter-encode dengan %20",
   );
 });
@@ -126,7 +132,14 @@ test("setiap halaman terdaftar punya berkas sumber yang ada", () => {
   );
   assert.ok(files.size > 5, `harus ada banyak halaman, dapat ${files.size}`);
 
-  const pagesDir = path.join(__dirname, "..", "..", "dashboard", "src", "pages");
+  const pagesDir = path.join(
+    __dirname,
+    "..",
+    "..",
+    "dashboard",
+    "src",
+    "pages",
+  );
   for (const name of files) {
     assert.ok(
       fs.existsSync(path.join(pagesDir, name)),

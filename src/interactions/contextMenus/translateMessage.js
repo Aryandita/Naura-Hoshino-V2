@@ -6,6 +6,7 @@ const {
   buildErrorContainerV2,
 } = require("../../utils/NauraContainerBuilder");
 const { translateText } = require("../../utils/translateHelper");
+const ui = require("../../config/ui");
 
 module.exports = {
   name: "🤖 Terjemahkan Teks",
@@ -34,7 +35,7 @@ module.exports = {
       const result = await translateText(textToTranslate, targetLang);
 
       const container = buildContainerV2({
-        title: "🌐 Hasil Terjemahan Pesan",
+        title: `${ui.getEmoji("naura_lang")} Hasil Terjemahan Pesan`,
         description: `**Teks Asli:**\n> ${textToTranslate.slice(0, 1000)}\n\n**Terjemahan (${targetLang.toUpperCase()}):**\n${result}`,
         color: "#93C5FD",
       });

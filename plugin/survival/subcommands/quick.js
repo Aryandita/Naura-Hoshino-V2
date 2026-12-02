@@ -31,6 +31,7 @@ const {
 const { buildContainerV2, buildErrorContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const { logger } = require("../../../src/managers/logger");
+const ui = require("../../../src/config/ui");
 
 // ============================================================================
 // CONSTANTS
@@ -41,13 +42,13 @@ const QUICK_INFO_PREFIX = "survival_quick_info";
 const QUICK_STATUS_PREFIX = "survival_quick_status";
 
 const ACTION_CATEGORIES = [
-  { label: "Kumpul Bahan", description: "Tebang pohon, tambang batu, atau mancing ikan", value: "gathering", emoji: e("mc_pickaxe", "⛏️") },
-  { label: "Perawatan Diri", description: "Makan, minum, istirahat, pulihkan HP/stamina", value: "vitals", emoji: "❤️" },
-  { label: "Petualangan", description: "Masuk dungeon, duel, atau zona bahaya", value: "combat", emoji: "🗡️" },
-  { label: "Ekonomi", description: "Toko desa, bank, dompet, cari nafkah", value: "economy", emoji: "🛒" },
-  { label: "Inventaris", description: "Buka ransel, craft item, perbaiki alat", value: "inventory", emoji: "📦" },
-  { label: "Desa Sukamaju", description: "Kafe, bank, sapa warga, peta wilayah", value: "town", emoji: "🏘️" },
-  { label: "Premium Naura", description: "Lihat manfaat tier VIP, beli upgrade", value: "premium", emoji: e("naura_shard", "💎") },
+  { label: "Kumpul Bahan", description: "Tebang pohon, tambang batu, atau mancing ikan", value: "gathering", emoji: ui.parseEmoji(e("mc_pickaxe", "⛏️")) },
+  { label: "Perawatan Diri", description: "Makan, minum, istirahat, pulihkan HP/stamina", value: "vitals", emoji: ui.parseEmoji("❤️") },
+  { label: "Petualangan", description: "Masuk dungeon, duel, atau zona bahaya", value: "combat", emoji: ui.parseEmoji(ui.getEmoji("rpg_dagger") || "🗡️") },
+  { label: "Ekonomi", description: "Toko desa, bank, dompet, cari nafkah", value: "economy", emoji: ui.parseEmoji(ui.getEmoji("ui_cart") || "🛒") },
+  { label: "Inventaris", description: "Buka ransel, craft item, perbaiki alat", value: "inventory", emoji: ui.parseEmoji(ui.getEmoji("ui_box") || "📦") },
+  { label: "Desa Sukamaju", description: "Kafe, bank, sapa warga, peta wilayah", value: "town", emoji: ui.parseEmoji("🏘️") },
+  { label: "Premium Naura", description: "Lihat manfaat tier VIP, beli upgrade", value: "premium", emoji: ui.parseEmoji(e("naura_shard", "💎")) },
 ];
 
 // ============================================================================
@@ -94,7 +95,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: survivalUI.getColor("emerald"),
         authorName: `Naura Wilds • Aksi Cepat`,
-        title: "🚀 Menu Aksi Cepat Survival",
+        title: `${ui.getEmoji("ui_rocket")} Menu Aksi Cepat Survival`,
         iconURL: user.displayAvatarURL(),
         expression: "Cheers",
         description:
@@ -102,9 +103,9 @@ module.exports = {
           "**Aksi Tersedia:**\n" +
           `• ${e("mc_pickaxe", "⛏️")} **Kumpul Bahan** – Tebang, tambang, atau mancing\n` +
           "• ❤️ **Perawatan Diri** – Makan, minum, istirahat, pulihkan HP\n" +
-          "• 🗡️ **Petualangan** – Masuk dungeon, duel, atau zona bahaya\n" +
-          "• 🛒 **Ekonomi** – Toko, bank, dompet, transaksi\n" +
-          "• 📦 **Inventaris** – Buka ransel, craft, perbaiki alat\n" +
+          `• ${ui.getEmoji("rpg_dagger")} **Petualangan** – Masuk dungeon, duel, atau zona bahaya\n` +
+          `• ${ui.getEmoji("ui_cart")} **Ekonomi** – Toko, bank, dompet, transaksi\n` +
+          `• ${ui.getEmoji("ui_box")} **Inventaris** – Buka ransel, craft, perbaiki alat\n` +
           "• 🏘️ **Desa** – Kunjungi kafe, bank, sapa warga, peta wilayah\n" +
           `• ${e("naura_shard", "💎")} **Premium** – Lihat manfaat tier VIP, beli upgrade\n`,
         buttonsRow: [
@@ -119,12 +120,12 @@ module.exports = {
               .setCustomId(`${QUICK_INFO_PREFIX}:${userId}`)
               .setLabel("Panduan Lengkap")
               .setStyle(ButtonStyle.Secondary)
-              .setEmoji(e("edu_word", "📖")),
+              .setEmoji(ui.parseEmoji(e("edu_word", "📖"))),
             new ButtonBuilder()
               .setCustomId(`${QUICK_STATUS_PREFIX}:${userId}`)
               .setLabel("Cek Status Diri")
               .setStyle(ButtonStyle.Primary)
-              .setEmoji("👤"),
+              .setEmoji(ui.parseEmoji(ui.getEmoji("ui_user"))),
           ),
         ],
         footerText: survivalUI.getFooter(),

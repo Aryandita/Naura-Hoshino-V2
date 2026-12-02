@@ -183,7 +183,7 @@ module.exports = async function chat(interaction) {
     title: `${e("happy", "💬")} Naura menjawab`,
     iconURL: interaction.client.user.displayAvatarURL(),
     description: `**Kamu bertanya:**\n${prompt}\n\n**Naura:**\n${replyText}`,
-    footerText: `Powered by Naura Intelligent System • Diminta oleh ${interaction.user.displayName || interaction.user.username}`,
+    footerText: `Naura Intelligent System • Diminta oleh ${interaction.user.displayName || interaction.user.username}`,
   });
 
   return interaction.editReply(payload);

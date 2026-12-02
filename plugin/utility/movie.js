@@ -165,7 +165,9 @@ async function fetchWikiSummary(title, year) {
             data.description &&
             /by\s+([A-Z][a-zA-Z\s]{2,60})/.test(data.description)
           ) {
-            const match = data.description.match(/by\s+([A-Z][a-zA-Z\s]{2,60})/);
+            const match = data.description.match(
+              /by\s+([A-Z][a-zA-Z\s]{2,60})/,
+            );
             if (match) director = match[1].trim();
           }
           return {
@@ -306,7 +308,10 @@ async function fetchFromOMDB(query, year) {
   if (!apiKey || apiKey === "YOUR_OMDB_API_KEY_HERE") return null;
 
   return omdbBreaker.execute(async () => {
-    const searchParams={s:query}; if(year)searchParams.y=year; const searchRes=await axios.get("https://www.omdbapi.com/",{params:searchParams,headers:{apikey:apiKey},timeout:5000});
+    const searchRes = await axios.get("https://www.omdbapi.com/", {
+      timeout: 5000,
+      params: { apikey: apiKey, s: query, ...(year ? { y: year } : {}) },
+    });
     if (
       !searchRes.data ||
       searchRes.data.Response === "False" ||
@@ -330,7 +335,10 @@ async function fetchFromOMDB(query, year) {
     const items = scoredItems.slice(0, 5).map((s) => s.item);
     const detailPromises = items.map(async (item) => {
       try {
-        const detailRes = await axios.get("https://www.omdbapi.com/",{params:{i:item.imdbID,plot:"full"},headers:{apikey:apiKey},timeout:5000});
+        const detailRes = await axios.get("https://www.omdbapi.com/", {
+          timeout: 5000,
+          params: { apikey: apiKey, i: item.imdbID, plot: "full" },
+        });
         const m = detailRes.data;
         const poster = m.Poster && m.Poster !== "N/A" ? m.Poster : null;
         const releaseYear = m.Year || item.Year || "N/A";
@@ -416,57 +424,80 @@ async function fetchFromWikipedia(query) {
 /**
  * Fetch serial dari TVMaze Public API sebagai cadangan serial TV
  */
-async function fetchFromTVMaze(query) {
+async function fetchFromTVMaze(query, year) {
   return tvmazeBreaker.execute(async () => {
     const res = await axios.get(
       `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`,
       { timeout: 5000 },
     );
 
-    if (!res.data || res.data.length === 0) return null;
+    if (!Array.isArray(res.data) || res.data.length === 0) return null;
 
-    const entries = res.data.slice(0, 5); return Promise.all(entries.map(async (entry) => {
-      const show = entry.show; let _cast=[]; try{ const cr = await axios.get("https://api.tvmaze.com/shows/"+show.id+"/cast",{timeout:4000}); if(Array.isArray(cr.data)&&cr.data.length){ _cast = cr.data.slice(0,5).map(c=>c.person&&c.person.name).filter(Boolean); } }catch{} const _castNames = _cast.length? _cast.join(", ") : "N/A";
-      const cleanSummary = (show.summary || "Tidak ada sinopsis.").replace(
-        /<[^>]*>?/gm,
-        "",
-      );
-      const year = show.premiered
-        ? String(new Date(show.premiered).getFullYear())
-        : "N/A";
-      const ratingScore = show.rating?.average
-        ? `${ui.getEmoji("star") || "⭐"} **${show.rating.average}** / 10`
-        : "N/A";
-      const poster = show.image?.medium || show.image?.original || null;
+    const entries = res.data
+      .filter(
+        (entry) =>
+          entry?.show?.name &&
+          (!year || entry.show.premiered?.startsWith(String(year))),
+      )
+      .slice(0, 5);
+    return Promise.all(
+      entries.map(async (entry) => {
+        const show = entry.show;
+        let _cast = [];
+        try {
+          const cr = await axios.get(
+            "https://api.tvmaze.com/shows/" + show.id + "/cast",
+            { timeout: 4000 },
+          );
+          if (Array.isArray(cr.data) && cr.data.length) {
+            _cast = cr.data
+              .slice(0, 5)
+              .map((c) => c.person && c.person.name)
+              .filter(Boolean);
+          }
+        } catch {}
+        const _castNames = _cast.length ? _cast.join(", ") : "N/A";
+        const cleanSummary = (show.summary || "Tidak ada sinopsis.").replace(
+          /<[^>]*>?/gm,
+          "",
+        );
+        const year = show.premiered
+          ? String(new Date(show.premiered).getFullYear())
+          : "N/A";
+        const ratingScore = show.rating?.average
+          ? `${ui.getEmoji("star") || "⭐"} **${show.rating.average}** / 10`
+          : "N/A";
+        const poster = show.image?.medium || show.image?.original || null;
 
-      return {
-        title: `${show.name} (${year})`,
-        rawTitle: show.name,
-        year,
-        synopsis: cleanSummary,
-        overview: cleanSummary,
-        genres:
-          show.genres && show.genres.length > 0
-            ? show.genres.join(", ")
-            : "N/A",
-        director: show.network?.name || show.webChannel?.name || "TV Network",
-        actors: _castNames,
-        actorsList: _cast,
-        rating: ratingScore,
-        rawRating: show.rating?.average ? String(show.rating.average) : null,
-        runtime: show.runtime
-          ? `${show.runtime} Menit`
-          : show.averageRuntime
-            ? `${show.averageRuntime} Menit`
-            : "N/A",
-        awards: show.status || "N/A",
-        url: show.url || null,
-        posterURL: poster,
-        posterUrl: poster,
-        type: "tvSeries",
-        sourceName: "TVMaze Public Registry",
-      };
-    }));
+        return {
+          title: `${show.name} (${year})`,
+          rawTitle: show.name,
+          year,
+          synopsis: cleanSummary,
+          overview: cleanSummary,
+          genres:
+            show.genres && show.genres.length > 0
+              ? show.genres.join(", ")
+              : "N/A",
+          director: show.network?.name || show.webChannel?.name || "TV Network",
+          actors: _castNames,
+          actorsList: _cast,
+          rating: ratingScore,
+          rawRating: show.rating?.average ? String(show.rating.average) : null,
+          runtime: show.runtime
+            ? `${show.runtime} Menit`
+            : show.averageRuntime
+              ? `${show.averageRuntime} Menit`
+              : "N/A",
+          awards: "Tidak tersedia",
+          url: show.url || null,
+          posterURL: poster,
+          posterUrl: poster,
+          type: "tvSeries",
+          sourceName: "TVMaze Public Registry",
+        };
+      }),
+    );
   });
 }
 
@@ -479,17 +510,52 @@ async function fetchFromTMDB(query, year) {
   if (!apiKey) return null;
   return omdbBreaker.execute(async () => {
     const base = env.TMDB_BASE_URL || "https://api.themoviedb.org/3";
-    const res = await axios.get(base + "/search/movie", { params: { query, api_key: apiKey }, timeout: 5000 });
+    const res = await axios.get(base + "/search/movie", {
+      params: { query, api_key: apiKey },
+      timeout: 5000,
+    });
     const list = res.data && res.data.results ? res.data.results : [];
     if (!list.length) return null;
-    return Promise.all(list.slice(0, 5).map(async (m) => {
-      try {
-        const det = await axios.get(base + "/movie/" + m.id, { params: { api_key: apiKey }, timeout: 5000 });
-        const d = det.data || m;
-        const poster = d.poster_path ? "https://image.tmdb.org/t/p/w500" + d.poster_path : null;
-        return { title: d.title + " (" + (d.release_date ? String(d.release_date).slice(0,4) : "N/A") + ")", rawTitle: d.title, year: d.release_date ? String(d.release_date).slice(0,4) : "N/A", synopsis: d.overview || "No synopsis.", overview: d.overview || "No synopsis.", genres: (d.genres||[]).map(g=>g.name).join(", ") || "N/A", director: "N/A", actors: "N/A", actorsList: [], rating: d.vote_average ? "**"+d.vote_average+"** / 10" : "N/A", rawRating: d.vote_average ? String(d.vote_average) : null, runtime: d.runtime ? d.runtime+" min" : "N/A", awards: "N/A", url: "https://www.themoviedb.org/movie/"+d.id, posterURL: poster, posterUrl: poster, type: "movie", sourceName: "TMDB Official" };
-      } catch { return null; }
-    })).then(r=>r.filter(Boolean));
+    return Promise.all(
+      list.slice(0, 5).map(async (m) => {
+        try {
+          const det = await axios.get(base + "/movie/" + m.id, {
+            params: { api_key: apiKey },
+            timeout: 5000,
+          });
+          const d = det.data || m;
+          const poster = d.poster_path
+            ? "https://image.tmdb.org/t/p/w500" + d.poster_path
+            : null;
+          return {
+            title:
+              d.title +
+              " (" +
+              (d.release_date ? String(d.release_date).slice(0, 4) : "N/A") +
+              ")",
+            rawTitle: d.title,
+            year: d.release_date ? String(d.release_date).slice(0, 4) : "N/A",
+            synopsis: d.overview || "No synopsis.",
+            overview: d.overview || "No synopsis.",
+            genres: (d.genres || []).map((g) => g.name).join(", ") || "N/A",
+            director: "N/A",
+            actors: "N/A",
+            actorsList: [],
+            rating: d.vote_average ? "**" + d.vote_average + "** / 10" : "N/A",
+            rawRating: d.vote_average ? String(d.vote_average) : null,
+            runtime: d.runtime ? d.runtime + " min" : "N/A",
+            awards: "N/A",
+            url: "https://www.themoviedb.org/movie/" + d.id,
+            posterURL: poster,
+            posterUrl: poster,
+            type: "movie",
+            sourceName: "TMDB Official",
+          };
+        } catch {
+          return null;
+        }
+      }),
+    ).then((r) => r.filter(Boolean));
   });
 }
 
@@ -505,9 +571,12 @@ async function searchMovieWaterfall(query, year) {
   const providers = [
     { fn: () => fetchFromTMDB(query, year), name: "TMDB Official" },
     { fn: () => fetchFromOMDB(query, year), name: "OMDB Official" },
-    { fn: () => fetchFromIMDb(query, year), name: "IMDb Suggestion (unofficial)" },
+    {
+      fn: () => fetchFromIMDb(query, year),
+      name: "IMDb Suggestion (unofficial)",
+    },
     { fn: () => fetchFromWikipedia(query), name: "Wikipedia Fallback" },
-    { fn: () => fetchFromTVMaze(query), name: "TVMaze Fallback" },
+    { fn: () => fetchFromTVMaze(query, year), name: "TVMaze Fallback" },
   ];
 
   for (const provider of providers) {
@@ -524,7 +593,9 @@ async function searchMovieWaterfall(query, year) {
       if (err instanceof CircuitBreakerOpenError) {
         logger.warn(`[Movie] ${provider.name} circuit OPEN`);
       } else {
-        logger.debug(`[Movie] ${provider.name} failed: ${err.message}`);
+        logger.debug(
+          `[Movie] ${provider.name} failed (${err.code || "request_error"})`,
+        );
       }
     }
   }
@@ -607,7 +678,7 @@ module.exports = {
         const emptyPayload = buildErrorContainerV2({
           interaction,
           title: "Film Tidak Ditemukan",
-          description: `${ui.getEmoji("naura_akward") || "😅"} Maaf ya, Naura sudah mencari di database IMDb dan Wikipedia tapi tidak menemukan **"${query}"**${year ? ` (${year})` : ""}.\n\n${ui.getEmoji("sparkle") || "✨"} *Coba periksa ejaan judulnya atau gunakan tahun yang berbeda, ya!*`,
+          description: `${ui.getEmoji("naura_akward") || "😅"} Maaf ya, Naura sudah mencari di database IMDb dan Wikipedia tapi tidak menemukan **"${query}"**${year ? ` (${year})` : ""}.\n\n${ui.getEmoji("sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Coba periksa ejaan judulnya atau gunakan tahun yang berbeda, ya!*`,
           expression: "akward",
           withBanner: true,
           footerText: ui.getFooter("utility"),
@@ -786,7 +857,7 @@ module.exports = {
           : "Gagal Mengambil Data Film",
         description: isCircuitOpen
           ? `${ui.getEmoji("naura_sleepy") || "😴"} Server database film sedang terlalu sibuk dan butuh istirahat sebentar. Coba lagi dalam 1-2 menit ya, Naura tungguin!`
-          : `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, terjadi kesalahan saat mencari informasi film. Jaringan mungkin sedang tidak stabil.\n\n${ui.getEmoji("sparkle") || "✨"} *Coba lagi beberapa saat lagi, Naura yakin akan berhasil!*`,
+          : `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, terjadi kesalahan saat mencari informasi film. Jaringan mungkin sedang tidak stabil.\n\n${ui.getEmoji("sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Coba lagi beberapa saat lagi, Naura yakin akan berhasil!*`,
         expression: isCircuitOpen ? "sleepy" : "cry",
         withBanner: true,
         footerText: ui.getFooter("utility"),

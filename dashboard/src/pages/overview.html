@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naura Bot Kontrol · Konsol Plugin &amp; Database</title>
+    <meta
+      name="description"
+      content="Konsol kontrol mandiri Naura Hoshino v2.5.0 dengan pemantauan modul plugin, status database polyglot, dan mode malam."
+    />
+    <meta name="theme-color" content="#f7f4f8" id="metaThemeColor" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/assets/discord_profile/naura_discord_avatar.png"
+    />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/bot-console.css" />
+  </head>
+  <body>
+    <a href="#consoleMainRoot" class="sr-only bot-console__skip-link"
+      >Lewati ke konten utama</a
+    >
+
+    <div class="bot-console">
+      <div
+        class="bot-console__scrim"
+        id="consoleScrim"
+        data-open="false"
+        aria-hidden="true"
+      ></div>
+
+      <aside
+        class="bot-console__sidebar"
+        id="consoleSidebar"
+        data-open="false"
+        aria-label="Navigasi sidebar"
+      >
+        <div class="bot-console__sidebar-top">
+          <a href="/" class="bot-console__brand">
+            <span class="bot-console__brand-mark"
+              ><img
+                src="/assets/discord_profile/naura_discord_avatar.png"
+                alt="Naura"
+            /></span>
+            <div style="min-width: 0">
+              <div class="bot-console__brand-title">Naura</div>
+              <div class="bot-console__brand-sub">Bot kontrol · v2.5.0</div>
+            </div>
+          </a>
+          <button
+            type="button"
+            class="bot-console__icon-btn bot-console__close-btn"
+            id="consoleCloseBtn"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <nav class="bot-console__nav" aria-label="Navigasi modul plugin">
+          <div class="bot-console__nav-group">
+            <div class="bot-console__nav-heading">Utama</div>
+            <a
+              class="bot-console__nav-link"
+              href="#overview"
+              data-nav-view="overview"
+              aria-current="page"
+            >
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="layout-dashboard"
+                data-size="16"
+              ></span>
+              <span>Ringkasan</span>
+            </a>
+          </div>
+
+          <div class="bot-console__nav-group">
+            <div class="bot-console__nav-heading">Modul Plugin</div>
+            <a
+              class="bot-console__nav-link"
+              href="#economy"
+              data-nav-view="economy"
+            >
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="coins"
+                data-size="16"
+              ></span>
+              <span>Ekonomi &amp; Pasar</span>
+              <span class="bot-console__nav-badge" id="navBadgeEconomy">-</span>
+            </a>
+            <a
+              class="bot-console__nav-link"
+              href="#survival"
+              data-nav-view="survival"
+            >
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="swords"
+                data-size="16"
+              ></span>
+              <span>Survival Wilds</span>
+              <span class="bot-console__nav-badge" id="navBadgeSurvival"
+                >-</span
+              >
+            </a>
+            <a
+              class="bot-console__nav-link"
+              href="#music"
+              data-nav-view="music"
+            >
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="music-2"
+                data-size="16"
+              ></span>
+              <span>Musik &amp; Audio</span>
+              <span class="bot-console__nav-badge" id="navBadgeMusic">-</span>
+            </a>
+            <a class="bot-console__nav-link" href="#ai" data-nav-view="ai">
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="sparkles"
+                data-size="16"
+              ></span>
+              <span>Living AI</span>
+              <span class="bot-console__nav-badge" id="navBadgeAi">-</span>
+            </a>
+            <a
+              class="bot-console__nav-link"
+              href="#arcade"
+              data-nav-view="arcade"
+            >
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="gamepad-2"
+                data-size="16"
+              ></span>
+              <span>Arcade &amp; Rank</span>
+              <span class="bot-console__nav-badge" id="navBadgeArcade">-</span>
+            </a>
+          </div>
+
+          <div class="bot-console__nav-group">
+            <div class="bot-console__nav-heading">Tata Kelola</div>
+            <a
+              class="bot-console__nav-link"
+              href="#moderation"
+              data-nav-view="moderation"
+            >
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="shield-check"
+                data-size="16"
+              ></span>
+              <span>Moderasi &amp; Tiket</span>
+              <span class="bot-console__nav-badge" id="navBadgeModeration"
+                >-</span
+              >
+            </a>
+            <a
+              class="bot-console__nav-link"
+              href="#utility"
+              data-nav-view="utility"
+            >
+              <span
+                class="bot-console__nav-icon"
+                aria-hidden="true"
+                data-icon="layers"
+                data-size="16"
+              ></span>
+              <span>Plugin &amp; Database</span>
+              <span class="bot-console__nav-badge" id="navBadgeUtility">-</span>
+            </a>
+          </div>
+        </nav>
+
+        <div class="bot-console__shard-card">
+          <div class="bot-console__shard-status">
+            <span
+              class="bot-console__shard-dot"
+              id="sidebarShardDot"
+              aria-hidden="true"
+            ></span>
+            <span id="sidebarShardTitle">Memeriksa database...</span>
+          </div>
+          <p class="bot-console__shard-desc" id="sidebarShardDesc">
+            Menghubungi Naura Cloud DB, Document Store, Cache, dan Audio Engine.
+          </p>
+        </div>
+      </aside>
+
+      <div class="bot-console__main-col">
+        <header class="bot-console__header">
+          <div class="bot-console__header-inner">
+            <button
+              type="button"
+              id="consoleMenuBtn"
+              class="bot-console__menu bot-console__icon-btn"
+              aria-expanded="false"
+              aria-controls="consoleSidebar"
+              aria-label="Buka menu navigasi"
+            >
+              <span data-icon="menu" data-size="18"></span>
+            </button>
+
+            <label class="bot-console__search">
+              <span
+                data-icon="search"
+                data-size="16"
+                style="color: var(--color-ink-faint); display: inline-flex"
+              ></span>
+              <input
+                id="consoleSearchInput"
+                type="search"
+                class="bot-console__search-input"
+                placeholder="Cari di konsol"
+                aria-label="Cari di konsol"
+              />
+              <kbd class="bot-console__kbd">/</kbd>
+            </label>
+
+            <div class="bot-console__header-actions">
+              <button
+                type="button"
+                id="consoleThemeBtn"
+                class="bot-console__theme-btn"
+                aria-pressed="false"
+                aria-label="Aktifkan mode malam"
+                title="Ganti antara Mode Terang dan Mode Malam"
+              >
+                <span
+                  id="consoleThemeIcon"
+                  data-icon="moon"
+                  data-size="15"
+                  style="display: inline-flex"
+                ></span>
+                <span id="consoleThemeText" class="bot-console__theme-text"
+                  >Mode Malam</span
+                >
+              </button>
+
+              <span class="bot-console__status-pill" id="consoleOnlinePill">
+                <span class="bot-console__status-dot" aria-hidden="true"></span>
+                <span id="consoleOnlineText">Memuat...</span>
+              </span>
+
+              <div class="bot-console__notif-wrap">
+                <button
+                  type="button"
+                  id="consoleNotifBtn"
+                  class="bot-console__icon-btn"
+                  aria-label="Status &amp; notifikasi sistem"
+                  aria-expanded="false"
+                  aria-controls="consoleNotifPopover"
+                >
+                  <span data-icon="bell" data-size="17"></span>
+                  <span
+                    class="bot-console__notif-dot"
+                    id="consoleNotifDot"
+                    aria-hidden="true"
+                  ></span>
+                </button>
+                <div
+                  id="consoleNotifPopover"
+                  class="bot-console__popover"
+                  data-open="false"
+                  role="dialog"
+                  aria-label="Diagnostik sistem"
+                >
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <strong style="font-size: 13px; font-weight: 800"
+                      >Status Koneksi</strong
+                    >
+                    <button
+                      type="button"
+                      id="consoleNotifMarkBtn"
+                      style="
+                        border: 0;
+                        background: transparent;
+                        color: var(--color-primary-strong);
+                        font-size: 12px;
+                        font-weight: 700;
+                        cursor: pointer;
+                        padding: 0;
+                      "
+                    >
+                      Tandai dibaca
+                    </button>
+                  </div>
+                  <div
+                    id="consoleNotifList"
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      gap: var(--space-2);
+                    "
+                  ></div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                id="consoleAvatarBtn"
+                class="bot-console__avatar bot-console__avatar-btn"
+                title="Info Operator Konsol"
+              >
+                <span id="consoleAvatarText">NH</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main
+          class="overview-page"
+          id="consoleMainRoot"
+          tabindex="-1"
+          data-node-id="overview.main"
+        >
+          <!-- Hero & Global Toolbar -->
+          <section class="overview-hero" data-node-id="overview.header">
+            <div style="min-width: 0">
+              <div class="overview-hero__meta">
+                <span class="overview-guild-pill" id="overviewGuildPill"
+                  >Konsol Mandiri</span
+                >
+                <span class="overview-updated" id="overviewUpdatedLabel"
+                  >Menghubungkan ke database...</span
+                >
+              </div>
+              <h1
+                class="text-heading-lg overview-hero__title"
+                id="overviewHeroTitle"
+              >
+                Ringkasan Konsol Naura
+              </h1>
+              <p
+                class="text-body-md overview-hero__subtitle"
+                id="overviewSubtitle"
+              >
+                Memuat inventaris plugin dan ringkasan database polyglot...
+              </p>
+            </div>
+            <div class="overview-hero__actions">
+              <a
+                href="#utility"
+                class="overview-btn-secondary"
+                data-nav-view="utility"
+              >
+                <span
+                  data-icon="database"
+                  data-size="16"
+                  style="display: inline-flex"
+                ></span>
+                Katalog Plugin &amp; DB
+              </a>
+              <button
+                type="button"
+                id="overviewSyncBtn"
+                data-action="overview:sync"
+                class="overview-btn-primary"
+              >
+                <span
+                  id="overviewSyncIcon"
+                  data-icon="refresh-cw"
+                  data-size="15"
+                  style="display: inline-flex"
+                ></span>
+                <span id="overviewSyncLabel">Segarkan DB</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- View 1: Ringkasan Overview -->
+          <div
+            class="console-view"
+            id="viewOverview"
+            data-console-view="overview"
+          >
+            <section
+              data-node-id="overview.stats"
+              class="overview-stats"
+              aria-label="Statistik utama"
+            >
+              <article class="stat-tile stat-tile--pink">
+                <div class="stat-tile__icon-row">
+                  <span
+                    class="stat-tile__icon"
+                    aria-hidden="true"
+                    data-icon="database"
+                    data-size="19"
+                  ></span>
+                </div>
+                <div class="stat-tile__body">
+                  <span class="stat-tile__label">Profil Database</span>
+                  <strong class="stat-tile__value" id="statProfilesValue"
+                    >-</strong
+                  >
+                  <span class="stat-tile__meta">
+                    <span
+                      class="trend-pill trend-pill--up"
+                      id="statProfilesTrend"
+                    >
+                      <span
+                        data-icon="activity"
+                        data-size="13"
+                        style="display: inline-flex"
+                      ></span>
+                      <span id="statProfilesTrendText">Memeriksa...</span>
+                    </span>
+                  </span>
+                </div>
+              </article>
+
+              <article class="stat-tile stat-tile--neutral">
+                <div class="stat-tile__icon-row">
+                  <span
+                    class="stat-tile__icon"
+                    aria-hidden="true"
+                    data-icon="terminal"
+                    data-size="19"
+                  ></span>
+                </div>
+                <div class="stat-tile__body">
+                  <span class="stat-tile__label">Perintah Plugin</span>
+                  <strong class="stat-tile__value" id="statPluginsValue"
+                    >-</strong
+                  >
+                  <span class="stat-tile__meta">
+                    <span
+                      class="trend-pill trend-pill--up"
+                      id="statPluginsTrend"
+                    >
+                      <span
+                        data-icon="folder-code"
+                        data-size="13"
+                        style="display: inline-flex"
+                      ></span>
+                      <span id="statPluginsTrendText">- kategori</span>
+                    </span>
+                    <span class="stat-tile__note" id="statPluginsNote"
+                      >- subcommand</span
+                    >
+                  </span>
+                </div>
+              </article>
+
+              <article class="stat-tile stat-tile--violet">
+                <div class="stat-tile__icon-row">
+                  <span
+                    class="stat-tile__icon"
+                    aria-hidden="true"
+                    data-icon="sparkles"
+                    data-size="19"
+                  ></span>
+                </div>
+                <div class="stat-tile__body">
+                  <span class="stat-tile__label">Provider Living AI</span>
+                  <strong class="stat-tile__value" id="statAiValue">-</strong>
+                  <span class="stat-tile__meta">
+                    <span class="trend-pill trend-pill--up" id="statAiTrend">
+                      <span
+                        data-icon="cpu"
+                        data-size="13"
+                        style="display: inline-flex"
+                      ></span>
+                      <span id="statAiTrendText">Ensemble</span>
+                    </span>
+                    <span class="stat-tile__note" id="statAiNote"
+                      >- chat history</span
+                    >
+                  </span>
+                </div>
+              </article>
+
+              <article class="stat-tile stat-tile--success">
+                <div class="stat-tile__icon-row">
+                  <span
+                    class="stat-tile__icon"
+                    aria-hidden="true"
+                    data-icon="shield-check"
+                    data-size="19"
+                  ></span>
+                </div>
+                <div class="stat-tile__body">
+                  <span class="stat-tile__label">Moderasi &amp; Tiket</span>
+                  <strong class="stat-tile__value" id="statModValue">-</strong>
+                  <span class="stat-tile__meta">
+                    <span class="trend-pill trend-pill--up" id="statModTrend">
+                      <span
+                        data-icon="server"
+                        data-size="13"
+                        style="display: inline-flex"
+                      ></span>
+                      <span id="statModTrendText">0 server</span>
+                    </span>
+                  </span>
+                </div>
+              </article>
+            </section>
+
+            <!-- Real Database & Service Connection Strip -->
+            <section
+              class="console-db-strip"
+              id="overviewDbStrip"
+              aria-label="Status penyimpanan &amp; mesin"
+            ></section>
+
+            <div class="overview-grid">
+              <section class="overview-panel" data-node-id="overview.chart">
+                <div class="overview-panel__head">
+                  <div style="min-width: 0">
+                    <h2 class="text-heading-sm overview-panel__title">
+                      Distribusi Domain Plugin
+                    </h2>
+                    <p class="overview-panel__sub" id="overviewChartSubtitle">
+                      Kapasitas modul plugin dan rekaman database per domain
+                    </p>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Sumber data grafik"
+                    class="overview-range-group"
+                    id="overviewRangeGroup"
+                  >
+                    <button
+                      type="button"
+                      class="range-btn"
+                      data-action="overview:range"
+                      data-range="commands"
+                      aria-pressed="true"
+                    >
+                      Unit Plugin
+                    </button>
+                    <button
+                      type="button"
+                      class="range-btn"
+                      data-action="overview:range"
+                      data-range="subcommands"
+                      aria-pressed="false"
+                    >
+                      Subcommand
+                    </button>
+                    <button
+                      type="button"
+                      class="range-btn"
+                      data-action="overview:range"
+                      data-range="database"
+                      aria-pressed="false"
+                    >
+                      Baris DB
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="overview-chart-summary"
+                  data-node-id="overview.chart.summary"
+                >
+                  <span
+                    class="overview-chart-summary__value"
+                    id="overviewChartSummaryValue"
+                    >-</span
+                  >
+                  <span
+                    class="overview-chart-summary__label"
+                    id="overviewChartSummaryLabel"
+                  >
+                    memuat data grafik...
+                  </span>
+                  <span
+                    class="trend-pill trend-pill--up"
+                    id="overviewChartSummaryTrend"
+                  >
+                    <span
+                      data-icon="database"
+                      data-size="13"
+                      style="display: inline-flex"
+                    ></span>
+                    <span id="overviewChartSummaryTrendText"
+                      >Data langsung repo</span
+                    >
+                  </span>
+                </div>
+
+                <figure
+                  class="overview-chart-figure"
+                  data-node-id="overview.chart.figure"
+                >
+                  <div class="overview-chart-scroll">
+                    <svg
+                      id="overviewChartSvg"
+                      viewBox="0 0 576 220"
+                      role="img"
+                      class="overview-chart-svg"
+                      aria-label="Grafik distribusi domain plugin dan database"
+                    ></svg>
+                  </div>
+                  <details class="overview-chart-details">
+                    <summary>Lihat tabel data grafik</summary>
+                    <div class="overview-chart-table-wrap">
+                      <table class="overview-chart-table">
+                        <caption id="overviewChartTableCaption">
+                          Perbandingan unit plugin dan baris database per domain
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Domain</th>
+                            <th scope="col">Unit / Baris</th>
+                            <th scope="col">Subcommand</th>
+                          </tr>
+                        </thead>
+                        <tbody id="overviewChartTableBody"></tbody>
+                      </table>
+                    </div>
+                  </details>
+                </figure>
+              </section>
+
+              <section class="overview-panel" data-node-id="overview.modules">
+                <div class="overview-panel__head" style="flex-wrap: nowrap">
+                  <div style="min-width: 0">
+                    <h2 class="text-heading-sm overview-panel__title">
+                      Modul Plugin Repository
+                    </h2>
+                    <p class="overview-panel__sub" id="overviewModulesCount">
+                      Memuat daftar modul...
+                    </p>
+                  </div>
+                  <span
+                    class="overview-modules__badge"
+                    aria-hidden="true"
+                    data-icon="toggle-right"
+                    data-size="18"
+                  ></span>
+                </div>
+
+                <div
+                  class="overview-modules__list"
+                  id="overviewModulesList"
+                ></div>
+                <p
+                  class="overview-filter-empty"
+                  id="overviewModulesEmpty"
+                  hidden
+                >
+                  Tidak ada modul plugin yang cocok dengan pencarian.
+                </p>
+
+                <div class="overview-modules__callout">
+                  <span
+                    class="overview-modules__callout-icon"
+                    data-icon="sparkles"
+                    data-size="16"
+                    style="display: inline-flex"
+                  ></span>
+                  <p>
+                    Preferensi tampilan modul disimpan lokal di konsol ini tanpa
+                    menyentuh konfigurasi bot produksi.
+                  </p>
+                </div>
+              </section>
+            </div>
+
+            <div class="overview-lower">
+              <section class="overview-panel" data-node-id="overview.activity">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: var(--space-3);
+                  "
+                >
+                  <h2 class="text-heading-sm overview-panel__title">
+                    Diagnostik &amp; Log Database
+                  </h2>
+                  <a
+                    href="#moderation"
+                    class="overview-viewall"
+                    data-nav-view="moderation"
+                  >
+                    Lihat moderasi
+                    <span
+                      data-icon="arrow-up-right"
+                      data-size="15"
+                      style="display: inline-flex"
+                    ></span>
+                  </a>
+                </div>
+                <ul
+                  class="overview-activity__list"
+                  id="overviewActivityList"
+                ></ul>
+                <p
+                  class="overview-filter-empty"
+                  id="overviewActivityEmpty"
+                  hidden
+                >
+                  Tidak ada catatan yang cocok dengan pencarian.
+                </p>
+              </section>
+
+              <section
+                class="overview-player"
+                id="overviewPlayerCard"
+                data-node-id="overview.player"
+                data-playing="false"
+              >
+                <span class="overview-player__aura" aria-hidden="true"></span>
+                <div class="overview-player__top">
+                  <span class="overview-player__eyebrow">
+                    <span
+                      data-icon="audio-lines"
+                      data-size="15"
+                      style="display: inline-flex"
+                    ></span>
+                    <span id="overviewPlayerEyebrow">Naura Audio</span>
+                  </span>
+                  <span
+                    class="overview-player__channel"
+                    id="overviewPlayerChannel"
+                    >Standby</span
+                  >
+                </div>
+
+                <div class="overview-player__track-row">
+                  <span
+                    class="overview-player__disc"
+                    aria-hidden="true"
+                    data-icon="disc-3"
+                    data-size="28"
+                  ></span>
+                  <div style="min-width: 0">
+                    <p
+                      class="overview-player__track-title"
+                      id="overviewPlayerTitle"
+                    >
+                      Tidak ada pemutaran aktif
+                    </p>
+                    <p
+                      class="overview-player__track-artist"
+                      id="overviewPlayerArtist"
+                    >
+                      Gunakan /music play di Discord untuk memutar lagu
+                    </p>
+                  </div>
+                </div>
+
+                <div class="overview-player__progress-wrap">
+                  <div class="overview-player__progress-bg">
+                    <div
+                      class="overview-player__progress-bar"
+                      id="overviewPlayerProgressBar"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                  <div class="overview-player__times">
+                    <span id="overviewPlayerElapsed">0:00</span>
+                    <span id="overviewPlayerDuration">0:00</span>
+                  </div>
+                </div>
+
+                <div class="overview-player__controls">
+                  <button
+                    type="button"
+                    id="overviewPlayerInspect"
+                    class="play-btn play-btn--main"
+                    data-nav-view="music"
+                    aria-label="Buka panel musik &amp; Naura Audio"
+                    title="Lihat detail node Naura Audio &amp; playlist DB"
+                  >
+                    <span
+                      data-icon="radio"
+                      data-size="20"
+                      style="display: inline-flex"
+                    ></span>
+                  </button>
+                  <span class="overview-player__queue" id="overviewPlayerQueue">
+                    0 playlist DB · memeriksa node
+                  </span>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- Dynamic Subviews for Every Plugin Domain (isolated inside standalone console) -->
+          <div
+            class="console-view"
+            id="viewDomainHost"
+            data-console-view="domain"
+            hidden
+          ></div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/js/pages/overview.js"></script>
+  </body>
+</html>

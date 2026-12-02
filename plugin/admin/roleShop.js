@@ -100,7 +100,7 @@ module.exports = {
         settings.roleShop,
       );
       return interaction.reply({
-        content: `✅ Role ${role.name} berhasil ditambahkan ke Role Shop!`,
+        content: `${ui.getEmoji("ui_check")} Role ${role.name} berhasil ditambahkan ke Role Shop!`,
         flags: MessageFlags.Ephemeral,
       });
     }

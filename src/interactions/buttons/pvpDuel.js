@@ -33,7 +33,7 @@ module.exports = [
       const isCancelling = interaction.user.id === challengerId;
       const declinePayload = buildContainerV2({
         accentColorHex: ui.getColor("neutral") || "#64748B",
-        title: isCancelling ? "🏳️ Tantangan Dibatalkan" : "🏳️ Tantangan Ditolak",
+        title: isCancelling ? `${ui.getEmoji("ui_flag_white")} Tantangan Dibatalkan` : `${ui.getEmoji("ui_flag_white")} Tantangan Ditolak`,
         expression: "neutral",
         description: isCancelling
           ? `<@${challengerId}> telah membatalkan tantangan duel kepada <@${targetId}>.`
@@ -88,17 +88,17 @@ module.exports = [
 
         const resultPayload = buildContainerV2({
           accentColorHex: ui.getColor("success") || "#10B981",
-          title: "⚔️ Hasil Pertarungan PvP Arena!",
+          title: `${ui.getEmoji("arcade_duel")} Hasil Pertarungan PvP Arena!`,
           expression: "celebrate",
           description: [
             `Pertarungan sengit antara <@${challengerId}> dan <@${targetId}> telah selesai!`,
             "",
-            `💥 **Rincian Kekuatan Pertempuran:**`,
+            `${ui.getEmoji("rpg_strike")} **Rincian Kekuatan Pertempuran:**`,
             `> <@${winnerId}>: **${winPower}** Combat Power`,
             `> <@${loserId}>: **${losePower}** Combat Power`,
             "",
-            `🏆 **Pemenang:** <@${winnerId}> (+25 Star Fragments ⭐)`,
-            `🛡️ **Penghargaan:** <@${loserId}> (+5 Star Fragments)`,
+            `${ui.getEmoji("ui_trophy")} **Pemenang:** <@${winnerId}> (+25 Star Fragments ${ui.getEmoji("ui_star")})`,
+            `${ui.getEmoji("mod_shield")} **Penghargaan:** <@${loserId}> (+5 Star Fragments)`,
             "",
             "-# *Tingkatkan level survival dan perlengkapanmu di Naura Wilds untuk power duel yang lebih besar!*",
           ].join("\n"),

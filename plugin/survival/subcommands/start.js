@@ -26,6 +26,7 @@ const survivalUI = require("../../../src/utils/survivalUIHelper");
 const {
   renderOnboardingPrompt,
 } = require("../../../src/survival/engines/playerOnboardingEngine");
+const ui = require("../../../src/config/ui");
 
 // ============================================================================
 // CONSTANTS
@@ -61,7 +62,7 @@ module.exports = {
         description:
           `Starter Kit sudah kamu ambil sebelumnya dan hanya bisa diambil sekali.${archName}${locName}\n\n` +
           "Ayo lanjutkan petualanganmu dengan aksi di bawah, yaa!",
-        emoji: "🌿",
+        emoji: ui.getEmoji("rpg_fiber"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],
       });
       if (interaction.deferred || interaction.replied) {

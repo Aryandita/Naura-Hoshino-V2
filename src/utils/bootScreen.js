@@ -403,10 +403,10 @@ const displayDashboardBootScreen = (options = {}) => {
   L.push(row(r2.content, r2.vis));
 
   const r3 = dual(
-    "├ Activity & Mini",
-    `${C.mint}http://localhost:${port}/activity${C.r}`,
-    "Casino",
-    `${C.gold}Gacha/Slot${C.r}`,
+    "├ Arcade & Duel  ",
+    `${C.mint}http://localhost:${port}/arcade${C.r}`,
+    "Games",
+    `${C.gold}Mini-Games${C.r}`,
   );
   L.push(row(r3.content, r3.vis));
 

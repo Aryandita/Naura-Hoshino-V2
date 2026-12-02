@@ -1,6 +1,6 @@
 /**
  * Economy Page - Economy Server
- * Saldo NC, Bank Vault, Transaksi, Pasar, Analitik Moneter, Kurs, Pajak
+ * Saldo PD, Bank Vault, Transaksi, Pasar, Analitik Moneter, Kurs, Pajak
  */
 
 class EconomyPage {
@@ -19,6 +19,7 @@ class EconomyPage {
   }
 
   connectSocket() {
+    if (typeof io !== "function") return;
     this.socket = io("/dashboard", {
       transports: ["websocket", "polling"],
       reconnection: true,
@@ -44,7 +45,7 @@ class EconomyPage {
           labels: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"],
           datasets: [
             {
-              label: "In (NC)",
+              label: "In (PD)",
               data: [0, 0, 0, 0, 0, 0, 0],
               borderColor: "#22c55e",
               backgroundColor: "rgba(34,197,94,0.1)",
@@ -53,7 +54,7 @@ class EconomyPage {
               pointRadius: 0,
             },
             {
-              label: "Out (NC)",
+              label: "Out (PD)",
               data: [0, 0, 0, 0, 0, 0, 0],
               borderColor: "#ef4444",
               backgroundColor: "rgba(239,68,68,0.1)",
@@ -83,20 +84,21 @@ class EconomyPage {
   }
 
   loadGuilds() {
-    fetch("/api/economy/guilds")
-      .then((r) => r.json())
+    fetch("/api/guilds/manageable")
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const select = document.getElementById("economyGuildDropdown");
         if (!select) return;
+        const guilds = data?.guilds || [];
         select.innerHTML =
           '<option value="">Pilih Server</option>' +
-          (data.guilds || [])
+          guilds
             .map(
               (g) =>
-                `<option value="${g.id}">${this.escapeHtml(g.name)}</option>`,
+                `<option value="${this.escapeHtml(g.id)}">${this.escapeHtml(g.name)}</option>`,
             )
             .join("");
-        if (data.current) {
+        if (data?.current) {
           select.value = data.current;
           this.currentGuild = data.current;
           this.loadBalance();
@@ -106,35 +108,24 @@ class EconomyPage {
   }
 
   loadBalance() {
-    if (!this.currentGuild) return;
-    fetch(`/api/economy/user/balance?guildId=${this.currentGuild}`)
-      .then((r) => r.json())
-      .then((data) => this.updateBalance(data))
-      .catch((err) => console.warn("[Economy] Failed to load balance:", err));
-
-    fetch(`/api/economy/user/transactions?guildId=${this.currentGuild}`)
-      .then((r) => r.json())
-      .then((data) => this.updateTransactions(data.transactions || []))
-      .catch((err) =>
-        console.warn("[Economy] Failed to load transactions:", err),
-      );
+    fetch("/api/user/economy", { credentials: "same-origin" })
+      .then((r) => (r.status === 401 ? null : r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.success) {
+          this.updateBalance({
+            nc: data.wallet || 0,
+            bank: data.bank || 0,
+          });
+        }
+      })
+      .catch(() => {});
   }
 
   updateBalance(data) {
-    document.getElementById("statNC").textContent = (
-      data.nc || 0
-    ).toLocaleString();
-    document.getElementById("statBank").textContent = (
-      data.bank || 0
-    ).toLocaleString();
-    document.getElementById("statTxCount").textContent = (
-      data.txCount || 0
-    ).toLocaleString();
-    document.getElementById("statTxVolume").textContent =
-      (data.txVolume || 0).toLocaleString() + " NC";
-    document.getElementById("statTaxCollected").textContent = (
-      data.taxCollected || 0
-    ).toLocaleString();
+    const ncEl = document.getElementById("statNC");
+    const bankEl = document.getElementById("statBank");
+    if (ncEl) ncEl.textContent = (data.nc || 0).toLocaleString("id-ID");
+    if (bankEl) bankEl.textContent = (data.bank || 0).toLocaleString("id-ID");
   }
 
   updateTransactions(transactions) {
@@ -167,9 +158,9 @@ class EconomyPage {
         <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--text-muted);">${new Date(tx.timestamp).toLocaleString("id-ID")}</td>
         <td><span class="badge badge-${this.getTxBadgeClass(tx.type)}" style="font-size:var(--text-xs);">${tx.type}</span></td>
         <td style="font-size:var(--text-sm); color:var(--text-primary);">${this.escapeHtml(tx.counterparty || "-")}</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:${tx.direction === "in" ? "var(--color-success)" : "var(--color-error)"};">${tx.direction === "in" ? "+" : "-"}${(tx.amount || 0).toLocaleString()} NC</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--text-muted);">${(tx.fee || 0).toLocaleString()} NC</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${(tx.balanceAfter || 0).toLocaleString()} NC</td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:${tx.direction === "in" ? "var(--color-success)" : "var(--color-error)"};">${tx.direction === "in" ? "+" : "-"}${(tx.amount || 0).toLocaleString()} PD</td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--text-muted);">${(tx.fee || 0).toLocaleString()} PD</td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${(tx.balanceAfter || 0).toLocaleString()} PD</td>
         <td><span class="badge badge-success" style="font-size:var(--text-xs);">${tx.status || "completed"}</span></td>
       </tr>
     `,
@@ -227,9 +218,6 @@ class EconomyPage {
         () => (window.location.href = "/marketplace"),
       );
     document
-      .getElementById("economyBtnRefresh")
-      ?.addEventListener("click", () => this.loadBalance());
-    document
       .getElementById("economyBtnDeposit")
       ?.addEventListener("click", () => this.openDepositModal());
     document
@@ -239,7 +227,7 @@ class EconomyPage {
 
   openTransferModal() {
     NauraOS.showModal({
-      title: "Transfer NC",
+      title: "Transfer PD",
       content: `
         <div style="display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="form-group">
@@ -247,7 +235,7 @@ class EconomyPage {
             <input type="text" id="modalTransferUser" class="form-input" placeholder="Username atau ID Discord" aria-label="Penerima">
           </div>
           <div class="form-group">
-            <label class="form-label">Jumlah (NC)</label>
+            <label class="form-label">Jumlah (PD)</label>
             <input type="number" id="modalTransferAmount" class="form-input" placeholder="1000" min="10" aria-label="Jumlah">
           </div>
           <div class="form-group">
@@ -275,7 +263,7 @@ class EconomyPage {
     if (!user || !amount || amount < 10) {
       NauraOS.showToast({
         title: "Error",
-        message: "Isi penerima dan jumlah yang valid (min 10 NC)",
+        message: "Isi penerima dan jumlah yang valid (min 10 PD)",
         type: "error",
       });
       return;
@@ -296,7 +284,7 @@ class EconomyPage {
         if (data.success) {
           NauraOS.showToast({
             title: "Berhasil",
-            message: `Transfer ${amount} NC ke ${user}`,
+            message: `Transfer ${amount} PD ke ${user}`,
             type: "success",
           });
           this.loadBalance();
@@ -323,9 +311,9 @@ class EconomyPage {
       content: `
         <div style="display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="form-group">
-            <label class="form-label">Jumlah (NC)</label>
+            <label class="form-label">Jumlah (PD)</label>
             <input type="number" id="modalDepositAmount" class="form-input" placeholder="10000" min="100" aria-label="Jumlah deposit">
-            <p class="form-hint">Bunga harian 0.5% · Max deposit 10M NC</p>
+            <p class="form-hint">Bunga harian 0.5% · Max deposit 10M PD</p>
           </div>
         </div>
       `,
@@ -347,7 +335,7 @@ class EconomyPage {
     if (!amount || amount < 100) {
       NauraOS.showToast({
         title: "Error",
-        message: "Jumlah minimum 100 NC",
+        message: "Jumlah minimum 100 PD",
         type: "error",
       });
       return;
@@ -363,7 +351,7 @@ class EconomyPage {
         if (data.success) {
           NauraOS.showToast({
             title: " deposited",
-            message: `${amount.toLocaleString()} NC masuk bank`,
+            message: `${amount.toLocaleString()} PD masuk bank`,
             type: "success",
           });
           this.loadBalance();
@@ -390,7 +378,7 @@ class EconomyPage {
       content: `
         <div style="display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="form-group">
-            <label class="form-label">Jumlah (NC)</label>
+            <label class="form-label">Jumlah (PD)</label>
             <input type="number" id="modalWithdrawAmount" class="form-input" placeholder="5000" min="100" aria-label="Jumlah tarik">
           </div>
         </div>
@@ -413,7 +401,7 @@ class EconomyPage {
     if (!amount || amount < 100) {
       NauraOS.showToast({
         title: "Error",
-        message: "Jumlah minimum 100 NC",
+        message: "Jumlah minimum 100 PD",
         type: "error",
       });
       return;
@@ -429,7 +417,7 @@ class EconomyPage {
         if (data.success) {
           NauraOS.showToast({
             title: "Berhasil",
-            message: `${amount.toLocaleString()} NC ditarik dari bank`,
+            message: `${amount.toLocaleString()} PD ditarik dari bank`,
             type: "success",
           });
           this.loadBalance();
@@ -450,68 +438,59 @@ class EconomyPage {
       });
   }
 
-  claimDaily() {
-    fetch("/api/economy/daily", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guildId: this.currentGuild }),
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) {
-          NauraOS.showToast({
-            title: "Daily Reward",
-            message: `+${data.amount.toLocaleString()} NC`,
-            type: "success",
-          });
-          this.loadBalance();
-        } else {
-          NauraOS.showToast({
-            title: "Gagal",
-            message: data.error,
-            type: "error",
-          });
-        }
-      })
-      .catch((err) => {
-        NauraOS.showToast({
-          title: "Error",
-          message: "Gagal klaim daily",
-          type: "error",
-        });
+  async claimDaily() {
+    const btn = document.getElementById("econBtnDaily");
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch("/api/profile/daily", {
+        method: "POST",
+        credentials: "same-origin",
       });
+      const data = await res.json().catch(() => null);
+      if (res.status === 401) {
+        NauraOS.showToast({
+          title: "Login Diperlukan",
+          message:
+            "Masuk lewat Discord terlebih dahulu untuk klaim hadiah harian.",
+          type: "warning",
+        });
+        return;
+      }
+      if (res.ok && data?.success) {
+        const amount = Number(data.amount || 0).toLocaleString("id-ID");
+        const xpText = data.xp ? ` (+${data.xp} XP)` : "";
+        NauraOS.showToast({
+          title: "Daily Reward",
+          message: `+${amount} ${data.currency || "SC"}${xpText}`,
+          type: "success",
+        });
+        this.loadBalance();
+      } else {
+        NauraOS.showToast({
+          title: "Daily Reward",
+          message: data?.error || "Hadiah harian belum dapat diklaim saat ini.",
+          type: res.status === 400 ? "warning" : "error",
+        });
+      }
+    } catch (_err) {
+      NauraOS.showToast({
+        title: "Error",
+        message: "Gagal klaim daily",
+        type: "error",
+      });
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   startWork() {
-    fetch("/api/economy/work", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guildId: this.currentGuild }),
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) {
-          NauraOS.showToast({
-            title: "Kerja Selesai",
-            message: `+${data.amount.toLocaleString()} NC`,
-            type: "success",
-          });
-          this.loadBalance();
-        } else {
-          NauraOS.showToast({
-            title: "Gagal",
-            message: data.error,
-            type: "error",
-          });
-        }
-      })
-      .catch((err) => {
-        NauraOS.showToast({
-          title: "Error",
-          message: "Gagal bekerja",
-          type: "error",
-        });
-      });
+    NauraOS.showToast({
+      title: "Kerja (Discord & Peta Adisha)",
+      message:
+        "Gunakan /survival work di Discord atau pilih lokasi kerja di Peta Adisha (/world).",
+      type: "info",
+      duration: 5500,
+    });
   }
 
   convertBridge() {

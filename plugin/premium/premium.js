@@ -62,12 +62,12 @@ async function runPersona(interaction) {
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("primary") || "#FFB6C1",
     authorName: "NAURA AI LIVING COMPANION",
-    title: "✨ Persona AI Berhasil Diperbarui",
+    title: `${ui.getEmoji("ai_sparkle")} Persona AI Berhasil Diperbarui`,
     expression: "happy",
     description: [
       `Gaya kepribadian Naura saat mengobrol denganmu telah diubah ke:`,
       "",
-      `> 🎭 **Persona Baru:** \`${personaNames[personaChoice] || personaChoice}\``,
+      `> ${ui.getEmoji("ui_mask")} **Persona Baru:** \`${personaNames[personaChoice] || personaChoice}\``,
       "",
       "Naura akan langsung menyesuaikan nada bicara dan responnya saat kamu mengobrol dengannya!",
     ].join("\n"),

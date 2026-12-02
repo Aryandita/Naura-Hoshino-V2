@@ -88,15 +88,15 @@ class AIRouterManager {
         const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
         const rowUpgrade = new ActionRowBuilder().addComponents(
           new ButtonBuilder()
-            .setLabel("✨ Upgrade VIP")
+            .setLabel("Upgrade VIP")
             .setStyle(ButtonStyle.Link)
             .setURL("https://saweria.co/aryandita")
-            .setEmoji("⭐"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_star")) || { name: "⭐" }),
           new ButtonBuilder()
-            .setLabel("🗳️ Vote Top.gg (12j VIP)")
+            .setLabel("Vote Top.gg (12j VIP)")
             .setStyle(ButtonStyle.Link)
             .setURL("https://top.gg/bot/1483665745727721543/vote")
-            .setEmoji("🎁"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gift")) || { name: "🎁" }),
         );
 
         const vipCard = buildContainerV2({

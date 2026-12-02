@@ -1,4 +1,5 @@
 const { logger } = require("../managers/logger");
+const custom = require("../config/ui/customEmojis");
 /**
  * Naura Expression Helper
  * ------------------------------------------------------------
@@ -67,9 +68,8 @@ const EXPRESSIONS = [
 ];
 
 /**
- * Art batch snake_case menggantikan berkas TitleCase lama untuk lampiran bot.
- * Dashboard tetap merujuk berkas lama secara langsung, jadi keduanya hidup
- * berdampingan di directory yang sama.
+ * Art batch snake_case selaras dengan TitleCase modern di assets/Naura_Expression
+ * untuk lampiran bot, sementara Dashboard merujuk TitleCase secara langsung.
  */
 const ART_FILES = {
   Akward: "naura_akward",
@@ -79,44 +79,39 @@ const ART_FILES = {
   Cheers: "naura_cheers",
   Chirping: "naura_chirping",
   Confused: "naura_confused",
+  Cry: "naura_cry",
   Eat: "naura_eat",
+  Happy: "naura_happy",
   Hmph: "naura_hmph",
   Impressed: "naura_impressed",
   Read: "naura_read",
+  Shocked: "naura_shocked",
   Shy: "naura_shy",
   Sleepy: "naura_sleepy",
-};
-
-/**
- * Kunci customEmojis untuk keempat ekspresi yang tidak punya art batch baru.
- * Bersama ART_FILES, ini menutup seluruh 17 ekspresi agar semuanya lewat resolver.
- */
-const EXTRA_EMOJI_KEYS = {
-  Cry: "naura_cry",
-  Happy: "naura_happy",
-  Shocked: "naura_shocked",
   Thinking: "naura_thinking",
 };
 
-const EMOJI_KEYS = { ...ART_FILES, ...EXTRA_EMOJI_KEYS };
+const EMOJI_KEYS = { ...ART_FILES };
 
 /** Emoji kustom Discord untuk tiap ekspresi. */
 const EMOJIS = {
-  Akward: "<:Akward:1533824815725805668>",
-  Annoy: "<:Annoy:1533824819123064953>",
-  "Blow kiss": "<:Blowkiss:1533824822768046170>",
-  Cheers: "<:Cheers:1533824826077085759>",
-  Chirping: "<:Chirping:1533824829176807464>",
-  Cry: "<:Cry:1533824832938967130>",
-  Eat: "<:Eat:1533824836676358154>",
-  Happy: "<:Happy:1533824839704641546>",
-  Hmph: "<:Hmph:1533824842816688248>",
-  Impressed: "<:Impressed:1533825168974151730>",
-  Read: "<:Read:1533824846604009482>",
-  Shocked: "<:Shocked:1533824850051993601>",
-  Shy: "<:Shy:1533824853482934444>",
-  Sleepy: "<:Sleepy:1533824857090035764>",
-  Thinking: "<:Thinking:1533824864367149096>",
+  Akward: custom.getCustomEmoji("naura_akward"),
+  Angry: custom.getCustomEmoji("naura_angry"),
+  Annoy: custom.getCustomEmoji("naura_annoy"),
+  "Blow kiss": custom.getCustomEmoji("naura_blow_kiss"),
+  Cheers: custom.getCustomEmoji("naura_cheers"),
+  Chirping: custom.getCustomEmoji("naura_chirping"),
+  Confused: custom.getCustomEmoji("naura_confused"),
+  Cry: custom.getCustomEmoji("naura_cry"),
+  Eat: custom.getCustomEmoji("naura_eat"),
+  Happy: custom.getCustomEmoji("naura_happy"),
+  Hmph: custom.getCustomEmoji("naura_hmph"),
+  Impressed: custom.getCustomEmoji("naura_impressed"),
+  Read: custom.getCustomEmoji("naura_read"),
+  Shocked: custom.getCustomEmoji("naura_shocked"),
+  Shy: custom.getCustomEmoji("naura_shy"),
+  Sleepy: custom.getCustomEmoji("naura_sleepy"),
+  Thinking: custom.getCustomEmoji("naura_thinking"),
 };
 
 /**
@@ -352,7 +347,6 @@ function getEmoji(nameOrMood) {
   // ID baru menang atas ID lama untuk semua ekspresi yang punya kunci resolver.
   const emojiKey = EMOJI_KEYS[expression];
   if (emojiKey) {
-    const custom = require("../config/ui/customEmojis");
     const resolved = custom.getCustomEmoji(emojiKey);
     if (resolved && custom.isCustomEmojiConfigured(resolved)) {
       return resolved;

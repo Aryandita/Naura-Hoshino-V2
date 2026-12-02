@@ -43,7 +43,7 @@ async function main() {
     user: {
       id: "1483665745727721543",
       username: "Naura Hoshino",
-      displayAvatarURL: () => "/assets/dashboard/naura.png",
+      displayAvatarURL: () => "/assets/core/avatar.png",
     },
   };
 
@@ -53,9 +53,21 @@ async function main() {
   };
 
   mockClient.poru = mockPoru;
-  initDashboard(mockClient);
+  const dashboard = initDashboard(mockClient);
+  const webServer = dashboard?.webServer;
+  if (webServer && !webServer.listening) {
+    await new Promise((resolve) => {
+      const onDone = () => {
+        webServer.off("listening", onDone);
+        webServer.off("error", onDone);
+        resolve();
+      };
+      webServer.once("listening", onDone);
+      webServer.once("error", onDone);
+    });
+  }
 
-  const port = env.DASHBOARD_PORT || 3000;
+  const port = webServer?.address()?.port ?? env.DASHBOARD_PORT ?? 3000;
   displayDashboardBootScreen({
     port,
     modelPaths: MODEL_3D,

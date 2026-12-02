@@ -58,7 +58,7 @@ function e(name, fallback) {
  */
 function failCard(title, description) {
   return buildErrorContainerV2({
-    title: `${e("hmph", "❌")} ${title}`,
+    title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} ${title}`,
     description,
     footerText: ui.getFooter("core"),
   });

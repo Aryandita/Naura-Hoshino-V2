@@ -64,17 +64,17 @@ const CATEGORY_CONFIG = {
     colorKey: "announce_mt",
   },
   event: {
-    emoji: "🎉",
+    emoji: ui.getEmoji("ui_party"),
     label: "Acara Komunitas",
     colorKey: "announce_event",
   },
   warn: {
-    emoji: "⚠️",
+    emoji: ui.getEmoji("mod_warn"),
     label: "Peringatan",
     colorKey: "announce_warn",
   },
   info: {
-    emoji: "ℹ️",
+    emoji: ui.getEmoji("ui_info"),
     label: "Informasi Umum",
     colorKey: "announcement",
   },

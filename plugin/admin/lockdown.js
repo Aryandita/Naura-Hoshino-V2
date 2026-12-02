@@ -111,14 +111,14 @@ module.exports = {
 
         const channelLockPayload = buildContainerV2({
           accentColorHex: ui.getColor("error") || "#EF4444",
-          title: "🔒 Channel Dikunci",
+          title: `${ui.getEmoji("mod_lock")} Channel Dikunci`,
           expression: "warning",
           description: [
             `Channel ini telah dikunci sementara oleh moderator.`,
             ``,
-            `📝 **Alasan:** ${reason}`,
-            `🛡️ **Moderator:** <@${interaction.user.id}>`,
-            `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+            `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+            `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+            `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
           ].join("\n"),
           footerText: ui.getFooter("core"),
         });
@@ -126,13 +126,13 @@ module.exports = {
 
         const payload = buildContainerV2({
           accentColorHex: ui.getColor("error") || "#EF4444",
-          title: "🔒 Penguncian Channel Berhasil",
+          title: `${ui.getEmoji("mod_lock")} Penguncian Channel Berhasil`,
           expression: "success",
           description: [
             `Channel <#${interaction.channel.id}> berhasil dikunci dari pesan publik.`,
             ``,
-            `📝 **Alasan:** ${reason}`,
-            `🛡️ **Moderator:** <@${interaction.user.id}>`,
+            `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+            `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
           ].join("\n"),
           footerText: ui.getFooter("core"),
         });
@@ -181,10 +181,10 @@ module.exports = {
           description: [
             `Seluruh server telah dikunci untuk melindungi keamanan komunitas.`,
             ``,
-            `🛡️ **Channel Terkunci:** ${lockedCount} channel`,
-            `📝 **Alasan:** ${reason}`,
-            `👤 **Moderator:** <@${interaction.user.id}>`,
-            `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+            `${ui.getEmoji("mod_shield")} **Channel Terkunci:** ${lockedCount} channel`,
+            `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+            `${ui.getEmoji("ui_user")} **Moderator:** <@${interaction.user.id}>`,
+            `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
             ``,
             `Gunakan \`/moderation lockdown target:server\` atau \`/lockdown unlock target:server\` untuk membuka kunci kembali.`,
           ].join("\n"),
@@ -203,13 +203,13 @@ module.exports = {
 
           const payload = buildContainerV2({
             accentColorHex: ui.getColor("success") || "#10B981",
-            title: "🔓 Channel Dibuka",
+            title: `${ui.getEmoji("ui_unlock")} Channel Dibuka`,
             expression: "success",
             description: [
               `Penguncian channel <#${interaction.channel.id}> telah dicabut. Anggota kini dapat kembali mengirim pesan.`,
               ``,
-              `👤 **Dibuka Oleh:** <@${interaction.user.id}>`,
-              `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+              `${ui.getEmoji("ui_user")} **Dibuka Oleh:** <@${interaction.user.id}>`,
+              `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
             ].join("\n"),
             footerText: ui.getFooter("core"),
           });
@@ -246,13 +246,13 @@ module.exports = {
 
           const payload = buildContainerV2({
             accentColorHex: ui.getColor("success") || "#10B981",
-            title: "🔓 Server Lockdown Dicabut",
+            title: `${ui.getEmoji("ui_unlock")} Server Lockdown Dicabut`,
             expression: "success",
             description: [
               `Status lockdown server telah diangkat. Pengaturan ${unlockedCount} channel telah dikembalikan ke kondisi semula.`,
               ``,
-              `👤 **Dipulihkan Oleh:** <@${interaction.user.id}>`,
-              `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+              `${ui.getEmoji("ui_user")} **Dipulihkan Oleh:** <@${interaction.user.id}>`,
+              `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:R>`,
             ].join("\n"),
             footerText: ui.getFooter("core"),
           });
@@ -265,7 +265,7 @@ module.exports = {
       logger.error("[Lockdown Error]", error);
       const errPayload = buildErrorContainerV2({
         title: "Gagal Lockdown",
-        description: `${ui.getEmoji("error") || "❌"} Gagal melakukan lockdown. Pastikan bot memiliki izin Administrator atau Manage Channels/Roles yang cukup.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Gagal melakukan lockdown. Pastikan bot memiliki izin Administrator atau Manage Channels/Roles yang cukup.`,
         footerText: ui.getFooter("core"),
       });
       await interaction.editReply(errPayload);

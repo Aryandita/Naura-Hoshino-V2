@@ -149,7 +149,7 @@ async function generateWithGemini(prompt) {
 
   const base64 = response.generatedImages?.[0]?.image?.imageBytes;
   if (!base64) {
-    throw new DomainError("EMPTY_GENERATION", "Gemini Imagen tidak mengembalikan gambar.");
+    throw new DomainError("EMPTY_GENERATION", "Layanan gambar tidak mengembalikan hasil.");
   }
 
   return `data:image/png;base64,${base64}`;
@@ -200,7 +200,7 @@ async function generateWithVerba(prompt) {
     data.choices?.[0]?.url;
 
   if (!url) {
-    throw new DomainError("INVALID_RESPONSE_FORMAT", "Format balasan API gambar Verba tidak dikenali.");
+    throw new DomainError("INVALID_RESPONSE_FORMAT", "Format balasan layanan gambar tidak dikenali.");
   }
   return url;
 }
@@ -254,7 +254,7 @@ async function tryAllSources(prompt) {
   if (env.GEMINI_API) {
     try {
       const url = await generateWithGemini(prompt);
-      return { url, source: "Gemini Imagen 3" };
+      return { url, source: "Naura Art Studio" };
     } catch (err) {
       logger.warn(`[AI Imagine] Gemini Imagen failed: ${err.message}`);
     }
@@ -264,7 +264,7 @@ async function tryAllSources(prompt) {
   if (env.VERBA_API_KEY) {
     try {
       const url = await generateWithVerba(prompt);
-      return { url, source: "Verba Image API" };
+      return { url, source: "Naura Art Studio" };
     } catch (err) {
       logger.warn(`[AI Imagine] Verba failed: ${err.message}`);
     }
@@ -324,7 +324,7 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
   if (!isPremiumUser) {
     return interaction.editReply(
       buildErrorContainerV2({
-        title: `${e("hmph", "💎")} Fitur khusus V.I.P`,
+        title: `${e("hmph", `${ui.getEmoji("naura_shard") || "💎"}`)} Fitur khusus V.I.P`,
         description:
           "Maaf yaa, melukis gambar resolusi tinggi itu berat sekali buat server Naura. " +
           "Fitur ini khusus untuk member **Premium**. Naura tunggu kamu di sana!",
@@ -338,7 +338,7 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
   if (!rateCheck.allowed) {
     return interaction.editReply(
       buildErrorContainerV2({
-        title: `${e("clock", "⏱️")} Terlalu Cepat!`,
+        title: `${e("clock", `${ui.getEmoji("clock") || "⏱️"}`)} Terlalu Cepat!`,
         description: `Naura sedang kelelahan melukis! Kamu sudah membuat ${rateCheck.used} gambar dalam 5 menit terakhir.\nLimit: **${rateCheck.limit}x / 5 menit**. Coba lagi sebentar lagi ya!`,
         footerText: ui.getFooter("core"),
       }),
@@ -365,7 +365,7 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
     if (results.length === 0) {
       return interaction.editReply(
         buildErrorContainerV2({
-          title: `${e("cry", "❌")} Lukisan Gagal`,
+          title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} Lukisan Gagal`,
           description: "Semua sumber gambar tidak dapat dihubungi. Coba lagi dalam beberapa saat ya!",
           footerText: ui.getFooter("core"),
         }),
@@ -389,7 +389,7 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
     if (attachments.length === 0) {
       return interaction.editReply(
         buildErrorContainerV2({
-          title: `${e("cry", "❌")} Gagal Mengambil Gambar`,
+          title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} Gagal Mengambil Gambar`,
           description: "Gambarnya sudah jadi, tapi Naura kesulitan mengambilnya. Coba sekali lagi yaa?",
           footerText: ui.getFooter("core"),
         }),
@@ -425,7 +425,7 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
     logger.error("[AI Imagine] Unexpected error:", error);
     return interaction.editReply(
       buildErrorContainerV2({
-        title: `${e("cry", "❌")} Terjadi Kesalahan`,
+        title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} Terjadi Kesalahan`,
         description: "Ada masalah yang tidak terduga. Naura sudah mencatatnya ya!",
         footerText: ui.getFooter("core"),
       }),

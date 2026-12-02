@@ -175,11 +175,11 @@ module.exports = {
         .map(([currency, data]) => {
           const statusEmoji =
             data.healthStatus === "healthy"
-              ? "✅"
+              ? ui.getEmoji("ui_check")
               : data.healthStatus === "inflated"
-                ? "📈"
+                ? ui.getEmoji("ui_chart_up")
                 : data.healthStatus === "deflated"
-                  ? "📉"
+                  ? ui.getEmoji("ui_chart_down")
                   : ui.getEmoji("mod_warn") || "⚠️";
           return `${statusEmoji} **${currency}**: ${data.totalSupply.toLocaleString("id-ID")} (Supply/Player: ${data.supplyPerPlayer.toLocaleString("id-ID")}) - ${data.healthStatus.toUpperCase()}`;
         })
@@ -193,7 +193,7 @@ module.exports = {
                   `[${alert.severity.toUpperCase()}] ${alert.message}`,
               )
               .join("\n")
-          : "✅ Tidak ada alert ekonomi.";
+          : `${ui.getEmoji("ui_check")} Tidak ada alert ekonomi.`;
 
       const recommendationLines = result.recommendations
         .map(
@@ -205,15 +205,15 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("info") || "#38BDF8",
         authorName: "Market Trend Analyzer",
-        title: "📊 Analisis Ekonomi Server",
+        title: `${ui.getEmoji("ui_poll")} Analisis Ekonomi Server`,
         description: [
-          `**💰 Status Mata Uang:**`,
+          `**${ui.getEmoji("rpg_moneybag")} Status Mata Uang:**`,
           currencyLines,
           "",
-          `**🔔 Alert:**`,
+          `**${ui.getEmoji("ui_bell")} Alert:**`,
           alertLines,
           "",
-          `**💡 Rekomendasi Balancing:**`,
+          `**${ui.getEmoji("ui_idea")} Rekomendasi Balancing:**`,
           recommendationLines,
         ].join("\n"),
         footerText: ui.getFooter("economy"),

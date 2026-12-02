@@ -11,13 +11,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/naura_3d_closeup.png",
+      "src": "/assets/discord_profile/naura_discord_avatar.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/naura_3d_closeup.png",
+      "src": "/assets/discord_profile/naura_discord_avatar.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

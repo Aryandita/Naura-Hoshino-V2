@@ -75,7 +75,7 @@ function buildSkillView(survival, user) {
     `Halo, **${user.displayName || user.username}**! Ini adalah diagram potensi jiwamu.`,
     `Setiap naik level, kamu mendapatkan **3 Stat Points** untuk diinvestasikan di kehidupan sehari-hari.`,
     "",
-    `⭐ **Stat Points Tersedia:** \`${unspent} Poin\``,
+    `${ui.getEmoji("ui_star")} **Stat Points Tersedia:** \`${unspent} Poin\``,
     `${e("mod_shield", "🛡️")} **Batas Maksimal Stat (Cap):** \`${statCap}\` *(naik tiap level)*`,
     "",
     "**Statistik Kehidupan (Life Stats):**",

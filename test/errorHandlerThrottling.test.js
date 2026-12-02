@@ -61,7 +61,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       assert.equal(res3.category, "NETWORK_WS");
 
       // WebSocket drops & Lavalink disconnects
-      const wsErr = new Error("WebSocket was closed before connection was established");
+      const wsErr = new Error(
+        "WebSocket was closed before connection was established",
+      );
       const res4 = classifyError(wsErr);
       assert.equal(res4.category, "NETWORK_WS");
 
@@ -83,7 +85,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
           this.name = "SequelizeConnectionError";
         }
       }
-      const seqConnErr = new SequelizeConnectionError("Connection to Supabase failed");
+      const seqConnErr = new SequelizeConnectionError(
+        "Connection to Supabase failed",
+      );
       const res1 = classifyError(seqConnErr);
       assert.equal(res1.category, "DATABASE");
       assert.equal(res1.badge, "[🗄️ DATABASE]");
@@ -97,7 +101,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
           this.name = "SequelizeDatabaseError";
         }
       }
-      const seqDbErr = new SequelizeDatabaseError("syntax error at or near 'SELECT'");
+      const seqDbErr = new SequelizeDatabaseError(
+        "syntax error at or near 'SELECT'",
+      );
       const res2 = classifyError(seqDbErr);
       assert.equal(res2.category, "DATABASE");
 
@@ -108,7 +114,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
           this.name = "MongoServerSelectionError";
         }
       }
-      const mongoErr = new MongoServerSelectionError("Server selection timed out after 30000 ms");
+      const mongoErr = new MongoServerSelectionError(
+        "Server selection timed out after 30000 ms",
+      );
       const res3 = classifyError(mongoErr);
       assert.equal(res3.category, "DATABASE");
 
@@ -120,7 +128,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
 
     it("should classify AI quota and rate limit errors into AI_QUOTA_429", () => {
       // HTTP status 429
-      const quotaErr = new Error("Quota exceeded for quota metric 'GenerateContent'");
+      const quotaErr = new Error(
+        "Quota exceeded for quota metric 'GenerateContent'",
+      );
       quotaErr.status = 429;
       const res1 = classifyError(quotaErr);
       assert.equal(res1.category, "AI_QUOTA_429");
@@ -130,23 +140,31 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       assert.equal(res1.severity, "HIGH");
 
       // RESOURCE_EXHAUSTED code
-      const resExhaustedErr = new Error("Resource has been exhausted (e.g. check quota).");
+      const resExhaustedErr = new Error(
+        "Resource has been exhausted (e.g. check quota).",
+      );
       resExhaustedErr.code = "RESOURCE_EXHAUSTED";
       const res2 = classifyError(resExhaustedErr);
       assert.equal(res2.category, "AI_QUOTA_429");
 
       // Rate limit text from Gemini / Groq / OpenAI
-      const geminiErr = new Error("429 Too Many Requests: rate limit exceeded for gemini-2.0-flash");
+      const geminiErr = new Error(
+        "429 Too Many Requests: rate limit exceeded for gemini-2.0-flash",
+      );
       const res3 = classifyError(geminiErr);
       assert.equal(res3.category, "AI_QUOTA_429");
 
-      const groqErr = new Error("Groq API rate limit reached, please retry after 60s");
+      const groqErr = new Error(
+        "Groq API rate limit reached, please retry after 60s",
+      );
       const res4 = classifyError(groqErr);
       assert.equal(res4.category, "AI_QUOTA_429");
     });
 
     it("should classify fatal JavaScript errors into FATAL_CRASH", () => {
-      const typeErr = new TypeError("Cannot read properties of undefined (reading 'token')");
+      const typeErr = new TypeError(
+        "Cannot read properties of undefined (reading 'token')",
+      );
       const res1 = classifyError(typeErr);
       assert.equal(res1.category, "FATAL_CRASH");
       assert.equal(res1.badge, "[🔴 FATAL CRASH]");
@@ -162,7 +180,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       const res3 = classifyError(rangeErr);
       assert.equal(res3.category, "FATAL_CRASH");
 
-      const assertErr = new assert.AssertionError({ message: "Condition failed" });
+      const assertErr = new assert.AssertionError({
+        message: "Condition failed",
+      });
       const res4 = classifyError(assertErr);
       assert.equal(res4.category, "FATAL_CRASH");
 
@@ -173,7 +193,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
     });
 
     it("should classify unhandled generic errors into GENERIC", () => {
-      const genericErr = new Error("Something strange and unhandled occurred in worker");
+      const genericErr = new Error(
+        "Something strange and unhandled occurred in worker",
+      );
       const res = classifyError(genericErr, "Unhandled Rejection");
       assert.equal(res.category, "GENERIC");
       assert.equal(res.badge, "[⚠️ GENERIC]");
@@ -185,8 +207,12 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
 
   describe("2. Error Fingerprinting Normalization (getErrorFingerprint)", () => {
     it("should produce identical fingerprints for errors with different Snowflake IDs", () => {
-      const err1 = new Error("Failed to process transaction for user 123456789012345678 in guild 234567890123456789");
-      const err2 = new Error("Failed to process transaction for user 987654321098765432 in guild 876543210987654321");
+      const err1 = new Error(
+        "Failed to process transaction for user 123456789012345678 in guild 234567890123456789",
+      );
+      const err2 = new Error(
+        "Failed to process transaction for user 987654321098765432 in guild 876543210987654321",
+      );
 
       const fp1 = getErrorFingerprint(err1, "EconomyError");
       const fp2 = getErrorFingerprint(err2, "EconomyError");
@@ -197,8 +223,12 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
     });
 
     it("should produce identical fingerprints for errors with different ISO timestamps", () => {
-      const err1 = new Error("Timeout occurred at 2026-10-31T01:15:30.000Z while fetching resource");
-      const err2 = new Error("Timeout occurred at 2026-10-31T02:45:10.999Z while fetching resource");
+      const err1 = new Error(
+        "Timeout occurred at 2026-10-31T01:15:30.000Z while fetching resource",
+      );
+      const err2 = new Error(
+        "Timeout occurred at 2026-10-31T02:45:10.999Z while fetching resource",
+      );
 
       const fp1 = getErrorFingerprint(err1, "TimeoutError");
       const fp2 = getErrorFingerprint(err2, "TimeoutError");
@@ -207,8 +237,12 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
     });
 
     it("should produce identical fingerprints for errors with different memory addresses and UUIDs", () => {
-      const err1 = new Error("Segfault at address 0x7ffee1234abc with request uuid 123e4567-e89b-12d3-a456-426614174000");
-      const err2 = new Error("Segfault at address 0x7faab9876def with request uuid 987fcdeb-51a2-43f1-b987-123456789abc");
+      const err1 = new Error(
+        "Segfault at address 0x7ffee1234abc with request uuid 123e4567-e89b-12d3-a456-426614174000",
+      );
+      const err2 = new Error(
+        "Segfault at address 0x7faab9876def with request uuid 987fcdeb-51a2-43f1-b987-123456789abc",
+      );
 
       const fp1 = getErrorFingerprint(err1, "Crash");
       const fp2 = getErrorFingerprint(err2, "Crash");
@@ -217,7 +251,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
     });
 
     it("should produce distinct fingerprints for fundamentally different errors", () => {
-      const typeErr = new TypeError("Cannot read properties of null (reading 'foo')");
+      const typeErr = new TypeError(
+        "Cannot read properties of null (reading 'foo')",
+      );
       const dbErr = new Error("SequelizeConnectionError: Connection refused");
       dbErr.name = "SequelizeConnectionError";
 
@@ -253,7 +289,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       const mockClient = createMockClient();
       env.OWNER_IDS = ["123456789012345678"];
 
-      const err = new TypeError("Cannot read properties of undefined (reading 'balance')");
+      const err = new TypeError(
+        "Cannot read properties of undefined (reading 'balance')",
+      );
       const result = await sendErrorLog(err, "Uncaught Exception", mockClient);
 
       assert.equal(result.sent, true);
@@ -330,7 +368,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       const mockClient = createMockClient();
       env.OWNER_IDS = ["123456789012345678"];
 
-      const err = new Error("Database deadlock detected on table 'UserProfiles'");
+      const err = new Error(
+        "Database deadlock detected on table 'UserProfiles'",
+      );
       err.name = "SequelizeDatabaseError";
 
       // 1st occurrence (Immediate)
@@ -378,7 +418,10 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
 
       // Simulate cooldown window flush
       const flushPayload = await flushIncident(res1.fingerprint, mockClient);
-      assert.ok(flushPayload, "Flush payload harus dikirim karena suppressed count > 1");
+      assert.ok(
+        flushPayload,
+        "Flush payload harus dikirim karena suppressed count > 1",
+      );
 
       // Verify developer received the aggregated DM
       assert.equal(mockClient.sentDMs.length, 2);
@@ -386,7 +429,10 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       const freqField = aggregatedDM.components[0].components.find(
         (c) => c.content && c.content.includes("Frekuensi Insiden"),
       );
-      assert.ok(freqField, "Field frekuensi insiden harus ada di aggregated alert");
+      assert.ok(
+        freqField,
+        "Field frekuensi insiden harus ada di aggregated alert",
+      );
       assert.ok(freqField.content.includes("3 kejadian"));
       assert.ok(freqField.content.includes("Agregasi Cooldown"));
 
@@ -435,7 +481,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       const mockClient = createMockClient();
       env.OWNER_IDS = ["123456789012345678"];
 
-      const err = new TypeError("Cannot read properties of null (reading 'run')");
+      const err = new TypeError(
+        "Cannot read properties of null (reading 'run')",
+      );
       const result = await sendErrorLog(err, "Uncaught Exception", mockClient);
 
       const payload = result.payload;
@@ -453,7 +501,10 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       const headerSection = container.components.find(
         (c) => c.content && c.content.includes("Naura Crash Reporter"),
       );
-      assert.ok(headerSection, "Header section dengan author Naura Crash Reporter harus ada");
+      assert.ok(
+        headerSection,
+        "Header section dengan author Naura Crash Reporter harus ada",
+      );
       assert.equal(/<a?:\w+:\d+>/.test(headerSection.content), false);
 
       const footerSection = container.components.find(
@@ -464,12 +515,18 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
     });
 
     it("should truncate long stack traces cleanly inside a js codeblock", () => {
-      const fakeLongStack = "Error: Overflow\n" + "    at execute (/app/file.js:10:20)\n".repeat(80);
+      const fakeLongStack =
+        "Error: Overflow\n" +
+        "    at execute (/app/file.js:10:20)\n".repeat(80);
       const fakeErr = { message: "Overflow", stack: fakeLongStack };
 
       const formatted = formatTruncatedStack(fakeErr, 500);
       assert.ok(formatted.length <= 600);
-      assert.ok(formatted.includes("// ... [cuplikan dipotong untuk kebersihan tampilan]"));
+      assert.ok(
+        formatted.includes(
+          "// ... [cuplikan dipotong untuk kebersihan tampilan]",
+        ),
+      );
     });
   });
 
@@ -499,7 +556,11 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       };
 
       // Set two valid IDs and one invalid/non-numeric ID
-      env.OWNER_IDS = ["111111111111111111", "222222222222222222", "invalid_id_ignored"];
+      env.OWNER_IDS = [
+        "111111111111111111",
+        "222222222222222222",
+        "invalid_id_ignored",
+      ];
 
       const err = new Error("Multi-owner alert verification");
       await sendErrorLog(err, "Test Multi Owner", mockClient);
@@ -517,7 +578,9 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
             return {
               id: "123456789012345678",
               send: async () => {
-                throw new Error("DiscordAPIError[50007]: Cannot send messages to this user");
+                throw new Error(
+                  "DiscordAPIError[50007]: Cannot send messages to this user",
+                );
               },
             };
           },
@@ -550,9 +613,6 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
     });
 
     it("should route client error event through sendErrorLog", async () => {
-      let loggedError = null;
-      let loggedType = null;
-
       const registeredListeners = {};
       const mockClient = {
         on: (event, handler) => {
@@ -561,6 +621,7 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       };
 
       setupErrorHandlers(mockClient);
+      assert.equal(mockClient._errorHandlersAttached, true);
 
       // Trigger client error
       const testErr = new Error("Simulated Discord Client Error");
@@ -571,7 +632,10 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       registeredListeners["shardError"](shardErr, 0);
 
       // Trigger shard disconnect
-      registeredListeners["shardDisconnect"]({ code: 1006, reason: "Abnormal Closure" }, 0);
+      registeredListeners["shardDisconnect"](
+        { code: 1006, reason: "Abnormal Closure" },
+        0,
+      );
     });
   });
 });

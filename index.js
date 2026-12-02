@@ -118,6 +118,20 @@ async function startBot() {
   };
 
   try {
+    const {
+      isPrologueStagingMode,
+      assertPrologueStagingSafety,
+    } = require("./src/config/prologueStagingIsolation");
+    const stagingMode = isPrologueStagingMode();
+    if (stagingMode) {
+      const safety = assertPrologueStagingSafety();
+      sysStatus.music = "\x1b[33m🟡 SKIPPED   \x1b[0m";
+      sysStatus.rss = "\x1b[33m🟡 SKIPPED   \x1b[0m";
+      logger.info(
+        `[BOOT] PROLOGUE_STAGING_MODE aktif (project=${safety.projectId}, guild=${safety.guildId}). Layanan eksternal, cron, RSS, musik, dan dashboard dinonaktifkan.`,
+      );
+    }
+
     const commandPath = path.join(__dirname, "plugin");
     const commandHandler = new CommandHandler(client, commandPath);
 
@@ -141,16 +155,26 @@ async function startBot() {
       const dbConnected = await connectToDatabase();
       if (dbConnected) {
         sysStatus.db = "\x1b[32m\ud83d\udfe2 CONNECTED \x1b[0m";
-        await seedInitialData();
+        if (!stagingMode) {
+          await seedInitialData();
+        }
       } else {
         sysStatus.db = "\x1b[31m\ud83d\udd34 FALLBACK  \x1b[0m";
+        if (stagingMode) {
+          throw new Error(
+            "PROLOGUE_STAGING_MODE menolak menjalankan bot pada database fallback.",
+          );
+        }
       }
     } catch (error) {
       sysStatus.db = "\x1b[31m\ud83d\udd34 ERROR     \x1b[0m";
       logger.error("[BOOT] Koneksi database gagal:", error.message);
+      if (stagingMode) {
+        throw error;
+      }
     }
 
-    if (env.MONGODB_URI) {
+    if (!stagingMode && env.MONGODB_URI) {
       try {
         const mongoConnected = await Promise.race([
           mongoManager.connect(),
@@ -167,7 +191,7 @@ async function startBot() {
       }
     }
 
-    if (env.REDIS_URL) {
+    if (!stagingMode && env.REDIS_URL) {
       try {
         await Promise.race([
           redisManager.connect(),
@@ -183,8 +207,10 @@ async function startBot() {
     }
 
     client.once("clientReady", () => {
-      if (client.musicManager.initialize) client.musicManager.initialize();
-      if (client.rssManager.init) client.rssManager.init();
+      if (!stagingMode) {
+        if (client.musicManager.initialize) client.musicManager.initialize();
+        if (client.rssManager.init) client.rssManager.init();
+      }
 
       // Boot screen dicetak di sini, bukan setelah setTimeout, agar status yang
       // ditampilkan benar-benar mencerminkan koneksi yang sudah jadi.
@@ -194,8 +220,10 @@ async function startBot() {
       // Pendengar invalidasi cache lintas shard. Dipasang di SEMUA shard, bukan
       // hanya shard utama, karena setiap shard memegang peta state di memorinya
       // sendiri (misalnya client.globalChatChannels).
-      const cacheInvalidator = require("./src/managers/cacheInvalidator");
-      cacheInvalidator.initSubscriber(client);
+      if (!stagingMode) {
+        const cacheInvalidator = require("./src/managers/cacheInvalidator");
+        cacheInvalidator.initSubscriber(client);
+      }
 
       // Web Dashboard dijalankan pada shard utama
       if (!isPrimaryShard) {
@@ -205,7 +233,7 @@ async function startBot() {
       }
     });
 
-    if (isPrimaryShard) {
+    if (!stagingMode && isPrimaryShard) {
       try {
         const dashboardInstance = require("./dashboard/server.js")(container);
         if (dashboardInstance) {
@@ -219,14 +247,16 @@ async function startBot() {
       }
     }
 
-    const cronManager = require("./src/managers/cronManager");
-    cronManager.init(client);
+    if (!stagingMode) {
+      const cronManager = require("./src/managers/cronManager");
+      cronManager.init(client);
 
-    const clusterManager = require("./src/managers/clusterManager");
-    clusterManager.startStatsPublisher(client);
+      const clusterManager = require("./src/managers/clusterManager");
+      clusterManager.startStatsPublisher(client);
+    }
 
     // Start periodic API health check (hanya di primary shard)
-    if (isPrimaryShard) {
+    if (!stagingMode && isPrimaryShard) {
       try {
         const apiHealthService = require("./src/services/apiHealthService");
         apiHealthService.startPeriodicCheck(300000); // Check setiap 5 menit

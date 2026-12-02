@@ -41,15 +41,66 @@ const kitsuBreaker = getOrCreateBreaker("anime-kitsu", {
   halfOpenMaxAttempts: 3,
 });
 
-const JIKAN_MIN_INTERVAL=334; let jikanLast=0, jikanQueue=Promise.resolve();
-async function withJikanRateLimit(fn){const run=async()=>{const now=Date.now();const wait=Math.max(0,JIKAN_MIN_INTERVAL-(now-jikanLast));if(wait>0)await new Promise(r=>setTimeout(r,wait));const out=await fn();jikanLast=Date.now();return out;};const p=jikanQueue.then(run,run);jikanQueue=p.catch(()=>{});return p;}
-async function axiosWithRetry429(config, attempts=3){let lastErr;for(let i=0;i<attempts;i++){try{return await axios(config);}catch(e){lastErr=e;const st=e&&e.response&&e.response.status;if(st!==429)throw e;const ra=e.response.headers&&e.response.headers["retry-after"];const delay=ra?Math.min(5000,parseInt(ra,10)*1000||1000):Math.pow(2,i)*500;await new Promise(r=>setTimeout(r,delay));}}throw lastErr;}
-const POSTER_ALLOWLIST=["cdn.myanimelist.net","s4.anilist.co","cdn.kitsu.io"];
-function isPosterAllowed(u){if(!u||typeof u!=="string")return false;try{const h=new URL(u).hostname.toLowerCase();return POSTER_ALLOWLIST.some(a=>h===a||h.endsWith("."+a));}catch{return false;}}
-const posterCache=new Map(); const POSTER_CACHE_TTL=3600000;
-function posterCacheGet(u){const e=posterCache.get(u);if(!e)return null;if(Date.now()-e.t>POSTER_CACHE_TTL){posterCache.delete(u);return null;}return e.u;}
-function posterCacheSet(u,val){posterCache.set(u,{u:val,t:Date.now()});if(posterCache.size>500){posterCache.delete(posterCache.keys().next().value);}}
-function safePoster(u){if(!isPosterAllowed(u))return null;return posterCacheGet(u)||u;}
+const JIKAN_MIN_INTERVAL = 334;
+let jikanLast = 0,
+  jikanQueue = Promise.resolve();
+async function withJikanRateLimit(fn) {
+  const run = async () => {
+    const now = Date.now();
+    const wait = Math.max(0, JIKAN_MIN_INTERVAL - (now - jikanLast));
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    const out = await fn();
+    jikanLast = Date.now();
+    return out;
+  };
+  const p = jikanQueue.then(run, run);
+  jikanQueue = p.catch(() => {});
+  return p;
+}
+async function axiosWithRetry429(config, attempts = 3) {
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await axios(config);
+    } catch (e) {
+      lastErr = e;
+      const st = e && e.response && e.response.status;
+      if (st !== 429) throw e;
+      const ra = e.response.headers && e.response.headers["retry-after"];
+      const delay = ra
+        ? Math.min(5000, parseInt(ra, 10) * 1000 || 1000)
+        : Math.pow(2, i) * 500;
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
+  throw lastErr;
+}
+const POSTER_ALLOWLIST = [
+  "cdn.myanimelist.net",
+  "s4.anilist.co",
+  "cdn.kitsu.io",
+  "media.kitsu.app",
+];
+function isPosterAllowed(u) {
+  if (!u || typeof u !== "string") return false;
+  try {
+    const parsed = new URL(u);
+    const h = parsed.hostname.toLowerCase();
+    return (
+      parsed.protocol === "https:" &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.port &&
+      POSTER_ALLOWLIST.some((a) => h === a || h.endsWith("." + a))
+    );
+  } catch {
+    return false;
+  }
+}
+function safePoster(u) {
+  if (!isPosterAllowed(u)) return null;
+  return u;
+}
 const animeCache = new ApiResponseCache({ ttl: 300000, maxSize: 200 });
 
 /**
@@ -245,7 +296,13 @@ function normalizeAnimeStatus(raw) {
  */
 async function fetchFromJikan(query) {
   return jikanBreaker.execute(async () => {
-    const response = await withJikanRateLimit(()=>axiosWithRetry429({ url: `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=10`, timeout: 5000, headers: { "User-Agent": "NauraHoshinoBot/2.5 (Discord Utility Bot)" } }));
+    const response = await withJikanRateLimit(() =>
+      axiosWithRetry429({
+        url: `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=10`,
+        timeout: 5000,
+        headers: { "User-Agent": "NauraHoshinoBot/2.5 (Discord Utility Bot)" },
+      }),
+    );
 
     if (
       !response.data ||
@@ -275,10 +332,18 @@ async function fetchFromJikan(query) {
       status: normalizeAnimeStatus(item.status),
       ageRating: item.rating || "N/A",
       url: item.url || null,
-      posterURL:
-        safePoster(item.images?.jpg?.large_image_url || item.images?.webp?.large_image_url || item.images?.jpg?.image_url || null),
-      posterUrl:
-        safePoster(item.images?.jpg?.large_image_url || item.images?.webp?.large_image_url || item.images?.jpg?.image_url || null),
+      posterURL: safePoster(
+        item.images?.jpg?.large_image_url ||
+          item.images?.webp?.large_image_url ||
+          item.images?.jpg?.image_url ||
+          null,
+      ),
+      posterUrl: safePoster(
+        item.images?.jpg?.large_image_url ||
+          item.images?.webp?.large_image_url ||
+          item.images?.jpg?.image_url ||
+          null,
+      ),
       studio:
         item.studios && item.studios.length > 0
           ? item.studios.map((s) => s.name).join(", ")
@@ -362,8 +427,9 @@ async function fetchFromAniList(query) {
       const scoreVal = item.averageScore
         ? (item.averageScore / 10).toFixed(1)
         : null;
-      const poster =
-        safePoster(item.coverImage?.extraLarge || item.coverImage?.large || null);
+      const poster = safePoster(
+        item.coverImage?.extraLarge || item.coverImage?.large || null,
+      );
 
       return {
         title: item.title.english || item.title.romaji,
@@ -421,8 +487,12 @@ async function fetchFromKitsu(query) {
       const scoreVal = attr.averageRating
         ? (parseFloat(attr.averageRating) / 10).toFixed(1)
         : null;
-      const poster =
-        safePoster(attr.posterImage?.large || attr.posterImage?.original || attr.posterImage?.medium || null);
+      const poster = safePoster(
+        attr.posterImage?.large ||
+          attr.posterImage?.original ||
+          attr.posterImage?.medium ||
+          null,
+      );
 
       return {
         title: attr.titles?.en || attr.titles?.en_jp || attr.canonicalTitle,
@@ -463,6 +533,7 @@ async function fetchFromKitsu(query) {
  * Mencoba semua provider secara paralel, ambil yang tercepat berhasil.
  */
 async function searchAnimeWaterfall(query) {
+  if (typeof query !== "string" || !query.trim()) return null;
   const cacheKey = query.toLowerCase().trim();
 
   const cached = animeCache.get("anime", { query: cacheKey });
@@ -531,6 +602,17 @@ module.exports = {
     ),
 
   async execute(interaction) {
+    const query = interaction.options.getString("judul")?.trim();
+    if (!query) {
+      return interaction.reply(
+        buildErrorContainerV2({
+          interaction,
+          title: "Judul Anime Diperlukan",
+          description: "Masukkan judul anime yang ingin dicari, ya!",
+          footerText: ui.getFooter("utility"),
+        }),
+      );
+    }
     const loadingPayload = buildLoadingContainerV2({
       interaction,
       authorName: "Naura Anime Intelligence",
@@ -543,8 +625,6 @@ module.exports = {
     await interaction.deferReply();
     await interaction.editReply(loadingPayload);
 
-    const query = interaction.options.getString("judul");
-
     try {
       const results = await searchAnimeWaterfall(query);
 
@@ -552,7 +632,7 @@ module.exports = {
         const emptyPayload = buildErrorContainerV2({
           interaction,
           title: "Anime Tidak Ditemukan",
-          description: `${ui.getEmoji("naura_akward") || "😅"} Maaf ya, Naura sudah mencari di MyAnimeList, AniList, dan Kitsu tapi tidak menemukan anime **"${query}"**.\n\n${ui.getEmoji("sparkle") || "✨"} *Coba periksa ejaan judulnya atau gunakan judul bahasa Inggris/Jepang yang lebih umum, ya!*`,
+          description: `${ui.getEmoji("naura_akward") || "😅"} Maaf ya, Naura sudah mencari di MyAnimeList, AniList, dan Kitsu tapi tidak menemukan anime **"${query}"**.\n\n${ui.getEmoji("sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Coba periksa ejaan judulnya atau gunakan judul bahasa Inggris/Jepang yang lebih umum, ya!*`,
           expression: "akward",
           withBanner: true,
           footerText: ui.getFooter("utility"),
@@ -677,7 +757,7 @@ module.exports = {
           accentColorHex: ui.getColor("primary") || "#FFB6C1",
           authorName: `${anime.sourceName} Intelligence (Hasil ${index + 1}/${results.length})`,
           title: anime.title,
-          description: `${japaneseTitle}\n\n${cleanSynopsis}\n\n> ${ui.getEmoji("naura_happy") || "✨"} *Naura menemukan ${results.length} hasil untuk pencarianmu!*`,
+          description: `${japaneseTitle}\n\n${cleanSynopsis}\n\n> ${ui.getEmoji("naura_happy") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Naura menemukan ${results.length} hasil untuk pencarianmu!*`,
           fields,
           mediaAttachmentNames: attachment ? ["anime-spotlight.png"] : [],
           files: attachment ? [attachment] : [],
@@ -736,7 +816,7 @@ module.exports = {
           : "Gagal Koneksi",
         description: isCircuitOpen
           ? `${ui.getEmoji("naura_sleepy") || "😴"} Server database anime sedang terlalu sibuk dan butuh istirahat sebentar. Coba lagi dalam 1-2 menit ya, Naura tungguin!`
-          : `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, terjadi kegagalan saat menghubungkan ke database Anime. Jaringan mungkin sedang tidak stabil.\n\n${ui.getEmoji("sparkle") || "✨"} *Coba lagi beberapa saat lagi, Naura yakin akan berhasil!*`,
+          : `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, terjadi kegagalan saat menghubungkan ke database Anime. Jaringan mungkin sedang tidak stabil.\n\n${ui.getEmoji("sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Coba lagi beberapa saat lagi, Naura yakin akan berhasil!*`,
         expression: isCircuitOpen ? "sleepy" : "cry",
         withBanner: true,
         footerText: ui.getFooter("utility"),

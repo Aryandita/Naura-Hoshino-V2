@@ -81,12 +81,12 @@ export async function syncAiTierBadge(target, customSession = null) {
 
   if (isVip) {
     targetElement.className = 'ai-tier-badge ai-tier-badge--vip';
-    targetElement.innerHTML = `💎 Ultra Fast Groq / Gemini (VIP Premium)`;
-    targetElement.setAttribute('title', 'Jalur prioritas VIP: Respons kilat Gemini 2.5 Flash & Groq');
+    targetElement.innerHTML = `💎 Naura AI Priority (VIP)`;
+    targetElement.setAttribute('title', 'Jalur prioritas VIP: Respons cepat Naura AI');
   } else {
     targetElement.className = 'ai-tier-badge ai-tier-badge--free';
-    targetElement.innerHTML = `🟢 OpenRouter Engine (Free Tier)`;
-    targetElement.setAttribute('title', 'Jalur standard: Didukung OpenRouter Cascade LLaMA 3.3 70B');
+    targetElement.innerHTML = `🟢 Naura AI Standard (Free Tier)`;
+    targetElement.setAttribute('title', 'Jalur standar: Naura AI Core');
   }
 
   return isVip;

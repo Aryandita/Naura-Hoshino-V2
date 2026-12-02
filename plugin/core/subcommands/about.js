@@ -105,7 +105,7 @@ async function handleAbout(interaction, client, lang) {
       `*Tips: Ingin melihat spesifikasi telemetri shard & sistem? Jalankan \`/core stats\`. Tertarik bekerja sama memajukan server komunitas? Buka program \`/core partner\`.*`,
     fields: [
       {
-        name: "🌟 6 PILAR EKOSISTEM UTAMA",
+        name: `${ui.getEmoji("ui_glow_star")} 6 PILAR EKOSISTEM UTAMA`,
         value:
           "• **Bot Engine:** Discord Components V2 (5 Lapisan Mandiri)\n" +
           "• **Web Dashboard:** Vite MPA + 3D Three.js Avatar & Mascot Viewer\n" +
@@ -115,7 +115,7 @@ async function handleAbout(interaction, client, lang) {
           "• **Living AI:** Google Gemini 2.5 + Semantic Vector Memory",
       },
       {
-        name: "📜 KETENTUAN LAYANAN & KEBIJAKAN PRIVASI (TOS & PRIVACY)",
+        name: `${ui.getEmoji("rpg_scroll")} KETENTUAN LAYANAN & KEBIJAKAN PRIVASI (TOS & PRIVACY)`,
         value:
           "• **Vision AI & Gambar:** Gambar dianalisis secara *ephemeral/in-memory* dan tidak pernah disimpan permanen di disk bot setelah analisis selesai.\n" +
           "• **Sentimen Cuaca Kosmik:** Analisis suasana obrolan hanya menyampel pesan publik sementara secara anonim untuk skor cuaca server, tanpa profiling pribadi atau penjualan data.\n" +

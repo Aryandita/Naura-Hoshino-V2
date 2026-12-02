@@ -4,6 +4,10 @@ const ServerStock = require("../models/ServerStock");
 const UserStockHolding = require("../models/UserStockHolding");
 const GuildClan = require("../models/GuildClan");
 const cacheManager = require("../managers/cacheManager");
+const redisManager = require("../managers/redisManager");
+const { sequelize } = require("../config/database");
+const UserSurvival = require("../models/UserSurvival");
+const { executeStockTrade } = require("./stockTradeTransaction");
 const { logger } = require("../managers/logger");
 
 const DEFAULT_STOCKS = [
@@ -86,118 +90,30 @@ class StockMarketEngine {
    * Beli atau Jual saham di bursa efek
    */
   static async tradeStock(userId, ticker, action = "BUY", quantity = 10) {
-    const qty = Math.max(1, Math.floor(Number(quantity) || 1));
-    const stock = await ServerStock.findOne({ where: { ticker } });
-    if (!stock) return { success: false, reason: "STOCK_NOT_FOUND" };
-
-    const unitPrice = stock.currentPrice;
-    const totalCost = Math.floor(unitPrice * qty);
-
-    if (action.toUpperCase() === "BUY") {
-      const debit = await cacheManager.debitUserSurvival(
-        userId,
-        "starFragments",
-        totalCost,
-      );
-      if (!debit.ok) {
-        return {
-          success: false,
-          reason: "INSUFFICIENT_FUNDS",
-          cost: totalCost,
-        };
-      }
-
-      let holding = await UserStockHolding.findOne({
-        where: { userId, ticker },
-      });
-      if (!holding) {
-        holding = await UserStockHolding.create({
-          userId,
-          ticker,
-          sharesOwned: qty,
-          avgBuyPrice: unitPrice,
-        });
-      } else {
-        const totalOldCost = holding.sharesOwned * holding.avgBuyPrice;
-        const newTotalShares = holding.sharesOwned + qty;
-        holding.avgBuyPrice = Number(
-          ((totalOldCost + totalCost) / newTotalShares).toFixed(2),
+    await cacheManager.flushUser(userId);
+    const result = await executeStockTrade({
+      sequelize,
+      ServerStock,
+      UserStockHolding,
+      UserSurvival,
+      userId,
+      ticker,
+      action,
+      quantity,
+    });
+    if (result.success) {
+      try {
+        await redisManager.deleteCache(`user:survival:${userId}`);
+      } catch (error) {
+        logger.warn(
+          `[StockMarket] Gagal menghapus cache survival: ${error.message}`,
         );
-        holding.sharesOwned = newTotalShares;
-        await holding.save({ fields: ["avgBuyPrice", "sharesOwned"] });
       }
-
-      // Sedikit dorong harga naik (+0.1% per 10 lembar)
-      const priceImpact = 1 + Math.min(0.05, (qty / 100) * 0.01);
-      stock.previousPrice = stock.currentPrice;
-      stock.currentPrice = Number(
-        (stock.currentPrice * priceImpact).toFixed(2),
-      );
-      await stock.save({ fields: ["previousPrice", "currentPrice"] });
-
       logger.info(
-        `[StockMarket] User ${userId} membeli ${qty} lembar ${ticker} seharga ${totalCost} ⭐.`,
+        `[StockMarket] User ${userId} ${result.action} ${result.quantity} lembar ${ticker}.`,
       );
-      return {
-        success: true,
-        action: "BUY",
-        ticker,
-        quantity: qty,
-        unitPrice,
-        totalCost,
-        currentShares: holding.sharesOwned,
-        newStockPrice: stock.currentPrice,
-      };
-    } else {
-      // SELL
-      const holding = await UserStockHolding.findOne({
-        where: { userId, ticker },
-      });
-      if (!holding || holding.sharesOwned < qty) {
-        return {
-          success: false,
-          reason: "INSUFFICIENT_SHARES",
-          owned: holding ? holding.sharesOwned : 0,
-          requested: qty,
-        };
-      }
-
-      holding.sharesOwned -= qty;
-      if (holding.sharesOwned <= 0) {
-        await holding.destroy();
-      } else {
-        await holding.save({ fields: ["sharesOwned"] });
-      }
-
-      await cacheManager.incrementUserSurvival(
-        userId,
-        "starFragments",
-        totalCost,
-      );
-
-      // Sedikit dorong harga turun (-0.1% per 10 lembar)
-      const priceImpact = 1 - Math.min(0.05, (qty / 100) * 0.01);
-      stock.previousPrice = stock.currentPrice;
-      stock.currentPrice = Math.max(
-        10.0,
-        Number((stock.currentPrice * priceImpact).toFixed(2)),
-      );
-      await stock.save({ fields: ["previousPrice", "currentPrice"] });
-
-      logger.info(
-        `[StockMarket] User ${userId} menjual ${qty} lembar ${ticker} dan menerima ${totalCost} ⭐.`,
-      );
-      return {
-        success: true,
-        action: "SELL",
-        ticker,
-        quantity: qty,
-        unitPrice,
-        totalGained: totalCost,
-        remainingShares: holding ? Math.max(0, holding.sharesOwned) : 0,
-        newStockPrice: stock.currentPrice,
-      };
     }
+    return result;
   }
 
   /**
@@ -337,21 +253,39 @@ class StockMarketEngine {
       const alerts = [];
       const recommendations = [];
 
-      for (const stock of (overview || [])) {
+      for (const stock of overview || []) {
         const history = stock.history24h || [];
         if (history.length < 2) continue;
 
         const prices = history.map((h) => h.price || h);
         const oldest = prices[0];
         const newest = prices[prices.length - 1];
-        const changePercent = oldest > 0 ? ((newest - oldest) / oldest) : 0;
+        const changePercent = oldest > 0 ? (newest - oldest) / oldest : 0;
 
         if (changePercent > 0.15) {
-          alerts.push({ type: "inflation_warning", ticker: stock.ticker, changePercent: Math.round(changePercent * 100), severity: "high" });
-          recommendations.push({ action: "increase_supply", ticker: stock.ticker, description: `Harga ${stock.ticker} naik ${Math.round(changePercent * 100)}%. Tambah supply atau kurangi demand.` });
-        } else if (changePercent < -0.10) {
-          alerts.push({ type: "deflation_warning", ticker: stock.ticker, changePercent: Math.round(changePercent * 100), severity: "medium" });
-          recommendations.push({ action: "reduce_supply", ticker: stock.ticker, description: `Harga ${stock.ticker} turun ${Math.abs(Math.round(changePercent * 100))}%. Kurangi supply atau tambah demand.` });
+          alerts.push({
+            type: "inflation_warning",
+            ticker: stock.ticker,
+            changePercent: Math.round(changePercent * 100),
+            severity: "high",
+          });
+          recommendations.push({
+            action: "increase_supply",
+            ticker: stock.ticker,
+            description: `Harga ${stock.ticker} naik ${Math.round(changePercent * 100)}%. Tambah supply atau kurangi demand.`,
+          });
+        } else if (changePercent < -0.1) {
+          alerts.push({
+            type: "deflation_warning",
+            ticker: stock.ticker,
+            changePercent: Math.round(changePercent * 100),
+            severity: "medium",
+          });
+          recommendations.push({
+            action: "reduce_supply",
+            ticker: stock.ticker,
+            description: `Harga ${stock.ticker} turun ${Math.abs(Math.round(changePercent * 100))}%. Kurangi supply atau tambah demand.`,
+          });
         }
       }
 
@@ -361,14 +295,30 @@ class StockMarketEngine {
 
       return {
         alerts,
-        recommendations: recommendations.length > 0 ? recommendations : [{ action: "maintain", description: "Pasar dalam kondisi stabil." }],
-        analysis: { totalStocks: (overview || []).length, alertCount: alerts.length },
+        recommendations:
+          recommendations.length > 0
+            ? recommendations
+            : [
+                {
+                  action: "maintain",
+                  description: "Pasar dalam kondisi stabil.",
+                },
+              ],
+        analysis: {
+          totalStocks: (overview || []).length,
+          alertCount: alerts.length,
+        },
         promptPrepared: promptTemplate,
         readyForAiActivation: true,
       };
     } catch (error) {
       logger.error("[StockMarket:Analysis] Error:", error);
-      return { alerts: [], recommendations: [], analysis: {}, readyForAiActivation: false };
+      return {
+        alerts: [],
+        recommendations: [],
+        analysis: {},
+        readyForAiActivation: false,
+      };
     }
   }
 }

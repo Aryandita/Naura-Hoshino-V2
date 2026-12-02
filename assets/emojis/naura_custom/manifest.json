@@ -1,7 +1,8 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-11-08T03:14:12.845Z",
+  "generatedAt": "2026-11-27T14:26:40.153Z",
   "total": 67,
+  "unicodeReplacementsTotal": 136,
   "categories": {
     "core": 8,
     "ai": 6,
@@ -13,10 +14,10 @@
     "expression": 17
   },
   "transparencyAudit": {
-    "auditedAt": "2026-11-08T03:14:12.845Z",
-    "method": "Audit kanal alpha: piksel alpha < 30 harus mencakup > 15% kanvas; checkerboard terbake dihapus via scripts/make-assets-transparent.js",
-    "artDerived": 61,
-    "proceduralOnly": 6,
+    "auditedAt": "2026-11-27T14:26:40.153Z",
+    "method": "Modern cel-shaded RGBA extraction (border BFS + enclosed chroma cleanup + despill) at 1024px/128px",
+    "artDerived": 67,
+    "proceduralOnly": 0,
     "opaqueFiles": []
   },
   "emojis": [
@@ -27,9 +28,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_core.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura hugging glowing central cyber core orb",
       "fallback": "🔮",
-      "uploadFile": "assets/emojis/naura_art_128/naura_core.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_core.png",
       "artSourceFile": "assets/Naura_Expression/naura_core.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -41,9 +41,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_ping.png",
       "animatedFile": "assets/emojis/naura_custom/naura_ping.gif",
       "animated": true,
-      "description": "Chibi Naura with antenna headband holding radar stopwatch",
       "fallback": "📶",
-      "uploadFile": "assets/emojis/naura_art_128/naura_ping.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_ping.png",
       "artSourceFile": "assets/Naura_Expression/naura_ping.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -55,9 +54,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_uptime.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura sitting next to ticking hourglass/cyber-clock",
       "fallback": "⏳",
-      "uploadFile": "assets/emojis/naura_art_128/naura_uptime.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_uptime.png",
       "artSourceFile": "assets/Naura_Expression/naura_uptime.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -69,9 +67,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_cpu.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding glowing cyber processor chip",
       "fallback": "💻",
-      "uploadFile": "assets/emojis/naura_art_128/naura_cpu.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_cpu.png",
       "artSourceFile": "assets/Naura_Expression/naura_cpu.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -83,9 +80,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_ram.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura carrying memory RAM stick modules",
       "fallback": "💾",
-      "uploadFile": "assets/emojis/naura_art_128/naura_ram.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_ram.png",
       "artSourceFile": "assets/Naura_Expression/naura_ram.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -97,9 +93,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_shard.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura juggling glowing crystal cluster shards",
       "fallback": "💎",
-      "uploadFile": "assets/emojis/naura_art_128/naura_shard.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_shard.png",
       "artSourceFile": "assets/Naura_Expression/naura_shard.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -111,9 +106,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_lang.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding bilingual ID/EN speech bubbles",
       "fallback": "🌐",
-      "uploadFile": "assets/emojis/naura_art_128/naura_lang.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_lang.png",
       "artSourceFile": "assets/Naura_Expression/naura_lang.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -125,12 +119,11 @@
       "staticFile": "assets/emojis/naura_custom/naura_donate.png",
       "animatedFile": "assets/emojis/naura_custom/naura_donate.gif",
       "animated": true,
-      "description": "Chibi Naura holding Saweria coffee cup with coin sparkles",
       "fallback": "☕",
       "uploadFile": "assets/emojis/naura_custom/naura_donate.png",
-      "artSourceFile": null,
+      "artSourceFile": "assets/Naura_Expression/naura_donate.png",
       "uploadTransparent": true,
-      "artSourceTransparent": null
+      "artSourceTransparent": true
     },
     {
       "key": "ai_sparkle",
@@ -139,12 +132,11 @@
       "staticFile": "assets/emojis/naura_custom/ai_sparkle.png",
       "animatedFile": "assets/emojis/naura_custom/ai_sparkle.gif",
       "animated": true,
-      "description": "Chibi Naura with neural magic sparkles around fingertips",
       "fallback": "✨",
       "uploadFile": "assets/emojis/naura_custom/ai_sparkle.png",
-      "artSourceFile": null,
+      "artSourceFile": "assets/Naura_Expression/ai_sparkle.png",
       "uploadTransparent": true,
-      "artSourceTransparent": null
+      "artSourceTransparent": true
     },
     {
       "key": "ai_thinking",
@@ -153,9 +145,8 @@
       "staticFile": "assets/emojis/naura_custom/ai_thinking.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura resting cheek on hand with floating neural net",
       "fallback": "🧠",
-      "uploadFile": "assets/emojis/naura_art_128/ai_thinking.png",
+      "uploadFile": "assets/emojis/naura_custom/ai_thinking.png",
       "artSourceFile": "assets/Naura_Expression/ai_thinking.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -167,9 +158,8 @@
       "staticFile": "assets/emojis/naura_custom/ai_vision.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura wearing futuristic holographic scanner visor",
       "fallback": "👁️",
-      "uploadFile": "assets/emojis/naura_art_128/ai_vision.png",
+      "uploadFile": "assets/emojis/naura_custom/ai_vision.png",
       "artSourceFile": "assets/Naura_Expression/ai_vision.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -181,9 +171,8 @@
       "staticFile": "assets/emojis/naura_custom/ai_voice.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura speaking into floating cyber studio mic",
       "fallback": "🎙️",
-      "uploadFile": "assets/emojis/naura_art_128/ai_voice.png",
+      "uploadFile": "assets/emojis/naura_custom/ai_voice.png",
       "artSourceFile": "assets/Naura_Expression/ai_voice.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -195,9 +184,8 @@
       "staticFile": "assets/emojis/naura_custom/ai_openrouter.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura routing glowing multi-model node switchboard",
       "fallback": "🔀",
-      "uploadFile": "assets/emojis/naura_art_128/ai_openrouter.png",
+      "uploadFile": "assets/emojis/naura_custom/ai_openrouter.png",
       "artSourceFile": "assets/Naura_Expression/ai_openrouter.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -209,9 +197,8 @@
       "staticFile": "assets/emojis/naura_custom/ai_vip_fast.png",
       "animatedFile": "assets/emojis/naura_custom/ai_vip_fast.gif",
       "animated": true,
-      "description": "Chibi Naura wearing speed goggles with lightning crown",
       "fallback": "⚡",
-      "uploadFile": "assets/emojis/naura_art_128/ai_vip_fast.png",
+      "uploadFile": "assets/emojis/naura_custom/ai_vip_fast.png",
       "artSourceFile": "assets/Naura_Expression/ai_vip_fast.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -223,9 +210,8 @@
       "staticFile": "assets/emojis/naura_custom/arcade_hub.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding mini retro arcade cabinet with joystick",
       "fallback": "🕹️",
-      "uploadFile": "assets/emojis/naura_art_128/arcade_hub.png",
+      "uploadFile": "assets/emojis/naura_custom/arcade_hub.png",
       "artSourceFile": "assets/Naura_Expression/arcade_hub.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -237,9 +223,8 @@
       "staticFile": "assets/emojis/naura_custom/arcade_dice.png",
       "animatedFile": "assets/emojis/naura_custom/arcade_dice.gif",
       "animated": true,
-      "description": "Chibi Naura tossing twin sparkling 3D dice",
       "fallback": "🎲",
-      "uploadFile": "assets/emojis/naura_art_128/arcade_dice.png",
+      "uploadFile": "assets/emojis/naura_custom/arcade_dice.png",
       "artSourceFile": "assets/Naura_Expression/arcade_dice.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -251,9 +236,8 @@
       "staticFile": "assets/emojis/naura_custom/arcade_card.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura fanning playing cards with playful wink",
       "fallback": "🃏",
-      "uploadFile": "assets/emojis/naura_art_128/arcade_card.png",
+      "uploadFile": "assets/emojis/naura_custom/arcade_card.png",
       "artSourceFile": "assets/Naura_Expression/arcade_card.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -265,9 +249,8 @@
       "staticFile": "assets/emojis/naura_custom/arcade_duel.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura in fighting headband with twin wooden swords",
       "fallback": "⚔️",
-      "uploadFile": "assets/emojis/naura_art_128/arcade_duel.png",
+      "uploadFile": "assets/emojis/naura_custom/arcade_duel.png",
       "artSourceFile": "assets/Naura_Expression/arcade_duel.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -279,9 +262,8 @@
       "staticFile": "assets/emojis/naura_custom/arcade_target.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura aiming toy dart at colorful bullseye target",
       "fallback": "🎯",
-      "uploadFile": "assets/emojis/naura_art_128/arcade_target.png",
+      "uploadFile": "assets/emojis/naura_custom/arcade_target.png",
       "artSourceFile": "assets/Naura_Expression/arcade_target.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -293,9 +275,8 @@
       "staticFile": "assets/emojis/naura_custom/edu_math.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura solving arithmetic chalkboard with glasses",
       "fallback": "📐",
-      "uploadFile": "assets/emojis/naura_art_128/edu_math.png",
+      "uploadFile": "assets/emojis/naura_custom/edu_math.png",
       "artSourceFile": "assets/Naura_Expression/edu_math.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -307,9 +288,8 @@
       "staticFile": "assets/emojis/naura_custom/edu_map.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding explorer map with mini compass",
       "fallback": "🗺️",
-      "uploadFile": "assets/emojis/naura_art_128/edu_map.png",
+      "uploadFile": "assets/emojis/naura_custom/edu_map.png",
       "artSourceFile": "assets/Naura_Expression/edu_map.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -321,9 +301,8 @@
       "staticFile": "assets/emojis/naura_custom/edu_flag.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura waving country flags energetically",
       "fallback": "🚩",
-      "uploadFile": "assets/emojis/naura_art_128/edu_flag.png",
+      "uploadFile": "assets/emojis/naura_custom/edu_flag.png",
       "artSourceFile": "assets/Naura_Expression/edu_flag.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -335,9 +314,8 @@
       "staticFile": "assets/emojis/naura_custom/edu_word.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding syllable block/vocabulary scroll",
       "fallback": "📖",
-      "uploadFile": "assets/emojis/naura_art_128/edu_word.png",
+      "uploadFile": "assets/emojis/naura_custom/edu_word.png",
       "artSourceFile": "assets/Naura_Expression/edu_word.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -349,9 +327,8 @@
       "staticFile": "assets/emojis/naura_custom/eco_cash.png",
       "animatedFile": "assets/emojis/naura_custom/eco_cash.gif",
       "animated": true,
-      "description": "Chibi Naura tossing shiny golden Naura Coins (NC)",
       "fallback": "🪙",
-      "uploadFile": "assets/emojis/naura_art_128/eco_cash.png",
+      "uploadFile": "assets/emojis/naura_custom/eco_cash.png",
       "artSourceFile": "assets/Naura_Expression/eco_cash.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -363,9 +340,8 @@
       "staticFile": "assets/emojis/naura_custom/eco_bank.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura standing proudly in front of bank vault",
       "fallback": "🏦",
-      "uploadFile": "assets/emojis/naura_art_128/eco_bank.png",
+      "uploadFile": "assets/emojis/naura_custom/eco_bank.png",
       "artSourceFile": "assets/Naura_Expression/eco_bank.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -377,9 +353,8 @@
       "staticFile": "assets/emojis/naura_custom/eco_shop.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura wearing merchant apron behind market stall",
       "fallback": "🏪",
-      "uploadFile": "assets/emojis/naura_art_128/eco_shop.png",
+      "uploadFile": "assets/emojis/naura_custom/eco_shop.png",
       "artSourceFile": "assets/Naura_Expression/eco_shop.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -391,9 +366,8 @@
       "staticFile": "assets/emojis/naura_custom/eco_work.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura in hardhat/uniform holding work clipboard",
       "fallback": "💼",
-      "uploadFile": "assets/emojis/naura_art_128/eco_work.png",
+      "uploadFile": "assets/emojis/naura_custom/eco_work.png",
       "artSourceFile": "assets/Naura_Expression/eco_work.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -405,9 +379,8 @@
       "staticFile": "assets/emojis/naura_custom/eco_heist.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura in stealth cat-ear hood tiptoeing with sack",
       "fallback": "🕵️",
-      "uploadFile": "assets/emojis/naura_art_128/eco_heist.png",
+      "uploadFile": "assets/emojis/naura_custom/eco_heist.png",
       "artSourceFile": "assets/Naura_Expression/eco_heist.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -419,9 +392,8 @@
       "staticFile": "assets/emojis/naura_custom/eco_trade.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura exchanging wrapped gift/box with both hands",
       "fallback": "🤝",
-      "uploadFile": "assets/emojis/naura_art_128/eco_trade.png",
+      "uploadFile": "assets/emojis/naura_custom/eco_trade.png",
       "artSourceFile": "assets/Naura_Expression/eco_trade.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -433,9 +405,8 @@
       "staticFile": "assets/emojis/naura_custom/mod_shield.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding guardian shield protecting chat",
       "fallback": "🛡️",
-      "uploadFile": "assets/emojis/naura_art_128/mod_shield.png",
+      "uploadFile": "assets/emojis/naura_custom/mod_shield.png",
       "artSourceFile": "assets/Naura_Expression/mod_shield.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -447,9 +418,8 @@
       "staticFile": "assets/emojis/naura_custom/mod_warn.png",
       "animatedFile": "assets/emojis/naura_custom/mod_warn.gif",
       "animated": true,
-      "description": "Chibi Naura holding yellow caution warning sign",
       "fallback": "⚠️",
-      "uploadFile": "assets/emojis/naura_art_128/mod_warn.png",
+      "uploadFile": "assets/emojis/naura_custom/mod_warn.png",
       "artSourceFile": "assets/Naura_Expression/mod_warn.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -461,9 +431,8 @@
       "staticFile": "assets/emojis/naura_custom/mod_mute.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura placing finger on lips with mute padlock",
       "fallback": "🔇",
-      "uploadFile": "assets/emojis/naura_art_128/mod_mute.png",
+      "uploadFile": "assets/emojis/naura_custom/mod_mute.png",
       "artSourceFile": "assets/Naura_Expression/mod_mute.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -475,9 +444,8 @@
       "staticFile": "assets/emojis/naura_custom/mod_kick.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura performing dynamic high martial arts kick",
       "fallback": "👢",
-      "uploadFile": "assets/emojis/naura_art_128/mod_kick.png",
+      "uploadFile": "assets/emojis/naura_custom/mod_kick.png",
       "artSourceFile": "assets/Naura_Expression/mod_kick.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -489,9 +457,8 @@
       "staticFile": "assets/emojis/naura_custom/mod_ban.png",
       "animatedFile": "assets/emojis/naura_custom/mod_ban.gif",
       "animated": true,
-      "description": "Chibi Naura wielding heavy mythical ban hammer",
       "fallback": "🔨",
-      "uploadFile": "assets/emojis/naura_art_128/mod_ban.png",
+      "uploadFile": "assets/emojis/naura_custom/mod_ban.png",
       "artSourceFile": "assets/Naura_Expression/mod_ban.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -503,9 +470,8 @@
       "staticFile": "assets/emojis/naura_custom/mod_lock.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding golden key locking channel container",
       "fallback": "🔒",
-      "uploadFile": "assets/emojis/naura_art_128/mod_lock.png",
+      "uploadFile": "assets/emojis/naura_custom/mod_lock.png",
       "artSourceFile": "assets/Naura_Expression/mod_lock.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -517,9 +483,8 @@
       "staticFile": "assets/emojis/naura_custom/mod_ticket.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding verified support ticket envelope",
       "fallback": "🎫",
-      "uploadFile": "assets/emojis/naura_art_128/mod_ticket.png",
+      "uploadFile": "assets/emojis/naura_custom/mod_ticket.png",
       "artSourceFile": "assets/Naura_Expression/mod_ticket.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -531,9 +496,8 @@
       "staticFile": "assets/emojis/naura_custom/music_play.png",
       "animatedFile": "assets/emojis/naura_custom/music_play.gif",
       "animated": true,
-      "description": "Chibi Naura in headphones tapping glowing play triangle",
       "fallback": "▶️",
-      "uploadFile": "assets/emojis/naura_art_128/music_play.png",
+      "uploadFile": "assets/emojis/naura_custom/music_play.png",
       "artSourceFile": "assets/Naura_Expression/music_play.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -545,9 +509,8 @@
       "staticFile": "assets/emojis/naura_custom/music_pause.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding up two hands in calm pause sign",
       "fallback": "⏸️",
-      "uploadFile": "assets/emojis/naura_art_128/music_pause.png",
+      "uploadFile": "assets/emojis/naura_custom/music_pause.png",
       "artSourceFile": "assets/Naura_Expression/music_pause.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -559,9 +522,8 @@
       "staticFile": "assets/emojis/naura_custom/music_skip.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura swiping forward with speed-arrow trail",
       "fallback": "⏭️",
-      "uploadFile": "assets/emojis/naura_art_128/music_skip.png",
+      "uploadFile": "assets/emojis/naura_custom/music_skip.png",
       "artSourceFile": "assets/Naura_Expression/music_skip.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -573,9 +535,8 @@
       "staticFile": "assets/emojis/naura_custom/music_queue.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding organized playlist sheet with notes",
       "fallback": "📑",
-      "uploadFile": "assets/emojis/naura_art_128/music_queue.png",
+      "uploadFile": "assets/emojis/naura_custom/music_queue.png",
       "artSourceFile": "assets/Naura_Expression/music_queue.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -587,9 +548,8 @@
       "staticFile": "assets/emojis/naura_custom/music_bass.png",
       "animatedFile": "assets/emojis/naura_custom/music_bass.gif",
       "animated": true,
-      "description": "Chibi Naura grooving with thumping subwoofer speakers",
       "fallback": "🔊",
-      "uploadFile": "assets/emojis/naura_art_128/music_bass.png",
+      "uploadFile": "assets/emojis/naura_custom/music_bass.png",
       "artSourceFile": "assets/Naura_Expression/music_bass.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -601,9 +561,8 @@
       "staticFile": "assets/emojis/naura_custom/music_disc.png",
       "animatedFile": "assets/emojis/naura_custom/music_disc.gif",
       "animated": true,
-      "description": "Chibi Naura as DJ spinning vinyl record on turntable",
       "fallback": "💿",
-      "uploadFile": "assets/emojis/naura_art_128/music_disc.png",
+      "uploadFile": "assets/emojis/naura_custom/music_disc.png",
       "artSourceFile": "assets/Naura_Expression/music_disc.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -615,9 +574,8 @@
       "staticFile": "assets/emojis/naura_custom/mc_pickaxe.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding iconic diamond pickaxe on shoulder",
       "fallback": "⛏️",
-      "uploadFile": "assets/emojis/naura_art_128/mc_pickaxe.png",
+      "uploadFile": "assets/emojis/naura_custom/mc_pickaxe.png",
       "artSourceFile": "assets/Naura_Expression/mc_pickaxe.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -629,9 +587,8 @@
       "staticFile": "assets/emojis/naura_custom/mc_steve.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura standing next to blocky Steve companion",
       "fallback": "🧱",
-      "uploadFile": "assets/emojis/naura_art_128/mc_steve.png",
+      "uploadFile": "assets/emojis/naura_custom/mc_steve.png",
       "artSourceFile": "assets/Naura_Expression/mc_steve.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -643,9 +600,8 @@
       "staticFile": "assets/emojis/naura_custom/mc_ping.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura inspecting Minecraft server latency radar",
       "fallback": "📡",
-      "uploadFile": "assets/emojis/naura_art_128/mc_ping.png",
+      "uploadFile": "assets/emojis/naura_custom/mc_ping.png",
       "artSourceFile": "assets/Naura_Expression/mc_ping.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -657,9 +613,8 @@
       "staticFile": "assets/emojis/naura_custom/weather_sun.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura in sunhat and sunglasses smiling in sunshine",
       "fallback": "☀️",
-      "uploadFile": "assets/emojis/naura_art_128/weather_sun.png",
+      "uploadFile": "assets/emojis/naura_custom/weather_sun.png",
       "artSourceFile": "assets/Naura_Expression/weather_sun.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -671,9 +626,8 @@
       "staticFile": "assets/emojis/naura_custom/weather_rain.png",
       "animatedFile": "assets/emojis/naura_custom/weather_rain.gif",
       "animated": true,
-      "description": "Chibi Naura holding umbrella under cyber-rain drops",
       "fallback": "🌧️",
-      "uploadFile": "assets/emojis/naura_art_128/weather_rain.png",
+      "uploadFile": "assets/emojis/naura_custom/weather_rain.png",
       "artSourceFile": "assets/Naura_Expression/weather_rain.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -685,9 +639,8 @@
       "staticFile": "assets/emojis/naura_custom/media_anime.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding popcorn bowl with sparkling eyes",
       "fallback": "🍿",
-      "uploadFile": "assets/emojis/naura_art_128/media_anime.png",
+      "uploadFile": "assets/emojis/naura_custom/media_anime.png",
       "artSourceFile": "assets/Naura_Expression/media_anime.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -699,9 +652,8 @@
       "staticFile": "assets/emojis/naura_custom/media_movie.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Chibi Naura holding cinema director clapperboard",
       "fallback": "🎬",
-      "uploadFile": "assets/emojis/naura_art_128/media_movie.png",
+      "uploadFile": "assets/emojis/naura_custom/media_movie.png",
       "artSourceFile": "assets/Naura_Expression/media_movie.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -713,9 +665,8 @@
       "staticFile": "assets/emojis/naura_custom/dl_cobalt.png",
       "animatedFile": "assets/emojis/naura_custom/dl_cobalt.gif",
       "animated": true,
-      "description": "Chibi Naura holding hyper-speed cobalt download bolt",
       "fallback": "⚡",
-      "uploadFile": "assets/emojis/naura_art_128/dl_cobalt.png",
+      "uploadFile": "assets/emojis/naura_custom/dl_cobalt.png",
       "artSourceFile": "assets/Naura_Expression/dl_cobalt.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -727,12 +678,11 @@
       "staticFile": "assets/emojis/naura_custom/naura_happy.png",
       "animatedFile": "assets/emojis/naura_custom/naura_happy.gif",
       "animated": true,
-      "description": "Canonical joyful smile, sparkling eyes, warm blush",
       "fallback": "😊",
       "uploadFile": "assets/emojis/naura_custom/naura_happy.png",
-      "artSourceFile": null,
+      "artSourceFile": "assets/Naura_Expression/naura_happy.png",
       "uploadTransparent": true,
-      "artSourceTransparent": null
+      "artSourceTransparent": true
     },
     {
       "key": "naura_thinking",
@@ -741,12 +691,11 @@
       "staticFile": "assets/emojis/naura_custom/naura_thinking.png",
       "animatedFile": "assets/emojis/naura_custom/naura_thinking.gif",
       "animated": true,
-      "description": "Pondering, fingertip on chin, looking upward",
       "fallback": "🤔",
       "uploadFile": "assets/emojis/naura_custom/naura_thinking.png",
-      "artSourceFile": null,
+      "artSourceFile": "assets/Naura_Expression/naura_thinking.png",
       "uploadTransparent": true,
-      "artSourceTransparent": null
+      "artSourceTransparent": true
     },
     {
       "key": "naura_cry",
@@ -755,12 +704,11 @@
       "staticFile": "assets/emojis/naura_custom/naura_cry.png",
       "animatedFile": "assets/emojis/naura_custom/naura_cry.gif",
       "animated": true,
-      "description": "Sobbing with flowing anime tears, quivering mouth",
       "fallback": "😭",
       "uploadFile": "assets/emojis/naura_custom/naura_cry.png",
-      "artSourceFile": null,
+      "artSourceFile": "assets/Naura_Expression/naura_cry.png",
       "uploadTransparent": true,
-      "artSourceTransparent": null
+      "artSourceTransparent": true
     },
     {
       "key": "naura_angry",
@@ -769,9 +717,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_angry.png",
       "animatedFile": "assets/emojis/naura_custom/naura_angry.gif",
       "animated": true,
-      "description": "Fierce pout, eyebrows angled down, red temple vein",
       "fallback": "😡",
-      "uploadFile": "assets/emojis/naura_art_128/naura_angry.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_angry.png",
       "artSourceFile": "assets/Naura_Expression/naura_angry.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -783,9 +730,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_shy.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Blushing cheeks, index fingers tapping together",
       "fallback": "😳",
-      "uploadFile": "assets/emojis/naura_art_128/naura_shy.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_shy.png",
       "artSourceFile": "assets/Naura_Expression/naura_shy.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -797,9 +743,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_sleepy.png",
       "animatedFile": "assets/emojis/naura_custom/naura_sleepy.gif",
       "animated": true,
-      "description": "Heavy drooping eyelids, tiny yawn, floating Zzz",
       "fallback": "😴",
-      "uploadFile": "assets/emojis/naura_art_128/naura_sleepy.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_sleepy.png",
       "artSourceFile": "assets/Naura_Expression/naura_sleepy.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -811,12 +756,11 @@
       "staticFile": "assets/emojis/naura_custom/naura_shocked.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Wide round eyes, mouth agape in O, surprise",
       "fallback": "😲",
       "uploadFile": "assets/emojis/naura_custom/naura_shocked.png",
-      "artSourceFile": null,
+      "artSourceFile": "assets/Naura_Expression/naura_shocked.png",
       "uploadTransparent": true,
-      "artSourceTransparent": null
+      "artSourceTransparent": true
     },
     {
       "key": "naura_eat",
@@ -825,9 +769,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_eat.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Puffed cheeks munching snack with happy crumbs",
       "fallback": "😋",
-      "uploadFile": "assets/emojis/naura_art_128/naura_eat.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_eat.png",
       "artSourceFile": "assets/Naura_Expression/naura_eat.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -839,9 +782,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_cheers.png",
       "animatedFile": "assets/emojis/naura_custom/naura_cheers.gif",
       "animated": true,
-      "description": "Triumphant wink, holding celebration toast/sparkler",
       "fallback": "🥂",
-      "uploadFile": "assets/emojis/naura_art_128/naura_cheers.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_cheers.png",
       "artSourceFile": "assets/Naura_Expression/naura_cheers.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -853,9 +795,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_chirping.png",
       "animatedFile": "assets/emojis/naura_custom/naura_chirping.gif",
       "animated": true,
-      "description": "Singing happily with open mouth, musical notes",
       "fallback": "🎵",
-      "uploadFile": "assets/emojis/naura_art_128/naura_chirping.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_chirping.png",
       "artSourceFile": "assets/Naura_Expression/naura_chirping.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -867,9 +808,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_annoy.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Teasing akanbe tongue-out wink with lower eyelid",
       "fallback": "😜",
-      "uploadFile": "assets/emojis/naura_art_128/naura_annoy.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_annoy.png",
       "artSourceFile": "assets/Naura_Expression/naura_annoy.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -881,9 +821,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_blow_kiss.png",
       "animatedFile": "assets/emojis/naura_custom/naura_blow_kiss.gif",
       "animated": true,
-      "description": "Sweet wink blowing glowing floating heart from palm",
       "fallback": "😘",
-      "uploadFile": "assets/emojis/naura_art_128/naura_blow_kiss.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_blow_kiss.png",
       "artSourceFile": "assets/Naura_Expression/naura_blow_kiss.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -895,9 +834,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_akward.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Uneasy slanted smile, nervous sweatdrop on forehead",
       "fallback": "😅",
-      "uploadFile": "assets/emojis/naura_art_128/naura_akward.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_akward.png",
       "artSourceFile": "assets/Naura_Expression/naura_akward.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -909,9 +847,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_confused.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Head tilted sideways, question mark, puzzled eyes",
       "fallback": "🤨",
-      "uploadFile": "assets/emojis/naura_art_128/naura_confused.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_confused.png",
       "artSourceFile": "assets/Naura_Expression/naura_confused.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -923,9 +860,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_hmph.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Head turned sideways, eyes closed, haughty pout",
       "fallback": "😤",
-      "uploadFile": "assets/emojis/naura_art_128/naura_hmph.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_hmph.png",
       "artSourceFile": "assets/Naura_Expression/naura_hmph.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -937,9 +873,8 @@
       "staticFile": "assets/emojis/naura_custom/naura_impressed.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Starry twinkling eyes, hands clasped, awe",
       "fallback": "🤩",
-      "uploadFile": "assets/emojis/naura_art_128/naura_impressed.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_impressed.png",
       "artSourceFile": "assets/Naura_Expression/naura_impressed.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
@@ -951,12 +886,1101 @@
       "staticFile": "assets/emojis/naura_custom/naura_read.png",
       "animatedFile": null,
       "animated": false,
-      "description": "Studying open guide book with circular glasses",
       "fallback": "📚",
-      "uploadFile": "assets/emojis/naura_art_128/naura_read.png",
+      "uploadFile": "assets/emojis/naura_custom/naura_read.png",
       "artSourceFile": "assets/Naura_Expression/naura_read.png",
       "uploadTransparent": true,
       "artSourceTransparent": true
+    }
+  ],
+  "unicodeReplacements": [
+    {
+      "key": "ui_check",
+      "discordName": "ui_check",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_check.png",
+      "discordTag": "<:ui_check:1576016648555593849>",
+      "fallback": "✅"
+    },
+    {
+      "key": "ui_cross",
+      "discordName": "ui_cross",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_cross.png",
+      "discordTag": "<:ui_cross:1576016651709587637>",
+      "fallback": "❌"
+    },
+    {
+      "key": "ui_star",
+      "discordName": "ui_star",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_star.png",
+      "discordTag": "<:ui_star:1576016654272430090>",
+      "fallback": "⭐"
+    },
+    {
+      "key": "ui_glow_star",
+      "discordName": "ui_glow_star",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_glow_star.png",
+      "discordTag": "<:ui_glow_star:1576016657095336046>",
+      "fallback": "🌟"
+    },
+    {
+      "key": "ui_idea",
+      "discordName": "ui_idea",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_idea.png",
+      "discordTag": "<:ui_idea:1576016660035403867>",
+      "fallback": "💡"
+    },
+    {
+      "key": "ui_trophy",
+      "discordName": "ui_trophy",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_trophy.png",
+      "discordTag": "<:ui_trophy:1576016663260954836>",
+      "fallback": "🏆"
+    },
+    {
+      "key": "ui_gift",
+      "discordName": "ui_gift",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_gift.png",
+      "discordTag": "<:ui_gift:1576016666280591392>",
+      "fallback": "🎁"
+    },
+    {
+      "key": "ui_stopwatch",
+      "discordName": "ui_stopwatch",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_stopwatch.png",
+      "discordTag": "<:ui_stopwatch:1576016669527249107>",
+      "fallback": "⏱️"
+    },
+    {
+      "key": "ui_clipboard",
+      "discordName": "ui_clipboard",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_clipboard.png",
+      "discordTag": "<:ui_clipboard:1576016671930589264>",
+      "fallback": "📋"
+    },
+    {
+      "key": "ui_unlock",
+      "discordName": "ui_unlock",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_unlock.png",
+      "discordTag": "<:ui_unlock:1576016674669203486>",
+      "fallback": "🔓"
+    },
+    {
+      "key": "ui_flag_white",
+      "discordName": "ui_flag_white",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_flag_white.png",
+      "discordTag": "<:ui_flag_white:1576016677806547166>",
+      "fallback": "🏳️"
+    },
+    {
+      "key": "ui_pin",
+      "discordName": "ui_pin",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_pin.png",
+      "discordTag": "<:ui_pin:1576016680600076368>",
+      "fallback": "📌"
+    },
+    {
+      "key": "ui_notes",
+      "discordName": "ui_notes",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_notes.png",
+      "discordTag": "<:ui_notes:1576016683468853448>",
+      "fallback": "📝"
+    },
+    {
+      "key": "ui_envelope",
+      "discordName": "ui_envelope",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_envelope.png",
+      "discordTag": "<:ui_envelope:1576016686501466332>",
+      "fallback": "✉️"
+    },
+    {
+      "key": "ui_mailbox",
+      "discordName": "ui_mailbox",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_mailbox.png",
+      "discordTag": "<:ui_mailbox:1576016689244536893>",
+      "fallback": "📫"
+    },
+    {
+      "key": "ui_mailbox_open",
+      "discordName": "ui_mailbox_open",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_mailbox_open.png",
+      "discordTag": "<:ui_mailbox_open:1576016695066099863>",
+      "fallback": "📬"
+    },
+    {
+      "key": "ui_fire",
+      "discordName": "ui_fire",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_fire.png",
+      "discordTag": "<:ui_fire:1576016698123882589>",
+      "fallback": "🔥"
+    },
+    {
+      "key": "ui_heart",
+      "discordName": "ui_heart",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_heart.png",
+      "discordTag": "<:ui_heart:1576016701265412326>",
+      "fallback": "💖"
+    },
+    {
+      "key": "ui_heart_broken",
+      "discordName": "ui_heart_broken",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_heart_broken.png",
+      "discordTag": "<:ui_heart_broken:1576016704037724351>",
+      "fallback": "💔"
+    },
+    {
+      "key": "ui_heart_mending",
+      "discordName": "ui_heart_mending",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_heart_mending.png",
+      "discordTag": "<:ui_heart_mending:1576016707045167145>",
+      "fallback": "❤️‍🩹"
+    },
+    {
+      "key": "ui_heart_arrow",
+      "discordName": "ui_heart_arrow",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_heart_arrow.png",
+      "discordTag": "<:ui_heart_arrow:1576016709557424178>",
+      "fallback": "💘"
+    },
+    {
+      "key": "ui_chart_up",
+      "discordName": "ui_chart_up",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_chart_up.png",
+      "discordTag": "<:ui_chart_up:1576016712380457040>",
+      "fallback": "📈"
+    },
+    {
+      "key": "ui_chart_down",
+      "discordName": "ui_chart_down",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_chart_down.png",
+      "discordTag": "<:ui_chart_down:1576016715110940753>",
+      "fallback": "📉"
+    },
+    {
+      "key": "ui_poll",
+      "discordName": "ui_poll",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_poll.png",
+      "discordTag": "<:ui_poll:1576016718017593437>",
+      "fallback": "📊"
+    },
+    {
+      "key": "ui_gallery",
+      "discordName": "ui_gallery",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_gallery.png",
+      "discordTag": "<:ui_gallery:1576016721184161953>",
+      "fallback": "🖼️"
+    },
+    {
+      "key": "ui_box",
+      "discordName": "ui_box",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_box.png",
+      "discordTag": "<:ui_box:1576016724501733437>",
+      "fallback": "📦"
+    },
+    {
+      "key": "ui_mask",
+      "discordName": "ui_mask",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_mask.png",
+      "discordTag": "<:ui_mask:1576016727160914091>",
+      "fallback": "🎭"
+    },
+    {
+      "key": "ui_inbox",
+      "discordName": "ui_inbox",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_inbox.png",
+      "discordTag": "<:ui_inbox:1576016730222887154>",
+      "fallback": "📥"
+    },
+    {
+      "key": "ui_briefcase",
+      "discordName": "ui_briefcase",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_briefcase.png",
+      "discordTag": "<:ui_briefcase:1576016733054173324>",
+      "fallback": "💼"
+    },
+    {
+      "key": "ui_refresh",
+      "discordName": "ui_refresh",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_refresh.png",
+      "discordTag": "<:ui_refresh:1576016735805645040>",
+      "fallback": "🔄"
+    },
+    {
+      "key": "ui_bell",
+      "discordName": "ui_bell",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_bell.png",
+      "discordTag": "<:ui_bell:1576016741429936168>",
+      "fallback": "🔔"
+    },
+    {
+      "key": "ui_party",
+      "discordName": "ui_party",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_party.png",
+      "discordTag": "<:ui_party:1577432890411851867>",
+      "fallback": "🎉"
+    },
+    {
+      "key": "ui_user",
+      "discordName": "ui_user",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_user.png",
+      "discordTag": "<:ui_user:1577432912280952832>",
+      "fallback": "👤"
+    },
+    {
+      "key": "ui_palette",
+      "discordName": "ui_palette",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_palette.png",
+      "discordTag": "<:ui_palette:1577432884615061607>",
+      "fallback": "🎨"
+    },
+    {
+      "key": "ui_location",
+      "discordName": "ui_location",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_location.png",
+      "discordTag": "<:ui_location:1577432879879815208>",
+      "fallback": "📍"
+    },
+    {
+      "key": "ui_crown",
+      "discordName": "ui_crown",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_crown.png",
+      "discordTag": "<:ui_crown:1577432858627276973>",
+      "fallback": "👑"
+    },
+    {
+      "key": "ui_cart",
+      "discordName": "ui_cart",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_cart.png",
+      "discordTag": "<:ui_cart:1577432853761761544>",
+      "fallback": "🛒"
+    },
+    {
+      "key": "ui_alarm",
+      "discordName": "ui_alarm",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_alarm.png",
+      "discordTag": "<:ui_alarm:1577432844635078806>",
+      "fallback": "⏰"
+    },
+    {
+      "key": "ui_search",
+      "discordName": "ui_search",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_search.png",
+      "discordTag": "<:ui_search:1577432900754739272>",
+      "fallback": "🔍"
+    },
+    {
+      "key": "ui_calendar",
+      "discordName": "ui_calendar",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_calendar.png",
+      "discordTag": "<:ui_calendar:1577432849382899722>",
+      "fallback": "📅"
+    },
+    {
+      "key": "ui_gear",
+      "discordName": "ui_gear",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_gear.png",
+      "discordTag": "<:ui_gear:1577432863295406101>",
+      "fallback": "⚙️"
+    },
+    {
+      "key": "ui_trash",
+      "discordName": "ui_trash",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_trash.png",
+      "discordTag": "<:ui_trash:1577432907507568669>",
+      "fallback": "🗑️"
+    },
+    {
+      "key": "ui_info",
+      "discordName": "ui_info",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_info.png",
+      "discordTag": "<:ui_info:1577432867892502750>",
+      "fallback": "ℹ️"
+    },
+    {
+      "key": "ui_rocket",
+      "discordName": "ui_rocket",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_rocket.png",
+      "discordTag": "<:ui_rocket:1577432896241799341>",
+      "fallback": "🚀"
+    },
+    {
+      "key": "ui_link",
+      "discordName": "ui_link",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_link.png",
+      "discordTag": "<:ui_link:1577432872606765137>",
+      "fallback": "🔗"
+    },
+    {
+      "key": "ui_broom",
+      "discordName": "ui_broom",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_broom.png",
+      "discordTag": "<:ui_broom:1577433253508288543>",
+      "fallback": "🧹"
+    },
+    {
+      "key": "ui_home",
+      "discordName": "ui_home",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_home.png",
+      "discordTag": "<:ui_home:1577433272701681746>",
+      "fallback": "🏠"
+    },
+    {
+      "key": "ui_recycle",
+      "discordName": "ui_recycle",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_recycle.png",
+      "discordTag": "<:ui_recycle:1577433277457764575>",
+      "fallback": "♻️"
+    },
+    {
+      "key": "ui_rename",
+      "discordName": "ui_rename",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_rename.png",
+      "discordTag": "<:ui_rename:1577488690274640106>",
+      "fallback": "✏️"
+    },
+    {
+      "key": "ui_restart",
+      "discordName": "ui_restart",
+      "category": "ui",
+      "staticFile": "assets/emojis/naura_custom/ui_restart.png",
+      "discordTag": "<:ui_restart:1577488695018389666>",
+      "fallback": "🔄"
+    },
+    {
+      "key": "rpg_gem",
+      "discordName": "rpg_gem",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_gem.png",
+      "discordTag": "<:rpg_gem:1576016744634523708>",
+      "fallback": "💠"
+    },
+    {
+      "key": "rpg_fiber",
+      "discordName": "rpg_fiber",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_fiber.png",
+      "discordTag": "<:rpg_fiber:1576016747478253708>",
+      "fallback": "🌿"
+    },
+    {
+      "key": "rpg_fish",
+      "discordName": "rpg_fish",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_fish.png",
+      "discordTag": "<:rpg_fish:1576016753262071888>",
+      "fallback": "🐟"
+    },
+    {
+      "key": "rpg_goldfish",
+      "discordName": "rpg_goldfish",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_goldfish.png",
+      "discordTag": "<:rpg_goldfish:1576016756148019280>",
+      "fallback": "🐠"
+    },
+    {
+      "key": "rpg_fish_rare",
+      "discordName": "rpg_fish_rare",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_fish_rare.png",
+      "discordTag": "<:rpg_fish_rare:1576016759247478876>",
+      "fallback": "🐡"
+    },
+    {
+      "key": "rpg_fish_legendary",
+      "discordName": "rpg_fish_legendary",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_fish_legendary.png",
+      "discordTag": "<:rpg_fish_legendary:1576016764808994916>",
+      "fallback": "🦈"
+    },
+    {
+      "key": "rpg_salmon",
+      "discordName": "rpg_salmon",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_salmon.png",
+      "discordTag": "<:rpg_salmon:1576016768235737328>",
+      "fallback": "🍣"
+    },
+    {
+      "key": "rpg_fishing_net",
+      "discordName": "rpg_fishing_net",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_fishing_net.png",
+      "discordTag": "<:rpg_fishing_net:1576016770878406656>",
+      "fallback": "🎣"
+    },
+    {
+      "key": "rpg_axe",
+      "discordName": "rpg_axe",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_axe.png",
+      "discordTag": "<:rpg_axe:1576016773973676203>",
+      "fallback": "🪓"
+    },
+    {
+      "key": "rpg_dagger",
+      "discordName": "rpg_dagger",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_dagger.png",
+      "discordTag": "<:rpg_dagger:1576016776985059458>",
+      "fallback": "🗡️"
+    },
+    {
+      "key": "rpg_forge",
+      "discordName": "rpg_forge",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_forge.png",
+      "discordTag": "<:rpg_forge:1576016779614884120>",
+      "fallback": "🔨"
+    },
+    {
+      "key": "rpg_potion",
+      "discordName": "rpg_potion",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_potion.png",
+      "discordTag": "<:rpg_potion:1576016782097907843>",
+      "fallback": "🧪"
+    },
+    {
+      "key": "rpg_bandage",
+      "discordName": "rpg_bandage",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_bandage.png",
+      "discordTag": "<:rpg_bandage:1576016784774004896>",
+      "fallback": "🩹"
+    },
+    {
+      "key": "rpg_medicine",
+      "discordName": "rpg_medicine",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_medicine.png",
+      "discordTag": "<:rpg_medicine:1576016787328209041>",
+      "fallback": "💊"
+    },
+    {
+      "key": "rpg_skull",
+      "discordName": "rpg_skull",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_skull.png",
+      "discordTag": "<:rpg_skull:1576016820672929943>",
+      "fallback": "💀"
+    },
+    {
+      "key": "rpg_bomb",
+      "discordName": "rpg_bomb",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_bomb.png",
+      "discordTag": "<:rpg_bomb:1576016823353090138>",
+      "fallback": "💣"
+    },
+    {
+      "key": "rpg_magic",
+      "discordName": "rpg_magic",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_magic.png",
+      "discordTag": "<:rpg_magic:1576016825882517725>",
+      "fallback": "🧞"
+    },
+    {
+      "key": "rpg_flee",
+      "discordName": "rpg_flee",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_flee.png",
+      "discordTag": "<:rpg_flee:1576016828637904946>",
+      "fallback": "🏃"
+    },
+    {
+      "key": "rpg_dodge",
+      "discordName": "rpg_dodge",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_dodge.png",
+      "discordTag": "<:rpg_dodge:1576016831741829240>",
+      "fallback": "💨"
+    },
+    {
+      "key": "rpg_strike",
+      "discordName": "rpg_strike",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_strike.png",
+      "discordTag": "<:rpg_strike:1576016834660933862>",
+      "fallback": "💥"
+    },
+    {
+      "key": "rpg_orb",
+      "discordName": "rpg_orb",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_orb.png",
+      "discordTag": "<:rpg_orb:1576016837559193840>",
+      "fallback": "🔮"
+    },
+    {
+      "key": "rpg_soil",
+      "discordName": "rpg_soil",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_soil.png",
+      "discordTag": "<:rpg_soil:1576016840742805565>",
+      "fallback": "🟫"
+    },
+    {
+      "key": "rpg_pine",
+      "discordName": "rpg_pine",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_pine.png",
+      "discordTag": "<:rpg_pine:1576016843389411358>",
+      "fallback": "🌲"
+    },
+    {
+      "key": "rpg_fuel",
+      "discordName": "rpg_fuel",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_fuel.png",
+      "discordTag": "<:rpg_fuel:1576016846023295167>",
+      "fallback": "⛽"
+    },
+    {
+      "key": "rpg_bare_hands",
+      "discordName": "rpg_bare_hands",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_bare_hands.png",
+      "discordTag": "<:rpg_bare_hands:1576016849320026163>",
+      "fallback": "🖐️"
+    },
+    {
+      "key": "rpg_coat",
+      "discordName": "rpg_coat",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_coat.png",
+      "discordTag": "<:rpg_coat:1576016852503498962>",
+      "fallback": "🧥"
+    },
+    {
+      "key": "rpg_thief",
+      "discordName": "rpg_thief",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_thief.png",
+      "discordTag": "<:rpg_thief:1576016855108423690>",
+      "fallback": "🥷"
+    },
+    {
+      "key": "rpg_prison",
+      "discordName": "rpg_prison",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_prison.png",
+      "discordTag": "<:rpg_prison:1576016858270929057>",
+      "fallback": "⛓️"
+    },
+    {
+      "key": "rpg_pet_egg",
+      "discordName": "rpg_pet_egg",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_pet_egg.png",
+      "discordTag": "<:rpg_pet_egg:1576016861672251545>",
+      "fallback": "🥚"
+    },
+    {
+      "key": "rpg_wave",
+      "discordName": "rpg_wave",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_wave.png",
+      "discordTag": "<:rpg_wave:1576016867213058069>",
+      "fallback": "🌊"
+    },
+    {
+      "key": "rpg_guild_banner",
+      "discordName": "rpg_guild_banner",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_guild_banner.png",
+      "discordTag": "<:rpg_guild_banner:1576016870509650171>",
+      "fallback": "🎌"
+    },
+    {
+      "key": "rpg_backpack",
+      "discordName": "rpg_backpack",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_backpack.png",
+      "discordTag": "<:rpg_backpack:1576016874129457312>",
+      "fallback": "🎒"
+    },
+    {
+      "key": "rpg_moneybag",
+      "discordName": "rpg_moneybag",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_moneybag.png",
+      "discordTag": "<:rpg_moneybag:1576016877208215653>",
+      "fallback": "💰"
+    },
+    {
+      "key": "rpg_ticket_vip",
+      "discordName": "rpg_ticket_vip",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_ticket_vip.png",
+      "discordTag": "<:rpg_ticket_vip:1576016880659996672>",
+      "fallback": "🎟️"
+    },
+    {
+      "key": "rpg_castle",
+      "discordName": "rpg_castle",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_castle.png",
+      "discordTag": "<:rpg_castle:1577432830001291314>",
+      "fallback": "🏰"
+    },
+    {
+      "key": "rpg_scroll",
+      "discordName": "rpg_scroll",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_scroll.png",
+      "discordTag": "<:rpg_scroll:1577432839807438938>",
+      "fallback": "📜"
+    },
+    {
+      "key": "rpg_droplet",
+      "discordName": "rpg_droplet",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_droplet.png",
+      "discordTag": "<:rpg_droplet:1577432834929594519>",
+      "fallback": "💧"
+    },
+    {
+      "key": "rpg_paw",
+      "discordName": "rpg_paw",
+      "category": "rpg",
+      "staticFile": "assets/emojis/naura_custom/rpg_paw.png",
+      "discordTag": "<:rpg_paw:1577433247971807334>",
+      "fallback": "🐾"
+    },
+    {
+      "key": "life_cafe",
+      "discordName": "life_cafe",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/life_cafe.png",
+      "discordTag": "<:life_cafe:1576016883658793124>",
+      "fallback": "☕"
+    },
+    {
+      "key": "life_meal",
+      "discordName": "life_meal",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/life_meal.png",
+      "discordTag": "<:life_meal:1576016886267646083>",
+      "fallback": "🍽️"
+    },
+    {
+      "key": "life_sofa",
+      "discordName": "life_sofa",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/life_sofa.png",
+      "discordTag": "<:life_sofa:1576016888843210954>",
+      "fallback": "🛋️"
+    },
+    {
+      "key": "life_sakura",
+      "discordName": "life_sakura",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/life_sakura.png",
+      "discordTag": "<:life_sakura:1576016892131545139>",
+      "fallback": "🌸"
+    },
+    {
+      "key": "life_habitat",
+      "discordName": "life_habitat",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/life_habitat.png",
+      "discordTag": "<:life_habitat:1576016895860019382>",
+      "fallback": "🏡"
+    },
+    {
+      "key": "life_ring",
+      "discordName": "life_ring",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/life_ring.png",
+      "discordTag": "<:life_ring:1576016898712142046>",
+      "fallback": "💍"
+    },
+    {
+      "key": "npc_group",
+      "discordName": "npc_group",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/npc_group.png",
+      "discordTag": "<:npc_group:1576016901488906370>",
+      "fallback": "👥"
+    },
+    {
+      "key": "npc_talk",
+      "discordName": "npc_talk",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/npc_talk.png",
+      "discordTag": "<:npc_talk:1576016904253087784>",
+      "fallback": "💬"
+    },
+    {
+      "key": "npc_greet",
+      "discordName": "npc_greet",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/npc_greet.png",
+      "discordTag": "<:npc_greet:1576016907226714294>",
+      "fallback": "🗣️"
+    },
+    {
+      "key": "edu_school",
+      "discordName": "edu_school",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/edu_school.png",
+      "discordTag": "<:edu_school:1576016910200471654>",
+      "fallback": "🏫"
+    },
+    {
+      "key": "edu_grad",
+      "discordName": "edu_grad",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/edu_grad.png",
+      "discordTag": "<:edu_grad:1576016916588405000>",
+      "fallback": "🎓"
+    },
+    {
+      "key": "edu_book_blue",
+      "discordName": "edu_book_blue",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/edu_book_blue.png",
+      "discordTag": "<:edu_book_blue:1576016919591395516>",
+      "fallback": "📘"
+    },
+    {
+      "key": "season_autumn",
+      "discordName": "season_autumn",
+      "category": "life_npc_edu_season",
+      "staticFile": "assets/emojis/naura_custom/season_autumn.png",
+      "discordTag": "<:season_autumn:1577432917460783305>",
+      "fallback": "🍂"
+    },
+    {
+      "key": "tier_uncommon",
+      "discordName": "tier_uncommon",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/tier_uncommon.png",
+      "discordTag": "<:tier_uncommon:1576016922565156894>",
+      "fallback": "🟢"
+    },
+    {
+      "key": "tier_epic",
+      "discordName": "tier_epic",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/tier_epic.png",
+      "discordTag": "<:tier_epic:1576016925299839077>",
+      "fallback": "🟣"
+    },
+    {
+      "key": "tier_gold_dot",
+      "discordName": "tier_gold_dot",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/tier_gold_dot.png",
+      "discordTag": "<:tier_gold_dot:1576016928151965696>",
+      "fallback": "🟡"
+    },
+    {
+      "key": "tier_red_dot",
+      "discordName": "tier_red_dot",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/tier_red_dot.png",
+      "discordTag": "<:tier_red_dot:1576016931994206420>",
+      "fallback": "🔴"
+    },
+    {
+      "key": "rank_unranked",
+      "discordName": "rank_unranked",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/rank_unranked.png",
+      "discordTag": "<:rank_unranked:1576016935022235768>",
+      "fallback": "⚪"
+    },
+    {
+      "key": "arcade_counting",
+      "discordName": "arcade_counting",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/arcade_counting.png",
+      "discordTag": "<:arcade_counting:1576016937371041913>",
+      "fallback": "🔢"
+    },
+    {
+      "key": "arcade_dare",
+      "discordName": "arcade_dare",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/arcade_dare.png",
+      "discordTag": "<:arcade_dare:1576016939870978199>",
+      "fallback": "😈"
+    },
+    {
+      "key": "arcade_roulette",
+      "discordName": "arcade_roulette",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/arcade_roulette.png",
+      "discordTag": "<:arcade_roulette:1576016942735691887>",
+      "fallback": "🎡"
+    },
+    {
+      "key": "arcade_hanafuda",
+      "discordName": "arcade_hanafuda",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/arcade_hanafuda.png",
+      "discordTag": "<:arcade_hanafuda:1577432825177710793>",
+      "fallback": "🎴"
+    },
+    {
+      "key": "media_camera",
+      "discordName": "media_camera",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/media_camera.png",
+      "discordTag": "<:media_camera:1576016945860448417>",
+      "fallback": "📸"
+    },
+    {
+      "key": "media_bird",
+      "discordName": "media_bird",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/media_bird.png",
+      "discordTag": "<:media_bird:1576016948578230435>",
+      "fallback": "🐦"
+    },
+    {
+      "key": "media_thread",
+      "discordName": "media_thread",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/media_thread.png",
+      "discordTag": "<:media_thread:1576016951610708039>",
+      "fallback": "🧵"
+    },
+    {
+      "key": "media_tv",
+      "discordName": "media_tv",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/media_tv.png",
+      "discordTag": "<:media_tv:1576016954437673070>",
+      "fallback": "📺"
+    },
+    {
+      "key": "ai_robot",
+      "discordName": "ai_robot",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/ai_robot.png",
+      "discordTag": "<:ai_robot:1576016957277212813>",
+      "fallback": "🤖"
+    },
+    {
+      "key": "eco_crime",
+      "discordName": "eco_crime",
+      "category": "misc",
+      "staticFile": "assets/emojis/naura_custom/eco_crime.png",
+      "discordTag": "<:eco_crime:1576016962910421174>",
+      "fallback": "🦹"
+    },
+    {
+      "key": "ui_medal_gold",
+      "discordName": "ui_medal_gold",
+      "category": "medal",
+      "staticFile": "assets/emojis/naura_custom/ui_medal_gold.png",
+      "discordTag": "<:ui_medal_gold:1577433262920302662>",
+      "fallback": "🥇"
+    },
+    {
+      "key": "ui_medal_silver",
+      "discordName": "ui_medal_silver",
+      "category": "medal",
+      "staticFile": "assets/emojis/naura_custom/ui_medal_silver.png",
+      "discordTag": "<:ui_medal_silver:1577433267806797936>",
+      "fallback": "🥈"
+    },
+    {
+      "key": "ui_medal_bronze",
+      "discordName": "ui_medal_bronze",
+      "category": "medal",
+      "staticFile": "assets/emojis/naura_custom/ui_medal_bronze.png",
+      "discordTag": "<:ui_medal_bronze:1577433258247856260>",
+      "fallback": "🥉"
+    },
+    {
+      "key": "music_headphones",
+      "discordName": "music_headphones",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_headphones.png",
+      "discordTag": "<:music_headphones:1577433242586325139>",
+      "fallback": "🎧"
+    },
+    {
+      "key": "music_autoplay",
+      "discordName": "music_autoplay",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_autoplay.png",
+      "discordTag": "<:music_autoplay:1577488598641545317>",
+      "fallback": "♾️"
+    },
+    {
+      "key": "music_filter",
+      "discordName": "music_filter",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_filter.png",
+      "discordTag": "<:music_filter:1577488610985382028>",
+      "fallback": "🎛️"
+    },
+    {
+      "key": "music_loop",
+      "discordName": "music_loop",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_loop.png",
+      "discordTag": "<:music_loop:1577488616408617060>",
+      "fallback": "🔁"
+    },
+    {
+      "key": "music_lyrics",
+      "discordName": "music_lyrics",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_lyrics.png",
+      "discordTag": "<:music_lyrics:1577488622712782878>",
+      "fallback": "📜"
+    },
+    {
+      "key": "music_playpause",
+      "discordName": "music_playpause",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_playpause.png",
+      "discordTag": "<:music_playpause:1577488627632705698>",
+      "fallback": "⏯️"
+    },
+    {
+      "key": "music_shuffle",
+      "discordName": "music_shuffle",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_shuffle.png",
+      "discordTag": "<:music_shuffle:1577488632225202259>",
+      "fallback": "🔀"
+    },
+    {
+      "key": "music_stop",
+      "discordName": "music_stop",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_stop.png",
+      "discordTag": "<:music_stop:1577488637233209424>",
+      "fallback": "⏹️"
+    },
+    {
+      "key": "music_vol_down",
+      "discordName": "music_vol_down",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_vol_down.png",
+      "discordTag": "<:music_vol_down:1577488642048401639>",
+      "fallback": "🔉"
+    },
+    {
+      "key": "music_vol_up",
+      "discordName": "music_vol_up",
+      "category": "music",
+      "staticFile": "assets/emojis/naura_custom/music_vol_up.png",
+      "discordTag": "<:music_vol_up:1577488646934896785>",
+      "fallback": "🔊"
+    },
+    {
+      "key": "nav_first",
+      "discordName": "nav_first",
+      "category": "navigation",
+      "staticFile": "assets/emojis/naura_custom/nav_first.png",
+      "discordTag": "<:nav_first:1577488652521447474>",
+      "fallback": "⏮️"
+    },
+    {
+      "key": "nav_last",
+      "discordName": "nav_last",
+      "category": "navigation",
+      "staticFile": "assets/emojis/naura_custom/nav_last.png",
+      "discordTag": "<:nav_last:1577488675116290188>",
+      "fallback": "⏭️"
+    },
+    {
+      "key": "nav_next",
+      "discordName": "nav_next",
+      "category": "navigation",
+      "staticFile": "assets/emojis/naura_custom/nav_next.png",
+      "discordTag": "<:nav_next:1577488680203845672>",
+      "fallback": "▶️"
+    },
+    {
+      "key": "nav_prev",
+      "discordName": "nav_prev",
+      "category": "navigation",
+      "staticFile": "assets/emojis/naura_custom/nav_prev.png",
+      "discordTag": "<:nav_prev:1577488685182615592>",
+      "fallback": "◀️"
+    },
+    {
+      "key": "voice_hide",
+      "discordName": "voice_hide",
+      "category": "voice",
+      "staticFile": "assets/emojis/naura_custom/voice_hide.png",
+      "discordTag": "<:voice_hide:1577488700202557520>",
+      "fallback": "🙈"
+    },
+    {
+      "key": "voice_stage",
+      "discordName": "voice_stage",
+      "category": "voice",
+      "staticFile": "assets/emojis/naura_custom/voice_stage.png",
+      "discordTag": "<:voice_stage:1577488705957138442>",
+      "fallback": "🎙️"
+    },
+    {
+      "key": "voice_unhide",
+      "discordName": "voice_unhide",
+      "category": "voice",
+      "staticFile": "assets/emojis/naura_custom/voice_unhide.png",
+      "discordTag": "<:voice_unhide:1577488710919004242>",
+      "fallback": "👁️"
     }
   ]
 }

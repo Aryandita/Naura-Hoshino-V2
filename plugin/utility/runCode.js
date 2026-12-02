@@ -52,7 +52,7 @@ module.exports = {
       // 4. Bangun Fields Tampilan Hasil
       const fields = [
         {
-          name: "⏱️ Waktu Eksekusi",
+          name: `${ui.getEmoji("ui_stopwatch")} Waktu Eksekusi`,
           value: `\`${execResult.executionTimeMs} ms\``,
           inline: true,
         },
@@ -67,7 +67,7 @@ module.exports = {
         const joinedLogs = execResult.logs.join("\n");
         const truncatedLogs = joinedLogs.length > 900 ? `${joinedLogs.substring(0, 900)}\n... (output dipotong)` : joinedLogs;
         fields.push({
-          name: "📜 Output Konsol (Logs)",
+          name: `${ui.getEmoji("rpg_scroll")} Output Konsol (Logs)`,
           value: `\`\`\`text\n${truncatedLogs}\n\`\`\``,
           inline: false,
         });
@@ -83,7 +83,7 @@ module.exports = {
         const resultString = String(execResult.result);
         const truncatedResult = resultString.length > 900 ? `${resultString.substring(0, 900)}\n... (hasil dipotong)` : resultString;
         fields.push({
-          name: "📦 Nilai Kembalian (Return Value)",
+          name: `${ui.getEmoji("ui_box")} Nilai Kembalian (Return Value)`,
           value: `\`\`\`javascript\n${truncatedResult}\n\`\`\``,
           inline: false,
         });
@@ -95,7 +95,7 @@ module.exports = {
 
       const responsePayload = buildContainerV2({
         accentColorHex: accentColor,
-        title: execResult.success ? "⚡ Eksekusi Sandbox Berhasil" : `${ui.getEmoji("mod_warn") || "⚠️"} Eksekusi Sandbox Mengalami Masalah`,
+        title: execResult.success ? `${ui.getEmoji("ai_vip_fast")} Eksekusi Sandbox Berhasil` : `${ui.getEmoji("mod_warn") || `${ui.getEmoji("warning") || "⚠️"}`} Eksekusi Sandbox Mengalami Masalah`,
         description: execResult.success
           ? "Skrip Anda telah selesai dieksekusi di dalam lingkungan terisolasi Node.js VM."
           : "Skrip Anda dieksekusi tetapi mengembalikan error atau melebihi batas sumber daya yang diizinkan.",

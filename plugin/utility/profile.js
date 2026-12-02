@@ -115,7 +115,7 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: themeInfo.accent || ui.getColor("primary"),
           authorName: "Naura Profile Studio",
-          title: "🎨 Tema Kartu Profil Diperbarui!",
+          title: `${ui.getEmoji("ui_palette")} Tema Kartu Profil Diperbarui!`,
           description: [
             `Palet warna kartu profil kamu berhasil diubah ke: **${themeInfo.name}**!`,
             "",
@@ -140,7 +140,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Profile Studio",
-        title: "🎨 Pilih Tema Palet Kartu Profil",
+        title: `${ui.getEmoji("ui_palette")} Pilih Tema Palet Kartu Profil`,
         description: "Pilih salah satu palet tema warna di bawah untuk mengubah visual kartu Canvas profilmu secara instan.",
         selectMenu: row,
         footerText: ui.getFooter("utility"),
@@ -283,6 +283,7 @@ module.exports = {
           row.addComponents(
             new ButtonBuilder()
               .setLabel("YouTube")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("youtube") || "▶️"))
               .setStyle(ButtonStyle.Link)
               .setURL(`https://youtube.com/@${profile.social_youtube.replace("@", "")}`),
           );
@@ -291,6 +292,7 @@ module.exports = {
           row.addComponents(
             new ButtonBuilder()
               .setLabel("Instagram")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("instagram") || "📸"))
               .setStyle(ButtonStyle.Link)
               .setURL(`https://instagram.com/${profile.social_instagram}`),
           );
@@ -299,6 +301,7 @@ module.exports = {
           row.addComponents(
             new ButtonBuilder()
               .setLabel("X (Twitter)")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("twitter") || "🐦"))
               .setStyle(ButtonStyle.Link)
               .setURL(`https://x.com/${profile.social_x}`),
           );
@@ -313,9 +316,9 @@ module.exports = {
             new ActionRowBuilder().addComponents(
               new ButtonBuilder()
                 .setCustomId("owner_profile_panel")
-                .setLabel("👑 Panel Command Owner")
+                .setLabel("Panel Command Owner")
                 .setStyle(ButtonStyle.Danger)
-                .setEmoji(ui.getEmoji("mod_lock") || "🔒"),
+                .setEmoji(ui.parseEmoji(ui.getEmoji("mod_lock") || "🔒")),
             ),
           );
         }
@@ -326,7 +329,7 @@ module.exports = {
           title: `Kartu Profil Eksklusif: ${targetUser.username}`,
           iconURL: targetUser.displayAvatarURL(),
           description: isBotOwner
-            ? "Status Keanggotaan: **Bot Developer & Architect**\n-# 👑 *Gunakan tombol di bawah untuk membuka direktori perintah khusus Owner.*"
+            ? `Status Keanggotaan: **Bot Developer & Architect**\n-# ${ui.getEmoji("ui_crown")} *Gunakan tombol di bawah untuk membuka direktori perintah khusus Owner.*`
             : "Status Keanggotaan: **VIP Patron Member**",
           fields: [
             {
@@ -336,7 +339,7 @@ module.exports = {
             },
             {
               name: "Reputasi Komunitas",
-              value: `⭐ ${profile.reputation || 0} Poin Reputasi`,
+              value: `${ui.getEmoji("ui_star")} ${profile.reputation || 0} Poin Reputasi`,
               inline: true,
             },
             {
@@ -358,6 +361,7 @@ module.exports = {
         row.addComponents(
           new ButtonBuilder()
             .setLabel("YouTube")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("youtube") || "▶️"))
             .setStyle(ButtonStyle.Link)
             .setURL(
               `https://youtube.com/@${profile.social_youtube.replace("@", "")}`,
@@ -367,6 +371,7 @@ module.exports = {
         row.addComponents(
           new ButtonBuilder()
             .setLabel("Instagram")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("instagram") || "📸"))
             .setStyle(ButtonStyle.Link)
             .setURL(`https://instagram.com/${profile.social_instagram}`),
         );
@@ -374,6 +379,7 @@ module.exports = {
         row.addComponents(
           new ButtonBuilder()
             .setLabel("X (Twitter)")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("twitter") || "🐦"))
             .setStyle(ButtonStyle.Link)
             .setURL(`https://x.com/${profile.social_x}`),
         );
@@ -381,6 +387,7 @@ module.exports = {
         row.addComponents(
           new ButtonBuilder()
             .setLabel("Facebook")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("facebook") || "📘"))
             .setStyle(ButtonStyle.Link)
             .setURL(`https://facebook.com/${profile.social_facebook}`),
         );
@@ -395,9 +402,9 @@ module.exports = {
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId("owner_profile_panel")
-              .setLabel("👑 Panel Command Owner")
+              .setLabel("Panel Command Owner")
               .setStyle(ButtonStyle.Danger)
-              .setEmoji(ui.getEmoji("mod_lock") || "🔒"),
+              .setEmoji(ui.parseEmoji(ui.getEmoji("mod_lock") || "🔒")),
           ),
         );
       }
@@ -418,13 +425,13 @@ module.exports = {
           },
           {
             name: "Reputasi & Hubungan",
-            value: `**Reputasi:** ⭐ ${profile.reputation || 0}\n**Teman:** ${friends.length} Orang`,
+            value: `**Reputasi:** ${ui.getEmoji("ui_star")} ${profile.reputation || 0}\n**Teman:** ${friends.length} Orang`,
             inline: true,
           },
           {
             name: "Top Pertemanan",
             value: topFriendData
-              ? `🔥 Bersama <@${topFriendData.id}> selama **${topStreak} hari berturut-turut**`
+              ? `${ui.getEmoji("ui_fire")} Bersama <@${topFriendData.id}> selama **${topStreak} hari berturut-turut**`
               : "Belum memiliki catatan streak aktif bersama teman",
             inline: false,
           },

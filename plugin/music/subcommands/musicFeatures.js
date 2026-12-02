@@ -62,10 +62,10 @@ module.exports = {
       const isVoiceReady = fishAudioService.isConfigured();
       const statusDesc = isVoiceReady
         ? `${ui.getEmoji("ai_voice") || "🎙️"} **Mode AI Smart DJ Naura BERHASIL DIAKTIFKAN!**\n\n` +
-          `Naura kini aktif memandu sesi musik di <#${memberVoice.id}> sebagai Radio Host cerdas, memberikan pengumuman lagu secara personal dengan suara anime khas Naura via Fish Audio TTS! ${ui.getEmoji("ai_sparkle") || "✨"}${ui.getEmoji("naura_chirping") || "🎶"}\n${divider}\n💡 *Ketik \`/music dj mode:off\` untuk mematikan mode DJ cerdas.*`
+          `Naura kini aktif memandu sesi musik di <#${memberVoice.id}> sebagai Radio Host cerdas, memberikan pengumuman lagu secara personal dengan suara anime khas Naura via Naura Voice AI! ${ui.getEmoji("ai_sparkle") || "✨"}${ui.getEmoji("naura_chirping") || "🎶"}\n${divider}\n${ui.getEmoji("ui_idea")} *Ketik \`/music dj mode:off\` untuk mematikan mode DJ cerdas.*`
         : `${ui.getEmoji("ai_voice") || "🎙️"} **Mode AI Smart DJ Naura BERHASIL DIAKTIFKAN!**\n\n` +
           `Naura kini aktif memandu sesi musik di <#${memberVoice.id}> dengan kurasi pintar otomatis, sinkronisasi mood obrolan, dan transisi lagu dinamis.\n\n` +
-          `💡 *Catatan:* API Key Fish Audio belum terkonfigurasi di \`.env\` (\`FISH_AUDIO_API_KEY\`), sehingga AI DJ berjalan dalam mode **Visual Chat Announcer**. Masukkan API Key Fish Audio untuk mengaktifkan suara asli Naura!\n${divider}\n💡 *Ketik \`/music dj mode:off\` untuk mematikan mode DJ cerdas.*`;
+          `${ui.getEmoji("ui_idea")} *Catatan:* Layanan suara Naura Voice AI belum diaktifkan di konfigurasi server, sehingga AI DJ berjalan dalam mode **Visual Chat Announcer**.\n${divider}\n${ui.getEmoji("ui_idea")} *Ketik \`/music dj mode:off\` untuk mematikan mode DJ cerdas.*`;
 
       const djPayload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
@@ -99,11 +99,11 @@ module.exports = {
         title: "🎧 Status Sistem AI DJ Radio Host",
         expression: isEnabled ? "happy" : "neutral",
         description:
-          `📻 **Status DJ Server:** ${isEnabled ? "🟢 **Aktif (ON)**" : "🔴 **Nonaktif (OFF)**"}\n` +
-          `${ui.getEmoji("ai_voice") || "🎙️"} **Voice Engine (Fish Audio):** ${isVoiceReady ? "🟢 **Siap (Connected)**" : "🟡 **Belum Ada API Key (Visual Mode Only)**"}\n` +
+          `📻 **Status DJ Server:** ${isEnabled ? `${ui.getEmoji("tier_uncommon")} **Aktif (ON)**` : `${ui.getEmoji("tier_red_dot")} **Nonaktif (OFF)**`}\n` +
+          `${ui.getEmoji("ai_voice") || "🎙️"} **Voice Engine (Naura Voice):** ${isVoiceReady ? `${ui.getEmoji("tier_uncommon")} **Siap (Connected)**` : `${ui.getEmoji("tier_gold_dot")} **Belum Diaktifkan (Visual Mode Only)**`}\n` +
           `${ui.getEmoji("music_bass") || "🔊"} **Channel Voice:** <#${memberVoice.id}>\n` +
-          `🤖 **Autoplay Cerdas:** **${player.isAutoplay ? "Aktif" : "Mati"}**\n` +
-          `🌸 **Karakter Host:** Naura Hoshino (Kawaii Radio Host)\n\n` +
+          `${ui.getEmoji("ai_robot")} **Autoplay Cerdas:** **${player.isAutoplay ? "Aktif" : "Mati"}**\n` +
+          `${ui.getEmoji("life_sakura")} **Karakter Host:** Naura Hoshino (Kawaii Radio Host)\n\n` +
           `Gunakan \`/music dj mode:on\` untuk mengaktifkan atau \`/music dj mode:off\` untuk mematikan.\n${divider}`,
         footerText: ui.getFooter("music"),
       });
@@ -167,7 +167,7 @@ module.exports = {
     if (!lyricsData) {
       const errPayload = buildErrorContainerV2({
         title: "Lirik Tidak Ditemukan",
-        description: `❌ Maaf, tidak dapat menemukan lirik untuk lagu **${query}**.`,
+        description: `${ui.getEmoji("ui_cross")} Maaf, tidak dapat menemukan lirik untuk lagu **${query}**.`,
         footerText: ui.getFooter("music"),
       });
       return sendReply(errPayload, true);
@@ -212,8 +212,8 @@ module.exports = {
       description: [
         `Pesan dedikasi untuk <@${targetUser.id}> berhasil dikirimkan!`,
         ``,
-        `💬 **Pesan:** *"${pesan.trim()}"*`,
-        `👤 **Dari:** <@${user.id}>`,
+        `${ui.getEmoji("npc_talk")} **Pesan:** *"${pesan.trim()}"*`,
+        `${ui.getEmoji("ui_user")} **Dari:** <@${user.id}>`,
       ].join("\n"),
       footerText: ui.getFooter("music"),
     });
@@ -231,11 +231,17 @@ module.exports = {
     );
     const round1 = session.rounds[0];
 
+    const choiceEmojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣"];
     const choicesRow = new ActionRowBuilder().addComponents(
       round1.choices.map((choice, idx) =>
         new ButtonBuilder()
           .setCustomId(`mquiz_ans_${idx}`)
           .setLabel(choice)
+          .setEmoji(
+            ui.parseEmoji(
+              choiceEmojis[idx] || ui.getEmoji("music_note") || "🎵",
+            ),
+          )
           .setStyle(ButtonStyle.Primary),
       ),
     );
@@ -249,9 +255,9 @@ module.exports = {
         ``,
         `> ${round1.audioHint}`,
         ``,
-        `📺 **Petunjuk Anime:** \`${round1.anime}\` | **Artis:** \`${round1.artist}\``,
+        `${ui.getEmoji("media_tv")} **Petunjuk Anime:** \`${round1.anime}\` | **Artis:** \`${round1.artist}\``,
         ``,
-        `-# ⚡ *Tekan tombol pilihan jawaban di bawah secepat mungkin untuk mendapatkan combo streak bonus!*`,
+        `-# ${ui.getEmoji("ai_vip_fast")} *Tekan tombol pilihan jawaban di bawah secepat mungkin untuk mendapatkan combo streak bonus!*`,
       ].join("\n"),
       footerText: ui.getFooter("music"),
       buttonsRow: choicesRow,
@@ -281,19 +287,19 @@ module.exports = {
 
       if (!answerRes.success) {
         return btnInteraction.reply({
-          content: "❌ Kamu sudah menjawab ronde ini!",
+          content: `${ui.getEmoji("ui_cross")} Kamu sudah menjawab ronde ini!`,
           flags: MessageFlags.Ephemeral,
         });
       }
 
       if (answerRes.isCorrect) {
         return btnInteraction.reply({
-          content: `🎉 **BENAR!** Jawabanmu tepat: **${answerRes.correctAnswer}** (+${answerRes.pointsGained} Poin | Streak x${answerRes.streak})!`,
+          content: `${ui.getEmoji("ui_party")} **BENAR!** Jawabanmu tepat: **${answerRes.correctAnswer}** (+${answerRes.pointsGained} Poin | Streak x${answerRes.streak})!`,
           flags: MessageFlags.Ephemeral,
         });
       } else {
         return btnInteraction.reply({
-          content: `❌ **SALAH!** Jawaban yang benar adalah **${answerRes.correctAnswer}**. Streak terputus!`,
+          content: `${ui.getEmoji("ui_cross")} **SALAH!** Jawaban yang benar adalah **${answerRes.correctAnswer}**. Streak terputus!`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -393,17 +399,17 @@ module.exports = {
     const rowParty = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId("queue_add_prompt")
-        .setEmoji(ui.getEmoji("music_play") || "➕")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("music_play") || "▶️"))
         .setLabel("Request Lagu Party")
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId("music_voteskip")
-        .setEmoji(ui.getEmoji("skip") || "⏭️")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("musicSkip") || "⏭️"))
         .setLabel("Vote Skip")
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId("music_shuffle")
-        .setEmoji(ui.getEmoji("shuffle") || "🔀")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("musicShuffle") || "🔀"))
         .setLabel("Acak Antrean")
         .setStyle(ButtonStyle.Secondary),
     );
@@ -411,12 +417,12 @@ module.exports = {
     const partyPayload = buildContainerV2({
       accentColorHex: ui.getColor("accent_purple") || "#C084FC",
       authorName: "NAURA LISTENING PARTY LOBBY",
-      title: `🎉 Sesi Listening Party: ${guild.name}`,
+      title: `${ui.getEmoji("ui_party")} Sesi Listening Party: ${guild.name}`,
       description:
         `**${hostName}** telah membuka sesi **Listening Party Kolaboratif** di channel **${memberVoice.name}**!\n\n` +
-        `👥 **Peserta Aktif di Voice:** \`${membersInVc.size} Pendengar\`\n` +
-        `${ui.getEmoji("naura_chirping") || "🎵"} **Sedang Memutar:** \`${currentTrack ? `${currentTrack.title} - ${currentTrack.author}` : "Belum ada lagu (Gunakan tombol request)"}\`\n` +
-        `📋 **Antrean Bersama:** \`${player.queue.length} lagu di antrean\`\n\n` +
+        `${ui.getEmoji("npc_group")} **Peserta Aktif di Voice:** \`${membersInVc.size} Pendengar\`\n` +
+        `${ui.getEmoji("naura_chirping") || ui.getEmoji("music_play") || "🎵"} **Sedang Memutar:** \`${currentTrack ? `${currentTrack.title} - ${currentTrack.author}` : "Belum ada lagu (Gunakan tombol request)"}\`\n` +
+        `${ui.getEmoji("ui_clipboard")} **Antrean Bersama:** \`${player.queue.length} lagu di antrean\`\n\n` +
         `Semua anggota voice channel dapat berkontribusi memasukkan lagu dan memberikan vote skip bersama-sama! 🎧${ui.getEmoji("ai_sparkle") || "✨"}`,
       expression: "happy",
       buttonsRow: [rowParty],
@@ -464,7 +470,7 @@ module.exports = {
       authorName: "HOSHINO MUSIC • SMART QUEUE STATUS",
       title: `${ui.getEmoji("mod_shield") || "🛡️"} Status Filter Anti-Duplikasi Lagu`,
       description:
-        `Status saat ini: **${isEnabled ? "🟢 AKTIF (5 Lagu Terakhir Dilindungi)" : "🔴 NONAKTIF (Bebas Duplikat)"}**\n\n` +
+        `Status saat ini: **${isEnabled ? `${ui.getEmoji("tier_uncommon")} AKTIF (5 Lagu Terakhir Dilindungi)` : `${ui.getEmoji("tier_red_dot")} NONAKTIF (Bebas Duplikat)`}**\n\n` +
         `Gunakan \`/music duplicates mode:on\` untuk mengaktifkan atau \`/music duplicates mode:off\` untuk mematikan.`,
       expression: isEnabled ? "happy" : "neutral",
       footerText: ui.getFooter("music"),
@@ -497,7 +503,7 @@ module.exports = {
           `Format streaming audio server **${guild.name}** telah diubah ke:`,
           "",
           `> ${ui.getEmoji("naura_shard") || "💎"} **Kualitas:** \`${qualityMap[mode] || mode}\``,
-          `> 🌐 **Federasi Node:** Lossless Hi-Fi Lavalink Federation aktif.`,
+          `> ${ui.getEmoji("naura_lang")} **Federasi Node:** Lossless Hi-Fi Naura Audio Federation aktif.`,
           "",
           "-# *Kualitas Lossless memerlukan bandwidth suara server Discord yang mendukung bitrate tinggi.*",
         ].join("\n"),
@@ -534,20 +540,20 @@ module.exports = {
         ? fedStatus.hiFiNodes
             .map(
               (n) =>
-                `• **${n.name}** [${n.region.toUpperCase()}] : \`${n.connected ? "🟢 ONLINE" : "🔴 OFFLINE"}\` (${n.codec}, max ${Math.round(n.maxBitrate / 1000)}kbps)`,
+                `• **${n.name}** [${n.region.toUpperCase()}] : \`${n.connected ? `${ui.getEmoji("tier_uncommon")} ONLINE` : `${ui.getEmoji("tier_red_dot")} OFFLINE`}\` (${n.codec}, max ${Math.round(n.maxBitrate / 1000)}kbps)`,
             )
             .join("\n")
         : "*Belum ada dedicated Hi-Fi node eksternal yang didaftarkan. Menggunakan primary cluster.*";
 
     const payload = buildContainerV2({
       accentColorHex: "#3B82F6",
-      authorName: "LAVALINK CLUSTER & HI-FI FEDERATION",
-      title: "🌐 Status Kluster Audio & Federasi Node",
+      authorName: "NAURA AUDIO CLUSTER & HI-FI FEDERATION",
+      title: `${ui.getEmoji("naura_lang")} Status Kluster Audio & Federasi Node`,
       description: [
-        `📊 **Total Node Kluster:** \`${fedStatus.totalNodes} Nodes\` (\`${fedStatus.connectedNodes} Connected\`)`,
+        `${ui.getEmoji("ui_poll")} **Total Node Kluster:** \`${fedStatus.totalNodes} Nodes\` (\`${fedStatus.connectedNodes} Connected\`)`,
         `${ui.getEmoji("naura_shard") || "💎"} **Dukungan Codec:** \`${fedStatus.supportedCodecs.join(" • ")}\``,
         "",
-        "**📡 Daftar Node Lossless Hi-Fi Federation:**",
+        `**${ui.getEmoji("mc_ping")} Daftar Node Lossless Hi-Fi Federation:**`,
         hiFiList,
         "",
         "-# *Auto-balancing geografis otomatis mengarahkan koneksi ke node dengan latensi terendah.*",

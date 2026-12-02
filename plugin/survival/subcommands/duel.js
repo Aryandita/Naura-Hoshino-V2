@@ -190,7 +190,7 @@ module.exports = {
         `<@${opponent.id}>, kamu ditantang <@${challenger.id}> ke Battle Arena!`,
         "",
         `**Taruhan:** ${wagerText}`,
-        `**Mode:** ${isRanked ? `${ui.getEmoji("battle") || "⚔️"} RANKED` : "Kasual"}`,
+        `**Mode:** ${isRanked ? `${ui.getEmoji("battle") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} RANKED` : "Kasual"}`,
         "",
         "Naura jadi juri hari ini. Mau terima tantangannya?",
       ].join("\n"),

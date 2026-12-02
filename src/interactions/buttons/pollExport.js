@@ -28,7 +28,7 @@ module.exports = [
       if (!pollData) {
         const notFound = buildErrorContainerV2({
           title: "Data Polling Tidak Ditemukan",
-          errorMessage: "Data polling untuk pesan ini tidak ditemukan di cache Redis atau sesi telah kedaluwarsa.",
+          errorMessage: "Data polling untuk pesan ini tidak ditemukan di cache sesi atau telah kedaluwarsa.",
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply({ ...notFound });

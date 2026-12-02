@@ -32,7 +32,7 @@ module.exports = {
     if (!interaction.guild) {
       return interaction.reply({
         content:
-          "❌ Command ini hanya dapat digunakan di dalam server Discord.",
+          `${ui.getEmoji("ui_cross")} Command ini hanya dapat digunakan di dalam server Discord.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -60,7 +60,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#FFB6C1",
         title: `📰 THE HOSHINO TIMES - Edisi ${chronicleData.date}`,
-        description: `Berikut adalah koran rangkuman harian resmi untuk guild **${interaction.guild.name}**!\n\n👑 **Member of the Day:** **${chronicleData.topUser.username}** (\`${chronicleData.topUser.count} pesan\`)\n⚡ **Headline:** *${chronicleData.headline}*`,
+        description: `Berikut adalah koran rangkuman harian resmi untuk guild **${interaction.guild.name}**!\n\n${ui.getEmoji("ui_crown")} **Member of the Day:** **${chronicleData.topUser.username}** (\`${chronicleData.topUser.count} pesan\`)\n${ui.getEmoji("ai_vip_fast")} **Headline:** *${chronicleData.headline}*`,
         footerText: ui.getFooter("utility"),
         media: attachment,
       });

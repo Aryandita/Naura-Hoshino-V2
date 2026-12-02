@@ -16,6 +16,7 @@ const path = require("path");
 const fs = require("fs");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
 const { colors, footers, designTokens } = require("../config/ui/palette");
+const ui = require("../config/ui");
 const { buildGoalGradientBar } = require("./uxHelper");
 const { buildContainerV2 } = require("./NauraContainerBuilder");
 
@@ -744,12 +745,12 @@ function buildPremiumPreviewCard({
             .setCustomId(`premium_buy:${userId}`)
             .setLabel("Beli Tier Premium")
             .setStyle(ButtonStyle.Primary)
-            .setEmoji("💳"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("eco_bank")) || { name: "💳" }),
           new ButtonBuilder()
             .setCustomId(`premium_info:${userId}`)
             .setLabel("Info Detail Tier")
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji("📋"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_clipboard")) || { name: "📋" }),
         ),
       ];
 
@@ -887,7 +888,7 @@ function buildDurabilityWarningCard({
                 .setCustomId(`durability_repair_${item.id || item.name}:${userId}`)
                 .setLabel("Perbaiki Sekarang")
                 .setStyle(ButtonStyle.Danger)
-                .setEmoji("🔧")
+                .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_forge")) || { name: "🔧" })
             : new ButtonBuilder()
                 .setCustomId(`durability_ignore:${userId}`)
                 .setLabel("Tandai Selesai")
@@ -896,7 +897,7 @@ function buildDurabilityWarningCard({
             .setCustomId(`durability_inventory:${userId}`)
             .setLabel("Lihat Ransel")
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji("🎒"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_backpack")) || { name: "🎒" }),
         ),
       ];
 

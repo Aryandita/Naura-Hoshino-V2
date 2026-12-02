@@ -79,12 +79,12 @@ module.exports = {
           `🏅 **Tier Saat Ini:** \`Level ${progress.level} / ${s.maxTier}\`\n` +
           `${ui.getEmoji("ai_sparkle") || "✨"} **Progress EXP:** \`${progress.xp} / ${s.xpPerTier} XP\`\n` +
           `\`${pBar}\`\n\n` +
-          `**🎁 Milestone Hadiah Utama Musim Ini:**\n` +
-          `• **Tier 5:** 📦 Mystery Lootbox *(Free)* | 🎴 SR Card Pack *(Premium)*\n` +
-          `• **Tier 10:** 🌟 Gelar [Season Pioneer] *(Premium)*\n` +
-          `• **Tier 20:** 🎴 SSR Guaranteed Pack *(Premium)*\n` +
-          `• **Tier 25:** 🐾 Cosmic Pet Shard *(Premium)*\n` +
-          `• **Tier 30:** 👑 Badge Eksklusif [Hoshino Champion] *(Premium)*\n\n` +
+          `**${ui.getEmoji("ui_gift")} Milestone Hadiah Utama Musim Ini:**\n` +
+          `• **Tier 5:** ${ui.getEmoji("ui_box")} Mystery Lootbox *(Free)* | ${ui.getEmoji("arcade_hanafuda")} SR Card Pack *(Premium)*\n` +
+          `• **Tier 10:** ${ui.getEmoji("ui_glow_star")} Gelar [Season Pioneer] *(Premium)*\n` +
+          `• **Tier 20:** ${ui.getEmoji("arcade_hanafuda")} SSR Guaranteed Pack *(Premium)*\n` +
+          `• **Tier 25:** ${ui.getEmoji("rpg_paw") || "🐾"} Cosmic Pet Shard *(Premium)*\n` +
+          `• **Tier 30:** ${ui.getEmoji("ui_crown")} Badge Eksklusif [Hoshino Champion] *(Premium)*\n\n` +
           `*Hadiah Diklaim: ${claimedCountFree} Free | ${claimedCountPrem} Premium*\n` +
           `- # *Kumpulkan Season XP dari bermain Dungeon, Quest, Abyss, Cafe, dan /daily!*`;
 
@@ -92,12 +92,12 @@ module.exports = {
           .setCustomId("btn_season_claim")
           .setLabel("Klaim Hadiah")
           .setStyle(ButtonStyle.Success)
-          .setEmoji("🎁");
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gift")));
 
         const btnUpgrade = new ButtonBuilder()
           .setCustomId("btn_season_upgrade")
           .setLabel(
-            progress.isPremiumPass ? "Premium Aktif" : "Upgrade Premium (5 🎟️)",
+            progress.isPremiumPass ? "Premium Aktif" : "Upgrade Premium (5 Kupon)",
           )
           .setStyle(
             progress.isPremiumPass
@@ -105,13 +105,13 @@ module.exports = {
               : ButtonStyle.Primary,
           )
           .setDisabled(progress.isPremiumPass)
-          .setEmoji(ui.getEmoji("naura_shard") || "💎");
+          .setEmoji(ui.parseEmoji(ui.getEmoji("naura_shard") || "💎"));
 
         const row = new ActionRowBuilder().addComponents(btnClaim, btnUpgrade);
 
         const payload = buildContainerV2({
           accentColorHex: progress.isPremiumPass ? "#FFD700" : "#C084FC",
-          title: `🏆 Battle Pass, ${s.name}`,
+          title: `${ui.getEmoji("ui_trophy")} Battle Pass, ${s.name}`,
           description: desc,
           expression: "happy",
           buttonsRow: [row],
@@ -152,18 +152,18 @@ module.exports = {
         const claimPayload = buildContainerV2({
           accentColorHex: result.claimed ? "#86EFAC" : "#FBBF24",
           title: result.claimed
-            ? "🎁 Hadiah Musiman Diklaim!"
-            : "ℹ️ Status Klaim",
+            ? `${ui.getEmoji("ui_gift")} Hadiah Musiman Diklaim!`
+            : `${ui.getEmoji("ui_info")} Status Klaim`,
           description:
             `${result.message}\n\n` +
             (result.totalGold
               ? `• 💵 **+${result.totalGold.toLocaleString("id-ID")} Gold**\n`
               : "") +
             (result.totalStarFragments
-              ? `• ⭐ **+${result.totalStarFragments.toLocaleString("id-ID")} Star Fragments**\n`
+              ? `• ${ui.getEmoji("ui_star")} **+${result.totalStarFragments.toLocaleString("id-ID")} Star Fragments**\n`
               : "") +
             (result.totalCoupons
-              ? `• 🎟️ **+${result.totalCoupons} Naura Coupon**\n`
+              ? `• ${ui.getEmoji("rpg_ticket_vip")} **+${result.totalCoupons} Naura Coupon**\n`
               : "") +
             (result.unlockedLabels && result.unlockedLabels.length > 0
               ? `\n**Item Khusus:**\n${result.unlockedLabels.map((l) => `• ${l}`).join("\n")}`
@@ -184,7 +184,7 @@ module.exports = {
           accentColorHex: result.success ? "#FFD700" : "#FF6B6B",
           title: result.success
             ? `${ui.getEmoji("naura_shard") || "💎"} Premium Battle Pass Aktif!`
-            : "❌ Gagal Upgrade",
+            : `${ui.getEmoji("ui_cross")} Gagal Upgrade`,
           description: result.message,
           expression: result.success ? "cheers" : "sad",
           footerText: ui.getFooter("survival"),

@@ -10,11 +10,11 @@ const cacheManager = require("../../managers/cacheManager");
 // - Voucher Beasiswa (VB)    : mata uang prestasi & festival langka (Tier 3 - Langka).
 // - Berlian Adisha (BA)      : mata uang legendaris endgame (Tier 4 - Legendaris).
 // - Medali Permainan (MP)    : mata uang arcade/minigame global (Tier 5 - Arcade Only).
-const FRAGMENT = "fragment";      // SC
-const COIN = "coin";              // PD
-const COUPON = "coupon";          // VB
-const DIAMOND = "diamond";        // BA
-const MEDAL = "medal";            // MP
+const FRAGMENT = "fragment"; // SC
+const COIN = "coin"; // PD
+const COUPON = "coupon"; // VB
+const DIAMOND = "diamond"; // BA
+const MEDAL = "medal"; // MP
 
 // Kurs resmi: 1000 SC = 1 PD.
 const SC_PER_PD = 1000;
@@ -42,15 +42,15 @@ const EMOJI = {
     animated: false,
   },
   [DIAMOND]: {
-    raw: "💎",
-    id: null,
-    name: "BerlianAdisha",
+    raw: "<:NauraAdishaDiamond:1569821849402216609>",
+    id: "1569821849402216609",
+    name: "NauraAdishaDiamond",
     animated: false,
   },
   [MEDAL]: {
-    raw: "🏅",
-    id: null,
-    name: "MedaliPermainan",
+    raw: "<:NauraGameMedal:1569821852250148895>",
+    id: "1569821852250148895",
+    name: "NauraGameMedal",
     animated: false,
   },
 };
@@ -104,7 +104,8 @@ const CURRENCIES = {
     legacyField: null,
     owner: "survival",
     convertible: false,
-    description: "Kristal murni dari jantung dunia Adisha. Hanya didapatkan melalui tantangan tertinggi.",
+    description:
+      "Kristal murni dari jantung dunia Adisha. Hanya didapatkan melalui tantangan tertinggi.",
   },
   [MEDAL]: {
     kind: MEDAL,
@@ -116,7 +117,8 @@ const CURRENCIES = {
     legacyField: null,
     owner: "profile",
     convertible: false,
-    description: "Medali eksklusif untuk minigame & arcade. Didapat dari bermain, bukan grinding.",
+    description:
+      "Medali eksklusif untuk minigame & arcade. Didapat dari bermain, bukan grinding.",
   },
 };
 
@@ -343,7 +345,12 @@ async function reward(currency, holders = {}, amount) {
   if (!userId) return balance;
 
   // Buff Kolaboratif Klan (hanya untuk mata uang non-Kupon, non-Diamond)
-  if (holders.survival && holders.survival.clanId && c.kind !== COUPON && c.kind !== DIAMOND) {
+  if (
+    holders.survival &&
+    holders.survival.clanId &&
+    c.kind !== COUPON &&
+    c.kind !== DIAMOND
+  ) {
     try {
       const GuildClan = require("../../models/GuildClan");
       const clan = await GuildClan.findByPk(holders.survival.clanId);
@@ -392,7 +399,9 @@ async function getDynamicRateAndFee(scAmount = 0) {
   try {
     const redisManager = require("../../managers/redisManager");
     if (redisManager.client && redisManager.client.isReady) {
-      dailyVolume = Number((await redisManager.client.get("economy:volume:sc:daily")) || 0);
+      dailyVolume = Number(
+        (await redisManager.client.get("economy:volume:sc:daily")) || 0,
+      );
     }
   } catch (err) {
     dailyVolume = 0;
@@ -408,7 +417,7 @@ async function getDynamicRateAndFee(scAmount = 0) {
   if (val > 200000) {
     feePercent = 0.15;
   } else if (val > 50000) {
-    feePercent = 0.10;
+    feePercent = 0.1;
   }
 
   return {
@@ -473,7 +482,9 @@ async function exchange(holders, fromKind, toKind, amount) {
       await redisManager.client.incrBy("economy:volume:sc:daily", spent);
     }
   } catch (err) {
-    logger.warn("[currency:exchange] Operasi cache Redis gagal: " + (err?.message || err));
+    logger.warn(
+      "[currency:exchange] Operasi cache Redis gagal: " + (err?.message || err),
+    );
   }
 
   return {
@@ -507,6 +518,7 @@ module.exports = {
   currencyKindFor,
   currencyFor,
   byKind,
+  resolve,
   emojiOf,
   emojiObjectOf,
   nameOf,

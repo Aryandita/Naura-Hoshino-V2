@@ -28,7 +28,7 @@ module.exports = [
       const sessionRaw = await redisManager.get(`card:battle:${sessionId}`);
       if (!sessionRaw) {
         return interaction.reply({
-          content: `${ui.getEmoji("error") || "❌"} Sesi pertempuran kartu sudah berakhir atau kedaluwarsa.`,
+          content: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Sesi pertempuran kartu sudah berakhir atau kedaluwarsa.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -41,7 +41,7 @@ module.exports = [
 
       if (!isP1 && !isP2) {
         return interaction.reply({
-          content: `${ui.getEmoji("error") || "❌"} Anda bukan peserta dalam pertempuran kartu ini.`,
+          content: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda bukan peserta dalam pertempuran kartu ini.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -193,7 +193,7 @@ module.exports = [
         turnRes.isDefenderFainted = afterActionState.isFinished;
       } catch (err) {
         // Fallback jika ada validasi energy
-        turnRes.log = `⚠️ ${err.message}`;
+        turnRes.log = `${ui.getEmoji("mod_warn")} ${err.message}`;
       }
 
       session.roundNumber = (session.roundNumber || 1) + 1;
@@ -280,8 +280,8 @@ module.exports = [
           name: "card-clash-victory.png",
         });
         const container = buildContainerV2({
-          title: `${ui.getEmoji("trophy") || "🏆"} Victory in Card Clash!`,
-          description: `Pertarungan sengit telah usai!\n\n${ui.getEmoji("crown") || "👑"} **Pemenang:** <@${winnerId}>\n${ui.getEmoji("skull") || "💀"} **Gugur:** ${loserUser.username}\n${ui.getEmoji("book") || "📜"} **Prestasi:** ${session.isTower ? `Menaklukkan Lantai ${session.towerFloor} Tower of Babel!` : eloText}`,
+          title: `${ui.getEmoji("trophy") || `${ui.getEmoji("badge_gold") || "🏆"}`} Victory in Card Clash!`,
+          description: `Pertarungan sengit telah usai!\n\n${ui.getEmoji("crown") || `${ui.getEmoji("admin") || "👑"}`} **Pemenang:** <@${winnerId}>\n${ui.getEmoji("skull") || "💀"} **Gugur:** ${loserUser.username}\n${ui.getEmoji("book") || "📜"} **Prestasi:** ${session.isTower ? `Menaklukkan Lantai ${session.towerFloor} Tower of Babel!` : eloText}`,
           color: 0xffd700,
           authorName: "Naura TCG Arena Champion",
           media: attachment,
@@ -436,7 +436,7 @@ module.exports = [
         new ButtonBuilder()
           .setCustomId(`card_battle_burst_${sessionId}`)
           .setLabel("Burst")
-          .setEmoji({ name: "🌌" })
+          .setEmoji(ui.parseEmoji(ui.getEmoji("magic")) || { name: "🌌" })
           .setStyle(ButtonStyle.Primary)
           .setDisabled(nextCard.energy < 5),
         new ButtonBuilder()
@@ -447,8 +447,8 @@ module.exports = [
       );
 
       const container = buildContainerV2({
-        title: `${ui.getEmoji("battle") || "⚔️"} Giliran: ${nextUser.username}`,
-        description: `Pilih aksi bertarung Anda untuk ronde ke-${session.roundNumber}!\n${ui.getEmoji("stamina") || "⚡"} **Energy:** ${nextCard.energy}/${nextCard.maxEnergy || 10} | ${ui.getEmoji("shield") || "🛡️"} **Shield:** ${nextCard.shield || 0}`,
+        title: `${ui.getEmoji("battle") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} Giliran: ${nextUser.username}`,
+        description: `Pilih aksi bertarung Anda untuk ronde ke-${session.roundNumber}!\n${ui.getEmoji("stamina") || "⚡"} **Energy:** ${nextCard.energy}/${nextCard.maxEnergy || 10} | ${ui.getEmoji("shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} **Shield:** ${nextCard.shield || 0}`,
         color: 0xffb6c1,
         authorName: "Naura TCG Card Clash V2",
         media: attachment,

@@ -49,7 +49,7 @@ module.exports = [
           if (existing.status === "accepted") {
             const payload = buildContainerV2({
               accentColorHex: ui.getColor("info") || "#38BDF8",
-              title: "Sudah Berteman! 🤝",
+              title: `Sudah Berteman! ${ui.getEmoji("eco_trade")}`,
               expression: "happy",
               description: `Kamu dan **${targetName}** sudah resmi berteman! Streak pertemanan kalian saat ini adalah **${existing.streak || 0}** hari.`,
               footerText: ui.getFooter("core"),
@@ -60,7 +60,7 @@ module.exports = [
           if (existing.user1Id === currentUserId) {
             const payload = buildContainerV2({
               accentColorHex: ui.getColor("neutral") || "#64748B",
-              title: "Permintaan Sudah Dikirim ⏳",
+              title: `Permintaan Sudah Dikirim ${ui.getEmoji("naura_uptime")}`,
               expression: "info",
               description: `Kamu sudah mengirimkan permintaan pertemanan ke **${targetName}**. Tinggal menunggu balasan darinya!`,
               footerText: ui.getFooter("core"),
@@ -75,7 +75,7 @@ module.exports = [
 
             const payload = buildContainerV2({
               accentColorHex: ui.getColor("success") || "#10B981",
-              title: "Pertemanan Diterima! 🎉",
+              title: `Pertemanan Diterima! ${ui.getEmoji("ui_party")}`,
               expression: "celebrate",
               description: `Hore! Kamu telah menerima permintaan pertemanan dari **${targetName}**. Kalian sekarang resmi berteman di Naura Network!`,
               footerText: ui.getFooter("core"),
@@ -95,12 +95,12 @@ module.exports = [
 
         const payload = buildContainerV2({
           accentColorHex: ui.getColor("success") || "#10B981",
-          title: "Pertemanan Baru Terjalin! 🤝",
+          title: `Pertemanan Baru Terjalin! ${ui.getEmoji("eco_trade")}`,
           expression: "celebrate",
           description: [
             `Selamat! Kamu dan **${targetName}** sekarang resmi berteman!`,
             "",
-            "✨ Terus saling berinteraksi dan mengobrol di Global Chat untuk meningkatkan streak persahabatan kalian setiap hari!",
+            `${ui.getEmoji("ai_sparkle")} Terus saling berinteraksi dan mengobrol di Global Chat untuk meningkatkan streak persahabatan kalian setiap hari!`,
           ].join("\n"),
           footerText: ui.getFooter("core"),
         });

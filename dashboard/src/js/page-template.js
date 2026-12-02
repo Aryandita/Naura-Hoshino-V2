@@ -222,10 +222,6 @@ const SIDEBAR_NAV = `
     <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>
     <span class="nav-item-label">Retro Arcade</span>
   </a>
-  <a href="/activity" class="nav-item {{ACTIVITY_ACTIVE_CLASS}}">
-    <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
-    <span class="nav-item-label">Activity Hub</span>
-  </a>
 </div>
 
 <!-- Configuration -->

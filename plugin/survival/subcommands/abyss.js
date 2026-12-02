@@ -111,7 +111,7 @@ function buildAbyssButtonsRow() {
  */
 function formatWagerResult(result) {
   if (!result.wagerPayout || result.wagerPayout <= 0) return "";
-  return `🔥 **Hasil Taruhan Wager (${result.wagerMultiplier}x):** \`+${result.wagerPayout.toLocaleString("id-ID")} SC\` (Modal: ${result.wager.toLocaleString("id-ID")} SC)`;
+  return `${ui.getEmoji("ui_fire")} **Hasil Taruhan Wager (${result.wagerMultiplier}x):** \`+${result.wagerPayout.toLocaleString("id-ID")} SC\` (Modal: ${result.wager.toLocaleString("id-ID")} SC)`;
 }
 
 /**
@@ -228,16 +228,16 @@ async function handleLeave(interaction, userId) {
   const descriptionLines = [
     "Kamu telah memutuskan untuk keluar dan mengamankan seluruh jarahanmu!",
     "",
-    `🏰 **Lantai Tertinggi Ditaklukkan:** \`Lantai ${leaveRes.floorsCleared}\``,
-    `🎁 **Total Relic Dikumpulkan:** \`${leaveRes.relicsGained} Relic\``,
-    `💰 **Total Koin Diamankan:** \`+${leaveRes.totalCoins.toLocaleString("id-ID")} SC\``,
+    `${ui.getEmoji("rpg_castle")} **Lantai Tertinggi Ditaklukkan:** \`Lantai ${leaveRes.floorsCleared}\``,
+    `${ui.getEmoji("ui_gift")} **Total Relic Dikumpulkan:** \`${leaveRes.relicsGained} Relic\``,
+    `${ui.getEmoji("rpg_moneybag")} **Total Koin Diamankan:** \`+${leaveRes.totalCoins.toLocaleString("id-ID")} SC\``,
   ];
   if (wagerNote) descriptionLines.push(wagerNote);
 
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getColor("emerald"),
     authorName: "🏁 Pintu Keluar The Neo-Abyss",
-    title: `${ui.getEmoji("ai_sparkle") || "✨"} Ekspedisi Berhasil Diselesaikan!`,
+    title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Ekspedisi Berhasil Diselesaikan!`,
     description: descriptionLines.join("\n"),
     buttonsRow: [survivalUI.buildSurvivalActionRow("combat", userId)],
     footerText: ui.getFooter("survival"),
@@ -268,8 +268,8 @@ async function handleStartRun(interaction, userId, wager) {
   }
 
   const outcomeText = wager > 0
-    ? `🔥 *Kamu memasang taruhan High-Risk sebesar **${wager.toLocaleString("id-ID")} SC** dan melangkah masuk ke gerbang The Neo-Abyss Lantai 1!*`
-    : "🚀 *Kamu melangkah masuk ke dalam gerbang dimensi The Neo-Abyss Lantai 1!*";
+    ? `${ui.getEmoji("ui_fire")} *Kamu memasang taruhan High-Risk sebesar **${wager.toLocaleString("id-ID")} SC** dan melangkah masuk ke gerbang The Neo-Abyss Lantai 1!*`
+    : `${ui.getEmoji("ui_rocket")} *Kamu melangkah masuk ke dalam gerbang dimensi The Neo-Abyss Lantai 1!*`;
 
   return { success: true, run: startRes, outcomeText };
 }
@@ -289,10 +289,10 @@ async function handleDefeat(interaction, run, outcomeText) {
     description: [
       outcomeText,
       "",
-      `🏰 **Lantai Terakhir:** \`Lantai ${run.currentFloor}\``,
-      `💰 **Koin yang Hilang:** \`${run.fragmentsCollected} ⭐\``,
+      `${ui.getEmoji("rpg_castle")} **Lantai Terakhir:** \`Lantai ${run.currentFloor}\``,
+      `${ui.getEmoji("rpg_moneybag")} **Koin yang Hilang:** \`${run.fragmentsCollected} ${ui.getEmoji("ui_star")}\``,
       "",
-      `-# 💡 *Tingkatkan level karakter dan persenjataanmu sebelum menantang The Neo-Abyss kembali!*`,
+      `-# ${ui.getEmoji("ui_idea")} *Tingkatkan level karakter dan persenjataanmu sebelum menantang The Neo-Abyss kembali!*`,
     ].join("\n"),
     buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
     footerText: ui.getFooter("survival"),
@@ -314,12 +314,12 @@ async function handleVictory(interaction, run, outcomeText) {
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getRarityColor("legendary"),
     authorName: "👑 Penakluk Legendaris Neo-Abyss",
-    title: `🎉 KEMENANGAN TOTAL! ${MAX_FLOORS} LANTAI DITAKLUKKAN!`,
+    title: `${ui.getEmoji("ui_party")} KEMENANGAN TOTAL! ${MAX_FLOORS} LANTAI DITAKLUKKAN!`,
     description: [
       outcomeText,
       "",
-      `💰 **Total Koin Masuk Tas:** \`+${totalCoins.toLocaleString("id-ID")} SC\``,
-      "🏆 Gelar kehormatan dan hadiah musim telah berhasil diklaim!",
+      `${ui.getEmoji("rpg_moneybag")} **Total Koin Masuk Tas:** \`+${totalCoins.toLocaleString("id-ID")} SC\``,
+      `${ui.getEmoji("ui_trophy")} Gelar kehormatan dan hadiah musim telah berhasil diklaim!`,
     ].join("\n"),
     buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
     footerText: ui.getFooter("survival"),
@@ -346,7 +346,7 @@ async function displayRoomSelection(interaction, run, outcomeText, userId) {
   );
   
   const wagerDesc = run.wager > 0
-    ? `🔥 **Taruhan Wager:** \`${run.wager.toLocaleString("id-ID")} SC\` (Multiplier: \`${wagerMultiplier}x\`)\n`
+    ? `${ui.getEmoji("ui_fire")} **Taruhan Wager:** \`${run.wager.toLocaleString("id-ID")} SC\` (Multiplier: \`${wagerMultiplier}x\`)\n`
     : "";
 
   const authorName = run.wager > 0
@@ -356,16 +356,16 @@ async function displayRoomSelection(interaction, run, outcomeText, userId) {
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getRarityColor("epic"),
     authorName,
-    title: `❤️ HP: ${run.currentHp}/${run.maxHp}  |  ${ui.getEmoji("arcade_duel") || "⚔️"} ATK: ${run.attackPower}  |  💰 ${run.fragmentsCollected} ⭐`,
+    title: `❤️ HP: ${run.currentHp}/${run.maxHp}  |  ${ui.getEmoji("arcade_duel") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} ATK: ${run.attackPower}  |  ${ui.getEmoji("rpg_moneybag")} ${run.fragmentsCollected} ${ui.getEmoji("ui_star")}`,
     description: [
       outcomeText ? `${outcomeText}\n` : "",
       wagerDesc,
       "🧭 **PILIH JALUR RUANGAN BERIKUTNYA:**",
       choicesDesc,
       "",
-      `🎁 **Relic Aktif:** ${relicsDesc}`,
+      `${ui.getEmoji("ui_gift")} **Relic Aktif:** ${relicsDesc}`,
       "",
-      "-# 💡 *Tekan tombol di bawah untuk memilih pintu ruangan yang ingin kamu masuki!*",
+      `-# ${ui.getEmoji("ui_idea")} *Tekan tombol di bawah untuk memilih pintu ruangan yang ingin kamu masuki!*`,
     ].join("\n"),
     footerText: ui.getFooter("survival"),
     buttonsRow,
@@ -382,7 +382,7 @@ async function displayRoomSelection(interaction, run, outcomeText, userId) {
   collector.on("collect", async (btnInteraction) => {
     if (btnInteraction.user.id !== userId) {
       return btnInteraction.reply({
-        content: "❌ Ini bukan ekspedisi labirin milikmu!",
+        content: `${ui.getEmoji("ui_cross")} Ini bukan ekspedisi labirin milikmu!`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -414,13 +414,13 @@ async function displayRoomSelection(interaction, run, outcomeText, userId) {
 async function handleCollectorLeave(interaction, userId) {
   const leaveRes = await abyssEngine.finishRun(userId);
   const wagerBonusText = leaveRes.wagerPayout > 0
-    ? `\n🔥 **Hasil Taruhan Wager (${leaveRes.wagerMultiplier}x):** +${leaveRes.wagerPayout.toLocaleString("id-ID")} SC!`
+    ? `\n${ui.getEmoji("ui_fire")} **Hasil Taruhan Wager (${leaveRes.wagerMultiplier}x):** +${leaveRes.wagerPayout.toLocaleString("id-ID")} SC!`
     : "";
 
   return interaction.followUp({
     ...buildContainerV2({
       accentColorHex: survivalUI.getColor("emerald"),
-      title: `${ui.getEmoji("ai_sparkle") || "✨"} Ekspedisi Berhasil Diselesaikan!`,
+      title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Ekspedisi Berhasil Diselesaikan!`,
       description: `Kamu berhasil mengamankan **+${leaveRes.totalCoins.toLocaleString("id-ID")} Sukamaju Koin (SC)**!${wagerBonusText}`,
       buttonsRow: [survivalUI.buildSurvivalActionRow("combat", userId)],
       footerText: ui.getFooter("survival"),

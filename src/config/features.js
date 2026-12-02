@@ -226,6 +226,11 @@ async function isFeatureEnabled(guildId, featureId) {
   const feature = FEATURES[featureId];
   if (!feature) return false;
 
+  const { isPrologueStagingMode } = require("./prologueStagingIsolation");
+  if (isPrologueStagingMode()) {
+    return featureId === "survival" ? true : feature.enabledByDefault;
+  }
+
   if (!guildId) return feature.enabledByDefault;
 
   // We avoid circular dependency by requiring cacheManager inside the function

@@ -1,8 +1,6 @@
-﻿"use strict";
-const express = require("express");
-const { requireApiLogin } = require("../../middleware/auth");
+"use strict";
 
-function register(router, client) {
+function register(router) {
   router.get("/arcade/games", async (req, res) => {
     try {
       const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
@@ -31,7 +29,7 @@ function register(router, client) {
   router.post("/arcade/play", async (req, res) => {
     try {
       if (!req.user) return res.json({ success: false, error: "Login required", code: 401 });
-      const { game, taruhan, kesulitan, lawan, ukuran, bom } = req.body || {};
+      const { game, taruhan, kesulitan } = req.body || {};
       const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
       if (!ArcadeEngine.ALL_GAMES[game]) return res.status(400).json({ success: false, error: "Game tidak valid" });
       const bet = Math.max(0, Math.min(50000, parseInt(taruhan || "0", 10) || 0));

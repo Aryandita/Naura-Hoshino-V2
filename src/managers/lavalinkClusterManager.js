@@ -28,8 +28,15 @@ const { logger } = require("./logger");
 const { ExternalAPIError } = require("../errors/DomainError");
 
 // Import modular components
-const { CircuitBreakerManager } = require("./lavalink/circuitBreaker");
-const { NodeSelector, LATENCY_THRESHOLDS } = require("./lavalink/nodeSelector");
+const {
+  CircuitBreakerManager,
+  isUpstreamGatewayError,
+} = require("./lavalink/circuitBreaker");
+const {
+  NodeSelector,
+  NODE_TIERS,
+  LATENCY_THRESHOLDS,
+} = require("./lavalink/nodeSelector");
 const { PlayerMigrator } = require("./lavalink/playerMigrator");
 
 // ============================================================================
@@ -140,7 +147,24 @@ class LavalinkClusterManager {
    * @param {Error|string} error
    */
   recordNodeError(nodeName, error) {
+    if (isUpstreamGatewayError(error)) {
+      const tier = this.nodeSelector?.nodeTiers?.get(nodeName);
+      const isPublicFallback =
+        tier === NODE_TIERS.FALLBACK || /public/i.test(String(nodeName || ""));
+      const durationMs = isPublicFallback ? 600000 : 300000;
+      return this.circuitBreaker.quarantineNode(nodeName, error, durationMs);
+    }
     return this.circuitBreaker.recordNodeError(nodeName, error);
+  }
+
+  /**
+   * Segera karantina node (bypass ambang batas error) untuk durasi tertentu.
+   * @param {string} nodeName
+   * @param {Error|string} [reason]
+   * @param {number} [quarantineMs]
+   */
+  quarantineNode(nodeName, reason, quarantineMs) {
+    return this.circuitBreaker.quarantineNode(nodeName, reason, quarantineMs);
   }
 
   /**

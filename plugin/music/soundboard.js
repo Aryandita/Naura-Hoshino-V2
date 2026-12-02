@@ -161,7 +161,7 @@ async function handleAdd(interaction, guildId, currentSettings) {
   // Permission check
   if (!hasManagePermission(interaction.member)) {
     return interaction.editReply(
-      buildError("Akses Ditolak", "❌ Kamu harus memiliki izin Manage Server untuk menambah soundboard."),
+      buildError("Akses Ditolak", `${ui.getEmoji("ui_cross")} Kamu harus memiliki izin Manage Server untuk menambah soundboard.`),
     );
   }
 
@@ -172,13 +172,13 @@ async function handleAdd(interaction, guildId, currentSettings) {
 
   if (!isValidSoundboardName(nama)) {
     return interaction.editReply(
-      buildError("Nama Tidak Valid", "❌ Nama soundboard hanya boleh 1-32 karakter alfanumerik (huruf kecil, angka, _, -) dan bukan kata kunci sistem."),
+      buildError("Nama Tidak Valid", `${ui.getEmoji("ui_cross")} Nama soundboard hanya boleh 1-32 karakter alfanumerik (huruf kecil, angka, _, -) dan bukan kata kunci sistem.`),
     );
   }
 
   if (!isValidAudioUrl(url)) {
     return interaction.editReply(
-      buildError("URL Tidak Valid", "❌ URL audio soundboard wajib menggunakan tautan HTTP atau HTTPS yang valid."),
+      buildError("URL Tidak Valid", `${ui.getEmoji("ui_cross")} URL audio soundboard wajib menggunakan tautan HTTP atau HTTPS yang valid.`),
     );
   }
 
@@ -189,7 +189,7 @@ async function handleAdd(interaction, guildId, currentSettings) {
 
   if (Object.keys(currentSettings.soundboards).length >= maxSlots) {
     return interaction.editReply(
-      buildError("Batas Maksimum", `❌ Batas maksimal soundboard adalah ${maxSlots} per server.${!isPremium ? " Tingkatkan ke VIP atau Guild Patron untuk membuka hingga 50 slot!" : ""}`),
+      buildError("Batas Maksimum", `${ui.getEmoji("ui_cross")} Batas maksimal soundboard adalah ${maxSlots} per server.${!isPremium ? " Tingkatkan ke VIP atau Guild Patron untuk membuka hingga 50 slot!" : ""}`),
     );
   }
 
@@ -202,7 +202,7 @@ async function handleAdd(interaction, guildId, currentSettings) {
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("success") || "#22c55e",
     title: "Soundboard Ditambahkan",
-    description: `✅ Soundboard **${nama}** berhasil ditambahkan!\nGunakan \`/soundboard play ${nama}\` untuk memutarnya.`,
+    description: `${ui.getEmoji("ui_check")} Soundboard **${nama}** berhasil ditambahkan!\nGunakan \`/soundboard play ${nama}\` untuk memutarnya.`,
     footerText: ui.getFooter("music"),
   });
   return interaction.editReply(payload);
@@ -220,7 +220,7 @@ async function handleHapus(interaction, guildId, currentSettings) {
   // Permission check
   if (!hasManagePermission(interaction.member)) {
     return interaction.editReply(
-      buildError("Akses Ditolak", "❌ Kamu harus memiliki izin Manage Server untuk menghapus soundboard."),
+      buildError("Akses Ditolak", `${ui.getEmoji("ui_cross")} Kamu harus memiliki izin Manage Server untuk menghapus soundboard.`),
     );
   }
 
@@ -230,7 +230,7 @@ async function handleHapus(interaction, guildId, currentSettings) {
 
   if (RESERVED_NAMES.includes(nama) || !currentSettings.soundboards[nama]) {
     return interaction.editReply(
-      buildError("Tidak Ditemukan", "❌ Soundboard tidak ditemukan."),
+      buildError("Tidak Ditemukan", `${ui.getEmoji("ui_cross")} Soundboard tidak ditemukan.`),
     );
   }
 
@@ -244,7 +244,7 @@ async function handleHapus(interaction, guildId, currentSettings) {
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("error") || "#ef4444",
     title: "Soundboard Dihapus",
-    description: `🗑️ Soundboard **${nama}** berhasil dihapus.`,
+    description: `${ui.getEmoji("ui_trash")} Soundboard **${nama}** berhasil dihapus.`,
     footerText: ui.getFooter("music"),
   });
   return interaction.editReply(payload);
@@ -301,7 +301,7 @@ async function handlePlay(interaction, guildId, currentSettings) {
   const voiceChannel = interaction.member.voice.channel;
   if (!voiceChannel) {
     return interaction.editReply(
-      buildError("Koneksi Gagal", "❌ Kamu harus berada di Voice Channel terlebih dahulu."),
+      buildError("Koneksi Gagal", `${ui.getEmoji("ui_cross")} Kamu harus berada di Voice Channel terlebih dahulu.`),
     );
   }
 
@@ -316,7 +316,7 @@ async function handlePlay(interaction, guildId, currentSettings) {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         title: `${ui.getEmoji("ai_voice") || "🎙️"} Naura Official Soundboard`,
-        description: `${ui.getEmoji("ai_sparkle") || "✨"} Memutar efek suara resmi: **${official.title}** di <#${voiceChannel.id}>!`,
+        description: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Memutar efek suara resmi: **${official.title}** di <#${voiceChannel.id}>!`,
         footerText: ui.getFooter("music"),
       });
       return interaction.editReply(payload);
@@ -327,7 +327,7 @@ async function handlePlay(interaction, guildId, currentSettings) {
   const url = currentSettings.soundboards[nama];
   if (!url) {
     return interaction.editReply(
-      buildError("Tidak Ditemukan", `❌ Soundboard **${nama}** tidak ditemukan. Gunakan \`/soundboard list\` untuk melihat daftar yang tersedia.`),
+      buildError("Tidak Ditemukan", `${ui.getEmoji("ui_cross")} Soundboard **${nama}** tidak ditemukan. Gunakan \`/soundboard list\` untuk melihat daftar yang tersedia.`),
     );
   }
 
@@ -358,7 +358,7 @@ async function playCustomSoundboard(interaction, guildId, voiceChannel, nama, ur
     });
   } else if (player.voiceChannel !== voiceChannel.id) {
     return interaction.editReply(
-      buildError("Voice Channel Berbeda", "❌ Bot sedang berada di Voice Channel lain."),
+      buildError("Voice Channel Berbeda", `${ui.getEmoji("ui_cross")} Bot sedang berada di Voice Channel lain.`),
     );
   }
 
@@ -371,7 +371,7 @@ async function playCustomSoundboard(interaction, guildId, voiceChannel, nama, ur
 
     if (!res || !res.tracks || res.tracks.length === 0) {
       return interaction.editReply(
-        buildError("Gagal Muat Audio", "❌ Gagal memuat efek suara. Pastikan URL valid."),
+        buildError("Gagal Muat Audio", `${ui.getEmoji("ui_cross")} Gagal memuat efek suara. Pastikan URL valid.`),
       );
     }
 
@@ -402,7 +402,7 @@ async function playCustomSoundboard(interaction, guildId, voiceChannel, nama, ur
   } catch (error) {
     logger.error("[SOUNDBOARD ERROR]", error);
     return interaction.editReply(
-      buildError("Gagal Jaringan", "❌ Terjadi kesalahan jaringan saat memuat efek suara."),
+      buildError("Gagal Jaringan", `${ui.getEmoji("ui_cross")} Terjadi kesalahan jaringan saat memuat efek suara.`),
     );
   }
 }
@@ -484,7 +484,7 @@ module.exports = {
         return handlePlay(interaction, guildId, currentSettings);
       default:
         return interaction.editReply(
-          buildError("Subcommand Tidak Valid", "❌ Subcommand tidak dikenali."),
+          buildError("Subcommand Tidak Valid", `${ui.getEmoji("ui_cross")} Subcommand tidak dikenali.`),
         );
     }
   },

@@ -134,7 +134,7 @@ module.exports = {
 
         return {
           name: z.name,
-          value: `⏰ **${timeStr}** (${dateStr})`,
+          value: `${ui.getEmoji("ui_alarm")} **${timeStr}** (${dateStr})`,
           inline: true,
         };
       });

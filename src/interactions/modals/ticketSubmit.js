@@ -29,7 +29,7 @@ module.exports = [
 
         if (existingTicket) {
           return interaction.editReply(
-            `❌ Kamu masih memiliki tiket yang aktif (<#${existingTicket.ticketId}>). Tutup tiket tersebut terlebih dahulu sebelum membuat yang baru.`,
+            `${ui.getEmoji("ui_cross")} Kamu masih memiliki tiket yang aktif (<#${existingTicket.ticketId}>). Tutup tiket tersebut terlebih dahulu sebelum membuat yang baru.`,
           );
         }
 
@@ -110,7 +110,7 @@ module.exports = [
 
         // Kirim pesan pertama di thread
         const threadContainer = buildContainerV2({
-          title: `🎫 Tiket: ${topic}`,
+          title: `${ui.getEmoji("mod_ticket")} Tiket: ${topic}`,
           description: `${timeline.timeline}\n*${timeline.message}*\n\nHalo <@${interaction.user.id}>!\n\nTerima kasih telah menghubungi kami. Admin/Staff akan segera membalas tiketmu.\n\n**Detail Masalah:**\n\`\`\`${detail}\`\`\``,
           color: "#F9A8D4",
           footerText: "Gunakan tombol di bawah untuk menutup tiket.",
@@ -119,7 +119,7 @@ module.exports = [
               customId: "ticket_close",
               label: "Tutup Tiket",
               style: 4, // Danger (Red)
-              emoji: "🔒",
+              emoji: ui.parseEmoji(ui.getEmoji("mod_lock")),
             },
           ],
         });
@@ -130,12 +130,12 @@ module.exports = [
         await ticketChannelOrThread.send(threadContainer);
 
         return interaction.editReply(
-          `✅ Tiket berhasil dibuat! Silakan menuju ke sini: <#${ticketChannelOrThread.id}>`,
+          `${ui.getEmoji("ui_check")} Tiket berhasil dibuat! Silakan menuju ke sini: <#${ticketChannelOrThread.id}>`,
         );
       } catch (error) {
         console.error("[TicketSubmit] Gagal membuat tiket:", error);
         return interaction.editReply(
-          '❌ Gagal membuat tiket. Pastikan Naura memiliki izin "Create Private Threads".',
+          `${ui.getEmoji("ui_cross")} Gagal membuat tiket. Pastikan Naura memiliki izin "Create Private Threads".`,
         );
       }
     },

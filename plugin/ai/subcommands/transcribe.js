@@ -21,7 +21,6 @@
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
-const { spawn } = require("child_process");
 const axios = require("axios");
 
 const ui = require("../../../src/config/ui");
@@ -102,7 +101,7 @@ async function getWhisperPipeline() {
  */
 function failCard(title, description) {
   return buildErrorContainerV2({
-    title: `${e("cry", "❌")} ${title}`,
+    title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} ${title}`,
     description,
     footerText: ui.getFooter("core"),
   });
@@ -115,27 +114,31 @@ function failCard(title, description) {
  * @returns {Promise<string>} Path to converted WAV file
  */
 async function toWav(sourcePath, targetPath) {
-  const cmd =
-    require("../../../src/config/env").FFMPEG_PATH || require("ffmpeg-static");
-
+  const { execFile } = require("node:child_process");
+  const {
+    resolveFfmpegPath,
+  } = require("../../../src/downloader/downloaderCompress");
   await new Promise((resolve, reject) => {
-    const proc = spawn(cmd, [
-      "-i",
-      sourcePath,
-      "-ac",
-      "1",
-      "-ar",
-      "16000",
-      "-f",
-      "wav",
-      "-y",
-      targetPath,
-    ]);
-    proc.on("error", reject);
-    proc.on("close", (code) => {
-      if (code === 0) resolve();
-      else reject(new Error(`ffmpeg gagal mengonversi audio (exit ${code})`));
-    });
+    execFile(
+      resolveFfmpegPath(),
+      [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        sourcePath,
+        "-ac",
+        "1",
+        "-ar",
+        "16000",
+        "-f",
+        "wav",
+        targetPath,
+      ],
+      { windowsHide: true },
+      (err) => (err ? reject(err) : resolve()),
+    );
   });
 
   return targetPath;
@@ -278,7 +281,7 @@ module.exports = async function transcribe(interaction) {
           : undefined,
         description: chunks[i],
         footerText: isLast
-          ? `Powered by Whisper AI (base) • Diminta oleh ${interaction.user.username}`
+          ? `Naura Voice Transcribe • Diminta oleh ${interaction.user.username}`
           : undefined,
       });
 
@@ -298,3 +301,5 @@ module.exports = async function transcribe(interaction) {
     tempFiles.forEach(removeQuietly);
   }
 };
+
+module.exports.toWav = toWav;

@@ -30,12 +30,13 @@ async function showGachaBannerShop(interaction, user) {
     new ButtonBuilder()
       .setCustomId("gacha_banner_roll")
       .setLabel(`Roll Banner (${GACHA_COST_COUPON} Kupon)`)
-      .setEmoji(ui.getEmoji("coupon") || "🎫")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("coupon") || "🎫"))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(scholarshipVouchers < GACHA_COST_COUPON),
     new ButtonBuilder()
       .setCustomId("gacha_banner_help")
       .setLabel("Info Banner")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_info") || "ℹ️"))
       .setStyle(ButtonStyle.Secondary),
   );
 

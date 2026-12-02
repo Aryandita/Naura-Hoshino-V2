@@ -35,7 +35,7 @@ const survivalUI = require("../../../src/utils/survivalUIHelper");
 module.exports = {
   name: "conquest",
   description:
-    "🏰 Perang Faksi Wilayah Klan & Klaim Pajak Sektor (Neo-Hoshino)",
+    `${ui.getEmoji("rpg_castle")} Perang Faksi Wilayah Klan & Klaim Pajak Sektor (Neo-Hoshino)`,
 
   /**
    * Handler utama untuk command /survival conquest
@@ -82,7 +82,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#38BDF8",
         authorName: "🗺️ Peta Dominasi Wilayah Neo-Hoshino",
-        title: "🏰 Status 5 Sektor Kekuasaan Klan",
+        title: `${ui.getEmoji("rpg_castle")} Status 5 Sektor Kekuasaan Klan`,
         description: [
           `Perang faksi wilayah klan berlangsung setiap saat! Rebut sektor strategis untuk mendapatkan pajak koin dan buff pasif klan.`,
           ``,
@@ -90,9 +90,9 @@ module.exports = {
           ``,
           userClan
             ? `${ui.getEmoji("edu_flag") || "🚩"} **Klan Anda:** **${userClan.name}** (Level ${userClan.level})`
-            : `${ui.getEmoji("mod_warn") || "⚠️"} *Anda belum bergabung dengan klan mana pun!*`,
+            : `${ui.getEmoji("mod_warn") || `${ui.getEmoji("warning") || "⚠️"}`} *Anda belum bergabung dengan klan mana pun!*`,
           ``,
-          `-# 💡 *Gunakan \`/survival rpg conquest aksi:attack sektor:SECTOR_DOCKS energi:50\` untuk menyerang!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Gunakan \`/survival rpg conquest aksi:attack sektor:SECTOR_DOCKS energi:50\` untuk menyerang!*`,
         ].join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
         footerText: ui.getFooter("survival"),
@@ -126,12 +126,12 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#86EFAC",
           authorName: "🚩 Kemenangan Penaklukan Sektor",
-          title: `🎉 SEKTOR BERHASIL DIREBUT!`,
+          title: `${ui.getEmoji("ui_party")} SEKTOR BERHASIL DIREBUT!`,
           description: [
             `Luar biasa! Klan **${userClan.name}** berhasil menaklukkan **${res.territoryName}**!`,
             ``,
-            `🏰 **Penguasa Baru:** **${res.newOwnerName}**`,
-            `${ui.getEmoji("mod_shield") || "🛡️"} **Poin Kontrol Awal:** \`${res.controlPoints} Poin\``,
+            `${ui.getEmoji("rpg_castle")} **Penguasa Baru:** **${res.newOwnerName}**`,
+            `${ui.getEmoji("mod_shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} **Poin Kontrol Awal:** \`${res.controlPoints} Poin\``,
             ``,
             `Seluruh anggota klan kini menikmati buff pasif sektor dan royalti pajak harian yang masuk ke kas klan!`,
           ].join("\n"),
@@ -143,7 +143,7 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#38BDF8",
           authorName: "🛡️ Penguatan Pertahanan Sektor",
-          title: `${ui.getEmoji("ai_sparkle") || "✨"} Pertahanan ${res.territoryName} Meningkat!`,
+          title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Pertahanan ${res.territoryName} Meningkat!`,
           description: `Klan **${userClan.name}** memperkuat pertahanan sektor! Poin kontrol kini mencapai **${res.controlPoints} / 1000**.`,
           footerText: ui.getFooter("survival"),
         });
@@ -153,11 +153,11 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#F59E0B",
           authorName: "⚔️ Serangan Sektor Wilayah",
-          title: `💥 Menyerang ${res.territoryName}!`,
+          title: `${ui.getEmoji("rpg_strike")} Menyerang ${res.territoryName}!`,
           description: [
             `Klan **${userClan.name}** mengerahkan ${energy} poin energi tempur!`,
             ``,
-            `${ui.getEmoji("mod_shield") || "🛡️"} **Sisa Pertahanan Lawan:** \`${res.remainingDefPoints} Poin Kontrol\``,
+            `${ui.getEmoji("mod_shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} **Sisa Pertahanan Lawan:** \`${res.remainingDefPoints} Poin Kontrol\``,
             `Serang terus bersama anggota klan lain untuk merebut sektor ini sepenuhnya!`,
           ].join("\n"),
           footerText: ui.getFooter("survival"),
@@ -189,12 +189,12 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#86EFAC",
         authorName: "💰 Kas Bendahara Klan",
-        title: `${ui.getEmoji("ai_sparkle") || "✨"} Pajak Wilayah Masuk ke Kas Klan!`,
+        title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Pajak Wilayah Masuk ke Kas Klan!`,
         description: [
           `Hasil panen pajak dari **${taxRes.territoriesCount} Sektor** telah berhasil disetorkan!`,
           ``,
           `💵 **Total Setoran Kas:** \`+${taxRes.claimedTax.toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
-          `🏰 **Klan Penerima:** **${userClan.name}**`,
+          `${ui.getEmoji("rpg_castle")} **Klan Penerima:** **${userClan.name}**`,
         ].join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
         footerText: ui.getFooter("survival"),

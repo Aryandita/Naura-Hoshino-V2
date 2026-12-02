@@ -32,35 +32,35 @@ module.exports = [
             const panelPayload = buildContainerV2({
               accentColorHex: ui.getColor("primary"),
               authorName: "Naura Helpdesk Services",
-              title: "🎫 Pusat Bantuan & Pelayanan",
+              title: `${ui.getEmoji("mod_ticket")} Pusat Bantuan & Pelayanan`,
               description:
-                "Selamat datang di Pusat Bantuan!\n\nJika kamu memiliki pertanyaan, ingin melaporkan sesuatu, atau membutuhkan bantuan dari Staff/Admin, silakan buat tiket baru dengan menekan tombol di bawah.\n\n⚠️ **Mohon jangan menyalahgunakan sistem tiket!**",
+                `Selamat datang di Pusat Bantuan!\n\nJika kamu memiliki pertanyaan, ingin melaporkan sesuatu, atau membutuhkan bantuan dari Staff/Admin, silakan buat tiket baru dengan menekan tombol di bawah.\n\n${ui.getEmoji("mod_warn")} **Mohon jangan menyalahgunakan sistem tiket!**`,
               buttonsRow: new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                   .setCustomId("btn_ticket_open")
                   .setLabel("Buka Tiket Baru")
-                  .setEmoji("🎫")
+                  .setEmoji(ui.parseEmoji(ui.getEmoji("mod_ticket")))
                   .setStyle(ButtonStyle.Primary),
               ),
               footerText: ui.getFooter("core"),
             });
             await panelChannel.send(panelPayload);
-            extraMsg = `\n✅ Pesan panel tiket berhasil dikirim ke <#${panelId}>.`;
+            extraMsg = `\n${ui.getEmoji("ui_check")} Pesan panel tiket berhasil dikirim ke <#${panelId}>.`;
           } else {
-            extraMsg = `\n❌ Channel panel dengan ID ${panelId} tidak ditemukan.`;
+            extraMsg = `\n${ui.getEmoji("ui_cross")} Channel panel dengan ID ${panelId} tidak ditemukan.`;
           }
         } catch (err) {
           logger.error(
             `[ModalSetupTicket] Gagal mengirim panel: ${err.message}`,
           );
-          extraMsg = `\n❌ Gagal mengirim panel ke <#${panelId}>. Pastikan bot memiliki izin Send Messages & View Channel.`;
+          extraMsg = `\n${ui.getEmoji("ui_cross")} Gagal mengirim panel ke <#${panelId}>. Pastikan bot memiliki izin Send Messages & View Channel.`;
         }
       }
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary"),
         authorName: "Naura Ticketing Module",
-        title: "🎫 Setup Tiket Berhasil",
+        title: `${ui.getEmoji("mod_ticket")} Setup Tiket Berhasil`,
         description: `Kategori Tiket: <#${categoryId}>\nChannel Log Tiket: ${logId ? `<#${logId}>` : "*Belum Diatur*"}${extraMsg}`,
         footerText: ui.getFooter("core"),
       });

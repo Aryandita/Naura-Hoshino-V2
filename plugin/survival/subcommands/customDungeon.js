@@ -30,7 +30,7 @@ const customDungeonEngine = require("../../../src/survival/engines/customDungeon
 module.exports = {
   name: "custom-dungeon",
   description:
-    "🏰 Custom Community Dungeon Maker & Arena Tantangan Buatan Pemain",
+    `${ui.getEmoji("rpg_castle")} Custom Community Dungeon Maker & Arena Tantangan Buatan Pemain`,
 
   /**
    * Handler utama untuk command /survival customDungeon
@@ -56,11 +56,11 @@ module.exports = {
       if (!dungeons || dungeons.length === 0) {
         const payload = buildContainerV2({
           authorName: "COMMUNITY DUNGEON ARCHITECT",
-          title: "🏰 Bursa Dungeon Komunitas Masih Kosong",
+          title: `${ui.getEmoji("rpg_castle")} Bursa Dungeon Komunitas Masih Kosong`,
           description: [
             `Halo, **${displayName}**! Belum ada dungeon buatan member di server ini.`,
             ``,
-            `💡 *Jadilah yang pertama merancang labirin bawah tanah dan raih 5% royalti dari setiap penantang!*`,
+            `${ui.getEmoji("ui_idea")} *Jadilah yang pertama merancang labirin bawah tanah dan raih 5% royalti dari setiap penantang!*`,
             `Gunakan: \`/survival custom-dungeon aksi:Buat Dungeon nama:<Nama Dungeon>\``,
           ].join("\n"),
           footerText: ui.getFooter("survival"),
@@ -74,13 +74,13 @@ module.exports = {
 
       const listLines = dungeons
         .map((d, i) => {
-          return `**#${i + 1}. ${d.dungeonName}** (\`${d.dungeonId}\`)\n• Tema: \`${d.theme}\` | ⭐ Rating: \`${d.ratingAverage} / 5.0\`\n• Tiket: \`${d.entryFee.toLocaleString("id-ID")}\` Koin | ${ui.getEmoji("arcade_duel") || "⚔️"} Dimainkan: \`${d.totalPlays}\`x (Tuntas: \`${d.totalClears}\`)\n• Brankas Royalti Kreator: \`${d.vaultBalance.toLocaleString("id-ID")}\` Koin`;
+          return `**#${i + 1}. ${d.dungeonName}** (\`${d.dungeonId}\`)\n• Tema: \`${d.theme}\` | ${ui.getEmoji("ui_star")} Rating: \`${d.ratingAverage} / 5.0\`\n• Tiket: \`${d.entryFee.toLocaleString("id-ID")}\` Koin | ${ui.getEmoji("arcade_duel") || "⚔️"} Dimainkan: \`${d.totalPlays}\`x (Tuntas: \`${d.totalClears}\`)\n• Brankas Royalti Kreator: \`${d.vaultBalance.toLocaleString("id-ID")}\` Koin`;
         })
         .join("\n\n");
 
       const payload = buildContainerV2({
         authorName: "COMMUNITY DUNGEON ARCHITECT",
-        title: "🏰 Daftar Dungeon Komunitas Server",
+        title: `${ui.getEmoji("rpg_castle")} Daftar Dungeon Komunitas Server`,
         description: [
           `Pilih dan tantang labirin berbahaya rancangan kreator server:`,
           ``,
@@ -168,17 +168,17 @@ module.exports = {
       const d = res.dungeon;
       const payload = buildContainerV2({
         authorName: "COMMUNITY DUNGEON ARCHITECT",
-        title: "🏰 Dungeon Berhasil Didaftarkan!",
+        title: `${ui.getEmoji("rpg_castle")} Dungeon Berhasil Didaftarkan!`,
         description: [
           `Selamat, **${displayName}**! Dungeon karyamu telah aktif di katalog komunitas server!`,
           ``,
           `🏛️ **Nama:** **${d.dungeonName}** (\`${d.dungeonId}\`)`,
           `🌌 **Tema:** \`${d.theme}\``,
           `🚪 **Jumlah Ruangan:** \`${defaultRooms.length} Ruangan Berbahaya\``,
-          `🎟️ **Biaya Tiket Masuk:** \`${d.entryFee.toLocaleString("id-ID")}\` Koin`,
-          `💰 **Brankas Awal:** \`${d.vaultBalance.toLocaleString("id-ID")}\` Koin`,
+          `${ui.getEmoji("rpg_ticket_vip")} **Biaya Tiket Masuk:** \`${d.entryFee.toLocaleString("id-ID")}\` Koin`,
+          `${ui.getEmoji("rpg_moneybag")} **Brankas Awal:** \`${d.vaultBalance.toLocaleString("id-ID")}\` Koin`,
           ``,
-          `-# 💡 *Kamu akan menerima 5% royalti otomatis setiap kali ada petualang yang membeli tiket masuk!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Kamu akan menerima 5% royalti otomatis setiap kali ada petualang yang membeli tiket masuk!*`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
       });
@@ -226,11 +226,11 @@ module.exports = {
       if (res.cleared) {
         const payload = buildContainerV2({
           authorName: "COMMUNITY DUNGEON ARCHITECT",
-          title: "🏆 DUNGEON BERHASIL DITAKLUKKAN!",
+          title: `${ui.getEmoji("ui_trophy")} DUNGEON BERHASIL DITAKLUKKAN!`,
           description: [
             `Luar biasa, **${displayName}**! Kamu berhasil menembus seluruh **${res.totalRooms} ruangan** tantangan!`,
             ``,
-            `💰 **Hadiah Payout Kemenangan:** \`+${res.rewardCoins.toLocaleString("id-ID")}\` Koin (2x Tiket)`,
+            `${ui.getEmoji("rpg_moneybag")} **Hadiah Payout Kemenangan:** \`+${res.rewardCoins.toLocaleString("id-ID")}\` Koin (2x Tiket)`,
             `🩸 **Damage Diterima:** \`-${res.hpLost} HP\``,
             ``,
             `> *Jangan lupa berikan rating bintangmu untuk dungeon ini!*`,
@@ -244,7 +244,7 @@ module.exports = {
         });
       } else {
         const payload = buildErrorContainerV2({
-          title: "💀 Ekspedisi Gagal!",
+          title: `${ui.getEmoji("rpg_skull")} Ekspedisi Gagal!`,
           description: `Kamu tumbang di Ruangan #${res.roomsCleared + 1} akibat monster yang terlalu kuat! Sembuhkan lukamu dan coba lagi!`,
           footerText: ui.getFooter("survival"),
         });
@@ -285,8 +285,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "COMMUNITY DUNGEON ARCHITECT",
-        title: "⭐ Rating Berhasil Dicatat!",
-        description: `Terima kasih! Kamu memberikan nilai **${ratingVote} / 5 Bintang**. Rata-rata rating dungeon ini sekarang: **${res.newRating} ⭐**!`,
+        title: `${ui.getEmoji("ui_star")} Rating Berhasil Dicatat!`,
+        description: `Terima kasih! Kamu memberikan nilai **${ratingVote} / 5 Bintang**. Rata-rata rating dungeon ini sekarang: **${res.newRating} ${ui.getEmoji("ui_star")}**!`,
         footerText: ui.getFooter("survival"),
       });
 
@@ -331,7 +331,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "COMMUNITY DUNGEON ARCHITECT",
-        title: "💰 Royalti Berhasil Dicairkan!",
+        title: `${ui.getEmoji("rpg_moneybag")} Royalti Berhasil Dicairkan!`,
         description: `Selamat, **${displayName}**! Berhasil mencairkan dana royalti sebesar **+${res.withdrawnAmount.toLocaleString("id-ID")} Koin** ke dalam dompetmu!`,
         footerText: ui.getFooter("survival"),
       });

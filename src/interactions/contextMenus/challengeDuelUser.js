@@ -11,6 +11,7 @@ const {
   buildContainerV2,
   buildErrorContainerV2,
 } = require("../../utils/NauraContainerBuilder");
+const ui = require("../../config/ui");
 
 module.exports = {
   name: "⚔️ Tantang Duel",
@@ -45,16 +46,16 @@ module.exports = {
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`pvp_accept_${interaction.user.id}_${targetUser.id}`)
-        .setLabel("⚔️ Terima Tantangan")
+        .setLabel("Terima Tantangan").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
         .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(`pvp_decline_${interaction.user.id}_${targetUser.id}`)
-        .setLabel("🏳️ Tolak")
+        .setLabel("Tolak").setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
         .setStyle(ButtonStyle.Secondary),
     );
 
     const container = buildContainerV2({
-      title: "⚔️ Tantangan Duel PvP Arena!",
+      title: `${ui.getEmoji("arcade_duel")} Tantangan Duel PvP Arena!`,
       description: `<@${interaction.user.id}> secara resmi menantang <@${targetUser.id}> untuk bertarung di PvP Arena!\n\nApakah <@${targetUser.id}> berani menerima tantangan ini?`,
       color: "#F87171",
       buttonsRow: row,

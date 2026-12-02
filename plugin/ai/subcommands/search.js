@@ -79,7 +79,7 @@ module.exports = async function search(interaction) {
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("primary") || "#FFB6C1",
     authorName: "Naura Search Protocol",
-    title: `${e("read", "🔍")} Hasil pencarian: ${query}`,
+    title: `${e("read", `${ui.getEmoji("search") || "🔍"}`)} Hasil pencarian: ${query}`,
     iconURL: interaction.client.user.displayAvatarURL(),
     description,
     footerText: `Naura Search Protocol • Diminta oleh ${interaction.user.username}`,

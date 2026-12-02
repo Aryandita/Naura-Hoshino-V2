@@ -95,40 +95,7 @@ function checkVersionParity() {
     assert(".env.example", false, err.message);
   }
 
-  // 4. Android Native Project
-  try {
-    const gradleKts = readFileSafe("android/app/build.gradle.kts");
-    assert(
-      "android/app/build.gradle.kts (versionName)",
-      gradleKts.includes(`versionName = "${expectedVer}"`),
-      `Harus memuat: versionName = "${expectedVer}"`,
-    );
-
-    const bridgeKt = readFileSafe("android/app/src/main/java/com/naura/dashboard/NauraNativeBridge.kt");
-    assert(
-      "NauraNativeBridge.kt (getAppVersion)",
-      bridgeKt.includes(`return "${expectedVer}"`),
-      `Harus mengembalikan: "${expectedVer}"`,
-    );
-
-    const mainKt = readFileSafe("android/app/src/main/java/com/naura/dashboard/MainActivity.kt");
-    assert(
-      "MainActivity.kt (userAgentString)",
-      mainKt.includes(`NauraOS-Android/${expectedVer}`),
-      `Harus memuat: NauraOS-Android/${expectedVer}`,
-    );
-
-    const androidReadme = readFileSafe("android/README.md");
-    assert(
-      "android/README.md (version string)",
-      androidReadme.includes(`(${expectedVer})`) || androidReadme.includes(`(\`${expectedVer}\`)`),
-      `Harus memuat: (${expectedVer}) atau (\`${expectedVer}\`)`,
-    );
-  } catch (err) {
-    assert("Android Project Files", false, err.message);
-  }
-
-  // 5. Dashboard Pages (dashboard/src/pages/*.html)
+  // 4. Dashboard Pages (dashboard/src/pages/*.html)
   try {
     const pagesDir = path.join(projectRoot, "dashboard", "src", "pages");
     if (fs.existsSync(pagesDir)) {

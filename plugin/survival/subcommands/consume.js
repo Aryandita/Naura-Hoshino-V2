@@ -45,16 +45,16 @@ const MAX_OPTIONS = 25;
 
 const ITEM_EMOJI = {
   apple: "\uD83C\uDF4E",
-  mineral_water: "\uD83D\uDCA7",
-  diamond_ring: "\uD83D\uDC8E",
-  luck_crown: "\uD83D\uDC51",
+  mineral_water: ui.getEmoji("rpg_droplet"),
+  diamond_ring: ui.getEmoji("naura_shard"),
+  luck_crown: ui.getEmoji("ui_crown"),
   midas_gloves: "\uD83E\uDDE4",
-  void_backpack: "\uD83C\uDF92",
+  void_backpack: ui.getEmoji("rpg_backpack"),
   star_compass: "\uD83E\uDDED",
   memory_album: "\uD83D\uDCD4",
   phoenix_charm: "\uD83E\uDEB6",
-  eternal_pet_egg: "\uD83E\uDD5A",
-  trial_voucher_1d: "\uD83C\uDF9F\uFE0F",
+  eternal_pet_egg: ui.getEmoji("rpg_pet_egg"),
+  trial_voucher_1d: ui.getEmoji("rpg_ticket_vip"),
 };
 
 function e(name, fallback) {
@@ -213,7 +213,7 @@ module.exports = {
             petName: "Kirin Surgawi",
             passiveSkill: "celestial_1",
             imgName: "kirin.png",
-            title: `${ui.getEmoji("sparkles") || "✨"} Kirin Surgawi Menetas!`,
+            title: `${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Kirin Surgawi Menetas!`,
             desc: "Makhluk sakral pelindung dimensi Hoshino ini kini setia menemanimu.",
             skillDesc: "+30 HP, +15 DMG, +8 Dodge, +8 Crit (All-Rounder)",
           },
@@ -447,7 +447,7 @@ module.exports = {
         const staBar = survivalUI.buildVitalsBar({ current: displayStamina, target: maxStamina, length: 8, showPercentage: true });
         const bonusTag =
           tierEnergyBonus > 0
-            ? ` *(Tier ${conf.tier || 1} bonus +${tierEnergyBonus}⚡)*`
+            ? ` *(Tier ${conf.tier || 1} bonus +${tierEnergyBonus}${ui.getEmoji("ai_vip_fast")})*`
             : "";
         lines.push(
           `> ${e("happy", "\u26A1")} Stamina: \`${staBar.bar}\` *(+${staminaGain})${bonusTag}*`,

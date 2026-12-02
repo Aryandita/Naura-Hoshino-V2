@@ -26,10 +26,10 @@ module.exports = [
       const container = buildContainerV2({
         accentColorHex: ui.getColor("premium") || "#EC4899",
         authorName: "Naura Hoshino VIP Lounge",
-        title: "💎 Perpanjangan Status VIP Naura",
+        title: `${ui.getEmoji("naura_shard")} Perpanjangan Status VIP Naura`,
         iconURL: client.user.displayAvatarURL(),
         description: [
-          `Halo Kak **${displayName}**! Terima kasih banyak telah mendukung pengembangan Naura Hoshino! ✨`,
+          `Halo Kak **${displayName}**! Terima kasih banyak telah mendukung pengembangan Naura Hoshino! ${ui.getEmoji("ai_sparkle")}`,
           ``,
           `Untuk memperpanjang masa aktif VIP kamu:`,
           `1. Kunjungi salah satu portal donasi resmi kami di bawah (Saweria / Trakteer).`,
@@ -59,17 +59,17 @@ module.exports = [
       const container = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#6366F1",
         authorName: "Naura Hoshino VIP Lounge",
-        title: "📋 Keuntungan Eksklusif Member VIP",
+        title: `${ui.getEmoji("ui_clipboard")} Keuntungan Eksklusif Member VIP`,
         iconURL: client.user.displayAvatarURL(),
         description: [
           `Berikut adalah daftar keuntungan eksklusif yang kamu nikmati sebagai Member VIP Naura:`,
           ``,
-          `🤖 **Living AI Companion:** Obrolan AI tanpa batasan kuota harian dan akses ke semua Persona (Tsundere, Kuudere, Gamer, Butler).`,
-          `🎙️ **Voice AI & DJ Greeting:** Sapaan suara khusus dari Naura (Fish Audio TTS) saat bot mulai memutar musik di voice channel.`,
-          `🎨 **Canvas Social Flex:** Kartu profil eksklusif dengan bingkai neon hologram bercahaya, kilau bintang, dan stempel emas VIP.`,
+          `${ui.getEmoji("ai_robot")} **Living AI Companion:** Obrolan AI tanpa batasan kuota harian dan akses ke semua Persona (Tsundere, Kuudere, Gamer, Butler).`,
+          `${ui.getEmoji("ai_voice")} **Voice AI & DJ Greeting:** Sapaan suara khusus dari Naura (Naura Voice TTS) saat bot mulai memutar musik di voice channel.`,
+          `${ui.getEmoji("ui_palette")} **Canvas Social Flex:** Kartu profil eksklusif dengan bingkai neon hologram bercahaya, kilau bintang, dan stempel emas VIP.`,
           `📻 **Audio 24/7 Standby:** Mode standby non-stop untuk bot musik di server patron tanpa putus voice channel.`,
-          `🎵 **Ekspansi Soundboard:** Batas kapasitas soundboard web bertambah hingga 50 slot suara kustom.`,
-          `⚡ **Bonus RPG Survival:** Bonus multiplier perolehan Star Fragments dan kupon astral gacha.`,
+          `${ui.getEmoji("naura_chirping")} **Ekspansi Soundboard:** Batas kapasitas soundboard web bertambah hingga 50 slot suara kustom.`,
+          `${ui.getEmoji("ai_vip_fast")} **Bonus RPG Survival:** Bonus multiplier perolehan Star Fragments dan kupon astral gacha.`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });

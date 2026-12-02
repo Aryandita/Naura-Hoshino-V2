@@ -6,6 +6,7 @@ const {
   buildErrorContainerV2,
 } = require("../../utils/NauraContainerBuilder");
 const aiManager = require("../../managers/aiManager");
+const ui = require("../../config/ui");
 
 module.exports = {
   name: "🤖 Ringkas AI (TL;DR)",
@@ -38,7 +39,7 @@ module.exports = {
       });
 
       const container = buildContainerV2({
-        title: "✨ Ringkasan AI Naura (TL;DR)",
+        title: `${ui.getEmoji("ai_sparkle")} Ringkasan AI Naura (TL;DR)`,
         description: `**Pesan dari:** <@${targetMessage.author.id}>\n\n${summary}`,
         color: "#F9A8D4",
       });

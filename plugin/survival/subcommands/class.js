@@ -3,7 +3,7 @@
 /**
  * @module class
  * @description Subcommand /survival class - Sistem pemilihan dan perpindahan kelas RPG.
- * 
+ *
  * Fitur Utama:
  * - 4 kelas tersedia: Warrior, Mage, Assassin, Ranger
  * - Bonus stat unik per kelas (HP, STR, AGI, INT, LUCK)
@@ -12,7 +12,7 @@
  * - Pencabutan bonus kelas lama saat berpindah (mencegah stacking exploit)
  * - Penyimpanan class_bonus di rpg_state untuk tracking akurat
  * - Validasi input nama kelas case-insensitive
- * 
+ *
  * Kelas Tersedia:
  * - warrior: HP+50, STR+5, Iron Slash 1.8x damage
  * - mage: AGI+3, INT+8, Fireball 2.2x damage
@@ -20,7 +20,6 @@
  * - ranger: LUCK+8, AGI+5, Piercing Arrow 1.5x damage (high accuracy)
  */
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const {
@@ -166,10 +165,8 @@ module.exports = {
       );
     }
 
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
-    const profile = await cacheManager.getUserProfile(user.id);
+    const survival = (await cacheManager.getUserSurvival(user.id)) || {};
+    const profile = (await cacheManager.getUserProfile(user.id)) || {};
 
     const rpgState = survival.rpg_state || {};
     const currentClass = rpgState.class;
@@ -204,20 +201,19 @@ module.exports = {
     applyBonus(survival, previousBonusOf(rpgState, currentClass), -1);
     applyBonus(survival, chosen.bonus, 1);
 
-    rpgState.class = requested;
-    rpgState.class_bonus = { ...chosen.bonus };
+    await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
+      const stateObj = state || {};
+      stateObj.class = requested;
+      stateObj.class_bonus = { ...chosen.bonus };
+      return stateObj;
+    });
 
-    survival.rpg_state = rpgState;
-    survival.changed("rpg_state", true);
-    await survival.save({
-      fields: [
-        "rpg_state",
-        "hp",
-        "strength",
-        "agility",
-        "intelligence",
-        "luck",
-      ],
+    await cacheManager.updateUserSurvival(user.id, {
+      hp: survival.hp,
+      strength: survival.strength,
+      agility: survival.agility,
+      intelligence: survival.intelligence,
+      luck: survival.luck,
     });
 
     const biaya = isSwitching

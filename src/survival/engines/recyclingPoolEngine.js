@@ -85,7 +85,9 @@ class RecyclingPoolEngine {
         wanderingMerchant,
       };
     } catch (err) {
-      logger.error(`[RecyclingPool] Gagal mengalokasikan sink funds: ${err.message}`);
+      logger.error(
+        `[RecyclingPool] Gagal mengalokasikan sink funds: ${err.message}`,
+      );
       return { ok: false, error: err.message };
     }
   }
@@ -102,14 +104,18 @@ class RecyclingPoolEngine {
     if (tickets <= 0) return 0;
 
     try {
-      const survival = await UserSurvival.findOne({ where: { userId } });
-      if (survival) {
-        survival.lotteryTickets = Number(survival.lotteryTickets || 0) + tickets;
-        await survival.save({ fields: ["lotteryTickets"] });
+      const updated = await cacheManager.incrementUserSurvival(
+        userId,
+        "lotteryTickets",
+        tickets,
+      );
+      if (updated) {
         return tickets;
       }
     } catch (err) {
-      logger.error(`[RecyclingPool] Gagal menambah tiket undian: ${err.message}`);
+      logger.error(
+        `[RecyclingPool] Gagal menambah tiket undian: ${err.message}`,
+      );
     }
     return 0;
   }
@@ -122,12 +128,17 @@ class RecyclingPoolEngine {
   static async claimNoviceAid(userId) {
     if (!userId) return { ok: false, reason: "INVALID_USER" };
 
-    const survival = await UserSurvival.findOne({ where: { userId } });
+    const survival = await cacheManager.getUserSurvival(userId);
     if (!survival) return { ok: false, reason: "NOT_FOUND" };
 
     const level = Number(survival.survival_level || 1);
     if (level > NOVICE_MAX_LEVEL) {
-      return { ok: false, reason: "LEVEL_EXCEEDED", currentLevel: level, maxLevel: NOVICE_MAX_LEVEL };
+      return {
+        ok: false,
+        reason: "LEVEL_EXCEEDED",
+        currentLevel: level,
+        maxLevel: NOVICE_MAX_LEVEL,
+      };
     }
 
     const now = new Date();
@@ -153,11 +164,17 @@ class RecyclingPoolEngine {
       await treasury.save({ fields: ["noviceAidPool", "updatedAt"] });
     }
 
-    await cacheManager.incrementUserSurvival(userId, { sukamajuCoins: grantAmount });
+    await cacheManager.incrementUserSurvival(userId, {
+      sukamajuCoins: grantAmount,
+    });
     survival.lastNoviceAidClaimAt = now;
-    await survival.save({ fields: ["lastNoviceAidClaimAt"] });
+    await cacheManager.updateUserSurvival(userId, {
+      lastNoviceAidClaimAt: now,
+    });
 
-    logger.info(`[RecyclingPool] Pemain ${userId} mengklaim subsidi pemula sebesar ${grantAmount} SC`);
+    logger.info(
+      `[RecyclingPool] Pemain ${userId} mengklaim subsidi pemula sebesar ${grantAmount} SC`,
+    );
 
     return {
       ok: true,
@@ -173,6 +190,19 @@ class RecyclingPoolEngine {
   static async runWeeklyLottery() {
     try {
       const treasury = await this.getTreasury();
+      const now = new Date();
+      const SIX_DAYS_MS = 6 * 24 * 60 * 60 * 1000;
+      if (
+        treasury.lastLotteryDrawAt &&
+        now.getTime() - new Date(treasury.lastLotteryDrawAt).getTime() <
+          SIX_DAYS_MS
+      ) {
+        logger.info(
+          "[RecyclingPool] Undian Astral Lottery minggu ini sudah dijalankan sebelumnya, melewati eksekusi ganda.",
+        );
+        return { ok: false, reason: "ALREADY_DRAWN_THIS_WEEK" };
+      }
+
       const currentJackpot = Number(treasury.lotteryJackpot || 0);
 
       // Cari seluruh pemegang tiket aktif
@@ -183,7 +213,9 @@ class RecyclingPoolEngine {
       });
 
       if (participants.length === 0 || currentJackpot <= 0) {
-        logger.info("[RecyclingPool] Tidak ada peserta undian atau jackpot kosong minggu ini.");
+        logger.info(
+          "[RecyclingPool] Tidak ada peserta undian atau jackpot kosong minggu ini.",
+        );
         return { ok: false, reason: "NO_PARTICIPANTS_OR_EMPTY_JACKPOT" };
       }
 
@@ -201,14 +233,34 @@ class RecyclingPoolEngine {
       const winnerUserId = rafflePool[winnerIndex];
 
       const prizeAmount = Math.floor(currentJackpot * 0.8); // 80% jackpot untuk pemenang, 20% sisa jadi bibit jackpot berikutnya
-      await cacheManager.incrementUserSurvival(winnerUserId, { sukamajuCoins: prizeAmount });
+      const winnerParticipant = participants.find(
+        (p) => p.userId === winnerUserId,
+      );
+      const ticketsHeld = winnerParticipant
+        ? Number(winnerParticipant.lotteryTickets || 1)
+        : 1;
 
+      // Simpan cap waktu undian dan potongan jackpot lebih dulu untuk mencegah kredit ganda saat restart/failover
       treasury.lotteryJackpot = currentJackpot - prizeAmount;
-      treasury.lastLotteryDrawAt = new Date();
-      await treasury.save({ fields: ["lotteryJackpot", "lastLotteryDrawAt", "updatedAt"] });
+      treasury.lastLotteryDrawAt = now;
+      await treasury.save({
+        fields: ["lotteryJackpot", "lastLotteryDrawAt", "updatedAt"],
+      });
 
-      const winnerParticipant = participants.find((p) => p.userId === winnerUserId);
-      const ticketsHeld = winnerParticipant ? Number(winnerParticipant.lotteryTickets || 1) : 1;
+      // Reset seluruh tiket undian partisipan dan bersihkan cache sebelum mencairkan hadiah
+      for (const p of participants) {
+        p.lotteryTickets = 0;
+        await p.save({ fields: ["lotteryTickets"] });
+        if (typeof cacheManager.invalidateUserSurvival === "function") {
+          await cacheManager.invalidateUserSurvival(p.userId);
+        } else if (typeof cacheManager.del === "function") {
+          await cacheManager.del(`user_survival:${p.userId}`);
+        }
+      }
+
+      await cacheManager.incrementUserSurvival(winnerUserId, {
+        sukamajuCoins: prizeAmount,
+      });
 
       // Catat ke ledger riwayat pemenang (Migration v42)
       try {
@@ -220,14 +272,9 @@ class RecyclingPoolEngine {
           drawnAt: treasury.lastLotteryDrawAt,
         });
       } catch (logErr) {
-        logger.warn(`[RecyclingPool] Gagal mencatat LotteryWinner: ${logErr.message}`);
-      }
-
-      // Reset seluruh tiket undian partisipan dan bersihkan cache
-      for (const p of participants) {
-        p.lotteryTickets = 0;
-        await p.save({ fields: ["lotteryTickets"] });
-        await cacheManager.del(`user_survival:${p.userId}`);
+        logger.warn(
+          `[RecyclingPool] Gagal mencatat LotteryWinner: ${logErr.message}`,
+        );
       }
 
       logger.info(
@@ -242,7 +289,9 @@ class RecyclingPoolEngine {
         totalTickets: rafflePool.length,
       };
     } catch (err) {
-      logger.error(`[RecyclingPool] Gagal mengeksekusi Astral Lottery: ${err.message}`);
+      logger.error(
+        `[RecyclingPool] Gagal mengeksekusi Astral Lottery: ${err.message}`,
+      );
       return { ok: false, error: err.message };
     }
   }
@@ -253,7 +302,7 @@ class RecyclingPoolEngine {
    */
   static async getOverview() {
     const treasury = await this.getTreasury();
-    const activeTickets = await UserSurvival.sum("lotteryTickets") || 0;
+    const activeTickets = (await UserSurvival.sum("lotteryTickets")) || 0;
 
     return {
       lotteryJackpot: Number(treasury.lotteryJackpot || 0),

@@ -545,7 +545,7 @@ function buildChecklist(manifest) {
     { key: "expression", title: "8. Core Character Expressions (17 Emojis)" },
   ];
 
-  let lines = [];
+  const lines = [];
   lines.push("# Naura Hoshino V2 - Discord Custom Emoji Upload Checklist");
   lines.push("");
   lines.push(
@@ -696,7 +696,7 @@ function buildChecklist(manifest) {
 }
 
 function buildTemplate(manifest) {
-  let lines = [];
+  const lines = [];
   lines.push('"use strict";');
   lines.push("");
   lines.push("// Lokasi: src/config/ui/customEmojis.template.js");

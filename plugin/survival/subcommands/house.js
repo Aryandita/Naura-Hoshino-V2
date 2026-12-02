@@ -3,14 +3,13 @@
 /**
  * @module house
  * @description Subcommand /survival house - Manajemen properti dan dekorasi tempat tinggal pemain.
- * 
+ *
  * Fitur Utama:
  * - Property upgrade tiers (jalanan -> mansion)
  * - Decoration placement system
  * - Storage capacity management
  * - Rent/payment system
  */
-
 
 const {
   ActionRowBuilder,
@@ -193,14 +192,19 @@ module.exports = {
           );
         }
 
-        rpgState.active_decorations.push({
-          id: decoItem.id,
-          name: decoItem.name,
-        });
-        survival.rpg_state = rpgState;
-        survival.changed("rpg_state", true);
-        // Rule 1.8: fields eksplisit agar tidak menimpa kolom lain.
-        await survival.save({ fields: ["rpg_state"] });
+        const updatedState = await cacheManager.mutateUserSurvivalJson(
+          user.id,
+          "rpg_state",
+          (cur) => {
+            const base = cur && typeof cur === "object" ? { ...cur } : {};
+            const active = Array.isArray(base.active_decorations)
+              ? [...base.active_decorations]
+              : [];
+            active.push({ id: decoItem.id, name: decoItem.name });
+            return { ...base, active_decorations: active };
+          },
+        );
+        survival.rpg_state = updatedState || rpgState;
 
         return i.followUp(
           ephemeral(
@@ -220,11 +224,19 @@ module.exports = {
         );
       }
 
-      const removed = rpgState.active_decorations.splice(index, 1)[0];
-      survival.rpg_state = rpgState;
-      survival.changed("rpg_state", true);
-      // Rule 1.8: fields eksplisit agar tidak menimpa kolom lain.
-      await survival.save({ fields: ["rpg_state"] });
+      const removed = rpgState.active_decorations[index];
+      const updatedState = await cacheManager.mutateUserSurvivalJson(
+        user.id,
+        "rpg_state",
+        (cur) => {
+          const base = cur && typeof cur === "object" ? { ...cur } : {};
+          const active = Array.isArray(base.active_decorations)
+            ? base.active_decorations.filter((d) => d && d.id !== decoId)
+            : [];
+          return { ...base, active_decorations: active };
+        },
+      );
+      survival.rpg_state = updatedState || rpgState;
 
       return i.followUp(
         ephemeral(

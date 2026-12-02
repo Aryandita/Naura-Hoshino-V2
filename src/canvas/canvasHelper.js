@@ -85,7 +85,7 @@ async function generateMusicProfileImage(user, stats, clientAvatar) {
   const bannerPath =
     ui.getBanner?.("musicProfile") ||
     ui.getBanner?.("nowPlaying") ||
-    "./assets/music/Now Playing Banner.jpeg";
+    "./assets/music/now_playing_banner.jpeg";
   let bgImgLoaded = false;
   if (bannerPath && fs.existsSync(bannerPath)) {
     try {
@@ -534,7 +534,7 @@ async function generateMusicPanelImage(track, currentPos, clientAvatar) {
   const bannerPath =
     ui.getBanner?.("musicNowPlaying") ||
     ui.getBanner?.("nowPlaying") ||
-    "./assets/music/Now Playing Banner.jpeg";
+    "./assets/music/now_playing_banner.jpeg";
   let bgImgLoaded = false;
   if (bannerPath && fs.existsSync(bannerPath)) {
     try {

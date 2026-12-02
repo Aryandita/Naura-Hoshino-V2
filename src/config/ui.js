@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 // ==========================================
 // PUSAT KONFIGURASI TAMPILAN NAURA
@@ -147,14 +147,18 @@ module.exports = {
     if (cached !== undefined) return cached;
 
     // ID Discord baru (customEmojis.js) menang atas peta legacy;
-    // placeholder otomatis jatuh ke fallback Unicode.
+    // nilai belum terkonfigurasi otomatis jatuh ke fallback Unicode.
     const custom = customEmojis.getCustomEmoji(name);
     if (custom && customEmojis.isCustomEmojiConfigured(custom)) {
       emojiCache.set(name, custom);
       return custom;
     }
 
-    const result = this.emojis[name] || null;
+    const result =
+      this.emojis[name] ||
+      customEmojis.fallbackEmojis?.[name] ||
+      customEmojis.unicodeReplacementFallbacks?.[name] ||
+      null;
     emojiCache.set(name, result);
     return result;
   },

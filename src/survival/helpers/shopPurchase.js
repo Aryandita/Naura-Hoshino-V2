@@ -47,12 +47,54 @@ function catalogNameOf(itemId, isCoupon) {
   return entry ? entry.name : itemId;
 }
 
+/** Validasi barang terhadap katalog server dan hitung ulang harga pilihan. */
+function verifyChoice({
+  value,
+  isCoupon,
+  categories,
+  shopKey,
+  gastonOpen,
+  priceOf,
+}) {
+  const choice = decodeChoice(value);
+  if (choice.isCoupon !== isCoupon || typeof priceOf !== "function")
+    return null;
+  const entry = isCoupon
+    ? coupons.getCouponItem(choice.itemId)
+    : stock.findItem(choice.itemId) || stock.propertyById(choice.itemId);
+  const exclusive =
+    entry &&
+    Object.keys(categories).some((category) =>
+      stock
+        .exclusiveStock(shopKey, category)
+        .some((item) => item.id === entry.id),
+    );
+  const available = isCoupon
+    ? Boolean(
+        gastonOpen &&
+        entry &&
+        coupons.CATEGORIES[entry.category] &&
+        Number(entry.couponPrice) > 0,
+      )
+    : Boolean(
+        entry &&
+        ((categories[entry.category] &&
+          entry.price > 0 &&
+          !stock.isExcluded(entry.id)) ||
+          exclusive),
+      );
+  if (!available) return null;
+  const price = isCoupon ? Number(entry.couponPrice) : priceOf(entry);
+  if (!Number.isSafeInteger(price) || price <= 0) return null;
+  return { entry, price, value: encodeChoice(entry.id, price, isCoupon) };
+}
+
 /**
  * Jalankan satu transaksi pembelian.
  * Selalu membaca ulang data terbaru supaya saldo tidak bisa dipakai dua kali
  * lewat dua kolektor yang terbuka bersamaan.
  */
-async function buy({ userId, value, currency }) {
+async function buy({ userId, value, currency, requestId }) {
   const { itemId, price, isCoupon } = decodeChoice(value);
   if (!itemId || !Number.isFinite(price))
     return { ok: false, reason: "invalid" };
@@ -75,16 +117,19 @@ async function buy({ userId, value, currency }) {
     userId,
     amount: price,
     currency: c.field,
+    requestId,
     reason: `shop_buy_${itemId}`,
     action: async () => {
       if (itemId.startsWith("prop_")) {
-        await cacheManager.updateUserSurvival(userId, {
+        const updated = await cacheManager.updateUserSurvival(userId, {
           propertyId: PROPERTY_MAP[itemId] || survival.propertyId,
         });
+        if (!updated) throw new Error("Gagal menyimpan kepemilikan properti");
       } else if (itemId.startsWith("veh_")) {
-        await cacheManager.updateUserSurvival(userId, {
+        const updated = await cacheManager.updateUserSurvival(userId, {
           vehicle: itemId === "veh_motor" ? "motorcycle" : "bicycle",
         });
+        if (!updated) throw new Error("Gagal menyimpan kepemilikan kendaraan");
       } else {
         const couponItem = isCoupon ? coupons.getCouponItem(itemId) : null;
         if (couponItem && couponItem.effect) {
@@ -107,7 +152,26 @@ async function buy({ userId, value, currency }) {
   });
 
   if (!payment.ok) {
-    return { ok: false, reason: "broke", shortage: price - balance };
+    if (payment.reason === "ACTION_UNCONFIRMED")
+      return {
+        ok: false,
+        reason: "transaction_unconfirmed",
+        reference: payment.reference,
+      };
+    if (
+      payment.reason !== "insufficient" &&
+      payment.reason !== "INSUFFICIENT_FUNDS"
+    )
+      return {
+        ok: false,
+        reason: "transaction_unconfirmed",
+        reference: payment.reference,
+      };
+    return {
+      ok: false,
+      reason: "broke",
+      shortage: Math.max(0, price - balance),
+    };
   }
 
   return { ok: true, itemId, itemName, price, isCoupon, effectNote };
@@ -121,6 +185,8 @@ async function storeItem(userId, profile, itemId, itemName) {
     name: itemName,
     amount: 1,
   });
+  if (!stored.ok)
+    throw new Error(`Penyimpanan barang gagal: ${stored.reason || "unknown"}`);
 
   // Objek profile yang dipegang pemanggil ikut disegarkan supaya tampilan tas
   // sesudah pembelian tidak memperlihatkan isi tas yang lama.
@@ -135,6 +201,7 @@ module.exports = {
   couponCategoryOf,
   encodeChoice,
   decodeChoice,
+  verifyChoice,
   catalogNameOf,
   buy,
 };

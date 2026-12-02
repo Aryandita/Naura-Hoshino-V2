@@ -7,6 +7,12 @@
  */
 
 const { logger } = require("../managers/logger");
+const http = require("node:http");
+const https = require("node:https");
+const {
+  parsePublicWebhook,
+  createPublicLookup,
+} = require("../utils/publicWebhook");
 
 const EVENT_TYPES = {
   MEMBER_LEVEL_UP: "member.level_up",
@@ -25,13 +31,8 @@ class WebhookDispatcher {
    * @returns {Promise<boolean>}
    */
   async dispatch(webhookUrl, eventType, payload = {}) {
-    if (
-      !webhookUrl ||
-      typeof webhookUrl !== "string" ||
-      !webhookUrl.startsWith("http")
-    ) {
-      return false;
-    }
+    const url = parsePublicWebhook(webhookUrl);
+    if (!url) return false;
 
     const body = {
       event: eventType,
@@ -41,17 +42,28 @@ class WebhookDispatcher {
     };
 
     try {
-      const res = await fetch(webhookUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": "Naura-Hoshino-WebhookDispatcher/2.1.0",
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(4000),
+      return await new Promise((resolve, reject) => {
+        const transport = url.protocol === "https:" ? https : http;
+        const request = transport.request(
+          url,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "User-Agent": "Naura-Hoshino-WebhookDispatcher/2.1.0",
+            },
+            lookup: createPublicLookup(),
+            agent: false,
+            signal: AbortSignal.timeout(4000),
+          },
+          (response) => {
+            response.resume();
+            resolve(response.statusCode >= 200 && response.statusCode < 300);
+          },
+        );
+        request.on("error", reject);
+        request.end(JSON.stringify(body));
       });
-
-      return res.ok;
     } catch (err) {
       logger.warn(
         `[WebhookDispatcher] Gagal mengirim event '${eventType}' ke webhook: ${err.message}`,

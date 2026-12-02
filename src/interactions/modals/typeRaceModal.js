@@ -55,7 +55,7 @@ module.exports = [
       if (!isWithinTime) {
         const timeoutPayload = buildContainerV2({
           accentColorHex: "#EF4444",
-          title: "⏰ Waktu Pengetikan Habis!",
+          title: `${ui.getEmoji("ui_alarm")} Waktu Pengetikan Habis!`,
           expression: "sad",
           description: [
             `Waktu pengetikanmu adalah **${elapsedSeconds} detik** (melebihi batas maksimal **90 detik**).`,
@@ -96,29 +96,29 @@ module.exports = [
       let expression = "cheers";
 
       if (accuracy < 85) {
-        statusTitle = "⚠️ Akurasi Terlalu Rendah";
+        statusTitle = `${ui.getEmoji("mod_warn")} Akurasi Terlalu Rendah`;
         accentColor = "#F59E0B";
         expression = "warning";
       } else if (isWin) {
-        statusTitle = "🎉 Luar Biasa! Kecepatan Menakjubkan!";
+        statusTitle = `${ui.getEmoji("ui_party")} Luar Biasa! Kecepatan Menakjubkan!`;
         accentColor = "#22C55E";
         expression = "celebrate";
       } else if (isPush) {
-        statusTitle = "🤝 Hasil Imbang";
+        statusTitle = `${ui.getEmoji("eco_trade")} Hasil Imbang`;
         accentColor = "#EAB308";
         expression = "cheers";
       } else if (session.bet > 0) {
-        statusTitle = "💔 Taruhan Tidak Tercapai";
+        statusTitle = `${ui.getEmoji("ui_heart_broken")} Taruhan Tidak Tercapai`;
         accentColor = "#EF4444";
         expression = "sad";
       }
 
       const descriptionLines = [
         `**Statistik Pengetikan:**`,
-        `> ⚡ **Kecepatan (Gross):** \`${wpm}\` WPM`,
-        `> 🎯 **Akurasi:** \`${accuracy}%\``,
-        `> 🚀 **Kecepatan Bersih (Net):** \`${netWPM}\` WPM`,
-        `> ⏱️ **Waktu:** \`${elapsedSeconds}\` detik`,
+        `> ${ui.getEmoji("ai_vip_fast")} **Kecepatan (Gross):** \`${wpm}\` WPM`,
+        `> ${ui.getEmoji("arcade_target")} **Akurasi:** \`${accuracy}%\``,
+        `> ${ui.getEmoji("ui_rocket")} **Kecepatan Bersih (Net):** \`${netWPM}\` WPM`,
+        `> ${ui.getEmoji("ui_stopwatch")} **Waktu:** \`${elapsedSeconds}\` detik`,
         "",
       ];
 
@@ -126,11 +126,11 @@ module.exports = [
         if (payoutReceived > session.bet) {
           const profit = payoutReceived - session.bet;
           descriptionLines.push(
-            `💰 **Hasil Taruhan:** Menang! Mendapatkan **+${payoutReceived.toLocaleString()} ${nsfEmoji}** (Profit: +${profit.toLocaleString()})`,
+            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Menang! Mendapatkan **+${payoutReceived.toLocaleString()} ${nsfEmoji}** (Profit: +${profit.toLocaleString()})`,
           );
         } else if (payoutReceived === session.bet) {
           descriptionLines.push(
-            `💰 **Hasil Taruhan:** Balik modal. Taruhan **${session.bet.toLocaleString()} ${nsfEmoji}** dikembalikan.`,
+            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Balik modal. Taruhan **${session.bet.toLocaleString()} ${nsfEmoji}** dikembalikan.`,
           );
         } else {
           descriptionLines.push(
@@ -139,11 +139,11 @@ module.exports = [
         }
       } else if (payoutReceived > 0) {
         descriptionLines.push(
-          `🎁 **Hadiah NSF:** Kamu mendapatkan **+${payoutReceived.toLocaleString()} ${nsfEmoji}**!`,
+          `${ui.getEmoji("ui_gift")} **Hadiah NSF:** Kamu mendapatkan **+${payoutReceived.toLocaleString()} ${nsfEmoji}**!`,
         );
       } else {
         descriptionLines.push(
-          `💡 *Tips: Capai minimal akurasi 85% untuk membawa pulang hadiah Star Fragments.*`,
+          `${ui.getEmoji("ui_idea")} *Tips: Capai minimal akurasi 85% untuk membawa pulang hadiah Star Fragments.*`,
         );
       }
 

@@ -3,14 +3,13 @@
 /**
  * @module market
  * @description Subcommand /survival market - Player marketplace untuk jual-beli item antar pemain.
- * 
+ *
  * Fitur Utama:
  * - Listing creation dengan price setting
  * - Browse listings dengan filter
  * - Purchase dengan atomic transaction
  * - Cancel listing refund
  */
-
 
 // Pasar Tradisional Desa. Stok dan transaksinya ada di plugin/survival/marketStock.js,
 // berkas ini hanya mengatur percakapan dan tampilannya.
@@ -141,7 +140,10 @@ module.exports = {
       survival.rpg_state?.difficulty || "Normal",
     );
 
-    const bgInfo = survivalUI.getSurvivalBackground("desa", survival.inGameHour || 12);
+    const bgInfo = survivalUI.getSurvivalBackground(
+      "desa",
+      survival.inGameHour || 12,
+    );
     const bannerFiles = bgInfo ? [bgInfo.attachment] : [];
     const bannerName = bgInfo ? bgInfo.attachmentName : undefined;
 
@@ -168,7 +170,11 @@ module.exports = {
           hidden(
             buildErrorContainerV2({
               title: `${e("naura_akward")} Pak Damar menggeleng`,
-              description: `> *"${say(vendor.dialog.broke, { ...vars, kurang })}"*`,
+              description:
+                result.reason === "price_changed" ||
+                result.reason === "invalid_item"
+                  ? "Barang atau harga sudah berubah. Buka kembali katalog untuk melihat pilihan terbaru."
+                  : `> *"${say(vendor.dialog.broke, { ...vars, kurang })}"*`,
               footerText: ui.getFooter("survival"),
             }),
           ),
@@ -213,7 +219,8 @@ module.exports = {
         iconURL: user.displayAvatarURL(),
         expression,
         description,
-        topBannerAttachmentName: withBanner && bannerName ? bannerName : undefined,
+        topBannerAttachmentName:
+          withBanner && bannerName ? bannerName : undefined,
         files: withBanner ? bannerFiles : [],
         buttonsRow: rows,
         footerText: ui.getFooter("survival"),
@@ -461,7 +468,9 @@ module.exports = {
               buildErrorContainerV2({
                 title: `${e("naura_akward")} Belum bisa dijual`,
                 description:
-                  "Barangnya sudah tidak ada di tasmu, atau memang tidak ada yang mau membelinya.",
+                  result.reason === "inventory_unconfirmed"
+                    ? "Status penjualan belum dapat dipastikan. Jangan ulangi transaksi; hubungi pengelola untuk pemeriksaan."
+                    : "Barangnya sudah tidak ada di tasmu, atau memang tidak ada yang mau membelinya.",
                 footerText: ui.getFooter("survival"),
               }),
             ),
@@ -502,7 +511,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (activeCard) {
-        await interaction.editReply(disableContainerV2(activeCard)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(activeCard))
+          .catch(() => {});
       }
     });
   },

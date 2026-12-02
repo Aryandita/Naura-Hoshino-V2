@@ -137,8 +137,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: "#38BDF8",
-        authorName: `${ui.getEmoji("water") || "🌊"} Holographic Deep-Sea Vivarium`,
-        title: `${ui.getEmoji("sparkles") || "✨"} Akuarium Virtual Milik ${user.displayName || user.username}`,
+        authorName: "🌊 Holographic Deep-Sea Vivarium",
+        title: `${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Akuarium Virtual Milik ${user.displayName || user.username}`,
         description: [
           `Selamat datang di akuarium holografis laut dalam milikmu!`,
           ``,
@@ -172,8 +172,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: "#86EFAC",
-        authorName: `${ui.getEmoji("ticket") || "🎟️"} Loket Tiket Vivarium`,
-        title: `${ui.getEmoji("sparkles") || "✨"} Hasil Tiket Pengunjung Masuk Kas!`,
+        authorName: "🎟️ Loket Tiket Vivarium",
+        title: `${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Hasil Tiket Pengunjung Masuk Kas!`,
         description: `Kamu berhasil mengklaim **+${collectRes.revenue.toLocaleString("id-ID")} Sukamaju Koin (SC)** dari hasil kunjungan akuarium selama ${collectRes.hoursPassed} jam terakhir!`,
         footerText: ui.getFooter("survival"),
       });
@@ -206,9 +206,9 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: "#86EFAC",
-        authorName: `${ui.getEmoji("water") || "🌊"} Ekosistem Vivarium Diperbarui`,
-        title: `${ui.getEmoji("celebrate") || "🎉"} Ikan Baru Masuk Akuarium!`,
-        description: `**${depRes.fish.emoji} ${depRes.fish.name}** berhasil ditempatkan di dalam Vivarium! Pendapatan tiket naik menjadi **+${depRes.newHourlyIncome} ${ui.getEmoji("star") || "⭐"}/jam**!`,
+        authorName: "🌊 Ekosistem Vivarium Diperbarui",
+        title: `${ui.getEmoji("celebrate") || `${ui.getEmoji("party") || "🎉"}`} Ikan Baru Masuk Akuarium!`,
+        description: `**${depRes.fish.emoji} ${depRes.fish.name}** berhasil ditempatkan di dalam Vivarium! Pendapatan tiket naik menjadi **+${depRes.newHourlyIncome} ${ui.getEmoji("star") || `${ui.getEmoji("star") || "⭐"}`}/jam**!`,
         footerText: ui.getFooter("survival"),
       });
 
@@ -238,12 +238,12 @@ module.exports = {
             : caught.rarity === "EPIC"
               ? "#C084FC"
               : "#38BDF8",
-        authorName: `${ui.getEmoji("water") || "🌊"} Deep-Sea Cyber-Fishing (${deepRes.zone})`,
-        title: `${ui.getEmoji("celebrate") || "🎉"} Berhasil Menangkap: ${caught.emoji} ${caught.name}!`,
+        authorName: `🌊 Deep-Sea Cyber-Fishing (${deepRes.zone})`,
+        title: `${ui.getEmoji("celebrate") || `${ui.getEmoji("party") || "🎉"}`} Berhasil Menangkap: ${caught.emoji} ${caught.name}!`,
         description: [
           `Kail laut dalammu berhasil mengangkat spesies langka dari kegelapan samudra!`,
           ``,
-          `${ui.getEmoji("star") || "⭐"} **Kelangkaan:** \`${caught.rarity}\``,
+          `${ui.getEmoji("star") || `${ui.getEmoji("star") || "⭐"}`} **Kelangkaan:** \`${caught.rarity}\``,
           `${ui.getEmoji("coin") || "💵"} **Nilai Jual Pasar:** \`${caught.price} Sukamaju Koin (SC)\``,
           `${ui.getEmoji("ticket") || "🎟️"} **Yield Tiket Akuarium:** \`+${caught.ticketYield} SC/jam\``,
           ``,
@@ -279,17 +279,17 @@ module.exports = {
             new ButtonBuilder()
               .setCustomId(`survival_act_shop:${user.id}`)
               .setLabel("Toko Perlengkapan")
-              .setEmoji("🛒")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cart")))
               .setStyle(ButtonStyle.Primary),
             new ButtonBuilder()
               .setCustomId(`survival_act_craft:${user.id}`)
               .setLabel("Buat Pancingan")
-              .setEmoji("🔨")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_forge")))
               .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
               .setCustomId(`survival_act_inventory:${user.id}`)
               .setLabel("Cek Ransel")
-              .setEmoji("🎒")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_backpack")))
               .setStyle(ButtonStyle.Secondary),
           ),
         ],

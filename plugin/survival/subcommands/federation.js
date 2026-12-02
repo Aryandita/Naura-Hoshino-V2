@@ -33,7 +33,7 @@ const survivalUI = require("../../../src/utils/survivalUIHelper");
 
 module.exports = {
   name: "federation",
-  description: "🌐 Hub Federasi Aliansi Klan Lintas-Server & Global Hall of Fame",
+  description: `${ui.getEmoji("naura_lang")} Hub Federasi Aliansi Klan Lintas-Server & Global Hall of Fame`,
 
   /**
    * Handler utama untuk command /survival federation
@@ -56,13 +56,13 @@ module.exports = {
       const lines = hall.map((fed, idx) => {
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "🎖️";
         const memberCount = fed.memberClans?.length || 1;
-        return `${medal} **#${idx + 1} [${fed.tag}] ${fed.name}**\n   ⭐ Prestise: \`${fed.prestige}\` | 🐉 Kemenangan Boss: \`${fed.bossVictories || 0}\` | 🏰 \`${memberCount} Klan Tergabung\``;
+        return `${medal} **#${idx + 1} [${fed.tag}] ${fed.name}**\n   ${ui.getEmoji("ui_star")} Prestise: \`${fed.prestige}\` | 🐉 Kemenangan Boss: \`${fed.bossVictories || 0}\` | ${ui.getEmoji("rpg_castle")} \`${memberCount} Klan Tergabung\``;
       });
 
       const payload = buildContainerV2({
         accentColorHex: "#38BDF8",
         authorName: "GLOBAL CLAN FEDERATION",
-        title: "🏆 Global Hall of Fame: Aliansi Klan Antar-Server",
+        title: `${ui.getEmoji("ui_trophy")} Global Hall of Fame: Aliansi Klan Antar-Server`,
         description: [
           `Papan peringkat kehormatan aliansi klan terbesar di seluruh galaksi Naura Wilds:\n`,
           lines.join("\n\n"),
@@ -117,7 +117,7 @@ module.exports = {
           `Bos kuno antar-dimensi sedang mengancam stabilitas galaksi! Seluruh klan anggota aliansi wajib bersatu mengerahkan kekuatan tempur.\n`,
           `❤️ **Status HP Bos:** \`${boss.hp.toLocaleString("id-ID")} / ${boss.maxHp.toLocaleString("id-ID")}\` (\`${hpPercent}%\`)`,
           `🌀 **Fase Tempur:** \`Fase ${boss.phase}\``,
-          `🏰 **Klan Penantang:** **${userClan.name}**`,
+          `${ui.getEmoji("rpg_castle")} **Klan Penantang:** **${userClan.name}**`,
           `\n*Serangan kolektif akan mendistribusikan hadiah dividen Sukamaju Koin (SC) ke brankas klan anggota saat bos tumbang!*`,
         ].join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("town", user.id)],
@@ -136,13 +136,13 @@ module.exports = {
       const lines = towers.map((t) => {
         const controller = t.controllerFedTag ? `[${t.controllerFedTag}]` : "UNCLAIMED";
         const hpBar = `HP: \`${t.defenseHp.toLocaleString("id-ID")} / ${t.maxHp.toLocaleString("id-ID")}\``;
-        return `🗼 **${t.name}** (${t.zone})\n   👑 Pengontrol: \`${controller}\` | ${hpBar}\n   ${ui.getEmoji("ai_sparkle") || "✨"} Buff Wilayah: *${t.buffDescription}*`;
+        return `🗼 **${t.name}** (${t.zone})\n   ${ui.getEmoji("ui_crown")} Pengontrol: \`${controller}\` | ${hpBar}\n   ${ui.getEmoji("ai_sparkle") || "✨"} Buff Wilayah: *${t.buffDescription}*`;
       });
 
       const payload = buildContainerV2({
         accentColorHex: "#8B5CF6",
         authorName: "CROSS-SERVER FEDERATION WAR",
-        title: `${ui.getEmoji("arcade_duel") || "⚔️"} Menara Relik Kuno & Peta Pengepungan`,
+        title: `${ui.getEmoji("arcade_duel") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} Menara Relik Kuno & Peta Pengepungan`,
         description: [
           `Event mingguan perebutan Menara Relik Kuno antar federasi aliansi galaksi Naura Wilds:\n`,
           lines.join("\n\n"),
@@ -186,8 +186,8 @@ module.exports = {
         accentColorHex: isConquered ? "#10B981" : "#F59E0B",
         authorName: "CROSS-SERVER FEDERATION SIEGE",
         title: isConquered
-          ? `🏆 Menara Ditaklukkan: ${siegeResult.towerName}!`
-          : `💥 Serangan Pengepungan ke ${siegeResult.towerName}`,
+          ? `${ui.getEmoji("ui_trophy")} Menara Ditaklukkan: ${siegeResult.towerName}!`
+          : `${ui.getEmoji("rpg_strike")} Serangan Pengepungan ke ${siegeResult.towerName}`,
         description: isConquered
           ? [
               `Luar biasa! Serangan aliansi berhasil meruntuhkan pertahanan lawan dan merebut kendali penuh **${siegeResult.towerName}**!`,
@@ -264,14 +264,14 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#10B981",
         authorName: "GLOBAL CLAN FEDERATION",
-        title: "🎉 Aliansi Federasi Berhasil Didirikan!",
+        title: `${ui.getEmoji("ui_party")} Aliansi Federasi Berhasil Didirikan!`,
         description: [
           `Selamat kepada Pemimpin **${displayName}** dan Klan **${userClan.name}**!`,
           `Aliansi federasi klan antar-server resmi berdiri di jaringan galaksi Naura Wilds.\n`,
-          `🌐 **Nama Aliansi:** **${fed.name}**`,
+          `${ui.getEmoji("naura_lang")} **Nama Aliansi:** **${fed.name}**`,
           `🏷️ **Tag Aliansi:** \`[${fed.tag}]\``,
           `🆔 **Federation ID:** \`${fed.id}\``,
-          `⭐ **Prestise Awal:** \`${fed.prestige} Poin\``,
+          `${ui.getEmoji("ui_star")} **Prestise Awal:** \`${fed.prestige} Poin\``,
           `\n> *Bagikan Federation ID di atas kepada klan lain agar mereka dapat bergabung via \`/survival federation aksi:join\`!*`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
@@ -332,12 +332,12 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#38BDF8",
         authorName: "GLOBAL CLAN FEDERATION",
-        title: "🤝 Sukses Bergabung ke Aliansi Federasi!",
+        title: `${ui.getEmoji("eco_trade")} Sukses Bergabung ke Aliansi Federasi!`,
         description: [
           `Klan **${userClan.name}** resmi menjadi anggota aliansi **${fed.name}** [${fed.tag}]!`,
           `Kontribusi kekuatan klanmu menambah prestise aliansi sebesar **+50 Poin**.\n`,
-          `👥 **Total Klan Anggota:** \`${fed.memberClans.length} / 10 Klan\``,
-          `⭐ **Total Prestise Aliansi:** \`${fed.prestige} Poin\``,
+          `${ui.getEmoji("npc_group")} **Total Klan Anggota:** \`${fed.memberClans.length} / 10 Klan\``,
+          `${ui.getEmoji("ui_star")} **Total Prestise Aliansi:** \`${fed.prestige} Poin\``,
           `\n> *Ayo bersama-sama tantang Alliance Raid Boss via \`/survival federation aksi:boss\`!*`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
@@ -353,11 +353,11 @@ module.exports = {
     const payload = buildContainerV2({
       accentColorHex: "#6366F1",
       authorName: "GLOBAL CLAN FEDERATION",
-      title: "🌐 Hub Federasi Aliansi Antar-Server",
+      title: `${ui.getEmoji("naura_lang")} Hub Federasi Aliansi Antar-Server`,
       description: [
         `Halo, **${displayName}**! Hub Federasi Aliansi memungkinkan klan-klan dari berbagai server berkolaborasi membentuk aliansi pertahanan dan raid bersama.\n`,
-        `🏰 **Klan Kamu Saat Ini:** **${userClan.name}** (Level ${userClan.level})`,
-        `💰 **Kas Klan:** \`${(userClan.vault || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
+        `${ui.getEmoji("rpg_castle")} **Klan Kamu Saat Ini:** **${userClan.name}** (Level ${userClan.level})`,
+        `${ui.getEmoji("rpg_moneybag")} **Kas Klan:** \`${(userClan.vault || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
         `\n**Pilihan Perintah Aliansi:**`,
         `• \`/survival federation aksi:halloffame\` - Papan peringkat prestise aliansi global.`,
         `• \`/survival federation aksi:boss\` - Status pertempuran Alliance Raid Boss kolektif.`,

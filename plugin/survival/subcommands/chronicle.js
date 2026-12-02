@@ -60,13 +60,13 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: survivalUI.getColor("amber"),
         authorName: "World Event Chronicle",
-        title: `📜 ${narration.title}`,
+        title: `${ui.getEmoji("rpg_scroll")} ${narration.title}`,
         description: [
           `> _${narration.text}_`,
           "",
-          `-# 🎭 Gaya Narasi: **${style.charAt(0).toUpperCase() + style.slice(1)}**`,
-          `-# 📍 Lokasi: **${location}**`,
-          `-# ⚔️ Tipe Event: **${eventType.replace(/_/g, " ").toUpperCase()}**`,
+          `-# ${ui.getEmoji("ui_mask")} Gaya Narasi: **${style.charAt(0).toUpperCase() + style.slice(1)}**`,
+          `-# ${ui.getEmoji("ui_location")} Lokasi: **${location}**`,
+          `-# ${ui.getEmoji("arcade_duel")} Tipe Event: **${eventType.replace(/_/g, " ").toUpperCase()}**`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
       });

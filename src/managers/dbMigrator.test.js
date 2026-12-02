@@ -17,7 +17,36 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { MIGRATIONS, splitStatements } = require("./dbMigrator");
+const {
+  MIGRATIONS,
+  splitStatements,
+  runMigrations,
+  verifyTransferTaxSchema,
+} = require("./dbMigrator");
+
+test("verifikasi migrasi pajak menolak peran PostgreSQL tanpa akses", async () => {
+  const columns = {
+    id: { primaryKey: true },
+    amount: { type: "INTEGER", allowNull: false },
+    createdAt: {},
+    updatedAt: {},
+  };
+  let state = {
+    enabled: true,
+    active: false,
+    has_policy: false,
+    table_access: true,
+    sequence_access: false,
+  };
+  const fake = {
+    options: { dialect: "postgres" },
+    getQueryInterface: () => ({ describeTable: async () => columns }),
+    query: async () => [[state]],
+  };
+  await assert.rejects(verifyTransferTaxSchema(fake), /RLS atau peran/);
+  state = { ...state, sequence_access: true };
+  await verifyTransferTaxSchema(fake);
+});
 
 // ── Keamanan sinkronisasi fallback SQLite ─────────────────────────────────
 //
@@ -70,7 +99,9 @@ function makeSqliteFixture(dir, tables) {
   const db = new DatabaseSync(file);
   for (const [tableName, rows] of Object.entries(tables)) {
     db.exec(`CREATE TABLE ${tableName} (id TEXT PRIMARY KEY, name TEXT)`);
-    const stmt = db.prepare(`INSERT INTO ${tableName} (id, name) VALUES (?, ?)`);
+    const stmt = db.prepare(
+      `INSERT INTO ${tableName} (id, name) VALUES (?, ?)`,
+    );
     for (const r of rows) stmt.run(r.id, r.name);
   }
   db.close();
@@ -100,11 +131,18 @@ test("sinkronisasi fallback tidak pernah menghapus file SQLite", async () => {
 
     // Data benar-benar diteruskan lewat upsert, bukan findOrCreate.
     assert.strictEqual(model.calls.upserted.length, 2, "dua baris harus masuk");
-    assert.strictEqual(model.calls.findOrCreate, 0, "tidak boleh ada findOrCreate");
+    assert.strictEqual(
+      model.calls.findOrCreate,
+      0,
+      "tidak boleh ada findOrCreate",
+    );
 
     // Penulisannya tidak boleh memakai updateOnDuplicate pada kolom waktu
     // dan primary key.
-    assert.ok(model.lastUpdateOnDuplicate, "upsert harus menyertakan updateOnDuplicate");
+    assert.ok(
+      model.lastUpdateOnDuplicate,
+      "upsert harus menyertakan updateOnDuplicate",
+    );
     assert.ok(
       !model.lastUpdateOnDuplicate.includes("id") &&
         !model.lastUpdateOnDuplicate.includes("createdAt") &&
@@ -150,7 +188,9 @@ test("file fallback dipertahankan saat ada tabel yang gagal", async () => {
       models: {
         UserProfile: makeFakeModel("UserProfiles"),
         // Tabel ini sengaja gagal untuk meniru kondisi nyata.
-        UserSurvivals: makeFakeModel("UserSurvivals", { failOn: "UserSurvivals" }),
+        UserSurvivals: makeFakeModel("UserSurvivals", {
+          failOn: "UserSurvivals",
+        }),
       },
     };
 
@@ -290,4 +330,92 @@ test("splitStatements menangani input kosong dan trailing semicolon", () => {
   assert.deepStrictEqual(splitStatements(""), []);
   assert.deepStrictEqual(splitStatements(null), []);
   assert.deepStrictEqual(splitStatements("SELECT 1;"), ["SELECT 1"]);
+});
+
+test("splitStatements mempertahankan blok PostgreSQL v47", () => {
+  const migration = MIGRATIONS.find(
+    (item) => item.id === "v47_rename_currencies_to_slice_of_life",
+  );
+  const statements = splitStatements(migration.pgSql);
+  assert.equal(statements.length, 4);
+  assert.match(statements[3], /^DO \$\$ BEGIN/);
+  assert.match(statements[3], /END \$\$$/);
+  assert.equal((statements[3].match(/END IF;/g) || []).length, 3);
+});
+
+test("migrasi jurnal PostgreSQL membuat tabel dan pengaman dalam satu blok", () => {
+  const migration = MIGRATIONS.find(
+    (item) => item.id === "v51_create_cache_write_journal",
+  );
+  assert.ok(migration);
+  const statements = splitStatements(migration.pgSql);
+  assert.equal(statements.length, 1);
+  assert.match(
+    statements[0],
+    /CREATE TABLE IF NOT EXISTS "cache_write_journal"/,
+  );
+  assert.match(statements[0], /ENABLE ROW LEVEL SECURITY/);
+  assert.match(
+    statements[0],
+    /REVOKE ALL ON TABLE "cache_write_journal" FROM PUBLIC/,
+  );
+  assert.match(
+    statements[0],
+    /CREATE INDEX IF NOT EXISTS "cache_write_journal_pending"/,
+  );
+});
+
+test("migrasi ledger transaksi PostgreSQL menyertakan RLS dalam satu blok", () => {
+  const migration = MIGRATIONS.find(
+    (item) => item.id === "v52_create_business_operations",
+  );
+  assert.ok(migration);
+  const statements = splitStatements(migration.pgSql);
+  assert.equal(statements.length, 1);
+  assert.match(
+    statements[0],
+    /CREATE TABLE IF NOT EXISTS "business_operations"/,
+  );
+  assert.match(statements[0], /ENABLE ROW LEVEL SECURITY/);
+  assert.match(
+    statements[0],
+    /REVOKE ALL ON TABLE "business_operations" FROM PUBLIC/,
+  );
+});
+
+test("runMigrations mengirim blok v47 sebagai satu query sebelum mencatat ledger", async () => {
+  const id = "v47_rename_currencies_to_slice_of_life";
+  const calls = [];
+  const fakeDb = {
+    options: { dialect: "postgres" },
+    async query(sql, options) {
+      calls.push({ sql, options });
+      if (sql.startsWith("SELECT id FROM schema_migrations")) {
+        return [
+          MIGRATIONS.filter((migration) => migration.id !== id).map(
+            (migration) => ({ id: migration.id }),
+          ),
+        ];
+      }
+      return [];
+    },
+  };
+  const result = await runMigrations(fakeDb);
+  assert.deepStrictEqual(result.applied, [id]);
+  const blockIndex = calls.findIndex((call) => call.sql.startsWith("DO $$"));
+  const ledgerIndex = calls.findIndex(
+    (call) => call.options?.replacements?.[0] === id,
+  );
+  assert.ok(blockIndex >= 0 && ledgerIndex > blockIndex);
+  assert.match(calls[blockIndex].sql, /END \$\$$/);
+  assert.equal((calls[blockIndex].sql.match(/END IF;/g) || []).length, 3);
+});
+
+test("splitStatements menangani dollar tag, kutip ganda, dan komentar SQL", () => {
+  const sql =
+    "SELECT 'it''s; fine'; -- ; ignored\nDO $body$ BEGIN PERFORM 'a;b'; END $body$; /* outer; /* inner; */ end; */ SELECT 2;";
+  const statements = splitStatements(sql);
+  assert.equal(statements.length, 3);
+  assert.match(statements[1], /DO \$body\$ BEGIN PERFORM 'a;b'; END \$body\$/);
+  assert.match(statements[2], /SELECT 2$/);
 });

@@ -8,6 +8,7 @@
 const { logger } = require("../managers/logger");
 const redisManager = require("../managers/redisManager");
 const webhookDispatcher = require("./webhookDispatcher");
+const { parsePublicWebhook } = require("../utils/publicWebhook");
 
 // In-memory fallback untuk preferensi webhook bila Redis offline
 const inMemoryWebhooks = new Map();
@@ -23,14 +24,10 @@ class FarmNotificationWebhook {
   async setWebhook(userId, webhookUrl) {
     if (!userId) return { success: false, message: "User ID tidak valid." };
 
-    if (
-      !webhookUrl ||
-      typeof webhookUrl !== "string" ||
-      (!webhookUrl.startsWith("http://") && !webhookUrl.startsWith("https://"))
-    ) {
+    if (!parsePublicWebhook(webhookUrl)) {
       return {
         success: false,
-        message: "URL webhook tidak valid. Pastikan diawali http:// atau https://.",
+        message: "URL webhook tidak valid. Gunakan alamat HTTP(S) publik.",
       };
     }
 
@@ -40,7 +37,9 @@ class FarmNotificationWebhook {
     }
     inMemoryWebhooks.set(userId, webhookUrl);
 
-    logger.info(`[FarmWebhook] Webhook notifikasi disimpan untuk user ${userId}`);
+    logger.info(
+      `[FarmWebhook] Webhook notifikasi disimpan untuk user ${userId}`,
+    );
     return { success: true };
   }
 
@@ -91,6 +90,7 @@ class FarmNotificationWebhook {
     }
 
     const readyCrops = [];
+    const pendingSlotKeys = [];
 
     for (const slot of greenhouseData.slots) {
       if (slot && slot.cropState === "ready") {
@@ -104,6 +104,7 @@ class FarmNotificationWebhook {
             plantedAt: slot.plantedAt,
           });
           inMemoryNotifiedSlots.add(slotKey);
+          pendingSlotKeys.push(slotKey);
         }
       }
     }
@@ -121,13 +122,18 @@ class FarmNotificationWebhook {
       message: `🌾 ${readyCrops.length} tanaman di greenhouse kamu telah matang dan siap dipanen!`,
     };
 
-    const success = await webhookDispatcher.dispatch(
-      webhookUrl,
-      "farm.harvest_ready",
-      payload,
-    );
-
-    return { dispatched: success, readyCount: readyCrops.length };
+    let success = false;
+    try {
+      success = await webhookDispatcher.dispatch(
+        webhookUrl,
+        "farm.harvest_ready",
+        payload,
+      );
+      return { dispatched: success, readyCount: readyCrops.length };
+    } finally {
+      if (!success)
+        pendingSlotKeys.forEach((key) => inMemoryNotifiedSlots.delete(key));
+    }
   }
 }
 

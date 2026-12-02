@@ -63,6 +63,8 @@ function createContext(message, settings) {
   return ctx;
 }
 
+const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+
 /**
  * Merangkai seluruh penangan pesan secara berurutan. Setiap modul
  * mengembalikan true bila pesan sudah selesai ditangani, dan rantai berhenti
@@ -71,6 +73,7 @@ function createContext(message, settings) {
 module.exports = {
   name: "messageCreate",
   async execute(message, client) {
+    if (isPrologueStagingMode()) return;
     if (message.author.bot) return;
     if (client.isShuttingDown) return;
 

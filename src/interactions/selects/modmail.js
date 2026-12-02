@@ -17,7 +17,7 @@ async function openTicketFromMenu(interaction, client) {
   const loadingPayload = buildLoadingContainerV2({
     authorName: "Naura Modmail Assistant",
     title: "Membuka Tiket...",
-    loadingMessage: "Naura sedang mengetuk pintu server... Sabar ya! 🌸",
+    loadingMessage: `Naura sedang mengetuk pintu server... Sabar ya! ${ui.getEmoji("life_sakura")}`,
     footerText: `Sedang menyiapkan untuk ${interaction.user.username}`,
     withBanner: true,
   });

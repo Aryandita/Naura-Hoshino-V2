@@ -353,7 +353,7 @@ module.exports = {
 
       if (!topDecks || topDecks.length === 0) {
         const emptyContainer = buildContainerV2({
-          title: "🏆 Papan Peringkat TCG Ranked Ladder",
+          title: `${ui.getEmoji("ui_trophy")} Papan Peringkat TCG Ranked Ladder`,
           description: `**Divisi Anda:** ${myTier.icon} **${myTier.name}** (\`${myElo} ELO\`)\n\nBelum ada petarung yang bertanding di Ranked Ladder musim ini. Jadilah yang pertama menantang pemain lain lewat \`/card battle\`!`,
           color: 0x93c5fd,
           footerText: ui.getFooter("core"),
@@ -371,7 +371,7 @@ module.exports = {
         const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `\`#${i + 1}\``;
         const winLoss =
           typeof deck.wins === "number" && typeof deck.losses === "number"
-            ? ` | ⚔️ ${deck.wins}W - ${deck.losses}L`
+            ? ` | ${ui.getEmoji("arcade_duel")} ${deck.wins}W - ${deck.losses}L`
             : "";
         leaderboardDesc += `${medal} <@${deck.userId}> : ${tier.icon} **${tier.name}** (\`${elo} ELO\`${winLoss})\n`;
       }
@@ -412,7 +412,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: "#F9A8D4",
-        title: "🎴 3 Kartu Anime Muncul di Chat!",
+        title: `${ui.getEmoji("arcade_hanafuda")} 3 Kartu Anime Muncul di Chat!`,
         description: `Cepat klaim salah satu kartu sebelum pemain lain mengambilnya!\n\n${lines.join("\n")}`,
         footerText: ui.getFooter("core"),
         buttonsRow,
@@ -442,8 +442,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: "#FFD700",
-        title: "✨ Kartu Harian Berhasil Dibuka!",
-        description: `Selamat! Kamu mendapatkan **${card.characterName}** (*${card.seriesName}*)!\n\n🏷️ **Kode:** \`${card.cardCode}\`\n🌟 **Kondisi:** \`${card.quality}\`\n🔢 **Print:** \`#${card.printNumber}\``,
+        title: `${ui.getEmoji("ai_sparkle")} Kartu Harian Berhasil Dibuka!`,
+        description: `Selamat! Kamu mendapatkan **${card.characterName}** (*${card.seriesName}*)!\n\n🏷️ **Kode:** \`${card.cardCode}\`\n${ui.getEmoji("ui_glow_star")} **Kondisi:** \`${card.quality}\`\n${ui.getEmoji("arcade_counting")} **Print:** \`#${card.printNumber}\``,
         footerText: ui.getFooter("core"),
         media: attachment,
       });
@@ -493,7 +493,7 @@ module.exports = {
               synergyNames.length > 0
                 ? synergyNames.join(", ")
                 : "Tidak ada resonansi khusus";
-            deckMetaDesc = `\n\n⭐ **Deck Power:** \`${deckSummary.deckPower}\` | ⚡ **Tim SPD:** \`${deckSummary.teamSpd}\`\n🌌 **Sinergi Elemen:** ${synergyText}`;
+            deckMetaDesc = `\n\n${ui.getEmoji("ui_star")} **Deck Power:** \`${deckSummary.deckPower}\` | ${ui.getEmoji("ai_vip_fast")} **Tim SPD:** \`${deckSummary.teamSpd}\`\n🌌 **Sinergi Elemen:** ${synergyText}`;
           } catch (valErr) {
             return interaction.editReply({
               ...buildErrorContainerV2({
@@ -514,7 +514,7 @@ module.exports = {
 
         const payload = buildContainerV2({
           accentColorHex: "#86EFAC",
-          title: "🃏 Active Battle Deck Diperbarui!",
+          title: `${ui.getEmoji("arcade_card")} Active Battle Deck Diperbarui!`,
           description: `Deck ${validCodes.length}-Kartu Anda berhasil disimpan:\n${cardLines}${deckMetaDesc}`,
           footerText: ui.getFooter("core"),
         });
@@ -536,7 +536,7 @@ module.exports = {
         try {
           const deckSummary = cardBattleService.validateDeck5(deckCards);
           const synergyNames = deckSummary.synergies.map((s) => s.name);
-          synergySummary = `\n⭐ **Deck Power:** \`${deckSummary.deckPower}\` | 🌌 **Sinergi:** ${synergyNames.length > 0 ? synergyNames.join(", ") : "Standar"}`;
+          synergySummary = `\n${ui.getEmoji("ui_star")} **Deck Power:** \`${deckSummary.deckPower}\` | 🌌 **Sinergi:** ${synergyNames.length > 0 ? synergyNames.join(", ") : "Standar"}`;
         } catch (_) {}
       }
 
@@ -545,15 +545,15 @@ module.exports = {
           ? deckCards
               .map(
                 (c, i) =>
-                  `**Slot ${i + 1}:** ${c.characterName} (\`${c.cardCode}\`) - 🌟 ${c.quality} #${c.printNumber}`,
+                  `**Slot ${i + 1}:** ${c.characterName} (\`${c.cardCode}\`) - ${ui.getEmoji("ui_glow_star")} ${c.quality} #${c.printNumber}`,
               )
               .join("\n")
           : "*Deck masih kosong. Gunakan `/card deck card1:.. card2:.. card3:..` untuk mengatur deck.*";
 
       const payload = buildContainerV2({
         accentColorHex: "#C084FC",
-        title: `🎴 Active TCG Deck: ${interaction.user.username}`,
-        description: `🏆 **ELO Rating:** \`${userDeck.eloRating}\` | ⚔️ **W/L:** \`${userDeck.wins}W / ${userDeck.losses}L\`${synergySummary}\n🗼 **Tower Lantai:** \`${userDeck.towerFloor}\` (Rekor: \`${userDeck.highestFloor}\`)\n\n${listText}`,
+        title: `${ui.getEmoji("arcade_hanafuda")} Active TCG Deck: ${interaction.user.username}`,
+        description: `${ui.getEmoji("ui_trophy")} **ELO Rating:** \`${userDeck.eloRating}\` | ${ui.getEmoji("arcade_duel")} **W/L:** \`${userDeck.wins}W / ${userDeck.losses}L\`${synergySummary}\n🗼 **Tower Lantai:** \`${userDeck.towerFloor}\` (Rekor: \`${userDeck.highestFloor}\`)\n\n${listText}`,
         footerText: ui.getFooter("core"),
       });
 
@@ -629,16 +629,16 @@ module.exports = {
       const actionRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`card_battle_atk_${sessionId}`)
-          .setLabel("⚔️ Attack")
+          .setLabel("Attack").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`card_battle_skill_${sessionId}`)
-          .setLabel(`✨ Skill (${p1Card.skill.name})`)
+          .setLabel(`Skill (${p1Card.skill.name})`).setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")))
           .setStyle(ButtonStyle.Success)
           .setDisabled(p1Card.energy < p1Card.skill.energyCost),
         new ButtonBuilder()
           .setCustomId(`card_battle_def_${sessionId}`)
-          .setLabel("🛡️ Guard")
+          .setLabel("Guard").setEmoji(ui.parseEmoji(ui.getEmoji("mod_shield")))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`card_battle_burst_${sessionId}`)
@@ -647,7 +647,7 @@ module.exports = {
           .setDisabled(p1Card.energy < 5),
         new ButtonBuilder()
           .setCustomId(`card_battle_forfeit_${sessionId}`)
-          .setLabel("🏳️ Forfeit")
+          .setLabel("Forfeit").setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
           .setStyle(ButtonStyle.Danger),
       );
 
@@ -804,16 +804,16 @@ module.exports = {
       const actionRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`card_battle_atk_${sessionId}`)
-          .setLabel("⚔️ Attack")
+          .setLabel("Attack").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`card_battle_skill_${sessionId}`)
-          .setLabel(`✨ Skill (${p1Card.skill.name})`)
+          .setLabel(`Skill (${p1Card.skill.name})`).setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")))
           .setStyle(ButtonStyle.Success)
           .setDisabled(p1Card.energy < p1Card.skill.energyCost),
         new ButtonBuilder()
           .setCustomId(`card_battle_def_${sessionId}`)
-          .setLabel("🛡️ Guard")
+          .setLabel("Guard").setEmoji(ui.parseEmoji(ui.getEmoji("mod_shield")))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`card_battle_burst_${sessionId}`)
@@ -822,14 +822,14 @@ module.exports = {
           .setDisabled(p1Card.energy < 5),
         new ButtonBuilder()
           .setCustomId(`card_battle_forfeit_${sessionId}`)
-          .setLabel("🏳️ Forfeit")
+          .setLabel("Forfeit").setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
           .setStyle(ButtonStyle.Danger),
       );
 
       const payload = buildContainerV2({
         accentColorHex: "#F9A8D4",
-        title: `⚔️ Duel Kartu Anime: ${interaction.user.username} vs ${p2User.username}`,
-        description: `Taruhan: **${bet} Star Fragments** 🌟\nGiliran: <@${userId}>${p1SynergyText}\n\nPilih aksi serangan atau pertahanan Anda!`,
+        title: `${ui.getEmoji("arcade_duel")} Duel Kartu Anime: ${interaction.user.username} vs ${p2User.username}`,
+        description: `Taruhan: **${bet} Star Fragments** ${ui.getEmoji("ui_glow_star")}\nGiliran: <@${userId}>${p1SynergyText}\n\nPilih aksi serangan atau pertahanan Anda!`,
         footerText: ui.getFooter("core"),
         media: attachment,
         buttonsRow: actionRow,
@@ -855,7 +855,7 @@ module.exports = {
           user: interaction.user,
           lang: "id",
           actionCmd: "/card daily",
-          ctaLabel: "🎴 Buka Kartu Harian",
+          ctaLabel: `${ui.getEmoji("arcade_hanafuda")} Buka Kartu Harian`,
           ctaCustomId: "card_claim_daily_cta",
         });
 
@@ -873,12 +873,12 @@ module.exports = {
 
       const lines = cards.map(
         (c) =>
-          `• **${c.characterName}** (\`${c.cardCode}\`) - 🌟 \`${c.quality}\` | 🔢 \`#${c.printNumber}\` ${c.dyeColor ? `| 🎨 \`${c.dyeColor}\`` : ""}`,
+          `• **${c.characterName}** (\`${c.cardCode}\`) - ${ui.getEmoji("ui_glow_star")} \`${c.quality}\` | ${ui.getEmoji("arcade_counting")} \`#${c.printNumber}\` ${c.dyeColor ? `| ${ui.getEmoji("ui_palette")} \`${c.dyeColor}\`` : ""}`,
       );
 
       const payload = buildContainerV2({
         accentColorHex: "#FFB6C1",
-        title: `🎴 Koleksi Kartu: ${interaction.user.username}`,
+        title: `${ui.getEmoji("arcade_hanafuda")} Koleksi Kartu: ${interaction.user.username}`,
         description: `Total Kartu: **${cards.length} kartu**\n\n${lines.join("\n")}`,
         footerText: ui.getFooter("core"),
       });
@@ -911,8 +911,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: card.dyeColor || "#FFB6C1",
-        title: `🎴 ${card.characterName} (#${card.printNumber})`,
-        description: `🌟 **Kondisi:** \`${card.quality}\`\n🏷️ **Kode:** \`${card.cardCode}\`\n📺 **Serial:** *${card.seriesName}*\n💰 **Nilai Lebur:** \`${card.burnValue || 100} Star Fragments\``,
+        title: `${ui.getEmoji("arcade_hanafuda")} ${card.characterName} (#${card.printNumber})`,
+        description: `${ui.getEmoji("ui_glow_star")} **Kondisi:** \`${card.quality}\`\n🏷️ **Kode:** \`${card.cardCode}\`\n${ui.getEmoji("media_tv")} **Serial:** *${card.seriesName}*\n${ui.getEmoji("rpg_moneybag")} **Nilai Lebur:** \`${card.burnValue || 100} Star Fragments\``,
         footerText: ui.getFooter("core"),
         media: attachment,
       });
@@ -947,8 +947,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: "#E74C3C",
-        title: "🔥 Kartu Berhasil Dibakar",
-        description: `Kartu **${card.characterName}** (\`${card.cardCode}\`) telah dilebur menjadi **+${rewardFrag} Star Fragments** 🌟`,
+        title: `${ui.getEmoji("ui_fire")} Kartu Berhasil Dibakar`,
+        description: `Kartu **${card.characterName}** (\`${card.cardCode}\`) telah dilebur menjadi **+${rewardFrag} Star Fragments** ${ui.getEmoji("ui_glow_star")}`,
         footerText: ui.getFooter("core"),
       });
 
@@ -978,7 +978,7 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: hex,
-        title: "🎨 Kartu Berhasil Diwarnai!",
+        title: `${ui.getEmoji("ui_palette")} Kartu Berhasil Diwarnai!`,
         description: `Kartu **${card.characterName}** kini memancarkan aura warna \`${hex}\`!`,
         footerText: ui.getFooter("core"),
       });
@@ -1071,11 +1071,11 @@ module.exports = {
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`card_trade_accept_${tradeId}`)
-          .setLabel("🤝 Terima Barter")
+          .setLabel("Terima Barter").setEmoji(ui.parseEmoji(ui.getEmoji("eco_trade")))
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`card_trade_decline_${tradeId}`)
-          .setLabel("❌ Tolak")
+          .setLabel("Tolak").setEmoji(ui.parseEmoji(ui.getEmoji("ui_cross")))
           .setStyle(ButtonStyle.Secondary),
       );
 
@@ -1095,7 +1095,7 @@ module.exports = {
         accentColorHex: "#38BDF8",
         authorName: "🎴 Live P2P Card Barter",
         title: "Tawaran Barter Kartu Diajukan!",
-        description: `${timeline.timeline}\n*${timeline.message}*\n\n<@${userId}> mengajak <@${targetUser.id}> untuk melakukan pertukaran kartu:\n\n**Tawaran dari <@${userId}>:**\n- 🎴 **${myCard.characterName}** (\`${myCard.cardCode}\` - *${myCard.rarity}*)${starFragOffer > 0 ? `\n- ⭐ **+${starFragOffer.toLocaleString()} Star Fragments**` : ""}\n\n**Permintaan Kartu:**\n- ${targetCard ? `🎴 **${targetCard.characterName}** (\`${targetCard.cardCode}\` - *${targetCard.rarity}*)` : "*Bebas / Tanpa Kartu Tukar*"}\n\n<@${targetUser.id}>, silakan tekan tombol di bawah untuk menyetujui transaksi barter ini (berlaku 2 menit).`,
+        description: `${timeline.timeline}\n*${timeline.message}*\n\n<@${userId}> mengajak <@${targetUser.id}> untuk melakukan pertukaran kartu:\n\n**Tawaran dari <@${userId}>:**\n- ${ui.getEmoji("arcade_hanafuda")} **${myCard.characterName}** (\`${myCard.cardCode}\` - *${myCard.rarity}*)${starFragOffer > 0 ? `\n- ${ui.getEmoji("ui_star")} **+${starFragOffer.toLocaleString()} Star Fragments**` : ""}\n\n**Permintaan Kartu:**\n- ${targetCard ? `${ui.getEmoji("arcade_hanafuda")} **${targetCard.characterName}** (\`${targetCard.cardCode}\` - *${targetCard.rarity}*)` : "*Bebas / Tanpa Kartu Tukar*"}\n\n<@${targetUser.id}>, silakan tekan tombol di bawah untuk menyetujui transaksi barter ini (berlaku 2 menit).`,
         footerText: ui.getFooter("core"),
         buttonsRow,
       });
@@ -1140,16 +1140,16 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#A855F7",
         authorName: "⚡ Card Awakening & Fusion",
-        title: "✨ Kartu Berhasil Dibangkitkan!",
+        title: `${ui.getEmoji("ai_sparkle")} Kartu Berhasil Dibangkitkan!`,
         description: [
-          `Selamat! Kartu **${result.card.characterName}** telah berhasil mencapai status **AWAKENED ⚡**!`,
+          `Selamat! Kartu **${result.card.characterName}** telah berhasil mencapai status **AWAKENED ${ui.getEmoji("ai_vip_fast")}**!`,
           ``,
           `🏷️ **Kode Kartu:** \`${result.card.cardCode}\``,
-          `⭐ **Tingkat Kelangkaan:** \`${result.card.rarity}\``,
-          `✨ **Awakening Level:** \`Tier ${result.card.awakeningLevel}\``,
-          `🔥 **Nilai Jual (Burn):** \`${result.card.burnValue} ⭐\``,
+          `${ui.getEmoji("ui_star")} **Tingkat Kelangkaan:** \`${result.card.rarity}\``,
+          `${ui.getEmoji("ai_sparkle")} **Awakening Level:** \`Tier ${result.card.awakeningLevel}\``,
+          `${ui.getEmoji("ui_fire")} **Nilai Jual (Burn):** \`${result.card.burnValue} ${ui.getEmoji("ui_star")}\``,
           ``,
-          `-# 🎴 Dua kartu bahan telah dikorbankan untuk memperkuat kartu utama ini!`,
+          `-# ${ui.getEmoji("arcade_hanafuda")} Dua kartu bahan telah dikorbankan untuk memperkuat kartu utama ini!`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -1167,7 +1167,7 @@ module.exports = {
         if (result.reason === "CARD_NOT_FOUND")
           msg = `Kartu dengan kode \`${code}\` tidak ditemukan di koleksimu!`;
         if (result.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments tidak cukup (Biaya: 100 ⭐)!`;
+          msg = `Saldo Star Fragments tidak cukup (Biaya: 100 ${ui.getEmoji("ui_star")})!`;
 
         return interaction.editReply({
           ...buildErrorContainerV2({
@@ -1186,14 +1186,14 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#F9A8D4",
         authorName: "✍️ Digital Card Inscription",
-        title: "✨ Ukiran Kartu Berhasil!",
+        title: `${ui.getEmoji("ai_sparkle")} Ukiran Kartu Berhasil!`,
         description: [
           `Pesan digital telah diukir permanen pada kartu **${result.card.characterName}** (\`${result.card.cardCode}\`)!`,
           ``,
-          `💬 **Ukiran Pesan:** *"${result.inscription}"*`,
-          `👤 **Pencetak Asli:** <@${userId}>`,
+          `${ui.getEmoji("npc_talk")} **Ukiran Pesan:** *"${result.inscription}"*`,
+          `${ui.getEmoji("ui_user")} **Pencetak Asli:** <@${userId}>`,
           ``,
-          `-# 💡 *Ukiran pesan dan tanda tangan ini akan tetap tersimpan saat kartu dibarter via \`/card trade\`!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Ukiran pesan dan tanda tangan ini akan tetap tersimpan saat kartu dibarter via \`/card trade\`!*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -1234,15 +1234,15 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#FFD700",
         authorName: "⚡ Celestial Card Fusion & Awakening",
-        title: `✨ Wujud Mythic Awakened Terbuka: ${result.card.characterName}!`,
+        title: `${ui.getEmoji("ai_sparkle")} Wujud Mythic Awakened Terbuka: ${result.card.characterName}!`,
         description: [
           `Selamat, <@${userId}>! Tiga kartu berhasil disatukan dalam fusi kosmik bintang.`,
           ``,
-          `🎴 **Kartu Utama:** **${result.card.characterName}** (\`${result.card.cardCode}\`)`,
-          `⭐ **Tier Baru:** \`${result.card.rarity}\` (Awakening Level: +${result.card.awakeningLevel})`,
-          `💎 **Kekuatan Nilai:** Nilai Star Fragments berlipat ganda!`,
+          `${ui.getEmoji("arcade_hanafuda")} **Kartu Utama:** **${result.card.characterName}** (\`${result.card.cardCode}\`)`,
+          `${ui.getEmoji("ui_star")} **Tier Baru:** \`${result.card.rarity}\` (Awakening Level: +${result.card.awakeningLevel})`,
+          `${ui.getEmoji("naura_shard")} **Kekuatan Nilai:** Nilai Star Fragments berlipat ganda!`,
           ``,
-          `-# 💡 *Kartu ini kini memancarkan aura neon keemasan dan siap mendominasi TCG Tower & Battle!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Kartu ini kini memancarkan aura neon keemasan dan siap mendominasi TCG Tower & Battle!*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });
@@ -1261,7 +1261,7 @@ module.exports = {
         if (result.reason === "CARD_NOT_FOUND")
           msg = `Kartu dengan kode \`${code}\` tidak ditemukan di koleksimu!`;
         if (result.reason === "INSUFFICIENT_FUNDS")
-          msg = "Saldo Star Fragments tidak cukup (Biaya: 150 ⭐)!";
+          msg = `Saldo Star Fragments tidak cukup (Biaya: 150 ${ui.getEmoji("ui_star")})!`;
 
         return interaction.editReply({
           ...buildErrorContainerV2({
@@ -1278,22 +1278,22 @@ module.exports = {
       });
 
       const styleNames = {
-        solar_flare: "☀️ Solar Flare Gold",
-        cyber_matrix: "⚡ Cyber Matrix Emerald",
-        prismatic: "🔮 Prismatic Violet",
+        solar_flare: `${ui.getEmoji("weather_sun")} Solar Flare Gold`,
+        cyber_matrix: `${ui.getEmoji("ai_vip_fast")} Cyber Matrix Emerald`,
+        prismatic: `${ui.getEmoji("naura_core")} Prismatic Violet`,
       };
 
       const payload = buildContainerV2({
         accentColorHex: "#06B6D4",
         authorName: "🎨 Holographic Frame Alchemist",
-        title: "✨ Penempaan Bingkai Holografik Berhasil!",
+        title: `${ui.getEmoji("ai_sparkle")} Penempaan Bingkai Holografik Berhasil!`,
         description: [
           `Bingkai kartu **${result.card.characterName}** (\`${result.card.cardCode}\`) berhasil ditempa ulang!`,
           ``,
-          `🎨 **Gaya Bingkai:** **${styleNames[style] || style}**`,
-          `⭐ **Biaya:** \`150 Star Fragments\``,
+          `${ui.getEmoji("ui_palette")} **Gaya Bingkai:** **${styleNames[style] || style}**`,
+          `${ui.getEmoji("ui_star")} **Biaya:** \`150 Star Fragments\``,
           ``,
-          `-# 💡 *Bingkai holografik ini akan bersinar menyala saat kartu dipamerkan di \`/card view\` atau dipasang di \`/room view\`!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Bingkai holografik ini akan bersinar menyala saat kartu dipamerkan di \`/card view\` atau dipasang di \`/room view\`!*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
       });

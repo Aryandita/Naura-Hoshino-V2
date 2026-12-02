@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -41,12 +41,11 @@
 
       /* DJ Deck Card */
       .dj-deck-card {
-        background: radial-gradient(circle at 50% 20%, rgba(244, 114, 182, 0.1), transparent 70%),
-                    linear-gradient(180deg, #12182e 0%, #080c16 100%);
+        background: var(--bg-layer);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-2xl);
         padding: 28px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 16px 40px rgba(28, 22, 32, 0.14);
       }
 
       .turntables-row {
@@ -123,6 +122,15 @@
           grid-template-columns: repeat(2, 1fr) !important;
         }
       }
+      @media (max-width: 480px) {
+        .dj-deck-card,
+        .lobby-card {
+          padding: 18px;
+        }
+        .turntables-row {
+          grid-template-columns: 1fr;
+        }
+      }
 
       /* Mixer Controls */
       .mixer-board {
@@ -150,7 +158,7 @@
 
       /* Multi-user Lobby */
       .lobby-card {
-        background: linear-gradient(180deg, rgba(20, 26, 46, 0.7) 0%, rgba(10, 14, 26, 0.85) 100%);
+        background: var(--bg-layer);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-xl);
         padding: 24px;
@@ -262,10 +270,6 @@
               <span class="nav-icon"><i class="fa-solid fa-map"></i></span>
               <span>Survival Map</span>
             </a>
-            <a href="/activity" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gamepad"></i></span>
-              <span>Activity Hub</span>
-            </a>
           </div>
 
           <!-- Configuration -->
@@ -349,7 +353,7 @@
                   <div class="turntable spinning" id="deckA">
                     <div class="vinyl-center">DECK A</div>
                   </div>
-                  <div style="font-family:var(--font-heading);font-weight:700;font-size:14px;color:#fff;margin-top:12px;" id="deckATrackTitle">
+                  <div style="font-family:var(--font-heading);font-weight:700;font-size:14px;color:var(--text-primary);margin-top:12px;" id="deckATrackTitle">
                     Stay with Me - Miki M.
                   </div>
                   <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">BPM: 106 · Playing</div>
@@ -367,9 +371,9 @@
                 <!-- Deck B -->
                 <div class="turntable-deck">
                   <div class="turntable" id="deckB">
-                    <div class="vinyl-center" style="background:var(--accent-cyan);">DECK B</div>
+                    <div class="vinyl-center" style="background:var(--accent-cyan);color:#ffffff;">DECK B</div>
                   </div>
-                  <div style="font-family:var(--font-heading);font-weight:700;font-size:14px;color:#fff;margin-top:12px;">
+                  <div style="font-family:var(--font-heading);font-weight:700;font-size:14px;color:var(--text-primary);margin-top:12px;">
                     Sparkle - RADWIMPS
                   </div>
                   <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">BPM: 124 · Ready</div>
@@ -406,32 +410,32 @@
 
             <!-- Right: Listener Lobby & Queue -->
             <div class="lobby-card animate-in delay-2">
-              <div style="font-family:var(--font-heading);font-size:16px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+              <div style="font-family:var(--font-heading);font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
                 <i class="fa-solid fa-users" style="color:var(--primary);"></i> Ruang Pendengar
               </div>
 
               <div class="listener-row">
                 <img src="/assets/core/avatar.png" class="listener-avatar" alt="DJ" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23f472b6%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>N</text></svg>'" />
                 <div style="flex:1;">
-                  <div style="font-size:12px;font-weight:600;color:#fff;">Naura Hoshino</div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-primary);">Naura Hoshino</div>
                   <div style="font-size:10px;color:var(--accent-cyan);">HOST DJ</div>
                 </div>
                 <span style="font-size:12px;">🎧</span>
               </div>
 
               <div class="listener-row">
-                <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;">A</div>
+                <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:var(--on-primary, #ffffff);font-weight:700;font-size:13px;">A</div>
                 <div style="flex:1;">
-                  <div style="font-size:12px;font-weight:600;color:#fff;">Admin</div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-primary);">Admin</div>
                   <div style="font-size:10px;color:var(--accent-green);">ADMINISTRATOR</div>
                 </div>
                 <span style="font-size:12px;">🎵</span>
               </div>
 
               <div class="listener-row">
-                <div style="width:32px;height:32px;border-radius:50%;background:#a855f7;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;">M</div>
+                <div style="width:32px;height:32px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:700;font-size:13px;">M</div>
                 <div style="flex:1;">
-                  <div style="font-size:12px;font-weight:600;color:#fff;">Member Server</div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-primary);">Member Server</div>
                   <div style="font-size:10px;color:var(--text-muted);">PENDENGAR</div>
                 </div>
                 <span style="font-size:12px;">☕</span>
@@ -460,9 +464,9 @@
       </div>
     </nav>
 
-    <script src="/src/js/sharedNav.js"></script>
     <script>
       let audioCtx = null;
+      const safeJamHtml = (v) => typeof window.escapeHtml === 'function' ? window.escapeHtml(v) : String(v ?? '');
       function playTone(freq, type = 'sine', duration = 0.1, vol = 0.2) {
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -496,7 +500,6 @@
       document.getElementById('btnVoteSkip').addEventListener('click', () => {
         votes++;
         if (votes >= 3) {
-          alert('Vote skip berhasil! Mengalihkan ke lagu berikutnya.');
           votes = 0;
         }
         document.getElementById('btnVoteSkip').innerHTML = `<i class="fa-solid fa-forward"></i> Vote Skip (${votes}/3)`;
@@ -519,7 +522,7 @@
                 queueEl.innerHTML = json.queue.slice(0, 3).map((t, idx) => {
                   const mins = Math.floor((t.duration || 180000) / 60000);
                   const secs = String(Math.floor(((t.duration || 180000) % 60000) / 1000)).padStart(2, '0');
-                  return `${idx + 1}. ${t.title} - ${t.author} (${mins}:${secs})`;
+                  return `${idx + 1}. ${safeJamHtml(t.title)} - ${safeJamHtml(t.author)} (${mins}:${secs})`;
                 }).join('<br>');
               }
             }

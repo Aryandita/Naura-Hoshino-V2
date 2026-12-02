@@ -1084,7 +1084,7 @@ const ADISHA_REGIONS = {
           },
           {
             id: "raden_bram",
-            name: "Raden Bram",
+            name: "Bram",
             role: "Ksatria Alam",
             avatar: "🏹",
           },

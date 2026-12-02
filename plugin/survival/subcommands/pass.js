@@ -85,12 +85,12 @@ module.exports = {
       const progressBar = `\`${passBar.rawBar}\` **${progress.progressPercent}%**`;
 
       const descLines = [
-        `🏆 **Status Season Pass:** **Tier ${progress.tier} / ${seasonPassEngine.MAX_PASS_TIER}**`,
+        `${ui.getEmoji("ui_trophy")} **Status Season Pass:** **Tier ${progress.tier} / ${seasonPassEngine.MAX_PASS_TIER}**`,
         progressBar,
         `${ui.getEmoji("ai_sparkle") || "✨"} **Season XP:** \`${progress.currentTierXp} / ${progress.xpNeeded} XP\``,
-        `⭐ **Status Star Pass:** ${hasPremiumPass ? "`🌟 AKTIF (PREMIUM)`" : "`🔒 TERKUNCI (GRATIS)`"}`,
+        `${ui.getEmoji("ui_star")} **Status Star Pass:** ${hasPremiumPass ? `\`${ui.getEmoji("ui_glow_star")} AKTIF (PREMIUM)\`` : `\`${ui.getEmoji("mod_lock")} TERKUNCI (GRATIS)\``}`,
         "",
-        `🎁 **Hadiah Tier ${progress.tier} Saat Ini:**`,
+        `${ui.getEmoji("ui_gift")} **Hadiah Tier ${progress.tier} Saat Ini:**`,
         `• **Jalur Gratis:** ${rewards.free.map((r) => r.label).join(", ")}`,
         `• **Jalur Star Pass:** ${rewards.premium.map((r) => r.label).join(", ")}`,
       ];
@@ -104,19 +104,19 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId("btn_pass_claim_free")
           .setLabel(`Klaim Gratis (T${progress.tier})`)
-          .setEmoji("🎁")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gift")))
           .setStyle(ButtonStyle.Success)
           .setDisabled(claimedTiers.includes(`free_${progress.tier}`)),
         new ButtonBuilder()
           .setCustomId("btn_pass_claim_prem")
           .setLabel(`Klaim Star Pass (T${progress.tier})`)
-          .setEmoji("⭐")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_star")))
           .setStyle(ButtonStyle.Primary)
           .setDisabled(!hasPremiumPass || claimedTiers.includes(`premium_${progress.tier}`)),
         new ButtonBuilder()
           .setCustomId("btn_pass_preview")
           .setLabel("Preview Manfaat")
-          .setEmoji(ui.getEmoji("ai_sparkle") || "✨")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle") || "✨"))
           .setStyle(ButtonStyle.Secondary),
       );
 
@@ -125,7 +125,7 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId("btn_pass_buy_prem")
             .setLabel(`Buka Star Pass (${STAR_PASS_COST_COUPONS} Kupon)`)
-            .setEmoji(ui.getEmoji("naura_shard") || "💎")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("naura_shard") || "💎"))
             .setStyle(ButtonStyle.Primary),
         );
       }
@@ -174,7 +174,7 @@ module.exports = {
         });
 
         if (!claimResult.ok) {
-          return i.reply({ content: `❌ ${claimResult.error}`, flags: MessageFlags.Ephemeral });
+          return i.reply({ content: `${ui.getEmoji("ui_cross")} ${claimResult.error}`, flags: MessageFlags.Ephemeral });
         }
 
         const mutRes = await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
@@ -183,7 +183,7 @@ module.exports = {
           return s;
         });
         if (!mutRes?.ok) {
-          return i.reply({ content: "❌ Gagal menyimpan klaim tier.", flags: MessageFlags.Ephemeral });
+          return i.reply({ content: `${ui.getEmoji("ui_cross")} Gagal menyimpan klaim tier.`, flags: MessageFlags.Ephemeral });
         }
 
         let totalFrag = 0;
@@ -194,7 +194,7 @@ module.exports = {
           await cacheManager.incrementUserSurvival(user.id, "starFragments", totalFrag);
         }
 
-        return i.update(buildPayload(`🎉 **Sukses!** Kamu berhasil mengklaim hadiah gratis Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`));
+        return i.update(buildPayload(`${ui.getEmoji("ui_party")} **Sukses!** Kamu berhasil mengklaim hadiah gratis Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`));
       }
 
       if (i.customId === "btn_pass_claim_prem") {
@@ -207,7 +207,7 @@ module.exports = {
         });
 
         if (!claimResult.ok) {
-          return i.reply({ content: `❌ ${claimResult.error}`, flags: MessageFlags.Ephemeral });
+          return i.reply({ content: `${ui.getEmoji("ui_cross")} ${claimResult.error}`, flags: MessageFlags.Ephemeral });
         }
 
         const mutRes = await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
@@ -216,7 +216,7 @@ module.exports = {
           return s;
         });
         if (!mutRes?.ok) {
-          return i.reply({ content: "❌ Gagal menyimpan klaim Star Pass.", flags: MessageFlags.Ephemeral });
+          return i.reply({ content: `${ui.getEmoji("ui_cross")} Gagal menyimpan klaim Star Pass.`, flags: MessageFlags.Ephemeral });
         }
 
         let totalFrag = 0;
@@ -229,7 +229,7 @@ module.exports = {
         if (totalFrag > 0) await cacheManager.incrementUserSurvival(user.id, "starFragments", totalFrag);
         if (totalCpn > 0) await cacheManager.incrementUserSurvival(user.id, "coupons", totalCpn);
 
-        return i.update(buildPayload(`⭐ **Sukses!** Kamu berhasil mengklaim hadiah Star Pass Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`));
+        return i.update(buildPayload(`${ui.getEmoji("ui_star")} **Sukses!** Kamu berhasil mengklaim hadiah Star Pass Tier ${progress.tier}: ${claimResult.rewards.map((r) => r.label).join(", ")}!`));
       }
 
       if (i.customId === "btn_pass_preview") {
@@ -237,7 +237,11 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId("btn_pass_back")
             .setLabel("Kembali ke Season Pass")
-            .setEmoji("↩️")
+            .setEmoji(
+              ui.parseEmoji(
+                ui.getEmoji("nav_prev") || ui.getEmoji("ui_home") || "↩️",
+              ),
+            )
             .setStyle(ButtonStyle.Secondary),
         );
         if (!freshPrem) {
@@ -245,7 +249,7 @@ module.exports = {
             new ButtonBuilder()
               .setCustomId("btn_pass_buy_prem")
               .setLabel(`Buka Star Pass (${STAR_PASS_COST_COUPONS} Kupon)`)
-              .setEmoji(ui.getEmoji("naura_shard") || "💎")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("naura_shard") || "💎"))
               .setStyle(ButtonStyle.Primary),
           );
         }
@@ -264,7 +268,7 @@ module.exports = {
       if (i.customId === "btn_pass_buy_prem") {
         if ((freshSurvival.coupons || 0) < STAR_PASS_COST_COUPONS) {
           return i.reply({
-            content: `❌ Voucher Beasiswa (VB) kamu tidak cukup. Membutuhkan ${STAR_PASS_COST_COUPONS} VB (kamu memiliki ${freshSurvival.coupons || 0} VB).`,
+            content: `${ui.getEmoji("ui_cross")} Voucher Beasiswa (VB) kamu tidak cukup. Membutuhkan ${STAR_PASS_COST_COUPONS} VB (kamu memiliki ${freshSurvival.coupons || 0} VB).`,
             flags: MessageFlags.Ephemeral,
           });
         }
@@ -272,7 +276,7 @@ module.exports = {
         const debitRes = await cacheManager.debitUserSurvival(user.id, "coupons", STAR_PASS_COST_COUPONS);
         if (!debitRes?.ok) {
           return i.reply({
-            content: "❌ Gagal memotong Voucher Beasiswa (VB). Saldo tidak mencukupi.",
+            content: `${ui.getEmoji("ui_cross")} Gagal memotong Voucher Beasiswa (VB). Saldo tidak mencukupi.`,
             flags: MessageFlags.Ephemeral,
           });
         }

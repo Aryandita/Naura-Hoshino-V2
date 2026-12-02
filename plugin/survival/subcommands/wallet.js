@@ -64,7 +64,7 @@ module.exports = {
     const quote = await currencyHelper.getDynamicRateAndFee(scBal);
 
     // Evaluasi status subsidi pemula (Level 1 s.d. 10)
-    let noviceStatus = "❌ Tidak Memenuhi Syarat (Khusus Level 1 - 10)";
+    let noviceStatus = `${ui.getEmoji("ui_cross")} Tidak Memenuhi Syarat (Khusus Level 1 - 10)`;
     let canClaimNovice = false;
     if (playerLevel <= 10) {
       const now = new Date();
@@ -77,9 +77,9 @@ module.exports = {
           last.getUTCDate() === now.getUTCDate();
       }
       if (alreadyClaimed) {
-        noviceStatus = "✅ Sudah Diklaim Hari Ini (Kembali besok jam 00:00 UTC)";
+        noviceStatus = `${ui.getEmoji("ui_check")} Sudah Diklaim Hari Ini (Kembali besok jam 00:00 UTC)`;
       } else {
-        noviceStatus = "🎁 **Tersedia untuk Diklaim!** (Bantuan 150 SC)";
+        noviceStatus = `${ui.getEmoji("ui_gift")} **Tersedia untuk Diklaim!** (Bantuan 150 SC)`;
         canClaimNovice = true;
       }
     }
@@ -107,10 +107,10 @@ module.exports = {
         `> ${eMp} **Medali Permainan (MP):** \`${n(mpBal)}\` *(Arcade & Minigame)*`,
         "",
         `**Status Fasilitas Komunitas & Undian:**`,
-        `> 🎟️ **Tiket Astral Lottery Anda:** \`${n(tickets)}\` Tiket Aktif`,
-        `> 🏆 **Jackpot Undian Mingguan:** \`${n(treasury.lotteryJackpot)}\` SC`,
+        `> ${ui.getEmoji("rpg_ticket_vip")} **Tiket Astral Lottery Anda:** \`${n(tickets)}\` Tiket Aktif`,
+        `> ${ui.getEmoji("ui_trophy")} **Jackpot Undian Mingguan:** \`${n(treasury.lotteryJackpot)}\` SC`,
         `> 🔰 **Subsidi Petualang Pemula:** ${currentNoviceStatus}`,
-        `> 📊 **Kurs Central Bank:** 1 PD = \`${n(quote.rate)}\` SC *(Pajak Admin: ${quote.feePercent * 100}%)*`,
+        `> ${ui.getEmoji("ui_poll")} **Kurs Central Bank:** 1 PD = \`${n(quote.rate)}\` SC *(Pajak Admin: ${quote.feePercent * 100}%)*`,
       ].join("\n");
 
       const row = new ActionRowBuilder().addComponents(
@@ -119,12 +119,12 @@ module.exports = {
           .setLabel(isNoviceClaimable ? "Klaim Subsidi Pemula" : "Subsidi Telah Diklaim")
           .setStyle(ButtonStyle.Success)
           .setDisabled(!isNoviceClaimable)
-          .setEmoji("🔰"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("tier_uncommon")) || { name: "🔰" }),
         new ButtonBuilder()
           .setCustomId("wallet_lottery_info")
           .setLabel("Info Undian Astral")
           .setStyle(ButtonStyle.Primary)
-          .setEmoji("🎟️"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_ticket_vip"))),
       );
 
       return buildContainerV2({
@@ -154,25 +154,25 @@ module.exports = {
         if (res.ok) {
           currentSc += res.amount;
           isNoviceClaimable = false;
-          currentNoviceStatus = "✅ Sudah Diklaim Hari Ini (Kembali besok jam 00:00 UTC)";
+          currentNoviceStatus = `${ui.getEmoji("ui_check")} Sudah Diklaim Hari Ini (Kembali besok jam 00:00 UTC)`;
 
           const updatedPayload = buildWalletPayload();
           await interaction.editReply(updatedPayload).catch(() => {});
 
           await i.followUp({
-            content: `🎉 **Berhasil!** Kamu telah menerima subsidi harian sebesar **${n(res.amount)} SC** dari Dana Bantuan Petualang Pemula!`,
+            content: `${ui.getEmoji("ui_party")} **Berhasil!** Kamu telah menerima subsidi harian sebesar **${n(res.amount)} SC** dari Dana Bantuan Petualang Pemula!`,
             flags: MessageFlags.Ephemeral,
           }).catch(() => {});
         } else {
           await i.followUp({
-            content: `❌ Gagal mengklaim subsidi: ${res.reason}`,
+            content: `${ui.getEmoji("ui_cross")} Gagal mengklaim subsidi: ${res.reason}`,
             flags: MessageFlags.Ephemeral,
           }).catch(() => {});
         }
       } else if (i.customId === "wallet_lottery_info") {
         await i.reply({
           content: [
-            `🎟️ **Informasi Astral Lottery Mingguan:**`,
+            `${ui.getEmoji("rpg_ticket_vip")} **Informasi Astral Lottery Mingguan:**`,
             `• **Total Jackpot Saat Ini:** \`${n(treasury.lotteryJackpot)}\` SC`,
             `• **Tiket Anda:** \`${n(tickets)}\` Tiket Aktif`,
             `• **Jadwal Pengundian:** Setiap hari Minggu pukul 20:00 WIB`,

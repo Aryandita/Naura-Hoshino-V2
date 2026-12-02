@@ -49,7 +49,7 @@ module.exports = [
         description: [
           `❓ **Pertanyaan:** *"${question}"*`,
           "",
-          `🔮 **Jawaban Naura:** **${randomAnswer}**`,
+          `${ui.getEmoji("naura_core")} **Jawaban Naura:** **${randomAnswer}**`,
         ].join("\n"),
         accentColorHex: "#9B59B6",
         lang: interaction.localeLang,
@@ -67,19 +67,19 @@ module.exports = [
       const percentage = Math.floor(Math.random() * 101);
 
       let comment = "Hmm... butuh perjuangan ekstra nih!";
-      if (percentage >= 80) comment = "Wah! Pasangan serasi yang ditakdirkan bersama! 💖";
-      else if (percentage >= 50) comment = "Cocok kok! Ada chemistry manis di antara kalian~ ✨";
-      else if (percentage >= 30) comment = "Bisa berteman baik dulu, siapa tahu jodoh! 😊";
+      if (percentage >= 80) comment = `Wah! Pasangan serasi yang ditakdirkan bersama! ${ui.getEmoji("ui_heart")}`;
+      else if (percentage >= 50) comment = `Cocok kok! Ada chemistry manis di antara kalian~ ${ui.getEmoji("ai_sparkle")}`;
+      else if (percentage >= 30) comment = `Bisa berteman baik dulu, siapa tahu jodoh! ${ui.getEmoji("naura_happy")}`;
 
       const payload = buildContainerV2({
         authorName: "Naura Love Calculator",
-        title: "💘 Hasil Kecocokan Cinta",
+        title: `${ui.getEmoji("ui_heart_arrow")} Hasil Kecocokan Cinta`,
         description: [
-          `👤 **Kamu:** <@${interaction.user.id}>`,
-          `🎯 **Target:** **${target}**`,
+          `${ui.getEmoji("ui_user")} **Kamu:** <@${interaction.user.id}>`,
+          `${ui.getEmoji("arcade_target")} **Target:** **${target}**`,
           "",
-          `📊 **Tingkat Kecocokan:** **${percentage}%**`,
-          `💬 *${comment}*`,
+          `${ui.getEmoji("ui_poll")} **Tingkat Kecocokan:** **${percentage}%**`,
+          `${ui.getEmoji("npc_talk")} *${comment}*`,
         ].join("\n"),
         accentColorHex: "#FF69B4",
         lang: interaction.localeLang,

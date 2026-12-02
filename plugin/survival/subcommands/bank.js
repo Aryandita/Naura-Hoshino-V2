@@ -384,10 +384,10 @@ async function handleExchangeToCoin(i, user, snapshotNow, askAmount) {
       if (!result.ok) return result;
 
       const feeText = result.feeNsf > 0
-        ? `\n💼 **Biaya Admin (${result.feePercent * 100}%):** ${views.n(result.feeNsf)} SC didaur ulang ke fasilitas komunitas.`
+        ? `\n${ui.getEmoji("ui_briefcase")} **Biaya Admin (${result.feePercent * 100}%):** ${views.n(result.feeNsf)} SC didaur ulang ke fasilitas komunitas.`
         : "";
       const ticketText = result.ticketsAwarded > 0
-        ? `\n🎟️ **Bonus Undian:** Kamu mendapatkan **+${result.ticketsAwarded} Tiket Astral Lottery**!`
+        ? `\n${ui.getEmoji("rpg_ticket_vip")} **Bonus Undian:** Kamu mendapatkan **+${result.ticketsAwarded} Tiket Astral Lottery**!`
         : "";
 
       return {

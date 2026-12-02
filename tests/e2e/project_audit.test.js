@@ -68,7 +68,9 @@ describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
     }
   });
 
-  it("TC-T1.ENV.2: env.validateEnv({ fatal: false }) returns true with zero missing keys in active environment", () => {
+  it("TC-T1.ENV.2: env.validateEnv({ fatal: false }) returns true with zero missing keys in active environment", {
+    skip: env.ISOLATED_TESTS && "Requires the active deployment environment",
+  }, () => {
     assert.equal(typeof env.validateEnv, "function", "validateEnv must be a function");
     assert.equal(typeof env.getMissingEnvKeys, "function", "getMissingEnvKeys must be a function");
 

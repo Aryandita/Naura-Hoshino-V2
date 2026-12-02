@@ -56,8 +56,8 @@ module.exports = {
 
     const payload = buildContainerV2({
       accentColorHex: "#FFB6C1",
-      authorName: `${ui.getEmoji("arcade") || "🎴"} Anime Card Claimed!`,
-      title: `${ui.getEmoji("sparkles") || "✨"} ${card.characterName} (#${card.printNumber})`,
+      authorName: "🎴 Anime Card Claimed!",
+      title: `${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} ${card.characterName} (#${card.printNumber})`,
       description: [
         `Selamat <@${userId}>! Kamu berhasil mengklaim kartu:`,
         ``,

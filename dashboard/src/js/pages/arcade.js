@@ -1,246 +1,264 @@
-/**
- * Arcade Page - Retro Arcade Games
- * Game grid, leaderboard, game detail modal
- */
+import { initRpsPractice } from "../arcadePractice.js";
+import { initMemoryPractice } from "../memoryPractice.js";
+
+const webPracticeGames = new Set(["rps", "memory"]);
+
+const categories = {
+  classic: ["typerace", "akinator", "tod"],
+  card: ["blackjack"],
+  word: ["hangman", "wordle", "tebakkata", "tebakgambar", "tts"],
+  puzzle: ["memory", "minesweeper"],
+  edu: [
+    "trivia",
+    "math",
+    "edu_peta",
+    "edu_belanja",
+    "edu_sukukata",
+    "edu_flagrush",
+  ],
+  pvp: ["tictactoe", "rps", "duel"],
+};
+const categoryLabels = {
+  classic: "Klasik",
+  card: "Kartu",
+  word: "Kata",
+  puzzle: "Puzzle",
+  edu: "Edukasi",
+  pvp: "PvP",
+};
+
+export function normalizeArcadeCatalog(catalog, config = {}) {
+  const entries = Array.isArray(catalog)
+    ? catalog.map((entry) => [entry?.id, entry])
+    : Object.entries(catalog || {});
+
+  return entries.flatMap(([id, entry]) => {
+    const name = entry?.label || entry?.name;
+    if (
+      typeof id !== "string" ||
+      id === "leaderboard" ||
+      typeof name !== "string"
+    )
+      return [];
+    const category =
+      Object.keys(categories).find((key) => categories[key].includes(id)) ||
+      "classic";
+    return [
+      {
+        id,
+        name,
+        category,
+        description: entry.desc || entry.description || "",
+        emoji: entry.emoji || "",
+        fee: Number.isFinite(config[id]?.fee) ? config[id].fee : null,
+        win: Number.isFinite(config[id]?.win) ? config[id].win : null,
+      },
+    ];
+  });
+}
+
+const number = new Intl.NumberFormat("id-ID");
+const points = (value) =>
+  Number.isFinite(value) ? number.format(value) + " MP" : "-";
+
+function textElement(tag, content, className) {
+  const element = document.createElement(tag);
+  element.textContent = content;
+  if (className) element.className = className;
+  return element;
+}
+
+async function readArcade(path) {
+  const response = await fetch("/api/arcade/" + path);
+  if (!response.ok) throw new Error("Arcade unavailable");
+  const data = await response.json();
+  if (!data.success) throw new Error("Arcade unavailable");
+  return data;
+}
 
 class ArcadePage {
   constructor() {
-    this.currentCategory = 'all';
     this.games = [];
-    this.init();
-  }
+    this.category = "all";
+    this.grid = document.getElementById("arcadeGameGrid");
+    this.detail = document.getElementById("arcadeGameDetail");
+    this.search = document.getElementById("arcadeGameSearch");
+    this.sort = document.getElementById("arcadeSortSelect");
+    this.tabs = Array.from(document.querySelectorAll(".arcade-cat-btn"));
 
-  init() {
+    this.search.addEventListener("input", () => this.renderGames());
+    this.sort.addEventListener("change", () => this.renderGames());
+    this.tabs.forEach((button) =>
+      button.addEventListener("click", () => {
+        this.category = button.dataset.cat;
+        for (const tab of this.tabs) {
+          const active = tab === button;
+          tab.setAttribute("aria-pressed", String(active));
+          tab.classList.toggle("btn-primary", active);
+          tab.classList.toggle("btn-ghost", !active);
+        }
+        this.renderGames();
+      }),
+    );
+    document
+      .getElementById("arcadeBtnCloseDetail")
+      .addEventListener("click", () => {
+        this.detail.hidden = true;
+        if (this.opener?.isConnected) this.opener.focus();
+      });
+
     this.loadGames();
-    this.setupEventListeners();
+    this.loadBalance();
     this.loadLeaderboard();
   }
 
-  loadGames() {
-    fetch('/api/arcade/games')
-      .then(r => r.json())
-      .then(data => {
-        this.games = data.games || [];
-        this.renderGames();
-      })
-      .catch(err => console.warn('[Arcade] Failed to load games:', err));
+  async loadGames() {
+    try {
+      const data = await readArcade("games");
+      this.games = normalizeArcadeCatalog(data.games, data.config);
+      this.renderGames();
+    } catch {
+      this.grid.replaceChildren(
+        textElement(
+          "p",
+          "Katalog Arcade belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.",
+          "arcade-grid-message",
+        ),
+      );
+    }
   }
 
   renderGames() {
-    const grid = document.getElementById('arcadeGameGrid');
-    if (!grid) return;
-
-    const filtered = this.currentCategory === 'all'
-      ? this.games
-      : this.games.filter(g => g.category === this.currentCategory);
-
-    if (!filtered.length) {
-      grid.innerHTML = `
-        <div class="empty-state" style="grid-column:1/-1; padding:var(--space-8);">
-          <div class="empty-state-icon" style="background:var(--ui-primary-glow); border-color:var(--hairline-brand); color:var(--ui-primary);">
-            <i class="fa-solid fa-gamepad" style="font-size:2.5rem;"></i>
-          </div>
-          <h3 class="empty-state-title">Tidak Ada Game</h3>
-          <p class="empty-state-body">Tidak ada game di kategori "${this.currentCategory}".</p>
-        </div>
-      `;
+    const query = this.search.value.trim().toLocaleLowerCase("id");
+    const games = this.games.filter(
+      (game) =>
+        (this.category === "all" || this.category === game.category) &&
+        (game.name + " " + game.description)
+          .toLocaleLowerCase("id")
+          .includes(query),
+    );
+    if (this.sort.value === "name")
+      games.sort((a, b) => a.name.localeCompare(b.name, "id"));
+    if (!games.length) {
+      this.grid.replaceChildren(
+        textElement(
+          "p",
+          "Tidak ada permainan yang cocok.",
+          "arcade-grid-message",
+        ),
+      );
       return;
     }
-
-    grid.innerHTML = filtered.map(game => `
-      <article class="card game-card" style="cursor:pointer; transition:all var(--spring-standard);" data-game-id="${game.id}" data-category="${game.category}">
-        <div style="aspect-ratio:16/9; border-radius:var(--radius-lg); background:linear-gradient(135deg, ${game.colorPrimary}20 0%, ${game.colorSecondary}20 100%); border:1px solid ${game.colorPrimary}40; display:flex; align-items:center; justify-content:center; font-size:3rem; color:${game.colorPrimary}; margin-bottom:var(--space-3); overflow:hidden; position:relative;">
-          <i class="${game.icon}" aria-hidden="true"></i>
-          <div style="position:absolute; top:var(--space-2); right:var(--space-2);">
-            <span class="badge badge-${this.getCategoryBadgeClass(game.category)}" style="font-size:var(--text-xs);">${game.category}</span>
-          </div>
-        </div>
-        <div class="card-body" style="padding-top:0;">
-          <h3 style="font-family:var(--font-heading); font-size:var(--text-sm); font-weight:600; color:var(--ink); margin-bottom:var(--space-1);">${game.name}</h3>
-          <p style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-3); line-height:1.4;">${game.description}</p>
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-2);">
-            <div style="display:flex; gap:var(--space-1);">
-              ${this.renderBetRange(game.minBet, game.maxBet)}
-            </div>
-            <div style="display:flex; align-items:center; gap:var(--space-2);">
-              <span class="badge badge-success" style="font-size:var(--text-xs);">+${game.winReward} MP</span>
-              <button type="button" class="btn btn-primary btn-sm" style="padding:var(--space-1) var(--space-3); font-size:var(--text-xs);">Mainkan</button>
-            </div>
-          </div>
-        </div>
-      </article>
-    `).join('');
-
-    // Add click handlers
-    grid.querySelectorAll('.game-card').forEach(card => {
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('button')) return;
-        this.showGameDetail(card.dataset.gameId);
-      });
-
-      card.addEventListener('mouseenter', () => {
-        card.style.transform = 'translateY(-4px)';
-        card.style.boxShadow = '0 16px 40px rgba(6,8,16,0.45)';
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = 'translateY(0)';
-        card.style.boxShadow = '';
-      });
-    });
-
-    grid.querySelectorAll('.game-card button').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.showGameDetail(btn.closest('.game-card').dataset.gameId);
-      });
-    });
+    this.grid.replaceChildren(
+      ...games.map((game) => {
+        const card = document.createElement("article");
+        card.className = "card game-card arcade-catalog-card";
+        card.setAttribute("role", "listitem");
+        const artwork = textElement("div", game.emoji, "arcade-catalog-art");
+        artwork.setAttribute("aria-hidden", "true");
+        const title = textElement("h3", game.name);
+        const description = textElement("p", game.description);
+        const platform = webPracticeGames.has(game.id)
+          ? "Web dan Discord"
+          : "Discord";
+        const badge = textElement(
+          "span",
+          categoryLabels[game.category] + " · " + platform,
+          "badge badge-neutral",
+        );
+        const open = textElement(
+          "button",
+          "Lihat detail",
+          "btn btn-primary btn-sm",
+        );
+        open.type = "button";
+        open.setAttribute("aria-label", "Lihat detail " + game.name);
+        open.addEventListener("click", () => this.showGameDetail(game, open));
+        const footer = document.createElement("div");
+        footer.className = "arcade-catalog-actions";
+        footer.append(badge, open);
+        card.append(artwork, title, description, footer);
+        return card;
+      }),
+    );
   }
 
-  renderBetRange(min, max) {
-    if (min === 0 && max === 0) {
-      return '<span class="badge badge-info" style="font-size:var(--text-xs);">Free</span>';
-    }
-    return `
-      <span class="badge badge-warning" style="font-size:var(--text-xs);">Min ${min.toLocaleString()} MP</span>
-      <span class="badge badge-warning" style="font-size:var(--text-xs);">Max ${max.toLocaleString()} MP</span>
-    `;
+  showGameDetail(game, opener) {
+    this.opener = opener;
+    document.getElementById("arcadeDetailName").textContent = game.name;
+    document.getElementById("arcadeDetailDesc").textContent = game.description;
+    document.getElementById("arcadeDetailFee").textContent = points(game.fee);
+    document.getElementById("arcadeDetailWinReward").textContent = points(
+      game.win,
+    );
+    document.getElementById("arcadeDetailType").textContent =
+      categoryLabels[game.category];
+    document.getElementById("arcadeDetailArtwork").textContent = game.emoji;
+    document.getElementById("arcadeDetailGame").textContent = game.id;
+    const practiceLink = document.getElementById("arcadePracticeLink");
+    practiceLink.hidden = !webPracticeGames.has(game.id);
+    if (!practiceLink.hidden) practiceLink.href = "#" + game.id;
+    this.detail.hidden = false;
+    document.getElementById("arcadeDetailTitle").focus({ preventScroll: true });
+    this.detail.scrollIntoView({ block: "start" });
   }
 
-  getCategoryBadgeClass(category) {
-    const classes = {
-      classic: 'primary',
-      card: 'warning',
-      word: 'info',
-      puzzle: 'success',
-      edu: 'primary',
-      pvp: 'error',
-    };
-    return classes[category] || 'neutral';
-  }
-
-  showGameDetail(gameId) {
-    const game = this.games.find(g => g.id === gameId);
-    if (!game) return;
-
-    document.getElementById('arcadeGameDetail').style.display = 'block';
-    document.getElementById('arcadeDetailName').textContent = game.name;
-    document.getElementById('arcadeDetailDesc').textContent = game.description;
-    document.getElementById('arcadeDetailMinBet').textContent = `${game.minBet.toLocaleString()} MP`;
-    document.getElementById('arcadeDetailMaxBet').textContent = `${game.maxBet.toLocaleString()} MP`;
-    document.getElementById('arcadeDetailWinReward').textContent = `${game.winReward.toLocaleString()} MP`;
-    document.getElementById('arcadeDetailType').textContent = game.category;
-
-    // Artwork
-    const artwork = document.getElementById('arcadeDetailArtwork');
-    artwork.innerHTML = `<i class="${game.icon}" style="font-size:4rem; color:${game.colorPrimary};"></i>`;
-
-    // Badges
-    const badges = document.getElementById('arcadeDetailBadges');
-    badges.innerHTML = `
-      <span class="badge badge-${this.getCategoryBadgeClass(game.category)}">${game.category}</span>
-      <span class="badge badge-info">MP System</span>
-      <span class="badge badge-${game.multiplayer ? 'success' : 'neutral'}">${game.multiplayer ? 'Multiplayer' : 'Single Player'}</span>
-    `;
-
-    // Play button
-    document.getElementById('arcadeBtnPlayNow').onclick = () => this.playGame(game.id);
-    document.getElementById('arcadeBtnLeaderboard').onclick = () => window.location.href = `/leaderboard?category=arcade&game=${game.id}`;
-
-    // Scroll to detail
-    document.getElementById('arcadeGameDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  playGame(gameId) {
-    NauraOS.showToast({
-      title: 'Memulai Game',
-      message: 'Game akan dibuka di Discord...',
-      type: 'info',
-    });
-    // Would emit socket event to start game
-  }
-
-  loadLeaderboard() {
-    fetch('/api/arcade/leaderboard')
-      .then(r => r.json())
-      .then(data => this.renderLeaderboard(data))
-      .catch(err => console.warn('[Arcade] Failed to load leaderboard:', err));
-  }
-
-  renderLeaderboard(data) {
-    const tbody = document.getElementById('arcadeLeaderboardBody');
-    if (!tbody || !data) return;
-
-    tbody.innerHTML = (data.top || []).map((entry, i) => `
-      <tr style="transition:background var(--duration-fast) var(--ease-out);">
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); font-weight:700; color:${i === 0 ? '#ffd700' : i === 1 ? '#c0c0c0' : i === 2 ? '#cd7f32' : 'var(--text-primary)'};">${i + 1}</td>
-        <td style="font-weight:600; color:var(--ink);">${this.escapeHtml(entry.username)}</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--color-warning);">${entry.mp?.toLocaleString() || 0} MP</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--color-success);">${entry.wins || 0}</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--color-error);">${entry.losses || 0}</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${entry.totalGames ? ((entry.wins / entry.totalGames) * 100).toFixed(1) : 0}%</td>
-        <td style="font-size:var(--text-xs); color:var(--text-muted);">${entry.favoriteGame || '-'}</td>
-      </tr>
-    `).join('') || '<tr><td colspan="7" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Belum ada data leaderboard</td></tr>';
-  }
-
-  setupEventListeners() {
-    // Category tabs
-    document.querySelectorAll('.arcade-cat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.currentCategory = btn.dataset.cat;
-        document.querySelectorAll('.arcade-cat-btn').forEach(b => {
-          b.className = b === btn ? 'btn btn-primary btn-sm arcade-cat-btn' : 'btn btn-ghost btn-sm arcade-cat-btn';
-        });
-        this.renderGames();
-      });
-    });
-
-    // Search
-    document.getElementById('arcadeGameSearch')?.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase();
-      document.querySelectorAll('#arcadeGameGrid .game-card').forEach(card => {
-        const name = card.querySelector('h3')?.textContent?.toLowerCase() || '';
-        const desc = card.querySelector('p')?.textContent?.toLowerCase() || '';
-        card.style.display = (name.includes(query) || desc.includes(query)) ? 'block' : 'none';
-      });
-    });
-
-    // Sort
-    document.getElementById('arcadeSortSelect')?.addEventListener('change', (e) => {
-      this.sortGames(e.target.value);
-      this.renderGames();
-    });
-
-    // Close detail
-    document.getElementById('arcadeBtnCloseDetail')?.addEventListener('click', () => {
-      document.getElementById('arcadeGameDetail').style.display = 'none';
-    });
-  }
-
-  sortGames(sortBy) {
-    switch (sortBy) {
-      case 'name':
-        this.games.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      case 'reward':
-        this.games.sort((a, b) => b.winReward - a.winReward);
-        break;
-      case 'new':
-        // Would need createdAt field
-        break;
-      default:
-        // popular - would need playCount field
-        break;
+  async loadBalance() {
+    try {
+      const data = await readArcade("balance");
+      if (!data.isGuest && Number.isFinite(data.balanceMP)) {
+        document.getElementById("arcadeMPAmount").textContent = number.format(
+          data.balanceMP,
+        );
+      }
+    } catch {
+      // Tanda kosong tetap ditampilkan bila saldo tidak tersedia.
     }
   }
 
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+  async loadLeaderboard() {
+    const tbody = document.getElementById("arcadeLeaderboardBody");
+    let standings;
+    let emptyMessage = "Belum ada peringkat MP yang tersedia.";
+    try {
+      const data = await readArcade("mp-leaderboard");
+      standings = data.leaderboard;
+    } catch {
+      emptyMessage = "Peringkat MP belum bisa dimuat.";
+    }
+    if (!Array.isArray(standings) || !standings.length) {
+      const row = tbody.insertRow();
+      const cell = row.insertCell();
+      cell.colSpan = 3;
+      cell.textContent = emptyMessage;
+      tbody.replaceChildren(row);
+      return;
+    }
+    tbody.replaceChildren(
+      ...standings.map((entry, i) => {
+        const row = document.createElement("tr");
+        const label =
+          typeof entry.userId === "string"
+            ? "Pemain · " + entry.userId.slice(-4)
+            : "Pemain";
+        row.append(
+          textElement("td", String(i + 1)),
+          textElement("td", label),
+          textElement("td", points(entry.mp)),
+        );
+        return row;
+      }),
+    );
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  window.arcadePage = new ArcadePage();
-});
+if (typeof document !== "undefined") {
+  const boot = () => {
+    initRpsPractice(document.getElementById("rps"));
+    initMemoryPractice(document.getElementById("memory"));
+    window.arcadePage = new ArcadePage();
+  };
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  else boot();
+}

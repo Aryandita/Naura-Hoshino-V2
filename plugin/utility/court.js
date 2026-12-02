@@ -97,28 +97,28 @@ module.exports = {
 
     const verdictEmoji =
       trial.verdictStatus === "GUILTY"
-        ? "🔨 BERSALAH"
+        ? `${ui.getEmoji("mod_ban")} BERSALAH`
         : trial.verdictStatus === "NOT_GUILTY"
           ? "🕊️ TIDAK BERSALAH (BEBAS)"
-          : "🤝 DAMAI / RESTORATIF";
+          : `${ui.getEmoji("eco_trade")} DAMAI / RESTORATIF`;
 
     const payload = buildContainerV2({
       authorName: "MAHKAMAH KOMUNITAS CYBER-TRIBUNAL",
       title: `⚖️ Risalah Sidang Perkara: ${plaintiffName} vs ${defendantName}`,
       description: [
-        `**📜 Pokok Perkara:** "${allegation}"`,
-        `**🔍 Bukti Perkara:** _${evidence}_`,
+        `**${ui.getEmoji("rpg_scroll")} Pokok Perkara:** "${allegation}"`,
+        `**${ui.getEmoji("ui_search")} Bukti Perkara:** _${evidence}_`,
         ``,
         `🐺 **Argumen Jaksa Cyber-Fang:**`,
         `> "${trial.prosecutor || trial.prosecutorArgument}"`,
         ``,
-        `🌸 **Pembelaan Advokat Lyra:**`,
+        `${ui.getEmoji("life_sakura")} **Pembelaan Advokat Lyra:**`,
         `> "${trial.defense || trial.defenseArgument}"`,
         ``,
         `⚖️ **Vonis Hakim Agung Vespera [${verdictEmoji}]:**`,
         `> "${trial.judge || trial.judgeVerdict}"`,
         ``,
-        `📌 **Ketetapan / Sanksi:** \`${trial.penalty}\``,
+        `${ui.getEmoji("ui_pin")} **Ketetapan / Sanksi:** \`${trial.penalty}\``,
       ].join("\n"),
       footerText: ui.getFooter("utility"),
     });

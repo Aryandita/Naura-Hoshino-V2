@@ -4,14 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { MessageFlags } = require("discord.js");
 
-const {
-  getPillar,
-  getPillarColor,
-  createToken,
-  hexToInt,
-  hexToRgb,
-  PILLARS,
-} = require("../src/config/tokens/designTokens");
+const { getPillarColor } = require("../src/config/tokens/designTokens");
 
 const {
   buildContainerV2,

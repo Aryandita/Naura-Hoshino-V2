@@ -331,15 +331,15 @@ module.exports = {
           authorName: "Naura Incident Response Desk",
           title: isActivating
             ? "🚨 Mode Pemeliharaan Global DIAKTIFKAN"
-            : "✅ Mode Pemeliharaan Global DINONAKTIFKAN",
+            : `${ui.getEmoji("ui_check")} Mode Pemeliharaan Global DINONAKTIFKAN`,
           description: [
             isActivating
               ? "Seluruh interaksi slash command dan tombol pengguna biasa kini ditahan sementara."
               : "Seluruh interaksi pengguna telah kembali berjalan normal.",
             "",
-            `📌 **Alasan:** *"${reason}"*`,
-            `👤 **Diatur Oleh:** **${callerTag}**`,
-            `🕒 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
+            `${ui.getEmoji("ui_pin")} **Alasan:** *"${reason}"*`,
+            `${ui.getEmoji("ui_user")} **Diatur Oleh:** **${callerTag}**`,
+            `${ui.getEmoji("clock") || "🕒"} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
             "",
             "-# *Catatan: Akun Owner tetap memiliki bypass penuh untuk menjalankan perintah saat maintenance.*",
           ].join("\n"),
@@ -364,14 +364,14 @@ module.exports = {
           authorName: "Naura Module Emergency Guard",
           title: isKilling
             ? `🛑 Modul "${modul}" Dinonaktifkan`
-            : `🟢 Modul "${modul}" Diaktifkan Kembali`,
+            : `${ui.getEmoji("tier_uncommon")} Modul "${modul}" Diaktifkan Kembali`,
           description: [
             isKilling
               ? `Perintah **/${modul}** kini diblokir sementara untuk pengguna umum.`
               : `Perintah **/${modul}** kini dapat digunakan kembali seperti biasa.`,
             "",
-            `👤 **Diatur Oleh:** **${callerTag}**`,
-            `🕒 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
+            `${ui.getEmoji("ui_user")} **Diatur Oleh:** **${callerTag}**`,
+            `${ui.getEmoji("clock") || "🕒"} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
           ].join("\n"),
           footerText: ui.getFooter("core"),
         }),
@@ -386,19 +386,19 @@ module.exports = {
       const report = await incidentService.runDoctorDiagnostic(interaction.client);
 
       const statusIcons = {
-        UP: "🟢",
-        DEGRADED: "🟡",
-        DOWN: "🔴",
+        UP: ui.getEmoji("tier_uncommon"),
+        DEGRADED: ui.getEmoji("tier_gold_dot"),
+        DOWN: ui.getEmoji("tier_red_dot"),
       };
 
       const pillarLines = [
-        `${statusIcons[report.pillars.relationalDb?.status] || "⚪"} **PostgreSQL / Supabase:** ${report.pillars.relationalDb?.status} (${report.pillars.relationalDb?.latencyMs ?? 0}ms)`,
-        `${statusIcons[report.pillars.mongoDb?.status] || "⚪"} **MongoDB Atlas:** ${report.pillars.mongoDb?.status} ${report.pillars.mongoDb?.latencyMs ? `(${report.pillars.mongoDb.latencyMs}ms)` : `(${report.pillars.mongoDb?.note || ""})`}`,
-        `${statusIcons[report.pillars.redis?.status] || "⚪"} **Redis Cache & Lock:** ${report.pillars.redis?.status} ${report.pillars.redis?.latencyMs ? `(${report.pillars.redis.latencyMs}ms)` : `(${report.pillars.redis?.note || ""})`}`,
-        `${statusIcons[report.pillars.audio?.status] || "⚪"} **Lavalink Audio:** ${report.pillars.audio?.status}`,
-        `${statusIcons[report.pillars.canvas?.status] || "⚪"} **Canvas Worker Pool:** ${report.pillars.canvas?.status}`,
+        `${statusIcons[report.pillars.relationalDb?.status] || ui.getEmoji("rank_unranked")} **PostgreSQL / Supabase:** ${report.pillars.relationalDb?.status} (${report.pillars.relationalDb?.latencyMs ?? 0}ms)`,
+        `${statusIcons[report.pillars.mongoDb?.status] || ui.getEmoji("rank_unranked")} **MongoDB Atlas:** ${report.pillars.mongoDb?.status} ${report.pillars.mongoDb?.latencyMs ? `(${report.pillars.mongoDb.latencyMs}ms)` : `(${report.pillars.mongoDb?.note || ""})`}`,
+        `${statusIcons[report.pillars.redis?.status] || ui.getEmoji("rank_unranked")} **Redis Cache & Lock:** ${report.pillars.redis?.status} ${report.pillars.redis?.latencyMs ? `(${report.pillars.redis.latencyMs}ms)` : `(${report.pillars.redis?.note || ""})`}`,
+        `${statusIcons[report.pillars.audio?.status] || ui.getEmoji("rank_unranked")} **Lavalink Audio:** ${report.pillars.audio?.status}`,
+        `${statusIcons[report.pillars.canvas?.status] || ui.getEmoji("rank_unranked")} **Canvas Worker Pool:** ${report.pillars.canvas?.status}`,
         report.pillars.gateway
-          ? `🟢 **Discord Gateway:** Ping ${report.pillars.gateway.pingMs}ms (Uptime: ${Math.floor(report.pillars.gateway.uptimeSeconds / 60)}m)`
+          ? `${ui.getEmoji("tier_uncommon")} **Discord Gateway:** Ping ${report.pillars.gateway.pingMs}ms (Uptime: ${Math.floor(report.pillars.gateway.uptimeSeconds / 60)}m)`
           : "",
       ].filter(Boolean);
 
@@ -406,12 +406,12 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId("incident_flush_cache")
           .setLabel("Flush Cache")
-          .setEmoji("🧹")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_broom")) || { name: "🧹" })
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("incident_release_locks")
           .setLabel("Lepas Deadlock")
-          .setEmoji("🔓")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_unlock")))
           .setStyle(ButtonStyle.Primary),
       );
 
@@ -430,7 +430,7 @@ module.exports = {
             "",
             ...pillarLines,
             "",
-            `⏱️ **Waktu Diagnostik:** \`${report.totalDurationMs}ms\``,
+            `${ui.getEmoji("ui_stopwatch")} **Waktu Diagnostik:** \`${report.totalDurationMs}ms\``,
             "",
             "-# Gunakan tombol di bawah jika ada cache atau deadlock transaksi yang perlu dibersihkan.",
           ].join("\n"),
@@ -451,7 +451,7 @@ module.exports = {
         ...buildContainerV2({
           accentColorHex: "#3B82F6",
           authorName: "Naura Runtime Logs",
-          title: `📜 ${limit} Log Error Terkini`,
+          title: `${ui.getEmoji("rpg_scroll")} ${limit} Log Error Terkini`,
           description: [
             "Berikut kutipan log error terbaru dari sistem:",
             "```text",
@@ -490,9 +490,9 @@ module.exports = {
             `\`\`\`text`,
             key.keyString,
             `\`\`\``,
-            `👤 **Target User:** ${targetUser ? `<@${targetUser.id}> (${targetUser.tag})` : "Siapa Saja (Publik)"}`,
-            `📊 **Batas Pemakaian:** \`${maxUses} kali eksekusi\``,
-            `⏳ **Kedaluwarsa:** ${key.expiresAt ? `<t:${Math.floor(new Date(key.expiresAt).getTime() / 1000)}:R>` : "Permanen"}`,
+            `${ui.getEmoji("ui_user")} **Target User:** ${targetUser ? `<@${targetUser.id}> (${targetUser.tag})` : "Siapa Saja (Publik)"}`,
+            `${ui.getEmoji("ui_poll")} **Batas Pemakaian:** \`${maxUses} kali eksekusi\``,
+            `${ui.getEmoji("naura_uptime")} **Kedaluwarsa:** ${key.expiresAt ? `<t:${Math.floor(new Date(key.expiresAt).getTime() / 1000)}:R>` : "Permanen"}`,
             "",
             "-# *Pengguna dapat menjalankan kodingan dengan perintah:*",
             `- # \`/run code:<kode> key:${key.keyString}\``,
@@ -517,14 +517,14 @@ module.exports = {
 
       const keyItems = keys.map(
         (k) =>
-          `• \`${k.keyString}\` | Kuota: \`${k.usedCount}/${k.maxUses}\` | Status: ${k.isActive ? "🟢 Aktif" : "🔴 Nonaktif"} ${k.assignedToUserId ? `(Khusus: <@${k.assignedToUserId}>)` : ""}`,
+          `• \`${k.keyString}\` | Kuota: \`${k.usedCount}/${k.maxUses}\` | Status: ${k.isActive ? `${ui.getEmoji("tier_uncommon")} Aktif` : `${ui.getEmoji("tier_red_dot")} Nonaktif`} ${k.assignedToUserId ? `(Khusus: <@${k.assignedToUserId}>)` : ""}`,
       );
 
       return interaction.reply({
         ...buildContainerV2({
           accentColorHex: "#8B5CF6",
           authorName: "Naura Access Key Desk",
-          title: "📋 Daftar Kunci Akses Dev",
+          title: `${ui.getEmoji("ui_clipboard")} Daftar Kunci Akses Dev`,
           description: [
             "Berikut daftar 15 kunci akses dev terbaru:",
             "",
@@ -544,13 +544,13 @@ module.exports = {
 
       if (!revoked) {
         return interaction.reply({
-          content: `⚠️ Kunci akses \`${keyString}\` tidak ditemukan.`,
+          content: `${ui.getEmoji("mod_warn")} Kunci akses \`${keyString}\` tidak ditemukan.`,
           flags: MessageFlags.Ephemeral,
         });
       }
 
       return interaction.reply({
-        content: `✅ Kunci akses **\`${keyString}\`** telah berhasil dicabut dan tidak dapat digunakan lagi.`,
+        content: `${ui.getEmoji("ui_check")} Kunci akses **\`${keyString}\`** telah berhasil dicabut dan tidak dapat digunakan lagi.`,
       });
     }
 
@@ -568,13 +568,13 @@ module.exports = {
         ...buildContainerV2({
           accentColorHex: "#10B981",
           authorName: "Naura Player State Doctor",
-          title: `🩹 Pemulihan Akun: ${targetUser.username}`,
+          title: `${ui.getEmoji("rpg_bandage")} Pemulihan Akun: ${targetUser.username}`,
           description: [
             `Proses perbaikan data dan pelepasan deadlock selesai dilakukan:`,
             "",
-            `👤 **Pemain:** <@${targetUser.id}> (\`${targetUser.id}\`)`,
-            `🔓 **Kunci Transaksi Dilepas:** \`${repairRes.locksReleased} lock\``,
-            `🕒 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
+            `${ui.getEmoji("ui_user")} **Pemain:** <@${targetUser.id}> (\`${targetUser.id}\`)`,
+            `${ui.getEmoji("ui_unlock")} **Kunci Transaksi Dilepas:** \`${repairRes.locksReleased} lock\``,
+            `${ui.getEmoji("clock") || "🕒"} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
             "",
             "-# *Pemain kini dapat kembali berinteraksi tanpa terhalang status freeze atau in-action.*",
           ].join("\n"),
@@ -599,7 +599,7 @@ module.exports = {
       const survival = await cacheManager.getUserSurvival(targetId);
       if (!survival) {
         return interaction.reply({
-          content: `⚠️ Data survival untuk <@${targetId}> (\`${targetId}\`) tidak ditemukan. Pastikan sudah terdaftar di Naura Wilds.`,
+          content: `${ui.getEmoji("mod_warn")} Data survival untuk <@${targetId}> (\`${targetId}\`) tidak ditemukan. Pastikan sudah terdaftar di Naura Wilds.`,
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -616,8 +616,8 @@ module.exports = {
       if (statType === "stamina") {
         const val = Number.isFinite(rawAmount) ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount)) : 100;
         patch.stamina = val;
-        title = `⚡ Pemulihan Stamina: <@${targetId}>`;
-        detailDesc = `⚡ **Stamina:** \`${val}/100\``;
+        title = `${ui.getEmoji("ai_vip_fast")} Pemulihan Stamina: <@${targetId}>`;
+        detailDesc = `${ui.getEmoji("ai_vip_fast")} **Stamina:** \`${val}/100\``;
       } else if (statType === "hp") {
         const val = Number.isFinite(rawAmount) ? Math.max(MIN_HP_VALUE, Math.min(maxHp, rawAmount)) : maxHp;
         patch.hp = val;
@@ -631,8 +631,8 @@ module.exports = {
       } else if (statType === "thirst" || statType === "haus") {
         const val = Number.isFinite(rawAmount) ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount)) : 100;
         patch.thirst = val;
-        title = `💧 Pemulihan Hidrasi: <@${targetId}>`;
-        detailDesc = `💧 **Haus:** \`${val}/100\``;
+        title = `${ui.getEmoji("rpg_droplet")} Pemulihan Hidrasi: <@${targetId}>`;
+        detailDesc = `${ui.getEmoji("rpg_droplet")} **Haus:** \`${val}/100\``;
       } else if (statType === "sick" || statType === "sembuh") {
         patch.rpg_state = {
           ...(survival.rpg_state || {}),
@@ -650,12 +650,12 @@ module.exports = {
           ...(survival.rpg_state || {}),
           sick: false,
         };
-        title = `💖 Pemulihan Vital Penuh: <@${targetId}>`;
+        title = `${ui.getEmoji("ui_heart")} Pemulihan Vital Penuh: <@${targetId}>`;
         detailDesc = [
           `❤️ **HP:** \`${maxHp}/${maxHp}\``,
           "🍖 **Lapar:** `100/100`",
-          "💧 **Haus:** `100/100`",
-          "⚡ **Stamina:** `100/100`",
+          `${ui.getEmoji("rpg_droplet")} **Haus:** \`100/100\``,
+          `${ui.getEmoji("ai_vip_fast")} **Stamina:** \`100/100\``,
           "🩺 **Status Penyakit:** `Sembuh Total`",
         ].join("\n");
       }
@@ -679,9 +679,9 @@ module.exports = {
           description: [
             "Tindakan intervensi medis petualang berhasil dieksekusi:",
             "",
-            `👤 **Target:** <@${targetId}> (\`${targetId}\`)`,
+            `${ui.getEmoji("ui_user")} **Target:** <@${targetId}> (\`${targetId}\`)`,
             detailDesc,
-            `🕒 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
+            `${ui.getEmoji("clock") || "🕒"} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
             "",
             "-# *Data tersinkronisasi instan ke PostgreSQL Supabase dan Redis Cache.*",
           ].join("\n"),
@@ -726,7 +726,7 @@ module.exports = {
             description: [
               `Status VIP Booster Premium untuk pengguna <@${targetId}> (\`${targetId}\`) telah **berhasil dicabut**.`,
               "",
-              `🕒 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
+              `${ui.getEmoji("clock") || "🕒"} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:T>`,
             ].join("\n"),
             footerText: ui.getFooter("core"),
           }),
@@ -752,13 +752,13 @@ module.exports = {
         ...buildContainerV2({
           accentColorHex: "#FBBF24",
           authorName: "Naura VIP Desk",
-          title: "🌟 Status VIP Premium Berhasil Ditanamkan",
+          title: `${ui.getEmoji("ui_glow_star")} Status VIP Premium Berhasil Ditanamkan`,
           description: [
             `Berhasil mengaktifkan status **${displayName}** untuk <@${targetId}> (\`${targetId}\`)!`,
             "",
-            `📅 **Durasi:** \`${days} Hari\``,
-            `⏳ **Masa Berlaku Hingga:** <t:${Math.floor(newExpiry.getTime() / 1000)}:F>`,
-            `👤 **Diberikan Oleh:** **${callerTag}**`,
+            `${ui.getEmoji("ui_calendar")} **Durasi:** \`${days} Hari\``,
+            `${ui.getEmoji("naura_uptime")} **Masa Berlaku Hingga:** <t:${Math.floor(newExpiry.getTime() / 1000)}:F>`,
+            `${ui.getEmoji("ui_user")} **Diberikan Oleh:** **${callerTag}**`,
             "",
             "-# *Benefit premium langsung aktif seketika tanpa perlu restart bot.*",
           ].join("\n"),

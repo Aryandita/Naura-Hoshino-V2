@@ -74,7 +74,7 @@ module.exports = {
     if (!member) {
       const errPayload = buildErrorContainerV2({
         title: "User Tidak Ada",
-        description: "❌ User tidak ditemukan di server.",
+        description: `${ui.getEmoji("ui_cross")} User tidak ditemukan di server.`,
         footerText: ui.getFooter("core"),
       });
       return interaction.reply({
@@ -91,7 +91,7 @@ module.exports = {
       const errPayload = buildErrorContainerV2({
         title: "Role Lebih Tinggi",
         description:
-          "❌ Aku tidak bisa mengubah nama user ini karena rolenya lebih tinggi atau sama dengan role-ku.",
+          `${ui.getEmoji("ui_cross")} Aku tidak bisa mengubah nama user ini karena rolenya lebih tinggi atau sama dengan role-ku.`,
         footerText: ui.getFooter("core"),
       });
       return interaction.reply({
@@ -120,7 +120,7 @@ module.exports = {
       const errPayload = buildErrorContainerV2({
         title: "Gagal Ganti Nama",
         description:
-          "❌ Gagal mengubah nama. Mungkin ada masalah dengan permission.",
+          `${ui.getEmoji("ui_cross")} Gagal mengubah nama. Mungkin ada masalah dengan permission.`,
         footerText: ui.getFooter("core"),
       });
       await interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });

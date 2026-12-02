@@ -1,8 +1,9 @@
 "use strict";
 
-const { execSync, spawn } = require("node:child_process");
+const { execFileSync, spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { createGitAccess, setGitOrigin } = require("../src/config/gitUpdate");
 
 const rootDir = path.resolve(__dirname, "..");
 
@@ -55,40 +56,11 @@ if (fs.existsSync(deprecatedNotificationFile)) {
   } catch (_) {}
 }
 
-const rawToken =
-  process.env.GITHUB_TOKEN ||
-  process.env.GIT_TOKEN ||
-  process.env.GH_TOKEN ||
-  process.env.github_token ||
-  process.env.git_token ||
-  "";
-const token = rawToken.replace(/^["']|["']$/g, "").trim();
-
-let repoUrl =
-  process.env.GIT_ADDRESS || "github.com/Aryandita/Naura-Hoshino-V2.git";
-repoUrl = repoUrl.replace(/^["']|["']$/g, "").trim();
-
-let authedUrl = repoUrl;
-if (!authedUrl.startsWith("http://") && !authedUrl.startsWith("https://")) {
-  authedUrl = token ? `https://${token}@${authedUrl}` : `https://${authedUrl}`;
-} else if (token) {
-  if (authedUrl.includes("@")) {
-    authedUrl = authedUrl.replace(/https:\/\/[^@]+@/, `https://${token}@`);
-  } else {
-    authedUrl = authedUrl.replace("https://", `https://${token}@`);
-  }
-}
-
 const branch = process.env.BRANCH || "main";
-const safeEnv = {
-  ...process.env,
-  GIT_TERMINAL_PROMPT: "0",
-  GIT_ASKPASS: "",
-};
 
-function run(command, timeout = 15000, stdio = "pipe") {
+function runGit(args, env, timeout = 15000, stdio = "pipe") {
   try {
-    execSync(command, { cwd: rootDir, stdio, timeout, env: safeEnv });
+    execFileSync("git", args, { cwd: rootDir, stdio, timeout, env });
     return true;
   } catch (error) {
     const rawMsg = error.stderr ? error.stderr.toString() : error.message;
@@ -105,17 +77,9 @@ function autoUpdate() {
   console.log("🌸 [AUTO-UPDATE] Memeriksa sinkronisasi GitHub...");
   console.log("==================================================");
 
-  if (token) {
-    const masked =
-      token.length > 8 ? `${token.slice(0, 4)}...${token.slice(-4)}` : "***";
-    console.log(
-      `📦 [AUTO-UPDATE] GITHUB_TOKEN terdeteksi (${masked}). Menggunakan otentikasi repo.`,
-    );
-  } else {
-    console.log(
-      "📦 [AUTO-UPDATE] GITHUB_TOKEN tidak terdeteksi di .env atau variabel hosting.",
-    );
-  }
+  const { remoteUrl, gitEnv, fetchEnv } = createGitAccess(
+    "github.com/Aryandita/Naura-Hoshino-V2.git",
+  );
 
   const gitDir = path.join(rootDir, ".git");
 
@@ -124,32 +88,23 @@ function autoUpdate() {
     console.log(
       `📦 [AUTO-UPDATE] Menghubungkan direktori ke remote (branch: ${branch})...`,
     );
-    run("git init -b main 2>/dev/null || git init", 10000, "ignore");
+    if (!runGit(["init", "-b", "main"], gitEnv, 10000, "ignore")) {
+      runGit(["init"], gitEnv, 10000, "ignore");
+    }
   }
 
-  // Pastikan remote origin selalu terpasang
-  try {
-    execSync(`git remote add origin "${authedUrl}"`, {
-      cwd: rootDir,
-      stdio: "ignore",
-      timeout: 5000,
-      env: safeEnv,
-    });
-  } catch (_) {
-    execSync(`git remote set-url origin "${authedUrl}"`, {
-      cwd: rootDir,
-      stdio: "ignore",
-      timeout: 5000,
-      env: safeEnv,
-    });
-  }
+  setGitOrigin(remoteUrl, {
+    cwd: rootDir,
+    stdio: "ignore",
+    timeout: 5000,
+    env: gitEnv,
+  });
 
   console.log(
     `🔄 [AUTO-UPDATE] Menarik pembaruan terbaru dari origin/${branch}...`,
   );
-  const fetched = run(`git fetch origin ${branch}`);
-  if (fetched) {
-    run(`git checkout -f -B ${branch} origin/${branch}`);
+  const fetched = runGit(["fetch", "--", "origin", branch], fetchEnv);
+  if (fetched && runGit(["checkout", "-f", "-B", branch, `origin/${branch}`], gitEnv)) {
     console.log(
       "✅ [AUTO-UPDATE] Berhasil menyinkronkan kode ke commit terbaru!",
     );

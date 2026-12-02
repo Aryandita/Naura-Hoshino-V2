@@ -41,7 +41,7 @@ module.exports = {
           ...buildContainerV2({
             accentColorHex: ui.getColor("warning") || "#F59E0B",
             authorName: "Naura Help Desk",
-            title: "🔍 Laporan Tidak Ditemukan",
+            title: `${ui.getEmoji("ui_search")} Laporan Tidak Ditemukan`,
             description: [
               `Tidak ditemukan laporan dengan kode tiket **\`#${statusId.toUpperCase()}\`**.`,
               "",
@@ -54,12 +54,12 @@ module.exports = {
       }
 
       const statusBadges = {
-        PENDING: "🟡 Menunggu Tinjauan Pengembang",
+        PENDING: `${ui.getEmoji("tier_gold_dot")} Menunggu Tinjauan Pengembang`,
         INVESTIGATING: "🔵 Sedang Ditindaklanjuti",
-        RESOLVED: "🟢 Selesai / Ditangani",
+        RESOLVED: `${ui.getEmoji("tier_uncommon")} Selesai / Ditangani`,
       };
 
-      const statusText = statusBadges[report.status] || "⚪ Dalam Antrean";
+      const statusText = statusBadges[report.status] || `${ui.getEmoji("rank_unranked")} Dalam Antrean`;
 
       return interaction.reply({
         ...buildContainerV2({
@@ -70,23 +70,23 @@ module.exports = {
                 ? ui.getColor("info") || "#3B82F6"
                 : ui.getColor("warning") || "#F59E0B",
           authorName: "Status Tiket Laporan",
-          title: `🎫 Tiket #${report.reportId}: ${report.title}`,
+          title: `${ui.getEmoji("mod_ticket")} Tiket #${report.reportId}: ${report.title}`,
           description: [
             `Berikut status terkini untuk laporan yang kamu kirimkan:`,
             "",
-            `📊 **Status:** ${statusText}`,
-            `👤 **Pelapor:** **${report.userName}**`,
-            `🕒 **Dikirim Pada:** <t:${Math.floor(new Date(report.createdAt).getTime() / 1000)}:R>`,
+            `${ui.getEmoji("ui_poll")} **Status:** ${statusText}`,
+            `${ui.getEmoji("ui_user")} **Pelapor:** **${report.userName}**`,
+            `${ui.getEmoji("clock") || "🕒"} **Dikirim Pada:** <t:${Math.floor(new Date(report.createdAt).getTime() / 1000)}:R>`,
             "",
-            `📌 **Judul:**`,
+            `${ui.getEmoji("ui_pin")} **Judul:**`,
             `> ${report.title}`,
             "",
-            `📝 **Keluhan:**`,
+            `${ui.getEmoji("ui_notes")} **Keluhan:**`,
             `> ${report.description}`,
             report.ownerReply
               ? [
                   "",
-                  `💬 **Balasan dari Pengembang (${report.repliedBy || "Owner"}):**`,
+                  `${ui.getEmoji("npc_talk")} **Balasan dari Pengembang (${report.repliedBy || "Owner"}):**`,
                   `> ${report.ownerReply}`,
                   report.repliedAt
                     ? `-# *Dibalas <t:${Math.floor(new Date(report.repliedAt).getTime() / 1000)}:R>*`

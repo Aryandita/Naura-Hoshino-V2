@@ -1,10 +1,14 @@
 # Dependencies
 node_modules/
 .playwright-cli/
+playwright-report/
+test-results/
+dashboard/tests/results/
 
 # Environment
 .env
 .env.*
+.env ALPHA
 !.env.example
 
 # Logs & error dumps
@@ -102,9 +106,14 @@ backups/
 assets/audio/dj/intro/*.mp3
 assets/audio/dj/premium/*.mp3
 assets/audio/dj/premium/manifest.json
+assets/emojis/naura_custom/
 
 # Kredensial, Cookies & Sesi Autentikasi YouTube
 cookies.txt
 message.txt
 *.cookie
 *.cookies
+
+# Direktori berawalan titik (kecuali .github untuk CI & Dependabot)
+.*/
+!.github/

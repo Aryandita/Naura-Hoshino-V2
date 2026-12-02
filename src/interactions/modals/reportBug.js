@@ -24,12 +24,12 @@ module.exports = [
       const successPayload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#10B981",
         authorName: "Naura Quality Assurance System",
-        title: "🛡️ Laporan Bug Berhasil Dikirimkan!",
+        title: `${ui.getEmoji("mod_shield")} Laporan Bug Berhasil Dikirimkan!`,
         description: [
           `Terima kasih Kak **${userTag}** telah membantu menyempurnakan Naura Hoshino!`,
           "",
-          `🎫 **Nomor Laporan:** \`${reportId}\``,
-          `📌 **Judul Masalah:** *"${title}"*`,
+          `${ui.getEmoji("mod_ticket")} **Nomor Laporan:** \`${reportId}\``,
+          `${ui.getEmoji("ui_pin")} **Judul Masalah:** *"${title}"*`,
           `📱 **Perangkat:** \`${device}\``,
           "",
           "-# *Laporanmu telah dicatat ke sistem audit pengembang untuk ditinjau lebih lanjut.*",

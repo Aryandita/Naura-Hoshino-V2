@@ -44,7 +44,9 @@ npm run qa
 ```
 
 - `npm run qa` menjalankan 9 tahap secara berurutan: lint, em dash, locale, versi, require graph, inline script, secret scan, drift, lalu seluruh test.
-- Untuk satu test Node: `node --test --test-timeout=60000 path/to/file.test.js`.
+- `npm test` dan `npm run qa` memakai SQLite dalam memori serta melewati `.env` dan variabel layanan dari proses induk.
+- Tes yang memerlukan konfigurasi deployment, file cookie aktif, atau koneksi Lavalink live melaporkan `skip` dalam mode terisolasi.
+- Untuk satu test Node dengan isolasi yang sama, jalankan `node scripts/run-isolated-tests.js path/to/file.test.js`.
 - Untuk test dashboard Vitest: `npx vitest run dashboard/tests/path/to/file.test.js`. Konfigurasi Vitest hanya mencakup `dashboard/tests` dan memakai `jsdom`.
 - Untuk satu Playwright test: `npx playwright test path/to/file.spec.js`.
 - CI memakai Node 24, `npm ci`, `npm run format:check`, `npm run lint`, `npm test`, locale check, require check, dan `npm audit --audit-level=high`.

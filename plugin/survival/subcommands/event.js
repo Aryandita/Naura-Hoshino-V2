@@ -160,7 +160,7 @@ module.exports = {
     const successPayload = buildContainerV2({
       accentColorHex: survivalUI.getColor("emerald"),
       authorName: "Naura Event Manager",
-      title: `${e("cheers", "🎉")} Hadiah Event Diambil!`,
+      title: `${e("cheers", `${ui.getEmoji("party") || "🎉"}`)} Hadiah Event Diambil!`,
       iconURL: user.displayAvatarURL(),
       expression: "success",
       description: lines.join("\n"),

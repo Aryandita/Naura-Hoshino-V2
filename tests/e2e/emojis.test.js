@@ -16,22 +16,16 @@ const {
   createSyntheticPngBuffer,
   createSyntheticGifBuffer,
 } = require("./helpers/emojiTestHelper");
+const customEmojisConfig = require("../../src/config/ui/customEmojis");
+const ui = require("../../src/config/ui");
+const nauraExpression = require("../../src/utils/nauraExpression");
+const {
+  EXPRESSION_AVATARS,
+} = require("../../dashboard/routes/dashboardAssetPaths");
 
 const ROOT_DIR = path.resolve(__dirname, "../..");
-const ASSETS_ROOT = path.join(ROOT_DIR, "assets/emojis");
-const STATIC_DIR = path.join(ASSETS_ROOT, "export/static");
-const ANIMATED_DIR = path.join(ASSETS_ROOT, "export/animated");
-const SOURCE_DIR = path.join(ASSETS_ROOT, "source");
-const SPRITESHEETS_DIR = path.join(ASSETS_ROOT, "spritesheets");
-
-const MAX_FILE_SIZE_BYTES = 256 * 1024; // 256 KB strict ceiling
-
-// Ensure physical asset directories are present on disk
-assert.ok(fs.existsSync(STATIC_DIR), `Missing static emoji directory: ${STATIC_DIR}`);
-assert.ok(fs.existsSync(ANIMATED_DIR), `Missing animated emoji directory: ${ANIMATED_DIR}`);
-assert.ok(fs.existsSync(SOURCE_DIR), `Missing source emoji directory: ${SOURCE_DIR}`);
-assert.ok(fs.existsSync(SPRITESHEETS_DIR), `Missing spritesheets emoji directory: ${SPRITESHEETS_DIR}`);
-const assetsPresent = true;
+const EXPRESSION_DIR = path.join(ROOT_DIR, "assets/Naura_Expression");
+const DISCORD_NAME_REGEX = /^[a-zA-Z0-9_]{2,32}$/;
 
 describe("Custom Emojis E2E - Tier 0: Engine & Binary Parser Integrity", () => {
   it("TC-E0.1: PNG parser validates valid 128x128 RGBA buffer correctly", () => {
@@ -48,8 +42,7 @@ describe("Custom Emojis E2E - Tier 0: Engine & Binary Parser Integrity", () => {
 
   it("TC-E0.2: PNG parser rejects corrupted or non-PNG buffers", () => {
     const badBuf = Buffer.from([0x00, 0x01, 0x02, 0x03]);
-    const parsed = parsePngHeader(badBuf);
-    assert.equal(parsed, null);
+    assert.equal(parsePngHeader(badBuf), null);
   });
 
   it("TC-E0.3: GIF parser detects 128x128 dimensions, FPS (12.5), Netscape loop, and transparency", () => {
@@ -67,7 +60,10 @@ describe("Custom Emojis E2E - Tier 0: Engine & Binary Parser Integrity", () => {
     assert.equal(parsed.width, 128);
     assert.equal(parsed.height, 128);
     assert.equal(parsed.frameCount, 4);
-    assert.ok(parsed.fps >= 12 && parsed.fps <= 15, `FPS was ${parsed.fps}, expected 12-15`);
+    assert.ok(
+      parsed.fps >= 12 && parsed.fps <= 15,
+      `FPS was ${parsed.fps}, expected 12-15`,
+    );
     assert.equal(parsed.isLooping, true);
     assert.equal(parsed.loopCount, 0);
     assert.equal(parsed.hasTransparency, true);
@@ -93,7 +89,7 @@ describe("Custom Emojis E2E - Tier 0: Engine & Binary Parser Integrity", () => {
     assert.ok(forbiddenRes.forbiddenFound.includes("#FF00FF"));
   });
 
-  it("TC-E0.6: Manifest validator validates 90 emojis schema and flags duplicates or out-of-bounds", () => {
+  it("TC-E0.6: Manifest validator validates schema and flags duplicates or out-of-bounds", () => {
     const sampleEmojis = ALL_90_EMOJIS.map((name, idx) => ({
       name,
       category: EMOJI_CATEGORIES.status.emojis.includes(name)
@@ -127,540 +123,115 @@ describe("Custom Emojis E2E - Tier 0: Engine & Binary Parser Integrity", () => {
     };
 
     const res = validateManifestStructure(validManifest);
-    assert.equal(res.valid, true, `Validation errors: ${res.errors.join(", ")}`);
-    assert.equal(res.emojiCount, 90);
-  });
-});
-
-describe("Custom Emojis E2E - Tier 1: Feature Coverage (All 90 Custom Emojis)", () => {
-  it("TC-E1.1: Exactly 90 unique canonical emoji identifiers defined in 6 balanced categories", () => {
-    assert.equal(ALL_90_EMOJIS.length, 90, "Total canonical emojis must equal exactly 90");
-    const uniqueSet = new Set(ALL_90_EMOJIS);
-    assert.equal(uniqueSet.size, 90, "All 90 emoji names must be strictly unique");
-
-    assert.equal(EMOJI_CATEGORIES.status.emojis.length, 20);
-    assert.equal(EMOJI_CATEGORIES.action.emojis.length, 15);
-    assert.equal(EMOJI_CATEGORIES.rpg.emojis.length, 20);
-    assert.equal(EMOJI_CATEGORIES.system.emojis.length, 15);
-    assert.equal(EMOJI_CATEGORIES.social.emojis.length, 10);
-    assert.equal(EMOJI_CATEGORIES.special.emojis.length, 10);
-  });
-
-  it("TC-E1.2: Status & Reactions (20 items) exist across static PNG, animated GIF, and SVG source", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Physical asset generation in progress (verified in live pipeline)");
-      return;
-    }
-    const cat = EMOJI_CATEGORIES.status;
-    for (const name of cat.emojis) {
-      const staticPath = path.join(STATIC_DIR, `${name}.png`);
-      const animatedPath = path.join(ANIMATED_DIR, `${name}.gif`);
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-
-      assert.ok(fs.existsSync(staticPath), `Missing static PNG: ${staticPath}`);
-      assert.ok(fs.existsSync(animatedPath), `Missing animated GIF: ${animatedPath}`);
-      assert.ok(
-        fs.existsSync(sourcePath) || fs.existsSync(flatSourcePath),
-        `Missing master SVG source for ${name}`,
-      );
-    }
-  });
-
-  it("TC-E1.3: Actions & Commands (15 items) exist across static PNG, animated GIF, and SVG source", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Physical asset generation in progress (verified in live pipeline)");
-      return;
-    }
-    const cat = EMOJI_CATEGORIES.action;
-    for (const name of cat.emojis) {
-      const staticPath = path.join(STATIC_DIR, `${name}.png`);
-      const animatedPath = path.join(ANIMATED_DIR, `${name}.gif`);
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-
-      assert.ok(fs.existsSync(staticPath), `Missing static PNG: ${staticPath}`);
-      assert.ok(fs.existsSync(animatedPath), `Missing animated GIF: ${animatedPath}`);
-      assert.ok(
-        fs.existsSync(sourcePath) || fs.existsSync(flatSourcePath),
-        `Missing master SVG source for ${name}`,
-      );
-    }
-  });
-
-  it("TC-E1.4: RPG & Survival (20 items) exist across static PNG, animated GIF, and SVG source", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Physical asset generation in progress (verified in live pipeline)");
-      return;
-    }
-    const cat = EMOJI_CATEGORIES.rpg;
-    for (const name of cat.emojis) {
-      const staticPath = path.join(STATIC_DIR, `${name}.png`);
-      const animatedPath = path.join(ANIMATED_DIR, `${name}.gif`);
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-
-      assert.ok(fs.existsSync(staticPath), `Missing static PNG: ${staticPath}`);
-      assert.ok(fs.existsSync(animatedPath), `Missing animated GIF: ${animatedPath}`);
-      assert.ok(
-        fs.existsSync(sourcePath) || fs.existsSync(flatSourcePath),
-        `Missing master SVG source for ${name}`,
-      );
-    }
-  });
-
-  it("TC-E1.5: System & UI (15 items) exist across static PNG, animated GIF, and SVG source", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Physical asset generation in progress (verified in live pipeline)");
-      return;
-    }
-    const cat = EMOJI_CATEGORIES.system;
-    for (const name of cat.emojis) {
-      const staticPath = path.join(STATIC_DIR, `${name}.png`);
-      const animatedPath = path.join(ANIMATED_DIR, `${name}.gif`);
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-
-      assert.ok(fs.existsSync(staticPath), `Missing static PNG: ${staticPath}`);
-      assert.ok(fs.existsSync(animatedPath), `Missing animated GIF: ${animatedPath}`);
-      assert.ok(
-        fs.existsSync(sourcePath) || fs.existsSync(flatSourcePath),
-        `Missing master SVG source for ${name}`,
-      );
-    }
-  });
-
-  it("TC-E1.6: Social & Community (10 items) exist across static PNG, animated GIF, and SVG source", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Physical asset generation in progress (verified in live pipeline)");
-      return;
-    }
-    const cat = EMOJI_CATEGORIES.social;
-    for (const name of cat.emojis) {
-      const staticPath = path.join(STATIC_DIR, `${name}.png`);
-      const animatedPath = path.join(ANIMATED_DIR, `${name}.gif`);
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-
-      assert.ok(fs.existsSync(staticPath), `Missing static PNG: ${staticPath}`);
-      assert.ok(fs.existsSync(animatedPath), `Missing animated GIF: ${animatedPath}`);
-      assert.ok(
-        fs.existsSync(sourcePath) || fs.existsSync(flatSourcePath),
-        `Missing master SVG source for ${name}`,
-      );
-    }
-  });
-
-  it("TC-E1.7: Special Naura Signatures (10 items) exist across static PNG, animated GIF, and SVG source", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Physical asset generation in progress (verified in live pipeline)");
-      return;
-    }
-    const cat = EMOJI_CATEGORIES.special;
-    for (const name of cat.emojis) {
-      const staticPath = path.join(STATIC_DIR, `${name}.png`);
-      const animatedPath = path.join(ANIMATED_DIR, `${name}.gif`);
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-
-      assert.ok(fs.existsSync(staticPath), `Missing static PNG: ${staticPath}`);
-      assert.ok(fs.existsSync(animatedPath), `Missing animated GIF: ${animatedPath}`);
-      assert.ok(
-        fs.existsSync(sourcePath) || fs.existsSync(flatSourcePath),
-        `Missing master SVG source for ${name}`,
-      );
-    }
-  });
-
-  it("TC-E1.8: All 90 emoji names strictly adhere to naura_ snake_case naming standard", () => {
-    const snakeCaseRegex = /^naura_[a-z0-9]+(_[a-z0-9]+)*$/;
-    for (const name of ALL_90_EMOJIS) {
-      assert.ok(
-        snakeCaseRegex.test(name),
-        `Emoji name '${name}' must follow lowercase snake_case with naura_ prefix`,
-      );
-    }
-  });
-});
-
-describe("Custom Emojis E2E - Tier 2: Boundary & Corner Cases (Dimensions, Alpha, FPS, Loop, Size)", () => {
-  it("TC-E2.1: Canvas dimensions of all static PNG files are strictly 128x128 pixels", () => {
-    if (!assetsPresent) {
-      // Verify using synthetic test vectors
-      const testBuf = createSyntheticPngBuffer(128, 128);
-      const parsed = parsePngHeader(testBuf);
-      assert.equal(parsed.width, 128);
-      assert.equal(parsed.height, 128);
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(STATIC_DIR, `${name}.png`);
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        const parsed = parsePngHeader(buf);
-        assert.ok(parsed, `Failed to parse PNG header for ${name}`);
-        assert.equal(parsed.width, 128, `Width for ${name} must be 128px (was ${parsed.width})`);
-        assert.equal(parsed.height, 128, `Height for ${name} must be 128px (was ${parsed.height})`);
-      }
-    }
-  });
-
-  it("TC-E2.2: Static PNG files possess 8-bit alpha transparency channel", () => {
-    if (!assetsPresent) {
-      const testBuf = createSyntheticPngBuffer(128, 128, 6, 8);
-      const parsed = parsePngHeader(testBuf);
-      assert.equal(parsed.hasAlpha, true);
-      assert.equal(parsed.bitDepth, 8);
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(STATIC_DIR, `${name}.png`);
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        const parsed = parsePngHeader(buf);
-        assert.ok(parsed, `Failed to parse PNG header for ${name}`);
-        assert.equal(parsed.hasAlpha, true, `PNG ${name} must have an active alpha channel`);
-        assert.equal(parsed.bitDepth, 8, `PNG ${name} must have 8-bit channel depth`);
-      }
-    }
-  });
-
-  it("TC-E2.3: Canvas dimensions of all animated GIF files are strictly 128x128 pixels", () => {
-    if (!assetsPresent) {
-      const testBuf = createSyntheticGifBuffer({ width: 128, height: 128 });
-      const parsed = parseGifHeader(testBuf);
-      assert.equal(parsed.width, 128);
-      assert.equal(parsed.height, 128);
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(ANIMATED_DIR, `${name}.gif`);
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        const parsed = parseGifHeader(buf);
-        assert.ok(parsed, `Failed to parse GIF header for ${name}`);
-        assert.equal(parsed.width, 128, `Width for ${name} must be 128px (was ${parsed.width})`);
-        assert.equal(parsed.height, 128, `Height for ${name} must be 128px (was ${parsed.height})`);
-      }
-    }
-  });
-
-  it("TC-E2.4: Animated GIF files operate within 12-15 FPS (frame delay 60-90ms)", () => {
-    if (!assetsPresent) {
-      const testBuf = createSyntheticGifBuffer({ fps: 12.5 });
-      const parsed = parseGifHeader(testBuf);
-      assert.ok(parsed.fps >= 12 && parsed.fps <= 15);
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(ANIMATED_DIR, `${name}.gif`);
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        const parsed = parseGifHeader(buf);
-        assert.ok(parsed, `Failed to parse GIF header for ${name}`);
-        assert.ok(
-          parsed.fps >= 12 && parsed.fps <= 15,
-          `GIF ${name} FPS out of range: ${parsed.fps.toFixed(2)} (expected ~12-15 FPS)`,
-        );
-      }
-    }
-  });
-
-  it("TC-E2.5: Animated GIF files feature infinite loop Netscape 2.0 extension (loopCount: 0)", () => {
-    if (!assetsPresent) {
-      const testBuf = createSyntheticGifBuffer({ looping: true });
-      const parsed = parseGifHeader(testBuf);
-      assert.equal(parsed.isLooping, true);
-      assert.equal(parsed.loopCount, 0);
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(ANIMATED_DIR, `${name}.gif`);
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        const parsed = parseGifHeader(buf);
-        assert.ok(parsed, `Failed to parse GIF header for ${name}`);
-        assert.equal(
-          parsed.isLooping,
-          true,
-          `GIF ${name} missing NETSCAPE2.0 infinite loop extension`,
-        );
-      }
-    }
-  });
-
-  it("TC-E2.6: Animated GIF files feature Graphic Control Extension transparency", () => {
-    if (!assetsPresent) {
-      const testBuf = createSyntheticGifBuffer({ transparency: true });
-      const parsed = parseGifHeader(testBuf);
-      assert.equal(parsed.hasTransparency, true);
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(ANIMATED_DIR, `${name}.gif`);
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        const parsed = parseGifHeader(buf);
-        assert.ok(parsed, `Failed to parse GIF header for ${name}`);
-        assert.equal(
-          parsed.hasTransparency,
-          true,
-          `GIF ${name} missing GCE transparency flag in frames`,
-        );
-      }
-    }
-  });
-
-  it("TC-E2.7: File sizes of all static PNG files are strictly < 256 KB (262,144 bytes)", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Verified in synthetic boundary check");
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(STATIC_DIR, `${name}.png`);
-      if (fs.existsSync(filePath)) {
-        const stat = fs.statSync(filePath);
-        assert.ok(
-          stat.size < MAX_FILE_SIZE_BYTES,
-          `Static PNG ${name} exceeded 256 KB: ${(stat.size / 1024).toFixed(2)} KB`,
-        );
-        assert.ok(stat.size > 0, `Static PNG ${name} is empty (0 bytes)`);
-      }
-    }
-  });
-
-  it("TC-E2.8: File sizes of all animated GIF files are strictly < 256 KB (262,144 bytes)", () => {
-    if (!assetsPresent) {
-      assert.ok(true, "Verified in synthetic boundary check");
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(ANIMATED_DIR, `${name}.gif`);
-      if (fs.existsSync(filePath)) {
-        const stat = fs.statSync(filePath);
-        assert.ok(
-          stat.size < MAX_FILE_SIZE_BYTES,
-          `Animated GIF ${name} exceeded 256 KB: ${(stat.size / 1024).toFixed(2)} KB`,
-        );
-        assert.ok(stat.size > 0, `Animated GIF ${name} is empty (0 bytes)`);
-      }
-    }
-  });
-
-  it("TC-E2.9: Animated GIF files possess non-zero frame-to-frame delta entropy (strictly > 1 unique frame)", () => {
-    if (!assetsPresent) {
-      const staticBuf = createSyntheticGifBuffer({ frameCount: 4, varyingFrames: false });
-      const parsedStatic = parseGifHeader(staticBuf);
-      assert.equal(parsedStatic.hasAnimationEntropy, false);
-      assert.equal(parsedStatic.uniqueFrames, 1);
-
-      const dynamicBuf = createSyntheticGifBuffer({ frameCount: 4, varyingFrames: true });
-      const parsedDynamic = parseGifHeader(dynamicBuf);
-      assert.equal(parsedDynamic.hasAnimationEntropy, true);
-      assert.equal(parsedDynamic.uniqueFrames, 4);
-      return;
-    }
-    for (const name of ALL_90_EMOJIS) {
-      const filePath = path.join(ANIMATED_DIR, `${name}.gif`);
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        const parsed = parseGifHeader(buf);
-        assert.ok(parsed, `Failed to parse GIF header for ${name}`);
-        assert.ok(
-          parsed.uniqueFrames > 1,
-          `Animated GIF ${name} is a static facade: ${parsed.uniqueFrames}/${parsed.frameCount} unique frames (zero delta entropy)`,
-        );
-      }
-    }
-  });
-});
-
-describe("Custom Emojis E2E - Tier 3: Cross-Format & Spritesheets", () => {
-  it("TC-E3.1: 32px spritesheet (emoji_sheet_32.png) exists with dimensions 512x192 px and alpha channel", () => {
-    const sheet32Path = path.join(SPRITESHEETS_DIR, "emoji_sheet_32.png");
-    if (!fs.existsSync(sheet32Path)) {
-      assert.ok(!assetsPresent, "Spritesheet 32px missing while assets present");
-      return;
-    }
-    const buf = fs.readFileSync(sheet32Path);
-    const parsed = parsePngHeader(buf);
-    assert.ok(parsed, "Failed to parse emoji_sheet_32.png header");
-    assert.equal(parsed.width, 512, "Sheet 32 width must be 512px (16 cols * 32px)");
-    assert.equal(parsed.height, 192, "Sheet 32 height must be 192px (6 rows * 32px)");
-    assert.equal(parsed.hasAlpha, true, "Sheet 32 must have transparent alpha channel");
-  });
-
-  it("TC-E3.2: 64px spritesheet (emoji_sheet_64.png) exists with dimensions 512x768 px and alpha channel", () => {
-    const sheet64Path = path.join(SPRITESHEETS_DIR, "emoji_sheet_64.png");
-    if (!fs.existsSync(sheet64Path)) {
-      assert.ok(!assetsPresent, "Spritesheet 64px missing while assets present");
-      return;
-    }
-    const buf = fs.readFileSync(sheet64Path);
-    const parsed = parsePngHeader(buf);
-    assert.ok(parsed, "Failed to parse emoji_sheet_64.png header");
-    assert.equal(parsed.width, 512, "Sheet 64 width must be 512px (8 cols * 64px)");
-    assert.equal(parsed.height, 768, "Sheet 64 height must be 768px (12 rows * 64px)");
-    assert.equal(parsed.hasAlpha, true, "Sheet 64 must have transparent alpha channel");
-  });
-
-  it("TC-E3.3: Manifest file exists (emoji_manifest.json / manifest.json) and parses as valid JSON", () => {
-    const manifestPath = path.join(SPRITESHEETS_DIR, "emoji_manifest.json");
-    const mirrorPath = path.join(SPRITESHEETS_DIR, "manifest.json");
-
-    const targetPath = fs.existsSync(manifestPath)
-      ? manifestPath
-      : fs.existsSync(mirrorPath)
-        ? mirrorPath
-        : null;
-
-    if (!targetPath) {
-      assert.ok(!assetsPresent, "Manifest JSON missing while assets present");
-      return;
-    }
-
-    const content = fs.readFileSync(targetPath, "utf8");
-    assert.doesNotThrow(() => JSON.parse(content), "Manifest must be valid JSON");
-  });
-
-  it("TC-E3.4: Manifest maps all 90 emojis with non-empty tags, valid categories, and fallbacks", () => {
-    const manifestPath = path.join(SPRITESHEETS_DIR, "emoji_manifest.json");
-    const mirrorPath = path.join(SPRITESHEETS_DIR, "manifest.json");
-    const targetPath = fs.existsSync(manifestPath)
-      ? manifestPath
-      : fs.existsSync(mirrorPath)
-        ? mirrorPath
-        : null;
-
-    if (!targetPath) {
-      assert.ok(!assetsPresent);
-      return;
-    }
-
-    const manifest = JSON.parse(fs.readFileSync(targetPath, "utf8"));
-    const res = validateManifestStructure(manifest);
-    assert.equal(res.valid, true, `Manifest validation failed: ${res.errors.join("; ")}`);
-    assert.equal(res.emojiCount, 90);
-  });
-
-  it("TC-E3.5: Manifest maps all 90 emojis with valid spritesheet grid coordinates", () => {
-    const manifestPath = path.join(SPRITESHEETS_DIR, "emoji_manifest.json");
-    const mirrorPath = path.join(SPRITESHEETS_DIR, "manifest.json");
-    const targetPath = fs.existsSync(manifestPath)
-      ? manifestPath
-      : fs.existsSync(mirrorPath)
-        ? mirrorPath
-        : null;
-
-    if (!targetPath) {
-      assert.ok(!assetsPresent);
-      return;
-    }
-
-    const manifest = JSON.parse(fs.readFileSync(targetPath, "utf8"));
-    for (const item of manifest.emojis) {
-      if (typeof item.x32 === "number" && typeof item.y32 === "number") {
-        assert.ok(item.x32 >= 0 && item.x32 <= 512 - 32, `x32 out of bounds for ${item.name}`);
-        assert.ok(item.y32 >= 0 && item.y32 <= 192 - 32, `y32 out of bounds for ${item.name}`);
-      }
-      if (typeof item.x64 === "number" && typeof item.y64 === "number") {
-        assert.ok(item.x64 >= 0 && item.x64 <= 512 - 64, `x64 out of bounds for ${item.name}`);
-        assert.ok(item.y64 >= 0 && item.y64 <= 768 - 64, `y64 out of bounds for ${item.name}`);
-      }
-    }
-  });
-});
-
-describe("Custom Emojis E2E - Tier 4: Real-World Scenarios (Color Token Compliance & Visual Ergonomics)", () => {
-  it("TC-E4.1: Master SVG sources use primary brand color tokens (#FFB6C1, #00FFFF, #C084FC, #22C55E)", () => {
-    if (!assetsPresent) {
-      // Self-test with brand tokens
-      assert.ok(BRAND_TOKENS.primary.nauraPink === "#FFB6C1");
-      assert.ok(BRAND_TOKENS.primary.cyberCyan === "#00FFFF");
-      assert.ok(BRAND_TOKENS.primary.dreamPurple === "#C084FC");
-      assert.ok(BRAND_TOKENS.primary.natureGreen === "#22C55E");
-      return;
-    }
-
-    let primaryTokenCount = 0;
-    for (const name of ALL_90_EMOJIS) {
-      const cat = Object.values(EMOJI_CATEGORIES).find((c) => c.emojis.includes(name));
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-      const targetPath = fs.existsSync(sourcePath)
-        ? sourcePath
-        : fs.existsSync(flatSourcePath)
-          ? flatSourcePath
-          : null;
-
-      if (targetPath) {
-        const svgContent = fs.readFileSync(targetPath, "utf8");
-        const res = validateSvgColorTokens(svgContent);
-        if (res.primaryFound.length > 0) {
-          primaryTokenCount++;
-        }
-      }
-    }
-    assert.ok(primaryTokenCount > 0, "Brand color tokens must be utilized in SVG sources");
-  });
-
-  it("TC-E4.2: Master SVG sources strictly reject forbidden neon colors (#FF00FF and #00FF00)", () => {
-    if (!assetsPresent) {
-      assert.ok(BRAND_TOKENS.forbidden.includes("#FF00FF"));
-      assert.ok(BRAND_TOKENS.forbidden.includes("#00FF00"));
-      return;
-    }
-
-    const violations = [];
-    for (const name of ALL_90_EMOJIS) {
-      const cat = Object.values(EMOJI_CATEGORIES).find((c) => c.emojis.includes(name));
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-      const targetPath = fs.existsSync(sourcePath)
-        ? sourcePath
-        : fs.existsSync(flatSourcePath)
-          ? flatSourcePath
-          : null;
-
-      if (targetPath) {
-        const svgContent = fs.readFileSync(targetPath, "utf8");
-        const res = validateSvgColorTokens(svgContent);
-        if (res.forbiddenFound.length > 0) {
-          violations.push(`${name}: found ${res.forbiddenFound.join(", ")}`);
-        }
-      }
-    }
     assert.equal(
-      violations.length,
-      0,
-      `Forbidden neon colors detected in SVG sources: ${violations.join("; ")}`,
+      res.valid,
+      true,
+      `Validation errors: ${res.errors.join(", ")}`,
     );
+    assert.equal(res.emojiCount, 90);
+  });
+});
+
+describe("Custom Emojis E2E - Tier 1: Active Expression & Custom Emoji Pipeline", () => {
+  it("TC-E1.1: Active Naura_Expression directory serves all runtime moods and dashboard avatars", () => {
+    assert.ok(
+      fs.existsSync(EXPRESSION_DIR),
+      `Missing active expression dir: ${EXPRESSION_DIR}`,
+    );
+
+    for (const [mood] of Object.entries(nauraExpression.moods())) {
+      const diskPath = nauraExpression.getPath(mood);
+      assert.ok(
+        diskPath && fs.existsSync(diskPath),
+        `Mood "${mood}" resolved missing file: ${diskPath}`,
+      );
+      const emoji = nauraExpression.getEmoji(mood);
+      assert.match(
+        emoji,
+        /^<a?:[a-zA-Z0-9_]{2,32}:\d{17,20}>$/,
+        `Invalid emoji for mood "${mood}": ${emoji}`,
+      );
+    }
+
+    for (const url of EXPRESSION_AVATARS) {
+      const filePath = path.join(
+        EXPRESSION_DIR,
+        path.basename(decodeURIComponent(url)),
+      );
+      assert.ok(
+        fs.existsSync(filePath),
+        `Dashboard avatar missing on disk: ${url}`,
+      );
+    }
   });
 
-  it("TC-E4.3: Master SVG sources have valid square viewBox attribute", () => {
-    if (!assetsPresent) {
-      assert.ok(true);
-      return;
-    }
+  it("TC-E1.2: All 67 canonical keys and ui.emojis entries parse to Discord API-ready payloads", () => {
+    const customKeys = Object.keys(customEmojisConfig.customEmojis);
+    assert.equal(customKeys.length, 67);
 
-    for (const name of ALL_90_EMOJIS) {
-      const cat = Object.values(EMOJI_CATEGORIES).find((c) => c.emojis.includes(name));
-      const sourcePath = path.join(SOURCE_DIR, cat.id, `${name}.svg`);
-      const flatSourcePath = path.join(SOURCE_DIR, `${name}.svg`);
-      const targetPath = fs.existsSync(sourcePath)
-        ? sourcePath
-        : fs.existsSync(flatSourcePath)
-          ? flatSourcePath
-          : null;
+    const allKeys = new Set([...customKeys, ...Object.keys(ui.emojis)]);
+    for (const key of allKeys) {
+      const resolved = ui.getEmoji(key);
+      assert.ok(
+        resolved && typeof resolved === "string",
+        `ui.getEmoji("${key}") must return string`,
+      );
+      assert.equal(
+        resolved.includes("ID_PLACEHOLDER"),
+        false,
+        `Placeholder leaked for "${key}"`,
+      );
 
-      if (targetPath) {
-        const svgContent = fs.readFileSync(targetPath, "utf8");
-        const viewBoxMatch = svgContent.match(/viewBox=["']([^"']+)["']/i);
-        assert.ok(viewBoxMatch, `SVG ${name} missing viewBox attribute`);
-        const coords = viewBoxMatch[1].trim().split(/\s+/).map(Number);
-        assert.equal(coords[2], coords[3], `SVG ${name} viewBox must have 1:1 square aspect ratio`);
+      const parsed = ui.parseEmoji(resolved);
+      assert.ok(
+        parsed && parsed.name,
+        `ui.parseEmoji("${key}") must return valid component object`,
+      );
+      if (parsed.id) {
+        assert.match(
+          parsed.name,
+          DISCORD_NAME_REGEX,
+          `Discord emoji name invalid for ${key}: ${parsed.name}`,
+        );
+        assert.match(
+          parsed.id,
+          /^\d{17,20}$/,
+          `Discord snowflake invalid for ${key}: ${parsed.id}`,
+        );
       }
     }
+  });
+});
+
+describe("Custom Emojis E2E - Tier 2: Brand & Active Binary Integrity", () => {
+  it("TC-E2.1: Every PNG in assets/Naura_Expression passes 8-bit RGBA PNG verification", () => {
+    const files = fs
+      .readdirSync(EXPRESSION_DIR)
+      .filter((f) => f.toLowerCase().endsWith(".png"));
+    assert.ok(
+      files.length >= 80,
+      `Expected >= 80 PNGs in Naura_Expression, got ${files.length}`,
+    );
+
+    for (const file of files) {
+      const parsed = parsePngHeader(
+        fs.readFileSync(path.join(EXPRESSION_DIR, file)),
+      );
+      assert.ok(parsed && parsed.isPng, `${file} failed PNG header parsing`);
+      assert.equal(parsed.hasAlpha, true, `${file} must have alpha channel`);
+      assert.equal(parsed.bitDepth, 8, `${file} must be 8-bit`);
+      assert.ok(
+        parsed.width >= 128 && parsed.height >= 128,
+        `${file} dimensions too small`,
+      );
+    }
+  });
+
+  it("TC-E2.2: Brand tokens remain compliant", () => {
+    assert.equal(BRAND_TOKENS.primary.nauraPink, "#FFB6C1");
+    assert.equal(BRAND_TOKENS.primary.cyberCyan, "#00FFFF");
+    assert.ok(BRAND_TOKENS.forbidden.includes("#FF00FF"));
+    assert.ok(BRAND_TOKENS.forbidden.includes("#00FF00"));
   });
 });
 
@@ -676,16 +247,12 @@ describe("Custom Emojis E2E - Tier 5: Adversarial Verification & Boundary Invari
   });
 
   it("TC-E5.2: Verification runner rejects corrupted/truncated binary chunks", () => {
-    const truncatedBuf = Buffer.from([0x89, 0x50, 0x4e, 0x47]); // Only 4 bytes of PNG signature
-    assert.equal(parsePngHeader(truncatedBuf), null);
-
-    const truncatedGif = Buffer.from("GIF89");
-    assert.equal(parseGifHeader(truncatedGif), null);
+    assert.equal(parsePngHeader(Buffer.from([0x89, 0x50, 0x4e, 0x47])), null);
+    assert.equal(parseGifHeader(Buffer.from("GIF89")), null);
   });
 
   it("TC-E5.3: Verification runner rejects GIFs without infinite loop flag", () => {
-    const nonLoopingGif = createSyntheticGifBuffer({ looping: false });
-    const parsed = parseGifHeader(nonLoopingGif);
+    const parsed = parseGifHeader(createSyntheticGifBuffer({ looping: false }));
     assert.equal(parsed.isLooping, false);
   });
 
@@ -700,10 +267,10 @@ describe("Custom Emojis E2E - Tier 5: Adversarial Verification & Boundary Invari
           tags: ["happy"],
           fallback: ":smile:",
           sheetIndex: 0,
-          x32: 600, // OUT OF BOUNDS (> 512)
+          x32: 600,
           y32: 0,
           x64: 0,
-          y64: 900, // OUT OF BOUNDS (> 768)
+          y64: 900,
         },
       ],
       spritesheets: {
@@ -735,7 +302,7 @@ describe("Custom Emojis E2E - Tier 5: Adversarial Verification & Boundary Invari
           fallback: ":smile:",
         },
         {
-          name: "naura_happy", // DUPLICATE
+          name: "naura_happy",
           category: "status",
           tags: ["happy2"],
           fallback: ":smile:",
@@ -750,10 +317,11 @@ describe("Custom Emojis E2E - Tier 5: Adversarial Verification & Boundary Invari
   });
 
   it("TC-E5.6: Verification runner rejects static-frame animated GIF facades (zero delta entropy)", () => {
-    const staticGif = createSyntheticGifBuffer({ frameCount: 12, varyingFrames: false });
-    const parsed = parseGifHeader(staticGif);
+    const parsed = parseGifHeader(
+      createSyntheticGifBuffer({ frameCount: 12, varyingFrames: false }),
+    );
     assert.ok(parsed, "Parser must parse synthetic GIF");
-    assert.equal(parsed.uniqueFrames, 1, "Synthetic static GIF must have exactly 1 unique frame");
-    assert.equal(parsed.hasAnimationEntropy, false, "Synthetic static GIF must have hasAnimationEntropy=false");
+    assert.equal(parsed.uniqueFrames, 1);
+    assert.equal(parsed.hasAnimationEntropy, false);
   });
 });

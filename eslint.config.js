@@ -44,6 +44,8 @@ module.exports = [
       ".kilo/**",
       "android/**",
       "dashboard/tests/**",
+      ".cache/**",
+      "Naura-Bot-Dashboard/**",
       "vitest.config.js",
       "playwright.config.js",
       "loader.js",

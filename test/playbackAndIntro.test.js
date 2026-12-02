@@ -19,17 +19,23 @@ test("R1: Pemutaran track pengujian ('Diri - Tulus', 'Teh Hijau - Tulus') berhas
     const mockPlayer = {
       queue: {
         length: 0,
-        add: (t) => { addedTrack = t; },
+        add: (t) => {
+          addedTrack = t;
+        },
       },
       isPlaying: false,
       isPaused: false,
-      play: () => { played = true; },
+      play: () => {
+        played = true;
+      },
       voiceChannel: "vc-1",
       textChannel: "tc-1",
     };
 
     const ctx = {
-      client: { user: { displayAvatarURL: () => "https://example.com/avatar.png" } },
+      client: {
+        user: { displayAvatarURL: () => "https://example.com/avatar.png" },
+      },
       poru: {
         players: new Map(),
         createConnection: () => {
@@ -75,7 +81,10 @@ test("R1: Pemutaran track pengujian ('Diri - Tulus', 'Teh Hijau - Tulus') berhas
     await play(ctx);
 
     assert.ok(createdConnection || mockPlayer);
-    assert.ok(addedTrack, `Track "${trackName}" harus berhasil ditambahkan ke antrean`);
+    assert.ok(
+      addedTrack,
+      `Track "${trackName}" harus berhasil ditambahkan ke antrean`,
+    );
     assert.equal(addedTrack.info.title, trackName);
     assert.equal(addedTrack.info.author, "Tulus");
     assert.equal(addedTrack.info.sourceName, "soundcloud");
@@ -87,7 +96,10 @@ test("R1: Pemutaran track pengujian ('Diri - Tulus', 'Teh Hijau - Tulus') berhas
     client: {
       channels: {
         cache: new Map([
-          ["tc-1", { send: async () => ({ id: "msg-1", delete: async () => {} }) }],
+          [
+            "tc-1",
+            { send: async () => ({ id: "msg-1", delete: async () => {} }) },
+          ],
         ]),
       },
       user: { id: "bot-1" },
@@ -130,13 +142,24 @@ test("R1: Pemutaran track pengujian ('Diri - Tulus', 'Teh Hijau - Tulus') berhas
   );
 
   // Jalankan trackError
-  await trackError.execute(mockManager, mockFailingPlayer, failingTrack, botDetectionError);
+  await trackError.execute(
+    mockManager,
+    mockFailingPlayer,
+    failingTrack,
+    botDetectionError,
+  );
   // Track._fallbackAttempted harus true
-  assert.equal(failingTrack._fallbackAttempted, true, "Harus mengupayakan pemulihan otomatis via fallback");
+  assert.equal(
+    failingTrack._fallbackAttempted,
+    true,
+    "Harus mengupayakan pemulihan otomatis via fallback",
+  );
 });
 
-test("R2: Pembuatan dan penyimpanan audio intro lokal serta pemutaran mendahului lagu", async () => {
+test("R2: Pembuatan dan penyimpanan audio intro lokal serta pemutaran mendahului lagu", async (t) => {
   const aiDjManager = require("../src/managers/aiDjManager");
+  aiDjManager.setDjEnabled("guild-1", true);
+  t.after(() => aiDjManager.guildDjStates.delete("guild-1"));
   assert.ok(aiDjManager.getIntroAudioDir());
   const aiDjTrackService = require("../src/services/aiDjTrackService");
   const fishAudioService = require("../src/services/fishAudioService");
@@ -167,9 +190,14 @@ test("R2: Pembuatan dan penyimpanan audio intro lokal serta pemutaran mendahului
     id: "tc-1",
     send: async (payload) => {
       const attachments = new Map([
-        ["1", { url: "https://cdn.discordapp.com/attachments/naura_dj_intro.mp3" }],
+        [
+          "1",
+          { url: "https://cdn.discordapp.com/attachments/naura_dj_intro.mp3" },
+        ],
       ]);
-      attachments.first = function () { return this.get("1"); };
+      attachments.first = function () {
+        return this.get("1");
+      };
       const msg = {
         id: "msg-tts-123",
         attachments,
@@ -203,7 +231,11 @@ test("R2: Pembuatan dan penyimpanan audio intro lokal serta pemutaran mendahului
     const introResult = await aiDjTrackService.prepareDjIntroTrack({
       poru: mockPoru,
       channel: mockChannel,
-      user: { id: "user_regular_456", displayName: "Bambang", username: "bambang88" },
+      user: {
+        id: "user_regular_456",
+        displayName: "Bambang",
+        username: "bambang88",
+      },
       trackInfo: mainTrack.info,
       guildId: "guild-1",
       musicManager: { poru: { players: new Map([["guild-1", mockPlayer]]) } },
@@ -215,8 +247,14 @@ test("R2: Pembuatan dan penyimpanan audio intro lokal serta pemutaran mendahului
     localSavedPath = introResult.localFilePath;
 
     // 1. Verifikasi file tersimpan di direktori lokal sebelum lagu diputar
-    assert.ok(fs.existsSync(localSavedPath), "File intro harus benar-benar ada di disk lokal");
-    assert.ok(localSavedPath.includes(path.join("assets", "audio", "dj", "intro")), "File harus disimpan di assets/audio/dj/intro");
+    assert.ok(
+      fs.existsSync(localSavedPath),
+      "File intro harus benar-benar ada di disk lokal",
+    );
+    assert.ok(
+      localSavedPath.includes(path.join("assets", "audio", "dj", "intro")),
+      "File harus disimpan di assets/audio/dj/intro",
+    );
 
     // 2. Verifikasi intro diselesaikan sebagai track Lavalink HTTP stream
     //    agar Lavalink memutar intro langsung di koneksi voice yang sama tanpa konflik sesi.
@@ -236,8 +274,16 @@ test("R2: Pembuatan dan penyimpanan audio intro lokal serta pemutaran mendahului
 
     // 3. Lagu utama masuk antrean sendirian (intro sudah diputar native sebelumnya)
     mockPlayer.queue.add(mainTrack);
-    assert.equal(queueItems.length, 1, "Hanya lagu utama yang masuk antrean Lavalink");
-    assert.equal(queueItems[0].info.title, "Diri", "Item antrean adalah lagu utama");
+    assert.equal(
+      queueItems.length,
+      1,
+      "Hanya lagu utama yang masuk antrean Lavalink",
+    );
+    assert.equal(
+      queueItems[0].info.title,
+      "Diri",
+      "Item antrean adalah lagu utama",
+    );
   } finally {
     fishAudioService.generateSpeech = origGenSpeech;
     fishAudioService.isConfigured = origIsConfig;
@@ -249,8 +295,10 @@ test("R2: Pembuatan dan penyimpanan audio intro lokal serta pemutaran mendahului
   }
 });
 
-test("R3: Kata ganti persona pada intro pengguna umum dan pengecualian untuk Owner/Premium", async () => {
+test("R3: Kata ganti persona pada intro pengguna umum dan pengecualian untuk Owner/Premium", async (t) => {
   const aiDjManager = require("../src/managers/aiDjManager");
+  aiDjManager.setDjEnabled("guild-1", true);
+  t.after(() => aiDjManager.guildDjStates.delete("guild-1"));
   const aiDjTrackService = require("../src/services/aiDjTrackService");
   const fishAudioService = require("../src/services/fishAudioService");
   const cacheManager = require("../src/managers/cacheManager");
@@ -266,8 +314,12 @@ test("R3: Kata ganti persona pada intro pengguna umum dan pengecualian untuk Own
   const mockChannel = {
     id: "tc-1",
     send: async () => {
-      const attachments = new Map([["1", { url: "https://example.com/audio.mp3" }]]);
-      attachments.first = function () { return this.get("1"); };
+      const attachments = new Map([
+        ["1", { url: "https://example.com/audio.mp3" }],
+      ]);
+      attachments.first = function () {
+        return this.get("1");
+      };
       return {
         id: "msg-1",
         attachments,
@@ -305,15 +357,28 @@ test("R3: Kata ganti persona pada intro pengguna umum dan pengecualian untuk Own
       user: regularUser,
       trackInfo: { title: "Diri", author: "Tulus", identifier: "tulus_diri" },
       guildId: "guild-1",
-      musicManager: { poru: { players: new Map([["guild-1", { voiceChannel: "vc-1" }]]) } },
+      musicManager: {
+        poru: { players: new Map([["guild-1", { voiceChannel: "vc-1" }]]) },
+      },
       memberVoice: "vc-1",
     });
 
     assert.ok(introRegular, "introRegular harus berhasil dibuat");
-    assert.ok(!scriptSent.includes("gamer_cool_99"), "Pengguna umum TIDAK boleh dieja username mentahnya");
-    assert.ok(scriptSent.includes("kamu"), "Pengguna umum harus disapa dengan kata ganti persona 'kamu'");
-    if (introRegular.localFilePath && fs.existsSync(introRegular.localFilePath)) {
-      try { fs.unlinkSync(introRegular.localFilePath); } catch (_) {}
+    assert.ok(
+      !scriptSent.includes("gamer_cool_99"),
+      "Pengguna umum TIDAK boleh dieja username mentahnya",
+    );
+    assert.ok(
+      scriptSent.includes("kamu"),
+      "Pengguna umum harus disapa dengan kata ganti persona 'kamu'",
+    );
+    if (
+      introRegular.localFilePath &&
+      fs.existsSync(introRegular.localFilePath)
+    ) {
+      try {
+        fs.unlinkSync(introRegular.localFilePath);
+      } catch (_) {}
     }
 
     // 2. Kasus Pengguna Premium dengan Custom Name di Dashboard:
@@ -340,16 +405,27 @@ test("R3: Kata ganti persona pada intro pengguna umum dan pengecualian untuk Own
       poru: mockPoru,
       channel: mockChannel,
       user: vipUser,
-      trackInfo: { title: "Teh Hijau", author: "Tulus", identifier: "tulus_teh" },
+      trackInfo: {
+        title: "Teh Hijau",
+        author: "Tulus",
+        identifier: "tulus_teh",
+      },
       guildId: "guild-1",
-      musicManager: { poru: { players: new Map([["guild-1", { voiceChannel: "vc-1" }]]) } },
+      musicManager: {
+        poru: { players: new Map([["guild-1", { voiceChannel: "vc-1" }]]) },
+      },
       memberVoice: "vc-1",
     });
 
     assert.ok(introVip, "introVip harus berhasil dibuat");
-    assert.ok(scriptSent.includes("Kaisar Musik"), "Pengguna Premium harus menyebut nama kustom dashboard");
+    assert.ok(
+      scriptSent.includes("Kaisar Musik"),
+      "Pengguna Premium harus menyebut nama kustom dashboard",
+    );
     if (introVip.localFilePath && fs.existsSync(introVip.localFilePath)) {
-      try { fs.unlinkSync(introVip.localFilePath); } catch (_) {}
+      try {
+        fs.unlinkSync(introVip.localFilePath);
+      } catch (_) {}
     }
 
     // 3. Kasus Owner: menyebut Display Name
@@ -376,16 +452,27 @@ test("R3: Kata ganti persona pada intro pengguna umum dan pengecualian untuk Own
       poru: mockPoru,
       channel: mockChannel,
       user: ownerUser,
-      trackInfo: { title: "Monokrom", author: "Tulus", identifier: "tulus_mono" },
+      trackInfo: {
+        title: "Monokrom",
+        author: "Tulus",
+        identifier: "tulus_mono",
+      },
       guildId: "guild-1",
-      musicManager: { poru: { players: new Map([["guild-1", { voiceChannel: "vc-1" }]]) } },
+      musicManager: {
+        poru: { players: new Map([["guild-1", { voiceChannel: "vc-1" }]]) },
+      },
       memberVoice: "vc-1",
     });
 
     assert.ok(introOwner, "introOwner harus berhasil dibuat");
-    assert.ok(scriptSent.includes("Hoshino Owner"), "Owner harus menyebut display name jika tidak ada nama kustom");
+    assert.ok(
+      scriptSent.includes("Hoshino Owner"),
+      "Owner harus menyebut display name jika tidak ada nama kustom",
+    );
     if (introOwner.localFilePath && fs.existsSync(introOwner.localFilePath)) {
-      try { fs.unlinkSync(introOwner.localFilePath); } catch (_) {}
+      try {
+        fs.unlinkSync(introOwner.localFilePath);
+      } catch (_) {}
     }
   } finally {
     cacheManager.getUserProfile = origGetUserProfile;

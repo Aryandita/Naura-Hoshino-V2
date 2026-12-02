@@ -35,7 +35,7 @@ module.exports = {
 
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: "🏆 Minecraft Achievement",
+      title: `${ui.getEmoji("ui_trophy")} Minecraft Achievement`,
       bannerAttachmentName: url,
       footerText: `Pencapaian dibuka oleh ${interaction.user.username}`,
     });

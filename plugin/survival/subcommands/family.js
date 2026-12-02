@@ -78,8 +78,8 @@ module.exports = {
 
       const stageLabels = {
         Toddler: "🍼 Balita (Toddler)",
-        Kid: "🎒 Anak Sekolah (Kid)",
-        Apprentice: "⭐ Murid Magang Berbakat (Apprentice)",
+        Kid: `${ui.getEmoji("rpg_backpack")} Anak Sekolah (Kid)`,
+        Apprentice: `${ui.getEmoji("ui_star")} Murid Magang Berbakat (Apprentice)`,
       };
 
       const payload = buildContainerV2({
@@ -89,13 +89,13 @@ module.exports = {
         description: [
           `Buah cinta pernikahan bahagiamu bersama **${child.motherName}**.\n`,
           `🌱 **Fase Pertumbuhan:** \`${stageLabels[child.stage] || child.stage}\``,
-          `⭐ **Level Tumbuh Kembang:** \`Level ${child.level} / 10\` (\`${child.xp} / ${child.nextLevelXp} XP\`)`,
+          `${ui.getEmoji("ui_star")} **Level Tumbuh Kembang:** \`Level ${child.level} / 10\` (\`${child.xp} / ${child.nextLevelXp} XP\`)`,
           "",
           `🍗 **Kenyang:** \`${hungerBar.bar}\``,
-          `💖 **Kebahagiaan:** \`${happyBar.bar}\``,
+          `${ui.getEmoji("ui_heart")} **Kebahagiaan:** \`${happyBar.bar}\``,
           "",
           child.level >= 8
-            ? `${ui.getEmoji("ai_sparkle") || "✨"} *Anakmu sudah cukup dewasa dan siap membantu mata pencaharian keluarga! Gunakan \`/survival family aksi:apprentice\` untuk mengklaim bantuan harian.*`
+            ? `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Anakmu sudah cukup dewasa dan siap membantu mata pencaharian keluarga! Gunakan \`/survival family aksi:apprentice\` untuk mengklaim bantuan harian.*`
             : `${ui.getEmoji("edu_word") || "📖"} *Rawat dan bimbing anakmu dengan \`/survival family aksi:feed\` dan \`/survival family aksi:teach\` agar cepat tumbuh dewasa.*`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
@@ -124,12 +124,12 @@ module.exports = {
         `Si kecil tersenyum ceria dan menyantap makanannya sampai habis!`,
         "",
         `🍗 **Kenyang:** \`+30%\` (Sekarang: \`${feedRes.child.hunger}%\`)`,
-        `💖 **Kebahagiaan:** \`+15%\` (Sekarang: \`${feedRes.child.happiness}%\`)`,
-        `⭐ **EXP Tumbuh Kembang:** \`+25 XP\``,
+        `${ui.getEmoji("ui_heart")} **Kebahagiaan:** \`+15%\` (Sekarang: \`${feedRes.child.happiness}%\`)`,
+        `${ui.getEmoji("ui_star")} **EXP Tumbuh Kembang:** \`+25 XP\``,
       ];
 
       if (feedRes.leveledUp) {
-        desc.push("", `🎉 **Selamat! ${child.name} naik ke Level ${feedRes.child.level} (${feedRes.child.stage})!**`);
+        desc.push("", `${ui.getEmoji("ui_party")} **Selamat! ${child.name} naik ke Level ${feedRes.child.level} (${feedRes.child.stage})!**`);
       }
 
       const payload = buildSuccessContainerV2({
@@ -160,12 +160,12 @@ module.exports = {
         `Kamu meluangkan waktu duduk bersama **${child.name}**, membacakan buku dongeng dan mengajarinya keterampilan dasar.`,
         `Matanya berbinar penuh rasa ingin tahu terhadap dunia petualangan!`,
         "",
-        `💖 **Kebahagiaan:** \`+10%\` (Sekarang: \`${teachRes.child.happiness}%\`)`,
-        `⭐ **EXP Tumbuh Kembang:** \`+40 XP\``,
+        `${ui.getEmoji("ui_heart")} **Kebahagiaan:** \`+10%\` (Sekarang: \`${teachRes.child.happiness}%\`)`,
+        `${ui.getEmoji("ui_star")} **EXP Tumbuh Kembang:** \`+40 XP\``,
       ];
 
       if (teachRes.leveledUp) {
-        desc.push("", `🎉 **Selamat! ${child.name} naik ke Level ${teachRes.child.level} (${teachRes.child.stage})!**`);
+        desc.push("", `${ui.getEmoji("ui_party")} **Selamat! ${child.name} naik ke Level ${teachRes.child.level} (${teachRes.child.stage})!**`);
       }
 
       const payload = buildSuccessContainerV2({
@@ -202,8 +202,8 @@ module.exports = {
         description: [
           `**${child.name}** dengan bangga menyerahkan hasil kerja magangnya hari ini sesuai keahlian sang ibu (${child.motherName}):`,
           "",
-          `🎁 **Hasil Magang:** **${perkRes.rewardDesc}**`,
-          `💰 Saldo Sukamaju Koin (SC) dan Voucher Beasiswamu (VB) telah bertambah secara otomatis!`,
+          `${ui.getEmoji("ui_gift")} **Hasil Magang:** **${perkRes.rewardDesc}**`,
+          `${ui.getEmoji("rpg_moneybag")} Saldo Sukamaju Koin (SC) dan Voucher Beasiswamu (VB) telah bertambah secara otomatis!`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
       });

@@ -38,7 +38,7 @@ module.exports = {
           { name: "💰 Ekonomi, Saham & Daily", value: "economy_finance" },
           { name: "🃏 Kartu Anime TCG & Tower", value: "card_tcg" },
           { name: "🐾 Pet & Vivarium", value: "pets_vivarium" },
-          { name: "🎵 Musik & Lavalink Audio", value: "music_audio" },
+          { name: "🎵 Musik & Naura Audio", value: "music_audio" },
           { name: "🌐 Web Portfolio & 3D Model", value: "portfolio_custom" },
         ),
     ),
@@ -67,19 +67,19 @@ module.exports = {
       .setCustomId("sensei_nav_daily")
       .setLabel("Klaim /daily")
       .setStyle(ButtonStyle.Success)
-      .setEmoji("🎁");
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_gift") || "🎁"));
 
     const btnSurvival = new ButtonBuilder()
       .setCustomId("sensei_nav_survival")
       .setLabel("Mulai /survival")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji(ui.getEmoji("arcade_duel") || "⚔️");
+      .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel") || "⚔️"));
 
     const row = new ActionRowBuilder().addComponents(btnDaily, btnSurvival);
 
     const payload = buildContainerV2({
       accentColorHex: "#C084FC",
-      title: `🎓 Naura Sensei, ${senseiResult.topic}`,
+      title: `${ui.getEmoji("edu_grad")} Naura Sensei, ${senseiResult.topic}`,
       description: senseiResult.reply,
       expression: "smile",
       buttonsRow: [row],

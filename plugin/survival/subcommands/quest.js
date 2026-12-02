@@ -203,12 +203,12 @@ module.exports = async function questBoard(interaction, user, survivalData) {
       .setCustomId("btn_dailyquest_view")
       .setLabel("Quest Harian V2")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("📜"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll"))),
     new ButtonBuilder()
       .setCustomId("btn_weeklyquest_view")
       .setLabel("Papan Mingguan V2")
       .setStyle(ButtonStyle.Success)
-      .setEmoji("🗓️"),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_calendar")) || { name: "🗓️" }),
   );
 
   const payload = buildContainerV2({

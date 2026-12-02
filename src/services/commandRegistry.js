@@ -20,6 +20,7 @@ const PUBLIC_CATEGORIES = [
   "core",
   "music",
   "survival",
+  "economy",
   "card",
   "ai",
   "leveling",
@@ -44,13 +45,19 @@ const CATEGORY_METADATA = {
     id: "music",
     emoji: "🎵",
     label: "Musik & Audio",
-    description: "Pemutar lagu studio Lavalink, federasi Hi-Fi, dan filter audio",
+    description: "Pemutar musik Naura Audio Studio, radio 24/7, dan filter audio",
   },
   survival: {
     id: "survival",
     emoji: "🏕️",
     label: "Naura Wilds RPG",
-    description: "Petualangan RPG, dungeon, crafting, vitals, dan ekonomi",
+    description: "Petualangan RPG (/rpg), survival crafting (/survival), dan ekonomi",
+  },
+  economy: {
+    id: "economy",
+    emoji: "🪙",
+    label: "Ekonomi & Analisis Market",
+    description: "Analisis tren ekonomi server dan rekomendasi balancing market",
   },
   card: {
     id: "card",
@@ -325,6 +332,12 @@ class CommandRegistry {
     }
 
     // Process each command
+    let excludedMap = new Map();
+    try {
+      const { SLASH_DEPLOY_EXCLUDE } = require("../managers/CommandHandler");
+      if (SLASH_DEPLOY_EXCLUDE instanceof Map) excludedMap = SLASH_DEPLOY_EXCLUDE;
+    } catch (_) {}
+
     for (const [rawCmdName, cmdObj] of client.commands.entries()) {
       const rawData =
         typeof cmdObj.data?.toJSON === "function"
@@ -335,8 +348,21 @@ class CommandRegistry {
       const rawCat = cmdObj.category || "utility";
       const normalizedCat = this.normalizeCategory(rawCat);
 
-      // Skip owner-only commands
-      if (normalizedCat === "owner") {
+      // Skip owner-only commands & non-slash Context Menu items
+      if (normalizedCat === "owner" || name === "owner") {
+        continue;
+      }
+      if (rawData.type && rawData.type !== 1) {
+        continue;
+      }
+
+      // Commands consolidated into hubs/subcommands are not deployed as standalone slash commands
+      if (excludedMap.has(name)) {
+        const redirectTarget = String(excludedMap.get(name) || "");
+        const targetRoot = redirectTarget.replace(/^(?:hub|subcommand):\/?/, "").toLowerCase();
+        if (targetRoot) {
+          this.aliasIndex.set(name, targetRoot);
+        }
         continue;
       }
 

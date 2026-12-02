@@ -17,17 +17,27 @@ class PortfolioPage {
     this.initCharts();
   }
 
-  loadPortfolio() {
-    fetch("/api/portfolio/me")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.profile) this.updateProfileHeader(data.profile);
-        if (data.works) this.updateWorks(data.works);
-        if (data.pinned) this.updatePinned(data.pinned);
-        if (data.analytics) this.updateAnalytics(data.analytics);
-        if (data.social) this.updateSocial(data.social);
-      })
-      .catch((err) => console.warn("[Portfolio] Failed to load:", err));
+  async loadPortfolio() {
+    try {
+      const authRes = await fetch("/auth/status", {
+        credentials: "same-origin",
+      });
+      const auth = authRes.ok ? await authRes.json() : { authenticated: false };
+      if (!auth?.authenticated) return;
+
+      const r = await fetch("/api/portfolio/me", {
+        credentials: "same-origin",
+      });
+      if (!r.ok) return;
+      const data = await r.json();
+      if (data.profile) this.updateProfileHeader(data.profile);
+      if (data.works) this.updateWorks(data.works);
+      if (data.pinned) this.updatePinned(data.pinned);
+      if (data.analytics) this.updateAnalytics(data.analytics);
+      if (data.social) this.updateSocial(data.social);
+    } catch (err) {
+      console.warn("[Portfolio] Failed to load:", err);
+    }
   }
 
   updateProfileHeader(profile) {
@@ -86,6 +96,7 @@ class PortfolioPage {
     const search =
       document.getElementById("portfolioSearch")?.value?.toLowerCase() || "";
 
+    this.works = Array.isArray(works) ? works : [];
     let filtered = works || [];
     if (this.currentCategory !== "all") {
       filtered = filtered.filter((w) => w.category === this.currentCategory);
@@ -263,10 +274,28 @@ class PortfolioPage {
   }
 
   editWork(workId) {
-    NauraOS.showToast({
-      title: "Edit Karya",
-      message: "Form edit - Coming soon",
-      type: "info",
+    const work = (this.works || []).find(
+      (w) => String(w.id) === String(workId),
+    );
+    NauraOS.showModal({
+      title: work ? `Detail Karya: ${work.title || workId}` : "Detail Karya",
+      content: work
+        ? `<div style="display:flex; flex-direction:column; gap:var(--space-3); font-size:var(--text-sm);">
+            <div><strong>Kategori:</strong> ${this.escapeHtml(work.category || "-")}</div>
+            <div><strong>Deskripsi:</strong> ${this.escapeHtml(work.description || "-")}</div>
+            <div style="color:var(--color-ink-soft);">Gunakan halaman karya untuk melihat atau mengganti detail lengkap.</div>
+          </div>`
+        : `<p style="margin:0; font-size:var(--text-sm);">Data karya tidak ditemukan di sesi ini.</p>`,
+      actions: [
+        { label: "Tutup", variant: "btn-ghost", onClick: () => {} },
+        {
+          label: "Buka Halaman Karya",
+          variant: "btn-primary",
+          onClick: () => {
+            window.location.href = `/portfolio/work/${encodeURIComponent(workId)}`;
+          },
+        },
+      ],
     });
   }
 
@@ -519,25 +548,22 @@ class PortfolioPage {
       ?.addEventListener("click", () => this.loadPortfolio());
     document
       .getElementById("portfolioBtnEditProfile")
-      ?.addEventListener("click", () =>
-        NauraOS.showToast({
-          title: "Edit Profil",
-          message: "Coming soon",
-          type: "info",
-        }),
-      );
+      ?.addEventListener("click", () => {
+        const socialInput = document.getElementById("socialWebsite");
+        socialInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+        socialInput?.focus();
+      });
     document
       .getElementById("portfolioBtnSettings")
       ?.addEventListener("click", () => (window.location.href = "/settings"));
     document
       .getElementById("portfolioBtnManagePinned")
-      ?.addEventListener("click", () =>
-        NauraOS.showToast({
-          title: "Kelola Pin",
-          message: "Coming soon",
-          type: "info",
-        }),
-      );
+      ?.addEventListener("click", () => {
+        const pinnedSection =
+          document.getElementById("pinnedWorksGrid") ||
+          document.getElementById("portfolioGrid");
+        pinnedSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
 
     // Social save
     document

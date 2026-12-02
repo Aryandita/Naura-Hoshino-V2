@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const { logger } = require("../../src/managers/logger");
 
 const {
@@ -16,7 +16,7 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("astral")
     .setDescription(
-      "ðŸŒŒ Masuki Hoshino Astral Sanctuary untuk ramalan bintang & cuaca kosmik server",
+      "🌌 Masuki Hoshino Astral Sanctuary untuk ramalan bintang & cuaca kosmik server",
     )
     .addSubcommand((sub) =>
       sub
@@ -86,17 +86,17 @@ module.exports = {
       });
 
       const buffList = Object.entries(weather.buffs || {})
-        .map(([k, v]) => `â€¢ **${k}**: \`+${v}%\``)
+        .map(([k, v]) => `• **${k}**: \`+${v}%\``)
         .join("\n");
 
       const auraSection = weather.isAiEvaluated
-        ? `\n\n**ðŸ”® Suasana Server Hari Ini (Aura Vibe: \`${weather.sentimentScore}%\`):**\n> *"${weather.auraReason}"*`
+        ? `\n\n**${ui.getEmoji("magic") || "🔮"} Suasana Server Hari Ini (Aura Vibe: \`${weather.sentimentScore}%\`):**\n> *"${weather.auraReason}"*`
         : `\n\n> *"${weather.lore}"*`;
 
       const payload = buildContainerV2({
         authorName: "HOSHINO ASTRAL SANCTUARY",
         title: `${weather.emoji} Cuaca Astral: ${weather.name}`,
-        description: `Halo, **${displayName}**! Berikut adalah kondisi pancaran energi kosmik yang menaungi server hari ini:\n\n${weather.description}\n\n**âœ¨ Efek & Buff Server Aktif:**\n${buffList}${auraSection}`,
+        description: `Halo, **${displayName}**! Berikut adalah kondisi pancaran energi kosmik yang menaungi server hari ini:\n\n${weather.description}\n\n**${ui.getEmoji("sparkles") || "✨"} Efek & Buff Server Aktif:**\n${buffList}${auraSection}`,
         mediaUrl: "attachment://astral-weather.png",
         footerText: ui.getFooter("utility"),
       });
@@ -118,7 +118,7 @@ module.exports = {
       if (!omikujiResult.canClaim) {
         const payload = buildContainerV2({
           authorName: "HOSHINO ASTRAL SANCTUARY",
-          title: "âœ¦ Omikuji Harian Sudah Ditarik âœ¦",
+          title: "✦ Omikuji Harian Sudah Ditarik ✦",
           description: omikujiResult.message,
           footerText: ui.getFooter("utility"),
         });
@@ -160,8 +160,8 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "HOSHINO ASTRAL SANCTUARY",
-        title: `ðŸŽ´ Tarot Omikuji: ${omikuji.tier?.name || "Berkah Bintang"}`,
-        description: `Halo, **${displayName}**! Bintang-bintang telah berputar dan mengungkap takdirmu untuk hari ini:\n\n> *${omikuji.personalQuote}*\n\n**ðŸŽ Hadiah Berkah Bintang:**\nâ€¢ Koin: \`+${omikuji.tier?.rewardCoin?.toLocaleString("id-ID") || 0}\` Koin\nâ€¢ Stamina: \`+${omikuji.tier?.rewardStamina || 0}\` Stamina`,
+        title: `${ui.getEmoji("hanafuda") || "🎴"} Tarot Omikuji: ${omikuji.tier?.name || "Berkah Bintang"}`,
+        description: `Halo, **${displayName}**! Bintang-bintang telah berputar dan mengungkap takdirmu untuk hari ini:\n\n> *${omikuji.personalQuote}*\n\n**${ui.getEmoji("gift") || "🎁"} Hadiah Berkah Bintang:**\n• Koin: \`+${omikuji.tier?.rewardCoin?.toLocaleString("id-ID") || 0}\` Koin\n• Stamina: \`+${omikuji.tier?.rewardStamina || 0}\` Stamina`,
         mediaUrl: "attachment://tarot-omikuji.png",
         footerText: ui.getFooter("utility"),
       });

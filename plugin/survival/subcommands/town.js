@@ -79,8 +79,8 @@ module.exports = {
       const descLines = [
         `> *"${region.description}"*`,
         "",
-        `⏰ **Waktu Wilayah:** Jam ${String(inGameHour).padStart(2, "0")}:00 (${townState.period.toUpperCase()})`,
-        `💰 **Mata Uang Utama:** **${region.primaryCurrency}**`,
+        `${ui.getEmoji("ui_alarm")} **Waktu Wilayah:** Jam ${String(inGameHour).padStart(2, "0")}:00 (${townState.period.toUpperCase()})`,
+        `${ui.getEmoji("rpg_moneybag")} **Mata Uang Utama:** **${region.primaryCurrency}**`,
       ];
 
       if (region.id === "kota_pratama") {
@@ -98,9 +98,9 @@ module.exports = {
 
       descLines.push(
         "",
-        "📍 **Gedung & Titik Kunjungan (POIs) di Wilayah Ini:**",
+        `${ui.getEmoji("ui_location")} **Gedung & Titik Kunjungan (POIs) di Wilayah Ini:**`,
         ...activePois.map((p) => {
-          const statusTag = p.isOpen ? "🟢 Buka" : "🔴 Tutup";
+          const statusTag = p.isOpen ? `${ui.getEmoji("tier_uncommon")} Buka` : `${ui.getEmoji("tier_red_dot")} Tutup`;
           const npcNames = p.residents.map((r) => r.name).join(", ") || "Penjaga Otomatis";
           return `• **${p.emoji} ${p.name}** [${statusTag}]\n  > Pengelola: *${npcNames}*`;
         }),
@@ -115,7 +115,7 @@ module.exports = {
         label: p.name.substring(0, 100),
         description: `${p.isOpen ? "Buka" : "Tutup"} - Pengelola: ${p.residents.map((r) => r.name).join(", ") || "Umum"}`.substring(0, 100),
         value: p.id,
-        emoji: p.emoji || "📍",
+        emoji: ui.parseEmoji(p.emoji || ui.getEmoji("ui_location") || "📍"),
       }));
 
       // 2. Select menu sapa penduduk
@@ -132,7 +132,7 @@ module.exports = {
         label: `Sapa ${n.name}`,
         description: `${n.title} di ${n.poiName}`.substring(0, 100),
         value: n.id,
-        emoji: "👋",
+        emoji: ui.parseEmoji(ui.getEmoji("npc_greet") || "👋"),
       }));
 
       const rows = [];
@@ -164,7 +164,7 @@ module.exports = {
             new ButtonBuilder()
               .setCustomId("town_exchange_sc")
               .setLabel("Tukar SC -> PD (Bank Pratama)")
-              .setEmoji(ui.getEmoji("eco_bank") || "🏦")
+              .setEmoji(ui.parseEmoji(ui.getEmoji("eco_bank") || "🏦"))
               .setStyle(ButtonStyle.Success),
           ),
         );
@@ -213,7 +213,7 @@ module.exports = {
           `🏢 **Kamu sedang berada di:** **${detail.name}** [${detail.statusLabel}]`,
           `> *"${detail.atmosphere}"*`,
           "",
-          "👥 **Penghuni / Pengelola yang Ditemui:**",
+          `${ui.getEmoji("npc_group")} **Penghuni / Pengelola yang Ditemui:**`,
           residentLines.length > 0 ? residentLines.join("\n") : "• Tidak ada pengelola tetap di lokasi ini.",
           "",
           `🛠️ **Fasilitas Tersedia:** ${detail.facilities.join(", ")}`,
@@ -232,7 +232,7 @@ module.exports = {
         const npcName = targetNpc ? targetNpc.name : "Penduduk";
 
         const talkSnippet = [
-          `💬 **${npcName}:** "${result.reply}"`,
+          `${ui.getEmoji("npc_talk")} **${npcName}:** "${result.reply}"`,
           result.affinityText ? result.affinityText : "",
           result.bonusText ? result.bonusText : "",
         ]

@@ -116,7 +116,7 @@ function formatMarketPrices(market) {
  */
 function formatRoutes(routes) {
   return Object.values(routes)
-    .map((r) => `• **${r.name}**\n  ⏱️ Durasi: \`${r.durationMinutes}m\` | 📈 Margin: \`+${r.profitMarginPercent}%\` | ${ui.getEmoji("mod_warn") || "⚠️"} Risiko: \`${r.riskPercent}%\``)
+    .map((r) => `• **${r.name}**\n  ${ui.getEmoji("ui_stopwatch")} Durasi: \`${r.durationMinutes}m\` | ${ui.getEmoji("ui_chart_up")} Margin: \`+${r.profitMarginPercent}%\` | ${ui.getEmoji("mod_warn") || "⚠️"} Risiko: \`${r.riskPercent}%\``)
     .join("\n");
 }
 
@@ -127,7 +127,7 @@ function formatRoutes(routes) {
  */
 function formatMercenaryRoster(roster) {
   return Object.values(roster)
-    .map((m) => `• **${m.name}**\n  💰 Biaya: \`${m.cost} SC\` | ${ui.getEmoji("mod_shield") || "🛡️"} Def: \`+${m.defenseBonus}\` | ${ui.getEmoji("arcade_target") || "🎯"} Mitigasi Risiko: \`-${m.ambushMitigation}%\``)
+    .map((m) => `• **${m.name}**\n  ${ui.getEmoji("rpg_moneybag")} Biaya: \`${m.cost} SC\` | ${ui.getEmoji("mod_shield") || "🛡️"} Def: \`+${m.defenseBonus}\` | ${ui.getEmoji("arcade_target") || "🎯"} Mitigasi Risiko: \`-${m.ambushMitigation}%\``)
     .join("\n");
 }
 
@@ -138,7 +138,7 @@ function formatMercenaryRoster(roster) {
  */
 function formatExpeditionModes(modes) {
   return Object.values(modes)
-    .map((m) => `• **${m.name}**\n  ${ui.getEmoji("mod_warn") || "⚠️"} Risiko Ambush: \`${m.riskPercent}%\` | 📈 Pengganda Hasil: \`${m.profitMultiplier}x\``)
+    .map((m) => `• **${m.name}**\n  ${ui.getEmoji("mod_warn") || "⚠️"} Risiko Ambush: \`${m.riskPercent}%\` | ${ui.getEmoji("ui_chart_up")} Pengganda Hasil: \`${m.profitMultiplier}x\``)
     .join("\n");
 }
 
@@ -152,8 +152,8 @@ function formatEscortBoard(board) {
     const finishTs = toUnixTimestamp(c.finishTime);
     return [
       `🐫 **ID:** \`${c.caravanId}\` (Pemilik: **${c.ownerName}**)`,
-      `   📦 Muatan: \`${c.commodityId}\` | ${ui.getEmoji("arcade_target") || "🎯"} Estimasi Tiba: <t:${finishTs}:R>`,
-      `   ${ui.getEmoji("mod_shield") || "🛡️"} Pengawal: \`${c.escortCount}/${c.maxEscorts}\` | 💰 Hadiah: \`+${c.escortReward.toLocaleString("id-ID")}\` Koin`,
+      `   ${ui.getEmoji("ui_box")} Muatan: \`${c.commodityId}\` | ${ui.getEmoji("arcade_target") || "🎯"} Estimasi Tiba: <t:${finishTs}:R>`,
+      `   ${ui.getEmoji("mod_shield") || "🛡️"} Pengawal: \`${c.escortCount}/${c.maxEscorts}\` | ${ui.getEmoji("rpg_moneybag")} Hadiah: \`+${c.escortReward.toLocaleString("id-ID")}\` Koin`,
       `   👉 *Kawal dengan \`/survival caravan aksi:escort caravan_id:${c.caravanId}\`*`,
     ].join("\n");
   }).join("\n\n");
@@ -226,8 +226,8 @@ async function handleMarket(interaction, displayName) {
 
   const payload = buildContainerV2({
     authorName: "GALACTIC MERCHANT CARTEL",
-    title: "📈 Bursa Komoditas & Rute Ekspedisi Karavan",
-    description: `Halo, **${displayName}**! Berikut adalah harga komoditas dan rute perdagangan antariksa terkini:\n\n📦 **Harga Komoditas Pasar:**\n${marketLines}\n\n${ui.getEmoji("edu_map") || "🗺️"} **Rute Perdagangan Aktif:**\n${routeLines}\n\n> *Gunakan \`/survival caravan dispatch\` untuk memberangkatkan karavan dagangmu!*`,
+    title: `${ui.getEmoji("ui_chart_up")} Bursa Komoditas & Rute Ekspedisi Karavan`,
+    description: `Halo, **${displayName}**! Berikut adalah harga komoditas dan rute perdagangan antariksa terkini:\n\n${ui.getEmoji("ui_box")} **Harga Komoditas Pasar:**\n${marketLines}\n\n${ui.getEmoji("edu_map") || "🗺️"} **Rute Perdagangan Aktif:**\n${routeLines}\n\n> *Gunakan \`/survival caravan dispatch\` untuk memberangkatkan karavan dagangmu!*`,
     footerText: ui.getFooter("survival"),
   });
 
@@ -253,17 +253,17 @@ async function handleMercenary(interaction, displayName) {
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.MERCENARY_BLUE,
     authorName: "MERCENARY GUILD & HIGH-RISK EXPEDITIONS",
-    title: `${ui.getEmoji("mod_shield") || "🛡️"} Roster Tentara Bayaran & Mode Ekspedisi`,
+    title: `${ui.getEmoji("mod_shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} Roster Tentara Bayaran & Mode Ekspedisi`,
     description: [
       `Halo, **${displayName}**! Lindungi karavan dagangmu dari sergapan perompak kosmik dengan menyewa pengawal profesional:`,
       "",
-      `${ui.getEmoji("arcade_duel") || "⚔️"} **Daftar Tentara Bayaran:**`,
+      `${ui.getEmoji("arcade_duel") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} **Daftar Tentara Bayaran:**`,
       mercLines,
       "",
       `${ui.getEmoji("edu_map") || "🗺️"} **Mode Ekspedisi High-Risk High-Reward:**`,
       modeLines,
       "",
-      "-# 💡 *Sewa saat dispatch: `/survival caravan dispatch ... pengawal:<pilihan> mode:<pilihan>`!*",
+      `-# ${ui.getEmoji("ui_idea")} *Sewa saat dispatch: \`/survival caravan dispatch ... pengawal:<pilihan> mode:<pilihan>\`!*`,
     ].join("\n"),
     footerText: ui.getFooter("survival"),
   });
@@ -355,10 +355,10 @@ async function handleDispatch(interaction, user, displayName) {
     `Selamat jalan, **${displayName}**! Karavanmu telah memulai perjalanan ekspedisi melintasi rute kosmik.`,
     "",
     `${ui.getEmoji("edu_map") || "🗺️"} **Rute Tujuan:** **${crv.route.name}**`,
-    `⚡ **Mode Ekspedisi:** **${expeditionMode.name}** (Risiko: \`${finalRiskData.finalRisk}%\`)`,
-    `📦 **Muatan Kargo:** \`${crv.amount}x\` **${crv.commodity.name}**`,
-    `💰 **Modal Investasi:** \`${crv.investedCost.toLocaleString("id-ID")}\` Koin`,
-    `📈 **Potensi Hasil Penjualan:** \`${crv.potentialProfit.toLocaleString("id-ID")}\` Koin`,
+    `${ui.getEmoji("ai_vip_fast")} **Mode Ekspedisi:** **${expeditionMode.name}** (Risiko: \`${finalRiskData.finalRisk}%\`)`,
+    `${ui.getEmoji("ui_box")} **Muatan Kargo:** \`${crv.amount}x\` **${crv.commodity.name}**`,
+    `${ui.getEmoji("rpg_moneybag")} **Modal Investasi:** \`${crv.investedCost.toLocaleString("id-ID")}\` Koin`,
+    `${ui.getEmoji("ui_chart_up")} **Potensi Hasil Penjualan:** \`${crv.potentialProfit.toLocaleString("id-ID")}\` Koin`,
   ];
 
   if (hiredMerc) {
@@ -370,7 +370,7 @@ async function handleDispatch(interaction, user, displayName) {
   descriptionLines.push(
     `${ui.getEmoji("naura_uptime") || "⏳"} **Estimasi Tiba:** <t:${finishTs}:R> (<t:${finishTs}:t>)`,
     "",
-    "-# 💡 *Setelah karavan tiba, gunakan `/survival caravan claim` untuk mencairkan seluruh laba perdaganganmu!*",
+    `-# ${ui.getEmoji("ui_idea")} *Setelah karavan tiba, gunakan \`/survival caravan claim\` untuk mencairkan seluruh laba perdaganganmu!*`,
   );
 
   const payload = buildContainerV2({
@@ -424,14 +424,14 @@ async function handleClaim(interaction, user, displayName) {
 
   const payload = buildContainerV2({
     authorName: "GALACTIC MERCHANT CARTEL",
-    title: "💰 Laba Ekspedisi Karavan Berhasil Dicairkan!",
+    title: `${ui.getEmoji("rpg_moneybag")} Laba Ekspedisi Karavan Berhasil Dicairkan!`,
     description: [
       `Karavan dagang milik **${displayName}** telah sampai di pangkalan dan seluruh komoditas **${res.commodityName}** berhasil terjual!`,
       ambushNote,
       "",
-      `📦 **Total Muatan Terjual:** \`${res.amount} unit\``,
+      `${ui.getEmoji("ui_box")} **Total Muatan Terjual:** \`${res.amount} unit\``,
       `💵 **Penerimaan Kotor:** \`+${res.profit.toLocaleString("id-ID")}\` Koin`,
-      `📈 **Keuntungan Bersih:** \`+${netProfit >= 0 ? netProfit.toLocaleString("id-ID") : 0}\` Koin`,
+      `${ui.getEmoji("ui_chart_up")} **Keuntungan Bersih:** \`+${netProfit >= 0 ? netProfit.toLocaleString("id-ID") : 0}\` Koin`,
     ].join("\n"),
     footerText: ui.getFooter("survival"),
   });
@@ -490,12 +490,12 @@ async function handleEscort(interaction, user, displayName) {
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.MERCENARY_BLUE,
     authorName: "GALACTIC MERCHANT CARTEL",
-    title: `${ui.getEmoji("mod_shield") || "🛡️"} Terdaftar Sebagai Pengawal Bersenjata!`,
+    title: `${ui.getEmoji("mod_shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} Terdaftar Sebagai Pengawal Bersenjata!`,
     description: [
       `Petualang **${displayName}** resmi dikontrak sebagai pengawal keamanan karavan \`${caravanId}\`!`,
       "",
-      `${ui.getEmoji("arcade_duel") || "⚔️"} **Kekuatan Pertahanan Disumbang:** \`+${ESCORT_COMBAT_POWER} Combat Power\``,
-      `💰 **Bagi Hasil Keuntungan:** \`${ESCORT_PROFIT_SHARE_PERCENT}%\` saat karavan berhasil mendarat selamat.`,
+      `${ui.getEmoji("arcade_duel") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} **Kekuatan Pertahanan Disumbang:** \`+${ESCORT_COMBAT_POWER} Combat Power\``,
+      `${ui.getEmoji("rpg_moneybag")} **Bagi Hasil Keuntungan:** \`${ESCORT_PROFIT_SHARE_PERCENT}%\` saat karavan berhasil mendarat selamat.`,
     ].join("\n"),
     footerText: ui.getFooter("survival"),
   });
@@ -519,7 +519,7 @@ async function handleBoard(interaction, displayName) {
   if (!board || board.length === 0) {
     const payload = buildContainerV2({
       authorName: "MERCENARY ESCORT BOARD",
-      title: "📋 Papan Kontrak Pengawalan Karavan",
+      title: `${ui.getEmoji("ui_clipboard")} Papan Kontrak Pengawalan Karavan`,
       description: [
         `Halo, **${displayName}**! Saat ini belum ada karavan dagang yang membuka lowongan pengawal.`,
         "",
@@ -539,7 +539,7 @@ async function handleBoard(interaction, displayName) {
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.MERCENARY_BLUE,
     authorName: "MERCENARY ESCORT BOARD",
-    title: "📋 Papan Bursa Kontrak Pengawalan Karavan",
+    title: `${ui.getEmoji("ui_clipboard")} Papan Bursa Kontrak Pengawalan Karavan`,
     description: [
       "Daftar karavan aktif yang membutuhkan pengawalan tempur:\n",
       lines,
@@ -609,7 +609,7 @@ async function handleAmbush(interaction, user, displayName) {
       description: [
         `Sergapan kilat **${displayName}** menembus pertahanan pengawal karavan (Peluang Menang: \`${res.winChance}%\`)!`,
         "",
-        `💰 **Hasil Jarahan Muatan:** \`+${res.loot.toLocaleString("id-ID")}\` Koin masuk ke dompetmu!`,
+        `${ui.getEmoji("rpg_moneybag")} **Hasil Jarahan Muatan:** \`+${res.loot.toLocaleString("id-ID")}\` Koin masuk ke dompetmu!`,
       ].join("\n"),
       footerText: ui.getFooter("survival"),
     });
@@ -648,7 +648,7 @@ async function handleStatus(interaction, user, displayName) {
     const payload = buildContainerV2({
       authorName: "GALACTIC MERCHANT CARTEL",
       title: "🐫 Status Ekspedisi Karavan",
-      description: `Halo, **${displayName}**! Saat ini kamu belum memberangkatkan karavan dagang.\n\n💡 *Gunakan \`/survival caravan market\` untuk mengecek bursa harga dan berangkatkan karavanmu!*`,
+      description: `Halo, **${displayName}**! Saat ini kamu belum memberangkatkan karavan dagang.\n\n${ui.getEmoji("ui_idea")} *Gunakan \`/survival caravan market\` untuk mengecek bursa harga dan berangkatkan karavanmu!*`,
       footerText: ui.getFooter("survival"),
     });
     
@@ -664,15 +664,15 @@ async function handleStatus(interaction, user, displayName) {
   const payload = buildContainerV2({
     authorName: "GALACTIC MERCHANT CARTEL",
     title: isDone
-      ? `${ui.getEmoji("ai_sparkle") || "✨"} Karavan Telah Tiba di Tujuan!`
+      ? `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Karavan Telah Tiba di Tujuan!`
       : "🐫 Karavan Sedang Melintasi Rute Kosmik",
     description: [
       `Berikut adalah status ekspedisi karavan milik **${displayName}**:`,
       "",
       `${ui.getEmoji("edu_map") || "🗺️"} **Rute:** **${active.route.name}**`,
-      `📦 **Kargo:** \`${active.amount}x\` **${active.commodity.name}**`,
-      `💰 **Modal:** \`${active.investedCost.toLocaleString("id-ID")}\` Koin`,
-      `📈 **Estimasi Hasil:** \`${active.potentialProfit.toLocaleString("id-ID")}\` Koin`,
+      `${ui.getEmoji("ui_box")} **Kargo:** \`${active.amount}x\` **${active.commodity.name}**`,
+      `${ui.getEmoji("rpg_moneybag")} **Modal:** \`${active.investedCost.toLocaleString("id-ID")}\` Koin`,
+      `${ui.getEmoji("ui_chart_up")} **Estimasi Hasil:** \`${active.potentialProfit.toLocaleString("id-ID")}\` Koin`,
       `${ui.getEmoji("naura_uptime") || "⏳"} **Status Waktu:** ${isDone ? "**Sudah Tiba & Siap Diklaim!**" : `Tiba <t:${finishTs}:R>`}`,
       "",
       isDone

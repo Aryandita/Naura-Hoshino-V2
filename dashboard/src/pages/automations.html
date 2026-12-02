@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,13 +18,13 @@
     <style>
       .automations-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
         gap: 20px;
         margin-bottom: 24px;
       }
 
       .auto-card {
-        background: linear-gradient(180deg, rgba(20, 26, 46, 0.65) 0%, rgba(10, 14, 26, 0.8) 100%);
+        background: var(--bg-layer);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-xl);
         padding: 22px;
@@ -94,7 +94,7 @@
         position: absolute;
         cursor: pointer;
         inset: 0;
-        background-color: rgba(255, 255, 255, 0.15);
+        background-color: var(--hairline-strong, rgba(148, 163, 184, 0.35));
         transition: .3s;
         border-radius: 24px;
         border: 1px solid var(--border-subtle);
@@ -120,7 +120,7 @@
 
       /* Log Ticker */
       .log-card {
-        background: rgba(10, 14, 26, 0.75);
+        background: var(--bg-layer);
         border: 1px solid var(--border-subtle);
         border-radius: var(--r-xl);
         padding: 20px;
@@ -132,7 +132,7 @@
         align-items: center;
         gap: 12px;
         padding: 8px 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid var(--hairline);
       }
       .log-item:last-child {
         border-bottom: none;
@@ -231,10 +231,6 @@
               <span class="nav-icon"><i class="fa-solid fa-map"></i></span>
               <span>Survival Map</span>
             </a>
-            <a href="/activity" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gamepad"></i></span>
-              <span>Activity Hub</span>
-            </a>
           </div>
 
           <!-- Configuration -->
@@ -290,14 +286,12 @@
             </div>
           </div>
           <div class="header-right">
-            <div class="badge badge-success" id="activePipelinesBadge">
-              <i class="fa-solid fa-check"></i> 5 PIPELINE AKTIF
-            </div>
+            <a href="/" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
           </div>
         </header>
 
         <main class="page-content" data-user-data-page="true">
-          <div class="page-header-bar animate-in">
+          <div class="page-header-bar animate-in" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
               <h1 class="page-heading">
                 <span class="page-heading-icon" style="background:var(--cyan-dim);border:1px solid var(--border-cyan);">
@@ -306,6 +300,9 @@
                 Server Automations & Cron Pipelines
               </h1>
               <p class="page-sub">Kelola aturan otomatis, penanganan raid, penyelarasan cache database latar belakang, dan sinkronisasi ekonomi.</p>
+            </div>
+            <div class="badge badge-success" id="activePipelinesBadge">
+              <i class="fa-solid fa-check"></i> 5 PIPELINE AKTIF
             </div>
           </div>
 
@@ -317,7 +314,7 @@
                   <i class="fa-solid fa-shield-virus"></i>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" checked class="pipeline-toggle" data-pipeline="antiRaid" />
+                  <input type="checkbox" checked class="pipeline-toggle" disabled data-pipeline="antiRaid" />
                   <span class="slider"></span>
                 </label>
               </div>
@@ -327,39 +324,39 @@
               </div>
               <div class="auto-meta-bar">
                 <span><i class="fa-solid fa-clock"></i> Reaksi: &lt; 15ms</span>
-                <span style="color:#34d399;">STATUS: AKTIF</span>
+                <span style="color:var(--accent-green);">STATUS: AKTIF</span>
               </div>
             </div>
 
             <!-- Pipeline 2 -->
             <div class="auto-card">
               <div class="auto-card-top">
-                <div class="auto-icon-wrap" style="background:rgba(167, 139, 250, 0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.3);">
+                <div class="auto-icon-wrap" style="background:var(--violet-dim);color:var(--accent-violet);border:1px solid var(--border-violet);">
                   <i class="fa-solid fa-brain"></i>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" checked class="pipeline-toggle" data-pipeline="aiTriage" />
+                  <input type="checkbox" checked class="pipeline-toggle" disabled data-pipeline="aiTriage" />
                   <span class="slider"></span>
                 </label>
               </div>
-              <div class="auto-title">AI Auto-Triage (Groq LLaMA)</div>
+              <div class="auto-title">AI Auto-Triage</div>
               <div class="auto-desc">
                 Menganalisis tiket pengaduan masuk secara instan, merangkum keluhan pengguna, dan memberikan estimasi solusi sebelum staf moderator membuka tiket.
               </div>
               <div class="auto-meta-bar">
-                <span><i class="fa-solid fa-bolt"></i> Model: LLaMA 3.3 70B</span>
-                <span style="color:#34d399;">STATUS: AKTIF</span>
+                <span><i class="fa-solid fa-bolt"></i> Engine: Naura AI Triage</span>
+                <span style="color:var(--accent-green);">STATUS: AKTIF</span>
               </div>
             </div>
 
             <!-- Pipeline 3 -->
             <div class="auto-card">
               <div class="auto-card-top">
-                <div class="auto-icon-wrap" style="background:rgba(245, 158, 11, 0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);">
+                <div class="auto-icon-wrap" style="background:var(--amber-dim);color:var(--accent-amber);border:1px solid var(--border-amber);">
                   <i class="fa-solid fa-vault"></i>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" checked class="pipeline-toggle" data-pipeline="treasurySettlement" />
+                  <input type="checkbox" checked class="pipeline-toggle" disabled data-pipeline="treasurySettlement" />
                   <span class="slider"></span>
                 </label>
               </div>
@@ -369,60 +366,60 @@
               </div>
               <div class="auto-meta-bar">
                 <span><i class="fa-solid fa-calendar"></i> Jadwal: 00:00 WIB</span>
-                <span style="color:#34d399;">STATUS: AKTIF</span>
+                <span style="color:var(--accent-green);">STATUS: AKTIF</span>
               </div>
             </div>
 
             <!-- Pipeline 4 -->
             <div class="auto-card">
               <div class="auto-card-top">
-                <div class="auto-icon-wrap" style="background:rgba(34, 211, 238, 0.15);color:#22d3ee;border:1px solid rgba(34,211,238,0.3);">
+                <div class="auto-icon-wrap" style="background:var(--cyan-dim);color:var(--accent-cyan);border:1px solid var(--border-cyan);">
                   <i class="fa-solid fa-rotate"></i>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" checked class="pipeline-toggle" data-pipeline="writeBehind" />
+                  <input type="checkbox" checked class="pipeline-toggle" disabled data-pipeline="writeBehind" />
                   <span class="slider"></span>
                 </label>
               </div>
               <div class="auto-title">Write-Behind Cache Flusher</div>
               <div class="auto-desc">
-                Menyinkronkan akumulasi mutasi saldo dan inventori dari Redis buffer ke Supabase PostgreSQL secara bertahap setiap 5 detik tanpa membebani IOPS.
+                Menyinkronkan akumulasi mutasi saldo dan inventori dari buffer cache ke database utama secara bertahap setiap 5 detik tanpa membebani IOPS.
               </div>
               <div class="auto-meta-bar">
                 <span><i class="fa-solid fa-arrows-rotate"></i> Interval: 5 Detik</span>
-                <span style="color:#34d399;">STATUS: AKTIF</span>
+                <span style="color:var(--accent-green);">STATUS: AKTIF</span>
               </div>
             </div>
 
             <!-- Pipeline 5 -->
             <div class="auto-card">
               <div class="auto-card-top">
-                <div class="auto-icon-wrap" style="background:rgba(244, 114, 182, 0.15);color:#f472b6;border:1px solid rgba(244,114,182,0.3);">
+                <div class="auto-icon-wrap" style="background:var(--primary-dim);color:var(--primary);border:1px solid var(--border-primary);">
                   <i class="fa-solid fa-music"></i>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" checked class="pipeline-toggle" data-pipeline="voiceEviction" />
+                  <input type="checkbox" checked class="pipeline-toggle" disabled data-pipeline="voiceEviction" />
                   <span class="slider"></span>
                 </label>
               </div>
               <div class="auto-title">Idle Voice Channel Eviction</div>
               <div class="auto-desc">
-                Otomatis memutuskan sambungan player Lavalink dari voice channel jika tidak ada audio yang dimainkan dalam waktu 3 menit untuk menghemat bandwidth.
+                Otomatis memutuskan sambungan pemutar Naura Audio dari voice channel jika tidak ada audio yang dimainkan dalam waktu 3 menit untuk menghemat bandwidth.
               </div>
               <div class="auto-meta-bar">
                 <span><i class="fa-solid fa-hourglass-end"></i> Timeout: 180s</span>
-                <span style="color:#34d399;">STATUS: AKTIF</span>
+                <span style="color:var(--accent-green);">STATUS: AKTIF</span>
               </div>
             </div>
 
             <!-- Pipeline 6 -->
             <div class="auto-card">
               <div class="auto-card-top">
-                <div class="auto-icon-wrap" style="background:rgba(52, 211, 153, 0.15);color:#34d399;border:1px solid rgba(52,211,153,0.3);">
+                <div class="auto-icon-wrap" style="background:var(--green-dim);color:var(--accent-green);border:1px solid var(--border-green);">
                   <i class="fa-solid fa-id-card-clip"></i>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" class="pipeline-toggle" data-pipeline="autoRoleLeveling" />
+                  <input type="checkbox" class="pipeline-toggle" disabled data-pipeline="autoRoleLeveling" />
                   <span class="slider"></span>
                 </label>
               </div>
@@ -442,23 +439,7 @@
             <div style="font-family:var(--font-heading);font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
               <i class="fa-solid fa-terminal" style="color:var(--accent-cyan);"></i> Eksekusi Log Otomasi Terkini
             </div>
-            <div id="logTicker">
-              <div class="log-item">
-                <span class="log-time">[11:28:14]</span>
-                <span style="color:#34d399;">SUCCESS</span>
-                <span style="color:var(--text-secondary);">WriteBehindCache: 14 baris mutasi berhasil di-flush ke Postgres (0 error, durasi: 12ms)</span>
-              </div>
-              <div class="log-item">
-                <span class="log-time">[11:25:00]</span>
-                <span style="color:#22d3ee;">INFO</span>
-                <span style="color:var(--text-secondary);">LavalinkClusterManager: Heartbeat 3 node aktif (Latency: Singapore 18ms, Jakarta 12ms)</span>
-              </div>
-              <div class="log-item">
-                <span class="log-time">[11:20:45]</span>
-                <span style="color:#a78bfa;">AI_TRIAGE</span>
-                <span style="color:var(--text-secondary);">Ticket #0492: Teridentifikasi komplain transaksi (Sentimen: Netral-Cemas, skor urgensi: 7/10)</span>
-              </div>
-            </div>
+            <div id="logTicker" role="status">Memuat...</div>
           </div>
         </main>
       </div>
@@ -474,7 +455,6 @@
       </div>
     </nav>
 
-    <script src="/src/js/sharedNav.js"></script>
     <script>
       const toggles = document.querySelectorAll('.pipeline-toggle');
       const badge = document.getElementById('activePipelinesBadge');
@@ -495,11 +475,12 @@
               const pid = t.dataset.pipeline;
               if (pid && data.pipelines[pid] !== undefined) {
                 t.checked = Boolean(data.pipelines[pid]);
+                t.disabled = pid === "treasurySettlement" || pid === "writeBehind";
                 const card = t.closest('.auto-card');
                 const statusText = card?.querySelector('.auto-meta-bar span:last-child');
                 if (statusText) {
                   statusText.textContent = t.checked ? 'STATUS: AKTIF' : 'STATUS: NONAKTIF';
-                  statusText.style.color = t.checked ? '#34d399' : 'var(--text-muted)';
+                  statusText.style.color = t.checked ? 'var(--accent-green)' : 'var(--text-muted)';
                 }
               }
             });
@@ -518,7 +499,7 @@
 
           if (statusText) {
             statusText.textContent = isChecked ? 'STATUS: AKTIF' : 'STATUS: NONAKTIF';
-            statusText.style.color = isChecked ? '#34d399' : 'var(--text-muted)';
+            statusText.style.color = isChecked ? 'var(--accent-green)' : 'var(--text-muted)';
           }
           updateActiveBadge();
 
@@ -536,7 +517,7 @@
                 e.target.checked = !isChecked;
                 if (statusText) {
                   statusText.textContent = e.target.checked ? 'STATUS: AKTIF' : 'STATUS: NONAKTIF';
-                  statusText.style.color = e.target.checked ? '#34d399' : 'var(--text-muted)';
+                  statusText.style.color = e.target.checked ? 'var(--accent-green)' : 'var(--text-muted)';
                 }
                 updateActiveBadge();
               }
@@ -544,7 +525,7 @@
               e.target.checked = !isChecked;
               if (statusText) {
                 statusText.textContent = e.target.checked ? 'STATUS: AKTIF' : 'STATUS: NONAKTIF';
-                statusText.style.color = e.target.checked ? '#34d399' : 'var(--text-muted)';
+                statusText.style.color = e.target.checked ? 'var(--accent-green)' : 'var(--text-muted)';
               }
               updateActiveBadge();
             }
@@ -556,24 +537,27 @@
       async function fetchAutomationLogs() {
         try {
           const res = await fetch('/api/automations/status');
+          if (res.status === 403) {
+            document.getElementById("logTicker").textContent = "Log sistem khusus owner.";
+            return;
+          }
           const json = await res.json().catch(() => null);
           if (json && json.success && json.data && Array.isArray(json.data.logs)) {
             const ticker = document.getElementById('logTicker');
-            if (ticker && json.data.logs.length > 0) {
-              ticker.innerHTML = json.data.logs.map(log => `
-                <div class="log-item">
-                  <span class="log-time">[${log.time}]</span>
-                  <span style="color:${log.color || '#34d399'};">${log.status}</span>
-                  <span style="color:var(--text-secondary);">${log.message}</span>
-                </div>
-              `).join('');
+            if (ticker) {
+              ticker.replaceChildren(...json.data.logs.map(log => {
+                const row = document.createElement("div");
+                row.className = "log-item";
+                row.textContent = [log.time, log.level, log.message].filter(Boolean).join(" ");
+                return row;
+              }));
             }
           }
         } catch (_) {}
       }
 
       fetchAutomationLogs();
-      setInterval(fetchAutomationLogs, 10000);
+
     </script>
       <script src="/src/js/naura-os.js"></script>
   </body>

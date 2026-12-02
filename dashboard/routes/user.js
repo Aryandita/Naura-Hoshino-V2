@@ -438,8 +438,11 @@ module.exports = (client) => {
           wallet: profile.economy_wallet || 0,
           bank: profile.economy_bank || 0,
           netWorth: (profile.economy_wallet || 0) + (profile.economy_bank || 0),
-          starFragments: survival.starFragments || 0,
-          coupons: survival.coupons || 0,
+          sukamajuCoins: survival.sukamajuCoins ?? survival.starFragments ?? 0,
+          scholarshipVouchers:
+            survival.scholarshipVouchers ?? survival.coupons ?? 0,
+          starFragments: survival.sukamajuCoins ?? survival.starFragments ?? 0,
+          coupons: survival.scholarshipVouchers ?? survival.coupons ?? 0,
           lotteryTickets: survival.lotteryTickets || 0,
         },
         vitals: {
@@ -498,6 +501,82 @@ module.exports = (client) => {
       res
         .status(500)
         .json({ success: false, error: "Naura gagal memuat profilmu." });
+    }
+  });
+
+  // ------------------------------------------------------------------
+  // Klaim Hadiah Harian (selaras dengan kontrak /daily)
+  // ------------------------------------------------------------------
+  router.post("/api/profile/daily", requireApiLogin, async (req, res) => {
+    try {
+      const { claimGlobalDaily } = require("../../src/domain/dailyClaim");
+      const profile = await cacheManager.getUserProfile(req.user.id);
+      const langCode = profile?.language === "en" ? "en" : "id";
+      const { profileActions } = require(`../../assets/language/${langCode}.json`);
+      const messages = profileActions || {};
+
+      const result = await claimGlobalDaily(req.user.id);
+      if (!result.ok) {
+        if (result.reason === "COOLDOWN") {
+          const hours = Math.floor(result.remainingMs / (60 * 60 * 1000));
+          const minutes = Math.ceil(
+            (result.remainingMs % (60 * 60 * 1000)) / (60 * 1000),
+          );
+          const error = String(
+            messages.dailyCooldown ||
+              "Hadiah harian sudah diklaim. Kembali lagi dalam {hours} jam {minutes} menit.",
+          )
+            .replace("{hours}", String(hours))
+            .replace("{minutes}", String(minutes));
+          return res.status(400).json({
+            success: false,
+            code: "DAILY_COOLDOWN",
+            error,
+            remainingMs: result.remainingMs,
+            nextClaimAt: result.nextClaimAt,
+            streak: result.streak,
+          });
+        }
+
+        return res.status(503).json({
+          success: false,
+          code: "DAILY_UNAVAILABLE",
+          error:
+            messages.dailyUnavailable ||
+            "Layanan klaim harian sedang sibuk. Coba lagi sebentar lagi.",
+        });
+      }
+
+      const amount = result.reward.sukamajuCoins;
+      const xp = result.reward.xp;
+      const message = String(
+        messages.dailyClaimed ||
+          "Hadiah harian hari ke-{day} berhasil diklaim: +{amount} SC dan +{xp} XP.",
+      )
+        .replace("{day}", String(result.dayInCycle))
+        .replace("{amount}", amount.toLocaleString("id-ID"))
+        .replace("{xp}", String(xp));
+
+      return res.json({
+        success: true,
+        amount,
+        currency: "SC",
+        xp,
+        scholarshipVouchers: result.reward.scholarshipVouchers || 0,
+        bonus: result.reward.bonus || null,
+        streak: result.streak,
+        dayInCycle: result.dayInCycle,
+        shieldUsed: result.shieldUsed,
+        nextClaimAt: result.nextClaimAt,
+        message,
+      });
+    } catch (e) {
+      logger.error("[API PROFILE DAILY] Error:", e);
+      return res.status(500).json({
+        success: false,
+        code: "DAILY_UNAVAILABLE",
+        error: "Layanan klaim harian sedang sibuk. Coba lagi sebentar lagi.",
+      });
     }
   });
 

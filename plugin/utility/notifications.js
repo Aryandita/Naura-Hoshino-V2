@@ -137,7 +137,7 @@ module.exports = {
         await btnInt.update(renderPayload(prefs));
       } catch (err) {
         await btnInt.reply({
-          content: `❌ Gagal memperbarui pengaturan: ${err.message}`,
+          content: `${ui.getEmoji("ui_cross")} Gagal memperbarui pengaturan: ${err.message}`,
           flags: MessageFlags.Ephemeral,
         });
       }

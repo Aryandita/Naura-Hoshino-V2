@@ -55,7 +55,7 @@ module.exports = {
         const emptyPayload = buildContainerV2({
           accentColorHex: ui.getColor("info") || "#38BDF8",
           authorName: "World Boss All-Time Hall of Fame",
-          title: "ðŸ† Papan Peringkat Penakluk Boss",
+          title: "🏆 Papan Peringkat Penakluk Boss",
           description:
             "Belum ada catatan penakluk World Boss yang terdata. Jadilah yang pertama menumbangkan sang monster samudra!",
           buttonsRow: [survivalUI.buildSurvivalActionRow("combat", userId)],
@@ -66,20 +66,20 @@ module.exports = {
 
       const rows = topSurvivors.map((s, idx) => {
         const medal =
-          idx === 0 ? "ðŸ¥‡" : idx === 1 ? "ðŸ¥ˆ" : idx === 2 ? "ðŸ¥‰" : `**#${idx + 1}**`;
-        return `${medal} **${s.username}** â€¢ \`${s.totalDamage.toLocaleString("id-ID")} Damage\``;
+          idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `**#${idx + 1}**`;
+        return `${medal} **${s.username}** • \`${s.totalDamage.toLocaleString("id-ID")} Damage\``;
       });
 
       const lbPayload = buildContainerV2({
         accentColorHex: "#F59E0B",
         authorName: "World Boss All-Time Hall of Fame",
-        title: "ðŸ† 10 Penakluk World Boss Tertinggi",
+        title: "🏆 10 Penakluk World Boss Tertinggi",
         description: [
           "Berikut adalah petualang dengan total kontribusi serangan tertinggi sepanjang sejarah:",
           "",
           rows.join("\n"),
           "",
-          "-# âš”ï¸ *Terus serang World Boss aktif untuk menaikkan peringkatmu di Hall of Fame!*",
+          "-# ⚔️ *Terus serang World Boss aktif untuk menaikkan peringkatmu di Hall of Fame!*",
         ].join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("combat", userId)],
         footerText: ui.getFooter("survival"),
@@ -91,21 +91,21 @@ module.exports = {
     if (action === "celestial") {
       const celestialPayload = buildContainerV2({
         accentColorHex: "#A855F7",
-        authorName: "Celestial Raid 2.0 â€¢ Co-Op Dungeon",
-        title: "ðŸŒŒ Ekspedisi Bos Purba Celestial",
+        authorName: "Celestial Raid 2.0 • Co-Op Dungeon",
+        title: "🌌 Ekspedisi Bos Purba Celestial",
         description: [
           "Bentuk pesta petualang 2-4 pemain dan tantang penguasa kosmik bersama!",
           "",
-          `> ðŸ›¡ï¸ **Guardian:** Menyerap serangan mematikan & mendirikan barrier tim.`,
-          `> âš”ï¸ **Vanguard:** Penyerang utama dengan multiplier kombo DPS dahsyat.`,
-          `> ðŸŒ¿ **Apothecary:** Memulihkan vital HP dan menangkal debuff kegelapan.`,
+          `> 🛡️ **Guardian:** Menyerap serangan mematikan & mendirikan barrier tim.`,
+          `> ⚔️ **Vanguard:** Penyerang utama dengan multiplier kombo DPS dahsyat.`,
+          `> 🌿 **Apothecary:** Memulihkan vital HP dan menangkal debuff kegelapan.`,
           "",
           "**Pilihan Bos Kosmik:**",
-          "â€¢ **Astral Leviathan ðŸ‹** (15.000 HP) â€¢ Hadiah: `800 SC` + `1 VB`",
-          "â€¢ **Void Monarch ðŸ‘‘** (20.000 HP) â€¢ Hadiah: `1.200 SC` + `2 VB`",
-          "â€¢ **Nebula Chimera ðŸ¦** (25.000 HP) â€¢ Hadiah: `1.800 SC` + `3 VB`",
+          "• **Astral Leviathan 🐋** (15.000 HP) • Hadiah: `800 SC` + `1 VB`",
+          "• **Void Monarch 👑** (20.000 HP) • Hadiah: `1.200 SC` + `2 VB`",
+          "• **Nebula Chimera 🦁** (25.000 HP) • Hadiah: `1.800 SC` + `3 VB`",
           "",
-          "-# âš ï¸ *Hati-hati: Melebihi 8 giliran akan memicu fase Enrage (Amuk Bos).* Hadiah dibagikan secara adil dan merata ke seluruh anggota tim.",
+          "-# ⚠️ *Hati-hati: Melebihi 8 giliran akan memicu fase Enrage (Amuk Bos).* Hadiah dibagikan secara adil dan merata ke seluruh anggota tim.",
         ].join("\n"),
         expression: "confident",
         allowCleanup: true,
@@ -130,10 +130,10 @@ module.exports = {
       const expTs = Math.floor(new Date(boss.endTime).getTime() / 1000);
       const phaseBadge =
         boss.phase === 3
-          ? `${ui.getEmoji("stamina") || "âš¡"} ENRAGED`
+          ? `${ui.getEmoji("stamina") || "⚡"} ENRAGED`
           : boss.phase === 2
-            ? `${ui.getEmoji("shield") || "ðŸ›¡ï¸"} SHIELDED`
-            : `${ui.getEmoji("battle") || "âš”ï¸"} NORMAL`;
+            ? `${ui.getEmoji("shield") || "🛡️"} SHIELDED`
+            : `${ui.getEmoji("battle") || "⚔️"} NORMAL`;
 
       const files = [];
       try {
@@ -149,41 +149,41 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId("wb_act_serang")
           .setLabel("Serang (DPS)")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("battle")) || { name: "âš”ï¸" })
+          .setEmoji(ui.parseEmoji(ui.getEmoji("battle")) || { name: "⚔️" })
           .setStyle(ButtonStyle.Danger),
         new ButtonBuilder()
           .setCustomId("wb_act_shield")
           .setLabel("Shield (Tank)")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("shield")) || { name: "ðŸ›¡ï¸" })
+          .setEmoji(ui.parseEmoji(ui.getEmoji("shield")) || { name: "🛡️" })
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("wb_act_heal")
           .setLabel("Heal (Support)")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("heart")) || { name: "ðŸ’–" })
+          .setEmoji(ui.parseEmoji(ui.getEmoji("heart")) || { name: "💖" })
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId("wb_act_buff")
           .setLabel("Buff (Drop Rate)")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("magic")) || { name: "ðŸ”®" })
+          .setEmoji(ui.parseEmoji(ui.getEmoji("magic")) || { name: "🔮" })
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("wb_act_lb")
           .setLabel("Top Raid")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("trophy")) || { name: "ðŸ†" })
+          .setEmoji(ui.parseEmoji(ui.getEmoji("trophy")) || { name: "🏆" })
           .setStyle(ButtonStyle.Secondary),
       );
 
       const payload = buildContainerV2({
         accentColorHex: boss.phase === 3 ? "#EF4444" : "#9900EF",
-        authorName: `${ui.getEmoji("battle") || "âš”ï¸"} Global Raid Event 2.0`,
-        title: `${ui.getEmoji("fire") || "ðŸ”¥"} [WORLD BOSS] ${boss.name}`,
+        authorName: "⚔️ Global Raid Event 2.0",
+        title: `${ui.getEmoji("fire") || "🔥"} [WORLD BOSS] ${boss.name}`,
         description: [
           `**"${boss.title}"**`,
           ``,
-          `${ui.getEmoji("heart") || "â¤ï¸"} **Status Boss:** \`${Number(boss.currentHp).toLocaleString("id-ID")} / ${Number(boss.maxHp).toLocaleString("id-ID")}\` (\`${hpPercent}%\`)`,
-          `${ui.getEmoji("shield") || "ðŸ”°"} **Fase Tempur:** \`${phaseBadge}\` | ${ui.getEmoji("translate") || "ðŸŒ"} **Elemen:** \`${boss.element || "DARK"}\``,
-          `${ui.getEmoji("clock") || "â³"} **Batas Waktu:** Berakhir <t:${expTs}:R>`,
-          `${ui.getEmoji("diamond") || "ðŸ’Ž"} **Pool Hadiah:** \`${Number(boss.rewardsPool?.starFragments || 5000).toLocaleString("id-ID")}\` ${ui.getEmoji("star") || "â­"} & \`${boss.rewardsPool?.coupons || 30}\` ${ui.getEmoji("ticket") || "ðŸŽŸï¸"}`,
+          `${ui.getEmoji("heart") || "❤️"} **Status Boss:** \`${Number(boss.currentHp).toLocaleString("id-ID")} / ${Number(boss.maxHp).toLocaleString("id-ID")}\` (\`${hpPercent}%\`)`,
+          `${ui.getEmoji("shield") || "🔰"} **Fase Tempur:** \`${phaseBadge}\` | ${ui.getEmoji("translate") || "🌐"} **Elemen:** \`${boss.element || "DARK"}\``,
+          `${ui.getEmoji("clock") || "⏳"} **Batas Waktu:** Berakhir <t:${expTs}:R>`,
+          `${ui.getEmoji("diamond") || "💎"} **Pool Hadiah:** \`${Number(boss.rewardsPool?.starFragments || 5000).toLocaleString("id-ID")}\` ${ui.getEmoji("star") || "⭐"} & \`${boss.rewardsPool?.coupons || 30}\` ${ui.getEmoji("ticket") || "🎟️"}`,
           ``,
           `*Pilih peran dan klik tombol aksi di bawah untuk berkontribusi bersama seluruh server!*`,
         ].join("\n"),
@@ -229,11 +229,11 @@ module.exports = {
           const lines = top10.map((p, idx) => {
             const medal =
               idx === 0
-                ? ui.getEmoji("badge_gold") || "ðŸ¥‡"
+                ? ui.getEmoji("badge_gold") || "🥇"
                 : idx === 1
-                  ? ui.getEmoji("badge_silver") || "ðŸ¥ˆ"
+                  ? ui.getEmoji("badge_silver") || "🥈"
                   : idx === 2
-                    ? ui.getEmoji("badge_bronze") || "ðŸ¥‰"
+                    ? ui.getEmoji("badge_bronze") || "🥉"
                     : `\`#${idx + 1}\``;
             return `${medal} **${p.username}**: \`${p.totalDamage.toLocaleString("id-ID")}\` DMG (${p.hits}x hit)`;
           });
@@ -241,7 +241,7 @@ module.exports = {
           return btnInt.reply({
             ...buildContainerV2({
               accentColorHex: "#F1C40F",
-              title: `${ui.getEmoji("trophy") || "ðŸ†"} Peringkat Kontribusi Raid, ${freshBoss.name}`,
+              title: `${ui.getEmoji("trophy") || "🏆"} Peringkat Kontribusi Raid, ${freshBoss.name}`,
               description:
                 lines.length > 0
                   ? lines.join("\n")
@@ -295,14 +295,14 @@ module.exports = {
         const desc = [
           res.message,
           ``,
-          `${ui.getEmoji("heart") || "â¤ï¸"} **Sisa HP Boss:** \`${res.currentHp.toLocaleString("id-ID")} / ${Number(res.maxHp).toLocaleString("id-ID")}\``,
-          `${ui.getEmoji("trophy") || "ðŸ†"} **Total Kontribusi DPS-mu:** \`${res.userTotalDamage.toLocaleString("id-ID")}\` DMG`,
+          `${ui.getEmoji("heart") || "❤️"} **Sisa HP Boss:** \`${res.currentHp.toLocaleString("id-ID")} / ${Number(res.maxHp).toLocaleString("id-ID")}\``,
+          `${ui.getEmoji("trophy") || "🏆"} **Total Kontribusi DPS-mu:** \`${res.userTotalDamage.toLocaleString("id-ID")}\` DMG`,
         ];
 
         if (res.isDefeated) {
           desc.push(
             ``,
-            `${ui.getEmoji("celebrate") || "ðŸŽ‰"} **WORLD BOSS TELAH DITUMBANGKAN!**`,
+            `${ui.getEmoji("celebrate") || "🎉"} **WORLD BOSS TELAH DITUMBANGKAN!**`,
             `Hadiah dibagikan ke semua pemain yang berpartisipasi (DPS, Tank, Healer, Buffer)!`,
           );
         }
@@ -311,8 +311,8 @@ module.exports = {
           ...buildContainerV2({
             accentColorHex: res.isDefeated ? "#22C55E" : "#9900EF",
             title: res.isDefeated
-              ? `${ui.getEmoji("trophy") || "ðŸ†"} World Boss Ditaklukkan!`
-              : `${ui.getEmoji("battle") || "âš”ï¸"} Aksi Raid Berhasil!`,
+              ? `${ui.getEmoji("trophy") || "🏆"} World Boss Ditaklukkan!`
+              : `${ui.getEmoji("battle") || "⚔️"} Aksi Raid Berhasil!`,
             description: desc.join("\n"),
             buttonsRow: [survivalUI.buildSurvivalActionRow("combat", userId)],
             footerText: ui.getFooter("survival"),
@@ -364,14 +364,14 @@ module.exports = {
       const desc = [
         result.message,
         ``,
-        `${ui.getEmoji("heart") || "â¤ï¸"} **Sisa HP Boss:** \`${result.currentHp.toLocaleString("id-ID")} / ${Number(result.maxHp).toLocaleString("id-ID")}\``,
-        `${ui.getEmoji("trophy") || "ðŸ†"} **Total Kontribusi DPS-mu:** \`${result.userTotalDamage.toLocaleString("id-ID")}\` DMG`,
+        `${ui.getEmoji("heart") || "❤️"} **Sisa HP Boss:** \`${result.currentHp.toLocaleString("id-ID")} / ${Number(result.maxHp).toLocaleString("id-ID")}\``,
+        `${ui.getEmoji("trophy") || "🏆"} **Total Kontribusi DPS-mu:** \`${result.userTotalDamage.toLocaleString("id-ID")}\` DMG`,
       ];
 
       if (result.isDefeated) {
         desc.push(
           ``,
-          `${ui.getEmoji("celebrate") || "ðŸŽ‰"} **WORLD BOSS TELAH DITUMBANGKAN!**`,
+          `${ui.getEmoji("celebrate") || "🎉"} **WORLD BOSS TELAH DITUMBANGKAN!**`,
           `Hadiah telah dibagikan secara proporsional ke seluruh peserta raid!`,
         );
       }
@@ -379,8 +379,8 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: result.isDefeated ? "#22C55E" : "#E74C3C",
         title: result.isDefeated
-          ? `${ui.getEmoji("trophy") || "ðŸ†"} World Boss Telah Kalah!`
-          : `${ui.getEmoji("battle") || "âš”ï¸"} Aksi Raid Berhasil!`,
+          ? `${ui.getEmoji("trophy") || "🏆"} World Boss Telah Kalah!`
+          : `${ui.getEmoji("battle") || "⚔️"} Aksi Raid Berhasil!`,
         description: desc.join("\n"),
         buttonsRow: [survivalUI.buildSurvivalActionRow("combat", userId)],
         footerText: ui.getFooter("survival"),
@@ -416,18 +416,18 @@ module.exports = {
       const lines = top10.map((p, idx) => {
         const medal =
           idx === 0
-            ? ui.getEmoji("badge_gold") || "ðŸ¥‡"
+            ? ui.getEmoji("badge_gold") || "🥇"
             : idx === 1
-              ? ui.getEmoji("badge_silver") || "ðŸ¥ˆ"
+              ? ui.getEmoji("badge_silver") || "🥈"
               : idx === 2
-                ? ui.getEmoji("badge_bronze") || "ðŸ¥‰"
+                ? ui.getEmoji("badge_bronze") || "🥉"
                 : `\`#${idx + 1}\``;
         return `${medal} **${p.username}**: \`${p.totalDamage.toLocaleString("id-ID")}\` DMG (${p.hits}x hit)`;
       });
 
       const payload = buildContainerV2({
         accentColorHex: "#F1C40F",
-        title: `${ui.getEmoji("trophy") || "ðŸ†"} Peringkat Kontribusi Raid, ${boss.name}`,
+        title: `${ui.getEmoji("trophy") || "🏆"} Peringkat Kontribusi Raid, ${boss.name}`,
         description:
           lines.length > 0
             ? lines.join("\n")

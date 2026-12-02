@@ -10,7 +10,6 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawn } = require("child_process");
 const { ExternalAPIError } = require("../errors/DomainError");
 let _ffmpegStaticCache = null;
 function getFfmpegStatic() {
@@ -59,66 +58,6 @@ function resolveFfmpegPath() {
 }
 
 const activeFfmpegPath = resolveFfmpegPath();
-
-/**
- * Jalankan ffmpeg dengan argumen langsung dan kumpulkan stderr.
- * @returns {Promise<string>}
- */
-function runFfmpeg(args, onProgress) {
-  return new Promise((resolve, reject) => {
-    const proc = spawn(activeFfmpegPath, args);
-    let stderr = "";
-    proc.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
-      if (onProgress) onProgress(stderr);
-    });
-    proc.on("error", (err) => reject(err));
-    proc.on("close", (code) => {
-      if (code === 0) resolve(stderr.trim());
-      else
-        reject(
-          new Error(
-            `ffmpeg exit ${code}: ${stderr.split("\n").slice(-3).join(" ")}`,
-          ),
-        );
-    });
-  });
-}
-
-/**
- * Baca durasi video/input via ffprobe parsial stderr ffmpeg (-i).
- * @returns {Promise<number>} durasi detik
- */
-function getInputDuration(inputPath) {
-  return new Promise((resolveDur) => {
-    const proc = spawn(activeFfmpegPath, ["-i", inputPath]);
-    let out = "";
-    proc.stderr.on("data", (chunk) => {
-      out += chunk.toString();
-    });
-    proc.on("close", () => {
-      const match = out.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/i);
-      if (match) {
-        const total =
-          parseInt(match[1], 10) * 3600 +
-          parseInt(match[2], 10) * 60 +
-          parseFloat(match[3]);
-        if (total > 0) return resolveDur(total);
-      }
-      try {
-        const stats = fs.statSync(inputPath);
-        const estimated = Math.max(
-          10,
-          Math.min(300, stats.size / (1024 * 1024 * 0.8)),
-        );
-        return resolveDur(estimated);
-      } catch {
-        return resolveDur(60);
-      }
-    });
-  });
-}
-
 /** Batas unggah Discord untuk server terkait, disisakan 5 persen. */
 const getUploadLimitBytes = (interaction) => {
   const guildLimit = interaction?.guild?.attachmentSizeLimit;
@@ -137,134 +76,120 @@ const getUploadLimitMB = (interaction) =>
  * @param {object|null} cleanup - CleanupManager
  * @returns {Promise<string>} path hasil
  */
-const compressWithFFmpeg = (
+const compressWithFFmpeg = async (
   inputPath,
   targetSizeMB = 23,
   forcedHeight = null,
   cleanup = null,
 ) => {
-  return new Promise((resolve, reject) => {
-    const currentPath = resolveFfmpegPath();
-    if (currentPath !== "ffmpeg" && !fs.existsSync(currentPath)) {
-      return reject(
-        new ExternalAPIError(
-          `Sistem FFmpeg tidak terdeteksi di server (${currentPath}). Silakan hubungi admin server.`,
-        ),
-      );
-    }
-
-    const timestamp = Date.now();
-    const outputPath = inputPath.replace(
-      /\.[^.]+$/,
-      `_compressed_${timestamp}.mp4`,
-    );
-    const passlogPrefix = path.join(os.tmpdir(), `naura_pass_${timestamp}`);
-
-    getInputDuration(inputPath).then((duration) => {
-      const totalBitrate = Math.floor((targetSizeMB * 8192 * 0.97) / duration);
-      const audioBitrate = duration > 300 ? 96 : 128;
-      const videoBitrate = Math.max(totalBitrate - audioBitrate, 150);
-
-      logger.info(
-        `[Downloader] Two-pass: durasi=${duration.toFixed(1)}s, video=${videoBitrate}k, audio=${audioBitrate}k${forcedHeight ? `, tinggi=${forcedHeight}p` : ""}`,
-      );
-
-      const videoFilters = [];
-      if (forcedHeight) {
-        videoFilters.push(`scale=-2:min(${forcedHeight}\\,ih)`);
-      } else if (videoBitrate < 400) {
-        videoFilters.push("scale=-2:480");
-      } else if (videoBitrate < 1000) {
-        videoFilters.push("scale=-2:720");
-      }
-      const vfOptions =
-        videoFilters.length > 0 ? ["-vf", videoFilters.join(",")] : [];
-
-      const finishPasslog = () => {
-        if (cleanup) return cleanup.cleanupPasslog(passlogPrefix);
-        for (const ext of [".log", ".log.mbtree"]) {
-          try {
-            if (fs.existsSync(`${passlogPrefix}${ext}`))
-              fs.unlinkSync(`${passlogPrefix}${ext}`);
-          } catch (err) {
-            logger.debug(
-              "[downloaderCompress:finishPasslog] Operasi berkas/proses sistem gagal: " +
-                (err?.message || err),
-            );
-          }
-        }
-      };
-
-      const runPassTwo = async () => {
+  const { execFile, spawn } = require("node:child_process");
+  const binary = resolveFfmpegPath();
+  const stamp = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  const outputPath = inputPath.replace(/\.[^.]+$/, `_compressed_${stamp}.mp4`);
+  const passlogPrefix = path.join(os.tmpdir(), `naura_pass_${stamp}`);
+  const duration = await new Promise((resolve) => {
+    execFile(
+      binary,
+      ["-i", inputPath],
+      { timeout: 30000 },
+      (_error, stdout, stderr) => {
+        const match = `${stderr}${stdout}`.match(
+          /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/i,
+        );
+        if (match)
+          return resolve(
+            Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]),
+          );
         try {
-          await runFfmpeg([
-            "-i",
-            inputPath,
-            "-c:v",
-            "libx264",
-            "-c:a",
-            "aac",
-            "-b:v",
-            `${videoBitrate}k`,
-            "-b:a",
-            `${audioBitrate}k`,
-            "-pass",
-            "2",
-            "-passlogfile",
-            passlogPrefix,
-            "-preset",
-            "fast",
-            "-movflags",
-            "+faststart",
-            "-y",
-            ...vfOptions,
-            outputPath,
-          ]);
-          logger.info(`[Downloader] Two-pass selesai: ${outputPath}`);
-          finishPasslog();
-          resolve(outputPath);
-        } catch (ffmpegErr) {
-          reject(
-            new ExternalAPIError(
-              `FFmpeg lintasan 2 error: ${ffmpegErr.message}`,
+          return resolve(
+            Math.max(
+              10,
+              Math.min(300, fs.statSync(inputPath).size / (1024 * 1024 * 0.8)),
             ),
           );
+        } catch {
+          return resolve(60);
         }
-      };
-
-      runFfmpeg([
-        "-i",
-        inputPath,
-        "-c:v",
-        "libx264",
-        "-b:v",
-        `${videoBitrate}k`,
-        "-pass",
-        "1",
-        "-passlogfile",
-        passlogPrefix,
-        "-preset",
-        "fast",
-        "-an",
-        "-f",
-        "null",
-        "-y",
-        ...vfOptions,
-        NULL_DEVICE,
-      ])
-        .then(() => {
-          logger.info("[Downloader] Lintasan 1 selesai, lanjut lintasan 2...");
-          runPassTwo();
-        })
-        .catch((ffmpegErr) =>
-          reject(
-            new ExternalAPIError(
-              `FFmpeg lintasan 1 error: ${ffmpegErr.message}`,
-            ),
-          ),
-        );
-    });
+      },
+    );
   });
+  const audioBitrate = duration > 300 ? 96 : 128;
+  const videoBitrate = Math.max(
+    Math.floor((targetSizeMB * 8192 * 0.97) / Math.max(duration, 1)) -
+      audioBitrate,
+    150,
+  );
+  const filters = forcedHeight
+    ? ["-vf", `scale=-2:min(${forcedHeight}\\,ih)`]
+    : videoBitrate < 400
+      ? ["-vf", "scale=-2:480"]
+      : videoBitrate < 1000
+        ? ["-vf", "scale=-2:720"]
+        : [];
+  const run = (args) =>
+    new Promise((resolve, reject) => {
+      const child = spawn(binary, args, {
+        windowsHide: true,
+        stdio: ["ignore", "ignore", "pipe"],
+      });
+      let errorTail = "";
+      child.stderr.on("data", (chunk) => {
+        errorTail = (errorTail + chunk).slice(-4096);
+      });
+      child.once("error", (err) =>
+        reject(new ExternalAPIError(`FFmpeg gagal: ${err.message}`)),
+      );
+      child.once("close", (code) =>
+        code === 0
+          ? resolve()
+          : reject(
+              new ExternalAPIError(`FFmpeg gagal (kode ${code}): ${errorTail}`),
+            ),
+      );
+    });
+  try {
+    const base = [
+      "-y",
+      "-i",
+      inputPath,
+      "-c:v",
+      "libx264",
+      "-b:v",
+      `${videoBitrate}k`,
+      "-passlogfile",
+      passlogPrefix,
+      "-preset",
+      "fast",
+      ...filters,
+    ];
+    await run([...base, "-pass", "1", "-an", "-f", "null", NULL_DEVICE]);
+    await run([
+      ...base,
+      "-pass",
+      "2",
+      "-c:a",
+      "aac",
+      "-b:a",
+      `${audioBitrate}k`,
+      "-movflags",
+      "+faststart",
+      outputPath,
+    ]);
+    return outputPath;
+  } catch (error) {
+    try {
+      fs.unlinkSync(outputPath);
+    } catch (_) {}
+    throw error;
+  } finally {
+    if (cleanup) cleanup.cleanupPasslog(passlogPrefix);
+    else
+      for (const suffix of ["-0.log", "-0.log.mbtree", ".log", ".log.mbtree"]) {
+        try {
+          fs.unlinkSync(passlogPrefix + suffix);
+        } catch (_) {}
+      }
+  }
 };
 
 /**

@@ -1,7 +1,11 @@
-try {
-  process.loadEnvFile();
-} catch (e) {
-  // Intentional: Lingkungan atau modul opsional dilewati
+const isolatedTests =
+  process.env.NODE_ENV === "test" && process.env.NAURA_ISOLATED_TESTS === "1";
+if (!isolatedTests) {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // .env is optional when the host supplies configuration.
+  }
 }
 
 // Helper untuk membersihkan tanda kutip yang tidak sengaja terbawa dari panel Pterodactyl
@@ -49,11 +53,51 @@ try {
 }
 const BASE_VERSION = packageJson.version;
 
+const parseTrustProxy = (rawVal) => {
+  const val = cleanEnv(rawVal);
+  if (!val || val === "false" || val === "0") return false;
+  if (val === "true") return true;
+  if (/^\d+$/.test(val)) return parseInt(val, 10);
+  return val;
+};
+
+const parsePort = (rawVal, fallback) => {
+  if (typeof rawVal === "number") {
+    return Number.isInteger(rawVal) && rawVal >= 0 && rawVal <= 65535
+      ? rawVal
+      : fallback;
+  }
+  const cleaned = cleanEnv(rawVal);
+  if (typeof cleaned !== "string" || !/^\d+$/.test(cleaned)) {
+    return fallback;
+  }
+  const port = Number(cleaned);
+  return Number.isSafeInteger(port) && port >= 0 && port <= 65535
+    ? port
+    : fallback;
+};
+
+const dashboardPort =
+  parsePort(process.env.DASHBOARD_PORT, null) ??
+  parsePort(process.env.SERVER_PORT, 3000);
+
 const env = {
   // RUNTIME & DEBUG
   NODE_ENV: cleanEnv(process.env.NODE_ENV) || "development",
+  ISOLATED_TESTS: isolatedTests,
   DEBUG: process.env.DEBUG === "true",
   SKIP_DB_MIGRATE: cleanEnv(process.env.SKIP_DB_MIGRATE) || "",
+  STORY_DISABLE_DB_HEALTH_TIMER:
+    process.env.STORY_DISABLE_DB_HEALTH_TIMER === "true",
+  PROLOGUE_STAGING_MODE:
+    process.env.PROLOGUE_STAGING_MODE === "true" ||
+    process.env.STORY_STAGING_MODE === "true",
+  STORY_STAGING_PROJECT_ID:
+    cleanEnv(process.env.STORY_STAGING_PROJECT_ID) || "pzwuextkmfqphxzckvfz",
+  DEPLOY_GUILD_ONLY:
+    process.env.DEPLOY_GUILD_ONLY === "true" ||
+    process.env.PROLOGUE_STAGING_MODE === "true" ||
+    process.env.STORY_STAGING_MODE === "true",
 
   // SHARDING
   // SHARD_ID sengaja dibiarkan undefined saat proses dijalankan mandiri
@@ -70,12 +114,13 @@ const env = {
   GUILD_ID: cleanEnv(process.env.GUILD_ID),
   SENTRY_DSN: cleanEnv(process.env.SENTRY_DSN),
   DISCORD_PUBLIC_KEY: cleanEnv(process.env.DISCORD_PUBLIC_KEY),
-  OWNER_IDS: (process.env.OWNER_IDS || process.env.OWNER_ID)
-    ? (process.env.OWNER_IDS || process.env.OWNER_ID)
-        .split(",")
-        .map((id) => cleanEnv(id))
-        .filter(Boolean)
-    : [],
+  OWNER_IDS:
+    process.env.OWNER_IDS || process.env.OWNER_ID
+      ? (process.env.OWNER_IDS || process.env.OWNER_ID)
+          .split(",")
+          .map((id) => cleanEnv(id))
+          .filter(Boolean)
+      : [],
 
   // VERSION & PARTNERSHIP CONFIG (Single Source of Truth: package.json)
   BOT_VERSION: cleanEnv(process.env.BOT_VERSION) || BASE_VERSION,
@@ -137,12 +182,14 @@ const env = {
       process.env.MYSQL_DATABASE ||
       "postgres",
   ),
+  DB_SSL_CA_PATH: cleanEnv(process.env.DB_SSL_CA_PATH) || "",
   DB_SSL:
     cleanEnv(process.env.DB_SSL) === "false" ||
     cleanEnv(process.env.DB_SSL) === "0"
       ? false
       : true,
   USE_SQLITE:
+    isolatedTests ||
     cleanEnv(process.env.USE_SQLITE) === "true" ||
     cleanEnv(process.env.USE_SQLITE) === "1",
   USE_MYSQL:
@@ -155,7 +202,6 @@ const env = {
   // bila ingin memaksa angka per proses secara manual.
   DB_POOL_BUDGET: parseInt(process.env.DB_POOL_BUDGET) || 80,
   DB_POOL_MAX: parseInt(process.env.DB_POOL_MAX) || 0,
-
 
   // LAVALINK & AUDIO
   LAVA_NODES:
@@ -195,7 +241,8 @@ const env = {
   // OPENROUTER (Free Tier Gateway & Multi-Model Cascade)
   OPENROUTER_API_KEY: cleanEnv(process.env.OPENROUTER_API_KEY),
   OPENROUTER_MODEL: cleanEnv(process.env.OPENROUTER_MODEL) || "openrouter/free",
-  OPENROUTER_BASE_URL: cleanEnv(process.env.OPENROUTER_BASE_URL) || "https://openrouter.ai/api/v1",
+  OPENROUTER_BASE_URL:
+    cleanEnv(process.env.OPENROUTER_BASE_URL) || "https://openrouter.ai/api/v1",
 
   // VERBA API
   VERBA_API_KEY: cleanEnv(process.env.VERBA_API_KEY),
@@ -209,6 +256,12 @@ const env = {
 
   // MONGODB
   MONGODB_URI: cleanEnv(process.env.MONGODB_URI || process.env.MONGO_URI),
+
+  // BACKUP & PORTABLE RECOVERY
+  BACKUP_OUTPUT_DIR: cleanEnv(process.env.BACKUP_OUTPUT_DIR),
+  BACKUP_PASSPHRASE: cleanEnv(
+    process.env.BACKUP_PASSPHRASE || process.env.BACKUP_ENCRYPTION_KEY,
+  ),
 
   // OLLAMA (Local AI Fallback - Dinonaktifkan default untuk lingkungan Web Hosting)
   OLLAMA_ENABLED: cleanEnv(process.env.OLLAMA_ENABLED) === "true",
@@ -232,9 +285,11 @@ const env = {
   FFMPEG_PATH: cleanEnv(process.env.FFMPEG_PATH),
   OMDB_API_KEY: cleanEnv(process.env.OMDB_API_KEY),
   TMDB_API_KEY: cleanEnv(process.env.TMDB_API_KEY),
-  TMDB_BASE_URL: cleanEnv(process.env.TMDB_BASE_URL) || "https://api.themoviedb.org/3",
+  TMDB_BASE_URL:
+    cleanEnv(process.env.TMDB_BASE_URL) || "https://api.themoviedb.org/3",
   COBALT_API_URL: cleanEnv(process.env.COBALT_API_URL),
-  YTDLP_PINNED_VERSION: cleanEnv(process.env.YTDLP_PINNED_VERSION) || "2026.01.01",
+  YTDLP_PINNED_VERSION:
+    cleanEnv(process.env.YTDLP_PINNED_VERSION) || "2026.01.01",
   YTDLP_CHECKSUM_SHA256: cleanEnv(process.env.YTDLP_CHECKSUM_SHA256),
   RCON_CIPHER: cleanEnv(process.env.RCON_CIPHER) || "aes-256-gcm",
   MUSIXMATCH_API_KEY: cleanEnv(process.env.MUSIXMATCH_API_KEY),
@@ -254,12 +309,15 @@ const env = {
   TOPGG_TOKEN: cleanEnv(process.env.TOPGG_TOKEN || process.env.TOP_GG_TOKEN),
 
   // WEB DASHBOARD & PORTS (Dynamic Pterodactyl Resolution)
-  DASHBOARD_PORT:
-    parseInt(process.env.DASHBOARD_PORT || process.env.SERVER_PORT) || 3000,
+  DASHBOARD_HOST: cleanEnv(process.env.DASHBOARD_HOST) || "0.0.0.0",
+  DASHBOARD_PORT: dashboardPort,
+  TRIVIA_PORT: parsePort(process.env.PORT, dashboardPort),
   DASHBOARD_ORIGIN: cleanEnv(process.env.DASHBOARD_ORIGIN) || "",
-  WEBHOOK_PORT: parseInt(process.env.WEBHOOK_PORT) || 3071,
+  WEBHOOK_PORT: parsePort(process.env.WEBHOOK_PORT, 3071),
   SESSION_SECRET: cleanEnv(process.env.SESSION_SECRET),
   CALLBACK_URL: cleanEnv(process.env.DISCORD_CALLBACK_URL),
+  TRUST_PROXY: parseTrustProxy(process.env.TRUST_PROXY),
+  HTTPS_REDIRECT: cleanEnv(process.env.HTTPS_REDIRECT) === "true",
   OWNER_EVAL_ENABLED: cleanEnv(process.env.OWNER_EVAL_ENABLED) === "true",
   USE_CLUSTERING: cleanEnv(process.env.USE_CLUSTERING) === "true",
 };
@@ -334,7 +392,11 @@ function validateEnv({ fatal = false } = {}) {
       "[CONFIG] VERBA_API_KEY tidak ditemukan di .env. Fallback ke Gemini akan digunakan.",
     );
   }
-  if (env.NODE_ENV === "production" && !env.MINECRAFT_WEBHOOK_SECRET) { console.warn("[CONFIG] MINECRAFT_WEBHOOK_SECRET wajib di production untuk endpoint /api/minecraft/verify."); }
+  if (env.NODE_ENV === "production" && !env.MINECRAFT_WEBHOOK_SECRET) {
+    console.warn(
+      "[CONFIG] MINECRAFT_WEBHOOK_SECRET wajib di production untuk endpoint /api/minecraft/verify.",
+    );
+  }
   if (!env.SESSION_SECRET) {
     console.warn(
       "[CONFIG] SESSION_SECRET tidak ditemukan di .env. Sesi Web Dashboard sebaiknya tidak memakai secret bawaan.",
@@ -414,6 +476,10 @@ Object.defineProperty(env, "getMissingEnvKeys", {
 });
 Object.defineProperty(env, "getLavalinkNumberedNodes", {
   value: getLavalinkNumberedNodes,
+  enumerable: false,
+});
+Object.defineProperty(env, "parsePort", {
+  value: parsePort,
   enumerable: false,
 });
 

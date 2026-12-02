@@ -30,7 +30,7 @@ module.exports = [
             title: "Belum Ada Vote Terdeteksi",
             errorMessage:
               `Halo Kak **${displayName}**! Naura belum menemukan catatan vote aktif dari akunmu di Top.gg dalam 12 jam terakhir.\n\n` +
-              `Silakan klik tombol **Vote di Top.gg** terlebih dahulu, selesaikan vote, lalu klik tombol **Klaim Hadiah Vote** ini kembali ya! ✨`,
+              `Silakan klik tombol **Vote di Top.gg** terlebih dahulu, selesaikan vote, lalu klik tombol **Klaim Hadiah Vote** ini kembali ya! ${ui.getEmoji("ai_sparkle")}`,
             expression: "shy",
           }),
         });
@@ -48,11 +48,11 @@ module.exports = [
           ...buildContainerV2({
             accentColorHex: ui.getColor("warning") || "#F59E0B",
             authorName: "Naura Vote Cooldown",
-            title: "⏳ Hadiah Vote Sudah Diklaim",
+            title: `${ui.getEmoji("naura_uptime")} Hadiah Vote Sudah Diklaim`,
             iconURL: client.user.displayAvatarURL(),
             description:
               `Halo Kak **${displayName}**! Kamu sudah mengklaim hadiah vote untuk periode ini.\n\n` +
-              `🕒 **Vote Berikutnya Siap:** <t:${nextTs}:R>\n` +
+              `${ui.getEmoji("clock") || "🕒"} **Vote Berikutnya Siap:** <t:${nextTs}:R>\n` +
               `- # *Kamu bisa melakukan vote kembali setiap 12 jam sekali di Top.gg untuk terus memperpanjang status VIP!*`,
             footerText: ui.getFooter("utility"),
           }),
@@ -80,29 +80,29 @@ module.exports = [
       const descLines = [
         `Hai Kak **${displayName}**! Terima kasih banyak atas dukungan vote kamu untuk Naura di Top.gg!`,
         ``,
-        `🎁 **HADIAH YANG KAMU DAPATKAN:**`,
-        `✨ **Trial VIP Starter (12 Jam)**`,
+        `${ui.getEmoji("ui_gift")} **HADIAH YANG KAMU DAPATKAN:**`,
+        `${ui.getEmoji("ai_sparkle")} **Trial VIP Starter (12 Jam)**`,
         `${couponEmoji} **+${result.coupons} Voucher Beasiswa** (Total: ${result.totalCoupons})`,
         `${coinEmoji} **+1.500 Pratama Dollar**`,
       ];
 
       if (result.isWeekend) {
-        descLines.push(``, `⚡ **Weekend Astral Surge Aktif:** Bonus 2x Voucher Beasiswas didapatkan!`);
+        descLines.push(``, `${ui.getEmoji("ai_vip_fast")} **Weekend Astral Surge Aktif:** Bonus 2x Voucher Beasiswas didapatkan!`);
       }
 
       if (result.trialDropped) {
         descLines.push(
           ``,
-          `🎉 **LUCKY DROP ASTRAL SURGE!**`,
-          `Kamu beruntung mendapatkan **🎟️ 1x Voucher VIP 1 Hari (Astral Surge)**!`,
+          `${ui.getEmoji("ui_party")} **LUCKY DROP ASTRAL SURGE!**`,
+          `Kamu beruntung mendapatkan **${ui.getEmoji("rpg_ticket_vip")} 1x Voucher VIP 1 Hari (Astral Surge)**!`,
           `Voucher telah otomatis disimpan ke inventaris. Gunakan lewat \`/survival consume\`!`,
         );
       }
 
       descLines.push(
         ``,
-        `⏳ **Status VIP Aktif Sampai:** <t:${expiryTs}:F> (<t:${expiryTs}:R>)`,
-        `🔥 **Streak Vote Saat Ini:** Ke-${result.streak || 1} (Hari ke-${result.daysStreak || 1})`,
+        `${ui.getEmoji("naura_uptime")} **Status VIP Aktif Sampai:** <t:${expiryTs}:F> (<t:${expiryTs}:R>)`,
+        `${ui.getEmoji("ui_fire")} **Streak Vote Saat Ini:** Ke-${result.streak || 1} (Hari ke-${result.daysStreak || 1})`,
         ``,
         `- # *Tips: Terus kumpulkan Voucher Beasiswa untuk ditukarkan dengan armor & item langka di \`/rpg barter\`!*`,
       );
@@ -111,7 +111,7 @@ module.exports = [
         ...buildContainerV2({
           accentColorHex: ui.getColor("premium_voter") || "#F43F5E",
           authorName: "Naura Vote System",
-          title: "🎉 Hadiah Vote Berhasil Diklaim!",
+          title: `${ui.getEmoji("ui_party")} Hadiah Vote Berhasil Diklaim!`,
           iconURL: client.user.displayAvatarURL(),
           expression: "cheers",
           description: descLines.join("\n"),

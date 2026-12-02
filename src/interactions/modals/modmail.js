@@ -57,12 +57,16 @@ async function submitReply(interaction, client) {
       new ButtonBuilder()
         .setCustomId("mm_user_reply")
         .setLabel("Balas")
-        .setEmoji(ui.getEmoji("support") || "💬")
+        .setEmoji(
+          ui.parseEmoji(
+            ui.getEmoji("npc_talk") || ui.getEmoji("support") || "💬",
+          ),
+        )
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId("mm_user_close")
         .setLabel("Tutup Tiket")
-        .setEmoji(ui.getEmoji("lock") || "🔒")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("mod_lock") || "🔒"))
         .setStyle(ButtonStyle.Danger),
     ),
   });

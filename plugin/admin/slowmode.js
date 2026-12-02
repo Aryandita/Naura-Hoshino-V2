@@ -81,7 +81,7 @@ module.exports = {
       if (!ms) {
         const errPayload = buildErrorContainerV2({
           title: "Format Salah",
-          description: `${ui.getEmoji("error") || "❌"} Format durasi tidak valid. Gunakan format seperti \`5s\`, \`10s\`, \`1m\`, \`1h\`, atau \`off\`.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Format durasi tidak valid. Gunakan format seperti \`5s\`, \`10s\`, \`1m\`, \`1h\`, atau \`off\`.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({
@@ -95,7 +95,7 @@ module.exports = {
       if (seconds > MAX_SLOWMODE_SECONDS) {
         const errPayload = buildErrorContainerV2({
           title: "Batas Maksimum",
-          description: `${ui.getEmoji("error") || "❌"} Durasi maksimum untuk slowmode adalah 6 jam (${MAX_SLOWMODE_SECONDS} detik).`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Durasi maksimum untuk slowmode adalah 6 jam (${MAX_SLOWMODE_SECONDS} detik).`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({
@@ -122,7 +122,7 @@ module.exports = {
       logger.error("[Slowmode Error]", error);
       const errPayload = buildErrorContainerV2({
         title: "Gagal Set Slowmode",
-        description: `${ui.getEmoji("error") || "❌"} Gagal mengatur slowmode. Pastikan bot memiliki izin Manage Channels.`,
+        description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Gagal mengatur slowmode. Pastikan bot memiliki izin Manage Channels.`,
         footerText: ui.getFooter("core"),
       });
       await interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });

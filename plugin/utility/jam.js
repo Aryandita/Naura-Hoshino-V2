@@ -30,7 +30,7 @@ module.exports = {
       .setLabel("Buka Naura Jam Studio")
       .setStyle(ButtonStyle.Link)
       .setURL(jamUrl)
-      .setEmoji("🎹");
+      .setEmoji(ui.parseEmoji(ui.getEmoji("music_headphones")) || { name: "🎹" });
 
     const row = new ActionRowBuilder().addComponents(openBtn);
 
@@ -43,7 +43,7 @@ module.exports = {
         "",
         "> 🥁 **16-Step Drum Machine:** Kick, Snare, Hi-Hat, dan Clap sinkron instan.",
         "> 🎹 **Pentatonic Synthesizer:** 8 tuts chiptune, 4 pilihan waveform (Square, Sine, Saw, Triangle).",
-        "> ⚡ **Live Collaborative Sync:** Perubahan ketukan dan melodi terdengar bersama seluruh anggota voice channel.",
+        `> ${ui.getEmoji("ai_vip_fast")} **Live Collaborative Sync:** Perubahan ketukan dan melodi terdengar bersama seluruh anggota voice channel.`,
         "",
         "Klik tombol di bawah untuk langsung bergabung ke sesi aransemen musik!",
       ].join("\n"),

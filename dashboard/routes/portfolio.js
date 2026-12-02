@@ -514,7 +514,7 @@ module.exports = (client) => {
       const exp = profile?.exp || 0;
       const avatarUrl = discordUser
         ? discordUser.displayAvatarURL({ extension: "png", size: 512 })
-        : "/assets/dashboard/naura.png";
+        : "/assets/core/avatar.png";
 
       function escapeHtmlAttr(str) {
         if (str === null || str === undefined) return "";

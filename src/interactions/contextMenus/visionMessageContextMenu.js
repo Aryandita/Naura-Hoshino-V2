@@ -7,6 +7,7 @@ const {
 } = require("../../utils/NauraContainerBuilder");
 const aiManager = require("../../managers/aiManager");
 const { ExternalAPIError } = require("../../errors/DomainError");
+const ui = require("../../config/ui");
 
 module.exports = {
   name: "👁️ Tanya Naura (Vision AI)",
@@ -77,11 +78,11 @@ module.exports = {
       });
 
       const container = buildContainerV2({
-        title: "👁️ Analisis Visual Naura (Cyber-Eye)",
+        title: `${ui.getEmoji("ai_vision")} Analisis Visual Naura (Cyber-Eye)`,
         authorName: `Pengguna: ${displayName}`,
         description: `**Gambar dari:** <@${targetMessage.author.id}>\n\n${analysisResult}`,
         color: "#F9A8D4",
-        footerText: "Naura Cyber-Eye Multimodal • Bertenaga Gemini Flash",
+        footerText: "Naura Cyber-Eye Multimodal • Vision Engine",
       });
 
       await interaction.editReply(container);

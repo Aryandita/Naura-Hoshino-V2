@@ -7,6 +7,15 @@ const ui = require("../../config/ui");
 const path = require("path");
 const fs = require("fs");
 
+const CHARACTER_ALIASES = Object.freeze({
+  kades_tirto: "pak_kades_tirto",
+  luna_gacha: "luna",
+  boris_es: "boris",
+  fatimah_salju: "fatimah",
+  pandai_es_tarek: "tarek",
+  doro_penyelam: "doro",
+});
+
 /**
  * Visual Novel Renderer untuk Survival Story Mode
  * Mengintegrasikan Canvas rendering dengan Discord Components V2
@@ -59,7 +68,7 @@ class VisualNovelRenderer {
     if (backgroundId) {
       const bgPath = this.getBackground(backgroundId);
       if (bgPath && fs.existsSync(bgPath)) {
-        bgFileName = `vn_bg_${backgroundId}${path.extname(bgPath)}`;
+        bgFileName = `vn_bg_${backgroundId.replace(/\//g, "_")}${path.extname(bgPath)}`;
         bgAttachment = new AttachmentBuilder(bgPath, { name: bgFileName });
         files.push(bgAttachment);
       }
@@ -68,20 +77,26 @@ class VisualNovelRenderer {
     // Build dialog text with formatting
     const formattedDialog = this.formatDialog(dialogText, speakerName, showNameBox, dialog);
 
-    // Build choice buttons jika ada
-    let buttonsRow = null;
+    // Build choice buttons jika ada (max 5 tombol per ActionRowBuilder)
+    const actionRows = [];
     if (choices.length > 0) {
-      buttonsRow = new ActionRowBuilder();
       const prefix = options.customIdPrefix || "vn_choice";
-      choices.forEach((choice, index) => {
-        const labelText = typeof choice === "string" ? choice : (choice.label || choice.text || `Pilihan ${index + 1}`);
-        buttonsRow.addComponents(
-          new ButtonBuilder()
-            .setCustomId(`${prefix}_${index}`)
-            .setLabel(labelText.substring(0, 80))
-            .setStyle(choice.style || ButtonStyle.Primary),
-        );
-      });
+      const MAX_BUTTONS_PER_ROW = 5;
+      for (let i = 0; i < choices.length; i += MAX_BUTTONS_PER_ROW) {
+        const row = new ActionRowBuilder();
+        const chunk = choices.slice(i, i + MAX_BUTTONS_PER_ROW);
+        chunk.forEach((choice, chunkIndex) => {
+          const index = i + chunkIndex;
+          const labelText = typeof choice === "string" ? choice : (choice.label || choice.text || `Pilihan ${index + 1}`);
+          row.addComponents(
+            new ButtonBuilder()
+              .setCustomId(`${prefix}_${index}`)
+              .setLabel(labelText.substring(0, 80))
+              .setStyle(choice.style || ButtonStyle.Primary),
+          );
+        });
+        actionRows.push(row);
+      }
     }
 
     // Build container payload
@@ -93,7 +108,7 @@ class VisualNovelRenderer {
       bannerAttachmentName: bgFileName || undefined,
       iconURL: portraitFileName ? `attachment://${portraitFileName}` : undefined,
       files,
-      buttonsRow: buttonsRow ? [buttonsRow] : undefined,
+      buttonsRow: actionRows.length > 0 ? actionRows : undefined,
       footerText: ui.getFooter("survival"),
     });
 
@@ -124,6 +139,10 @@ class VisualNovelRenderer {
    * Get character portrait path berdasarkan emotion
    */
   getCharacterPortrait(characterId, emotion = "neutral") {
+    if (typeof characterId !== "string" || !/^[a-z0-9_-]+$/i.test(characterId) || !/^[a-z0-9_-]+$/i.test(emotion)) return null;
+
+    const resolvedId = CHARACTER_ALIASES[characterId] || characterId;
+
     const dirs = [
       path.join(process.cwd(), "assets", "survival", "roam", "npcs"),
       path.join(__dirname, "..", "..", "..", "assets", "survival", "roam", "npcs"),
@@ -133,27 +152,64 @@ class VisualNovelRenderer {
       path.join(__dirname, "..", "..", "..", "assets", "survival", "characters"),
     ];
 
+    if (resolvedId === "naura") {
+      dirs.push(
+        path.join(process.cwd(), "assets", "Naura_Expression"),
+        path.join(__dirname, "..", "..", "..", "assets", "Naura_Expression"),
+      );
+    }
+
     const candidates = [];
+    const idsToSearch = resolvedId !== characterId ? [resolvedId, characterId] : [resolvedId];
 
-    // Format: characterId/emotion.png
-    for (const dir of dirs) {
-      candidates.push(path.join(dir, characterId, `${emotion}.png`));
-      candidates.push(path.join(dir, characterId, `${emotion}.webp`));
+    for (const id of idsToSearch) {
+      // Aset roam tersimpan sebagai npcs/<id>/<id>_<emotion>.png.
+      for (const dir of dirs) {
+        candidates.push(path.join(dir, id, `${id}_${emotion}.png`));
+        candidates.push(path.join(dir, id, `${id}_${emotion}.webp`));
+      }
+      // Format: characterId/emotion.png
+      for (const dir of dirs) {
+        candidates.push(path.join(dir, id, `${emotion}.png`));
+        candidates.push(path.join(dir, id, `${emotion}.webp`));
+      }
+
+      // Format: characterId_emotion.png
+      for (const dir of dirs) {
+        candidates.push(path.join(dir, `${id}_${emotion}.png`));
+        candidates.push(path.join(dir, `${id}_${emotion}.webp`));
+      }
+
+      for (const dir of dirs) {
+        candidates.push(path.join(dir, id, `${id}_neutral.png`));
+        candidates.push(path.join(dir, id, `${id}_neutral.webp`));
+      }
+      // Fallback to neutral/default
+      for (const dir of dirs) {
+        candidates.push(path.join(dir, id, "neutral.png"));
+        candidates.push(path.join(dir, id, "default.png"));
+        candidates.push(path.join(dir, `${id}_neutral.png`));
+        candidates.push(path.join(dir, `${id}.png`));
+        candidates.push(path.join(dir, `${id}.webp`));
+        candidates.push(path.join(dir, `${id}.jpeg`));
+        candidates.push(path.join(dir, `${id}.jpg`));
+      }
     }
 
-    // Format: characterId_emotion.png
-    for (const dir of dirs) {
-      candidates.push(path.join(dir, `${characterId}_${emotion}.png`));
-      candidates.push(path.join(dir, `${characterId}_${emotion}.webp`));
-    }
-
-    // Fallback to neutral/default
-    for (const dir of dirs) {
-      candidates.push(path.join(dir, characterId, "neutral.png"));
-      candidates.push(path.join(dir, characterId, "default.png"));
-      candidates.push(path.join(dir, `${characterId}_neutral.png`));
-      candidates.push(path.join(dir, `${characterId}.png`));
-      candidates.push(path.join(dir, `${characterId}.webp`));
+    // Additional candidate patterns for assets/Naura_Expression/
+    if (resolvedId === "naura") {
+      const nauraDirs = [
+        path.join(process.cwd(), "assets", "Naura_Expression"),
+        path.join(__dirname, "..", "..", "..", "assets", "Naura_Expression"),
+      ];
+      const capitalizedEmotion = emotion.charAt(0).toUpperCase() + emotion.slice(1).toLowerCase();
+      for (const dir of nauraDirs) {
+        candidates.push(path.join(dir, `${capitalizedEmotion}.png`));
+        candidates.push(path.join(dir, `${emotion}.png`));
+        candidates.push(path.join(dir, `naura_${emotion.toLowerCase()}.png`));
+        candidates.push(path.join(dir, "Happy.png"));
+        candidates.push(path.join(dir, "naura_happy.png"));
+      }
     }
 
     for (const candidate of candidates) {
@@ -180,6 +236,7 @@ class VisualNovelRenderer {
       path.join(__dirname, "..", "..", "..", "assets", "survival", "background"),
     ];
 
+    if (typeof backgroundId !== "string" || !/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)?$/i.test(backgroundId)) return null;
     const extensions = [".png", ".webp", ".jpeg", ".jpg"];
 
     for (const dir of dirs) {

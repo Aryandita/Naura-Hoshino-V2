@@ -33,6 +33,46 @@ const CB_STATE = {
   HALF_OPEN: "HALF_OPEN",    // Testing if node recovered
 };
 
+const UPSTREAM_GATEWAY_STATUS_CODES = new Set([
+  502, 503, 504, 520, 521, 522, 523, 524,
+]);
+
+function extractHttpStatusCode(errorOrReason) {
+  if (errorOrReason === null || errorOrReason === undefined) return null;
+  const direct = Number(errorOrReason.status ?? errorOrReason.statusCode);
+  if (Number.isInteger(direct) && direct >= 400 && direct <= 599) {
+    return direct;
+  }
+  const text =
+    typeof errorOrReason === "string"
+      ? errorOrReason
+      : String(errorOrReason?.message || errorOrReason?.reason || "");
+  const explicitMatch =
+    /(?:Unexpected server response:|HTTP(?:\/[\d.]+)?\s+|status(?:\s+code)?[:\s]+)\s*(\d{3})\b/i.exec(
+      text,
+    );
+  if (explicitMatch) {
+    return Number(explicitMatch[1]);
+  }
+  const codeMatch = /\b(502|503|504|52[0-4])\b/.exec(text);
+  return codeMatch ? Number(codeMatch[1]) : null;
+}
+
+function isUpstreamGatewayError(errorOrReason) {
+  const status = extractHttpStatusCode(errorOrReason);
+  if (status && UPSTREAM_GATEWAY_STATUS_CODES.has(status)) {
+    return true;
+  }
+  const text =
+    typeof errorOrReason === "string"
+      ? errorOrReason
+      : String(errorOrReason?.message || errorOrReason?.reason || "");
+  return (
+    /bad gateway|gateway time-?out|cloudflare/i.test(text) ||
+    /<html[\s>]/i.test(text)
+  );
+}
+
 // ============================================================================
 // CIRCUIT BREAKER MANAGER CLASS
 // ============================================================================
@@ -112,6 +152,49 @@ class CircuitBreakerManager {
    */
   recordFailure(nodeName, error) {
     return this.recordNodeError(nodeName, error);
+  }
+
+  /**
+   * Put a node directly into quarantine (e.g., upstream HTTP 502/503/504 gateway failure).
+   * @param {string} nodeName - Node identifier
+   * @param {Error|string} [reason] - Failure reason
+   * @param {number} [quarantineMs=CB_CONFIG.QUARANTINE_MS] - Isolation duration in ms
+   */
+  quarantineNode(nodeName, reason, quarantineMs = CB_CONFIG.QUARANTINE_MS) {
+    if (!nodeName) return;
+
+    const now = Date.now();
+    const duration =
+      Number.isFinite(Number(quarantineMs)) && Number(quarantineMs) > 0
+        ? Number(quarantineMs)
+        : CB_CONFIG.QUARANTINE_MS;
+
+    let cb = this.circuitBreakers.get(nodeName);
+    if (!cb) {
+      cb = {
+        state: CB_STATE.CLOSED,
+        failures: 0,
+        lastFailureTime: 0,
+        quarantineUntil: 0,
+      };
+      this.circuitBreakers.set(nodeName, cb);
+    }
+
+    const alreadyQuarantined =
+      cb.state === CB_STATE.OPEN && cb.quarantineUntil > now;
+    cb.state = CB_STATE.OPEN;
+    cb.failures = Math.max(cb.failures, CB_CONFIG.ERROR_THRESHOLD);
+    cb.lastFailureTime = now;
+    cb.quarantineUntil = Math.max(cb.quarantineUntil || 0, now + duration);
+
+    if (!alreadyQuarantined) {
+      const minutes = Math.max(1, Math.round(duration / 60000));
+      logWithBanner(
+        "warn",
+        "🚨 CIRCUIT BREAKER",
+        `Node "${nodeName}" quarantined immediately for ${minutes} minute(s): ${reason?.message || reason || "Upstream failure"}`,
+      );
+    }
   }
 
   /**
@@ -227,4 +310,7 @@ module.exports = {
   CircuitBreakerManager,
   CB_CONFIG,
   CB_STATE,
+  UPSTREAM_GATEWAY_STATUS_CODES,
+  extractHttpStatusCode,
+  isUpstreamGatewayError,
 };

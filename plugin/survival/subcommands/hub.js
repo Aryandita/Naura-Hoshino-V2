@@ -51,27 +51,27 @@ module.exports = {
           .setCustomId(`survival_act_inventory:${userId}`)
           .setLabel("Inventaris")
           .setStyle(ButtonStyle.Primary)
-          .setEmoji("🎒"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_backpack"))),
         new ButtonBuilder()
           .setCustomId(`survival_act_mine:${userId}`)
           .setLabel("Tambang")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji(ui.getEmoji("mc_pickaxe") || "⛏️"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("mc_pickaxe") || "⛏️")),
         new ButtonBuilder()
           .setCustomId(`survival_act_chop:${userId}`)
           .setLabel("Tebang")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("🪓"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_axe"))),
         new ButtonBuilder()
           .setCustomId(`survival_act_fish:${userId}`)
           .setLabel("Mancing")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("🎣"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_fishing_net"))),
         new ButtonBuilder()
           .setCustomId(`survival_act_roam:${userId}`)
           .setLabel("Jelajah")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji(ui.getEmoji("edu_map") || "🗺️"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("edu_map") || "🗺️")),
       );
 
       const row2 = new ActionRowBuilder().addComponents(
@@ -79,42 +79,42 @@ module.exports = {
           .setCustomId(`survival_act_dungeon:${userId}`)
           .setLabel("Dungeon")
           .setStyle(ButtonStyle.Danger)
-          .setEmoji(ui.getEmoji("arcade_duel") || "⚔️"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel") || "⚔️")),
         new ButtonBuilder()
           .setCustomId(`survival_act_shop:${userId}`)
           .setLabel("Toko")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji(ui.getEmoji("eco_shop") || "🏪"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("eco_shop") || "🏪")),
         new ButtonBuilder()
           .setCustomId(`survival_act_craft:${userId}`)
           .setLabel("Tempa & Craft")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("🔨"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_forge"))),
         new ButtonBuilder()
           .setCustomId(`survival_act_dailyquest:${userId}`)
           .setLabel("Quest")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("📜"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll"))),
         new ButtonBuilder()
           .setCustomId(`survival_act_info:${userId}`)
           .setLabel("Status Lengkap")
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("📊"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_poll"))),
       );
 
       const payload = buildContainerV2({
         accentColorHex: survivalUI.getColor("emerald"),
         authorName: "Naura Wilds • Pusat Petualangan",
-        title: `🌿 Command Center Survival: ${user.username}`,
+        title: `${ui.getEmoji("rpg_fiber")} Command Center Survival: ${user.username}`,
         iconURL: user.displayAvatarURL(),
         expression: "Cheers",
         description:
           `Selamat datang di **Naura Wilds**, Kak **${user.displayName || user.username}**! ${ui.getEmoji("ai_sparkle") || "✨"}\n` +
           `Pilih langsung aktivitas petualanganmu melalui tombol di bawah tanpa perlu mengetik ulang perintah.\n\n` +
           `**Kondisi Fisik & Status Saat Ini:**\n` +
-          `❤️ **HP**: \`${health}/100\` • ⚡ **Energi**: \`${energy}/100\`\n` +
-          `🍖 **Kenyang**: \`${hunger}/100\` • 💧 **Hidrasi**: \`${thirst}/100\`\n` +
-          `📍 **Lokasi**: \`${location}\` • 💰 **Dompet**: \`${cash.toLocaleString("id-ID")} Cash\`\n\n` +
+          `${ui.getEmoji("health") || "❤️"} **HP**: \`${health}/100\` • ${ui.getEmoji("ai_vip_fast")} **Energi**: \`${energy}/100\`\n` +
+          `${ui.getEmoji("hunger") || "🍖"} **Kenyang**: \`${hunger}/100\` • ${ui.getEmoji("rpg_droplet")} **Hidrasi**: \`${thirst}/100\`\n` +
+          `${ui.getEmoji("ui_location")} **Lokasi**: \`${location}\` • ${ui.getEmoji("rpg_moneybag")} **Dompet**: \`${cash.toLocaleString("id-ID")} Cash\`\n\n` +
           `*Tips: Sentuh tombol aksi di bawah untuk langsung membuka fitur terkait.*`,
         buttonsRow: [row1, row2],
         footerText: survivalUI.getFooter(),

@@ -30,10 +30,10 @@ const SELECT_MENU_ID = "guide_chapter_select";
 const CHAPTERS = {
   intro: {
     label: "Panduan Awal & Tri-Vital",
-    emoji: "🌟",
+    emoji: ui.parseEmoji(ui.getEmoji("ui_glow_star")),
     description: "Dasar kelangsungan hidup, indikator vital, dan perjalanan",
     content: [
-      "### 🌟 Bab 1: Memulai Petualangan di Naura Wilds",
+      `### ${ui.getEmoji("ui_glow_star")} Bab 1: Memulai Petualangan di Naura Wilds`,
       "Selamat datang di dunia petualangan **Naura Wilds**! Berikut dasar-dasar yang perlu kamu ketahui:",
       "",
       "**1. Indikator Tri-Vital (Kondisi Fisik):**",
@@ -48,7 +48,7 @@ const CHAPTERS = {
   },
   gather: {
     label: "Pengumpulan & Perakitan Alat",
-    emoji: ui.getEmoji("mc_pickaxe") || "⛏️",
+    emoji: ui.parseEmoji(ui.getEmoji("mc_pickaxe") || "⛏️"),
     description: "Menebang, menambang, memancing, dan merakit perlengkapan",
     content: [
       `### ${ui.getEmoji("mc_pickaxe") || "⛏️"} Bab 2: Pengumpulan Sumber Daya & Crafting`,
@@ -67,10 +67,10 @@ const CHAPTERS = {
   },
   economy: {
     label: "Sistem Moneter & Dompet",
-    emoji: "💰",
+    emoji: ui.parseEmoji(ui.getEmoji("rpg_moneybag")),
     description: "Mata uang SC, PD, VB, BA, kurs dinamis, dan Undian Astral",
     content: [
-      "### 💰 Bab 3: Lima Pilar Mata Uang V2 & Sirkulasi Tertutup",
+      `### ${ui.getEmoji("rpg_moneybag")} Bab 3: Lima Pilar Mata Uang V2 & Sirkulasi Tertutup`,
       "",
       "**1. Karakteristik Mata Uang Resmi V2:**",
       "• **Sukamaju Koin (SC):** Mata uang alam liar untuk belanja di desa, kafe, perbaikan alat, dan riset klan.",
@@ -90,7 +90,7 @@ const CHAPTERS = {
   },
   combat: {
     label: "Dungeon & Celestial Abyss Raid",
-    emoji: ui.getEmoji("arcade_duel") || "⚔️",
+    emoji: ui.parseEmoji(ui.getEmoji("arcade_duel") || "⚔️"),
     description: "Pertarungan monster, dungeon prosedural, dan drop pool",
     content: [
       `### ${ui.getEmoji("arcade_duel") || "⚔️"} Bab 4: Pertempuran, Dungeon, & Celestial Abyss`,
@@ -110,10 +110,10 @@ const CHAPTERS = {
   },
   lifestyle: {
     label: "Kehidupan, Rumah & Klan",
-    emoji: "🏡",
+    emoji: ui.parseEmoji(ui.getEmoji("life_habitat")),
     description: "Hidroponik greenhouse, kafe maid, klan, dan territory war",
     content: [
-      "### 🏡 Bab 5: Gaya Hidup, Sosial, & Aliansi Klan",
+      `### ${ui.getEmoji("life_habitat")} Bab 5: Gaya Hidup, Sosial, & Aliansi Klan`,
       "",
       "**1. Cyber-Agronomy Greenhouse:**",
       "• Kelola lahan hidroponik di `/survival farm` untuk menanam benih kosmik dan memanen bahan makanan kafe.",

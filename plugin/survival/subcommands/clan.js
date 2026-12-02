@@ -3,7 +3,7 @@
 /**
  * @module clan
  * @description Subcommand /survival clan - Manajemen klan: buat, gabung, kelola anggota, dan riset.
- * 
+ *
  * Fitur Utama:
  * - Clan creation dengan biaya
  * - Member role management (leader, officer, member)
@@ -18,7 +18,6 @@ const { logger } = require("../../../src/managers/logger");
 // ============================================================================
 
 const GuildClan = require("../../../src/models/GuildClan");
-const UserSurvival = require("../../../src/models/UserSurvival");
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const leveling = require("../../../src/survival/engines/survivalLeveling");
@@ -55,7 +54,10 @@ function fail(interaction, message) {
   return interaction.editReply({ ...payload, embeds: [] });
 }
 
-function card(interaction, { color, title, description, expression, footer, buttonsRow }) {
+function card(
+  interaction,
+  { color, title, description, expression, footer, buttonsRow },
+) {
   const defaultButtons = buttonsRow || [
     survivalUI.buildSurvivalActionRow("town", interaction.user?.id || ""),
   ];
@@ -94,11 +96,9 @@ module.exports = {
     const user = interaction.user;
     const guild = interaction.guild;
 
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
-    const profile = await cacheManager.getUserProfile(user.id);
-    const holders = { survival, profile };
+    const survival = (await cacheManager.getUserSurvival(user.id)) || {};
+    const profile = (await cacheManager.getUserProfile(user.id)) || {};
+    const holders = { survival, profile, userId: user.id };
 
     if (action === "info") {
       const userClan = survival.clanId
@@ -205,26 +205,26 @@ module.exports = {
       const hubButtons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("clan_hub_hall")
-          .setLabel("🏡 2.5D Guild Hall")
+          .setLabel("2.5D Guild Hall").setEmoji(ui.parseEmoji(ui.getEmoji("life_habitat")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("clan_hub_bounty")
-          .setLabel("📜 Papan Sayembara")
+          .setLabel("Papan Sayembara").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("clan_hub_coffee")
-          .setLabel("☕ Seduh Kopi (+25 Energy)")
+          .setLabel("Seduh Kopi (+25 Energy)").setEmoji(ui.parseEmoji(ui.getEmoji("life_cafe")))
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId("clan_hub_raid")
-          .setLabel("⚔️ Serang Bos")
+          .setLabel("Serang Bos").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(ButtonStyle.Danger),
       );
 
       const payload = buildContainerV2({
         accentColorHex: survivalUI.getColor("moss"),
         authorName: "🏰 Master Clan Hub & Dashboard",
-        title: `${e("cheers", "🛡️")} Klan ${userClan.name}`,
+        title: `${e("cheers", `${ui.getEmoji("mod_shield") || "🛡️"}`)} Klan ${userClan.name}`,
         iconURL: interaction.user.displayAvatarURL(),
         description: description.join("\n"),
         footerText: ui.getFooter("survival"),
@@ -301,9 +301,15 @@ module.exports = {
       const outlawBountyEngine = require("../../../src/survival/engines/outlawBountyEngine");
       const wantedList = await outlawBountyEngine.getWantedBoard();
       const topWanted = wantedList.slice(0, 3);
-      const wantedLines = topWanted.length > 0
-        ? topWanted.map((b, i) => `> ${i + 1}. ${e("arcade_target", "🎯")} <@${b.targetUserId}> : ${nsfEmoji} **${(b.rewardNsf || 0).toLocaleString("id-ID")} SC** (*${b.reason || "Dicari"}*)`).join("\n")
-        : "> *Belum ada buronan aktif saat ini.*";
+      const wantedLines =
+        topWanted.length > 0
+          ? topWanted
+              .map(
+                (b, i) =>
+                  `> ${i + 1}. ${e("arcade_target", "🎯")} <@${b.targetUserId}> : ${nsfEmoji} **${(b.rewardNsf || 0).toLocaleString("id-ID")} SC** (*${b.reason || "Dicari"}*)`,
+              )
+              .join("\n")
+          : "> *Belum ada buronan aktif saat ini.*";
 
       const {
         ActionRowBuilder: BountyRowBuilder,
@@ -313,21 +319,21 @@ module.exports = {
       const actionRow = new BountyRowBuilder().addComponents(
         new BountyBtnBuilder()
           .setCustomId("clan_hub_info")
-          .setLabel("🏰 Info Klan")
+          .setLabel("Info Klan").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_castle")))
           .setStyle(BountyBtnStyle.Primary),
         new BountyBtnBuilder()
           .setCustomId("clan_hub_hall")
-          .setLabel("🏡 2.5D Guild Hall")
+          .setLabel("2.5D Guild Hall").setEmoji(ui.parseEmoji(ui.getEmoji("life_habitat")))
           .setStyle(BountyBtnStyle.Secondary),
         new BountyBtnBuilder()
           .setCustomId("clan_hub_raid")
-          .setLabel("⚔️ Serang Bos")
+          .setLabel("Serang Bos").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(BountyBtnStyle.Danger),
       );
 
       const description = [
-        `🏰 **Klan:** **${userClan.name}** (Lv. ${userClan.level})`,
-        `💰 **Kas Brankas Klan:** ${currency.format(currency.FRAGMENT, userClan.vault || 0)}`,
+        `${ui.getEmoji("rpg_castle")} **Klan:** **${userClan.name}** (Lv. ${userClan.level})`,
+        `${ui.getEmoji("rpg_moneybag")} **Kas Brankas Klan:** ${currency.format(currency.FRAGMENT, userClan.vault || 0)}`,
         "",
         `**${e("read", "📋")} Misi Kerja Sama Mingguan Klan**`,
         ...questLines,
@@ -345,7 +351,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#38BDF8",
         authorName: "📜 PAPAN SAYEMBARA & MISI MINGGUAN KLAN",
-        title: `${e("arcade_duel", "⚔️")} Papan Progres Klan ${userClan.name}`,
+        title: `${e("arcade_duel", `${ui.getEmoji("arcade_duel") || "⚔️"}`)} Papan Progres Klan ${userClan.name}`,
         iconURL: interaction.user.displayAvatarURL(),
         description: description.join("\n"),
         buttonsRow: actionRow,
@@ -382,10 +388,16 @@ module.exports = {
       const hallData = await guildHallEngine.getHall(userClan.id);
       const files = [];
       try {
-        const hallBuf = await canvasWorkerPool.execute("renderGuildHall", hallData);
+        const hallBuf = await canvasWorkerPool.execute(
+          "renderGuildHall",
+          hallData,
+        );
         files.push(new AttachmentBuilder(hallBuf, { name: "guild_hall.png" }));
       } catch (err) {
-        logger.warn("[clan:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[clan:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const furnituresList =
@@ -394,17 +406,19 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#F472B6",
         authorName: "🏰 2.5D Guild Hall & Lounge",
-        title: `${e("ai_sparkle", "✨")} Ruang Santai Klan ${userClan.name}`,
+        title: `${e("ai_sparkle", `${ui.getEmoji("ai_sparkle") || "✨"}`)} Ruang Santai Klan ${userClan.name}`,
         description: [
           `Selamat datang di 2.5D Guild Hall milik klan **${userClan.name}**!`,
           ``,
-          `💰 **Kas Brankas:** \`${(userClan.vault || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
-          `🛋️ **Furnitur Terpasang:** ${furnituresList}`,
-          `☕ **Fasilitas Barista:** \`${hallData.layout.furniture.includes("coffee_maker") ? "Tersedia (+25 Energy/hari)" : "Belum Dibeli"}\``,
+          `${ui.getEmoji("rpg_moneybag")} **Kas Brankas:** \`${(userClan.vault || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)\``,
+          `${ui.getEmoji("life_sofa")} **Furnitur Terpasang:** ${furnituresList}`,
+          `${ui.getEmoji("life_cafe")} **Fasilitas Barista:** \`${hallData.layout.furniture.includes("coffee_maker") ? "Tersedia (+25 Energy/hari)" : "Belum Dibeli"}\``,
           ``,
-          `-# 💡 *Gunakan \`/survival rpg clan aksi:coffee\` untuk minum kopi atau \`aksi:furniture\` untuk membeli perabot baru!*`,
+          `-# ${ui.getEmoji("ui_idea")} *Gunakan \`/survival rpg clan aksi:coffee\` untuk minum kopi atau \`aksi:furniture\` untuk membeli perabot baru!*`,
         ].join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("town", interaction.user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("town", interaction.user.id),
+        ],
         footerText: ui.getFooter("survival"),
       });
 
@@ -430,12 +444,12 @@ module.exports = {
 
       return card(interaction, {
         color: "#38BDF8",
-        title: "🌐 Aliansi Federasi Antar-Server",
+        title: `${ui.getEmoji("naura_lang")} Aliansi Federasi Antar-Server`,
         expression: "info",
         description: [
           `Klan **${userClan.name}** dapat membentuk atau bergabung dengan Aliansi Federasi Lintas-Server!`,
           "",
-          "🏆 **Top Aliansi Global:**",
+          `${ui.getEmoji("ui_trophy")} **Top Aliansi Global:**`,
           topFedLines,
           "",
           "> Gunakan `/survival federation` untuk mengakses menu lengkap Aliansi & Alliance Raid Boss.",
@@ -468,7 +482,7 @@ module.exports = {
 
       return card(interaction, {
         color: "#86EFAC",
-        title: "☕ Secangkir Kopi Hangat Dinikmati!",
+        title: `${ui.getEmoji("life_cafe")} Secangkir Kopi Hangat Dinikmati!`,
         description: `Kamu menikmati secangkir kopi segar di lounge klan **${coffeeRes.clanName}**! Memulihkan **+${coffeeRes.energyGained} Energy**!`,
       });
     }
@@ -502,15 +516,15 @@ module.exports = {
         if (buyRes.reason === "ALREADY_OWNED")
           msg = "Klanmu sudah memiliki furnitur ini di dalam Guild Hall!";
         if (buyRes.reason === "INSUFFICIENT_VAULT")
-          msg = `Saldo kas klan tidak cukup! Butuh ${buyRes.cost.toLocaleString("id-ID")} ⭐, kas klan saat ini: ${buyRes.current.toLocaleString("id-ID")} ⭐.`;
+          msg = `Saldo kas klan tidak cukup! Butuh ${buyRes.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}, kas klan saat ini: ${buyRes.current.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}.`;
 
         return fail(interaction, msg);
       }
 
       return card(interaction, {
         color: "#86EFAC",
-        title: "🎉 Furnitur Baru Terpasang!",
-        description: `Klan **${userClan.name}** berhasil membeli **${buyRes.item.emoji} ${buyRes.item.name}** seharga **${buyRes.item.cost.toLocaleString("id-ID")} ⭐**! Sisa kas: **${buyRes.remainingVault.toLocaleString("id-ID")} ⭐**.`,
+        title: `${ui.getEmoji("ui_party")} Furnitur Baru Terpasang!`,
+        description: `Klan **${userClan.name}** berhasil membeli **${buyRes.item.emoji} ${buyRes.item.name}** seharga **${buyRes.item.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}**! Sisa kas: **${buyRes.remainingVault.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}**.`,
       });
     }
 
@@ -545,7 +559,7 @@ module.exports = {
 
       return card(interaction, {
         color: "#A78BFA",
-        title: "🎨 Suasana Guild Hall Diperbarui!",
+        title: `${ui.getEmoji("ui_palette")} Suasana Guild Hall Diperbarui!`,
         description: `Tema visual Guild Hall klan **${userClan.name}** berhasil diubah menjadi **${themeInput}**!`,
       });
     }
@@ -576,7 +590,7 @@ module.exports = {
         if (upgRes.reason === "INSUFFICIENT_VAULT") {
           return fail(
             interaction,
-            `Kas klan tidak cukup! Butuh ${upgRes.cost.toLocaleString("id-ID")} ⭐, saldo saat ini: ${upgRes.current.toLocaleString("id-ID")} ⭐.`,
+            `Kas klan tidak cukup! Butuh ${upgRes.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}, saldo saat ini: ${upgRes.current.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}.`,
           );
         }
         return fail(interaction, "Gagal meng-upgrade fasilitas klan.");
@@ -584,8 +598,8 @@ module.exports = {
 
       return card(interaction, {
         color: "#FBBF24",
-        title: "⭐ Fasilitas Berhasil Di-Upgrade!",
-        description: `Fasilitas **${facilityId}** klan **${userClan.name}** berhasil ditingkatkan ke **Level ${upgRes.newLevel}** seharga **${upgRes.cost.toLocaleString("id-ID")} ⭐**! Sisa kas: **${upgRes.remainingVault.toLocaleString("id-ID")} ⭐**.`,
+        title: `${ui.getEmoji("ui_star")} Fasilitas Berhasil Di-Upgrade!`,
+        description: `Fasilitas **${facilityId}** klan **${userClan.name}** berhasil ditingkatkan ke **Level ${upgRes.newLevel}** seharga **${upgRes.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}**! Sisa kas: **${upgRes.remainingVault.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")}**.`,
       });
     }
 
@@ -599,7 +613,8 @@ module.exports = {
       if (userClan.leaderId === user.id) {
         await userClan.destroy();
         survival.clanId = null;
-        await survival.save({ fields: ["clanId"] });
+        await cacheManager.updateUserSurvival(user.id, { clanId: null });
+        await cacheManager.invalidateUserSurvival(user.id);
         return card(interaction, {
           color: "#ff4757",
           title: `${e("shocked", "💥")} Klan Dibubarkan`,
@@ -612,7 +627,8 @@ module.exports = {
       await userClan.save({ fields: ["members"] });
 
       survival.clanId = null;
-      await survival.save({ fields: ["clanId"] });
+      await cacheManager.updateUserSurvival(user.id, { clanId: null });
+      await cacheManager.invalidateUserSurvival(user.id);
 
       return card(interaction, {
         color: "#ff4757",
@@ -659,7 +675,8 @@ module.exports = {
       });
 
       survival.clanId = newClan.id;
-      await survival.save({ fields: ["clanId"] });
+      await cacheManager.updateUserSurvival(user.id, { clanId: newClan.id });
+      await cacheManager.invalidateUserSurvival(user.id);
 
       return card(interaction, {
         color: "#FFD700",
@@ -708,7 +725,8 @@ module.exports = {
       await targetClan.save({ fields: ["members"] });
 
       survival.clanId = targetClan.id;
-      await survival.save({ fields: ["clanId"] });
+      await cacheManager.updateUserSurvival(user.id, { clanId: targetClan.id });
+      await cacheManager.invalidateUserSurvival(user.id);
 
       return card(interaction, {
         color: ui.getColor("success") || "#22c55e",
@@ -875,7 +893,7 @@ module.exports = {
       if (territories.length === 0) {
         return card(interaction, {
           color: "#9CA3AF",
-          title: "🏰 Peta Teritori Wilayah Klan",
+          title: `${ui.getEmoji("rpg_castle")} Peta Teritori Wilayah Klan`,
           description:
             "Belum ada teritori yang tercatat dalam peta dunia Naura RPG.",
         });
@@ -886,13 +904,13 @@ module.exports = {
           const ownerClan = t.clanId
             ? `Klan ID \`#${t.clanId}\``
             : "*Netral / Belum Dikuasai*";
-          return `📍 **${t.name}**\n- Penguasa: ${ownerClan}\n- Control Points: **${t.controlPoints} pts**\n- Hasil Pajak: ⭐ **${t.taxYield} SC/hari**\n- Buff Wilayah: \`${t.buffEffect}\``;
+          return `${ui.getEmoji("ui_location")} **${t.name}**\n- Penguasa: ${ownerClan}\n- Control Points: **${t.controlPoints} pts**\n- Hasil Pajak: ${ui.getEmoji("ui_star")} **${t.taxYield} SC/hari**\n- Buff Wilayah: \`${t.buffEffect}\``;
         })
         .join("\n\n");
 
       return card(interaction, {
         color: "#38BDF8",
-        title: "🏰 Peta Wilayah & Teritori Klan Lintas Server",
+        title: `${ui.getEmoji("rpg_castle")} Peta Wilayah & Teritori Klan Lintas Server`,
         description: `Berikut status penguasaan teritori strategis di dunia Naura RPG:\n\n${list}\n\n*Klan yang menguasai teritori memperoleh pendapatan pasif Sukamaju Koin (SC) dan buff wilayah setiap reset mingguan.*`,
       });
     }
@@ -915,11 +933,11 @@ module.exports = {
       const expTs = Math.floor(new Date(blessing.expiresAt).getTime() / 1000);
       return card(interaction, {
         color: "#FFD700",
-        title: `${e("ai_sparkle", "✨")} Server-Wide Blessing Sedang Aktif!`,
+        title: `${e("ai_sparkle", `${ui.getEmoji("ai_sparkle") || "✨"}`)} Server-Wide Blessing Sedang Aktif!`,
         description: [
-          `🏆 **Pemenang Clan War:** Klan ID \`#${blessing.clanId}\``,
+          `${ui.getEmoji("ui_trophy")} **Pemenang Clan War:** Klan ID \`#${blessing.clanId}\``,
           ``,
-          `⚡ **2x XP Boost:** Berjalan untuk seluruh pemain di server ini!`,
+          `${ui.getEmoji("ai_vip_fast")} **2x XP Boost:** Berjalan untuk seluruh pemain di server ini!`,
           `🍃 **2x Stamina Regeneration:** Pulih 2x lebih cepat!`,
           `${e("naura_uptime", "⏳")} **Masa Berlaku:** Berakhir <t:${expTs}:R>`,
         ].join("\n"),

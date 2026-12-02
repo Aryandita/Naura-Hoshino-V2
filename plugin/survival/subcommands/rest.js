@@ -135,7 +135,7 @@ module.exports = {
       regenHp = NAP_HP_REGEN;
       hungerDrain = HUNGER_DRAIN_NAP;
       thirstDrain = THIRST_DRAIN_NAP;
-      titleText = `☕ Rehat Sejenak di Bawah Keteduhan`;
+      titleText = `${ui.getEmoji("life_cafe")} Rehat Sejenak di Bawah Keteduhan`;
       introText = `Kamu duduk bersandar dan rehat sejenak di **${property.toUpperCase()}** selama ${hoursToAdvance} jam sambil menikmati semilir angin. Energimu terisi kembali!`;
     }
 
@@ -182,13 +182,13 @@ module.exports = {
       introText,
       "",
       `**Yang pulih waktu kamu ${daytime ? "rehat" : "tidur"}:**`,
-      `> ⚡ Stamina: \`${staBar.bar}\` *(+${regenStamina})*`,
+      `> ${ui.getEmoji("ai_vip_fast")} Stamina: \`${staBar.bar}\` *(+${regenStamina})*`,
       `> ❤️ HP: \`${hpBar.bar}\` *(+${regenHp})*`,
       `> 🔋 **Reset Energi (5 Jam):** ${energyResetInfo.reset ? "Energi telah pulih 100%!" : "Siap dalam " + energyResetInfo.formattedCountdown}`,
       "",
       `**Kebutuhan fisik berkurang sedikit:**`,
       `> 🍖 Lapar: \`${hunBar.bar}\` *(-${hungerDrain}%)*`,
-      `> 💧 Haus: \`${thiBar.bar}\` *(-${thirstDrain}%)*`,
+      `> ${ui.getEmoji("rpg_droplet")} Haus: \`${thiBar.bar}\` *(-${thirstDrain}%)*`,
       "",
       "**Sekarang sudah:**",
       `> ${timeState.emoji} **Hari ke-${timeUpdate.day}**, jam ${jam}:00 (${timeState.label})`,

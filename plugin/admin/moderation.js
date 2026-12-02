@@ -120,18 +120,18 @@ async function executePurge(interaction, amount, targetUser, guild) {
 
     const finalPayload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: "✅ Pembersihan Pesan (Purge) Selesai",
+      title: `${ui.getEmoji("ui_check")} Pembersihan Pesan (Purge) Selesai`,
       expression: "success",
       description: [
         `Proses pembersihan riwayat pesan selesai dilaksanakan.`,
         ``,
-        `🗑️ **Pesan Terhapus:** **${deletedCount}** pesan`,
-        targetUser ? `🎯 **Filter Pengguna:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)` : null,
-        skippedOldCount > 0 ? `⚠️ **Dilewati (>14 hari):** ${skippedOldCount} pesan` : null,
-        `📍 **Channel:** <#${interaction.channel.id}>`,
-        `🛡️ **Moderator:** <@${interaction.user.id}>`,
-        `⏱️ **Waktu Selesai:** <t:${Math.floor(Date.now() / 1000)}:R>`,
-        auditChannelId ? `\n-# 📝 Log moderasi terkirim ke <#${auditChannelId}>` : null,
+        `${ui.getEmoji("ui_trash")} **Pesan Terhapus:** **${deletedCount}** pesan`,
+        targetUser ? `${ui.getEmoji("arcade_target")} **Filter Pengguna:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)` : null,
+        skippedOldCount > 0 ? `${ui.getEmoji("mod_warn")} **Dilewati (>14 hari):** ${skippedOldCount} pesan` : null,
+        `${ui.getEmoji("ui_location")} **Channel:** <#${interaction.channel.id}>`,
+        `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+        `${ui.getEmoji("ui_stopwatch")} **Waktu Selesai:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+        auditChannelId ? `\n-# ${ui.getEmoji("ui_notes")} Log moderasi terkirim ke <#${auditChannelId}>` : null,
       ].filter(Boolean).join("\n"),
       footerText: ui.getFooter("core"),
     });
@@ -142,7 +142,7 @@ async function executePurge(interaction, amount, targetUser, guild) {
     logger.error("[Purge Error]:", error);
     const errPayload = buildErrorContainerV2({
       title: "Gagal Melakukan Purge",
-      description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan saat menghapus pesan: ${error.message}`,
+      description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan saat menghapus pesan: ${error.message}`,
       footerText: ui.getFooter("core"),
     });
     await interaction.editReply(errPayload);
@@ -196,16 +196,16 @@ async function executeRoleAll(interaction, targetRole, action, members) {
 
   const finalPayload = buildContainerV2({
     accentColorHex: ui.getColor("success") || "#22c55e",
-    title: `${ui.getEmoji("success") || "✅"} Operasi Role-All Selesai`,
+    title: `${ui.getEmoji("success") || `${ui.getEmoji("check") || "✅"}`} Operasi Role-All Selesai`,
     description: [
       `Operasi massal role telah selesai dilaksanakan.`,
       "",
-      `🎯 **Role:** <@&${targetRole.id}>`,
-      `📋 **Aksi:** ${action === "add" ? "Penambahan" : "Pencabutan"}`,
-      `✅ **Berhasil:** ${successCount} member`,
-      `⏭️ **Dilewati:** ${skipCount} member`,
-      `🛡️ **Moderator:** <@${interaction.user.id}>`,
-      `⏱️ **Waktu Selesai:** <t:${Math.floor(Date.now() / 1000)}:R>`,
+      `${ui.getEmoji("arcade_target")} **Role:** <@&${targetRole.id}>`,
+      `${ui.getEmoji("ui_clipboard")} **Aksi:** ${action === "add" ? "Penambahan" : "Pencabutan"}`,
+      `${ui.getEmoji("ui_check")} **Berhasil:** ${successCount} member`,
+      `${ui.getEmoji("music_skip")} **Dilewati:** ${skipCount} member`,
+      `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+      `${ui.getEmoji("ui_stopwatch")} **Waktu Selesai:** <t:${Math.floor(Date.now() / 1000)}:R>`,
     ].join("\n"),
     footerText: ui.getFooter("core"),
   });
@@ -531,7 +531,7 @@ module.exports = {
             .setCustomId(`confirm_purge_${amount}_${targetUser?.id || "all"}`)
             .setLabel(`Ya, Hapus ${amount} Pesan`)
             .setStyle(ButtonStyle.Danger)
-            .setEmoji("🗑️"),
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_trash"))),
           new ButtonBuilder()
             .setCustomId("cancel_purge")
             .setLabel("Batalkan")
@@ -540,13 +540,13 @@ module.exports = {
 
         const confirmPayload = buildContainerV2({
           accentColorHex: "#F97316",
-          title: "⚠️ Konfirmasi Pembersihan Massal",
+          title: `${ui.getEmoji("mod_warn")} Konfirmasi Pembersihan Massal`,
           expression: "warning",
           description: [
             `Anda akan menghapus **${amount} pesan** dari channel ini.`,
-            targetUser ? `🎯 **Filter:** Hanya pesan dari <@${targetUser.id}>` : "🎯 **Filter:** Semua pesan",
+            targetUser ? `${ui.getEmoji("arcade_target")} **Filter:** Hanya pesan dari <@${targetUser.id}>` : `${ui.getEmoji("arcade_target")} **Filter:** Semua pesan`,
             "",
-            "⚠️ **Peringatan:**",
+            `${ui.getEmoji("mod_warn")} **Peringatan:**`,
             "- Pesan lebih dari 14 hari tidak bisa dihapus via bulk delete",
             "- Tindakan ini tidak dapat dibatalkan",
             "- Pastikan jumlah sudah benar sebelum konfirmasi",
@@ -615,7 +615,7 @@ module.exports = {
       ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: `${ui.getEmoji("error") || "❌"} Kamu tidak punya izin **Manage Channels**.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Kamu tidak punya izin **Manage Channels**.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({
@@ -691,8 +691,8 @@ module.exports = {
               `${ui.getEmoji("radioactive") || "☢️"} **Channel berhasil di-nuke oleh ${interaction.user.username}**`,
               "",
               transcriptSaved 
-                ? "📝 **Transcript tersimpan** - Gunakan `/recovery list-snapshots` untuk melihat backup."
-                : "⚠️ Transcript tidak tersimpan (MongoDB offline atau error).",
+                ? `${ui.getEmoji("ui_notes")} **Transcript tersimpan** - Gunakan \`/recovery list-snapshots\` untuk melihat backup.`
+                : `${ui.getEmoji("mod_warn")} Transcript tidak tersimpan (penyimpanan arsip sedang offline atau error).`,
             ].join("\n"),
             footerText: ui.getFooter("core"),
           });
@@ -707,7 +707,7 @@ module.exports = {
         if (collected.size === 0) {
           const cancelPayload = buildErrorContainerV2({
             title: "Nuke Dibatalkan",
-            description: `${ui.getEmoji("error") || "❌"} Operasi nuke dibatalkan (Waktu habis).`,
+            description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Operasi nuke dibatalkan (Waktu habis).`,
             footerText: ui.getFooter("core"),
           });
           interaction.editReply(cancelPayload).catch(() => {});
@@ -721,7 +721,7 @@ module.exports = {
       ) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: `${ui.getEmoji("error") || "❌"} Kamu tidak punya izin **Manage Roles**.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Kamu tidak punya izin **Manage Roles**.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({
@@ -739,7 +739,7 @@ module.exports = {
       ) {
         const errPayload = buildErrorContainerV2({
           title: "Role Lebih Tinggi",
-          description: `${ui.getEmoji("error") || "❌"} Role tersebut lebih tinggi atau sama dengan role tertinggi saya. Saya tidak bisa memodifikasinya.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Role tersebut lebih tinggi atau sama dengan role tertinggi saya. Saya tidak bisa memodifikasinya.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({
@@ -775,16 +775,16 @@ module.exports = {
 
       const confirmPayload = buildContainerV2({
         accentColorHex: "#F97316",
-        title: `⚠️ Konfirmasi Massal Role ${action === "add" ? "Assignment" : "Removal"}`,
+        title: `${ui.getEmoji("mod_warn")} Konfirmasi Massal Role ${action === "add" ? "Assignment" : "Removal"}`,
         expression: "warning",
         description: [
           `Anda akan **${action === "add" ? "menambahkan" : "mencabut"}** role <@&${targetRole.id}> dari server ini.`,
           "",
-          `👥 **Total Member Server:** ${members.size}`,
-          `🎯 **Member yang Akan Terpengaruh:** **${affectedCount}**`,
-          `📋 **Aksi:** ${action === "add" ? "Tambah Role" : "Cabut Role"}`,
+          `${ui.getEmoji("npc_group")} **Total Member Server:** ${members.size}`,
+          `${ui.getEmoji("arcade_target")} **Member yang Akan Terpengaruh:** **${affectedCount}**`,
+          `${ui.getEmoji("ui_clipboard")} **Aksi:** ${action === "add" ? "Tambah Role" : "Cabut Role"}`,
           "",
-          "⚠️ **Peringatan:**",
+          `${ui.getEmoji("mod_warn")} **Peringatan:**`,
           "- Tindakan ini akan memproses semua member secara berurutan",
           "- Proses dapat memakan waktu tergantung jumlah member",
           "- Pastikan target role dan aksi sudah benar",
@@ -841,7 +841,7 @@ module.exports = {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Moderate Members** untuk melakukan timeout.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak memiliki izin **Moderate Members** untuk melakukan timeout.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -854,7 +854,7 @@ module.exports = {
       if (targetUser.id === interaction.user.id) {
         const errPayload = buildErrorContainerV2({
           title: "Tindakan Tidak Sah",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak bisa membisukan diri sendiri.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak bisa membisukan diri sendiri.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -863,7 +863,7 @@ module.exports = {
       if (targetUser.id === interaction.client.user.id) {
         const errPayload = buildErrorContainerV2({
           title: "Tindakan Tidak Sah",
-          description: `${ui.getEmoji("error") || "❌"} Naura tidak bisa membisukan diri sendiri!`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Naura tidak bisa membisukan diri sendiri!`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -875,7 +875,7 @@ module.exports = {
       if (!targetMember) {
         const errPayload = buildErrorContainerV2({
           title: "Member Tidak Ditemukan",
-          description: `${ui.getEmoji("error") || "❌"} Pengguna tersebut tidak berada di dalam server ini.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Pengguna tersebut tidak berada di dalam server ini.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply(errPayload);
@@ -884,7 +884,7 @@ module.exports = {
       if (!targetMember.moderatable) {
         const errPayload = buildErrorContainerV2({
           title: "Hierarki Role Lebih Tinggi",
-          description: `${ui.getEmoji("error") || "❌"} Naura tidak dapat membisukan <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Naura tidak dapat membisukan <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply(errPayload);
@@ -907,7 +907,7 @@ module.exports = {
           ...buildContainerV2({
             accentColorHex: "#F59E0B",
             title: "Pemberitahuan Pembisuan Server",
-            description: `Anda telah dibisukan di server **${interaction.guild.name}**.\n\n⏱️ **Durasi:** ${durationInfo.label}\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
+            description: `Anda telah dibisukan di server **${interaction.guild.name}**.\n\n${ui.getEmoji("ui_stopwatch")} **Durasi:** ${durationInfo.label}\n${ui.getEmoji("ui_notes")} **Alasan:** ${reason}\n${ui.getEmoji("mod_shield")} **Moderator:** ${interaction.user.tag}`,
             footerText: ui.getFooter("core"),
           }),
         }).catch(() => {});
@@ -918,17 +918,17 @@ module.exports = {
 
         const responsePayload = buildContainerV2({
           accentColorHex: "#F59E0B",
-          title: "⏳ Anggota Berhasil Dibisukan (Timeout)",
+          title: `${ui.getEmoji("naura_uptime")} Anggota Berhasil Dibisukan (Timeout)`,
           expression: "warning",
           description: [
             `Tindakan pembisuan sementara telah berhasil diterapkan.`,
             ``,
-            `👤 **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
-            `⏱️ **Durasi:** ${durationInfo.label}`,
-            `📝 **Alasan:** ${reason}`,
-            `🛡️ **Moderator:** <@${interaction.user.id}>`,
-            `📅 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-            auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
+            `${ui.getEmoji("ui_user")} **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
+            `${ui.getEmoji("ui_stopwatch")} **Durasi:** ${durationInfo.label}`,
+            `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+            `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+            `${ui.getEmoji("ui_calendar")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
+            auditChannelId ? `\n-# ${ui.getEmoji("ui_notes")} Log moderasi tercatat di <#${auditChannelId}>` : null,
           ].filter(Boolean).join("\n"),
           footerText: ui.getFooter("core"),
         });
@@ -941,7 +941,7 @@ module.exports = {
         logger.error("[Timeout Error]:", err);
         const errPayload = buildErrorContainerV2({
           title: "Gagal Melakukan Timeout",
-          description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
           footerText: ui.getFooter("core"),
         });
         await interaction.editReply(errPayload);
@@ -950,7 +950,7 @@ module.exports = {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Moderate Members** untuk menghapus timeout.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak memiliki izin **Moderate Members** untuk menghapus timeout.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -965,7 +965,7 @@ module.exports = {
       if (!targetMember) {
         const errPayload = buildErrorContainerV2({
           title: "Member Tidak Ditemukan",
-          description: `${ui.getEmoji("error") || "❌"} Pengguna tersebut tidak berada di dalam server ini.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Pengguna tersebut tidak berada di dalam server ini.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply(errPayload);
@@ -974,7 +974,7 @@ module.exports = {
       if (!targetMember.isCommunicationDisabled()) {
         const errPayload = buildErrorContainerV2({
           title: "Tidak Sedang Dibisukan",
-          description: `${ui.getEmoji("info") || "ℹ️"} <@${targetUser.id}> saat ini tidak dalam status timeout.`,
+          description: `${ui.getEmoji("info") || `${ui.getEmoji("info") || "ℹ️"}`} <@${targetUser.id}> saat ini tidak dalam status timeout.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply(errPayload);
@@ -987,16 +987,16 @@ module.exports = {
 
         const responsePayload = buildContainerV2({
           accentColorHex: "#10B981",
-          title: "🔊 Status Pembisuan Dicabut (Untimeout)",
+          title: `${ui.getEmoji("music_bass")} Status Pembisuan Dicabut (Untimeout)`,
           expression: "success",
           description: [
             `Pembisuan telah dicabut dan anggota kini dapat kembali berinteraksi di server.`,
             ``,
-            `👤 **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
-            `📝 **Alasan:** ${reason}`,
-            `🛡️ **Moderator:** <@${interaction.user.id}>`,
-            `📅 **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-            auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
+            `${ui.getEmoji("ui_user")} **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
+            `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+            `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+            `${ui.getEmoji("ui_calendar")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
+            auditChannelId ? `\n-# ${ui.getEmoji("ui_notes")} Log moderasi tercatat di <#${auditChannelId}>` : null,
           ].filter(Boolean).join("\n"),
           footerText: ui.getFooter("core"),
         });
@@ -1007,7 +1007,7 @@ module.exports = {
         logger.error("[Untimeout Error]:", err);
         const errPayload = buildErrorContainerV2({
           title: "Gagal Menghapus Timeout",
-          description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
           footerText: ui.getFooter("core"),
         });
         await interaction.editReply(errPayload);
@@ -1016,7 +1016,7 @@ module.exports = {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Kick Members**.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak memiliki izin **Kick Members**.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1028,7 +1028,7 @@ module.exports = {
       if (targetUser.id === interaction.user.id) {
         const errPayload = buildErrorContainerV2({
           title: "Tindakan Tidak Sah",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak bisa mengeluarkan diri sendiri.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak bisa mengeluarkan diri sendiri.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1037,7 +1037,7 @@ module.exports = {
       if (targetUser.id === interaction.client.user.id) {
         const errPayload = buildErrorContainerV2({
           title: "Tindakan Tidak Sah",
-          description: `${ui.getEmoji("error") || "❌"} Naura tidak bisa mengeluarkan diri sendiri!`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Naura tidak bisa mengeluarkan diri sendiri!`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1047,7 +1047,7 @@ module.exports = {
       if (!targetMember) {
         const errPayload = buildErrorContainerV2({
           title: "Member Tidak Ditemukan",
-          description: `${ui.getEmoji("error") || "❌"} Pengguna tersebut tidak berada di dalam server ini.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Pengguna tersebut tidak berada di dalam server ini.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1056,7 +1056,7 @@ module.exports = {
       if (!targetMember.kickable) {
         const errPayload = buildErrorContainerV2({
           title: "Hierarki Role Lebih Tinggi",
-          description: `${ui.getEmoji("error") || "❌"} Naura tidak dapat mengeluarkan <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Naura tidak dapat mengeluarkan <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1067,7 +1067,7 @@ module.exports = {
           .setCustomId(`confirm_kick_${targetUser.id}`)
           .setLabel("Ya, Keluarkan (Kick)")
           .setStyle(ButtonStyle.Danger)
-          .setEmoji("👢"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("mod_kick"))),
         new ButtonBuilder()
           .setCustomId(`cancel_kick_${targetUser.id}`)
           .setLabel("Batalkan")
@@ -1081,11 +1081,11 @@ module.exports = {
         description: [
           `Apakah Anda yakin ingin mengeluarkan anggota berikut dari server?`,
           ``,
-          `👤 **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
-          `📝 **Alasan:** ${reason}`,
-          `🛡️ **Moderator:** <@${interaction.user.id}>`,
+          `${ui.getEmoji("ui_user")} **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
+          `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+          `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
           ``,
-          `⚠️ Target dapat bergabung kembali jika memiliki tautan undangan yang sah. Klik konfirmasi dalam 30 detik.`,
+          `${ui.getEmoji("mod_warn")} Target dapat bergabung kembali jika memiliki tautan undangan yang sah. Klik konfirmasi dalam 30 detik.`,
         ].join("\n"),
         buttonsRow: confirmRow,
         footerText: ui.getFooter("core"),
@@ -1122,7 +1122,7 @@ module.exports = {
             ...buildContainerV2({
               accentColorHex: "#F97316",
               title: "Pemberitahuan Pengeluaran Server",
-              description: `Anda telah dikeluarkan (kick) dari server **${interaction.guild.name}**.\n\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
+              description: `Anda telah dikeluarkan (kick) dari server **${interaction.guild.name}**.\n\n${ui.getEmoji("ui_notes")} **Alasan:** ${reason}\n${ui.getEmoji("mod_shield")} **Moderator:** ${interaction.user.tag}`,
               footerText: ui.getFooter("core"),
             }),
           }).catch(() => {});
@@ -1133,16 +1133,16 @@ module.exports = {
 
           const responsePayload = buildContainerV2({
             accentColorHex: "#F97316",
-            title: "👢 Anggota Berhasil Dikeluarkan (Kick)",
+            title: `${ui.getEmoji("mod_kick")} Anggota Berhasil Dikeluarkan (Kick)`,
             expression: "success",
             description: [
               `Anggota telah dikeluarkan dari server.`,
               ``,
-              `👤 **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
-              `📝 **Alasan:** ${reason}`,
-              `🛡️ **Moderator:** <@${interaction.user.id}>`,
-              `⏱️ **Waktu Eksekusi:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-              auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
+              `${ui.getEmoji("ui_user")} **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
+              `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+              `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+              `${ui.getEmoji("ui_stopwatch")} **Waktu Eksekusi:** <t:${Math.floor(Date.now() / 1000)}:F>`,
+              auditChannelId ? `\n-# ${ui.getEmoji("ui_notes")} Log moderasi tercatat di <#${auditChannelId}>` : null,
             ].filter(Boolean).join("\n"),
             footerText: ui.getFooter("core"),
           });
@@ -1153,7 +1153,7 @@ module.exports = {
           logger.error("[Kick Error]:", err);
           const errPayload = buildErrorContainerV2({
             title: "Gagal Mengeluarkan Anggota",
-            description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+            description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
             footerText: ui.getFooter("core"),
           });
           await i.update({ ...errPayload, components: errPayload.components });
@@ -1176,7 +1176,7 @@ module.exports = {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Ban Members**.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak memiliki izin **Ban Members**.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1189,7 +1189,7 @@ module.exports = {
       if (targetUser.id === interaction.user.id) {
         const errPayload = buildErrorContainerV2({
           title: "Tindakan Tidak Sah",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak bisa memblokir diri sendiri.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak bisa memblokir diri sendiri.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1198,7 +1198,7 @@ module.exports = {
       if (targetUser.id === interaction.client.user.id) {
         const errPayload = buildErrorContainerV2({
           title: "Tindakan Tidak Sah",
-          description: `${ui.getEmoji("error") || "❌"} Naura tidak bisa memblokir diri sendiri!`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Naura tidak bisa memblokir diri sendiri!`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1208,7 +1208,7 @@ module.exports = {
       if (targetMember && !targetMember.bannable) {
         const errPayload = buildErrorContainerV2({
           title: "Hierarki Role Lebih Tinggi",
-          description: `${ui.getEmoji("error") || "❌"} Naura tidak dapat memblokir <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Naura tidak dapat memblokir <@${targetUser.id}> karena role mereka lebih tinggi atau setara dengan role Naura.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1219,7 +1219,7 @@ module.exports = {
           .setCustomId(`confirm_ban_${targetUser.id}`)
           .setLabel("Ya, Ban Permanen")
           .setStyle(ButtonStyle.Danger)
-          .setEmoji("🔨"),
+          .setEmoji(ui.parseEmoji(ui.getEmoji("mod_ban"))),
         new ButtonBuilder()
           .setCustomId(`cancel_ban_${targetUser.id}`)
           .setLabel("Batalkan")
@@ -1233,12 +1233,12 @@ module.exports = {
         description: [
           `Apakah Anda yakin ingin memblokir anggota berikut secara permanen?`,
           ``,
-          `👤 **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
-          `📝 **Alasan:** ${reason}`,
-          `🗑️ **Pembersihan Pesan:** ${deleteSeconds === 0 ? "Tidak ada" : deleteSeconds === 86400 ? "24 Jam Terakhir" : "7 Hari Terakhir"}`,
-          `🛡️ **Moderator:** <@${interaction.user.id}>`,
+          `${ui.getEmoji("ui_user")} **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
+          `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+          `${ui.getEmoji("ui_trash")} **Pembersihan Pesan:** ${deleteSeconds === 0 ? "Tidak ada" : deleteSeconds === 86400 ? "24 Jam Terakhir" : "7 Hari Terakhir"}`,
+          `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
           ``,
-          `⚠️ Tindakan ini permanen dan akan menghapus akses target dari server. Klik tombol konfirmasi dalam 30 detik.`,
+          `${ui.getEmoji("mod_warn")} Tindakan ini permanen dan akan menghapus akses target dari server. Klik tombol konfirmasi dalam 30 detik.`,
         ].join("\n"),
         buttonsRow: confirmRow,
         footerText: ui.getFooter("core"),
@@ -1275,7 +1275,7 @@ module.exports = {
             ...buildContainerV2({
               accentColorHex: "#EF4444",
               title: "Pemberitahuan Pemblokiran Server",
-              description: `Anda telah diblokir secara permanen dari server **${interaction.guild.name}**.\n\n📝 **Alasan:** ${reason}\n🛡️ **Moderator:** ${interaction.user.tag}`,
+              description: `Anda telah diblokir secara permanen dari server **${interaction.guild.name}**.\n\n${ui.getEmoji("ui_notes")} **Alasan:** ${reason}\n${ui.getEmoji("mod_shield")} **Moderator:** ${interaction.user.tag}`,
               footerText: ui.getFooter("core"),
             }),
           }).catch(() => {});
@@ -1289,17 +1289,17 @@ module.exports = {
 
           const responsePayload = buildContainerV2({
             accentColorHex: "#EF4444",
-            title: "🔨 Anggota Berhasil Diblokir (Ban)",
+            title: `${ui.getEmoji("mod_ban")} Anggota Berhasil Diblokir (Ban)`,
             expression: "success",
             description: [
               `Pengguna telah dilarang masuk server secara permanen.`,
               ``,
-              `👤 **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
-              `🗑️ **Pembersihan Pesan:** ${deleteSeconds === 0 ? "Tidak ada" : deleteSeconds === 86400 ? "24 Jam Terakhir" : "7 Hari Terakhir"}`,
-              `📝 **Alasan:** ${reason}`,
-              `🛡️ **Moderator:** <@${interaction.user.id}>`,
-              `⏱️ **Waktu Eksekusi:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-              auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
+              `${ui.getEmoji("ui_user")} **Target:** <@${targetUser.id}> (\`${targetUser.tag || targetUser.username}\`)`,
+              `${ui.getEmoji("ui_trash")} **Pembersihan Pesan:** ${deleteSeconds === 0 ? "Tidak ada" : deleteSeconds === 86400 ? "24 Jam Terakhir" : "7 Hari Terakhir"}`,
+              `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+              `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+              `${ui.getEmoji("ui_stopwatch")} **Waktu Eksekusi:** <t:${Math.floor(Date.now() / 1000)}:F>`,
+              auditChannelId ? `\n-# ${ui.getEmoji("ui_notes")} Log moderasi tercatat di <#${auditChannelId}>` : null,
             ].filter(Boolean).join("\n"),
             footerText: ui.getFooter("core"),
           });
@@ -1310,7 +1310,7 @@ module.exports = {
           logger.error("[Ban Error]:", err);
           const errPayload = buildErrorContainerV2({
             title: "Gagal Memblokir Anggota",
-            description: `${ui.getEmoji("error") || "❌"} Terjadi kesalahan: ${err.message}`,
+            description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kesalahan: ${err.message}`,
             footerText: ui.getFooter("core"),
           });
           await i.update({ ...errPayload, components: errPayload.components });
@@ -1333,7 +1333,7 @@ module.exports = {
       if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
         const errPayload = buildErrorContainerV2({
           title: "Akses Ditolak",
-          description: `${ui.getEmoji("error") || "❌"} Anda tidak memiliki izin **Ban Members** untuk membatalkan ban.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Anda tidak memiliki izin **Ban Members** untuk membatalkan ban.`,
           footerText: ui.getFooter("core"),
         });
         return interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
@@ -1354,16 +1354,16 @@ module.exports = {
 
         const responsePayload = buildContainerV2({
           accentColorHex: "#10B981",
-          title: "🔓 Pemblokiran Berhasil Dicabut (Unban)",
+          title: `${ui.getEmoji("ui_unlock")} Pemblokiran Berhasil Dicabut (Unban)`,
           expression: "success",
           description: [
             `Pengguna telah diizinkan kembali untuk bergabung ke server.`,
             ``,
-            `👤 **Target:** ${unbannedUser ? unbannedUser.tag : targetUserId} (\`${targetUserId}\`)`,
-            `📝 **Alasan:** ${reason}`,
-            `🛡️ **Moderator:** <@${interaction.user.id}>`,
-            `⏱️ **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
-            auditChannelId ? `\n-# 📝 Log moderasi tercatat di <#${auditChannelId}>` : null,
+            `${ui.getEmoji("ui_user")} **Target:** ${unbannedUser ? unbannedUser.tag : targetUserId} (\`${targetUserId}\`)`,
+            `${ui.getEmoji("ui_notes")} **Alasan:** ${reason}`,
+            `${ui.getEmoji("mod_shield")} **Moderator:** <@${interaction.user.id}>`,
+            `${ui.getEmoji("ui_stopwatch")} **Waktu:** <t:${Math.floor(Date.now() / 1000)}:F>`,
+            auditChannelId ? `\n-# ${ui.getEmoji("ui_notes")} Log moderasi tercatat di <#${auditChannelId}>` : null,
           ].filter(Boolean).join("\n"),
           footerText: ui.getFooter("core"),
         });
@@ -1374,7 +1374,7 @@ module.exports = {
         logger.error("[Unban Error]:", err);
         const errPayload = buildErrorContainerV2({
           title: "Gagal Mencabut Ban",
-          description: `${ui.getEmoji("error") || "❌"} Tidak dapat membatalkan ban untuk ID \`${targetUserId}\`. Pastikan ID valid dan pengguna memang sedang dalam daftar ban.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Tidak dapat membatalkan ban untuk ID \`${targetUserId}\`. Pastikan ID valid dan pengguna memang sedang dalam daftar ban.`,
           footerText: ui.getFooter("core"),
         });
         await interaction.editReply(errPayload);
@@ -1407,7 +1407,7 @@ module.exports = {
             accentColorHex: ui.getColor("danger") || "#EF4444",
             title: "🚨 Panic Lockdown Diaktifkan",
             expression: "warning",
-            description: `Server sedang dalam status darurat anti-raid.\n\n🛡️ **Channel Terkunci:** ${result.affectedChannels} channel\n👤 **Diaktifkan Oleh:** <@${interaction.user.id}>\n⏱️ **Slowmode Darurat:** 15 detik untuk @everyone\n\nGunakan \`/moderation panic aksi:restore\` jika situasi telah aman kembali.`,
+            description: `Server sedang dalam status darurat anti-raid.\n\n${ui.getEmoji("mod_shield")} **Channel Terkunci:** ${result.affectedChannels} channel\n${ui.getEmoji("ui_user")} **Diaktifkan Oleh:** <@${interaction.user.id}>\n${ui.getEmoji("ui_stopwatch")} **Slowmode Darurat:** 15 detik untuk @everyone\n\nGunakan \`/moderation panic aksi:restore\` jika situasi telah aman kembali.`,
             footerText: ui.getFooter("core"),
           });
           await interaction.editReply(responsePayload);
@@ -1416,9 +1416,9 @@ module.exports = {
           const result = await incidentService.restorePanicLockdown(interaction.guild, interaction.user.tag);
           const responsePayload = buildContainerV2({
             accentColorHex: ui.getColor("success") || "#10B981",
-            title: "✅ Panic Lockdown Dipulihkan",
+            title: `${ui.getEmoji("ui_check")} Panic Lockdown Dipulihkan`,
             expression: "success",
-            description: `Karantina darurat server telah diangkat.\n\n🔓 **Channel Dipulihkan:** ${result.restoredChannels} channel\n👤 **Dipulihkan Oleh:** <@${interaction.user.id}>\n\nIzin kirim pesan @everyone dan pengaturan slowmode telah dikembalikan ke kondisi semula.`,
+            description: `Karantina darurat server telah diangkat.\n\n${ui.getEmoji("ui_unlock")} **Channel Dipulihkan:** ${result.restoredChannels} channel\n${ui.getEmoji("ui_user")} **Dipulihkan Oleh:** <@${interaction.user.id}>\n\nIzin kirim pesan @everyone dan pengaturan slowmode telah dikembalikan ke kondisi semula.`,
             footerText: ui.getFooter("core"),
           });
           await interaction.editReply(responsePayload);
@@ -1428,7 +1428,7 @@ module.exports = {
         logger.error("[Panic Error]:", err);
         const errPayload = buildErrorContainerV2({
           title: "Gagal Mengatur Panic Lockdown",
-          description: `${ui.getEmoji("error") || "❌"} Terjadi kendala saat memproses Panic Lockdown: ${err.message}`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kendala saat memproses Panic Lockdown: ${err.message}`,
           footerText: ui.getFooter("core"),
         });
         await interaction.editReply(errPayload);

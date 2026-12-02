@@ -107,12 +107,12 @@ async function createReport({
       new ButtonBuilder()
         .setCustomId(`report_reply_${reportId}`)
         .setLabel("Balas Pelapor")
-        .setEmoji("💬")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("npc_talk")) || { name: "💬" })
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId(`report_resolve_${reportId}`)
         .setLabel("Tandai Selesai")
-        .setEmoji("✅")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_check")) || { name: "✅" })
         .setStyle(ButtonStyle.Success),
     );
 

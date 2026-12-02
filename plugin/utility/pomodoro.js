@@ -39,17 +39,27 @@ function buildPomodoroButtons(session) {
       new ButtonBuilder()
         .setCustomId("pomodoro_pause")
         .setLabel(session.isPaused ? "Lanjutkan" : "Jeda")
-        .setEmoji(session.isPaused ? ui.getEmoji("music_play") || "▶️" : ui.getEmoji("music_pause") || "⏸️")
+        .setEmoji(
+          ui.parseEmoji(
+            session.isPaused
+              ? ui.getEmoji("music_play") || "▶️"
+              : ui.getEmoji("music_pause") || "⏸️",
+          ),
+        )
         .setStyle(session.isPaused ? ButtonStyle.Success : ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId("pomodoro_skip")
         .setLabel("Lewati Fase")
-        .setEmoji(ui.getEmoji("music_skip") || "⏭️")
+        .setEmoji(
+          ui.parseEmoji(
+            ui.getEmoji("musicSkip") || ui.getEmoji("music_skip") || "⏭️",
+          ),
+        )
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId("pomodoro_stop")
         .setLabel("Selesai / Berhenti")
-        .setEmoji("⏹️")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("musicStop") || "⏹️"))
         .setStyle(ButtonStyle.Danger),
     ),
   ];
@@ -146,7 +156,7 @@ module.exports = {
           ...buildErrorContainerV2({
             title: "Tidak Ada Sesi",
             description:
-              "❌ Kamu tidak memiliki sesi Pomodoro yang sedang aktif.",
+              `${ui.getEmoji("ui_cross")} Kamu tidak memiliki sesi Pomodoro yang sedang aktif.`,
             footerText: ui.getFooter("utility"),
           }),
           flags: MessageFlags.Ephemeral,
@@ -241,7 +251,7 @@ module.exports = {
 
             await interaction
               .followUp({
-                content: `🔔 <@${userId}> **Waktu fokus selesai!** Saatnya istirahat selama ${breakMinutes} menit. Rileks sejenak yaa~ ☕`,
+                content: `${ui.getEmoji("ui_bell")} <@${userId}> **Waktu fokus selesai!** Saatnya istirahat selama ${breakMinutes} menit. Rileks sejenak yaa~ ${ui.getEmoji("life_cafe")}`,
               })
               .catch(() => {});
           } else {
@@ -260,7 +270,7 @@ module.exports = {
 
             await interaction
               .followUp({
-                content: `🔔 <@${userId}> **Waktu istirahat selesai!** Mari mulai sesi fokus siklus #${session.cycle}. Semangat! 🔥`,
+                content: `${ui.getEmoji("ui_bell")} <@${userId}> **Waktu istirahat selesai!** Mari mulai sesi fokus siklus #${session.cycle}. Semangat! ${ui.getEmoji("ui_fire")}`,
               })
               .catch(() => {});
           }
@@ -283,7 +293,7 @@ module.exports = {
       collector.on("collect", async (i) => {
         if (i.user.id !== userId) {
           return i.reply({
-            content: "❌ Ini bukan sesi Pomodoro milikmu.",
+            content: `${ui.getEmoji("ui_cross")} Ini bukan sesi Pomodoro milikmu.`,
             flags: MessageFlags.Ephemeral,
           });
         }
@@ -321,8 +331,8 @@ module.exports = {
           const finalContainer = buildContainerV2({
             accentColorHex: ui.getColor("success") || "#22c55e",
             authorName: "Pomodoro Selesai",
-            title: `${ui.getEmoji("celebrate") || "🎉"} Sesi Belajar Berakhir!`,
-            description: `Hebat! Kamu telah fokus belajar selama **${totalMins} Menit**.\n${ui.getEmoji("sparkles") || "✨"} **Reward Fokus:** +${xpEarned} Survival XP!`,
+            title: `${ui.getEmoji("celebrate") || `${ui.getEmoji("party") || "🎉"}`} Sesi Belajar Berakhir!`,
+            description: `Hebat! Kamu telah fokus belajar selama **${totalMins} Menit**.\n${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Reward Fokus:** +${xpEarned} Survival XP!`,
             footerText: ui.getFooter("utility"),
           });
 

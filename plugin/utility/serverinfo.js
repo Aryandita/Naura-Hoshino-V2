@@ -63,23 +63,23 @@ module.exports = {
 
     const fields = [
       {
-        name: "👑 Pemilik Server",
+        name: `${ui.getEmoji("ui_crown")} Pemilik Server`,
         value: ownerTag,
       },
       {
-        name: "📅 Tanggal Pembuatan",
+        name: `${ui.getEmoji("ui_calendar")} Tanggal Pembuatan`,
         value: `<t:${createdUnix}:F> (<t:${createdUnix}:R>)`,
       },
       {
-        name: "👥 Populasi Anggota",
+        name: `${ui.getEmoji("npc_group")} Populasi Anggota`,
         value: `**${guild.memberCount.toLocaleString("id-ID")}** total anggota server`,
       },
       {
-        name: "💬 Struktur Saluran (Channels)",
-        value: `📝 Teks: **${textChannels}** | ${ui.getEmoji("music_bass") || "🔊"} Suara: **${voiceChannels}** | 📁 Kategori: **${categoryChannels}**`,
+        name: `${ui.getEmoji("npc_talk")} Struktur Saluran (Channels)`,
+        value: `${ui.getEmoji("ui_notes")} Teks: **${textChannels}** | ${ui.getEmoji("music_bass") || "🔊"} Suara: **${voiceChannels}** | 📁 Kategori: **${categoryChannels}**`,
       },
       {
-        name: "🚀 Status Nitro Boost",
+        name: `${ui.getEmoji("ui_rocket")} Status Nitro Boost`,
         value: `Tier: **${boostTier}** (${boostCount} Boosts)`,
       },
       {
@@ -87,7 +87,7 @@ module.exports = {
         value: `Tingkat: **${verification}**`,
       },
       {
-        name: "🎨 Aset Kustom",
+        name: `${ui.getEmoji("ui_palette")} Aset Kustom`,
         value: `🏷️ Peran: **${rolesCount}** | 😀 Emoji: **${emojisCount}** | 🏷️ Stiker: **${stickersCount}**`,
       },
     ];

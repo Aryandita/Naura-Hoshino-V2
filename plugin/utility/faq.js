@@ -52,7 +52,7 @@ module.exports = {
       return interaction.editReply(
         buildErrorContainerV2({
           title: "Khusus Server",
-          description: `${ui.getEmoji("error") || "❌"} Perintah ini hanya dapat digunakan di dalam server Discord.`,
+          description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Perintah ini hanya dapat digunakan di dalam server Discord.`,
           footerText: ui.getFooter("utility"),
         }),
       );
@@ -66,7 +66,7 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: ui.getColor("primary") || "#FFB6C1",
           authorName: "Naura Knowledge Assistant",
-          title: `${ui.getEmoji("book") || "📚"} Basis Pengetahuan Server`,
+          title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Basis Pengetahuan Server`,
           description:
             "Server ini belum mendaftarkan FAQ resmi. Admin server dapat menambahkannya melalui `/setup faq`!",
           footerText: ui.getFooter("utility"),
@@ -85,7 +85,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Knowledge Assistant",
-        title: `${ui.getEmoji("book") || "📚"} Daftar FAQ ${interaction.guild.name}`,
+        title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Daftar FAQ ${interaction.guild.name}`,
         description:
           "Berikut adalah ringkasan topik panduan & aturan server yang telah diajarkan ke Naura:",
         fields: fields.slice(0, 10),
@@ -174,7 +174,7 @@ module.exports = {
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Gagal Menjawab",
-            description: `${ui.getEmoji("error") || "❌"} Terjadi kendala saat memproses jawaban AI. Silakan coba sesaat lagi.`,
+            description: `${ui.getEmoji("error") || `${ui.getEmoji("cross") || "❌"}`} Terjadi kendala saat memproses jawaban AI. Silakan coba sesaat lagi.`,
             footerText: ui.getFooter("utility"),
           }),
         );

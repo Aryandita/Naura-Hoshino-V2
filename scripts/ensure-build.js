@@ -2,7 +2,8 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { execSync } = require("node:child_process");
+const { execFileSync, execSync } = require("node:child_process");
+const { createGitAccess, setGitOrigin } = require("../src/config/gitUpdate");
 
 const projectRoot = path.resolve(__dirname, "..");
 const distPath = path.join(projectRoot, "dashboard", "dist");
@@ -64,54 +65,11 @@ const isPterodactyl =
   process.env.AUTO_UPDATE === "1";
 
 if (isPterodactyl) {
-  const rawToken =
-    process.env.GITHUB_TOKEN ||
-    process.env.GIT_TOKEN ||
-    process.env.GH_TOKEN ||
-    process.env.github_token ||
-    process.env.git_token ||
-    "";
-  const token = rawToken.replace(/^["']|["']$/g, "").trim();
-
-  let repoUrl =
-    process.env.GIT_ADDRESS || "github.com/Aryandita/Naura-Hoshino-V2.git";
-  repoUrl = repoUrl.replace(/^["']|["']$/g, "").trim();
-
-  if (token) {
-    const masked =
-      token.length > 8 ? `${token.slice(0, 4)}...${token.slice(-4)}` : "***";
-    console.log(
-      `[STARTUP] GITHUB_TOKEN terdeteksi (${masked}). Mengaktifkan sinkronisasi otomatis.`,
-    );
-  } else {
-    console.log(
-      "[STARTUP] GITHUB_TOKEN tidak terdeteksi di .env maupun variabel hosting.",
-    );
-  }
-
-  let authedUrl = repoUrl;
-  if (token) {
-    // Bersihkan prefix protokol atau kredensial lama bila ada
-    const cleanAddress = repoUrl
-      .replace(/^https?:\/\//, "")
-      .replace(/^[^@]+@/, "");
-    // Format universal GitHub token agar Git tidak memicu terminal prompt username
-    authedUrl = `https://x-access-token:${token}@${cleanAddress}`;
-  } else if (
-    !authedUrl.startsWith("http://") &&
-    !authedUrl.startsWith("https://")
-  ) {
-    authedUrl = `https://${authedUrl}`;
-  }
-
   const branch = process.env.BRANCH || "main";
-  const safeEnv = {
-    ...process.env,
-    GIT_TERMINAL_PROMPT: "0",
-    GIT_ASKPASS: "",
-  };
-
   try {
+    const { remoteUrl, gitEnv, fetchEnv } = createGitAccess(
+      "github.com/Aryandita/Naura-Hoshino-V2.git",
+    );
     const gitDir = path.join(projectRoot, ".git");
     if (!fs.existsSync(gitDir)) {
       console.log("[STARTUP] Inisialisasi Git repository di server...");
@@ -119,39 +77,29 @@ if (isPterodactyl) {
         cwd: projectRoot,
         stdio: "ignore",
         timeout: 10000,
-        env: safeEnv,
+        env: gitEnv,
       });
     }
 
-    // Pastikan remote origin selalu mengarah ke repository yang benar
-    try {
-      execSync(`git remote add origin "${authedUrl}"`, {
-        cwd: projectRoot,
-        stdio: "ignore",
-        timeout: 5000,
-        env: safeEnv,
-      });
-    } catch (_) {
-      execSync(`git remote set-url origin "${authedUrl}"`, {
-        cwd: projectRoot,
-        stdio: "ignore",
-        timeout: 5000,
-        env: safeEnv,
-      });
-    }
+    setGitOrigin(remoteUrl, {
+      cwd: projectRoot,
+      stdio: "ignore",
+      timeout: 5000,
+      env: gitEnv,
+    });
 
     console.log(`[STARTUP] Memeriksa pembaruan GitHub (origin/${branch})...`);
-    execSync(`git fetch origin ${branch}`, {
+    execFileSync("git", ["fetch", "--", "origin", branch], {
       cwd: projectRoot,
       stdio: "pipe",
       timeout: 15000,
-      env: safeEnv,
+      env: fetchEnv,
     });
-    execSync(`git checkout -f -B ${branch} origin/${branch}`, {
+    execFileSync("git", ["checkout", "-f", "-B", branch, `origin/${branch}`], {
       cwd: projectRoot,
       stdio: "pipe",
       timeout: 15000,
-      env: safeEnv,
+      env: gitEnv,
     });
     console.log("[STARTUP] Sinkronisasi kode GitHub selesai.");
   } catch (err) {
@@ -181,12 +129,24 @@ const watchFilesForRebuild = [
   ),
 ];
 const distIndexFile = path.join(distPath, "src", "pages", "index.html");
-let needsRebuild = !fs.existsSync(distPath) || !fs.existsSync(distIndexFile);
-if (!needsRebuild) {
+const hasPrebuiltDist =
+  fs.existsSync(path.join(distPath, ".naura-build-complete")) &&
+  fs.existsSync(distIndexFile);
+let hasViteToolchain = false;
+try {
+  require.resolve("vite/package.json");
+  hasViteToolchain = true;
+} catch (_) {}
+
+let needsRebuild = !hasPrebuiltDist;
+if (!needsRebuild && hasViteToolchain) {
   try {
     const distStat = fs.statSync(distIndexFile);
     for (const watched of watchFilesForRebuild) {
-      if (fs.existsSync(watched) && fs.statSync(watched).mtimeMs > distStat.mtimeMs) {
+      if (
+        fs.existsSync(watched) &&
+        fs.statSync(watched).mtimeMs > distStat.mtimeMs
+      ) {
         needsRebuild = true;
         console.log(
           `[STARTUP] ${path.basename(watched)} lebih baru daripada dashboard/dist. Membangun ulang frontend...`,
@@ -198,13 +158,19 @@ if (!needsRebuild) {
 }
 
 if (needsRebuild) {
-  console.log("[STARTUP] Membangun bundle dashboard...");
-  try {
-    execSync("node scripts/build-dashboard.js", {
-      cwd: projectRoot,
-      stdio: "inherit",
-    });
-  } catch (err) {
-    console.warn("[STARTUP] Gagal membangun dashboard:", err.message);
+  if (!hasViteToolchain && hasPrebuiltDist) {
+    console.log(
+      "[STARTUP] Toolchain Vite tidak tersedia (runtime produksi); menggunakan bundle dashboard prebuilt.",
+    );
+  } else {
+    console.log("[STARTUP] Membangun bundle dashboard...");
+    try {
+      execSync("node scripts/build-dashboard.js", {
+        cwd: projectRoot,
+        stdio: "inherit",
+      });
+    } catch (err) {
+      console.warn("[STARTUP] Gagal membangun dashboard:", err.message);
+    }
   }
 }

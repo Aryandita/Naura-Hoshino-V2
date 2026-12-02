@@ -11,7 +11,7 @@
 
 "use strict";
 
-const CACHE_NAME = "naura-pwa-v2.5.0";
+const CACHE_NAME = "naura-pwa-v2.5.0-2d-assets";
 const OFFLINE_FALLBACK_PAGE = `<!doctype html>
 <html lang="id">
 <head>
@@ -75,7 +75,7 @@ const OFFLINE_FALLBACK_PAGE = `<!doctype html>
 const ASSETS_TO_PRECACHE = [
   "/",
   "/manifest.json",
-  "/naura_3d_closeup.png",
+  "/assets/discord_profile/naura_discord_avatar.png",
   "/vendor/tailwind-built.css",
   "/vendor/fontawesome.min.css",
 ];
@@ -131,7 +131,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response?.status === 200 &&
+              !/\b(?:private|no-store)\b/i.test(response.headers.get("Cache-Control") || "")) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
@@ -178,7 +179,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // C. Stale-While-Revalidate untuk Aset Statis Lainnya (.css, .js, .png, .svg, .webp)
+  // Skrip aplikasi memengaruhi sesi dan saldo. Utamakan versi terbaru agar
+  // perubahan penting tidak tertunda satu kunjungan oleh cache lama.
+  if (url.origin === self.location.origin && url.pathname.endsWith(".js")) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const response = await fetch(request);
+          if (response && response.ok) await cache.put(request, response.clone());
+          return response;
+        } catch (error) {
+          const cachedResponse = await cache.match(request);
+          if (cachedResponse) return cachedResponse;
+          throw error;
+        }
+      }),
+    );
+    return;
+  }
+
+  // C. Stale-While-Revalidate untuk aset statis lainnya.
   if (
     url.pathname.endsWith(".css") ||
     url.pathname.endsWith(".js") ||
@@ -219,8 +239,8 @@ self.addEventListener("push", (event) => {
   const title = data.title || "Notifikasi Naura Hoshino";
   const options = {
     body: data.body || "Ada pembaruan status baru di server Discord Anda!",
-    icon: data.icon || "/naura_3d_closeup.png",
-    badge: data.badge || "/naura_3d_closeup.png",
+    icon: data.icon || "/assets/discord_profile/naura_discord_avatar.png",
+    badge: data.badge || "/assets/discord_profile/naura_discord_avatar.png",
     tag: data.tag || "naura-notification",
     data: {
       url: data.url || "/",

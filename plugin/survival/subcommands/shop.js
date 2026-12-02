@@ -3,7 +3,7 @@
 /**
  * @module shop
  * @description Subcommand /survival shop - Toko desa dengan item catalog dan purchase system.
- * 
+ *
  * Fitur Utama:
  * - Item catalog pagination
  * - Price display dengan currency type
@@ -63,6 +63,18 @@ function e(name, fallback) {
   return ui.getEmoji(name) || fallback;
 }
 
+function shopPrice(item, weather, season, shopPurchases, diffConfig) {
+  const flat =
+    item.id.startsWith("prop_") ||
+    item.id.startsWith("veh_") ||
+    item.category === "pass";
+  const multiplier = flat ? 1 : getShopMultiplier(item, weather, season);
+  const bought = shopPurchases[item.id] || 0;
+  let price = Math.floor(item.price * multiplier * (1 + bought * 0.1));
+  if (diffConfig.extreme) price = Math.floor(price * 1.5);
+  return price;
+}
+
 function ephemeral(payload) {
   return {
     ...payload,
@@ -101,8 +113,10 @@ module.exports = {
     const currentHour = survival.inGameHour || 6;
     const season = getSeason(currentDay);
     const weather = getWeather(currentDay, currentHour);
-    const shopMultiplier = getShopMultiplier(currentDay, currentHour);
     const shopPurchases = survival.shop_purchases || {};
+    const diffConfig = getDifficultyConfig(
+      survival.rpg_state?.difficulty || "Normal",
+    );
 
     const available = [];
     const categories = {
@@ -119,12 +133,13 @@ module.exports = {
         .concat(stock.exclusiveStock(shop.key, cat));
 
       pool.forEach((it) => {
-        const base = Math.floor(
-          it.price * (weather.priceMod || 1) * (season.priceMod || 1),
+        const finalPrice = shopPrice(
+          it,
+          weather,
+          season,
+          shopPurchases,
+          diffConfig,
         );
-        const isCons = ["makanan", "minuman"].includes(cat);
-        const inflasi = isCons ? 1 + (shopPurchases[it.id] || 0) * 0.1 : 1;
-        const finalPrice = Math.floor(base * shopMultiplier * inflasi);
         available.push(
           choice(
             `${it.name} (${finalPrice} Koin)`,
@@ -134,13 +149,13 @@ module.exports = {
       });
     }
 
-    if (coupons.isOpen(currentDay, currentHour)) {
+    if (coupons.isOpen(survival.currentLocation, currentDay, currentHour)) {
       Object.keys(coupons.CATEGORIES).forEach((cat) => {
         coupons.stockByCategory(cat).forEach((it) => {
           available.push(
             choice(
-              `${ui.getEmoji("ticket") || "🎟️"} ${it.name} (${it.price} Kupon)`,
-              purchase.encodeChoice(it.id, it.price, true),
+              `🎟️ ${it.name} (${it.couponPrice} Kupon)`,
+              purchase.encodeChoice(it.id, it.couponPrice, true),
             ),
           );
         });
@@ -224,19 +239,7 @@ module.exports = {
     }
 
     function priceOf(item) {
-      const flat =
-        item.id.startsWith("prop_") ||
-        item.id.startsWith("veh_") ||
-        item.category === "pass";
-      const weatherMultiplier = flat
-        ? 1
-        : getShopMultiplier(item, weather, season);
-      const bought = shopPurchases[item.id] || 0;
-      let final = Math.floor(
-        item.price * weatherMultiplier * (1 + bought * 0.1),
-      );
-      if (diffConfig.extreme) final = Math.floor(final * 1.5);
-      return final;
+      return shopPrice(item, weather, season, shopPurchases, diffConfig);
     }
 
     function contextOf(isCoupon) {
@@ -251,13 +254,48 @@ module.exports = {
 
     async function processBuy(responder, valueToBuy, isCoupon) {
       const ctx = contextOf(isCoupon);
+      const verified = purchase.verifyChoice({
+        value: valueToBuy,
+        isCoupon,
+        categories,
+        shopKey: shop.key,
+        gastonOpen,
+        priceOf,
+      });
+      if (!verified) {
+        return responder.followUp(
+          ephemeral(
+            buildErrorContainerV2({
+              title: "Barang tidak tersedia",
+              description:
+                "Pilihan ini tidak tersedia di toko saat ini. Buka kembali daftar barang dan coba lagi.",
+              footerText: ui.getFooter("survival"),
+            }),
+          ),
+        );
+      }
       const result = await purchase.buy({
         userId: user.id,
-        value: valueToBuy,
+        value: verified.value,
         currency: ctx.currency,
+        requestId: responder.id,
       });
 
       if (!result.ok) {
+        if (
+          result.reason === "operation_failed" ||
+          result.reason === "transaction_unconfirmed"
+        ) {
+          return responder.followUp(
+            ephemeral(
+              buildErrorContainerV2({
+                title: "Transaksi belum berhasil",
+                description: `Status barang dan saldo belum dapat dipastikan; refund otomatis tidak dijalankan. Jangan ulangi transaksi. Hubungi pengelola untuk pemeriksaan.${result.reference ? `\nReferensi: \`${result.reference}\`` : ""}`,
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
         const kurang = `${(result.shortage || 0).toLocaleString("id-ID")} ${ctx.currency.name}`;
         const line = isCoupon
           ? coupons.say("broke", { ...vars, kurang })
@@ -337,7 +375,7 @@ module.exports = {
             const inspectPayload = buildContainerV2({
               accentColorHex: itemData.tierColor || "#38BDF8",
               authorName: `${npc.name} - Inspeksi Item`,
-              title: `🔍 Hologram: ${itemData.name}`,
+              title: `${ui.getEmoji("ui_search")} Hologram: ${itemData.name}`,
               bannerAttachmentName: "item_card.png",
               description: [
                 `> *"${itemData.description || "Tidak ada deskripsi."}"*`,
@@ -353,7 +391,10 @@ module.exports = {
             });
             return interaction.editReply(inspectPayload);
           } catch (err) {
-            logger.warn("[shop:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+            logger.warn(
+              "[shop:execute] Render visual canvas atau pemuatan aset gagal: " +
+                (err?.message || err),
+            );
           }
         }
       }
@@ -364,7 +405,7 @@ module.exports = {
       const openPayload = shopPayload(
         `${e("shop_cart", "🛒")} ${shop.shopName}`,
         say(shop.dialog.greet, vars),
-        `\n*Transaksi cepat selesai! Buka menu di bawah untuk transaksi lainnya.*`,
+        `\n*Buka menu di bawah untuk melihat barang lainnya.*`,
         false,
         [modeRow("buy"), categoryRow()],
       );
@@ -383,7 +424,7 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId("shop_mode_sell")
           .setLabel("Jual dari Ransel")
-          .setEmoji("💰")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_moneybag")))
           .setStyle(
             activeMode === "sell" ? ButtonStyle.Success : ButtonStyle.Secondary,
           ),
@@ -455,7 +496,7 @@ module.exports = {
 
       if (sellable.length === 0) {
         return shopPayload(
-          `💰 ${shop.shopName} - Jual dari Ransel`,
+          `${ui.getEmoji("rpg_moneybag")} ${shop.shopName} - Jual dari Ransel`,
           `Belum ada barang di ranselmu yang bisa kujual-belikan, ${vars.nama}.`,
           `\n*Kumpulkan hasil tebang pohon, memancing, menambang, atau panen untuk ditukarkan ke sini!*`,
           false,
@@ -486,7 +527,7 @@ module.exports = {
       );
 
       return shopPayload(
-        `💰 ${shop.shopName} - Jual dari Ransel`,
+        `${ui.getEmoji("rpg_moneybag")} ${shop.shopName} - Jual dari Ransel`,
         `Mau jual hasil petualangan yang mana hari ini, ${vars.nama}? Kubayar tunai pakai SC!`,
         bonusNote,
         false,
@@ -561,7 +602,7 @@ module.exports = {
         );
 
         activePayload = shopPayload(
-          `💰 Konfirmasi Penjualan`,
+          `${ui.getEmoji("rpg_moneybag")} Konfirmasi Penjualan`,
           `Barang: **${item ? item.name : itemId}**\nJumlah di ransel: **${amount} unit**\nHarga per unit: **${value.toLocaleString("id-ID")} SC**\n\nMau dijual 1 unit dulu atau semuanya sekaligus?`,
           "",
           false,
@@ -584,7 +625,9 @@ module.exports = {
               buildErrorContainerV2({
                 title: `${e("sad", "😢")} Belum bisa dijual`,
                 description:
-                  "Barangnya sudah tidak ada di ranselmu, atau tidak ada yang mau membelinya.",
+                  result.reason === "inventory_unconfirmed"
+                    ? "Status penjualan belum dapat dipastikan. Jangan ulangi transaksi; hubungi pengelola untuk pemeriksaan."
+                    : "Barangnya sudah tidak ada di ranselmu, atau tidak ada yang mau membelinya.",
                 footerText: ui.getFooter("survival"),
               }),
             ),
@@ -600,7 +643,7 @@ module.exports = {
           ephemeral(
             buildContainerV2({
               accentColorHex: ui.getColor("success") || "#22c55e",
-              title: `💰 Penjualan Berhasil!`,
+              title: `${ui.getEmoji("rpg_moneybag")} Penjualan Berhasil!`,
               description: [
                 `Kamu berhasil menjual **${result.qty}x ${result.itemName}** seharga **${result.earned.toLocaleString("id-ID")} SC**!`,
                 `Dompetmu sekarang: \`${result.balance.toLocaleString("id-ID")} SC\``,
@@ -712,7 +755,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (activePayload) {
-        await interaction.editReply(disableContainerV2(activePayload)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(activePayload))
+          .catch(() => {});
       }
     });
   },

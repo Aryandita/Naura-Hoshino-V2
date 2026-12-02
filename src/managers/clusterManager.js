@@ -14,6 +14,9 @@ class ClusterManager {
    * @returns {boolean}
    */
   isMasterShard(client) {
+    // Hybrid sharding memiliki cluster client tersendiri, tidak selalu
+    // menyediakan client.shard. Hanya cluster 0 menjalankan job global.
+    if (client.cluster) return client.cluster.id === 0;
     if (!client.shard) return true;
     return Boolean(client.shard.ids?.includes(0));
   }
@@ -41,7 +44,9 @@ class ClusterManager {
    */
   async fetchClientValues(client, property) {
     if (!client.shard) {
-      const val = property.split(".").reduce((curr, prop) => curr?.[prop], client);
+      const val = property
+        .split(".")
+        .reduce((curr, prop) => curr?.[prop], client);
       return [val];
     }
     return client.shard.fetchClientValues(property);

@@ -48,9 +48,9 @@ module.exports = [
         if (result.reason === "MARKET_LOCKED_OR_CLOSED")
           msg = "Pasar prediksi telah dikunci atau selesai.";
         if (result.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments kamu tidak mencukupi! (Saldumu: \`${(result.balance || 0).toLocaleString("id-ID")}\` ⭐)`;
+          msg = `Saldo Star Fragments kamu tidak mencukupi! (Saldumu: \`${(result.balance || 0).toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")})`;
         if (result.reason === "EXCEEDS_MAX_BET")
-          msg = `Jumlah taruhan melebihi batas maksimal (\`${result.maxBet.toLocaleString("id-ID")}\` ⭐).`;
+          msg = `Jumlah taruhan melebihi batas maksimal (\`${result.maxBet.toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")}).`;
 
         return interaction.editReply(
           buildErrorContainerV2({
@@ -64,14 +64,14 @@ module.exports = [
       const eStar = ui.getEmoji("star") || "⭐";
       const payload = buildContainerV2({
         accentColorHex: "#22C55E",
-        title: "🎟️ Taruhan Berhasil Dipasang!",
+        title: `${ui.getEmoji("rpg_ticket_vip")} Taruhan Berhasil Dipasang!`,
         expression: "celebrate",
         description: [
           `Kamu berhasil bertaruh **${result.amount.toLocaleString("id-ID")}** Star Fragments ${eStar} untuk opsi **"${result.chosenOption}"**.`,
           "",
           `🏷️ **ID Tiket:** \`${result.betId}\``,
-          `📊 **Total Pool Saat Ini:** \`${result.totalPool.toLocaleString("id-ID")}\` ${eStar}`,
-          `📈 **Pool Opsi Pilihanmu:** \`${result.optionPool.toLocaleString("id-ID")}\` ${eStar}`,
+          `${ui.getEmoji("ui_poll")} **Total Pool Saat Ini:** \`${result.totalPool.toLocaleString("id-ID")}\` ${eStar}`,
+          `${ui.getEmoji("ui_chart_up")} **Pool Opsi Pilihanmu:** \`${result.optionPool.toLocaleString("id-ID")}\` ${eStar}`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });

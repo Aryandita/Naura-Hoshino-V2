@@ -47,20 +47,11 @@ test.describe("F04 Empirical Stress - Locale Parsing & Parity", () => {
     }
   });
 
-  test("primary locales id.json and en.json strictly contain 566 flattened keys with 100% parity", () => {
+  test("primary locales id.json and en.json have identical, nonempty key sets", () => {
     const idFlattened = flatten(localeData.id);
     const enFlattened = flatten(localeData.en);
 
-    assert.equal(
-      idFlattened.length,
-      566,
-      `id.json has ${idFlattened.length} flattened keys, expected 566`,
-    );
-    assert.equal(
-      enFlattened.length,
-      566,
-      `en.json has ${enFlattened.length} flattened keys, expected 566`,
-    );
+    assert.ok(idFlattened.length > 0, "id.json must contain translations");
 
     const idSet = new Set(idFlattened);
     const enSet = new Set(enFlattened);
@@ -80,38 +71,23 @@ test.describe("F04 Empirical Stress - Locale Parsing & Parity", () => {
     );
   });
 
-  test("secondary locales es.json and ja.json have 485 flattened keys without M1 regressions", () => {
-    const esFlattened = flatten(localeData.es);
-    const jaFlattened = flatten(localeData.ja);
+  test("secondary locales share translated keys and use the primary locale as fallback", () => {
+    const primary = new Set(flatten(localeData.id));
+    const es = new Set(flatten(localeData.es));
+    const ja = new Set(flatten(localeData.ja));
+    const languageLabels = new Set(["setting.lang_es", "setting.lang_ja"]);
 
-    assert.equal(
-      esFlattened.length,
-      485,
-      `es.json has ${esFlattened.length} flattened keys, expected 485`,
-    );
-    assert.equal(
-      jaFlattened.length,
-      485,
-      `ja.json has ${jaFlattened.length} flattened keys, expected 485`,
-    );
+    for (const [lang, keys] of [["es", es], ["ja", ja]]) {
+      assert.ok(keys.size > 0, `${lang}.json must contain translations`);
+      assert.deepEqual(
+        [...keys].filter((key) => !primary.has(key) && !languageLabels.has(key)),
+        [],
+        `${lang}.json contains keys without a primary locale counterpart`,
+      );
+    }
 
-    // Verify exact difference between id (566) and es (485):
-    // 83 missing (key baru pasca-M1) dan 2 extra (setting.lang_es, setting.lang_ja) -> 566 - 83 + 2 = 485
-    const idFlattened = flatten(localeData.id);
-    const idSet = new Set(idFlattened);
-    const esSet = new Set(esFlattened);
-    const missingInEs = [...idSet].filter((k) => !esSet.has(k));
-    const extraInEs = [...esSet].filter((k) => !idSet.has(k));
-    assert.equal(
-      missingInEs.length,
-      83,
-      "es.json must be missing exactly 83 keys from id.json",
-    );
-    assert.equal(
-      extraInEs.length,
-      2,
-      "es.json has 2 language setting keys not in id.json",
-    );
+    assert.deepEqual([...es].filter((key) => !ja.has(key) && key !== "setting.lang_es"), []);
+    assert.deepEqual([...ja].filter((key) => !es.has(key) && key !== "arcade.profile.games_available"), []);
   });
 
   test("zero empty or whitespace-only strings across all 4 locales", () => {
@@ -543,11 +519,9 @@ test.describe("F04 Empirical Stress - Zero Em-Dash & File Sanity", () => {
     "src/survival/data/adishaWorldData.js",
     "src/survival/data/worldMapData.js",
     "src/survival/data/roamLocations.js",
-    "dashboard/src/pages/activity.html",
     "dashboard/src/pages/adisha-map.html",
     "dashboard/src/pages/survival-map.html",
     "dashboard/src/pages/world.html",
-    "dashboard/src/components/Activity/activity3dWorld.js",
   ];
 
   for (const relPath of touchedFiles) {
@@ -566,7 +540,6 @@ test.describe("F04 Empirical Stress - Zero Em-Dash & File Sanity", () => {
 
   test("dashboard HTML pages display Adisha in titles and headers", () => {
     const htmlFiles = [
-      "dashboard/src/pages/activity.html",
       "dashboard/src/pages/adisha-map.html",
       "dashboard/src/pages/survival-map.html",
       "dashboard/src/pages/world.html",

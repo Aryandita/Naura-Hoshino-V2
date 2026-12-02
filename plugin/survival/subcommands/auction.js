@@ -324,10 +324,10 @@ async function handleList(interaction) {
     const expiresTimestamp = Math.floor(auc.expiresAt.getTime() / 1000);
     
     desc += `**ID: ${auc.id}** | Penjual: <@${auc.sellerId}>\n`;
-    desc += `📦 Item: **${auc.itemId}** (Jumlah: ${auc.amount})\n`;
-    desc += `💰 Harga Saat Ini: **${price}** ${currencyEmoji}\n`;
+    desc += `${ui.getEmoji("ui_box")} Item: **${auc.itemId}** (Jumlah: ${auc.amount})\n`;
+    desc += `${ui.getEmoji("rpg_moneybag")} Harga Saat Ini: **${price}** ${currencyEmoji}\n`;
     if (auc.buyoutPrice) {
-      desc += `⚡ Beli Instan (Buyout): **${auc.buyoutPrice}** ${currencyEmoji}\n`;
+      desc += `${ui.getEmoji("ai_vip_fast")} Beli Instan (Buyout): **${auc.buyoutPrice}** ${currencyEmoji}\n`;
     }
     desc += `${getEmoji("naura_uptime", "⏳")} Berakhir: <t:${expiresTimestamp}:R>\n\n`;
   }
@@ -439,7 +439,7 @@ async function handleSell(interaction) {
   if (buyout) {
     desc += ` (Beli Instan: **${buyout}** ${currencyEmoji})`;
   }
-  desc += `.\n\n📊 **Rekomendasi Pasar (7 Hari Terakhir):**\n`;
+  desc += `.\n\n${ui.getEmoji("ui_poll")} **Rekomendasi Pasar (7 Hari Terakhir):**\n`;
   desc += `• Kisaran Wajar: **${priceRec.recommendedMin} - ${priceRec.recommendedMax}** ${currencyEmoji}\n`;
   desc += `• Rerata Transaksi: **${priceRec.averagePrice}** ${currencyEmoji} (${priceRec.sampleSize} data transaksi)\n\n`;
   desc += `Lelang ID: **${auctionId}**`;

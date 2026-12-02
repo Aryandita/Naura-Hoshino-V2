@@ -7,6 +7,10 @@ const { Collection } = require("discord.js");
 const { logger } = require("./logger");
 const ui = require("../config/ui");
 const { lavalinkClusterManager } = require("./lavalinkClusterManager");
+const {
+  extractHttpStatusCode,
+  isUpstreamGatewayError,
+} = require("./lavalink/circuitBreaker");
 
 let PoruCtor = null;
 
@@ -147,6 +151,126 @@ class MusicManager {
   }
 
   /**
+   * Pasang pengaman REST (HTML/gateway 502) dan batas reconnect aman pada node Poru.
+   * Mencegah error HTML 502 merusak Response parser serta mencegah throw di dalam setTimeout reconnect.
+   * @param {object} node
+   * @param {object} [poru]
+   */
+  _guardPoruNode(node, poru = this._poru) {
+    if (!node || node._nauraGuarded) return node;
+    node._nauraGuarded = true;
+
+    const nodeName = node.name || node.options?.name || "Unknown";
+
+    if (node.rest && typeof node.rest.get === "function") {
+      const origGet = node.rest.get.bind(node.rest);
+      node.rest.get = async (requestPath, ...restArgs) => {
+        try {
+          const result = await origGet(requestPath, ...restArgs);
+          if (typeof result === "string") {
+            const trimmed = result.trim();
+            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+              try {
+                return JSON.parse(trimmed);
+              } catch (_) {
+                // Bukan JSON valid; lanjut periksa indikasi error HTML/gateway
+              }
+            }
+            if (isUpstreamGatewayError(trimmed) || trimmed.startsWith("<")) {
+              const status = extractHttpStatusCode(trimmed);
+              lavalinkClusterManager.recordNodeError(
+                nodeName,
+                new Error(
+                  `Upstream REST HTTP ${status || "502/HTML"} from node ${nodeName}`,
+                ),
+              );
+              if (/\/loadtracks\b/i.test(String(requestPath || ""))) {
+                return {
+                  loadType: "error",
+                  data: {
+                    message: `Upstream HTTP ${status || "502/Gateway"} from node ${nodeName}`,
+                    severity: "common",
+                    cause: "UPSTREAM_HTTP_GATEWAY",
+                  },
+                };
+              }
+              return null;
+            }
+          }
+          return result;
+        } catch (err) {
+          if (isUpstreamGatewayError(err)) {
+            lavalinkClusterManager.recordNodeError(nodeName, err);
+          }
+          if (/\/loadtracks\b/i.test(String(requestPath || ""))) {
+            return {
+              loadType: "error",
+              data: {
+                message: err?.message || "Lavalink REST request failed",
+                severity: "common",
+                cause: "UPSTREAM_HTTP_GATEWAY",
+              },
+            };
+          }
+          return null;
+        }
+      };
+    }
+
+    if (typeof node.reconnect === "function") {
+      const origReconnect = node.reconnect.bind(node);
+      node.reconnect = async (...reconnectArgs) => {
+        if (node.isDestroyed) return;
+        const maxTries = Number(node.reconnectTries) || 5;
+        const currentAttempt = Number(node.attempt) || 1;
+
+        if (currentAttempt > maxTries) {
+          if (node.reconnectAttempt) {
+            clearTimeout(node.reconnectAttempt);
+            node.reconnectAttempt = null;
+          }
+          lavalinkClusterManager.quarantineNode(
+            nodeName,
+            `Reconnect attempts exceeded (${currentAttempt}/${maxTries})`,
+            600000,
+          );
+          logger.warn(
+            `[Lavalink] Menghentikan loop reconnect node "${nodeName}" setelah ${maxTries} percobaan.`,
+          );
+          return;
+        }
+
+        if (lavalinkClusterManager.isNodeQuarantined(nodeName)) {
+          const peerHealthy =
+            poru?.nodes &&
+            typeof poru.nodes.values === "function" &&
+            [...poru.nodes.values()].some(
+              (peer) =>
+                peer &&
+                peer.name !== nodeName &&
+                Boolean(peer.isConnected ?? peer.connected) &&
+                !lavalinkClusterManager.isNodeQuarantined(peer.name),
+            );
+          if (peerHealthy) {
+            if (node.reconnectAttempt) {
+              clearTimeout(node.reconnectAttempt);
+              node.reconnectAttempt = null;
+            }
+            logger.debug(
+              `[Lavalink] Menunda reconnect node terkarantina "${nodeName}" karena node sehat lain tersedia.`,
+            );
+            return;
+          }
+        }
+
+        return origReconnect(...reconnectArgs);
+      };
+    }
+
+    return node;
+  }
+
+  /**
    * Memperkuat Poru dengan pemilihan node cerdas, multi-node resolve fallback,
    * dan perbaikan bug state isPlaying pada TrackEndEvent (loadFailed).
    * @param {object} poru
@@ -154,6 +278,19 @@ class MusicManager {
   _enhancePoruClusterRouting(poru) {
     if (!poru || poru._nauraEnhanced) return;
     poru._nauraEnhanced = true;
+
+    if (poru.nodes && typeof poru.nodes.values === "function") {
+      for (const existingNode of poru.nodes.values()) {
+        this._guardPoruNode(existingNode, poru);
+      }
+      if (typeof poru.nodes.set === "function") {
+        const origNodesSet = poru.nodes.set.bind(poru.nodes);
+        poru.nodes.set = (key, node) => {
+          this._guardPoruNode(node, poru);
+          return origNodesSet(key, node);
+        };
+      }
+    }
 
     const scoreNode = (node, querySource = "") => {
       if (!node || !Boolean(node.isConnected ?? node.connected)) return 1e9;

@@ -31,7 +31,7 @@ function e(name, fallback) {
 }
 
 function boolIcon(val) {
-  return val ? "✅" : "❌";
+  return val ? ui.getEmoji("ui_check") : ui.getEmoji("ui_cross");
 }
 
 async function getUserSettings(userId) {
@@ -122,7 +122,7 @@ async function viewUserSettings(interaction) {
 async function viewGuildSettings(interaction) {
   if (!interaction.guild) {
     return buildErrorContainerV2({
-      title: `${e("hmph", "❌")} Khusus Server`,
+      title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Khusus Server`,
       description: "Perintah ini hanya bisa dipakai di dalam server.",
       footerText: ui.getFooter("core"),
     });
@@ -130,7 +130,7 @@ async function viewGuildSettings(interaction) {
 
   if (!canManageGuild(interaction.member)) {
     return buildErrorContainerV2({
-      title: `${e("hmph", "❌")} Izin Tidak Cukup`,
+      title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Izin Tidak Cukup`,
       description: "Hanya Administrator atau Pengelola Server yang bisa melihat pengaturan guild.",
       footerText: ui.getFooter("core"),
     });
@@ -176,7 +176,7 @@ async function toggleUserSetting(interaction) {
     const langValue = interaction.options.getString("nilai");
     if (!langValue) {
       return buildErrorContainerV2({
-        title: `${e("hmph", "❌")} Parameter Hilang`,
+        title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Parameter Hilang`,
         description: lang === "id" ? "Pilih bahasa: id, en, atau default." : "Choose language: id, en, or default.",
         footerText: ui.getFooter("core"),
       });
@@ -186,7 +186,7 @@ async function toggleUserSetting(interaction) {
     const newLang = langValue === "default" ? "server default" : langValue === "id" ? "Indonesia" : langValue === "ja" ? "日本語" : langValue === "es" ? "Español" : "English";
     return buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
-      title: `${e("cheers", "✅")} ${lang === "id" ? "Berhasil" : "Done"}`,
+      title: `${e("cheers", `${ui.getEmoji("check") || "✅"}`)} ${lang === "id" ? "Berhasil" : "Done"}`,
       description: lang === "id" 
         ? `Bahasa diubah ke **${newLang}**.`
         : `Language changed to **${newLang}**.`,
@@ -196,7 +196,7 @@ async function toggleUserSetting(interaction) {
 
   if (!USER_SETTING_KEYS.includes(key)) {
     return buildErrorContainerV2({
-      title: `${e("hmph", "❌")} Fitur Tidak Dikenal`,
+      title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Fitur Tidak Dikenal`,
       description: lang === "id"
         ? `Fitur \`${key}\` tidak tersedia untuk pengguna.`
         : `Feature \`${key}\` is not available for users.`,
@@ -221,7 +221,7 @@ async function toggleUserSetting(interaction) {
 
   return buildContainerV2({
     accentColorHex: ui.getColor("success") || "#22c55e",
-    title: `${e("cheers", "✅")} ${lang === "id" ? "Berhasil" : "Done"}`,
+    title: `${e("cheers", `${ui.getEmoji("check") || "✅"}`)} ${lang === "id" ? "Berhasil" : "Done"}`,
     description: `**${name}** ${statusText}.`,
     footerText: ui.getFooter("core"),
   });
@@ -230,7 +230,7 @@ async function toggleUserSetting(interaction) {
 async function toggleGuildSetting(interaction) {
   if (!interaction.guild) {
     return buildErrorContainerV2({
-      title: `${e("hmph", "❌")} Khusus Server`,
+      title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Khusus Server`,
       description: "Pengaturan guild hanya bisa diubah di dalam server.",
       footerText: ui.getFooter("core"),
     });
@@ -238,7 +238,7 @@ async function toggleGuildSetting(interaction) {
 
   if (!canManageGuild(interaction.member)) {
     return buildErrorContainerV2({
-      title: `${e("hmph", "❌")} Izin Tidak Cukup`,
+      title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Izin Tidak Cukup`,
       description: "Hanya Administrator atau Pengelola Server yang bisa mengubah pengaturan guild.",
       footerText: ui.getFooter("core"),
     });
@@ -250,7 +250,7 @@ async function toggleGuildSetting(interaction) {
 
   if (!GUILD_FEATURE_KEYS.includes(key)) {
     return buildErrorContainerV2({
-      title: `${e("hmph", "❌")} Fitur Tidak Dikenal`,
+      title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Fitur Tidak Dikenal`,
       description: lang === "id"
         ? `Fitur \`${key}\` tidak tersedia untuk guild.`
         : `Feature \`${key}\` is not available for guilds.`,
@@ -289,7 +289,7 @@ async function toggleGuildSetting(interaction) {
 
   return buildContainerV2({
     accentColorHex: ui.getColor("success") || "#22c55e",
-    title: `${e("cheers", "✅")} ${lang === "id" ? "Berhasil" : "Done"}`,
+    title: `${e("cheers", `${ui.getEmoji("check") || "✅"}`)} ${lang === "id" ? "Berhasil" : "Done"}`,
     description: `**${name}** ${statusText} untuk server ini.`,
     footerText: ui.getFooter("admin"),
   });
@@ -302,7 +302,7 @@ async function resetSettings(interaction) {
   if (scope === "guild") {
     if (!interaction.guild) {
       return buildErrorContainerV2({
-        title: `${e("hmph", "❌")} Khusus Server`,
+        title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Khusus Server`,
         description: "Reset guild hanya bisa dilakukan di dalam server.",
         footerText: ui.getFooter("core"),
       });
@@ -310,7 +310,7 @@ async function resetSettings(interaction) {
 
     if (!canManageGuild(interaction.member)) {
       return buildErrorContainerV2({
-        title: `${e("hmph", "❌")} Izin Tidak Cukup`,
+        title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Izin Tidak Cukup`,
         description: "Hanya Administrator yang bisa mereset pengaturan guild.",
         footerText: ui.getFooter("core"),
       });
@@ -460,7 +460,7 @@ module.exports = {
     } catch (err) {
       const lang = interaction.localeLang || "id";
       const payload = buildErrorContainerV2({
-        title: `${e("hmph", "❌")} ${lang === "id" ? "Terjadi Kesalahan" : "Something Went Wrong"}`,
+        title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} ${lang === "id" ? "Terjadi Kesalahan" : "Something Went Wrong"}`,
         description: err.message || (lang === "id" ? "Coba lagi nanti." : "Please try again later."),
         footerText: ui.getFooter("core"),
       });

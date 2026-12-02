@@ -71,7 +71,7 @@ module.exports = {
         ...buildErrorContainerV2({
           title: "Musik Sedang Diputar",
           description:
-            "Lavalink sedang memutar musik di server ini. Untuk mencegah gangguan koneksi suara, hentikan pemutaran musik terlebih dahulu sebelum menggunakan fitur suara Naura!",
+            "Naura Audio sedang memutar musik di server ini. Untuk mencegah gangguan koneksi suara, hentikan pemutaran musik terlebih dahulu sebelum menggunakan fitur suara Naura!",
           footerText: ui.getFooter("utility"),
         }),
         flags: MessageFlags.Ephemeral,
@@ -137,7 +137,7 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#F9A8D4",
           authorName: "🎙️ Naura Voice Companion",
-          title: "🌸 Respons Suara Naura",
+          title: `${ui.getEmoji("life_sakura")} Respons Suara Naura`,
           description: `**Kamu:** "${query}"\n\n**Naura:** "${replyText}"`,
           footerText: ui.getFooter("utility"),
         });
@@ -168,7 +168,7 @@ module.exports = {
         const payload = buildContainerV2({
           accentColorHex: "#38BDF8",
           authorName: "🎙️ Cyber Waifu Voice AI",
-          title: "🤖 Mode Cyber Waifu Aktif!",
+          title: `${ui.getEmoji("ai_robot")} Mode Cyber Waifu Aktif!`,
           description: `Naura sekarang mendengarkan obrolan di **${member.voice.channel.name}**!\n\nPanggil nama **Naura** di voice chat untuk mulai berbicara dengannya secara real-time.`,
           footerText: ui.getFooter("utility"),
         });

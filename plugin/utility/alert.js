@@ -35,12 +35,20 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId("sa_add_yt")
           .setLabel("Tambah YouTube")
-          .setEmoji(ui.getEmoji("red_circle") || "🔴")
+          .setEmoji(
+            ui.parseEmoji(
+              ui.getEmoji("youtube") || ui.getEmoji("tier_red_dot") || "🔴",
+            ),
+          )
           .setStyle(ButtonStyle.Danger),
         new ButtonBuilder()
           .setCustomId("sa_add_tt")
           .setLabel("Tambah TikTok")
-          .setEmoji(ui.getEmoji("music_note") || "🎵")
+          .setEmoji(
+            ui.parseEmoji(
+              ui.getEmoji("tiktok") || ui.getEmoji("music_note") || "🎵",
+            ),
+          )
           .setStyle(ButtonStyle.Primary),
       );
 
@@ -63,14 +71,14 @@ module.exports = {
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: "📡 Social Media Alert Dashboard",
+        title: `${ui.getEmoji("mc_ping")} Social Media Alert Dashboard`,
         description:
           "Sistem ini akan mendeteksi video YouTube atau TikTok terbaru secara otomatis dan mengirimkannya langsung ke channel servermu!\n\n**Daftar Notifikasi Aktif:**\n" +
           (alerts.length > 0
             ? alerts
                 .map(
                   (a, i) =>
-                    `**${i + 1}.** ${a.platform === "youtube" ? ui.getEmoji("red_circle") || "🔴" : ui.getEmoji("music_note") || "🎵"} **${a.name}**\n↳ ${ui.getEmoji("round_pushpin") || "📍"} Dikirim ke: <#${a.discordChannelId}>`,
+                    `**${i + 1}.** ${a.platform === "youtube" ? ui.getEmoji("youtube") || ui.getEmoji("tier_red_dot") || "🔴" : ui.getEmoji("tiktok") || ui.getEmoji("music_note") || "🎵"} **${a.name}**\n↳ ${ui.getEmoji("ui_location") || ui.getEmoji("ui_pin") || "📍"} Dikirim ke: <#${a.discordChannelId}>`,
                 )
                 .join("\n\n")
             : "> *Belum ada notifikasi yang ditambahkan di server ini.*"),

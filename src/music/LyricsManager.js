@@ -339,17 +339,17 @@ class LyricsManager {
           new ButtonBuilder()
             .setCustomId("lyrics_live_sync")
             .setLabel("Sinkron Ulang")
-            .setEmoji("🔄")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")) || { name: "🔄" })
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("lyrics_live_full")
             .setLabel("Lirik Lengkap")
-            .setEmoji("📄")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_notes")) || { name: "📄" })
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("lyrics_live_stop")
             .setLabel("Tutup")
-            .setEmoji("⏹️")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("musicStop")) || { name: "⏹️" })
             .setStyle(ButtonStyle.Danger),
         );
 

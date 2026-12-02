@@ -32,7 +32,7 @@ const DEFAULT_POSTS = [
     id: "post_3",
     author: "Naura Hoshino",
     handle: "@naura_hoshino",
-    avatar: "/assets/Naura_Expression/Salute.png",
+    avatar: "/assets/Naura_Expression/Impressed.png",
     content:
       "Selamat untuk server pemenang Clan War minggu ini! Nikmati 2x XP Boost & 2x Stamina Regeneration untuk 24 jam ke depan ya! 🏆",
     likes: 125,

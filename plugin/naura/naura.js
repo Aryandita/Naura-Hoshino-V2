@@ -114,7 +114,7 @@ module.exports = {
           footerCategory: "naura",
           authorName: "Naura Companion",
           title: "Menyiapkan Sesi...",
-          loadingMessage: "Tunggu sebentar yaa, Naura lagi siapin semuanya buat kamu~ ✨",
+          loadingMessage: `Tunggu sebentar yaa, Naura lagi siapin semuanya buat kamu~ ${ui.getEmoji("ai_sparkle")}`,
           footerText: ui.getFooter("naura", "id"),
         });
         replyMsg = await message.reply(loadingPayload);
@@ -172,7 +172,7 @@ module.exports = {
         footerCategory: "naura",
         accentColorHex: "#38BDF8",
         authorName: "Naura Voice Companion",
-        title: isEn ? "🎙️ Duplex Voice Session Active!" : "🎙️ Sesi Suara Duplex Aktif!",
+        title: isEn ? `${ui.getEmoji("ai_voice")} Duplex Voice Session Active!` : `${ui.getEmoji("ai_voice")} Sesi Suara Duplex Aktif!`,
         expression: "happy",
         description: isEn
           ? `Yay! Naura has joined <#${voiceChannel.id}>! Talk in voice or send a message to chat with Naura!`
@@ -299,14 +299,14 @@ module.exports = {
 
       const payload = buildContainerV2({
         authorName: "NAURA LIVING ROOM & CHIBI CYBER-POD",
-        title: `🛋️ Ruang Santai 2.5D: ${targetDisplayName}`,
+        title: `${ui.getEmoji("life_sofa")} Ruang Santai 2.5D: ${targetDisplayName}`,
         description:
-          `Selamat datang di Ruang Santai Isometrik **${targetDisplayName}** bersama Naura! ✨\n\n` +
-          `📊 **Informasi Ruangan:**\n` +
+          `Selamat datang di Ruang Santai Isometrik **${targetDisplayName}** bersama Naura! ${ui.getEmoji("ai_sparkle")}\n\n` +
+          `${ui.getEmoji("ui_poll")} **Informasi Ruangan:**\n` +
           `• Kenyamanan Ruang: \`${room.comfortScore || 180}/1000\`\n` +
           `• Level Kamar: \`Level ${room.level || 1}\`\n` +
           `• Total Kunjungan Suka: \`${room.likesCount || 12} ❤️\`\n\n` +
-          `*Naura siap menemanimu bersantai sambil mendengarkan musik lo-fi dan menikmati hidangan kafe cyberpunk~* 🌸`,
+          `*Naura siap menemanimu bersantai sambil mendengarkan musik lo-fi dan menikmati hidangan kafe cyberpunk~* ${ui.getEmoji("life_sakura")}`,
         mediaUrl: "attachment://naura-livingroom.png",
         footerText: ui.getFooter("naura"),
       });
@@ -361,8 +361,8 @@ module.exports = {
       });
 
       const vipBadge = isPremium
-        ? "✨ **STATUS VIP AKTIF:** Akses Galeri 4K HD Tanpa Batas Terbuka!"
-        : "🔒 **Preview Harian:** Langganan `/premium` untuk membuka seluruh koleksi HD & pose eksklusif Naura!";
+        ? `${ui.getEmoji("ai_sparkle")} **STATUS VIP AKTIF:** Akses Galeri 4K HD Tanpa Batas Terbuka!`
+        : `${ui.getEmoji("mod_lock")} **Preview Harian:** Langganan \`/premium\` untuk membuka seluruh koleksi HD & pose eksklusif Naura!`;
 
       const payload = buildContainerV2({
         accentColorHex: isPremium
@@ -372,7 +372,7 @@ module.exports = {
           ? "NAURA VIP PREMIUM ARTBOOK"
           : "NAURA GALLERY PREVIEW",
         title: `${e("camera", "\uD83D\uDCF8")} Koleksi Foto Naura (${randomImage})`,
-        description: `Ini salah satu foto favorit Naura! Gimana, imut kan? Hihi~ 🌸\n\n${vipBadge}`,
+        description: `Ini salah satu foto favorit Naura! Gimana, imut kan? Hihi~ ${ui.getEmoji("life_sakura")}\n\n${vipBadge}`,
         bannerAttachmentName: randomImage,
         files: [attachment],
         footerText: ui.getFooter("naura"),
@@ -384,14 +384,14 @@ module.exports = {
       const profile = await cacheManager.getUserProfile(user.id);
       const rep = profile?.reputation || 0;
 
-      let affectionLevel = "Sahabat Baru 🌸";
-      if (rep >= 100) affectionLevel = "Sahabat Sejati 💖";
-      else if (rep >= 50) affectionLevel = "Teman Akrab ✨";
-      else if (rep >= 20) affectionLevel = "Teman Baik 😊";
+      let affectionLevel = `Sahabat Baru ${ui.getEmoji("life_sakura")}`;
+      if (rep >= 100) affectionLevel = `Sahabat Sejati ${ui.getEmoji("ui_heart")}`;
+      else if (rep >= 50) affectionLevel = `Teman Akrab ${ui.getEmoji("ai_sparkle")}`;
+      else if (rep >= 20) affectionLevel = `Teman Baik ${ui.getEmoji("naura_happy")}`;
 
       const greetings = [
-        `Hai **${authorDisplayName}**! Senang banget bisa ketemu kamu hari ini! Kamu sudah minum air putih belum? Jangan lupa istirahat yaa~ ✨`,
-        `Halo **${authorDisplayName}**! Hari ini mau ngobrol apa sama Naura? Naura selalu siap mendengarkan ceritamu! 🌸`,
+        `Hai **${authorDisplayName}**! Senang banget bisa ketemu kamu hari ini! Kamu sudah minum air putih belum? Jangan lupa istirahat yaa~ ${ui.getEmoji("ai_sparkle")}`,
+        `Halo **${authorDisplayName}**! Hari ini mau ngobrol apa sama Naura? Naura selalu siap mendengarkan ceritamu! ${ui.getEmoji("life_sakura")}`,
         `Wah, **${authorDisplayName}** datang! Naura lagi dengerin lagu lo-fi nih, mau dengerin bareng? 🎧`,
       ];
       const randomGreeting =
@@ -400,17 +400,17 @@ module.exports = {
       const rowTalk = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("naura_talk_coffee")
-          .setEmoji("☕")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("life_cafe")) || { name: "☕" })
           .setLabel("Suguhi Kopi (+Affection)")
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId("naura_talk_curhat")
-          .setEmoji("💭")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("npc_talk")) || { name: "💭" })
           .setLabel("Ajak Curhat")
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("naura_talk_sing")
-          .setEmoji("🎵")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("music_play")) || { name: "🎵" })
           .setLabel("Minta Dinyanyikan")
           .setStyle(ButtonStyle.Secondary),
       );
@@ -418,10 +418,10 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "NAURA LIVING COMPANION",
-        title: `💬 Ngobrol Bersama Naura`,
+        title: `${ui.getEmoji("npc_talk")} Ngobrol Bersama Naura`,
         description:
           `${randomGreeting}\n\n` +
-          `💖 **Status Hubungan:**\n` +
+          `${ui.getEmoji("ui_heart")} **Status Hubungan:**\n` +
           `• Tingkat Kedekatan: **${affectionLevel}**\n` +
           `• Poin Reputasi & Afeksi: \`${rep} Poin\`\n\n` +
           `Pilih salah satu interaksi di bawah untuk mempererat pertemananmu dengan Naura!`,
@@ -450,8 +450,8 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
-              title: "☕ Secangkir Kopi Kosmik Disuguhkan!",
-              description: `Wah, makasih banyak yaa, **${authorDisplayName}**! Kopinya harum banget dan bikin Naura makin bersemangat menemanimu seharian! ✨\n\n💖 **Poin Afeksi:** \`+5 Poin\` (Total: \`${newRep} Poin\`)`,
+              title: `${ui.getEmoji("life_cafe")} Secangkir Kopi Kosmik Disuguhkan!`,
+              description: `Wah, makasih banyak yaa, **${authorDisplayName}**! Kopinya harum banget dan bikin Naura makin bersemangat menemanimu seharian! ${ui.getEmoji("ai_sparkle")}\n\n${ui.getEmoji("ui_heart")} **Poin Afeksi:** \`+5 Poin\` (Total: \`${newRep} Poin\`)`,
               expression: "happy",
               footerText: ui.getFooter("naura"),
             }),
@@ -460,16 +460,16 @@ module.exports = {
 
         if (i.customId === "naura_talk_curhat") {
           const advices = [
-            `Apapun yang sedang kamu hadapi sekarang, ingat ya **${authorDisplayName}**... kamu sudah berusaha dengan sangat baik hari ini! Naura selalu ada di sini untuk mendukungmu! 🌸`,
-            `Terkadang istirahat sebentar itu bukan berarti menyerah, lho. Tarik napas dalam-dalam, nikmati secangkir teh hangat, lalu melangkah lagi perlahan yaa~ ✨`,
-            `Jangan terlalu membebani dirimu ya, **${authorDisplayName}**. Kalau lelah, bersandarlah sejenak. Kamu berharga banget! 💖`,
+            `Apapun yang sedang kamu hadapi sekarang, ingat ya **${authorDisplayName}**... kamu sudah berusaha dengan sangat baik hari ini! Naura selalu ada di sini untuk mendukungmu! ${ui.getEmoji("life_sakura")}`,
+            `Terkadang istirahat sebentar itu bukan berarti menyerah, lho. Tarik napas dalam-dalam, nikmati secangkir teh hangat, lalu melangkah lagi perlahan yaa~ ${ui.getEmoji("ai_sparkle")}`,
+            `Jangan terlalu membebani dirimu ya, **${authorDisplayName}**. Kalau lelah, bersandarlah sejenak. Kamu berharga banget! ${ui.getEmoji("ui_heart")}`,
           ];
           const adv = advices[Math.floor(Math.random() * advices.length)];
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
               title: "💭 Sesi Curhat Hangat Bersama Naura",
-              description: `${adv}\n\n*Naura siap mendengarkan kapan saja kamu butuh teman bicara~* 🌸`,
+              description: `${adv}\n\n*Naura siap mendengarkan kapan saja kamu butuh teman bicara~* ${ui.getEmoji("life_sakura")}`,
               expression: "shy",
               footerText: ui.getFooter("naura"),
             }),
@@ -480,8 +480,8 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("accent_purple") || "#C084FC",
-              title: "🎵 Senandung Melodi Naura",
-              description: `*~ La la la... Di bawah langit berbintang kosmik, kita melangkah bersama menyongsong hari esok yang cerah ~* 🌸✨\n\nSemoga senandung kecil dari Naura ini bisa menghibur harimu ya, **${authorDisplayName}**!`,
+              title: `${ui.getEmoji("naura_chirping")} Senandung Melodi Naura`,
+              description: `*~ La la la... Di bawah langit berbintang kosmik, kita melangkah bersama menyongsong hari esok yang cerah ~* ${ui.getEmoji("life_sakura")}${ui.getEmoji("ai_sparkle")}\n\nSemoga senandung kecil dari Naura ini bisa menghibur harimu ya, **${authorDisplayName}**!`,
               expression: "happy",
               footerText: ui.getFooter("naura"),
             }),
@@ -497,10 +497,10 @@ module.exports = {
               buildContainerV2({
                 accentColorHex: ui.getColor("primary") || "#FFB6C1",
                 authorName: "NAURA LIVING COMPANION",
-                title: "💬 Ngobrol Bersama Naura (Selesai)",
+                title: `${ui.getEmoji("npc_talk")} Ngobrol Bersama Naura (Selesai)`,
                 description:
                   `${randomGreeting}\n\n` +
-                  `💖 **Status Hubungan:**\n` +
+                  `${ui.getEmoji("ui_heart")} **Status Hubungan:**\n` +
                   `• Tingkat Kedekatan: **${affectionLevel}**\n` +
                   `• Poin Reputasi & Afeksi: \`${rep} Poin\`\n\n` +
                   "-# *Sesi interaksi telah berakhir.*",

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,14 +24,13 @@
       }
       @media (max-width: 1100px) {
         .karaoke-layout {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
         }
       }
 
       /* Stage Card */
       .stage-card {
-        background: radial-gradient(circle at 50% 10%, rgba(244, 114, 182, 0.15), transparent 70%),
-                    linear-gradient(180deg, #10162c 0%, #060914 100%);
+        background: var(--bg-layer);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-2xl);
         padding: 28px;
@@ -41,7 +40,7 @@
 
       .lyrics-viewport {
         height: 260px;
-        background: rgba(0, 0, 0, 0.4);
+        background: var(--bg-elevated);
         border: 1px solid var(--border-subtle);
         border-radius: var(--r-xl);
         padding: 24px;
@@ -88,7 +87,7 @@
       /* Audience soundboard buttons */
       .cheer-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
         gap: 10px;
       }
       .btn-cheer {
@@ -201,10 +200,6 @@
               <span class="nav-icon"><i class="fa-solid fa-map"></i></span>
               <span>Survival Map</span>
             </a>
-            <a href="/activity" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gamepad"></i></span>
-              <span>Activity Hub</span>
-            </a>
           </div>
 
           <!-- Configuration -->
@@ -282,10 +277,10 @@
           <div class="karaoke-layout animate-in delay-1">
             <!-- Left: Stage & Lyrics -->
             <div class="stage-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
                 <div>
                   <span class="badge badge-success" style="font-size:10px;">SEDANG BERLANGSUNG</span>
-                  <div style="font-family:var(--font-heading);font-size:18px;font-weight:700;color:#fff;margin-top:4px;" id="currentSongTitle">
+                  <div style="font-family:var(--font-heading);font-size:18px;font-weight:700;color:var(--text-primary);margin-top:4px;" id="currentSongTitle">
                     Sparkle (スパークル) - RADWIMPS
                   </div>
                 </div>
@@ -306,8 +301,8 @@
                 <div style="display:flex;align-items:center;gap:10px;">
                   <span style="font-size:20px;">🎤</span>
                   <div>
-                    <div style="font-size:12px;font-weight:700;color:#fff;">Akurasi Nada (Pitch Match)</div>
-                    <div style="font-size:11px;color:#34d399;" id="pitchAccuracyText">Sempurna! Combo x14</div>
+                    <div style="font-size:12px;font-weight:700;color:var(--text-primary);">Akurasi Nada (Pitch Match)</div>
+                    <div style="font-size:11px;color:var(--accent-green);" id="pitchAccuracyText">Sempurna! Combo x14</div>
                   </div>
                 </div>
                 <div style="font-family:var(--font-heading);font-size:22px;font-weight:700;color:var(--accent-amber);" id="scoreDisplay">
@@ -331,20 +326,20 @@
 
             <!-- Right: Song Selection List -->
             <div class="card card-p animate-in delay-2">
-              <div style="font-family:var(--font-heading);font-size:16px;font-weight:700;color:#fff;margin-bottom:14px;">
+              <div style="font-family:var(--font-heading);font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:14px;">
                 Pilihan Lagu Karaoke
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <div style="background:rgba(244,114,182,0.1);border:1px solid var(--border-primary);padding:12px;border-radius:10px;cursor:pointer;">
-                  <div style="font-size:13px;font-weight:600;color:#fff;">Sparkle - RADWIMPS</div>
+                <div style="background:var(--primary-dim);border:1px solid var(--border-primary);padding:12px;border-radius:10px;cursor:pointer;">
+                  <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Sparkle - RADWIMPS</div>
                   <div style="font-size:11px;color:var(--primary);">Kimi no Na wa OST · Sedang Diputar</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border-subtle);padding:12px;border-radius:10px;cursor:pointer;">
-                  <div style="font-size:13px;font-weight:600;color:#fff;">Idol (アイドル) - YOASOBI</div>
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);padding:12px;border-radius:10px;cursor:pointer;">
+                  <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Idol (アイドル) - YOASOBI</div>
                   <div style="font-size:11px;color:var(--text-muted);">Oshi no Ko OST · BPM: 166</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border-subtle);padding:12px;border-radius:10px;cursor:pointer;">
-                  <div style="font-size:13px;font-weight:600;color:#fff;">Lemon - Kenshi Yonezu</div>
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);padding:12px;border-radius:10px;cursor:pointer;">
+                  <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Lemon - Kenshi Yonezu</div>
                   <div style="font-size:11px;color:var(--text-muted);">Unnatural OST · BPM: 87</div>
                 </div>
               </div>
@@ -364,7 +359,6 @@
       </div>
     </nav>
 
-    <script src="/src/js/sharedNav.js"></script>
     <script>
       let audioCtx = null;
       function playSynthTone(freq, duration = 0.1) {

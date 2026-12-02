@@ -27,7 +27,7 @@ try {
   TactileTiltModule = require("./proposed_tactileTilt");
 }
 
-const { calculateTilt, lerp, MAX_TILT_DEG, LERP_FACTOR } = TactileTiltModule;
+const { calculateTilt, lerp, LERP_FACTOR } = TactileTiltModule;
 
 function findRepoRoot(startDir) {
   let curr = startDir;
@@ -40,8 +40,14 @@ function findRepoRoot(startDir) {
 
 const ROOT_DIR = findRepoRoot(__dirname);
 const COMPONENTS_CSS = path.join(ROOT_DIR, "dashboard/src/css/components.css");
-const NAURA_CARD_JS = path.join(ROOT_DIR, "dashboard/src/components/naura-card.js");
-const NAURA_STAT_CARD_JS = path.join(ROOT_DIR, "dashboard/src/components/naura-stat-card.js");
+const NAURA_CARD_JS = path.join(
+  ROOT_DIR,
+  "dashboard/src/components/naura-card.js",
+);
+const NAURA_STAT_CARD_JS = path.join(
+  ROOT_DIR,
+  "dashboard/src/components/naura-stat-card.js",
+);
 
 // -- Pillar Route Definition SSOT ----------------------------------------------
 const PILLAR_ROUTES = {
@@ -63,7 +69,6 @@ const PILLAR_ROUTES = {
     "/clan",
     "/war-room",
     "/marketplace",
-    "/activity",
   ],
   kontrol: [
     "/",
@@ -89,7 +94,11 @@ const PILLAR_ROUTES = {
  */
 function detectPillarFromRoute(pathname) {
   if (!pathname) return "kontrol";
-  const normalized = pathname.toLowerCase().replace(/\/index\.html$/, "").replace(/\.html$/, "") || "/";
+  const normalized =
+    pathname
+      .toLowerCase()
+      .replace(/\/index\.html$/, "")
+      .replace(/\.html$/, "") || "/";
 
   for (const route of PILLAR_ROUTES.ekskul) {
     if (normalized === route || normalized.startsWith(route + "/")) {
@@ -115,7 +124,10 @@ function detectPillarFromRoute(pathname) {
 function resolveActivePillar(searchParamsString, pathname, savedLocalStorage) {
   const params = new URLSearchParams(searchParamsString || "");
   const urlPillar = params.get("pillar");
-  if (urlPillar && ["ekskul", "adisha", "kontrol"].includes(urlPillar.toLowerCase())) {
+  if (
+    urlPillar &&
+    ["ekskul", "adisha", "kontrol"].includes(urlPillar.toLowerCase())
+  ) {
     return urlPillar.toLowerCase();
   }
 
@@ -124,7 +136,10 @@ function resolveActivePillar(searchParamsString, pathname, savedLocalStorage) {
     return detected;
   }
 
-  if (savedLocalStorage && ["ekskul", "adisha", "kontrol"].includes(savedLocalStorage.toLowerCase())) {
+  if (
+    savedLocalStorage &&
+    ["ekskul", "adisha", "kontrol"].includes(savedLocalStorage.toLowerCase())
+  ) {
     return savedLocalStorage.toLowerCase();
   }
 
@@ -137,12 +152,12 @@ describe("Milestone M2: Route Pillar Detection & Resolution", () => {
       assert.equal(
         detectPillarFromRoute(route),
         "ekskul",
-        `Route ${route} must map to pillar 'ekskul'`
+        `Route ${route} must map to pillar 'ekskul'`,
       );
       assert.equal(
         detectPillarFromRoute(`${route}.html`),
         "ekskul",
-        `Route ${route}.html must map to pillar 'ekskul'`
+        `Route ${route}.html must map to pillar 'ekskul'`,
       );
     }
   });
@@ -152,12 +167,12 @@ describe("Milestone M2: Route Pillar Detection & Resolution", () => {
       assert.equal(
         detectPillarFromRoute(route),
         "adisha",
-        `Route ${route} must map to pillar 'adisha'`
+        `Route ${route} must map to pillar 'adisha'`,
       );
       assert.equal(
         detectPillarFromRoute(`${route}.html`),
         "adisha",
-        `Route ${route}.html must map to pillar 'adisha'`
+        `Route ${route}.html must map to pillar 'adisha'`,
       );
     }
   });
@@ -167,7 +182,7 @@ describe("Milestone M2: Route Pillar Detection & Resolution", () => {
       assert.equal(
         detectPillarFromRoute(route),
         "kontrol",
-        `Route ${route} must map to pillar 'kontrol'`
+        `Route ${route} must map to pillar 'kontrol'`,
       );
     }
   });
@@ -210,26 +225,26 @@ describe("Milestone M2: Dynamic Navigation Menu Filtering Logic", () => {
 
     function filterMenu(items, activePillar) {
       return items.filter(
-        (item) => item.pillar === activePillar || item.pillar === "all"
+        (item) => item.pillar === activePillar || item.pillar === "all",
       );
     }
 
     const filteredEkskul = filterMenu(mockMenuItems, "ekskul");
     assert.deepEqual(
       filteredEkskul.map((i) => i.id),
-      ["item-profile", "item-achievements", "item-docs"]
+      ["item-profile", "item-achievements", "item-docs"],
     );
 
     const filteredAdisha = filterMenu(mockMenuItems, "adisha");
     assert.deepEqual(
       filteredAdisha.map((i) => i.id),
-      ["item-world", "item-inventory", "item-docs"]
+      ["item-world", "item-inventory", "item-docs"],
     );
 
     const filteredKontrol = filterMenu(mockMenuItems, "kontrol");
     assert.deepEqual(
       filteredKontrol.map((i) => i.id),
-      ["item-status", "item-music", "item-docs"]
+      ["item-status", "item-music", "item-docs"],
     );
   });
 
@@ -238,12 +253,24 @@ describe("Milestone M2: Dynamic Navigation Menu Filtering Logic", () => {
       PILLAR_ROUTES.ekskul.length +
       PILLAR_ROUTES.adisha.length +
       PILLAR_ROUTES.kontrol.length;
-    assert.ok(totalPagesCount >= 30, "Total dashboard pages must be 30 or greater");
+    assert.ok(
+      totalPagesCount >= 30,
+      "Total dashboard pages must be 30 or greater",
+    );
 
     // Each active pillar presents at most 15 items
-    assert.ok(PILLAR_ROUTES.ekskul.length <= 12, "Ekskul pillar must be compact (<= 12 items)");
-    assert.ok(PILLAR_ROUTES.adisha.length <= 12, "Adisha pillar must be compact (<= 12 items)");
-    assert.ok(PILLAR_ROUTES.kontrol.length <= 15, "Kontrol pillar must be compact (<= 15 items)");
+    assert.ok(
+      PILLAR_ROUTES.ekskul.length <= 12,
+      "Ekskul pillar must be compact (<= 12 items)",
+    );
+    assert.ok(
+      PILLAR_ROUTES.adisha.length <= 12,
+      "Adisha pillar must be compact (<= 12 items)",
+    );
+    assert.ok(
+      PILLAR_ROUTES.kontrol.length <= 15,
+      "Kontrol pillar must be compact (<= 15 items)",
+    );
   });
 });
 
@@ -268,7 +295,7 @@ describe("Milestone M2: Micro-Tilt 3D Perspective Math & Clamping Engine", () =>
 
   it("TC-M2.11: Hard clamp check: Top-Left cursor strictly clamps to max 3.5 degrees", () => {
     const topLeftX = dummyRect.left; // 100
-    const topLeftY = dummyRect.top;  // 100
+    const topLeftY = dummyRect.top; // 100
 
     const tilt = calculateTilt(topLeftX, topLeftY, dummyRect);
     assert.equal(tilt.rotX, 3.5);
@@ -276,7 +303,7 @@ describe("Milestone M2: Micro-Tilt 3D Perspective Math & Clamping Engine", () =>
   });
 
   it("TC-M2.12: Hard clamp check: Bottom-Right cursor strictly clamps to max 3.5 degrees", () => {
-    const bottomRightX = dummyRect.left + dummyRect.width;  // 300
+    const bottomRightX = dummyRect.left + dummyRect.width; // 300
     const bottomRightY = dummyRect.top + dummyRect.height; // 200
 
     const tilt = calculateTilt(bottomRightX, bottomRightY, dummyRect);
@@ -311,7 +338,10 @@ describe("Milestone M2: Micro-Tilt 3D Perspective Math & Clamping Engine", () =>
     for (let i = 2; i < 20; i++) {
       current = lerp(current, target, LERP_FACTOR);
     }
-    assert.ok(Math.abs(target - current) < 0.15, "Lerp must smoothly converge towards target");
+    assert.ok(
+      Math.abs(target - current) < 0.15,
+      "Lerp must smoothly converge towards target",
+    );
   });
 
   it("TC-M2.15: Specular relative coordinates are calculated accurately", () => {
@@ -324,15 +354,27 @@ describe("Milestone M2: Micro-Tilt 3D Perspective Math & Clamping Engine", () =>
 describe("Milestone M2: Anti-Slop Layered Matte Surfaces Inspection (Static)", () => {
   it("TC-M2.16: Validates anti-slop check logic: flags backdrop-filter when present and passes when stripped", () => {
     const sampleDirtyCss = ".card-stellar { backdrop-filter: var(--blur-md); }";
-    const sampleCleanCss = ".card-stellar { background: var(--bg-layer, #12151f); box-shadow: 0 8px 24px rgba(6,8,16,0.35); }";
+    const sampleCleanCss =
+      ".card-stellar { background: var(--bg-layer, #12151f); box-shadow: 0 8px 24px rgba(6,8,16,0.35); }";
 
     function checkCleanMatte(cssContent, selector) {
-      const regex = new RegExp(`\\${selector}\\s*\\{[^}]*backdrop-filter:[^}]*\\}`, "s");
+      const regex = new RegExp(
+        `\\${selector}\\s*\\{[^}]*backdrop-filter:[^}]*\\}`,
+        "s",
+      );
       return !regex.test(cssContent);
     }
 
-    assert.equal(checkCleanMatte(sampleDirtyCss, ".card-stellar"), false, "Must detect backdrop-filter violation");
-    assert.equal(checkCleanMatte(sampleCleanCss, ".card-stellar"), true, "Must pass clean matte surface");
+    assert.equal(
+      checkCleanMatte(sampleDirtyCss, ".card-stellar"),
+      false,
+      "Must detect backdrop-filter violation",
+    );
+    assert.equal(
+      checkCleanMatte(sampleCleanCss, ".card-stellar"),
+      true,
+      "Must pass clean matte surface",
+    );
   });
 
   it("TC-M2.17: Anti-slop status check for components.css, naura-card.js, and naura-stat-card.js", (t) => {
@@ -340,18 +382,42 @@ describe("Milestone M2: Anti-Slop Layered Matte Surfaces Inspection (Static)", (
     const nauraCardContent = fs.readFileSync(NAURA_CARD_JS, "utf8");
     const nauraStatCardContent = fs.readFileSync(NAURA_STAT_CARD_JS, "utf8");
 
-    const hasBackdropCardStellar = /\.card-stellar\s*\{[^}]*backdrop-filter:/s.test(componentsContent);
-    const hasBackdropStatCardStellar = /\.stat-card-stellar\s*\{[^}]*backdrop-filter:/s.test(componentsContent);
-    const hasBackdropNauraCard = /\.card\s*\{[^}]*backdrop-filter:/s.test(nauraCardContent);
-    const hasBackdropNauraStatCard = /\.stat-card\s*\{[^}]*backdrop-filter:/s.test(nauraStatCardContent);
+    const hasBackdropCardStellar =
+      /\.card-stellar\s*\{[^}]*backdrop-filter:/s.test(componentsContent);
+    const hasBackdropStatCardStellar =
+      /\.stat-card-stellar\s*\{[^}]*backdrop-filter:/s.test(componentsContent);
+    const hasBackdropNauraCard = /\.card\s*\{[^}]*backdrop-filter:/s.test(
+      nauraCardContent,
+    );
+    const hasBackdropNauraStatCard =
+      /\.stat-card\s*\{[^}]*backdrop-filter:/s.test(nauraStatCardContent);
 
-    if (hasBackdropCardStellar || hasBackdropStatCardStellar || hasBackdropNauraCard || hasBackdropNauraStatCard) {
-      t.diagnostic("Pre-implementation baseline: backdrop-filter detected on cards. Worker M2 must strip backdrop-filter and enforce matte surfaces.");
+    if (
+      hasBackdropCardStellar ||
+      hasBackdropStatCardStellar ||
+      hasBackdropNauraCard ||
+      hasBackdropNauraStatCard
+    ) {
+      t.diagnostic(
+        "Pre-implementation baseline: backdrop-filter detected on cards. Worker M2 must strip backdrop-filter and enforce matte surfaces.",
+      );
     } else {
-      assert.ok(!hasBackdropCardStellar, ".card-stellar must not contain backdrop-filter");
-      assert.ok(!hasBackdropStatCardStellar, ".stat-card-stellar must not contain backdrop-filter");
-      assert.ok(!hasBackdropNauraCard, "naura-card must not contain backdrop-filter");
-      assert.ok(!hasBackdropNauraStatCard, "naura-stat-card must not contain backdrop-filter");
+      assert.ok(
+        !hasBackdropCardStellar,
+        ".card-stellar must not contain backdrop-filter",
+      );
+      assert.ok(
+        !hasBackdropStatCardStellar,
+        ".stat-card-stellar must not contain backdrop-filter",
+      );
+      assert.ok(
+        !hasBackdropNauraCard,
+        "naura-card must not contain backdrop-filter",
+      );
+      assert.ok(
+        !hasBackdropNauraStatCard,
+        "naura-stat-card must not contain backdrop-filter",
+      );
     }
   });
 });
@@ -359,7 +425,10 @@ describe("Milestone M2: Anti-Slop Layered Matte Surfaces Inspection (Static)", (
 describe("Milestone M2: Codebase Hygiene & Zero Em-Dash Gate", () => {
   it("TC-M2.18: Repository contains zero em-dash (\\u2014) characters", () => {
     const checkScript = path.join(ROOT_DIR, "scripts/check-em-dash.js");
-    const output = execSync(`node "${checkScript}"`, { cwd: ROOT_DIR, encoding: "utf8" });
+    const output = execSync(`node "${checkScript}"`, {
+      cwd: ROOT_DIR,
+      encoding: "utf8",
+    });
     assert.match(output, /Bersih\. Tidak ada em dash di seluruh repo\./);
   });
 });

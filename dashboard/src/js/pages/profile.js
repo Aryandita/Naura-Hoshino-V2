@@ -18,24 +18,65 @@ class ProfilePage {
     this.splitNavObserver.observe(document.documentElement);
     window.addEventListener("load", this.onLoad, { once: true });
     setTimeout(this.onLoad, 1200);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", this.onLoad, {
+        once: true,
+      });
+    } else {
+      this.onLoad();
+    }
   }
 
   onLoad() {
+    if (this._loaded) return;
+    this._loaded = true;
     this.fetchProfileData();
     this.setupTabs();
     this.setupEventListeners();
   }
 
   fetchProfileData() {
-    fetch("/api/profile/me")
-      .then((r) => r.json())
+    fetch("/api/profile", { credentials: "same-origin" })
+      .then((r) => {
+        if (r.status === 401) {
+          const tbody = document.getElementById("inventoryTable");
+          if (tbody) {
+            tbody.innerHTML =
+              '<tr><td colspan="8" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Masuk dengan Discord untuk melihat profil dan inventaris pribadimu.</td></tr>';
+          }
+          const summary = document.getElementById("invSummary");
+          if (summary) summary.textContent = "Login diperlukan";
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
       .then((data) => {
-        if (data.profile) this.updateProfileHeader(data.profile);
+        if (!data) return;
+        const isPreviewDemo =
+          data.identity?.userId === "889912345678901234" || data.isGuest;
+        if (data.identity && data.leveling) {
+          const level = data.leveling.rpgLevel || 1;
+          this.updateProfileHeader({
+            ...data.identity,
+            level,
+            xp: data.leveling.rpgXp ?? 0,
+            totalXp: data.leveling.chatXp ?? data.leveling.rpgXp ?? 0,
+            daysActive: data.survival?.inGameDay ?? 0,
+            badges: [
+              {
+                type: isPreviewDemo ? "warning" : "primary",
+                label: isPreviewDemo ? "Pratinjau Tamu" : "Petualang Aktif",
+              },
+              { type: "info", label: `Level ${level}` },
+            ],
+          });
+        }
         if (data.vitals) this.updateVitals(data.vitals);
-        if (data.currencies) this.updateCurrencies(data.currencies);
-        if (data.inventory) this.updateInventory(data.inventory);
-        if (data.achievements) this.updateAchievements(data.achievements);
-        if (data.stats) this.updateStats(data.stats);
+        if (data.economy) this.updateCurrencies(data.economy);
+        if (Array.isArray(data.inventory)) this.updateInventory(data.inventory);
+        if (Array.isArray(data.achievements?.list)) {
+          this.updateAchievements(data.achievements.list);
+        }
         if (data.history) this.updateHistory(data.history);
         if (data.skills) this.updateSkills(data.skills);
         if (data.clan) this.updateClan(data.clan);
@@ -52,7 +93,7 @@ class ProfilePage {
       profile.avatar || "/assets/core/avatar.png";
     document.getElementById("profileLevel").textContent = profile.level || 1;
     document.getElementById("profileXp").textContent =
-      `${profile.xp || 0} / ${profile.xpMax || 100} XP`;
+      `${(profile.xp ?? 0).toLocaleString("id-ID")} XP`;
     document.getElementById("profileTotalXp").textContent = (
       profile.totalXp || 0
     ).toLocaleString();
@@ -94,29 +135,40 @@ class ProfilePage {
 
   updateCurrencies(curr) {
     document.getElementById("profileNC").textContent = (
-      curr.nc || 0
-    ).toLocaleString();
+      curr.wallet ?? 0
+    ).toLocaleString("id-ID");
     document.getElementById("profileBank").textContent = (
-      curr.bank || 0
-    ).toLocaleString();
-    document.getElementById("profileVP").textContent = (
-      curr.vp || 0
-    ).toLocaleString();
-    document.getElementById("profileBP").textContent = (
-      curr.bp || 0
-    ).toLocaleString();
+      curr.bank ?? 0
+    ).toLocaleString("id-ID");
+    const scEl = document.getElementById("profileVP");
+    if (scEl) {
+      scEl.textContent = (
+        curr.sukamajuCoins ??
+        curr.starFragments ??
+        0
+      ).toLocaleString("id-ID");
+    }
+    const vbEl = document.getElementById("profileBP");
+    if (vbEl) {
+      vbEl.textContent = (
+        curr.scholarshipVouchers ??
+        curr.coupons ??
+        0
+      ).toLocaleString("id-ID");
+    }
   }
 
   updateInventory(items) {
     const tbody = document.getElementById("inventoryTable");
     if (!tbody) return;
+    this.inventoryItems = Array.isArray(items) ? items : [];
 
     const filter = document.getElementById("invFilter")?.value || "all";
     const search =
       document.getElementById("invSearch")?.value?.toLowerCase() || "";
     const sort = document.getElementById("invSort")?.value || "name";
 
-    let filtered = (items || []).filter((item) => {
+    const filtered = this.inventoryItems.filter((item) => {
       if (filter !== "all" && item.type !== filter) return false;
       if (search && !item.name?.toLowerCase().includes(search)) return false;
       return true;
@@ -149,16 +201,15 @@ class ProfilePage {
       .map(
         (item) => `
       <tr style="transition:background var(--duration-fast) var(--ease-out);">
-        <td><div style="width:44px; height:44px; border-radius:var(--radius-md); background:var(--bg-deep); border:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">${item.icon || "📦"}</div></td>
+        <td><div style="width:44px; height:44px; border-radius:var(--radius-md); background:var(--bg-deep); border:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">${this.escapeHtml(item.icon || "📦")}</div></td>
         <td style="font-weight:600; color:var(--ink); font-size:var(--text-sm);">${this.escapeHtml(item.name)}</td>
-        <td style="font-size:var(--text-xs); color:var(--text-muted);">${item.type}</td>
-        <td><span class="badge badge-${this.getRarityClass(item.rarity)}" style="font-size:var(--text-xs);">${item.rarityName || "Common"}</span></td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${item.quantity}</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${(item.value || 0).toLocaleString()} NC</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--color-warning);">${((item.value || 0) * (item.quantity || 1)).toLocaleString()} NC</td>
+        <td style="font-size:var(--text-xs); color:var(--text-muted);">${this.escapeHtml(item.type)}</td>
+        <td><span class="badge badge-${this.getRarityClass(item.rarity)}" style="font-size:var(--text-xs);">${this.escapeHtml(item.rarityName || "Common")}</span></td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${Number(item.quantity) || 0}</td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${(item.value || 0).toLocaleString("id-ID")} SC</td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--color-warning);">${((item.value || 0) * (item.quantity || 1)).toLocaleString("id-ID")} SC</td>
         <td>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="use" data-item-id="${item.id}" style="padding:var(--space-1) var(--space-2);" aria-label="Gunakan item"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="info" data-item-id="${item.id}" style="padding:var(--space-1) var(--space-2);" aria-label="Info item"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="info" data-item-id="${this.escapeHtml(item.id)}" style="padding:var(--space-1) var(--space-2);" aria-label="Info item"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
         </td>
       </tr>
     `,
@@ -170,8 +221,7 @@ class ProfilePage {
 
     tbody.querySelectorAll("[data-action]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (btn.dataset.action === "use") this.useItem(btn.dataset.itemId);
-        else this.showItemInfo(btn.dataset.itemId);
+        this.showItemInfo(btn.dataset.itemId);
       });
     });
   }
@@ -188,20 +238,32 @@ class ProfilePage {
     return classes[rarity] || "neutral";
   }
 
-  useItem(itemId) {
-    NauraOS.showToast({
-      title: "Menggunakan Item",
-      message: "Item digunakan",
-      type: "info",
-    });
-  }
-
   showItemInfo(itemId) {
-    NauraOS.showToast({
-      title: "Info Item",
-      message: "Detail item - Coming soon",
-      type: "info",
-    });
+    const items = Array.isArray(this.inventoryItems) ? this.inventoryItems : [];
+    const found = items.find((i) => String(i.id) === String(itemId));
+    if (!found) {
+      NauraOS.showToast({
+        title: "Info Item",
+        message: "Data item tidak ditemukan di inventaris.",
+        type: "warning",
+      });
+      return;
+    }
+
+    if (window.NauraOS && typeof window.NauraOS.showModal === "function") {
+      window.NauraOS.showModal({
+        title: found.name || "Detail Item",
+        content: `
+          <div style="display:flex; flex-direction:column; gap:var(--space-2); font-size:var(--text-sm);">
+            <div><strong>Kategori:</strong> ${this.escapeHtml(found.type || "-")}</div>
+            <div><strong>Kelangkaan:</strong> ${this.escapeHtml(found.rarityName || "Common")}</div>
+            <div><strong>Jumlah:</strong> ${Number(found.quantity || 1)}</div>
+            <div><strong>Nilai Satuan:</strong> ${(Number(found.value) || 0).toLocaleString("id-ID")} SC</div>
+          </div>
+        `,
+        size: "sm",
+      });
+    }
   }
 
   updateAchievements(achievements) {
@@ -230,7 +292,7 @@ class ProfilePage {
             <i class="${ach.icon || "fa-solid fa-trophy"}" aria-hidden="true"></i>
           </div>
           <div style="flex:1; min-width:0;">
-            <div style="font-weight:600; color:${ach.unlocked ? "var(--ink)" : "var(--text-muted)"}; font-size:var(--text-sm);">${this.escapeHtml(ach.name)}</div>
+            <div style="font-weight:600; color:${ach.unlocked ? "var(--ink)" : "var(--text-muted)"}; font-size:var(--text-sm);">${this.escapeHtml(ach.title)}</div>
             <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:2px;">${this.escapeHtml(ach.description)}</div>
             ${
               ach.unlocked
@@ -411,15 +473,9 @@ class ProfilePage {
     document
       .getElementById("profileBtnRefresh")
       ?.addEventListener("click", () => this.fetchProfileData());
-    document
-      .getElementById("profileBtnEdit")
-      ?.addEventListener("click", () =>
-        NauraOS.showToast({
-          title: "Edit Profil",
-          message: "Coming soon",
-          type: "info",
-        }),
-      );
+    document.getElementById("profileBtnEdit")?.addEventListener("click", () => {
+      window.location.href = "/portfolio/me/edit";
+    });
     document
       .getElementById("profileBtnViewPortfolio")
       ?.addEventListener("click", () => (window.location.href = "/portfolio"));
@@ -488,52 +544,67 @@ class ProfilePage {
       });
   }
 
-  claimDaily() {
-    fetch("/api/profile/daily", { method: "POST" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) {
-          NauraOS.showToast({
-            title: "Daily Reward",
-            message: `+${data.amount.toLocaleString()} NC`,
-            type: "success",
-          });
-          this.fetchProfileData();
-        } else {
-          NauraOS.showToast({
-            title: "Gagal",
-            message: data.error,
-            type: "error",
-          });
-        }
+  async claimDaily() {
+    const btn = document.getElementById("profileBtnDaily");
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch("/api/profile/daily", {
+        method: "POST",
+        credentials: "same-origin",
       });
+      const data = await res.json().catch(() => null);
+
+      if (res.status === 401) {
+        NauraOS.showToast({
+          title: "Login Diperlukan",
+          message:
+            "Masuk lewat Discord terlebih dahulu untuk klaim hadiah harian.",
+          type: "warning",
+        });
+        return;
+      }
+
+      if (res.ok && data?.success) {
+        const amount = Number(data.amount || 0).toLocaleString("id-ID");
+        const xpText = data.xp ? ` (+${data.xp} XP)` : "";
+        NauraOS.showToast({
+          title: "Daily Reward",
+          message: `+${amount} ${data.currency || "SC"}${xpText}`,
+          type: "success",
+        });
+        this.fetchProfileData();
+      } else {
+        NauraOS.showToast({
+          title: "Daily Reward",
+          message: data?.error || "Hadiah harian belum dapat diklaim saat ini.",
+          type: res.status === 400 ? "warning" : "error",
+        });
+      }
+    } catch (_err) {
+      NauraOS.showToast({
+        title: "Gagal",
+        message: "Koneksi gagal saat mengklaim hadiah harian.",
+        type: "error",
+      });
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   startWork() {
-    fetch("/api/profile/work", { method: "POST" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) {
-          NauraOS.showToast({
-            title: "Kerja Selesai",
-            message: `+${data.amount.toLocaleString()} NC`,
-            type: "success",
-          });
-          this.fetchProfileData();
-        } else {
-          NauraOS.showToast({
-            title: "Gagal",
-            message: data.error,
-            type: "error",
-          });
-        }
-      });
+    NauraOS.showToast({
+      title: "Kerja (Discord & Peta Adisha)",
+      message:
+        "Gunakan /survival work di Discord atau kunjungi lokasi kerja di Peta Adisha (/world).",
+      type: "info",
+      duration: 5500,
+    });
   }
 
   escapeHtml(text) {
     const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+    div.textContent = text ?? "";
+    return div.innerHTML.replaceAll('"', "&quot;");
   }
 }
 

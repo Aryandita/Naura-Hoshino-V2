@@ -2,13 +2,20 @@
 
 const { Sequelize } = require("sequelize");
 const env = require("./env");
+const {
+  postgresSslOptions,
+  validatePostgresUrl,
+  isSupabasePostgresHost,
+} = require("./postgresTls");
 const { logger } = require("../managers/logger");
 
+const isSupabaseTarget = Boolean(
+  isSupabasePostgresHost(env.DATABASE_URL) ||
+    isSupabasePostgresHost(env.DB_HOST),
+);
+
 const isSupabaseConfig = Boolean(
-  (env.DB_HOST && env.DB_HOST.includes("supabase")) ||
-    (env.DATABASE_URL && env.DATABASE_URL.includes("supabase")) ||
-    env.SUPABASE_URL ||
-    env.SUPABASE_KEY,
+  isSupabaseTarget || env.SUPABASE_URL || env.SUPABASE_KEY,
 );
 
 const poolMetrics = {
@@ -67,26 +74,33 @@ const determineDialect = () => {
 const dialect = determineDialect();
 
 const getDialectOptions = () => {
-  const isSupabase =
-    isSupabaseConfig ||
-    (env.DB_HOST && env.DB_HOST.includes("supabase")) ||
-    (env.DATABASE_URL && env.DATABASE_URL.includes("supabase"));
-
-  const needsSsl = env.DB_SSL || isSupabase;
-
   if (dialect === "postgres") {
+    if (isSupabaseTarget && env.DB_SSL === false) {
+      throw new Error(
+        "Refusing to disable PostgreSQL TLS (DB_SSL=false) for a Supabase database target.",
+      );
+    }
+
+    const needsSsl = isSupabaseTarget
+      ? true
+      : typeof env.DB_SSL === "boolean"
+        ? env.DB_SSL
+        : isSupabaseConfig;
+
+    if (!env.DATABASE_URL && needsSsl) {
+      const discreteHost = String(env.DB_HOST || "").trim();
+      if (!discreteHost || discreteHost.startsWith("/")) {
+        throw new Error(
+          "PostgreSQL DB_HOST must be a valid hostname when TLS is enabled",
+        );
+      }
+    }
+
     return {
       connectTimeout: 120000,
       keepAlive: true,
       statement_timeout: 30000,
-      ...(needsSsl
-        ? {
-            ssl: {
-              require: true,
-              rejectUnauthorized: false,
-            },
-          }
-        : {}),
+      ssl: postgresSslOptions(needsSsl, env.DB_SSL_CA_PATH),
     };
   }
 
@@ -97,7 +111,7 @@ const createSequelizeInstance = () => {
   if (!isExternalDb) {
     return new Sequelize({
       dialect: "sqlite",
-      storage: "./naura_fallback.sqlite",
+      storage: env.ISOLATED_TESTS ? ":memory:" : "./naura_fallback.sqlite",
       logging: false,
     });
   }
@@ -124,6 +138,10 @@ const createSequelizeInstance = () => {
       /ETIMEDOUT/,
     ],
   };
+
+  if (env.DATABASE_URL) {
+    validatePostgresUrl(env.DATABASE_URL, dialect);
+  }
 
   const dialectOptions = getDialectOptions();
 

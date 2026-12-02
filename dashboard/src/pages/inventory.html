@@ -1,11 +1,17 @@
 <!doctype html>
-<html lang="id" data-theme="midnight" data-pillar="dashboard">
+<html lang="id" data-pillar="dashboard">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Tas dan ransel petualang, material crafting dan loadout item." />
+    <meta
+      name="description"
+      content="Tas dan ransel petualang, material crafting dan loadout item."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Tas dan ransel petualang, material crafting dan loadout item." />
+    <meta
+      property="og:description"
+      content="Tas dan ransel petualang, material crafting dan loadout item."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <title>Visual Backpack Inventory | Naura OS</title>
@@ -53,7 +59,7 @@
         display: grid;
         grid-template-columns: repeat(6, 1fr);
         gap: 10px;
-        background: rgba(15, 23, 42, 0.7);
+        background: var(--bg-layer);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-xl);
         padding: 20px;
@@ -93,7 +99,7 @@
         font-family: var(--font-mono);
         font-size: 11px;
         font-weight: 700;
-        background: rgba(0,0,0,0.6);
+        background: rgba(0, 0, 0, 0.6);
         padding: 1px 6px;
         border-radius: 4px;
       }
@@ -119,15 +125,33 @@
     <main class="inv-container" data-user-data-page="true">
       <section class="inv-header">
         <div>
-          <h1 style="margin:0 0 6px; font-size:24px; font-family:var(--font-heading);">🎒 Ransel Penjelajah Naura Wilds</h1>
-          <p style="margin:0; color:var(--text-secondary); font-size:14px;">Atur tata letak barang bawaanmu dengan seret-lepas (Drag & Drop) visual.</p>
+          <h1
+            style="
+              margin: 0 0 6px;
+              font-size: 24px;
+              font-family: var(--font-heading);
+            "
+          >
+            🎒 Ransel Penjelajah Naura Wilds
+          </h1>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 14px">
+            Atur tata letak barang bawaanmu dengan seret-lepas (Drag & Drop)
+            visual.
+          </p>
         </div>
-        <div style="font-family:var(--font-mono); font-size:14px; color:#10B981;">
+        <div
+          style="font-family: var(--font-mono); font-size: 14px; color: var(--accent-green)"
+        >
           Kapasitas: <span id="capacity-text">14 / 30 Slot</span>
         </div>
       </section>
 
-      <section class="inv-layout" data-auth-required="true" data-auth-title="Ransel Petualang" data-auth-message="Barang bawaan dan peralatan ini terhubung dengan akun Discord milikmu. Masuk dulu yuk!">
+      <section
+        class="inv-layout"
+        data-auth-required="true"
+        data-auth-title="Ransel Petualang"
+        data-auth-message="Barang bawaan dan peralatan ini terhubung dengan akun Discord milikmu. Masuk dulu yuk!"
+      >
         <!-- 30-Slot Grid -->
         <div class="backpack-grid" id="backpack-grid">
           <!-- Populated by JS -->
@@ -135,47 +159,120 @@
 
         <!-- Selected Item Detail Drawer -->
         <div class="detail-card" id="detail-card">
-          <div style="text-align:center; padding-bottom:16px; border-bottom:1px solid var(--border-subtle);">
-            <div id="detail-icon" style="font-size:48px; margin-bottom:8px;">🗡️</div>
-            <h3 id="detail-name" style="margin:0; font-family:var(--font-heading);">Pedang Laser Kosmik</h3>
-            <div id="detail-rarity" style="color:#A78BFA; font-size:12px; font-weight:700; text-transform:uppercase; margin-top:4px;">Rare Tier 3</div>
+          <div
+            style="
+              text-align: center;
+              padding-bottom: 16px;
+              border-bottom: 1px solid var(--border-subtle);
+            "
+          >
+            <div id="detail-icon" style="font-size: 48px; margin-bottom: 8px">
+              🗡️
+            </div>
+            <h3
+              id="detail-name"
+              style="margin: 0; font-family: var(--font-heading)"
+            >
+              Pedang Laser Kosmik
+            </h3>
+            <div
+              id="detail-rarity"
+              style="
+                color: var(--accent-violet);
+                font-size: 12px;
+                font-weight: 700;
+                text-transform: uppercase;
+                margin-top: 4px;
+              "
+            >
+              Rare Tier 3
+            </div>
           </div>
-          <div style="margin-top:16px; font-size:13px; color:var(--text-secondary);">
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <div
+            style="
+              margin-top: 16px;
+              font-size: 13px;
+              color: var(--text-secondary);
+            "
+          >
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+              "
+            >
               <span>Tipe:</span>
-              <strong id="detail-type" style="color:var(--text-primary);">Senjata Melee</strong>
+              <strong id="detail-type" style="color: var(--text-primary)"
+                >Senjata Melee</strong
+              >
             </div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+              "
+            >
               <span>Durabilitas:</span>
-              <strong id="detail-durability" style="color:#10B981;">100 / 100</strong>
+              <strong id="detail-durability" style="color: var(--accent-green)"
+                >100 / 100</strong
+              >
             </div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:16px;">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 16px;
+              "
+            >
               <span>Nilai Jual:</span>
-              <strong id="detail-value" style="color:#F59E0B;">3.500 NSF</strong>
+              <strong id="detail-value" style="color: var(--accent-amber)">3.500 SC</strong>
             </div>
-            <p id="detail-desc" style="font-size:13px; line-height:1.5; color:var(--text-muted);">
-              Pedang plasma bertenaga kristal bintang yang menghasilkan tebasan berkecepatan tinggi saat pertempuran dungeon.
+            <p
+              id="detail-desc"
+              style="
+                font-size: 13px;
+                line-height: 1.5;
+                color: var(--text-muted);
+              "
+            >
+              Pedang plasma bertenaga kristal bintang yang menghasilkan tebasan
+              berkecepatan tinggi saat pertempuran dungeon.
             </p>
           </div>
         </div>
       </section>
     </main>
 
-    <script src="/src/js/sharedNav.js"></script>
-    <script src="/js/theme-switcher.js"></script>
-    <script src="/js/pwa-install.js"></script>
     <script>
       let backpackItems = [];
+      const esc = (v) =>
+        typeof window.escapeHtml === "function"
+          ? window.escapeHtml(v)
+          : String(v ?? "");
+      const safeImagePath = (item) => {
+        if (typeof item.image === "string" && /^\/[\w./-]+$/.test(item.image)) {
+          return item.image;
+        }
+        const slug = String(item.id || item.name || "unknown")
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+        return `/items/${slug || "unknown"}.svg`;
+      };
 
       async function loadInventory() {
-        const capacityText = document.getElementById('capacity-text');
+        const capacityText = document.getElementById("capacity-text");
         try {
-          const res = await fetch('/api/inventory');
+          const res = await fetch("/api/inventory");
           const data = await res.json();
           if (data && data.success) {
             backpackItems = data.items || [];
             if (capacityText) {
-              const used = data.capacity ? data.capacity.used : backpackItems.length;
+              const used = data.capacity
+                ? data.capacity.used
+                : backpackItems.length;
               const max = data.capacity ? data.capacity.max : 30;
               capacityText.textContent = `${used} / ${max} Slot`;
             }
@@ -196,25 +293,43 @@
       }
 
       function renderGrid() {
-        const grid = document.getElementById('backpack-grid');
+        const grid = document.getElementById("backpack-grid");
         if (!grid) return;
-        grid.innerHTML = '';
+        grid.innerHTML = "";
         for (let i = 0; i < 30; i++) {
           const item = backpackItems[i] || null;
-          const slot = document.createElement('div');
-          slot.className = 'inv-slot' + (item ? '' : ' empty');
+          const slot = document.createElement("div");
+          slot.className = "inv-slot" + (item ? "" : " empty");
           slot.draggable = Boolean(item);
 
           if (item) {
-            const itemImage = item.image || `/items/${item.id || item.name.toLowerCase().replace(/\s+/g, '_')}.svg`;
-            slot.innerHTML = `
-              <img class="item-icon" src="${itemImage}" alt="${item.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
-              <div class="item-icon-fallback" style="display:none;font-size:26px;">${item.icon || '📦'}</div>
-              ${item.count > 1 ? `<div class="item-count-badge">${item.count}</div>` : ''}
-            `;
-            slot.onclick = () => selectItem(item);
+            const img = document.createElement("img");
+            img.className = "item-icon";
+            img.src = safeImagePath(item);
+            img.alt = String(item.name || "Item");
+            const fallback = document.createElement("div");
+            fallback.className = "item-icon-fallback";
+            fallback.style.display = "none";
+            fallback.style.fontSize = "26px";
+            fallback.textContent = item.icon || "📦";
+            img.addEventListener("error", () => {
+              img.style.display = "none";
+              fallback.style.display = "block";
+            });
+            slot.append(img, fallback);
+            if (item.count > 1) {
+              const badge = document.createElement("div");
+              badge.className = "item-count-badge";
+              badge.textContent = String(item.count);
+              slot.appendChild(badge);
+            }
+            slot.addEventListener("click", () => selectItem(item));
           } else {
-            slot.innerHTML = `<span style="font-size:18px; color:rgba(255,255,255,0.1);">+</span>`;
+            const plus = document.createElement("span");
+            plus.style.fontSize = "18px";
+            plus.style.color = "var(--text-muted)";
+            plus.textContent = "+";
+            slot.appendChild(plus);
           }
 
           grid.appendChild(slot);
@@ -222,30 +337,53 @@
       }
 
       function selectItem(item) {
-        const itemImage = item.image || `/items/${item.id || item.name.toLowerCase().replace(/\s+/g, '_')}.svg`;
-        document.getElementById('detail-icon').innerHTML = `<img src="${itemImage}" alt="${item.name}" style="width:64px;height:64px;object-fit:contain;" onerror="this.outerHTML='${item.icon || '📦'}'" />`;
-        document.getElementById('detail-name').innerText = item.name || 'Item Misterius';
-        document.getElementById('detail-rarity').innerText = item.rarity || 'Common';
-        document.getElementById('detail-type').innerText = item.type || 'Material';
-        document.getElementById('detail-durability').innerText = item.durability || '100 / 100';
-        document.getElementById('detail-value').innerText = item.value || '50 NSF';
-        document.getElementById('detail-desc').innerText = item.desc || 'Barang hasil petualangan di Naura Wilds.';
+        const detailIcon = document.getElementById("detail-icon");
+        if (detailIcon) {
+          const img = document.createElement("img");
+          img.src = safeImagePath(item);
+          img.alt = String(item.name || "Item");
+          img.style.width = "64px";
+          img.style.height = "64px";
+          img.style.objectFit = "contain";
+          img.addEventListener("error", () => {
+            const fb = document.createElement("span");
+            fb.style.fontSize = "48px";
+            fb.textContent = item.icon || "📦";
+            detailIcon.replaceChildren(fb);
+          });
+          detailIcon.replaceChildren(img);
+        }
+        document.getElementById("detail-name").innerText =
+          item.name || "Item Misterius";
+        document.getElementById("detail-rarity").innerText =
+          item.rarity || "Common";
+        document.getElementById("detail-type").innerText =
+          item.type || "Material";
+        document.getElementById("detail-durability").innerText =
+          item.durability || "100 / 100";
+        document.getElementById("detail-value").innerText =
+          item.value || "50 SC";
+        document.getElementById("detail-desc").innerText =
+          item.desc || "Barang hasil petualangan di Naura Wilds.";
       }
 
       function renderEmptyDetails(isGuest) {
-        document.getElementById('detail-icon').innerHTML = '<span style="font-size:48px;">🎒</span>';
-        document.getElementById('detail-name').innerText = isGuest ? 'Ransel Mode Tamu' : 'Ransel Masih Kosong';
-        document.getElementById('detail-rarity').innerText = 'Eksplorasi';
-        document.getElementById('detail-type').innerText = 'Penyimpanan';
-        document.getElementById('detail-durability').innerText = '-';
-        document.getElementById('detail-value').innerText = '0 NSF';
-        document.getElementById('detail-desc').innerText = isGuest
-          ? 'Masuk dengan akun Discord resmi untuk melihat seluruh koleksi item, material, dan senjata milikmu.'
-          : 'Belum ada item di ranselmu. Jelajahi benua Aetheria atau gunakan /survival gathering di Discord untuk mengumpulkan bahan!';
+        document.getElementById("detail-icon").innerHTML =
+          '<span style="font-size:48px;">🎒</span>';
+        document.getElementById("detail-name").innerText = isGuest
+          ? "Ransel Mode Tamu"
+          : "Ransel Masih Kosong";
+        document.getElementById("detail-rarity").innerText = "Eksplorasi";
+        document.getElementById("detail-type").innerText = "Penyimpanan";
+        document.getElementById("detail-durability").innerText = "-";
+        document.getElementById("detail-value").innerText = "0 SC";
+        document.getElementById("detail-desc").innerText = isGuest
+          ? "Masuk dengan akun Discord resmi untuk melihat seluruh koleksi item, material, dan senjata milikmu."
+          : "Belum ada item di ranselmu. Jelajahi benua Aetheria atau gunakan /survival gathering di Discord untuk mengumpulkan bahan!";
       }
 
-      window.addEventListener('DOMContentLoaded', loadInventory);
+      window.addEventListener("DOMContentLoaded", loadInventory);
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

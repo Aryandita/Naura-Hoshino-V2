@@ -76,7 +76,7 @@ module.exports = [
       }
 
       await interaction.reply(
-        "\u23f3 Channel ini akan dihapus dalam 5 detik...",
+        `${ui.getEmoji("naura_uptime")} Channel ini akan dihapus dalam 5 detik...`,
       );
       setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
       return undefined;
@@ -137,7 +137,7 @@ module.exports = [
       }
 
       await interaction.reply({
-        content: "✅ Tiket modmail telah berhasil ditutup.",
+        content: `${ui.getEmoji("ui_check")} Tiket modmail telah berhasil ditutup.`,
         flags: 32768 | 64, // IsComponentsV2 | Ephemeral
       });
       return undefined;

@@ -123,12 +123,12 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#10B981",
         authorName: "NAURA PRIVACY VAULT",
-        title: `${ui.getEmoji("mod_lock") || "🔒"} Catatan Rahasia Tersimpan`,
+        title: `${ui.getEmoji("mod_lock") || `${ui.getEmoji("mod_lock") || "🔒"}`} Catatan Rahasia Tersimpan`,
         description: [
           "Catatanmu telah dienkripsi secara end-to-end menggunakan standar **AES-256-GCM**.",
           "",
           `> 🗝️ **Vault ID:** \`${res.vaultId}\``,
-          `> ${ui.getEmoji("mod_shield") || "🛡️"} **Zero-Knowledge:** Passphrase tidak pernah disimpan. Jika kamu lupa passphrase, catatan tidak dapat dipulihkan.`,
+          `> ${ui.getEmoji("mod_shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} **Zero-Knowledge:** Passphrase tidak pernah disimpan. Jika kamu lupa passphrase, catatan tidak dapat dipulihkan.`,
           "",
           `Gunakan \`/bounty vault_read vault_id:${res.vaultId} passphrase:...\` untuk membuka kembali.`,
         ].join("\n"),
@@ -146,7 +146,7 @@ module.exports = {
 
       if (!res.success) {
         const err = buildErrorContainerV2({
-          title: "❌ Gagal Membuka Brankas",
+          title: `${ui.getEmoji("ui_cross")} Gagal Membuka Brankas`,
           description: res.error,
           footerText: ui.getFooter("utility"),
         });
@@ -156,7 +156,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#06B6D4",
         authorName: "NAURA PRIVACY VAULT",
-        title: "🔓 Isi Catatan Rahasia",
+        title: `${ui.getEmoji("ui_unlock")} Isi Catatan Rahasia`,
         description: [
           `Dekripsi terotentikasi untuk Vault \`${vaultId}\` berhasil:`,
           "",
@@ -182,7 +182,7 @@ module.exports = {
           ? openBounties
               .map(
                 (b) =>
-                  `• **[${b.bountyId}]** \`${b.title}\`\n  > 💰 Imbalan: \`${b.rewardNsf.toLocaleString("id-ID")} SC\` • Status: \`${b.status.toUpperCase()}\``,
+                  `• **[${b.bountyId}]** \`${b.title}\`\n  > ${ui.getEmoji("rpg_moneybag")} Imbalan: \`${b.rewardNsf.toLocaleString("id-ID")} SC\` • Status: \`${b.status.toUpperCase()}\``,
               )
               .join("\n")
           : "*Belum ada sayembara aktif di server ini. Buat dengan `/bounty create`!*";
@@ -190,13 +190,13 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#F59E0B",
         authorName: "NAURA BOUNTY BOARD",
-        title: `📜 Papan Sayembara Komunitas: ${interaction.guild.name}`,
+        title: `${ui.getEmoji("rpg_scroll")} Papan Sayembara Komunitas: ${interaction.guild.name}`,
         description: [
           "Papan tugas dan sayembara komunitas dengan jaminan escrow Star Fragments.",
           "",
           bountyLines,
           "",
-          "-# 💡 *Gunakan `/bounty claim` untuk mengajukan bukti penyelesaian tugas.*",
+          `-# ${ui.getEmoji("ui_idea")} *Gunakan \`/bounty claim\` untuk mengajukan bukti penyelesaian tugas.*`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
       });
@@ -219,7 +219,7 @@ module.exports = {
 
       if (!res.success) {
         const err = buildErrorContainerV2({
-          title: "❌ Gagal Membuat Sayembara",
+          title: `${ui.getEmoji("ui_cross")} Gagal Membuat Sayembara`,
           description: res.error,
           footerText: ui.getFooter("survival"),
         });
@@ -229,13 +229,13 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#22C55E",
         authorName: "NAURA BOUNTY BOARD",
-        title: `${ui.getEmoji("ai_sparkle") || "✨"} Sayembara Komunitas Resmi Dibuka!`,
+        title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Sayembara Komunitas Resmi Dibuka!`,
         description: [
           `Sayembara baru **"${title}"** telah terdaftar di papan pengumuman.`,
           "",
-          `> 📜 **ID Sayembara:** \`${res.bounty.bountyId}\``,
-          `> 💰 **Hadiah Escrow:** \`${reward.toLocaleString("id-ID")} Star Fragments\``,
-          `> 📝 **Tugas:** ${desc}`,
+          `> ${ui.getEmoji("rpg_scroll")} **ID Sayembara:** \`${res.bounty.bountyId}\``,
+          `> ${ui.getEmoji("rpg_moneybag")} **Hadiah Escrow:** \`${reward.toLocaleString("id-ID")} Star Fragments\``,
+          `> ${ui.getEmoji("ui_notes")} **Tugas:** ${desc}`,
           "",
           "Hadiah telah disimpan dengan aman di brankas escrow dan akan dicairkan saat tugas diverifikasi!",
         ].join("\n"),
@@ -253,7 +253,7 @@ module.exports = {
 
       if (!res.success) {
         const err = buildErrorContainerV2({
-          title: "❌ Gagal Mengklaim Sayembara",
+          title: `${ui.getEmoji("ui_cross")} Gagal Mengklaim Sayembara`,
           description: res.error,
           footerText: ui.getFooter("survival"),
         });
@@ -263,11 +263,11 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#3B82F6",
         authorName: "NAURA BOUNTY BOARD",
-        title: "📬 Bukti Sayembara Berhasil Diajukan",
+        title: `${ui.getEmoji("ui_mailbox_open")} Bukti Sayembara Berhasil Diajukan`,
         description: [
           `Bukti pengerjaan sayembara \`${bountyId}\` telah dikirimkan ke pembuat sayembara.`,
           "",
-          `> 👤 **Pengaju:** <@${userId}>`,
+          `> ${ui.getEmoji("ui_user")} **Pengaju:** <@${userId}>`,
           `> 📄 **Bukti:** ${proof}`,
           "",
           "Menunggu persetujuan dan pencairan hadiah dari pembuat sayembara.",
@@ -285,7 +285,7 @@ module.exports = {
 
       if (!res.success) {
         const err = buildErrorContainerV2({
-          title: "❌ Gagal Menyetujui Sayembara",
+          title: `${ui.getEmoji("ui_cross")} Gagal Menyetujui Sayembara`,
           description: res.error,
           footerText: ui.getFooter("survival"),
         });
@@ -295,12 +295,12 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#10B981",
         authorName: "NAURA BOUNTY BOARD",
-        title: "🎉 Sayembara Selesai & Hadiah Dicairkan!",
+        title: `${ui.getEmoji("ui_party")} Sayembara Selesai & Hadiah Dicairkan!`,
         description: [
           `Sayembara \`${bountyId}\` telah disetujui!`,
           "",
-          `> 💰 **Imbalan Dicairkan:** \`${res.rewardNsf.toLocaleString("id-ID")} Star Fragments\``,
-          "> ⚡ Dana escrow telah ditransfer secara atomik ke saldo penerima.",
+          `> ${ui.getEmoji("rpg_moneybag")} **Imbalan Dicairkan:** \`${res.rewardNsf.toLocaleString("id-ID")} Star Fragments\``,
+          `> ${ui.getEmoji("ai_vip_fast")} Dana escrow telah ditransfer secara atomik ke saldo penerima.`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),
       });

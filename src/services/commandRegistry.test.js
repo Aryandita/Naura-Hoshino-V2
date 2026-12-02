@@ -73,15 +73,17 @@ function createMockClient() {
   return { commands, aliases };
 }
 
-test("CommandRegistry - Public categories contain 13 categories", () => {
-  assert.equal(PUBLIC_CATEGORIES.length, 13);
+test("CommandRegistry - Public categories contain 14 categories", () => {
+  assert.equal(PUBLIC_CATEGORIES.length, 14);
   assert.ok(PUBLIC_CATEGORIES.includes("core"));
   assert.ok(PUBLIC_CATEGORIES.includes("music"));
   assert.ok(PUBLIC_CATEGORIES.includes("survival"));
+  assert.ok(PUBLIC_CATEGORIES.includes("economy"));
   assert.ok(PUBLIC_CATEGORIES.includes("fun"));
   assert.ok(PUBLIC_CATEGORIES.includes("utility"));
   assert.ok(!PUBLIC_CATEGORIES.includes("owner"));
   assert.ok(CATEGORY_METADATA.core);
+  assert.ok(CATEGORY_METADATA.economy);
 });
 
 test("CommandRegistry - buildRegistry parses commands and hides owner category", () => {
@@ -96,13 +98,13 @@ test("CommandRegistry - buildRegistry parses commands and hides owner category",
   assert.ok(!registry.commands.has("secret_admin"));
 });
 
-test("CommandRegistry - getCategories returns all 13 categories with counts", () => {
+test("CommandRegistry - getCategories returns all 14 categories with counts", () => {
   const registry = new CommandRegistry();
   const client = createMockClient();
   registry.buildRegistry(client);
 
   const categories = registry.getCategories();
-  assert.equal(categories.length, 13);
+  assert.equal(categories.length, 14);
 
   const coreCat = categories.find((c) => c.id === "core");
   assert.ok(coreCat);

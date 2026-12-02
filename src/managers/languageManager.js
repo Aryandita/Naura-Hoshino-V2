@@ -261,6 +261,9 @@ class LanguageManager {
    * const lang = await languageManager.getUserLanguage('123456789');
    */
   async getUserLanguage(userId, guildId = null) {
+    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    if (isPrologueStagingMode()) return this.default;
+
     if (!userId) return this.default;
 
     // Check cache first (avoid DB query if fresh)
@@ -311,6 +314,15 @@ class LanguageManager {
   async setUserLanguage(userId, lang) {
     const normalized = this.normalize(lang);
     if (!userId) return normalized;
+
+    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    if (isPrologueStagingMode()) {
+      this.userCache.set(userId, {
+        lang: normalized,
+        expiresAt: Date.now() + CACHE_TTL_MS,
+      });
+      return normalized;
+    }
 
     try {
       const cacheManager = require("./cacheManager");
