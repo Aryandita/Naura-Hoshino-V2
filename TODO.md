@@ -4,7 +4,7 @@
 
 Fokus pengerjaan adalah bot Discord dan dashboard web. Rujuk [laporan audit lokal](docs/repository-audit-2026-11-25.md) untuk konteks awal. Hasil QA terbaru menggantikan status pengujian dalam laporan itu.
 
-**Baseline QA lokal.** `npm run qa` meloloskan 9 dari 9 tahap (2.091 lulus, 0 gagal, dan 12 dilewati dari 2.103 uji). Lima file tes emoji sudah diselaraskan dengan aset aktif di `assets/Naura_Expression/` dan `src/config/ui/customEmojis.js`. Tes musik, paritas locale, rollback command, dan collector staging sudah lulus. Pertahankan runner SQLite dalam memori dan isolasi konfigurasi hosting yang dijelaskan di [AGENTS.md](AGENTS.md).
+**Baseline QA lokal.** `npm run qa` meloloskan 9 dari 9 tahap (2.092 lulus, 0 gagal, dan 12 dilewati dari 2.104 uji). Lima file tes emoji sudah diselaraskan dengan aset aktif di `assets/Naura_Expression/` dan `src/config/ui/customEmojis.js`. Tes musik, paritas locale, rollback command, dan collector staging sudah lulus. Pertahankan runner SQLite dalam memori dan isolasi konfigurasi hosting yang dijelaskan di [AGENTS.md](AGENTS.md).
 
 ### Prioritas 1 · QA dan kesiapan rilis
 
@@ -23,11 +23,13 @@ Fokus pengerjaan adalah bot Discord dan dashboard web. Rujuk [laporan audit loka
 
 - **Selesai (2 Desember 2026):**
   - [x] Cleanup Discord Activity & Git hygiene (`155cd09e`), restyle 203 custom emojis (`0` placeholder, `126` emoji usang Portal dibersihkan), `src/utils/containerEmojiNormalizer.js` untuk auto-upgrade body Components V2, upgrade eksplisit `Adventure Digest` & panel notifikasi (`585e2f80`), fix race `deferReply`/40060 di `src/interactions/router/interactionGuards.js` (`319799f8`), produksi Meowlix `Production Safe-Sync` + TLS CA Supabase + deploy global `105` command (`guildCount: 0`), dan uji live `#test-bot` `6/6` PASS (`/core about`, `/core stats`, `/core help`, `/arcade hub`, `/notifications`, `/music queue`).
-  - [x] **Fase 1 (Hardening Produksi & Kebersihan Repo):** `RedisSessionStore` (`dashboard/middleware/redisSessionStore.js`) menggantikan `MemoryStore` pada `express-session` Dashboard, penahanan `ECONNREFUSED` node Lavalink mati saat peer sehat tersedia (`src/music/poru_events/nodeError.js`), `.gitignore` sertifikat TLS (`*.crt`, `*.pem`), dan dokumentasi `NODE_ENV` di `.env.example`.
+  - [x] **Fase 1 (Hardening Produksi & Kebersihan Repo - `7eaf21fd`, terverifikasi live Meowlix):** `RedisSessionStore` (`dashboard/middleware/redisSessionStore.js`) menggantikan `MemoryStore` pada `express-session` Dashboard (`0` warning `MemoryStore`), penahanan `ECONNREFUSED` node Lavalink mati saat peer sehat tersedia (`src/music/poru_events/nodeError.js`), `.gitignore` sertifikat TLS (`*.crt`, `*.pem`), dan dokumentasi `NODE_ENV` di `.env.example`.
+  - [x] **Fase 2 (Prolog VN Live Test + Potret NPC 51/53):** Uji live `/survival profile story` di `#test-bot` (`7eaf21fd`) PASS (`0` error; Scene 1 -> `Lanjut` -> Scene 2 dengan potret transparan `vn_char_naura_happy.png` -> Scene 3 tombol cabang `Lihat tempat tinggal` / `Duduk sebentar`; persistensi Supabase `slice_of_life_progress_v1` terverifikasi lintas command; guard `Komponen kedaluwarsa` berjalan bersih). Penambahan 3 potret NPC baru (`assets/survival/characters/{kang_deden,nadia,raka}.jpeg`) + tes regresi `test/storyNpcPortraits.test.js` menaikkan cakupan potret Story Bible dari `48/53` ke **`51/53`**.
+  - [x] **Fase 3 (Audit UI Non-Voice Live):** Uji live `/daily` di `#test-bot` PASS (`0` error di Meowlix; seluruh custom emoji di header, checklist, kalender 7 hari, progress bar, dan tombol render bersih tanpa kotak putih) serta cek DM Naura (DM AI `8:27 PM` render custom emoji & potret baru bersih; `Adventure Digest` berikutnya menunggu siklus cron 4 jam pasca-`585e2f80`).
 
 - **Antrean Berurutan Berikutnya:**
-  - [ ] **Fase 2:** Uji live `/survival profile story` di `#test-bot` + lengkapi 5 potret NPC kosong (`kang_deden`, `nadia`, `raka`, `mira`, `dimas`) + keputusan desain cerita di `docs/alur-naratif-naura-draft.md`.
-  - [ ] **Fase 3:** Audit live UI Voice Music (`/music play` tombol Batch-4) & DM `Adventure Digest` terbaru.
+  - [ ] **Sisa Fase 2:** Lengkapi 2 potret NPC tersisa (`dimas`, `mira` - menunggu reset kuota generator gambar) + keputusan pemilik atas 5 item desain cerita di `docs/alur-naratif-naura-draft.md`.
+  - [ ] **Sisa Fase 3:** Uji live tombol player Batch-4 `/music play` (memerlukan user masuk ke Voice Channel).
   - [ ] **Fase 4:** Ingress HTTPS + OAuth Discord live untuk Web Dashboard (`TRUST_PROXY`, `HTTPS_REDIRECT`, `DASHBOARD_ORIGIN`, cookie sesi HTTPS).
 
 ## Serah terima Gemini dan Codex - 14 dan 15 November 2026
