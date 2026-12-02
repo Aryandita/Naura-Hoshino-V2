@@ -7,10 +7,8 @@ const path = require("node:path");
 
 const visualNovelRenderer = require("../src/survival/engines/visualNovelRenderer");
 
-const PENDING_PORTRAIT_IDS = new Set(["dimas", "mira"]);
-
 describe("Story Bible NPC Portrait Coverage", () => {
-  it("memastikan 51/53 NPC di docs/alur-naratif-naura-draft.md memiliki potret lokal yang valid", () => {
+  it("memastikan seluruh 53/53 NPC di docs/alur-naratif-naura-draft.md memiliki potret lokal yang valid", () => {
     const biblePath = path.join(
       process.cwd(),
       "docs",
@@ -23,29 +21,23 @@ describe("Story Bible NPC Portrait Coverage", () => {
 
     assert.strictEqual(ids.length, 53, "Story Bible harus memuat tepat 53 ID NPC");
 
-    for (const newlyAdded of ["kang_deden", "nadia", "raka"]) {
-      const resolved = visualNovelRenderer.getCharacterPortrait(newlyAdded);
-      assert.ok(resolved, `Potret baru ${newlyAdded} harus teresolusi`);
-      assert.ok(fs.existsSync(resolved), `Berkas potret ${newlyAdded} harus ada: ${resolved}`);
-    }
-
-    const unexpectedMissing = [];
+    const missing = [];
     let resolvedCount = 0;
 
     for (const id of ids) {
       const portraitPath = visualNovelRenderer.getCharacterPortrait(id);
       if (portraitPath && fs.existsSync(portraitPath)) {
         resolvedCount += 1;
-      } else if (!PENDING_PORTRAIT_IDS.has(id)) {
-        unexpectedMissing.push(id);
+      } else {
+        missing.push(id);
       }
     }
 
     assert.deepStrictEqual(
-      unexpectedMissing,
+      missing,
       [],
-      `NPC selain antrean pending harus memiliki potret: ${unexpectedMissing.join(", ")}`,
+      `Seluruh 53 NPC Story Bible harus memiliki potret lokal, kurang: ${missing.join(", ")}`,
     );
-    assert.ok(resolvedCount >= 51, `Minimal 51 NPC teresolusi potretnya (ditemukan ${resolvedCount})`);
+    assert.strictEqual(resolvedCount, 53, `Harus 53/53 NPC teresolusi (ditemukan ${resolvedCount})`);
   });
 });

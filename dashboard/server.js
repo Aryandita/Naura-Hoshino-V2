@@ -447,7 +447,12 @@ module.exports = (containerOrClient, opts = {}) => {
     // cookie lama masih menunjuk ke sesi yang hidup di penyimpanan.
     req.logout(() => {
       req.session?.destroy(() => {
-        res.clearCookie("naura.sid");
+        res.clearCookie("naura.sid", {
+          path: "/",
+          httpOnly: true,
+          sameSite: "lax",
+          secure: Boolean(req.secure),
+        });
         res.redirect("/");
       });
     });

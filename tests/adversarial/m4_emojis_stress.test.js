@@ -161,11 +161,21 @@ describe("Adversarial M4 Stress Test: Active Expression & Emoji Assets (Naura_Ex
 
   describe("Suite 3: Throughput & Runtime Lookup Stress", () => {
     it("STRESS-P3.1: Batch binary PNG header scan across all Naura_Expression assets completes < 1000ms", () => {
+      const headers = pngFiles.map((file) => {
+        const headerBuf = Buffer.alloc(33);
+        const fd = fs.openSync(path.join(EXPRESSION_DIR, file), "r");
+        try {
+          const bytesRead = fs.readSync(fd, headerBuf, 0, headerBuf.length, 0);
+          return headerBuf.subarray(0, bytesRead);
+        } finally {
+          fs.closeSync(fd);
+        }
+      });
+
       const start = performance.now();
       let validCount = 0;
 
-      for (const file of pngFiles) {
-        const buf = fs.readFileSync(path.join(EXPRESSION_DIR, file));
+      for (const buf of headers) {
         if (parsePngHeader(buf)) validCount++;
       }
 

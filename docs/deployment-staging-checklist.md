@@ -30,8 +30,41 @@ Dashboard saat ini mendukung mode HTTP langsung (`IP:port`) maupun reverse proxy
    DASHBOARD_ORIGIN="https://domain-anda.example"
    DISCORD_CALLBACK_URL="https://domain-anda.example/auth/discord/callback"
    ```
-4. Daftarkan `DISCORD_CALLBACK_URL` baru di Discord Developer Portal (OAuth2 -> Redirects).
-5. Uji login Discord, `/auth/status`, session cookie (`Secure`, `HttpOnly`, `SameSite=Lax`), WebSocket Socket.IO, dan `/auth/logout`.
+   *(Di mode `NODE_ENV=production`, pastikan `SESSION_SECRET` terisi minimal 32 karakter; Express memakai `RedisSessionStore` dan cookie `naura.sid` otomatis memakai atribut `HttpOnly`, `SameSite=Lax`, serta `Secure` saat proxy mengirim `X-Forwarded-Proto: https`.)*
+4. Daftarkan `DISCORD_CALLBACK_URL` baru di Discord Developer Portal (`OAuth2 -> Redirects`), misalnya `https://domain-anda.example/auth/discord/callback`.
+
+### Contoh Konfigurasi Ingress (Pilih Salah Satu)
+
+- **Opsi A: Cloudflare Tunnel (`cloudflared`, cocok untuk Pterodactyl/Meowlix tanpa membuka port ekstra)**
+  1. Buat tunnel di Cloudflare Zero Trust (`cloudflared tunnel create naura-dashboard`), lalu buat `config.yml`:
+     ```yaml
+     tunnel: <TUNNEL_ID>
+     credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+     ingress:
+       - hostname: dashboard.domain-anda.example
+         service: http://127.0.0.1:3060
+       - service: http_status:404
+     ```
+  2. Cloudflare Tunnel otomatis menyediakan terminasi HTTPS/WSS (Socket.IO) serta meneruskan `X-Forwarded-Proto: https` dan `Host` asli ke `127.0.0.1:3060`.
+
+- **Opsi B: Caddy Reverse Proxy (VPS dengan TLS Let's Encrypt otomatis)**
+  ```caddyfile
+  dashboard.domain-anda.example {
+      reverse_proxy 127.0.0.1:3060
+  }
+  ```
+  Caddy otomatis mengurus sertifikat TLS, dukungan WebSocket (`/socket.io/`), serta header `X-Forwarded-Proto` dan `X-Forwarded-For`.
+
+### Verifikasi Cepat Setelah Ingress Aktif
+
+```bash
+curl -I https://dashboard.domain-anda.example/api/health
+curl -I https://dashboard.domain-anda.example/auth/discord
+```
+Pastikan `/api/health` mengembalikan `200 OK` dengan header `strict-transport-security`, dan `/auth/discord` mengembalikan `302` ke `https://discord.com/api/oauth2/authorize?...` disertai cookie `Set-Cookie: naura.sid=...; Path=/; HttpOnly; Secure; SameSite=Lax`.
+
+5. Uji login Discord, `/auth/status`, WebSocket Socket.IO, dan `/auth/logout` (pastikan header `Set-Cookie` logout mempertahankan `HttpOnly; SameSite=Lax; Secure`).
 6. Untuk kembali ke akses `IP:port` HTTP darurat, cukup set `TRUST_PROXY="false"` dan `HTTPS_REDIRECT="false"`.
 
 ## 3. Verifikasi Runtime Prolog VN & Rollback Staging

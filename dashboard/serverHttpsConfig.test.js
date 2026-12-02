@@ -277,3 +277,90 @@ test("Dashboard HTTPS reverse-proxy toggle preserves HTTP default, ephemeral por
     await instance.close();
   }
 });
+
+test("Dashboard HTTPS OAuth login and logout preserve Secure, HttpOnly, and SameSite=Lax cookie flags", async (t) => {
+  const { env, createDashboard, eventBus, restore } = loadDashboardWithEnv({
+    NODE_ENV: "production",
+    SESSION_SECRET: "test-production-session-secret-0123456789abcdef",
+    TRUST_PROXY: "1",
+    HTTPS_REDIRECT: "true",
+    DISCORD_CLIENT_ID: "123456789012345678",
+    DISCORD_CLIENT_SECRET: "test-oauth-client-secret",
+    DISCORD_CALLBACK_URL: "https://naura.example.com/auth/discord/callback",
+    DASHBOARD_ORIGIN: "https://naura.example.com",
+    DASHBOARD_HOST: "127.0.0.1",
+    DASHBOARD_PORT: "0",
+    WEBHOOK_PORT: "0",
+  });
+  t.after(restore);
+
+  assert.equal(env.CALLBACK_URL, "https://naura.example.com/auth/discord/callback");
+
+  const baseEcoListeners = eventBus.listenerCount("economy:transaction");
+  const baseSysListeners = eventBus.listenerCount("system:log");
+
+  const mockClient = {
+    uptime: 1000,
+    ws: { ping: 10 },
+    isReady: () => true,
+    guilds: { cache: new Map() },
+    users: { cache: new Map() },
+    user: { tag: "Naura#0000" },
+  };
+  const { webServer, webhookServer, close } = createDashboard(mockClient);
+
+  try {
+    await waitForListening(webServer);
+    await waitForListening(webhookServer);
+    const port = webServer.address().port;
+
+    const loginRes = await requestHttp(port, "/auth/discord?returnTo=/profile", {
+      Host: "naura.example.com",
+      "X-Forwarded-Proto": "https",
+    });
+    assert.equal(loginRes.status, 302);
+    assert.ok(
+      String(loginRes.headers.location || "").startsWith(
+        "https://discord.com/api/oauth2/authorize",
+      ),
+    );
+    assert.ok(
+      String(loginRes.headers.location || "").includes(
+        "redirect_uri=https%3A%2F%2Fnaura.example.com%2Fauth%2Fdiscord%2Fcallback",
+      ),
+    );
+
+    const loginCookies = []
+      .concat(loginRes.headers["set-cookie"] || [])
+      .join("; ");
+    assert.ok(loginCookies.includes("naura.sid="), "Session cookie naura.sid harus dikirim");
+    assert.match(loginCookies, /HttpOnly/i);
+    assert.match(loginCookies, /SameSite=Lax/i);
+    assert.match(loginCookies, /;\s*Secure(?:;|$)/i);
+
+    const logoutRes = await requestHttp(port, "/auth/logout", {
+      Host: "naura.example.com",
+      "X-Forwarded-Proto": "https",
+    });
+    assert.equal(logoutRes.status, 302);
+    assert.equal(logoutRes.headers.location, "/");
+
+    const logoutCookies = []
+      .concat(logoutRes.headers["set-cookie"] || [])
+      .join("; ");
+    assert.ok(logoutCookies.includes("naura.sid="), "Logout harus menghapus cookie naura.sid");
+    assert.match(logoutCookies, /HttpOnly/i);
+    assert.match(logoutCookies, /SameSite=Lax/i);
+    assert.match(logoutCookies, /;\s*Secure(?:;|$)/i);
+  } finally {
+    await close();
+  }
+
+  assert.equal(webServer.listening, false);
+  assert.equal(webhookServer.listening, false);
+  assert.equal(
+    eventBus.listenerCount("economy:transaction"),
+    baseEcoListeners,
+  );
+  assert.equal(eventBus.listenerCount("system:log"), baseSysListeners);
+});
