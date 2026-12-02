@@ -105,19 +105,41 @@ function wrapInteractionSafe(interaction) {
   const originalUpdate = interaction.update?.bind(interaction);
   const originalEditReply = interaction.editReply?.bind(interaction);
   const originalFollowUp = interaction.followUp?.bind(interaction);
+  let pendingDeferPromise = null;
+  let acknowledgedByRace = false;
+
   if (originalDeferReply) {
     interaction.deferReply = async function (options) {
-      if (this.deferred || this.replied) {
+      if (this.deferred || this.replied || acknowledgedByRace) {
         return undefined;
       }
-      return await originalDeferReply(options);
+      if (pendingDeferPromise) {
+        return await pendingDeferPromise;
+      }
+      pendingDeferPromise = (async () => {
+        try {
+          return await originalDeferReply(options);
+        } catch (err) {
+          if (err?.code === 40060) {
+            acknowledgedByRace = true;
+            return undefined;
+          }
+          throw err;
+        } finally {
+          pendingDeferPromise = null;
+        }
+      })();
+      return await pendingDeferPromise;
     };
   }
   if (originalReply) {
     interaction.reply = async function (options) {
       options = ensureComponentsV2Flags(options);
+      if (pendingDeferPromise) {
+        await pendingDeferPromise.catch(() => {});
+      }
       if (
-        this.deferred &&
+        (this.deferred || acknowledgedByRace) &&
         !this.replied &&
         typeof this.editReply === "function"
       ) {
@@ -132,8 +154,11 @@ function wrapInteractionSafe(interaction) {
   if (originalUpdate) {
     interaction.update = async function (options) {
       options = ensureComponentsV2Flags(options);
+      if (pendingDeferPromise) {
+        await pendingDeferPromise.catch(() => {});
+      }
       if (
-        (this.deferred || this.replied) &&
+        (this.deferred || this.replied || acknowledgedByRace) &&
         typeof this.editReply === "function"
       ) {
         return await this.editReply(options);
@@ -144,7 +169,15 @@ function wrapInteractionSafe(interaction) {
   if (originalEditReply) {
     interaction.editReply = async function (options) {
       options = ensureComponentsV2Flags(options);
-      if (!this.deferred && !this.replied && typeof this.reply === "function") {
+      if (pendingDeferPromise) {
+        await pendingDeferPromise.catch(() => {});
+      }
+      if (
+        !this.deferred &&
+        !this.replied &&
+        !acknowledgedByRace &&
+        typeof this.reply === "function"
+      ) {
         return await this.reply(options);
       }
       return await originalEditReply(options);
