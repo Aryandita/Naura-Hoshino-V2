@@ -412,7 +412,7 @@ function buildAdventureDigestContainer({ user, survivalData = null, readiness, l
 
   // Dynamic dialogue quips
   const dialogueQuips = [
-    `Halo Kak **${name}**! Naura bawakan rangkuman petualanganmu hari ini nih~ Banyak hal seru yang sudah siap kamu klaim lho! ✨`,
+    `Halo Kak **${name}**! Naura bawakan rangkuman petualanganmu hari ini nih~ Banyak hal seru yang sudah siap kamu klaim lho! ${e("ai_sparkle", "✨")}`,
     `Semangat hari ini, Kak **${name}**! Alam liar Sukamaju dan kafemu menyimpan banyak kabar baik yang siap kamu raih!`,
     `Wah, energimu sudah terisi penuh dan ada rezeki yang menunggu di kafe! Yuk cek persiapan petualanganmu hari ini, Kak **${name}**~`,
     `Langkah kecil hari ini, petualangan legendaris esok hari! Yuk cek persiapan petualanganmu, Kak **${name}**:`,
@@ -433,54 +433,67 @@ function buildAdventureDigestContainer({ user, survivalData = null, readiness, l
     accentColorHex = readiness.cafe?.totalRevenue >= 2000 ? "#10B981" : "#38BDF8";
   }
 
+  const eStamina = e("stamina", "⚡");
+  const eScroll = e("rpg_scroll", "📜");
+  const eGlowStar = e("ui_glow_star", "🌟");
+  const eGift = e("ui_gift", "🎁");
+  const eSword = e("arcade_duel", "⚔️");
+  const eCheck = e("ui_check", "✅");
+  const eCafe = e("life_cafe", "☕");
+  const eCash = e("eco_cash", "🪙");
+  const eShop = e("eco_shop", "🎪");
+  const eFire = e("ui_fire", "🔥");
+  const eWarn = e("mod_warn", "⚠️");
+  const eMap = e("edu_map", "🗺️");
+
   // Susun 4 Fields informasi status
   const fields = [];
 
   // Field 1: Stamina
   const staminaStatus = readiness.stamina?.ready
-    ? "Pulih Maksimal ⚡"
+    ? `Pulih Maksimal ${eStamina}`
     : `${readiness.stamina?.percentage || 0}%`;
   const staminaRecommendation = readiness.stamina?.ready
     ? "• Rekomendasi: Taklukkan Dungeon atau Bekerja di Sukamaju"
     : "• Energi sedang mengisi kembali (+1 per 3 menit)";
   fields.push({
-    name: "⚡ Stamina Petualangan",
+    name: `${eStamina} Stamina Petualangan`,
     value: `\`${readiness.stamina?.progressBar || "[██████████] 100/100"}\` • ${staminaStatus}\n${staminaRecommendation}`,
   });
 
   // Field 2: Daily Quest
-  let questDesc = "• Status: 🌟 Misi Harian Baru Siap Dimulai!\n• Buka papan quest untuk melihat tugas hari ini";
+  let questDesc = `• Status: ${eGlowStar} Misi Harian Baru Siap Dimulai!\n• Buka papan quest untuk melihat tugas hari ini`;
   if (readiness.quest?.status === "READY_TO_CLAIM") {
-    questDesc = `• Status: 🎁 Siap Diklaim! (${readiness.quest.progress}/${readiness.quest.target} Selesai)\n• Hadiah: +Star Fragments & Bonus XP menunggumu!`;
+    questDesc = `• Status: ${eGift} Siap Diklaim! (${readiness.quest.progress}/${readiness.quest.target} Selesai)\n• Hadiah: +Star Fragments & Bonus XP menunggumu!`;
   } else if (readiness.quest?.status === "IN_PROGRESS") {
-    questDesc = `• Status: ⚔️ Sedang Berlangsung (${readiness.quest.progress}/${readiness.quest.target})\n• Misi: ${readiness.quest.questTitle || "Tugas Petualangan"}`;
+    questDesc = `• Status: ${eSword} Sedang Berlangsung (${readiness.quest.progress}/${readiness.quest.target})\n• Misi: ${readiness.quest.questTitle || "Tugas Petualangan"}`;
   } else if (readiness.quest?.status === "COMPLETED") {
-    questDesc = "• Status: ✅ Selesai Hari Ini\n• Misi harian berikutnya hadir pukul 00:00 WIB";
+    questDesc = `• Status: ${eCheck} Selesai Hari Ini\n• Misi harian berikutnya hadir pukul 00:00 WIB`;
   }
   fields.push({
-    name: "📜 Quest Harian RPG",
+    name: `${eScroll} Quest Harian RPG`,
     value: questDesc,
   });
 
   // Field 3: Cafe & Vivarium
-  let cafeDesc = `• Akumulasi: **+${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)** 🪙\n• Status: 🎪 Siap Dicairkan ke Saldo Utama`;
+  let cafeDesc = `• Akumulasi: **+${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)** ${eCash}\n• Status: ${eShop} Siap Dicairkan ke Saldo Utama`;
   if (!readiness.cafe?.ready) {
-    cafeDesc = `• Akumulasi: **${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} SC** 🪙\n• Status: Pengunjung kafe sedang berdatangan`;
+    cafeDesc = `• Akumulasi: **${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} SC** ${eCash}\n• Status: Pengunjung kafe sedang berdatangan`;
   }
   fields.push({
-    name: "☕ Pendapatan Kafe & Vivarium",
+    name: `${eCafe} Pendapatan Kafe & Vivarium`,
     value: cafeDesc,
   });
 
   // Field 4: Daily Login Streak
-  let streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari Berturut-turut** 🔥\n• Klaim Hari Ini: 🎁 Siap Diklaim! (Hari ke-${readiness.streak?.nextRewardDay || 1})`;
+  let streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari Berturut-turut** ${eFire}\n• Klaim Hari Ini: ${eGift} Siap Diklaim! (Hari ke-${readiness.streak?.nextRewardDay || 1})`;
   if (readiness.streak?.isExpiring) {
-    streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari** ⚠️ (Sisa Waktu: ${readiness.streak?.hoursLeftBeforeReset} Jam!)\n• Segera klaim sebelum streak terputus!`;
+    streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari** ${eWarn} (Sisa Waktu: ${readiness.streak?.hoursLeftBeforeReset} Jam!)\n• Segera klaim sebelum streak terputus!`;
   } else if (!readiness.streak?.canClaim) {
-    streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari** ✅\n• Status: Sudah Diklaim Hari Ini`;
+    streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari** ${eCheck}\n• Status: Sudah Diklaim Hari Ini`;
   }
   fields.push({
-    name: "🔥 Streak Harian",
+    name: `${eFire} Streak Harian`,
     value: streakDesc,
   });
 
@@ -511,13 +524,13 @@ function buildAdventureDigestContainer({ user, survivalData = null, readiness, l
   return buildContainerV2({
     accentColorHex,
     authorName: "Naura Hoshino • Petualangan",
-    title: "🗺️ Adventure Digest",
+    title: `${eMap} Adventure Digest`,
     description: dialogueText,
     expression,
     expressionImage: true,
     fields,
     buttonsRow: [actionRow],
-    footerText: "Naura Hoshino Petualangan • Tekan tombol untuk aksi cepat ✨",
+    footerText: "Naura Hoshino Petualangan • Tekan tombol untuk aksi cepat",
   });
 }
 

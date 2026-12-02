@@ -508,7 +508,10 @@ describe("Developer Error Alerts & Throttling Upgrade Tests", () => {
       assert.equal(/<a?:\w+:\d+>/.test(headerSection.content), false);
 
       const footerSection = container.components.find(
-        (c) => c.content && c.content.includes("Naura Hoshino"),
+        (c) =>
+          c.content &&
+          c.content.startsWith("-# ") &&
+          c.content.includes("Naura Hoshino"),
       );
       assert.ok(footerSection, "Footer section harus ada");
       assert.equal(/<a?:\w+:\d+>/.test(footerSection.content), false);

@@ -24,7 +24,7 @@ function renderNotificationPanel(displayName, currentPrefs) {
     `${eChart} **Peringatan Saham $NRA:** ${statusIcon(currentPrefs.stock_alert)}\n` +
     `${eCafe} **Panen Kafe & Vivarium:** ${statusIcon(currentPrefs.idle_revenue)}\n` +
     `${eVote} **Pengingat Vote Cooldown:** ${statusIcon(currentPrefs.vote_reminder)}\n` +
-    `🧭 **Adventure Digest:** ${statusIcon(currentPrefs.adventure_digest)}\n` +
+    `${ui.getEmoji("edu_map") || "🧭"} **Adventure Digest:** ${statusIcon(currentPrefs.adventure_digest)}\n` +
     `${ui.getEmoji("arcade_target")} **Reset Misi Harian:** ${statusIcon(currentPrefs.quest_reset)}\n\n` +
     "*Klik tombol di bawah ini untuk mengubah status notifikasi secara instan:*";
 

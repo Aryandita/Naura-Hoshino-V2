@@ -18,6 +18,9 @@ const {
   truncateText,
   enforceComponentBudget,
 } = require("./componentBudget");
+const {
+  replaceContainerUnicodeEmojis,
+} = require("./containerEmojiNormalizer");
 
 // Catatan pemotongan sengaja memakai teks tetap, bukan kunci bahasa.
 // Pesan ini hanya muncul saat pemanggil salah ukuran, dan menambah kunci baru
@@ -284,9 +287,14 @@ function buildContainerV2(arg1 = {}, arg2) {
     components,
     allowCleanup = false,
     expiresInSeconds = null,
+    preserveUnicodeEmojis = false,
     footerText,
   } = opts;
   let { bannerAttachmentName, buttonsRow } = opts;
+  const normalizeBodyText = (value) =>
+    preserveUnicodeEmojis || typeof value !== "string"
+      ? value
+      : replaceContainerUnicodeEmojis(value);
   const hasExplicitLang = Boolean(lang || interaction);
   const activeLang = resolveLanguage(lang || interaction);
   const defaultColor = ui.getColor("primary") || designTokens.BRAND.primary.hex;
@@ -334,11 +342,16 @@ function buildContainerV2(arg1 = {}, arg2) {
   let headerIconURL = iconURL;
   let expressionGalleryRef = null;
   let headerTitle =
-    typeof title === "string" && title.trim().length > 0 ? title : null;
+    typeof title === "string" && title.trim().length > 0
+      ? normalizeBodyText(title)
+      : null;
 
   // Deskripsi dipangkas lebih dulu. Teks sepanjang ini sudah tidak nyaman dibaca,
   // dan menyisakan ruang untuk header, field, serta footer.
-  const bodyDescription = truncateText(description, MAX_DESCRIPTION_LENGTH);
+  const bodyDescription = truncateText(
+    normalizeBodyText(description),
+    MAX_DESCRIPTION_LENGTH,
+  );
 
   // Potret NPC/iconURL menempati slot thumbnail yang sama dengan ekspresi,
   // jadi gambar existing menang mutlak dan blok ekspresi dilewati seluruhnya.
@@ -426,8 +439,11 @@ function buildContainerV2(arg1 = {}, arg2) {
 
   if (Array.isArray(fields) && fields.length > 0) {
     fields.forEach((field) => {
-      const fieldName = field.name || field.label || "";
-      const value = truncateText(field.value, MAX_FIELD_LENGTH);
+      const fieldName = normalizeBodyText(field.name || field.label || "");
+      const value = truncateText(
+        normalizeBodyText(field.value),
+        MAX_FIELD_LENGTH,
+      );
       droppableIndices.push(containerComponents.length);
       containerComponents.push(textDisplay(`**${fieldName}**\n${value}`));
     });
@@ -523,7 +539,7 @@ function buildContainerV2(arg1 = {}, arg2) {
       style: 2, // SECONDARY
       custom_id: "msg_cleanup",
       label: "Bersihkan (+3 SC)",
-      emoji: { name: "??" },
+      emoji: ui.parseEmoji(ui.getEmoji("ui_broom")) || { name: "🧹" },
     };
 
     let appended = false;
@@ -558,7 +574,7 @@ function buildContainerV2(arg1 = {}, arg2) {
       Math.floor(Date.now() / 1000) + Math.round(expiresInSeconds);
     containerComponents.push(
       textDisplay(
-        `-# ? Pesan ini otomatis terhapus <t:${expireTimestamp}:R> atau klik tombol sapu untuk upah +3 SC.`,
+        `-# ${ui.getEmoji("ui_stopwatch") || "⏱️"} Pesan ini otomatis terhapus <t:${expireTimestamp}:R> atau klik tombol sapu untuk upah +3 SC.`,
       ),
     );
   }
@@ -680,7 +696,7 @@ function buildErrorContainerV2(opts) {
   const footerText =
     pick(opts, "footerText") || ui.getFooter(footerCategory, activeLang);
   const errEmoji =
-    nauraExpression.getEmoji("error") || ui.getEmoji("error") || "?";
+    nauraExpression.getEmoji("error") || ui.getEmoji("error") || "❌";
   const expression =
     pick(opts, "expression") !== undefined ? pick(opts, "expression") : "error";
   const errorMessage =
@@ -746,7 +762,7 @@ function buildLoadingContainerV2(opts) {
   const footerText =
     pick(opts, "footerText") || ui.getFooter(footerCategory, activeLang);
   const loadEmoji =
-    nauraExpression.getEmoji("loading") || ui.getEmoji("loading") || "?";
+    nauraExpression.getEmoji("loading") || ui.getEmoji("loading") || "⏳";
   const expression =
     pick(opts, "expression") !== undefined
       ? pick(opts, "expression")
