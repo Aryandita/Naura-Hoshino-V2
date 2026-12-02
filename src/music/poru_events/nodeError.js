@@ -9,6 +9,25 @@ const {
 
 const GATEWAY_LOG_COOLDOWN_MS = 60000;
 const lastGatewayWarnByNode = new Map();
+const TRANSIENT_NETWORK_CODES = new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ENOTFOUND",
+  "ETIMEDOUT",
+  "EHOSTUNREACH",
+  "EAI_AGAIN",
+]);
+
+function isTransientConnectionError(error) {
+  const code = String(error?.code || "").toUpperCase();
+  if (TRANSIENT_NETWORK_CODES.has(code)) {
+    return true;
+  }
+  const msg = String(error?.message || error || "");
+  return /ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|EHOSTUNREACH|EAI_AGAIN/i.test(
+    msg,
+  );
+}
 
 function hasHealthyPeerNode(manager, failingNodeName) {
   const nodes = manager?.poru?.nodes;
@@ -24,6 +43,8 @@ function hasHealthyPeerNode(manager, failingNodeName) {
 }
 
 module.exports = {
+  isTransientConnectionError,
+  hasHealthyPeerNode,
   async execute(manager, node, error) {
     const nodeName = node?.name || "Unknown";
     const errorMessage = error?.message || error || "Unknown error";
@@ -43,6 +64,28 @@ module.exports = {
         lastGatewayWarnByNode.set(nodeName, now);
         logger.warn(
           `[Lavalink] Node "${nodeName}" menerima HTTP ${status || "502/Gateway"} dari reverse proxy upstream (${errorMessage}). Node dikarantina sementara.`,
+        );
+      }
+      return;
+    }
+
+    if (
+      isTransientConnectionError(error) &&
+      hasHealthyPeerNode(manager, nodeName)
+    ) {
+      lavalinkClusterManager.recordNodeError(nodeName, error);
+
+      if (node?.reconnectAttempt) {
+        clearTimeout(node.reconnectAttempt);
+        node.reconnectAttempt = null;
+      }
+
+      const now = Date.now();
+      const lastWarn = lastGatewayWarnByNode.get(nodeName) || 0;
+      if (now - lastWarn >= GATEWAY_LOG_COOLDOWN_MS) {
+        lastGatewayWarnByNode.set(nodeName, now);
+        logger.warn(
+          `[Lavalink] Node "${nodeName}" tidak dapat dijangkau (${errorMessage}), namun node cadangan sehat tersedia. Node dikarantina sementara.`,
         );
       }
       return;

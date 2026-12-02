@@ -45,6 +45,7 @@ const {
   protectDashboardDocuments,
   registerPrivilegedPages,
 } = require("./middleware/dashboardAccess");
+const { RedisSessionStore } = require("./middleware/redisSessionStore");
 
 /** Daftar origin yang boleh memanggil dashboard dari domain lain. */
 function parseOrigins() {
@@ -57,6 +58,7 @@ module.exports = (containerOrClient, opts = {}) => {
   let client;
   let container = null;
   let eventBus;
+  let redisManager;
 
   if (containerOrClient && typeof containerOrClient.resolve === "function") {
     container = containerOrClient;
@@ -64,9 +66,13 @@ module.exports = (containerOrClient, opts = {}) => {
     eventBus = container.has("eventBus")
       ? container.resolve("eventBus")
       : require("../src/core/eventBus");
+    redisManager = container.has("redisManager")
+      ? container.resolve("redisManager")
+      : require("../src/managers/redisManager");
   } else {
     client = containerOrClient;
     eventBus = require("../src/core/eventBus");
+    redisManager = require("../src/managers/redisManager");
   }
 
   const isProduction = env.NODE_ENV === "production";
@@ -341,6 +347,7 @@ module.exports = (containerOrClient, opts = {}) => {
   // --- Sesi (harus lebih dulu dari seluruh rute) ---
   const sessionMiddleware = session({
     name: "naura.sid",
+    store: opts.sessionStore || new RedisSessionStore({ redis: redisManager }),
     secret: sessionSecret,
     resave: false,
     saveUninitialized: false,

@@ -117,3 +117,7 @@ message.txt
 # Direktori berawalan titik (kecuali .github untuk CI & Dependabot)
 .*/
 !.github/
+
+# Sertifikat TLS lokal (jangan pernah di-commit)
+*.crt
+*.pem

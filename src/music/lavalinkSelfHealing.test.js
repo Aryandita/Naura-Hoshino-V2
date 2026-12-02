@@ -212,3 +212,45 @@ test("MusicManager - Guard Node Menormalkan HTML 502 REST dan Mencegah Crash Rec
   await assert.doesNotReject(() => mockNode.reconnect());
   assert.equal(reconnectCalled, 0);
 });
+
+test("nodeError.execute menahan ECONNREFUSED sebagai warn saat node cadangan sehat tersedia", async (t) => {
+  const { logger } = require("../managers/logger");
+  const nodeError = require("./poru_events/nodeError");
+
+  let warnCount = 0;
+  let errorCount = 0;
+  t.mock.method(logger, "warn", () => {
+    warnCount += 1;
+  });
+  t.mock.method(logger, "error", () => {
+    errorCount += 1;
+  });
+
+  const connErr = new Error("connect ECONNREFUSED 146.19.216.186:3010");
+  connErr.code = "ECONNREFUSED";
+
+  const mockNode = { name: "Hyperion", reconnectAttempt: null };
+  const healthyManager = {
+    poru: {
+      nodes: new Map([
+        ["Hyperion", { name: "Hyperion", isConnected: false }],
+        ["GlaceYT", { name: "GlaceYT", isConnected: true }],
+      ]),
+    },
+  };
+
+  await nodeError.execute(healthyManager, mockNode, connErr);
+  assert.equal(warnCount, 1);
+  assert.equal(errorCount, 0);
+
+  const lonelyManager = {
+    poru: {
+      nodes: new Map([
+        ["LonelyNode", { name: "LonelyNode", isConnected: false }],
+      ]),
+    },
+  };
+
+  await nodeError.execute(lonelyManager, { name: "LonelyNode" }, connErr);
+  assert.equal(errorCount, 1);
+});
