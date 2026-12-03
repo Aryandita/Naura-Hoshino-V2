@@ -1,6 +1,8 @@
 node_modules/
 package-lock.json
 assets/
+dashboard/dist/
+dashboard/mobile/dist/
 dashboard/public/
 dashboard/views/
 dashboard-v2/
@@ -8,3 +10,18 @@ language/
 plugin/core/locales/
 extracted_strings.json
 docker/
+playwright-report/
+test-results/
+scratch/
+logs/
+backups/
+.agents/
+.cache/
+.kilo/
+.opencode/
+.perch/
+.planning/
+.playwright-cli/
+.roo/
+anti-slop/
+Naura-Bot-Dashboard/

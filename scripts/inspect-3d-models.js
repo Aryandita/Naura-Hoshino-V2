@@ -11,7 +11,7 @@
  * Format GLB: magic 'glTF' (0..3), lalu chunk JSON mulai byte 20.
  * VRM_addon_extension menandai file sebagai VRM (humanoid + ekspresi).
  *
- * Jalankan: node tools/inspect-3d-models.js
+ * Jalankan: node scripts/inspect-3d-models.js
  */
 
 const fs = require("node:fs");

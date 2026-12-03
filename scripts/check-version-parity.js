@@ -189,13 +189,6 @@ function checkVersionParity() {
       `Harus memuat: **Version:** ${expectedVer}`,
     );
 
-    const itemOverhaul = readFileSafe("tasks/prd-item-overhaul.md");
-    assert(
-      "tasks/prd-item-overhaul.md (Title version)",
-      itemOverhaul.includes(`(v${expectedVer})`),
-      `Harus memuat: (v${expectedVer})`,
-    );
-
     const changelog = readFileSafe("CHANGELOG.md");
     assert(
       "CHANGELOG.md (Latest release header)",

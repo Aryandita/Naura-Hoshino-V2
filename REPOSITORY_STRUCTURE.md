@@ -2,7 +2,7 @@
 
 > **Panduan Lengkap untuk AI Agent** - Dokumen ini menjelaskan arsitektur, organisasi kode, dan alur data ekosistem Naura Hoshino V2 secara detail agar AI agent dapat memahami dan menavigasi repositori dengan efektif.
 
-**Versi:** 2.4.0  
+**Versi:** 2.5.0  
 **Runtime:** Node.js ≥ 24.0.0  
 **Framework:** discord.js v14  
 
@@ -50,27 +50,13 @@ Naura-Hoshino-V2/
 ├── 📂 plugin/                  # Slash command router per kategori
 ├── 📂 dashboard/               # Web Dashboard interaktif
 ├── 📂 assets/                  # Aset grafis, audio, font, 3D model
-├── 📂 scripts/                 # Script CLI pemeliharaan & otomatisasi
-├── 📂 test/                    # Test suite global
-├── 📂 tests/                   # Test tambahan
-├── 📂 docs/                    # Dokumentasi tambahan
-├── 📂 tools/                   # Tool development
-├── 📂 devtools/                # Developer utilities
-├── 📂 android/                 # Android mobile app wrapper
+├── 📂 scripts/                 # Script CLI pemeliharaan, audit & otomatisasi
+├── 📂 test/                    # Test suite unit & integrasi
+├── 📂 tests/                   # Test E2E, acceptance & adversarial
+├── 📂 docs/                    # Dokumentasi arsitektur & panduan setup
 ├── 📂 docker/                  # Docker configuration files
-├── 📂 backups/                 # Backup database & config
-├── 📂 logs/                    # Log runtime aplikasi
-├── 📂 scratch/                 # File sementara/testing
-├── 📂 tasks/                   # Task definitions
-├── 📂 pending_plugin/          # Plugin dalam pengembangan
-│
-├── 📂 .agents/                 # Konfigurasi AI agents & skills
 ├── 📂 .github/                 # GitHub workflows & CI/CD
-├── 📂 .kilo/                   # Kilo IDE configuration
-├── 📂 .planning/               # Planning & handoff files
-├── 📂 .playwright-mcp/         # Playwright MCP config
-├── 📂 .roo/                    # Roo Code configuration
-└── 📂 .vscode/                 # VS Code settings
+└── 📂 .vscode/                 # VS Code settings (lokal opsional)
 ```
 
 ---
@@ -771,13 +757,12 @@ npm run verify:drift         # Check architectural drift
 ## 📞 Support & Resources
 
 - **GitHub Issues**: https://github.com/Aryandita/Naura-Hoshino-V2/issues
-- **Documentation**: Lihat folder `/docs` untuk panduan tambahan
-- **Skills**: Cek `.agents/skills/` untuk specialized workflows
-- **Kilo Config**: `.kilo/` untuk IDE configuration
+- **Documentation**: Lihat folder `/docs` untuk panduan arsitektur & setup
+- **Skills**: Cek `.agents/skills/` (lokal) untuk specialized workflows
 
 ---
 
 **Dokumen ini dibuat untuk membantu AI agent memahami struktur dan arsitektur repositori Naura Hoshino V2 secara komprehensif.**
 
-*Last Updated: 2026-10-25*  
-*Version: 2.4.0*
+*Last Updated: 2026-12-03*  
+*Version: 2.5.0*

@@ -34,46 +34,45 @@ fs.mkdirSync(STAGING_DIR, { recursive: true });
 
 // 2. Daftar folder yang akan diproses
 const DIRS_TO_INCLUDE = [
-  ".agents",
   ".github",
-  ".planning",
   "assets",
   "dashboard",
-  "devtools",
   "docker",
   "docs",
-  "pending_plugin",
   "plugin",
   "scripts",
   "src",
-  "tasks",
-  "tools",
+  "test",
+  "tests",
 ];
 
 // Daftar file root yang akan disalin
 const FILES_TO_INCLUDE = [
+  ".dockerignore",
   ".env.example",
   ".gitignore",
+  ".npmrc",
   ".prettierignore",
   "AGENTS.md",
-  "antislop.md",
+  "CHANGELOG.md",
   "DEPLOY_GUIDE.md",
   "DESIGN.md",
   "Dockerfile",
   "docker-compose.yml",
   "eslint.config.js",
-  "generate_voice.js",
   "index.js",
   "LICENSE",
-  "metadata.json",
   "package.json",
   "package-lock.json",
+  "playwright.config.js",
   "PRD.md",
   "README.md",
+  "REPOSITORY_STRUCTURE.md",
   "RULES.md",
+  "SECURITY.md",
   "shard.js",
-  "skills-lock.json",
   "TODO.md",
+  "vitest.config.js",
 ];
 
 // Ekstensi media, gambar, audio, font, dan file biner berat yang WAJIB DIBUANG

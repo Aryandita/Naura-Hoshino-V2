@@ -514,7 +514,6 @@ async function runVerification() {
     TEMPLATE_PATH,
     path.join(ROOT_DIR, "scripts/verify-custom-emojis.js"),
     path.join(ROOT_DIR, "test/customEmojis.test.js"),
-    path.join(ROOT_DIR, "TEST_READY.md"),
   ];
 
   for (const fp of filesToCheckEmDash) {

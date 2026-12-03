@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { analyze } = require("../../tools/inspect-3d-models");
+const { analyze } = require("../../scripts/inspect-3d-models");
 
 // Latar belakang:
 // dashboard/public/models/ dulu berisi 8 berkas GLB/VRM (134 MB). Analisis

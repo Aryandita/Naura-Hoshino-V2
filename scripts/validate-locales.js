@@ -31,9 +31,25 @@ function findLocaleDirs(dir, found = []) {
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     if (
-      ["node_modules", ".git", ".kilo", ".agents", "scratch", ".cache"].includes(
-        entry.name,
-      )
+      [
+        "node_modules",
+        ".git",
+        ".kilo",
+        ".agents",
+        ".opencode",
+        ".perch",
+        ".planning",
+        ".playwright-cli",
+        ".roo",
+        "anti-slop",
+        "scratch",
+        ".cache",
+        "Naura-Bot-Dashboard",
+        "playwright-report",
+        "logs",
+        "backups",
+        "dist",
+      ].includes(entry.name)
     )
       continue;
     findLocaleDirs(path.join(dir, entry.name), found);

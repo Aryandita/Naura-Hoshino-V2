@@ -82,6 +82,7 @@ naura_NEW_fixed*.glb
 *.patch
 *.apk
 Naura_Hoshino_V2_*.zip
+/Naura-Bot-Dashboard/
 
 # Loader deploy lokal (bukan bagian repository) & backup-nya
 loader.js

@@ -23,28 +23,26 @@ fs.mkdirSync(STAGING_DIR, { recursive: true });
 
 // 2. Daftar folder yang akan disalin
 const DIRS_TO_COPY = [
-  ".agents",
   ".github",
   "assets",
   "dashboard",
-  "devtools",
   "docker",
   "docs",
-  "pending_plugin",
   "plugin",
   "scripts",
   "src",
-  "tools",
 ];
 
 // Daftar file root yang akan disalin
 const FILES_TO_COPY = [
+  ".dockerignore",
   ".env",
   ".env.example",
   ".gitignore",
+  ".npmrc",
   ".prettierignore",
   "AGENTS.md",
-  "antislop.md",
+  "CHANGELOG.md",
   "DEPLOY_GUIDE.md",
   "DESIGN.md",
   "Dockerfile",
@@ -52,14 +50,17 @@ const FILES_TO_COPY = [
   "eslint.config.js",
   "index.js",
   "LICENSE",
-  "metadata.json",
   "package.json",
   "package-lock.json",
+  "playwright.config.js",
   "PRD.md",
   "README.md",
+  "REPOSITORY_STRUCTURE.md",
   "RULES.md",
+  "SECURITY.md",
   "shard.js",
   "TODO.md",
+  "vitest.config.js",
 ];
 
 function shouldExclude(srcPath) {
