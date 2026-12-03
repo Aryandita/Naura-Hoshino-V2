@@ -42,14 +42,14 @@ const EMOJI = {
     animated: false,
   },
   [DIAMOND]: {
-    raw: "<:NauraAdishaDiamond:1569821849402216609>",
-    id: "1569821849402216609",
+    raw: "<:NauraAdishaDiamond:1577871510616543375>",
+    id: "1577871510616543375",
     name: "NauraAdishaDiamond",
     animated: false,
   },
   [MEDAL]: {
-    raw: "<:NauraGameMedal:1569821852250148895>",
-    id: "1569821852250148895",
+    raw: "<:NauraGameMedal:1577871538676564110>",
+    id: "1577871538676564110",
     name: "NauraGameMedal",
     animated: false,
   },

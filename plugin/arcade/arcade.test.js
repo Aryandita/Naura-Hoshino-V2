@@ -56,7 +56,7 @@ test("hub arcade mengirim emoji aplikasi dalam menu dan tombol Discord", async (
   );
   assert.match(
     JSON.stringify(payload.components),
-    /<:NauraGameMedal:1569821852250148895>/,
+    /<:NauraGameMedal:1577871538676564110>/,
   );
 });
 

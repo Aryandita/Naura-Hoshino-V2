@@ -12,8 +12,8 @@ const LyricsManager = require("../music/LyricsManager"); // 👈 Memanggil mesin
 const { resolveSpotifyQuery } = require("./spotifyResolver");
 
 const DEFAULT_EMOJIS = {
-  nowplaying: "<a:DiscSpinner1:1492696912145678488>",
-  favorite: "<a:SpinHeart:1492696848643915796>",
+  nowplaying: "💿",
+  favorite: "💖",
   filter: "🎛️",
   musicPlayPause: "⏯️",
   musicSkip: "⏭️",
@@ -24,7 +24,7 @@ const DEFAULT_EMOJIS = {
   musicAutoplay: "♾️",
   musicLyrics: "📜",
   musicShuffle: "🔀",
-  music247: "<a:Moon:1492696850602524682>",
+  music247: "🌙",
 };
 
 const getEmoji = (name) => {

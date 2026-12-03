@@ -79,6 +79,7 @@ npm run qa
 - Saat berpindah halaman, hentikan collector lama dengan alasan `navigated`. Saat timeout, pertahankan halaman aktif dan hanya nonaktifkan tombol.
 - Batasi root slash command pada 25 opsi. Audit struktur command setelah `.toJSON()`, bukan dari properti builder internal.
 - `src/interactions/safeExecute.js` harus menjadi jalur penanganan error interaksi; jangan membiarkan exception async keluar tanpa balasan defensif.
+- Semantik emoji UI: 17 emoji ekspresi wajah Naura (`naura_happy` s.d. `naura_akward`) HANYA boleh dipakai di badan Container V2; tombol, select menu, ikon fungsi/sistem (`naura_core`, `cpu`, `ram`, `shard`, `ping`, `lang`, `donate`, `success`, `error`, `loading`, `warning`), dan penanda benda/lingkungan wajib memakai ikon objek/bangunan murni tanpa wajah. Logo pihak ketiga (`YouTube`, `Spotify`, `SoundCloud`, `TikTok`, `Instagram`, `X`, `Facebook`, `Threads`, `Minecraft`, `Saweria`, `Trakteer`, `Top.gg`) dibuat ulang selaras tema Naura tanpa menghilangkan identitas aslinya.
 
 ## Rendering, AI, audio, dan UI web
 

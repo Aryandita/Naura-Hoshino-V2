@@ -48,14 +48,18 @@ function choiceRow(playerId) {
       .setStyle(ButtonStyle.Danger)
       .setEmoji(
         ui.parseEmoji(
-          ui.getEmoji("arcade_dare") || ui.getEmoji("naura_hmph") || "\uD83D\uDE08",
+          ui.getEmoji("arcade_dare") || "\uD83D\uDE08",
         ),
       ),
     new ButtonBuilder()
       .setCustomId(`tod_chan_spin_${playerId}`)
       .setLabel("Spin")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji(ui.parseEmoji(ui.getEmoji("chirping") || "\uD83D\uDD04")),
+      .setEmoji(
+        ui.parseEmoji(
+          ui.getEmoji("tod_spin") || ui.getEmoji("ui_refresh") || "\uD83D\uDD04",
+        ),
+      ),
   );
 }
 

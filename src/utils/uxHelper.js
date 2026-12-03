@@ -92,10 +92,8 @@ function buildGoalGradientBar({
   const unicodeBar = `${fillChar.repeat(filledCount)}${emptyChar.repeat(emptyCount)}`;
 
   // Custom Discord emojis progress bar dari ui.js
-  const emojiFilled =
-    ui.getEmoji("bar_filled") || "<:AfterDot:1488166236004159509>";
-  const emojiEmpty =
-    ui.getEmoji("bar_empty") || "<:BeforeDot:1488166108081950882>";
+  const emojiFilled = ui.getEmoji("bar_filled") || "🟦";
+  const emojiEmpty = ui.getEmoji("bar_empty") || "⬛";
   const customBar = `${emojiFilled.repeat(filledCount)}${emojiEmpty.repeat(emptyCount)}`;
 
   const bar = useCustomEmojis ? customBar : unicodeBar;

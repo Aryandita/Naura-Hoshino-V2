@@ -190,7 +190,7 @@ const achievementsPool = [
     id: "wind_strider",
     title: "Penjelajah Angin",
     description: "Mencapai 50 Agility dengan kelincahan sempurna.",
-    emoji: ui.getEmoji("chirping") || "🏃",
+    emoji: ui.getEmoji("agility") || ui.getEmoji("rpg_dodge") || "🏃",
     color: "#06b6d4",
   },
   {
