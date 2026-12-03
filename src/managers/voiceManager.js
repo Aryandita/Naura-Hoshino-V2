@@ -1,8 +1,122 @@
 "use strict";
 
+const fs = require("node:fs");
 const { Readable } = require("node:stream");
 const { logger } = require("./logger");
 const googleTTS = require("google-tts-api");
+
+const MPEG_BITRATES_V1_L3 = [
+  0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0,
+];
+const MPEG_BITRATES_V2_L3 = [
+  0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0,
+];
+const MPEG_SAMPLE_RATES = {
+  3: [44100, 48000, 32000], // MPEG 1
+  2: [22050, 24000, 16000], // MPEG 2
+  0: [11025, 12050, 8000],  // MPEG 2.5
+};
+
+/**
+ * Menghitung perkiraan durasi MP3 dari frame MPEG (ms) agar klip suara tidak terpotong.
+ * @param {Buffer} buffer
+ * @returns {number|null}
+ */
+function parseMp3DurationMs(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return null;
+
+  let offset = 0;
+  // Lewati tag ID3v2 di awal file bila ada
+  if (
+    buffer.length >= 10 &&
+    buffer[0] === 0x49 &&
+    buffer[1] === 0x44 &&
+    buffer[2] === 0x33
+  ) {
+    const tagSize =
+      ((buffer[6] & 0x7f) << 21) |
+      ((buffer[7] & 0x7f) << 14) |
+      ((buffer[8] & 0x7f) << 7) |
+      (buffer[9] & 0x7f);
+    offset = 10 + tagSize;
+  }
+
+  let totalMs = 0;
+  let validFrames = 0;
+
+  while (offset + 4 <= buffer.length) {
+    if (buffer[offset] !== 0xff || (buffer[offset + 1] & 0xe0) !== 0xe0) {
+      offset++;
+      continue;
+    }
+
+    const versionBits = (buffer[offset + 1] >> 3) & 0x03;
+    const layerBits = (buffer[offset + 1] >> 1) & 0x03;
+    const bitrateIdx = (buffer[offset + 2] >> 4) & 0x0f;
+    const sampleIdx = (buffer[offset + 2] >> 2) & 0x03;
+    const padding = (buffer[offset + 2] >> 1) & 0x01;
+
+    const sampleRates = MPEG_SAMPLE_RATES[versionBits];
+    if (!sampleRates || layerBits !== 1 || sampleIdx === 3 || bitrateIdx === 0 || bitrateIdx === 15) {
+      offset++;
+      continue;
+    }
+
+    const sampleRate = sampleRates[sampleIdx];
+    const kbps =
+      versionBits === 3
+        ? MPEG_BITRATES_V1_L3[bitrateIdx]
+        : MPEG_BITRATES_V2_L3[bitrateIdx];
+    if (!kbps || !sampleRate) {
+      offset++;
+      continue;
+    }
+
+    const samplesPerFrame = versionBits === 3 ? 1152 : 576;
+    const frameLength = Math.floor(
+      ((samplesPerFrame / 8) * kbps * 1000) / sampleRate + padding,
+    );
+    if (frameLength < 4 || offset + frameLength > buffer.length + 1) {
+      offset++;
+      continue;
+    }
+
+    totalMs += (samplesPerFrame / sampleRate) * 1000;
+    validFrames++;
+    offset += frameLength;
+  }
+
+  return validFrames >= 3 ? Math.round(totalMs) : null;
+}
+
+/**
+ * Memperkirakan durasi audio intro dalam milidetik dari buffer, file, atau panjang naskah.
+ */
+function estimateAudioDurationMs(audioBuffer, filePath, script = "") {
+  let buf = Buffer.isBuffer(audioBuffer) ? audioBuffer : null;
+  if (!buf && typeof filePath === "string" && filePath) {
+    try {
+      if (fs.existsSync(filePath)) {
+        buf = fs.readFileSync(filePath);
+      }
+    } catch (_) {}
+  }
+
+  const parsedMs = buf ? parseMp3DurationMs(buf) : null;
+  if (parsedMs && parsedMs > 0) return parsedMs;
+
+  if (typeof script === "string" && script.trim().length > 0) {
+    // Rata-rata tempo bicara Fish Audio ~95-115ms per karakter + jeda napas
+    return Math.max(5000, Math.round(script.trim().length * 110));
+  }
+
+  if (buf && buf.length > 0) {
+    // Fallback konservatif (~64kbps = 8 byte/ms) bila header frame tidak terbaca
+    return Math.max(5000, Math.round(buf.length / 8));
+  }
+
+  return 12000;
+}
 
 let djsVoice = null;
 function getVoiceLib() {
@@ -415,6 +529,20 @@ class VoiceManager {
   }
 
   /**
+   * Menghitung batas timeout aman untuk klip intro agar ucapan tidak terpotong di tengah kalimat.
+   */
+  static computeIntroTimeoutMs({
+    audioBuffer = null,
+    filePath = null,
+    script = "",
+    minMs = 20000,
+    maxMs = 45000,
+  } = {}) {
+    const estimatedMs = estimateAudioDurationMs(audioBuffer, filePath, script);
+    return Math.max(minMs, Math.min(maxMs, estimatedMs + 6000));
+  }
+
+  /**
    * Putar klip intro DJ lewat voice native Discord (bukan Lavalink).
    *
    * Dipakai untuk audio sapaan sebelum lagu utama. Koneksi bersifat sementara:
@@ -426,7 +554,8 @@ class VoiceManager {
    * @param {Object} params.voiceChannel - Kanal suara Discord (butuh .guild.voiceAdapterCreator)
    * @param {Buffer} [params.audioBuffer] - Buffer audio (mp3) hasil TTS
    * @param {string} [params.filePath] - Alternatif: path file audio lokal
-   * @param {number} [params.timeoutMs=20000] - Batas tunggu agar tidak menggantung
+   * @param {string} [params.script] - Teks naskah opsional untuk estimasi durasi aman
+   * @param {number} [params.timeoutMs] - Batas tunggu selesai bicara (otomatis jika tidak diset)
    * @param {boolean} [params.lockAlreadyAcquired=false] - Tandai jika pemanggil sudah memegang lock
    * @returns {Promise<{success: boolean, reason?: string, durationMs?: number}>}
    */
@@ -435,7 +564,8 @@ class VoiceManager {
     voiceChannel,
     audioBuffer,
     filePath,
-    timeoutMs = 20000,
+    script = "",
+    timeoutMs,
     lockAlreadyAcquired = false,
   }) {
     const voice = getVoiceLib();
@@ -448,13 +578,23 @@ class VoiceManager {
     }
 
     const gId = String(guildId || voiceChannel.guild.id);
+    const hasExplicitShortTimeout =
+      typeof timeoutMs === "number" && timeoutMs > 0 && timeoutMs < 5000;
+    const computedTimeoutMs = this.computeIntroTimeoutMs({
+      audioBuffer,
+      filePath,
+      script,
+    });
+    const effectiveTimeoutMs = hasExplicitShortTimeout
+      ? timeoutMs
+      : Math.max(Number(timeoutMs) || 0, computedTimeoutMs);
 
     const shouldManageLock = !lockAlreadyAcquired;
     if (shouldManageLock) {
       const locked = await this.acquireVoiceLock(
         gId,
         "native_intro",
-        timeoutMs,
+        effectiveTimeoutMs,
       );
       if (!locked) {
         logger.warn(
@@ -467,7 +607,7 @@ class VoiceManager {
     logger.info(
       `[VoiceManager:playIntroClip] Memulai intro native di guild ${gId} (sumber: ${
         audioBuffer ? `buffer ${audioBuffer.length}B` : filePath
-      }).`,
+      }, batas=${effectiveTimeoutMs}ms).`,
     );
 
     // Catatan: pemanggil (playEngine) sudah menahan koneksi Poru sampai intro
@@ -510,20 +650,75 @@ class VoiceManager {
       const finished = new Promise((resolve) => {
         let settled = false;
         let startedPlaying = false;
+        let startupTimer = null;
+        let playbackTimer = null;
+        let tailFlushTimer = null;
+
+        const clearAllTimers = () => {
+          if (startupTimer) {
+            clearTimeout(startupTimer);
+            startupTimer = null;
+          }
+          if (playbackTimer) {
+            clearTimeout(playbackTimer);
+            playbackTimer = null;
+          }
+          if (tailFlushTimer) {
+            clearTimeout(tailFlushTimer);
+            tailFlushTimer = null;
+          }
+        };
+
         const done = (result) => {
           if (settled) return;
           settled = true;
-          clearTimeout(timer);
+          clearAllTimers();
           player.removeListener("error", onError);
           player.removeListener(voice.AudioPlayerStatus.Playing, onPlaying);
+          player.removeListener(voice.AudioPlayerStatus.Idle, onIdle);
           resolve(result);
         };
 
         const onPlaying = () => {
           startedPlaying = true;
+          if (startupTimer) {
+            clearTimeout(startupTimer);
+            startupTimer = null;
+          }
+          // Hitung batas bicara penuh SETELAH audio benar-benar mulai berputar
+          playbackTimer = setTimeout(() => {
+            done({ success: false, reason: "timeout" });
+          }, effectiveTimeoutMs);
+          if (playbackTimer.unref) playbackTimer.unref();
+
           logger.info(
-            `[VoiceManager:playIntroClip] Intro native sedang diputar di guild ${gId}.`,
+            `[VoiceManager:playIntroClip] Intro native sedang diputar di guild ${gId} (batas bicara ${effectiveTimeoutMs}ms).`,
           );
+        };
+
+        const onIdle = () => {
+          if (startupTimer) {
+            clearTimeout(startupTimer);
+            startupTimer = null;
+          }
+          if (playbackTimer) {
+            clearTimeout(playbackTimer);
+            playbackTimer = null;
+          }
+          if (!startedPlaying) {
+            done({ success: false, reason: "never_started" });
+            return;
+          }
+          // Tunggu flush buffer paket Opus UDP terakhir sebelum teardown koneksi
+          const tailFlushMs = hasExplicitShortTimeout ? 0 : 450;
+          if (tailFlushMs <= 0) {
+            done({ success: true });
+            return;
+          }
+          tailFlushTimer = setTimeout(() => {
+            done({ success: true });
+          }, tailFlushMs);
+          if (tailFlushTimer.unref) tailFlushTimer.unref();
         };
 
         const onError = (err) => {
@@ -533,18 +728,16 @@ class VoiceManager {
           done({ success: false, reason: "player_error" });
         };
 
-        const timer = setTimeout(() => {
+        const startupWaitMs = hasExplicitShortTimeout
+          ? effectiveTimeoutMs
+          : Math.min(10000, effectiveTimeoutMs);
+        startupTimer = setTimeout(() => {
           done({ success: false, reason: "timeout" });
-        }, timeoutMs);
-        if (timer.unref) timer.unref();
+        }, startupWaitMs);
+        if (startupTimer.unref) startupTimer.unref();
 
         player.once(voice.AudioPlayerStatus.Playing, onPlaying);
-        player.once(voice.AudioPlayerStatus.Idle, () => {
-          done({
-            success: startedPlaying,
-            reason: startedPlaying ? undefined : "never_started",
-          });
-        });
+        player.once(voice.AudioPlayerStatus.Idle, onIdle);
         player.once("error", onError);
       });
 

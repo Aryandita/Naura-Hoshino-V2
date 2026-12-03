@@ -22,6 +22,7 @@ const {
   applyAudioFilter,
   FILTER_PRESETS,
 } = require("../../../src/music/audioFilters");
+const { clearTransitionTimers } = require("../../../src/music/poru_events/autoplayUtils");
 const {
   formatDuration,
   parseTimestampToMs,
@@ -50,7 +51,12 @@ module.exports = {
       });
       return sendReply(errPayload, true);
     }
-    player.pause(true);
+    await player.pause(true);
+    if (!player.isPaused) {
+      player.isPaused = true;
+      player.isPlaying = false;
+    }
+    await ctx.client?.musicManager?.updatePanelEmbed?.(player);
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("warning") || "#f59e0b",
       title: `${ui.getEmoji("music_pause") || "⏸️"} Transmisi Dijeda`,
@@ -81,7 +87,12 @@ module.exports = {
       });
       return sendReply(errPayload, true);
     }
-    player.pause(false);
+    await player.pause(false);
+    if (player.isPaused) {
+      player.isPaused = false;
+      player.isPlaying = true;
+    }
+    await ctx.client?.musicManager?.updatePanelEmbed?.(player);
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
       title: `${ui.getEmoji("music_play") || "▶️"} Transmisi Dilanjutkan`,
@@ -509,7 +520,7 @@ module.exports = {
         `> **${player.currentTrack.info.title}**`,
         "",
         `Dibutuhkan **${requiredVotes} suara** dari **${totalListeners} pendengar** aktif (Terkumpul: **${currentVotes.size}/${requiredVotes}**).`,
-        "- # *Klik tombol di bawah jika Kakak setuju lagu ini dilewati.*",
+        "-# *Klik tombol di bawah jika Kakak setuju lagu ini dilewati.*",
       ].join("\n"),
       buttonsRow: voteRow,
       footerText: ui.getFooter("music"),
@@ -518,7 +529,7 @@ module.exports = {
   },
 
   async volume(ctx) {
-    const { player, args, sendReply } = ctx;
+    const { player, args, sendReply, client } = ctx;
     const eError = ui.getEmoji("error") || "❌";
 
     if (!player) {
@@ -529,17 +540,23 @@ module.exports = {
       });
       return sendReply(errPayload, true);
     }
-    const vol = args.persen;
-    if (!vol || isNaN(vol) || vol < 10 || vol > 100) {
+    const vol = Number(args.persen);
+    if (!Number.isFinite(vol) || vol < 1 || vol > 150) {
       const errPayload = buildErrorContainerV2({
         title: "Volume Salah",
-        description: `${eError} | Harap masukkan angka antara 10 - 100.`,
+        description: `${eError} | Harap masukkan angka antara 1 - 150.`,
         footerText: ui.getFooter("music"),
       });
       return sendReply(errPayload, true);
     }
-    player.setVolume(vol);
+    clearTransitionTimers(player);
+    player._duckRestoreToken = null;
     player.baseVolume = vol;
+    await player.setVolume(vol);
+    if (Number(player.volume) !== vol) {
+      player.volume = vol;
+    }
+    await client?.musicManager?.updatePanelEmbed?.(player);
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
       title: "Volume Adjusted",

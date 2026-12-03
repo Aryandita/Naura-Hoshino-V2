@@ -507,25 +507,36 @@ class AiDjManager {
           });
 
           // Ducking audio hanya jika suara TTS berhasil disintesis
-          const originalVol = Number(player.volume) || 100;
+          const originalVol = Number.isFinite(Number(player.baseVolume))
+            ? Number(player.baseVolume)
+            : Number(player.volume) || 100;
+          const duckToken = Symbol("dj_duck");
+          player._duckRestoreToken = duckToken;
           if (typeof player.setVolume === "function") {
             try {
-              player.setVolume(15);
+              Promise.resolve(player.setVolume(15)).catch(() => {});
             } catch (err) {
               logger.debug("[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " + (err?.message || err));
             }
           }
 
           const duckDuration = Math.max(3500, Math.min(12000, script.length * 85));
-          setTimeout(() => {
+          const duckTimer = setTimeout(() => {
             try {
-              if (player && typeof player.setVolume === "function") {
-                player.setVolume(originalVol);
+              if (
+                player &&
+                !player.destroyed &&
+                player._duckRestoreToken === duckToken &&
+                typeof player.setVolume === "function"
+              ) {
+                player._duckRestoreToken = null;
+                Promise.resolve(player.setVolume(originalVol)).catch(() => {});
               }
             } catch (err) {
               logger.debug("[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " + (err?.message || err));
             }
           }, duckDuration);
+          if (duckTimer.unref) duckTimer.unref();
         }
       } catch (err) {
         logger.warn(`[AiDjManager] TTS dialihkan ke mode teks: ${err.message}`);

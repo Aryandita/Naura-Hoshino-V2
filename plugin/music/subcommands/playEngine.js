@@ -393,12 +393,18 @@ module.exports = {
           `[playEngine] Intro native dilewati: kanal suara tidak dapat di-resolve (memberVoice=${String(memberVoice)}).`,
         );
       } else {
+        const introTimeoutMs = VoiceManager.computeIntroTimeoutMs({
+          audioBuffer: djIntro.audioBuffer,
+          filePath: djIntro.localFilePath,
+          script: djIntro.script,
+        });
         const introResult = await VoiceManager.playIntroClip({
           guildId: guild.id,
           voiceChannel,
           audioBuffer: djIntro.audioBuffer,
           filePath: djIntro.localFilePath,
-          timeoutMs: 6000,
+          script: djIntro.script,
+          timeoutMs: introTimeoutMs,
         });
 
         if (!introResult.success) {
@@ -420,6 +426,7 @@ module.exports = {
       await new Promise((r) => setTimeout(r, 200));
     }
 
+    const wasFreshPlayer = !player;
     ensurePlayer();
 
     const isFirstTrack =
@@ -430,6 +437,30 @@ module.exports = {
 
     if (djIntro && djIntro.ttsTrack && isFirstTrack) {
       player.queue.add(djIntro.ttsTrack);
+      // Pada koneksi Lavalink baru, tunggu sebentar hingga voice UDP tersambung agar
+      // awal ucapan Naura TTS tidak terpotong sebelum lagu utama dimulai.
+      if (
+        wasFreshPlayer &&
+        !player.isConnected &&
+        player.connection &&
+        typeof player.on === "function"
+      ) {
+        const startWait = Date.now();
+        while (
+          !player.isConnected &&
+          !(player.connection?.voice?.endpoint && player.connection?.voice?.sessionId) &&
+          Date.now() - startWait < 1500
+        ) {
+          await new Promise((r) => setTimeout(r, 75));
+        }
+        const prebufferMs =
+          typeof musicManager?.getPrebufferDelay === "function"
+            ? musicManager.getPrebufferDelay()
+            : 300;
+        if (prebufferMs > 0) {
+          await new Promise((r) => setTimeout(r, Math.min(500, prebufferMs)));
+        }
+      }
     }
     player.queue.add(track);
     if (!player.isPlaying && !player.isPaused) player.play();

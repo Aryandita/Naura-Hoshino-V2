@@ -273,6 +273,7 @@ function buildContainerV2(arg1 = {}, arg2) {
     expressionEmoji = true,
     expressionAs = "icon",
     description,
+    bodySections = [],
     fields = [],
     color,
     topBannerAttachmentName,
@@ -435,6 +436,18 @@ function buildContainerV2(arg1 = {}, arg2) {
     !headerText && Boolean(headerIconURL) && Boolean(bodyDescription);
   if (bodyDescription && !descriptionAlreadyShown) {
     containerComponents.push(textDisplay(bodyDescription));
+  }
+
+  if (Array.isArray(bodySections) && bodySections.length > 0) {
+    for (const sectionText of bodySections) {
+      if (typeof sectionText !== "string" || !sectionText.trim()) continue;
+      containerComponents.push(separatorComp(true, 1));
+      containerComponents.push(
+        textDisplay(
+          truncateText(normalizeBodyText(sectionText), MAX_DESCRIPTION_LENGTH),
+        ),
+      );
+    }
   }
 
   if (Array.isArray(fields) && fields.length > 0) {

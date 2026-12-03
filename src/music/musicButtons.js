@@ -10,6 +10,7 @@ const ui = require("../config/ui");
 const { updateGuildSetting } = require("../managers/guildSettingsService");
 const LyricsManager = require("../music/LyricsManager"); // 👈 Memanggil mesin lirik baru
 const { resolveSpotifyQuery } = require("./spotifyResolver");
+const { clearTransitionTimers } = require("./poru_events/autoplayUtils");
 
 const DEFAULT_EMOJIS = {
   nowplaying: "💿",
@@ -430,35 +431,69 @@ module.exports = async (interaction, client) => {
       );
     }
 
-    case "music_voldown":
-      player.setVolume(Math.max(10, player.volume - 10));
-      client.musicManager.updatePanelEmbed(player);
+    case "music_voldown": {
+      const currentVol = Number.isFinite(Number(player.volume))
+        ? Number(player.volume)
+        : Number(player.baseVolume) || 100;
+      const targetVol = Math.max(10, Math.round(currentVol - 10));
+      clearTransitionTimers(player);
+      player._duckRestoreToken = null;
+      player.baseVolume = targetVol;
+      await player.setVolume(targetVol);
+      if (Number(player.volume) !== targetVol) {
+        player.volume = targetVol;
+      }
+      await client.musicManager?.updatePanelEmbed?.(player);
+      const isAtFloor = currentVol <= 10 && targetVol === 10;
       return interaction.editReply(
         buildContainerV2({
-          description: `${getEmoji("musicVolDown")} | Volume diturunkan ke **${player.volume}%**.`,
+          description: isAtFloor
+            ? `${getEmoji("musicVolDown")} | Volume sudah berada pada batas minimal **${targetVol}%**.`
+            : `${getEmoji("musicVolDown")} | Volume diturunkan ke **${targetVol}%**.`,
           footerText: ui.getFooter("music"),
         }),
       );
+    }
 
-    case "music_volup":
-      player.setVolume(Math.min(100, player.volume + 10));
-      client.musicManager.updatePanelEmbed(player);
+    case "music_volup": {
+      const currentVol = Number.isFinite(Number(player.volume))
+        ? Number(player.volume)
+        : Number(player.baseVolume) || 100;
+      const targetVol = Math.min(100, Math.round(currentVol + 10));
+      clearTransitionTimers(player);
+      player._duckRestoreToken = null;
+      player.baseVolume = targetVol;
+      await player.setVolume(targetVol);
+      if (Number(player.volume) !== targetVol) {
+        player.volume = targetVol;
+      }
+      await client.musicManager?.updatePanelEmbed?.(player);
+      const isAtCeiling = currentVol >= 100 && targetVol === 100;
       return interaction.editReply(
         buildContainerV2({
-          description: `${getEmoji("musicVolUp")} | Volume dinaikkan ke **${player.volume}%**.`,
+          description: isAtCeiling
+            ? `${getEmoji("musicVolUp")} | Volume sudah berada pada batas maksimal **${targetVol}%**.`
+            : `${getEmoji("musicVolUp")} | Volume dinaikkan ke **${targetVol}%**.`,
           footerText: ui.getFooter("music"),
         }),
       );
+    }
 
-    case "music_pause":
-      player.pause(!player.isPaused);
-      client.musicManager.updatePanelEmbed(player);
+    case "music_pause": {
+      const targetPaused = !Boolean(player.isPaused);
+      await player.pause(targetPaused);
+      if (Boolean(player.isPaused) !== targetPaused) {
+        player.isPaused = targetPaused;
+        player.isPlaying = !targetPaused;
+      }
+      await client.musicManager?.updatePanelEmbed?.(player);
       return interaction.editReply(
         buildContainerV2({
-          description: `${getEmoji("musicPlayPause")} | Transmisi audio **${player.isPaused ? "DIJEDA" : "DILANJUTKAN"}**.`,
+          description: `${getEmoji("musicPlayPause")} | Transmisi audio **${targetPaused ? "DIJEDA" : "DILANJUTKAN"}**.`,
           footerText: ui.getFooter("music"),
         }),
       );
+    }
 
     case "music_skip": {
       const voiceChannel = interaction.member?.voice?.channel;

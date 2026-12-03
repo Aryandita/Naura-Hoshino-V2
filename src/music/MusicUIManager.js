@@ -137,6 +137,7 @@ class MusicUIManager {
               `${requesterText}\n\n` +
               djBubble +
               `**━━━ 𝐒𝐘𝐒𝐓𝐄𝐌 𝐏𝐀𝐑𝐀𝐌𝐄𝐓𝐄𝐑𝐒 ━━━**\n` +
+              `> ${ui.getEmoji("musicPlayPause") || "⏯️"} **Status:** \`${player.isPaused ? "Dijeda" : "Sedang Memutar"}\`\n` +
               `> ${ui.getEmoji("musicVolUp") || "🔊"} **Volume:** \`${player.volume}%\`\n` +
               `> ${ui.getEmoji("filter") || "🎛️"} **Filter DSP:** \`${player.currentFilterName}\`\n` +
               `> ${ui.getEmoji("musicLoop") || "🔁"} **Looping:** \`${player.loop}\`\n` +
@@ -221,7 +222,9 @@ class MusicUIManager {
             .setEmoji(
               ui.parseEmoji(ui.getEmoji("musicPlayPause")) || { name: "⏯️" },
             )
-            .setStyle(ButtonStyle.Secondary),
+            .setStyle(
+              player.isPaused ? ButtonStyle.Primary : ButtonStyle.Secondary,
+            ),
           new ButtonBuilder()
             .setCustomId("music_stop")
             .setEmoji(ui.parseEmoji(ui.getEmoji("musicStop")) || { name: "⏹️" })

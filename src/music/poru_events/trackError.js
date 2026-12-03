@@ -83,11 +83,14 @@ module.exports = {
     if (!player || !player.textChannel) return;
 
     // Jika track yang gagal adalah klip suara intro TTS, langsung lanjutkan ke lagu utama di antrean
+    // menggunakan setImmediate agar tidak bertabrakan dengan skip() bawaan Poru pada TrackExceptionEvent.
     if (track && track.isTTS && !player.destroyed) {
       player.isPlaying = false;
-      if (player.queue.length > 0) {
-        await player.play().catch(() => {});
-      }
+      setImmediate(() => {
+        if (!player.destroyed && !player.isPlaying && player.queue.length > 0) {
+          player.play().catch(() => {});
+        }
+      });
       return;
     }
 
