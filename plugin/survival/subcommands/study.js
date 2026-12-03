@@ -192,7 +192,13 @@ module.exports = {
           topBannerAttachmentName: bg?.attachmentName,
           files,
           description: lines.join("\n"),
-          buttonsRow: [survivalUI.buildSurvivalActionRow("town", user.id)],
+          buttonsRow: [
+            survivalUI.buildSurvivalActionRow("town", user.id, {
+              exclude: ["study"],
+              survival,
+              profile,
+            }),
+          ],
           footerText: ui.getFooter("survival"),
         });
 
@@ -263,7 +269,13 @@ module.exports = {
             "",
             "Naura bangga banget sama kamu, sungguh!",
           ].join("\n"),
-          buttonsRow: [survivalUI.buildSurvivalActionRow("town", user.id)],
+          buttonsRow: [
+            survivalUI.buildSurvivalActionRow("town", user.id, {
+              exclude: ["study"],
+              survival,
+              profile,
+            }),
+          ],
           footerText: ui.getFooter("survival"),
         });
 
@@ -290,7 +302,13 @@ module.exports = {
           "",
           "Jangan berkecil hati! Baca buku beberapa kali lagi, lalu coba ujian besok. Naura temani belajar sampai kamu lulus.",
         ].join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("town", user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("town", user.id, {
+            exclude: ["study"],
+            survival,
+            profile,
+          }),
+        ],
         footerText: ui.getFooter("survival"),
       });
 

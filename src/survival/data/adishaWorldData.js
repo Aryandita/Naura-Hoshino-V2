@@ -18,9 +18,9 @@ const ADISHA_VEHICLES = {
     vehicleType: "Motor Bebek Petualang",
     locationOrigin: "desa_sukamaju",
     dealerLocationId: "dealer_sukamaju",
-    price: 350,
+    price: 4500,
     currency: "SC",
-    resalePercent: 70, // Dijual kembali seharga 70% (~245 SC)
+    resalePercent: 70, // Dijual kembali seharga 70% (~3.150 SC)
     icon: "🛵",
     description:
       "Motor bebek tangguh serbaguna dengan ban pacul ganda, siap melibas jalanan tanah pedesaan dan tanjakan terjal.",
@@ -43,9 +43,9 @@ const ADISHA_VEHICLES = {
     vehicleType: "Cyber Scrambler Futuristik",
     locationOrigin: "kota_pratama",
     dealerLocationId: "dealer_pratama",
-    price: 450,
+    price: 4500,
     currency: "PD",
-    resalePercent: 70, // Dijual kembali seharga 70% (~315 PD)
+    resalePercent: 70, // Dijual kembali seharga 70% (~3.150 PD)
     icon: "🏍️",
     description:
       "Motor sport bertenaga tinggi dengan rangka titanium ringan dan panel speedometer holografis modern.",
@@ -70,9 +70,9 @@ const ADISHA_VEHICLES = {
     vehicleType: "All-Terrain Snow Scrambler",
     locationOrigin: "desa_khulkhas",
     dealerLocationId: "dealer_khulkhas",
-    price: 550,
+    price: 6500,
     currency: "SC",
-    resalePercent: 70, // Dijual kembali seharga 70% (~385 SC)
+    resalePercent: 70, // Dijual kembali seharga 70% (~4.550 SC)
     icon: "❄️",
     description:
       "Motor berselimut penghangat hidrotermal dengan tapak ban bergerigi es untuk menaklukkan puncak gletser beku.",
@@ -98,9 +98,9 @@ const ADISHA_VEHICLES = {
     vehicleType: "Rimba Enduro Beast",
     locationOrigin: "hutan_dha_mhai",
     dealerLocationId: "dealer_dhamhai",
-    price: 500,
+    price: 6000,
     currency: "SC",
-    resalePercent: 70, // Dijual kembali seharga 70% (~350 SC)
+    resalePercent: 70, // Dijual kembali seharga 70% (~4.200 SC)
     icon: "🌲",
     description:
       "Motor trail suspensi tinggi yang lincah menembus lebatnya kanopi akar dan rintangan rawa rimba purba.",
@@ -125,9 +125,9 @@ const ADISHA_VEHICLES = {
     vehicleType: "Coastal Cruiser Maritim",
     locationOrigin: "desa_lauh_than",
     dealerLocationId: "dealer_lauhthan",
-    price: 400,
+    price: 5000,
     currency: "SC",
-    resalePercent: 70, // Dijual kembali seharga 70% (~280 SC)
+    resalePercent: 70, // Dijual kembali seharga 70% (~3.500 SC)
     icon: "🌊",
     description:
       "Motor bergaya retro pesisir dengan pelapis bodi anti-garam dan bagasi samping jaring nelayan.",
@@ -178,9 +178,9 @@ const ADISHA_VEHICLES = {
     vehicleType: "Heavy Duty Three-Wheeler",
     locationOrigin: "tambang_raksasa",
     dealerLocationId: "dealer_tambang",
-    price: 800,
+    price: 8500,
     currency: "SC",
-    resalePercent: 70, // Dijual kembali seharga 70% (~560 SC)
+    resalePercent: 70, // Dijual kembali seharga 70% (~5.950 SC)
     icon: "🚜",
     description:
       "Kendaraan roda tiga raksasa berlapis baja tebal penahan reruntuhan batu, dilengkapi keranjang muatan bijih emas.",

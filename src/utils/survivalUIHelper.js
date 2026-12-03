@@ -19,6 +19,9 @@ const { colors, footers, designTokens } = require("../config/ui/palette");
 const ui = require("../config/ui");
 const { buildGoalGradientBar } = require("./uxHelper");
 const { buildContainerV2 } = require("./NauraContainerBuilder");
+const {
+  inspectPlayerProgression,
+} = require("../survival/helpers/playerProgression");
 
 /**
  * Palet earth-tone Naura Wilds.
@@ -290,17 +293,23 @@ function buildTimeLocationLine(survival) {
 }
 
 /**
- * Membangun ActionRow berisi tombol aksi kontekstual untuk Naura Wilds.
- * Memungkinkan pemain melanjutkan siklus bermain hanya dengan mengklik tombol.
+ * Membangun ActionRow berisi tombol aksi kontekstual untuk Naura Wilds,
+ * menyesuaikan lokasi, hari bermain, hunian, dan kendaraan pemain.
  *
  * @param {'gathering'|'combat'|'crafting'|'vitals'|'town'|'economy'|'profile'|'custom'} context
  * @param {string} userId - ID pemain pemilik sesi (anti-hijack)
  * @param {object} [options]
  * @param {Array<string>} [options.exclude=[]] - ID aksi yang tidak ingin disertakan
  * @param {Array<{id: string, label: string, emoji?: string, style?: ButtonStyle}>} [options.customButtons=[]]
+ * @param {object|null} [options.survival=null] - Snapshot UserSurvival untuk deteksi lokasi & progres
+ * @param {object|null} [options.profile=null] - Snapshot UserProfile opsional
  * @returns {ActionRowBuilder}
  */
-function buildSurvivalActionRow(context, userId, { exclude = [], customButtons = [] } = {}) {
+function buildSurvivalActionRow(
+  context,
+  userId,
+  { exclude = [], customButtons = [], survival = null, profile = null } = {},
+) {
   let effectiveContext = context;
   let effectiveUserId = userId;
 
@@ -327,6 +336,101 @@ function buildSurvivalActionRow(context, userId, { exclude = [], customButtons =
     return row;
   }
 
+  const prog = survival ? inspectPlayerProgression(survival, profile) : null;
+
+  const townButtons = prog?.isPrison
+    ? [
+        { id: "rest", label: "Rehat", emoji: "💤", style: ButtonStyle.Primary },
+        { id: "inventory", label: "Ransel", emoji: "🎒", style: ButtonStyle.Secondary },
+        { id: "info", label: "Status Diri", emoji: "👤", style: ButtonStyle.Secondary },
+      ]
+    : prog?.isCity
+      ? [
+          { id: "work", label: "Kerja Kota", emoji: "💼", style: ButtonStyle.Success },
+          { id: "shop", label: "Butik Kota", emoji: "🛒", style: ButtonStyle.Primary },
+          { id: "bank", label: "Bank Sentral", emoji: "🏦", style: ButtonStyle.Secondary },
+          { id: "npc", label: "Sapa Warga", emoji: "👥", style: ButtonStyle.Secondary },
+          { id: "travel", label: "Peta Wilayah", emoji: "🗺️", style: ButtonStyle.Secondary },
+        ]
+      : prog?.isAcademy
+        ? [
+            { id: "study", label: "Belajar", emoji: "🎓", style: ButtonStyle.Success },
+            { id: "shop", label: "Butik Kota", emoji: "🛒", style: ButtonStyle.Primary },
+            { id: "bank", label: "Bank Sentral", emoji: "🏦", style: ButtonStyle.Secondary },
+            { id: "npc", label: "Sapa Warga", emoji: "👥", style: ButtonStyle.Secondary },
+            { id: "travel", label: "Peta Wilayah", emoji: "🗺️", style: ButtonStyle.Secondary },
+          ]
+        : prog?.isOtherRegion
+          ? [
+              { id: "shop", label: "Toko Wilayah", emoji: "🛒", style: ButtonStyle.Primary },
+              { id: "roam", label: "Jelajah Pos", emoji: "🧭", style: ButtonStyle.Success },
+              { id: "collect", label: "Kumpul Bahan", emoji: "🧺", style: ButtonStyle.Secondary },
+              { id: "npc", label: "Sapa Warga", emoji: "👥", style: ButtonStyle.Secondary },
+              { id: "travel", label: "Peta Wilayah", emoji: "🗺️", style: ButtonStyle.Secondary },
+            ]
+          : [
+              { id: "market", label: "Pasar Desa", emoji: "🏪", style: ButtonStyle.Success },
+              { id: "shop", label: "Warung Desa", emoji: "🛒", style: ButtonStyle.Primary },
+              { id: "roam", label: "Kerja Lapangan", emoji: "🌾", style: ButtonStyle.Secondary },
+              { id: "collect", label: "Kumpul Bahan", emoji: "🧺", style: ButtonStyle.Secondary },
+              {
+                id: "travel",
+                label: prog?.canTravelOutsideVillage ? "Merantau" : "Status Travel",
+                emoji: prog?.canTravelOutsideVillage ? "🚲" : "🗺️",
+                style: ButtonStyle.Secondary,
+              },
+              { id: "npc", label: "Sapa Warga", emoji: "👥", style: ButtonStyle.Secondary },
+            ];
+
+  const economyButtons = prog?.isPrison
+    ? [
+        { id: "rest", label: "Rehat", emoji: "💤", style: ButtonStyle.Primary },
+        { id: "inventory", label: "Buka Ransel", emoji: "🎒", style: ButtonStyle.Secondary },
+        { id: "info", label: "Status Diri", emoji: "👤", style: ButtonStyle.Secondary },
+      ]
+    : prog?.isCity
+      ? [
+          { id: "work", label: "Kerja Kota", emoji: "💼", style: ButtonStyle.Success },
+          { id: "shop", label: "Butik Kota", emoji: "🛒", style: ButtonStyle.Primary },
+          { id: "bank", label: "Bank Sentral", emoji: "🏦", style: ButtonStyle.Secondary },
+          { id: "wallet", label: "Cek Dompet", emoji: "💰", style: ButtonStyle.Secondary },
+          { id: "travel", label: "Peta Wilayah", emoji: "🗺️", style: ButtonStyle.Secondary },
+          { id: "town", label: "Alun-Alun", emoji: "🏛️", style: ButtonStyle.Secondary },
+        ]
+      : prog?.isAcademy
+        ? [
+            { id: "study", label: "Belajar / Ujian", emoji: "🎓", style: ButtonStyle.Success },
+            { id: "shop", label: "Butik Kota", emoji: "🛒", style: ButtonStyle.Primary },
+            { id: "bank", label: "Bank Sentral", emoji: "🏦", style: ButtonStyle.Secondary },
+            { id: "wallet", label: "Cek Dompet", emoji: "💰", style: ButtonStyle.Secondary },
+            { id: "travel", label: "Peta Wilayah", emoji: "🗺️", style: ButtonStyle.Secondary },
+          ]
+        : prog?.isOtherRegion
+          ? [
+              { id: "roam", label: "Kerja Lapangan", emoji: "🧭", style: ButtonStyle.Success },
+              { id: "shop", label: "Toko Wilayah", emoji: "🛒", style: ButtonStyle.Primary },
+              { id: "collect", label: "Kumpul Bahan", emoji: "🧺", style: ButtonStyle.Secondary },
+              { id: "wallet", label: "Cek Dompet", emoji: "💰", style: ButtonStyle.Secondary },
+              { id: "travel", label: "Peta Wilayah", emoji: "🗺️", style: ButtonStyle.Secondary },
+              { id: "inventory", label: "Ransel", emoji: "🎒", style: ButtonStyle.Secondary },
+            ]
+          : [
+              prog?.needsRecovery
+                ? { id: "rest", label: "Rehat Dulu", emoji: "🛏️", style: ButtonStyle.Success }
+                : { id: "collect", label: "Kumpul Bahan", emoji: "🧺", style: ButtonStyle.Success },
+              { id: "roam", label: "Kerja Lapangan", emoji: "🌾", style: ButtonStyle.Primary },
+              { id: "market", label: "Pasar Desa", emoji: "🏪", style: ButtonStyle.Primary },
+              { id: "shop", label: "Warung Desa", emoji: "🛒", style: ButtonStyle.Secondary },
+              { id: "wallet", label: "Dompet & Subsidi", emoji: "💰", style: ButtonStyle.Secondary },
+              {
+                id: "travel",
+                label: prog?.canTravelOutsideVillage ? "Merantau" : "Status Travel",
+                emoji: prog?.canTravelOutsideVillage ? "🚲" : "🗺️",
+                style: ButtonStyle.Secondary,
+              },
+              { id: "inventory", label: "Buka Ransel", emoji: "🎒", style: ButtonStyle.Secondary },
+            ];
+
   const defs = {
     gathering: [
       { id: "chop", label: "Tebang Lagi", emoji: "🌲", style: ButtonStyle.Success },
@@ -345,7 +449,12 @@ function buildSurvivalActionRow(context, userId, { exclude = [], customButtons =
     crafting: [
       { id: "craft", label: "Buat Lagi", emoji: "🔨", style: ButtonStyle.Success },
       { id: "inventory", label: "Isi Ransel", emoji: "🎒", style: ButtonStyle.Primary },
-      { id: "shop", label: "Toko Bahan", emoji: "🛒", style: ButtonStyle.Secondary },
+      {
+        id: "shop",
+        label: prog?.isCity ? "Butik Kota" : "Toko Bahan",
+        emoji: "🛒",
+        style: ButtonStyle.Secondary,
+      },
       { id: "dungeon", label: "Uji Senjata", emoji: "🗡️", style: ButtonStyle.Danger },
       { id: "info", label: "Status Diri", emoji: "👤", style: ButtonStyle.Secondary },
     ],
@@ -356,23 +465,16 @@ function buildSurvivalActionRow(context, userId, { exclude = [], customButtons =
       { id: "collect", label: "Cari Bahan", emoji: "🧺", style: ButtonStyle.Secondary },
       { id: "rest", label: "Tidur Pulas", emoji: "💤", style: ButtonStyle.Secondary },
     ],
-    town: [
-      { id: "shop", label: "Toko Desa", emoji: "🛒", style: ButtonStyle.Primary },
-      { id: "cafe", label: "Kafe Desa", emoji: "☕", style: ButtonStyle.Secondary },
-      { id: "bank", label: "Bank Sentral", emoji: "🏦", style: ButtonStyle.Secondary },
-      { id: "npc", label: "Sapa Warga", emoji: "👥", style: ButtonStyle.Secondary },
-      { id: "travel", label: "Peta Wilayah", emoji: "🗺️", style: ButtonStyle.Secondary },
-    ],
-    economy: [
-      { id: "work", label: "Cari Nafkah", emoji: "💼", style: ButtonStyle.Success },
-      { id: "shop", label: "Toko Desa", emoji: "🛒", style: ButtonStyle.Primary },
-      { id: "bank", label: "Bank Sentral", emoji: "🏦", style: ButtonStyle.Secondary },
-      { id: "wallet", label: "Cek Dompet", emoji: "💰", style: ButtonStyle.Secondary },
-      { id: "town", label: "Alun-Alun", emoji: "🏛️", style: ButtonStyle.Secondary },
-    ],
+    town: townButtons,
+    economy: economyButtons,
     profile: [
       { id: "inventory", label: "Isi Ransel", emoji: "🎒", style: ButtonStyle.Success },
-      { id: "shop", label: "Pasar Desa", emoji: "🛒", style: ButtonStyle.Primary },
+      {
+        id: prog?.isCity ? "shop" : "market",
+        label: prog?.isCity ? "Butik Kota" : "Pasar Desa",
+        emoji: "🛒",
+        style: ButtonStyle.Primary,
+      },
       { id: "collect", label: "Kumpul Bahan", emoji: "🧺", style: ButtonStyle.Secondary },
       { id: "dungeon", label: "Gua Misteri", emoji: "🗡️", style: ButtonStyle.Danger },
       { id: "skill", label: "Pohon Keahlian", emoji: "⚡", style: ButtonStyle.Secondary },

@@ -12,7 +12,7 @@ const SMELT_RECIPES = [
       { id: "coal_lump", amount: 1 },
     ],
     output: { id: "copper_ingot", amount: 1 },
-    fee: 120,
+    fee: 45,
     currency: FRAGMENT,
     reqLevel: 2,
   },
@@ -23,7 +23,7 @@ const SMELT_RECIPES = [
       { id: "coal_lump", amount: 2 },
     ],
     output: { id: "steel_ingot", amount: 1 },
-    fee: 350,
+    fee: 150,
     currency: FRAGMENT,
     reqLevel: 5,
   },
@@ -34,7 +34,7 @@ const SMELT_RECIPES = [
       { id: "pine_timber", amount: 2 },
     ],
     output: { id: "ironwood_plank", amount: 1 },
-    fee: 280,
+    fee: 90,
     currency: FRAGMENT,
     reqLevel: 4,
   },
@@ -45,7 +45,7 @@ const SMELT_RECIPES = [
       { id: "coal_lump", amount: 2 },
     ],
     output: { id: "carbon_fiber_sheet", amount: 1 },
-    fee: 800,
+    fee: 320,
     currency: FRAGMENT,
     reqLevel: 8,
   },
@@ -56,7 +56,7 @@ const SMELT_RECIPES = [
       { id: "quartz_crystal", amount: 1 },
     ],
     output: { id: "titanium_alloy", amount: 1 },
-    fee: 2500,
+    fee: 850,
     currency: FRAGMENT,
     reqLevel: 12,
   },
@@ -67,7 +67,7 @@ const SMELT_RECIPES = [
       { id: "refined_aetherium", amount: 1 },
     ],
     output: { id: "celestial_ingot", amount: 1 },
-    fee: 10000,
+    fee: 1500,
     currency: COIN,
     reqLevel: 20,
   },
@@ -94,7 +94,7 @@ const UPGRADE_PATHS = {
       { id: "stone_pebble", amount: 5 },
       { id: "copper_ingot", amount: 1 },
     ],
-    cost: 800,
+    cost: 280,
     currency: FRAGMENT,
   },
   iron_hatchet: {
@@ -105,7 +105,7 @@ const UPGRADE_PATHS = {
       { id: "steel_ingot", amount: 2 },
       { id: "ironwood_plank", amount: 2 },
     ],
-    cost: 3200,
+    cost: 950,
     currency: FRAGMENT,
   },
   alloy_chainsaw: {
@@ -116,7 +116,7 @@ const UPGRADE_PATHS = {
       { id: "titanium_alloy", amount: 2 },
       { id: "carbon_fiber_sheet", amount: 2 },
     ],
-    cost: 12000,
+    cost: 1200,
     currency: COIN,
   },
   laser_timber_axe: {
@@ -127,7 +127,7 @@ const UPGRADE_PATHS = {
       { id: "celestial_ingot", amount: 2 },
       { id: "primordial_essence", amount: 1 },
     ],
-    cost: 45000,
+    cost: 4500,
     currency: COIN,
   },
 
@@ -140,7 +140,7 @@ const UPGRADE_PATHS = {
       { id: "stone_pebble", amount: 5 },
       { id: "copper_ingot", amount: 1 },
     ],
-    cost: 800,
+    cost: 280,
     currency: FRAGMENT,
   },
   iron_pickaxe: {
@@ -151,7 +151,7 @@ const UPGRADE_PATHS = {
       { id: "steel_ingot", amount: 2 },
       { id: "quartz_crystal", amount: 1 },
     ],
-    cost: 3200,
+    cost: 950,
     currency: FRAGMENT,
   },
   steel_drill_pick: {
@@ -162,7 +162,7 @@ const UPGRADE_PATHS = {
       { id: "titanium_alloy", amount: 2 },
       { id: "bioluminescent_spore", amount: 2 },
     ],
-    cost: 12000,
+    cost: 1200,
     currency: COIN,
   },
   plasma_mining_laser: {
@@ -173,7 +173,7 @@ const UPGRADE_PATHS = {
       { id: "celestial_ingot", amount: 2 },
       { id: "void_matter_crystal", amount: 1 },
     ],
-    cost: 45000,
+    cost: 4500,
     currency: COIN,
   },
 
@@ -186,7 +186,7 @@ const UPGRADE_PATHS = {
       { id: "pine_timber", amount: 2 },
       { id: "beast_fur", amount: 2 },
     ],
-    cost: 750,
+    cost: 250,
     currency: FRAGMENT,
   },
   fiberglass_rod: {
@@ -197,7 +197,7 @@ const UPGRADE_PATHS = {
       { id: "steel_ingot", amount: 1 },
       { id: "chitin_shell", amount: 2 },
     ],
-    cost: 3500,
+    cost: 1000,
     currency: FRAGMENT,
   },
   carbon_reel_rod: {
@@ -208,7 +208,7 @@ const UPGRADE_PATHS = {
       { id: "titanium_alloy", amount: 2 },
       { id: "carbon_fiber_sheet", amount: 2 },
     ],
-    cost: 14000,
+    cost: 1400,
     currency: COIN,
   },
   titanium_deep_rod: {
@@ -219,7 +219,7 @@ const UPGRADE_PATHS = {
       { id: "celestial_ingot", amount: 2 },
       { id: "leviathan_heart", amount: 1 },
     ],
-    cost: 50000,
+    cost: 5000,
     currency: COIN,
   },
 
@@ -232,7 +232,7 @@ const UPGRADE_PATHS = {
       { id: "copper_ingot", amount: 2 },
       { id: "beast_fur", amount: 2 },
     ],
-    cost: 950,
+    cost: 350,
     currency: FRAGMENT,
   },
   iron_broadsword: {
@@ -243,7 +243,7 @@ const UPGRADE_PATHS = {
       { id: "steel_ingot", amount: 2 },
       { id: "bioluminescent_spore", amount: 2 },
     ],
-    cost: 4000,
+    cost: 1200,
     currency: FRAGMENT,
   },
   plasma_katana: {
@@ -254,7 +254,7 @@ const UPGRADE_PATHS = {
       { id: "titanium_alloy", amount: 2 },
       { id: "refined_aetherium", amount: 1 },
     ],
-    cost: 16000,
+    cost: 1800,
     currency: COIN,
   },
   aether_blade: {
@@ -265,7 +265,7 @@ const UPGRADE_PATHS = {
       { id: "celestial_ingot", amount: 2 },
       { id: "phoenix_feather", amount: 1 },
     ],
-    cost: 65000,
+    cost: 7500,
     currency: COIN,
   },
 
@@ -278,7 +278,7 @@ const UPGRADE_PATHS = {
       { id: "copper_ingot", amount: 2 },
       { id: "beast_fur", amount: 3 },
     ],
-    cost: 900,
+    cost: 320,
     currency: FRAGMENT,
   },
   iron_chestplate: {
@@ -289,7 +289,7 @@ const UPGRADE_PATHS = {
       { id: "steel_ingot", amount: 2 },
       { id: "chitin_shell", amount: 3 },
     ],
-    cost: 3800,
+    cost: 1100,
     currency: FRAGMENT,
   },
   carbon_exosuit: {
@@ -300,7 +300,7 @@ const UPGRADE_PATHS = {
       { id: "titanium_alloy", amount: 2 },
       { id: "carbon_fiber_sheet", amount: 3 },
     ],
-    cost: 15000,
+    cost: 1600,
     currency: COIN,
   },
   nano_weave_vest: {
@@ -311,7 +311,7 @@ const UPGRADE_PATHS = {
       { id: "celestial_ingot", amount: 2 },
       { id: "primordial_essence", amount: 1 },
     ],
-    cost: 60000,
+    cost: 6800,
     currency: COIN,
   },
 };

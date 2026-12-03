@@ -92,6 +92,8 @@ function mainView(user, snap) {
 
   const navRow = survivalUI.buildSurvivalActionRow("economy", user?.id || "", {
     exclude: ["bank"],
+    survival: snap.survival || { currentLocation: "kota", inGameDay: snap.day || 1 },
+    profile: snap.profile,
   });
 
   const payload = buildContainerV2({

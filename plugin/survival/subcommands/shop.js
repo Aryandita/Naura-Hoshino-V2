@@ -54,6 +54,9 @@ const {
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const canvasWorkerPool = require("../../../src/canvas/canvasWorkerPool");
 const { CATALOG_BY_ID } = require("../../../src/survival/data/items_catalog");
+const {
+  inspectPlayerProgression,
+} = require("../../../src/survival/helpers/playerProgression");
 
 const COLLECTOR_MS = 120000;
 const PORTRAIT_NAME = "shopkeeper.png";
@@ -119,18 +122,14 @@ module.exports = {
     );
 
     const available = [];
+    const shopCurrency = currencyHelper.byKind(shop.currency);
     const categories = {
       ...shop.categories,
       ...stock.extraCategories(shop.key),
     };
 
     for (const cat of Object.keys(categories)) {
-      const pool = items
-        .filter(
-          (it) =>
-            it && it.category === cat && it.price && !stock.isExcluded(it.id),
-        )
-        .concat(stock.exclusiveStock(shop.key, cat));
+      const pool = stock.stockForShop(shop.key, cat);
 
       pool.forEach((it) => {
         const finalPrice = shopPrice(
@@ -142,7 +141,7 @@ module.exports = {
         );
         available.push(
           choice(
-            `${it.name} (${finalPrice} Koin)`,
+            `${it.name} (${finalPrice.toLocaleString("id-ID")} ${shopCurrency.short})`,
             purchase.encodeChoice(it.id, finalPrice, false),
           ),
         );
@@ -324,6 +323,14 @@ module.exports = {
         );
       }
 
+      const freshProfile =
+        (await cacheManager.getUserProfile(user.id)) || holders.profile;
+      const freshSurvival =
+        (await cacheManager.getUserSurvival(user.id)) || holders.survival;
+      holders.profile = freshProfile;
+      holders.survival = freshSurvival;
+      const prog = inspectPlayerProgression(freshSurvival, freshProfile);
+
       const boughtLine = isCoupon
         ? coupons.say("bought", { ...vars, barang: result.itemName })
         : say(shop.dialog.bought, { ...vars, barang: result.itemName });
@@ -342,74 +349,23 @@ module.exports = {
           result.effectNote
             ? `\n${e("sparkle", "\u2728")} ${result.effectNote}`
             : "",
+          "",
+          prog.statusBannerLine,
+          `${e("info", "ℹ️")} *${prog.nextMilestoneHint}*`,
         ]
           .filter(Boolean)
           .join("\n"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("economy", user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("economy", user.id, {
+            exclude: ["shop"],
+            survival: freshSurvival,
+            profile: freshProfile,
+          }),
+        ],
         footerText: ui.getFooter("survival"),
       });
 
       return responder.followUp(successPayload);
-    }
-
-    const targetItem = interaction.options?.getString?.("item") || null;
-    const targetAksi = interaction.options?.getString?.("aksi") || "buy";
-
-    if (targetItem) {
-      if (targetAksi === "inspect") {
-        const decoded = purchase.decodeChoice(targetItem);
-        const itemId = decoded.itemId || targetItem;
-        const itemData =
-          CATALOG_BY_ID.get(itemId) ||
-          items.find((it) => it && it.id === itemId);
-
-        if (itemData) {
-          try {
-            const cardBuffer = await canvasWorkerPool.runTask(
-              "renderItemCard",
-              itemData,
-            );
-            const file = new AttachmentBuilder(cardBuffer, {
-              name: "item_card.png",
-            });
-            const inspectPayload = buildContainerV2({
-              accentColorHex: itemData.tierColor || "#38BDF8",
-              authorName: `${npc.name} - Inspeksi Item`,
-              title: `${ui.getEmoji("ui_search")} Hologram: ${itemData.name}`,
-              bannerAttachmentName: "item_card.png",
-              description: [
-                `> *"${itemData.description || "Tidak ada deskripsi."}"*`,
-                "",
-                `• **Kategori:** ${String(itemData.category).toUpperCase()}`,
-                `• **Tier:** T${itemData.tier || 1} (${itemData.rarity || "Common"})`,
-                `• **Harga Beli:** ${(itemData.price || 0).toLocaleString("id-ID")} SC`,
-                `• **Harga Jual:** ${(itemData.sellPrice || 0).toLocaleString("id-ID")} SC`,
-              ].join("\n"),
-              files: [file],
-              buttonsRow: [modeRow("buy"), categoryRow()],
-              footerText: ui.getFooter("survival"),
-            });
-            return interaction.editReply(inspectPayload);
-          } catch (err) {
-            logger.warn(
-              "[shop:execute] Render visual canvas atau pemuatan aset gagal: " +
-                (err?.message || err),
-            );
-          }
-        }
-      }
-
-      const { isCoupon } = purchase.decodeChoice(targetItem);
-      await processBuy(interaction, targetItem, isCoupon);
-
-      const openPayload = shopPayload(
-        `${e("shop_cart", "🛒")} ${shop.shopName}`,
-        say(shop.dialog.greet, vars),
-        `\n*Buka menu di bawah untuk melihat barang lainnya.*`,
-        false,
-        [modeRow("buy"), categoryRow()],
-      );
-      return interaction.editReply(openPayload);
     }
 
     const modeRow = (activeMode = "buy") =>
@@ -454,6 +410,13 @@ module.exports = {
       );
     };
 
+    const navActionRow = () =>
+      survivalUI.buildSurvivalActionRow("economy", user.id, {
+        exclude: ["shop"],
+        survival: holders.survival,
+        profile: holders.profile,
+      });
+
     function shopPayload(
       title,
       dialogue,
@@ -463,6 +426,7 @@ module.exports = {
     ) {
       const ctx = contextOf(isCoupon);
       const balance = currencyHelper.balanceOf(ctx.currency, holders);
+      const prog = inspectPlayerProgression(holders.survival, holders.profile);
       return buildContainerV2({
         accentColorHex: ctx.active.accentColorHex,
         authorName: `${ctx.person.name} - ${ctx.person.title || "Penjual"}`,
@@ -473,6 +437,7 @@ module.exports = {
           "",
           `${e("lokasi", "📍")} **${ctx.active.shopName}** - Musim **${season.name}** ${season.emoji}, cuaca **${weather.name}** ${weather.emoji}.`,
           `${currencyHelper.emojiOf(ctx.currency)} Saldomu: **${balance.toLocaleString("id-ID")} ${ctx.currency.name}**`,
+          `📅 Hari ke-**${prog.inGameDay}** \u2022 ${prog.hasVehicle ? `🚲 ${prog.vehicleLabel}` : "🚶 Jalan Kaki"}`,
           extra,
         ]
           .filter(Boolean)
@@ -481,6 +446,75 @@ module.exports = {
         buttonsRow: rows,
         footerText: ui.getFooter("survival"),
       });
+    }
+
+    const targetItem = interaction.options?.getString?.("item") || null;
+    const targetAksi = interaction.options?.getString?.("aksi") || "buy";
+
+    if (targetItem) {
+      if (targetAksi === "inspect") {
+        const decoded = purchase.decodeChoice(targetItem);
+        const itemId = decoded.itemId || targetItem;
+        const itemData =
+          CATALOG_BY_ID.get(itemId) ||
+          items.find((it) => it && it.id === itemId);
+
+        if (itemData) {
+          try {
+            const shopCur = currencyHelper.byKind(shop.currency);
+            const regionalOverride = stock.priceOverrideFor(shop.key, itemId);
+            const displayPrice =
+              regionalOverride !== null
+                ? regionalOverride
+                : itemData.price || 0;
+            const sellVal =
+              itemData.sellPrice ||
+              Math.floor((Number(displayPrice) || 0) * 0.5);
+            const cardBuffer = await canvasWorkerPool.runTask(
+              "renderItemCard",
+              { ...itemData, price: displayPrice },
+            );
+            const file = new AttachmentBuilder(cardBuffer, {
+              name: "item_card.png",
+            });
+            const inspectPayload = buildContainerV2({
+              accentColorHex: itemData.tierColor || "#38BDF8",
+              authorName: `${npc.name} - Inspeksi Item`,
+              title: `${ui.getEmoji("ui_search")} Hologram: ${itemData.name}`,
+              bannerAttachmentName: "item_card.png",
+              description: [
+                `> *"${itemData.description || "Tidak ada deskripsi."}"*`,
+                "",
+                `• **Kategori:** ${String(itemData.category).toUpperCase()}`,
+                `• **Tier:** T${itemData.tier || 1} (${itemData.rarity || "Common"})`,
+                `• **Harga Beli (${shop.shopName}):** ${displayPrice.toLocaleString("id-ID")} ${shopCur.short}`,
+                `• **Estimasi Harga Jual:** ${sellVal.toLocaleString("id-ID")} SC`,
+              ].join("\n"),
+              files: [file],
+              buttonsRow: [modeRow("buy"), categoryRow(), navActionRow()],
+              footerText: ui.getFooter("survival"),
+            });
+            return interaction.editReply(inspectPayload);
+          } catch (err) {
+            logger.warn(
+              "[shop:execute] Render visual canvas atau pemuatan aset gagal: " +
+                (err?.message || err),
+            );
+          }
+        }
+      }
+
+      const { isCoupon } = purchase.decodeChoice(targetItem);
+      await processBuy(interaction, targetItem, isCoupon);
+
+      const openPayload = shopPayload(
+        `${e("shop_cart", "🛒")} ${shop.shopName}`,
+        say(shop.dialog.greet, vars),
+        `\n*Buka menu di bawah untuk melihat barang lainnya.*`,
+        false,
+        [modeRow("buy"), categoryRow(), navActionRow()],
+      );
+      return interaction.editReply(openPayload);
     }
 
     const renderSellView = async () => {
@@ -500,7 +534,7 @@ module.exports = {
           `Belum ada barang di ranselmu yang bisa kujual-belikan, ${vars.nama}.`,
           `\n*Kumpulkan hasil tebang pohon, memancing, menambang, atau panen untuk ditukarkan ke sini!*`,
           false,
-          [modeRow("sell")],
+          [modeRow("sell"), navActionRow()],
         );
       }
 
@@ -531,7 +565,7 @@ module.exports = {
         `Mau jual hasil petualangan yang mana hari ini, ${vars.nama}? Kubayar tunai pakai SC!`,
         bonusNote,
         false,
-        [modeRow("sell"), sellSelectMenu],
+        [modeRow("sell"), sellSelectMenu, navActionRow()],
       );
     };
 
@@ -544,7 +578,7 @@ module.exports = {
       say(shop.dialog.greet, vars),
       `\n*Harga bergerak mengikuti cuaca, musim, dan seberapa sering kamu membeli barang yang sama bulan ini.*${gastonNote}`,
       false,
-      [modeRow("buy"), categoryRow()],
+      [modeRow("buy"), categoryRow(), navActionRow()],
     );
 
     let activePayload = openPayload;
@@ -571,7 +605,7 @@ module.exports = {
           say(shop.dialog.greet, vars),
           `\n*Harga bergerak mengikuti cuaca, musim, dan seberapa sering kamu membeli barang yang sama bulan ini.*${gastonNote}`,
           false,
-          [modeRow("buy"), categoryRow()],
+          [modeRow("buy"), categoryRow(), navActionRow()],
         );
         activePayload = mainPayload;
         return i.editReply(activePayload);
@@ -681,15 +715,7 @@ module.exports = {
 
         const pool = activeIsCoupon
           ? coupons.stockByCategory(category)
-          : items
-              .filter(
-                (it) =>
-                  it &&
-                  it.category === category &&
-                  it.price &&
-                  !stock.isExcluded(it.id),
-              )
-              .concat(stock.exclusiveStock(shop.key, category));
+          : stock.stockForShop(shop.key, category);
 
         if (pool.length === 0) {
           const emptyPayload = shopPayload(
@@ -697,7 +723,7 @@ module.exports = {
             "Aduh, yang itu sedang kosong. Stoknya belum datang dari pemasok.",
             "",
             activeIsCoupon,
-            [modeRow("buy"), categoryRow()],
+            [modeRow("buy"), categoryRow(), navActionRow()],
           );
           activePayload = emptyPayload;
           return i.editReply(activePayload);
@@ -737,7 +763,7 @@ module.exports = {
           dialogue,
           "",
           activeIsCoupon,
-          [modeRow("buy"), categoryRow(), buyRow],
+          [modeRow("buy"), categoryRow(), buyRow, navActionRow()],
         );
         activePayload = listPayload;
         return i.editReply(activePayload);

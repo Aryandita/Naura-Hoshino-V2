@@ -50,12 +50,15 @@ const {
   getDifficultyConfig,
 } = require("../../../src/survival/helpers/difficultyHelper");
 const {
+  VALID_VILLAGE_LOCATIONS,
   evaluateMarketAccess,
 } = require("../../../src/domain/decisions/marketDecisions");
+const {
+  inspectPlayerProgression,
+} = require("../../../src/survival/helpers/playerProgression");
 
 const COLLECTOR_MS = 120000;
 const MAX_OPTIONS = 25;
-const VILLAGE_KEYS = ["desa", "village"];
 const FRAGMENT = currencyHelper.byKind(currencyHelper.FRAGMENT);
 
 function e(name, fallback) {
@@ -88,9 +91,10 @@ module.exports = {
     const focusedValue = interaction.options.getFocused().toLowerCase();
     const survival = await cacheManager.getUserSurvival(interaction.user.id);
 
-    if (!VILLAGE_KEYS.includes(survival.currentLocation)) {
+    const loc = String(survival.currentLocation || "").toLowerCase();
+    if (!VALID_VILLAGE_LOCATIONS.includes(loc)) {
       return safeRespond(interaction, [
-        choice("❌ Pasar desa hanya bisa diakses di lokasi desa", "none"),
+        choice("❌ Pasar desa hanya bisa diakses di wilayah desa", "none"),
       ]);
     }
 
@@ -181,6 +185,12 @@ module.exports = {
         );
       }
 
+      const freshData = await walletNow();
+      const prog = inspectPlayerProgression(
+        freshData.survival,
+        freshData.profile,
+      );
+
       return responder.followUp(
         hidden(
           buildContainerV2({
@@ -192,17 +202,21 @@ module.exports = {
               "",
               `Kamu membayar ${currencyHelper.format(FRAGMENT, result.price)} untuk **${result.itemName}**.`,
               `${currencyHelper.emojiOf(FRAGMENT)} Sisa dompet: \`${n(result.balance)}\``,
+              "",
+              prog.statusBannerLine,
+              `${e("info", "ℹ️")} *${prog.nextMilestoneHint}*`,
             ].join("\n"),
+            buttonsRow: [
+              survivalUI.buildSurvivalActionRow("economy", user.id, {
+                exclude: ["market"],
+                survival: freshData.survival,
+                profile: freshData.profile,
+              }),
+            ],
             footerText: ui.getFooter("survival"),
           }),
         ),
       );
-    }
-
-    const targetItem = interaction.options.getString("item");
-    if (targetItem) {
-      await processBuy(interaction, targetItem);
-      return interaction.editReply(await mainCard());
     }
 
     function card({
@@ -262,20 +276,40 @@ module.exports = {
       );
 
     const mainCard = async () => {
-      const { balance } = await walletNow();
+      const {
+        survival: freshSurvival,
+        profile: freshProfile,
+        balance,
+      } = await walletNow();
+      const prog = inspectPlayerProgression(freshSurvival, freshProfile);
       return card({
         title: `${e("shop_cart")} Pasar Tradisional Desa`,
         description: [
           `> *"${say(vendor.dialog.greet, vars)}"*`,
           "",
-          `Sekarang **musim ${season.name}** ${season.emoji} dengan cuaca **${weather.name}** ${weather.emoji}. Barang di sini murah dan sederhana, pas untuk bertahan hidup.`,
+          `Sekarang **musim ${season.name}** ${season.emoji} dengan cuaca **${weather.name}** ${weather.emoji}. Harga pangan, bibit, dan properti awal diselaraskan untuk kebutuhan warga desa.`,
           "",
           `${currencyHelper.emojiOf(FRAGMENT)} **Dompetmu:** \`${n(balance)}\` ${FRAGMENT.name}`,
+          prog.statusBannerLine,
+          `${e("info", "ℹ️")} *${prog.nextMilestoneHint}*`,
         ].join("\n"),
-        rows: [mainRow(), survivalUI.buildSurvivalActionRow("town", user.id)],
+        rows: [
+          mainRow(),
+          survivalUI.buildSurvivalActionRow("economy", user.id, {
+            exclude: ["market"],
+            survival: freshSurvival,
+            profile: freshProfile,
+          }),
+        ],
         withBanner: true,
       });
     };
+
+    const targetItem = interaction.options.getString("item");
+    if (targetItem) {
+      await processBuy(interaction, targetItem);
+      return interaction.editReply(await mainCard());
+    }
 
     const sellCard = async () => {
       const {

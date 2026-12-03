@@ -69,24 +69,46 @@ function verifyChoice({
         .exclusiveStock(shopKey, category)
         .some((item) => item.id === entry.id),
     );
+  const regionalPrice =
+    !isCoupon && typeof stock.priceOverrideFor === "function"
+      ? stock.priceOverrideFor(shopKey, choice.itemId)
+      : null;
+  const regionalManaged = Boolean(
+    !isCoupon &&
+      stock.REGIONAL_STOCK &&
+      stock.REGIONAL_STOCK[shopKey] &&
+      typeof stock.isAvailableInShop === "function",
+  );
   const available = isCoupon
     ? Boolean(
         gastonOpen &&
-        entry &&
-        coupons.CATEGORIES[entry.category] &&
-        Number(entry.couponPrice) > 0,
+          entry &&
+          coupons.CATEGORIES[entry.category] &&
+          Number(entry.couponPrice) > 0,
       )
-    : Boolean(
-        entry &&
-        ((categories[entry.category] &&
-          entry.price > 0 &&
-          !stock.isExcluded(entry.id)) ||
-          exclusive),
-      );
+    : regionalManaged
+      ? Boolean(
+          entry &&
+            (stock.isAvailableInShop(shopKey, entry.id, categories) ||
+              exclusive),
+        )
+      : Boolean(
+          entry &&
+            ((categories[entry.category] &&
+              entry.price > 0 &&
+              !stock.isExcluded(entry.id)) ||
+              exclusive),
+        );
   if (!available) return null;
-  const price = isCoupon ? Number(entry.couponPrice) : priceOf(entry);
+  const effectiveEntry =
+    regionalPrice !== null ? { ...entry, price: regionalPrice } : entry;
+  const price = isCoupon ? Number(entry.couponPrice) : priceOf(effectiveEntry);
   if (!Number.isSafeInteger(price) || price <= 0) return null;
-  return { entry, price, value: encodeChoice(entry.id, price, isCoupon) };
+  return {
+    entry: effectiveEntry,
+    price,
+    value: encodeChoice(entry.id, price, isCoupon),
+  };
 }
 
 /**

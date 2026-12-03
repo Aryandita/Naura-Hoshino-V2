@@ -53,7 +53,7 @@ const {
 // ============================================================================
 
 /** @const {Array<string>} CITY_KEYS - Lokasi yang memiliki akses bank */
-const CITY_KEYS = ["kota", "city"];
+const CITY_KEYS = ["kota", "city", "kota_pratama", "pratama"];
 
 /** @const {Object} FAIL_MESSAGE - Pesan error berdasarkan reason code */
 const FAIL_MESSAGE = {

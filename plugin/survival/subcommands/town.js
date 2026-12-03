@@ -33,6 +33,9 @@ const currency = require("../../../src/survival/engines/currency");
 const worldMapData = require("../../../src/survival/data/worldMapData");
 const poiEngine = require("../../../src/survival/engines/poiEngine");
 const townEngine = require("../../../src/survival/engines/townEngine");
+const {
+  inspectPlayerProgression,
+} = require("../../../src/survival/helpers/playerProgression");
 
 const COLLECTOR_MS = 90000;
 
@@ -76,11 +79,14 @@ module.exports = {
     }
 
     const buildPayload = (extraSnippet = "") => {
+      const prog = inspectPlayerProgression(survival, profile);
       const descLines = [
         `> *"${region.description}"*`,
         "",
+        prog.statusBannerLine,
         `${ui.getEmoji("ui_alarm")} **Waktu Wilayah:** Jam ${String(inGameHour).padStart(2, "0")}:00 (${townState.period.toUpperCase()})`,
         `${ui.getEmoji("rpg_moneybag")} **Mata Uang Utama:** **${region.primaryCurrency}**`,
+        `${ui.getEmoji("ui_info")} *${prog.nextMilestoneHint}*`,
       ];
 
       if (region.id === "kota_pratama") {
@@ -170,7 +176,13 @@ module.exports = {
         );
       }
 
-      rows.push(survivalUI.buildSurvivalActionRow("town", user.id));
+      rows.push(
+        survivalUI.buildSurvivalActionRow("town", user.id, {
+          exclude: ["town"],
+          survival,
+          profile,
+        }),
+      );
 
       return buildContainerV2({
         accentColorHex: survivalUI.getColor(region.themeColor) || survivalUI.getColor("emerald"),

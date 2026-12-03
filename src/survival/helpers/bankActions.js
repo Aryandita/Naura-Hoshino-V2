@@ -51,6 +51,8 @@ function snapshot({ survival, profile, holders }) {
     deposit: profile.economy_deposit || { ...EMPTY_DEPOSIT },
     investments: profile.economy_investments || {},
     day: survival.inGameDay || 1,
+    survival,
+    profile,
   };
 }
 

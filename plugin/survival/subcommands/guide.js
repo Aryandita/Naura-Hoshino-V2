@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * @module guide
@@ -68,20 +68,20 @@ const CHAPTERS = {
   economy: {
     label: "Sistem Moneter & Dompet",
     emoji: ui.parseEmoji(ui.getEmoji("rpg_moneybag")),
-    description: "Mata uang SC, PD, VB, BA, kurs dinamis, dan Undian Astral",
+    description: "3 mata uang survival (SC, PD, VB), kurs dinamis, & Undian Astral",
     content: [
-      `### ${ui.getEmoji("rpg_moneybag")} Bab 3: Lima Pilar Mata Uang V2 & Sirkulasi Tertutup`,
+      `### ${ui.getEmoji("rpg_moneybag")} Bab 3: Tiga Mata Uang Ekonomi Survival & Kurs Bank`,
       "",
-      "**1. Karakteristik Mata Uang Resmi V2:**",
-      "• **Sukamaju Koin (SC):** Mata uang alam liar untuk belanja di desa, kafe, perbaikan alat, dan riset klan.",
-      "• **Pratama Dollar (PD):** Mata uang peradaban kota untuk pasar saham, reksa dana, dan kasino server.",
-      "• **Voucher Beasiswa (VB):** Mata uang prestise langka untuk peningkatan Battle Pass dan kios eksklusif.",
-      "• **Berlian Adisha (BA):** Permata langka dari kedalaman gua dan capaian monumental petualang.",
-      "• **Medali Permainan (MP):** Hadiah kejuaraan mini-game dan turnamen server.",
+      "**1. Tiga Mata Uang Utama Perdagangan Survival:**",
+      "• **Sukamaju Koin (SC):** Mata uang **Desa Adisha & Wilayah Alam** (Pasar Desa, Warung, Kumpul Bahan, Bibit, Pondok & Sepeda Pemula).",
+      "• **Pratama Dollar (PD):** Mata uang **Kota Pratama** (Gaji Kerja Kota `/survival work`, Butik Mbak Rini, Properti Kota, Tabungan & Investasi Bank).",
+      "• **Voucher Beasiswa (VB):** Mata uang **Prestasi & Koperasi Draken** (Event, Kampus Draken, Quest, dan Kios Keliling Gaston).",
+      "• *(Pelengkap khusus: **Berlian Adisha (BA)** untuk eksplorasi endgame & **Medali Permainan (MP)** untuk Arcade.)*",
+      "• Cek saldo, subsidi pemula, dan informasi **Astral Lottery** lewat `/survival wallet`.",
       "",
       "**2. Kebijakan One-Way Bridge di Central Bank:**",
       "• Kamu dapat menukarkan hasil panen dan jarahan alam (SC) ke mata uang kota (PD) di `/survival bank` atau `/survival town`.",
-      "• Penukaran PD kembali ke SC diatur dengan batasan spread ketat demi menjaga keadilan tantangan petualangan.",
+      "• Penukaran PD ke SC dikunci demi menjaga keseimbangan tantangan survival di desa & alam liar.",
       "",
       "**3. Sistem Daur Ulang Komunitas 100%:**",
       "• Setiap biaya perbaikan dan administrasi bank dialirkan kembali ke Server Treasury untuk membangun fasilitas sektor wilayah, mendanai subsidi harian petualang pemula (Lv 1 - 10), dan jackpot mingguan **Astral Lottery**!",

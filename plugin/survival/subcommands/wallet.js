@@ -31,6 +31,9 @@ const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
 const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
+const {
+  inspectPlayerProgression,
+} = require("../../../src/survival/helpers/playerProgression");
 
 function n(num) {
   return (Number(num) || 0).toLocaleString("id-ID");
@@ -94,23 +97,27 @@ module.exports = {
     let isNoviceClaimable = canClaimNovice;
     let currentNoviceStatus = noviceStatus;
 
+    const progression = inspectPlayerProgression(survival, profile);
+
     const buildWalletPayload = () => {
       const desc = [
         `### 💳 Paspor & Dompet Terpadu: ${user.displayName || user.username}`,
-        `Level Survival: **Lv. ${playerLevel}** \u2022 Hari ke-**${survival.inGameDay || 1}**`,
+        progression.statusBannerLine,
         "",
-        `**Saldo Lima Mata Uang:**`,
-        `> ${eSc} **Sukamaju Koin (SC):** \`${n(currentSc)}\` *(Desa & Alam)*`,
-        `> ${ePd} **Pratama Dollar (PD):** \`${n(pdBal)}\` | **Bank:** \`${n(bankBal)}\` *(Kota)*`,
-        `> ${eVb} **Voucher Beasiswa (VB):** \`${n(vbBal)}\` *(Prestasi & Festival)*`,
-        `> ${eBa} **Berlian Adisha (BA):** \`${n(baBal)}\` *(Legendaris & Endgame)*`,
-        `> ${eMp} **Medali Permainan (MP):** \`${n(mpBal)}\` *(Arcade & Minigame)*`,
+        `**3 Mata Uang Ekonomi Survival Utama:**`,
+        `> ${eSc} **Sukamaju Koin (SC):** \`${n(currentSc)}\` *(Desa Adisha & Wilayah Alam)*`,
+        `> ${ePd} **Pratama Dollar (PD):** \`${n(pdBal)}\` | **Bank:** \`${n(bankBal)}\` *(Kota Pratama)*`,
+        `> ${eVb} **Voucher Beasiswa (VB):** \`${n(vbBal)}\` *(Prestasi, Kios Gaston & Kampus Draken)*`,
+        "",
+        `**Mata Uang Khusus:**`,
+        `> ${eBa} **Berlian Adisha (BA):** \`${n(baBal)}\` *(Endgame)* • ${eMp} **Medali (MP):** \`${n(mpBal)}\` *(Arcade)*`,
         "",
         `**Status Fasilitas Komunitas & Undian:**`,
         `> ${ui.getEmoji("rpg_ticket_vip")} **Tiket Astral Lottery Anda:** \`${n(tickets)}\` Tiket Aktif`,
         `> ${ui.getEmoji("ui_trophy")} **Jackpot Undian Mingguan:** \`${n(treasury.lotteryJackpot)}\` SC`,
         `> 🔰 **Subsidi Petualang Pemula:** ${currentNoviceStatus}`,
         `> ${ui.getEmoji("ui_poll")} **Kurs Central Bank:** 1 PD = \`${n(quote.rate)}\` SC *(Pajak Admin: ${quote.feePercent * 100}%)*`,
+        `> ${ui.getEmoji("ui_info")} *${progression.nextMilestoneHint}*`,
       ].join("\n");
 
       const row = new ActionRowBuilder().addComponents(
@@ -133,7 +140,14 @@ module.exports = {
         title: "💳 Dompet Terpadu Petualang (Naura Wilds)",
         iconURL: user.displayAvatarURL(),
         description: desc,
-        buttonsRow: [row, survivalUI.buildSurvivalActionRow("economy", user.id)],
+        buttonsRow: [
+          row,
+          survivalUI.buildSurvivalActionRow("economy", user.id, {
+            exclude: ["wallet"],
+            survival,
+            profile,
+          }),
+        ],
         footerText: "Naura Hoshino Ecosystem \u2022 Closed-Loop Economy V2",
       });
     };

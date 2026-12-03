@@ -27,13 +27,19 @@ const CATEGORIES = {
 };
 
 const ALLOWED_IDS = [
-  "apple",
+  "purified_water",
+  "coconut_water",
   "mineral_water",
+  "apple",
   "potato",
+  "wild_berry",
+  "grilled_corn",
+  "nasi_bungkus",
   "instant_noodles",
   "village_coffee",
   "bandaid",
   "herb_tea",
+  "herbal_salve",
   "wood",
   "stone",
   "fiber",
@@ -41,26 +47,61 @@ const ALLOWED_IDS = [
   "seed_wheat",
   "seed_potato",
   "seed_apple",
+  "stone_hoe",
   "wooden_axe",
   "wooden_pickaxe",
+  "bamboo_fishing_rod",
   "fishing_rod",
+  "watering_can",
+  "sickle",
 ];
+
+// Penyelarasan harga pasar tradisional Nusantara (1 SC ~= Rp 1.000 kebutuhan harian).
+const MARKET_PRICE_OVERRIDES = {
+  purified_water: 10,
+  coconut_water: 12,
+  mineral_water: 10,
+  apple: 12,
+  potato: 10,
+  wild_berry: 12,
+  grilled_corn: 15,
+  nasi_bungkus: 18,
+  instant_noodles: 8,
+  village_coffee: 10,
+  bandaid: 15,
+  herb_tea: 20,
+  herbal_salve: 25,
+  wood: 15,
+  stone: 15,
+  fiber: 10,
+  worm_bait: 5,
+  seed_wheat: 25,
+  seed_potato: 45,
+  seed_apple: 90,
+  stone_hoe: 120,
+  bamboo_fishing_rod: 140,
+  wooden_axe: 150,
+  wooden_pickaxe: 150,
+  fishing_rod: 200,
+  watering_can: 180,
+  sickle: 220,
+};
 
 const EXTRA_STOCK = {
   tools: [
     {
       id: "veh_bicycle",
-      name: "Sepeda Kayuh (Kendaraan)",
-      price: 15000,
-      description: "Bebas ongkos jalan antarwilayah.",
+      name: "Sepeda Onthel / Harian (Kendaraan)",
+      price: 2000,
+      description: "Transportasi hemat bebas ongkos jalan untuk membuka travel ke kota.",
     },
   ],
   special: [
     {
       id: "prop_gudang",
-      name: "Gudang Tua (Properti)",
-      price: 10000,
-      description: "Tempat berteduh sederhana, tapi cukup untuk tidur.",
+      name: "Pondok Bambu / Gudang Desa (Properti)",
+      price: 1500,
+      description: "Hunian sederhana di desa yang nyaman untuk beristirahat & syarat travel.",
     },
   ],
 };
@@ -79,20 +120,29 @@ function baseSellPrice(item) {
 
 /** Dagangan yang dijual pasar untuk satu kategori. */
 function poolFor(category, diffConfig = {}) {
-  const base = items.filter(
-    (it) =>
-      it &&
-      it.category === category &&
-      ALLOWED_IDS.includes(it.id) &&
-      Number(it.price) > 0,
-  );
+  const isTools = category === "tools";
+  const base = items
+    .filter(
+      (it) =>
+        it &&
+        (it.category === category || (isTools && it.category === "tool")) &&
+        ALLOWED_IDS.includes(it.id) &&
+        Number(it.price) > 0,
+    )
+    .map((it) =>
+      Object.prototype.hasOwnProperty.call(MARKET_PRICE_OVERRIDES, it.id)
+        ? { ...it, category, price: MARKET_PRICE_OVERRIDES[it.id] }
+        : { ...it, category },
+    );
   const pool = base.concat(EXTRA_STOCK[category] || []);
 
-  return pool.map((it) => {
-    let price = Number(it.price) || 0;
-    if (diffConfig.extreme) price = Math.floor(price * 1.5);
-    return { ...it, finalPrice: price };
-  });
+  return pool
+    .map((it) => {
+      let price = Number(it.price) || 0;
+      if (diffConfig.extreme) price = Math.floor(price * 1.5);
+      return { ...it, finalPrice: price };
+    })
+    .slice(0, 25);
 }
 
 /**
@@ -241,12 +291,12 @@ async function buy(userId, itemId, price) {
 
   if (itemId === "prop_gudang") {
     await cacheManager.updateUserSurvival(userId, { propertyId: "gudang" });
-    return { ok: true, itemName: "Gudang Tua", price, balance };
+    return { ok: true, itemName: "Pondok Bambu / Gudang Desa", price, balance };
   }
 
   if (itemId === "veh_bicycle") {
     await cacheManager.updateUserSurvival(userId, { vehicle: "bicycle" });
-    return { ok: true, itemName: "Sepeda Kayuh", price, balance };
+    return { ok: true, itemName: "Sepeda Onthel / Harian", price, balance };
   }
 
   const item = findItem(itemId);

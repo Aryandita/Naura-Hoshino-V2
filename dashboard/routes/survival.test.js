@@ -243,7 +243,7 @@ test("Dashboard Survival: dua pembelian paralel tidak dapat memakai saldo yang s
 
 test("Dashboard Survival: dua pembelian kendaraan paralel hanya mendebit sekali", async (t) => {
   const state = installCacheFakes(t, {
-    survival: { sukamajuCoins: 400, vehicle: null },
+    survival: { sukamajuCoins: 4600, vehicle: null },
   });
   const router = createSurvivalRouter();
   const route = findRoute(router, "post", "/world/vehicle/buy");
@@ -267,12 +267,12 @@ test("Dashboard Survival: dua pembelian kendaraan paralel hanya mendebit sekali"
     "Pembelian kedua harus ditolak setelah kendaraan pertama tersimpan",
   );
   assert.equal(state.survival.vehicle, "motor_bebek_sukamaju");
-  assert.equal(state.survival.sukamajuCoins, 50);
+  assert.equal(state.survival.sukamajuCoins, 100);
 });
 
 test("Dashboard Survival: hasil penyimpanan kendaraan yang tidak pasti tidak memicu refund", async (t) => {
   const state = installCacheFakes(t, {
-    survival: { sukamajuCoins: 400, vehicle: null },
+    survival: { sukamajuCoins: 4600, vehicle: null },
   });
   let refunds = 0;
   cacheManager.updateUserSurvival = async (_id, patch) => {
@@ -291,7 +291,7 @@ test("Dashboard Survival: hasil penyimpanan kendaraan yang tidak pasti tidak mem
   assert.match(request.getJson().reference, /^[a-f0-9-]{36}$/);
   assert.ok(request.getJson().error.includes(request.getJson().reference));
   assert.equal(state.survival.vehicle, "motor_bebek_sukamaju");
-  assert.equal(state.survival.sukamajuCoins, 50);
+  assert.equal(state.survival.sukamajuCoins, 100);
   assert.equal(refunds, 0);
 });
 
@@ -340,7 +340,7 @@ test("Dashboard Survival: dua penjualan kendaraan paralel hanya memberi satu ref
     "Penjualan kedua harus ditolak setelah kendaraan dilepas",
   );
   assert.equal(state.survival.vehicle, null);
-  assert.equal(state.survival.sukamajuCoins, 245);
+  assert.equal(state.survival.sukamajuCoins, 3150);
 });
 
 test("Dashboard Survival: pelepasan kendaraan yang tidak pasti tidak langsung dikredit", async (t) => {

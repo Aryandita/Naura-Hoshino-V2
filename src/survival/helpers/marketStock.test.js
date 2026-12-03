@@ -120,10 +120,10 @@ test("marketStock.buy memakai updateUserSurvival dan mutator inventaris non-dest
     balance: 100000,
   });
 
-  const propRes = await marketStock.buy("u2", "prop_gudang", 10000);
+  const propRes = await marketStock.buy("u2", "prop_gudang", 1500);
   assert.equal(propRes.ok, true);
 
-  const vehRes = await marketStock.buy("u2", "veh_bicycle", 15000);
+  const vehRes = await marketStock.buy("u2", "veh_bicycle", 2000);
   assert.equal(vehRes.ok, true);
 
   assert.deepEqual(calls.updateUserSurvival, [
@@ -195,9 +195,9 @@ test("buy memvalidasi harga tingkat Ekstrim", async () => {
     balance: 100000,
   });
   assert.equal(
-    (await marketStock.buy("u1", "prop_gudang", 10000)).reason,
+    (await marketStock.buy("u1", "prop_gudang", 1500)).reason,
     "price_changed",
   );
-  assert.equal((await marketStock.buy("u1", "prop_gudang", 15000)).ok, true);
-  assert.deepEqual(calls.charges, [15000]);
+  assert.equal((await marketStock.buy("u1", "prop_gudang", 2250)).ok, true);
+  assert.deepEqual(calls.charges, [2250]);
 });

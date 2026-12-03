@@ -81,7 +81,7 @@ const BOOSTERS = {
   golden_ticket: { name: "Tiket Emas", mult: 5.0 },
 };
 
-const CITY_LOCATIONS = ["kota", "city"];
+const CITY_LOCATIONS = ["kota", "city", "kota_pratama", "pratama"];
 
 function e(name, fallback) {
   return ui.getEmoji(name) || fallback;
@@ -311,7 +311,13 @@ module.exports = {
       expression: "economy",
       description: lines.join("\n"),
       fields,
-      buttonsRow: [survivalUI.buildSurvivalActionRow("economy", user.id)],
+      buttonsRow: [
+        survivalUI.buildSurvivalActionRow("economy", user.id, {
+          exclude: ["work"],
+          survival,
+          profile,
+        }),
+      ],
       footerText: ui.getFooter("survival"),
     });
 

@@ -4,7 +4,18 @@
 
 "use strict";
 
-const VALID_VILLAGE_LOCATIONS = Object.freeze(["desa", "village"]);
+const VALID_VILLAGE_LOCATIONS = Object.freeze([
+  "desa",
+  "village",
+  "desa_sukamaju",
+  "sukamaju",
+  "desa_adisha",
+  "adisha",
+  "balai_desa",
+  "tambang_gua",
+  "hutan_pinus",
+  "jalanan",
+]);
 
 /**
  * Mengevaluasi izin akses ke pasar desa

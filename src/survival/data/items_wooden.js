@@ -12,8 +12,8 @@ const woodenTools = [
     name: "Beliung Kayu (Lv. 1)",
     description:
       "Beliung kayu sederhana. Cukup buat menambang batu di gua dangkal.",
-    price: 700,
-    sellPrice: 150,
+    price: 150,
+    sellPrice: 60,
     category: "tools",
     upgrade_level: 1,
     base_efficiency: 8,
@@ -24,8 +24,8 @@ const woodenTools = [
     name: "Pedang Kayu (Lv. 1)",
     description:
       "Pedang latihan dari kayu keras. Ringan, tapi lumayan buat melawan Slime.",
-    price: 900,
-    sellPrice: 200,
+    price: 180,
+    sellPrice: 70,
     category: "tools",
     upgrade_level: 1,
     base_damage: 8,

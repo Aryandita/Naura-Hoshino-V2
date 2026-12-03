@@ -298,7 +298,11 @@ module.exports = {
       const buttonsRow = [
         row1,
         row2,
-        survivalUI.buildSurvivalActionRow("town", user.id),
+        survivalUI.buildSurvivalActionRow("town", user.id, {
+          exclude: ["info"],
+          survival,
+          profile,
+        }),
       ];
 
       const rescueAlert = stats.rescueResult?.rescued

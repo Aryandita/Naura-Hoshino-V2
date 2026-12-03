@@ -45,8 +45,8 @@ test("toko menolak barang tak tersedia dan menghitung ulang harga dari katalog",
     value: "prop_kos|1|n",
     isCoupon: false,
   });
-  assert.equal(forged.price, 50000);
-  assert.equal(forged.value, "prop_kos|50000|n");
+  assert.equal(forged.price, 1500);
+  assert.equal(forged.value, "prop_kos|1500|n");
   assert.equal(
     purchase.verifyChoice({
       ...options,

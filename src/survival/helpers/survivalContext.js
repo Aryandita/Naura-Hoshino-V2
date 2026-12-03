@@ -108,7 +108,8 @@ function wrapMessageWithCollectorRegistry(msg) {
 
 // Nilai bawaan opsi untuk jalur prefix maupun tombol, menggantikan rantai if berurutan.
 const PREFIX_OPTION_DEFAULTS = {
-  travel: { lokasi: "desa" },
+  travel: { lokasi: null },
+  roam: { aksi: "explore" },
   collect: { lokasi: null },
   work: { pekerjaan: "janitor" },
   pet: { aksi: "view" },

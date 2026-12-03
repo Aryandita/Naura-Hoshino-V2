@@ -34,8 +34,23 @@ const cacheManager = require("../../../src/managers/cacheManager");
 const roamEngine = require("../../../src/survival/engines/roamEngine");
 const visualNovelRenderer = require("../../../src/survival/engines/visualNovelRenderer");
 const currency = require("../../../src/survival/engines/currency");
+const itemsCatalog = require("../../../src/survival/data/items");
 const { ROAM_LOCATIONS } = require("../../../src/survival/data/roamLocations");
 const { createManagedCollector } = require("../../../src/utils/interactionPipeline");
+const {
+  normalizeSurvivalLocation,
+  inspectPlayerProgression,
+} = require("../../../src/survival/helpers/playerProgression");
+
+const ITEM_NAME_BY_ID = new Map(
+  itemsCatalog.filter((it) => it && it.id).map((it) => [it.id, it.name]),
+);
+
+function resolveRoamItemName(shopItem) {
+  if (!shopItem) return "";
+  if (shopItem.name) return shopItem.name;
+  return ITEM_NAME_BY_ID.get(shopItem.itemId) || shopItem.itemId.replace(/_/g, " ");
+}
 
 const LOCATION_EMOJIS = {
   warung: "🍜",
@@ -46,7 +61,7 @@ const LOCATION_EMOJIS = {
   cafe: ui.getEmoji("life_cafe"),
   klinik: "🏥",
   pasar_kota: ui.getEmoji("eco_shop") || "🏪",
-  perpustakaan: ui.getEmoji("naura_read") || "📚",
+  perpustakaan: "📚",
   taman_kota: "🌳",
   pondok_herbal: ui.getEmoji("rpg_fiber"),
   hutan_belantara: ui.getEmoji("rpg_pine"),
@@ -65,6 +80,13 @@ const TYPE_LABELS = {
 
 function normalizeLocationKey(raw) {
   if (!raw) return "desa_sukamaju";
+  const locMeta = normalizeSurvivalLocation(raw);
+  if (ROAM_LOCATIONS[locMeta.canonicalTravelKey]) {
+    return locMeta.canonicalTravelKey;
+  }
+  if (ROAM_LOCATIONS[locMeta.regionGroup]) {
+    return locMeta.regionGroup;
+  }
   const normalized = raw.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
   if (ROAM_LOCATIONS[normalized]) return normalized;
   for (const key of Object.keys(ROAM_LOCATIONS)) {
@@ -103,9 +125,9 @@ module.exports = {
     }
 
     const userId = interaction.user.id;
-    const aksi = interaction.options.getString("aksi");
-    const lokasi = interaction.options.getString("lokasi");
-    const item = interaction.options.getString("item");
+    const aksi = interaction.options?.getString?.("aksi") || "explore";
+    const lokasi = interaction.options?.getString?.("lokasi") || null;
+    const item = interaction.options?.getString?.("item") || null;
     const lang = interaction.localeLang || "id";
 
     try {
@@ -333,9 +355,10 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
           const currencyCode = currency.nameOf(areaData.currency);
           const parsedCurrencyEmoji = ui.parseEmoji(currencyEmoji);
           for (const shopItem of locData.shopItems.slice(0, 3)) {
+            const itemName = resolveRoamItemName(shopItem);
             const buyBtn = new ButtonBuilder()
               .setCustomId(`roam_buy_${shopItem.itemId}`)
-              .setLabel(`${shopItem.itemId} (${shopItem.price} ${currencyCode})`)
+              .setLabel(`${itemName} (${shopItem.price} ${currencyCode})`.substring(0, 80))
               .setStyle(ButtonStyle.Success);
             if (parsedCurrencyEmoji) {
               buyBtn.setEmoji(parsedCurrencyEmoji);
@@ -368,7 +391,12 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
             new ActionRowBuilder().addComponents(actionButtons.slice(idx, idx + 5)),
           );
         }
-        buttonRows.push(survivalUI.buildSurvivalActionRow('town', userId));
+        buttonRows.push(
+          survivalUI.buildSurvivalActionRow("town", userId, {
+            survival: updatedSurvival || survival,
+            exclude: ["roam"],
+          }),
+        );
 
         const resultPayload = buildContainerV2({
           accentColorHex: survivalUI.getColor("moss"),
@@ -430,7 +458,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
                 authorName: "Naura Wilds • Toko Sekitar",
                 title: `${ui.getEmoji("ui_check")} Berhasil Membeli!`,
                 description: [
-                  `Membeli **${itemId}** seharga **${shopItem?.price || 0}** ${currencyEmoji}.`,
+                  `Membeli **${resolveRoamItemName(shopItem) || itemId}** seharga **${shopItem?.price || 0}** ${currencyEmoji}.`,
                   restores.length > 0 ? restores.join(" · ") : "",
                   `${ui.getEmoji("rpg_moneybag")} Sisa saldo: **${shopResult.newBalance}** ${currencyEmoji}`,
                 ]
@@ -532,7 +560,12 @@ async function handleWork(interaction, userId, areaId, locationId, survival, lan
       `${ui.getEmoji("rpg_moneybag")} Upah: **${result.reward.amount}** ${currencyEmoji}`,
       `${ui.getEmoji("ui_star")} EXP: **+${result.reward.exp}**`,
     ].join("\n"),
-    buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+    buttonsRow: [
+      survivalUI.buildSurvivalActionRow("town", userId, {
+        survival,
+        exclude: ["roam"],
+      }),
+    ],
     footerText: ui.getFooter("survival"),
   });
 
@@ -561,7 +594,12 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
         authorName: "Naura Wilds",
         title: "Item Tidak Tersedia",
         description: `Item \`${itemId}\` tidak dijual di kawasan ini. Cek item yang tersedia di toko sekitar.`,
-        buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("town", userId, {
+            survival,
+            exclude: ["roam"],
+          }),
+        ],
         footerText: ui.getFooter("survival"),
       }),
     );
@@ -575,7 +613,12 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
         authorName: "Naura Wilds",
         title: "Gagal Membeli",
         description: result.error,
-        buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("town", userId, {
+            survival,
+            exclude: ["roam"],
+          }),
+        ],
         footerText: ui.getFooter("survival"),
       }),
     );
@@ -583,16 +626,19 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
 
   const currencyEmoji = currency.emojiOf(areaData.currency);
   const shopEmoji = LOCATION_EMOJIS[shopLocation.id] || ui.getEmoji("ui_cart");
+  const boughtName = resolveRoamItemName(shopItem);
+  const prog = inspectPlayerProgression(survival);
 
   let description;
   if (result.isTicket) {
     description = [
-      `Kamu membeli **${shopItem.itemId}** seharga **${shopItem.price}** ${currencyEmoji}.`,
+      `Kamu membeli **${boughtName}** seharga **${shopItem.price}** ${currencyEmoji}.`,
       "",
       `${ui.getEmoji("rpg_ticket_vip")} Tiket ditambahkan ke inventaris!`,
       "Gunakan tombol **Ajak Kencan** pada NPC romansa untuk menggunakannya.",
       "",
       `${ui.getEmoji("rpg_moneybag")} Sisa saldo: **${result.newBalance}** ${currencyEmoji}`,
+      prog.statusBannerLine,
     ].join("\n");
   } else {
     const restores = [];
@@ -601,11 +647,12 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
     if (shopItem.restores.thirst) restores.push(`${ui.getEmoji("rpg_droplet")} Haus +${shopItem.restores.thirst}`);
 
     description = [
-      `Kamu membeli **${shopItem.itemId}** seharga **${shopItem.price}** ${currencyEmoji}.`,
+      `Kamu membeli **${boughtName}** seharga **${shopItem.price}** ${currencyEmoji}.`,
       "",
       restores.join(" · "),
       "",
       `${ui.getEmoji("rpg_moneybag")} Sisa saldo: **${result.newBalance}** ${currencyEmoji}`,
+      prog.statusBannerLine,
     ].join("\n");
   }
 
@@ -614,7 +661,12 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
     authorName: `Naura Wilds · ${shopLocation.name}`,
     title: `${shopEmoji} Berhasil Dibeli!`,
     description,
-    buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+    buttonsRow: [
+      survivalUI.buildSurvivalActionRow("town", userId, {
+        survival,
+        exclude: ["roam"],
+      }),
+    ],
     footerText: ui.getFooter("survival"),
   });
 

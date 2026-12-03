@@ -1,102 +1,275 @@
 "use strict";
 
-const { FRAGMENT, COIN } = require("../engines/currency");
+const { FRAGMENT, COIN, COUPON } = require("../engines/currency");
 
-// Setiap toko dimiliki NPC sungguhan, lengkap dengan potret dan gaya bicaranya.
-// Dialognya disimpan sebagai beberapa varian supaya kunjungan berulang tidak
-// terasa seperti membaca pesan sistem yang sama terus.
-//
-// Penanda yang bisa dipakai di dalam dialog: {nama}, {barang}, {harga}, {saldo}, {kurang}
+// Setiap toko dimiliki NPC/pengelola wilayah dengan karakter dan katalog regionalnya.
+// Penanda dialog: {nama}, {barang}, {harga}, {saldo}, {kurang}
 
 const SHOPS = {
   desa: {
     key: "desa",
     npcId: "pak_damar",
-    shopName: "Warung Keliling Pak Damar",
+    shopName: "Warung & Koperasi Pak Damar (Desa Adisha)",
     currency: FRAGMENT,
     accentColorHex: "#A3E635",
-    // Pedagang desa menjual kebutuhan harian, bukan barang mewah.
     categories: {
-      consumable: "Makanan & Minuman Warung",
-      material: "Bahan Baku & Hasil Tempa",
-      tools: "Alat Kerja Sederhana",
-      seed: "Bibit Tanaman",
-      pet_food: "Pakan Hewan",
+      consumable: "Warung Pangan & Jamu Nusantara",
+      material: "Bahan Baku, Umpan & Kompos",
+      tools: "Perkakas & Senjata Pemula",
+      seed: "Bibit Tani & Kebun Desa",
+      pet_food: "Pakan Ternak & Sahabat Rimba",
     },
     dialog: {
       greet: [
-        "Eh, {nama}! Mampir juga akhirnya. Gelar tikar dulu, barang Pak Damar hari ini lengkap, lho.",
-        "Assalamualaikum, {nama}! Kebetulan gerobak Pak Damar baru sampai desa. Lihat-lihat dulu, gratis kok kalau cuma lihat.",
-        "Wah, pelanggan langganan datang! Duduk, {nama}. Pak Damar sudah hafal seleramu, hehe.",
+        "Eh, {nama}! Mampir juga akhirnya. Gelar tikar dulu, kebutuhan harian desa hari ini lengkap, lho.",
+        "Assalamualaikum, {nama}! Kebetulan gerobak Pak Damar baru kulakan dari petani desa. Lihat-lihat dulu saja!",
+        "Wah, pelanggan setia datang! Duduk, {nama}. Kopi tubruk sama nasi bungkus baru matang, nih.",
       ],
       browse: [
-        "Nah, yang ini pilihan bagus. Pak Damar ambil langsung dari pemasoknya, jadi harganya masih wajar.",
-        "Silakan diperiksa satu-satu. Pak Damar nggak pernah jual barang cacat ke orang desa sendiri.",
-        "Kalau bingung, ambil yang paling murah dulu. Nanti kalau sudah kaya, baru naik kelas, ya!",
+        "Ini barang pilihan warga desa. Pak Damar ambil langsung dari kebun dan bengkel lokal biar harganya tetap bersahabat.",
+        "Cek satu-satu, ya. Untuk kebutuhan pemula, cangkul, pancing bambu, dan nasi bungkus sudah paling pas.",
+        "Kalau mau beli pondok atau sepeda untuk syarat merantau ke kota, mampir juga ke `/survival market`, ya!",
       ],
       bought: [
-        "Mantap! **{barang}** jadi milikmu. Ini kembaliannya... eh, nggak ada kembalian. Pas, hehe.",
-        "Sudah Pak Damar bungkus rapi, **{barang}** aman di tasmu. Hati-hati di jalan, {nama}!",
-        "Terima kasih banyak! Karena kamu langganan, nanti Pak Damar kabari kalau ada barang langka.",
+        "Mantap! **{barang}** jadi milikmu. Pak Damar bungkus pakai daun pisang biar awet!",
+        "Sudah beres, **{barang}** aman masuk ranselmu. Semangat beraktivitas di desa, {nama}!",
+        "Terima kasih, {nama}! Semoga berkah buat kerja kebun dan ekspedisimu hari ini.",
       ],
       broke: [
-        "Aduh, {nama}... uangmu kurang **{kurang}**. Pak Damar juga butuh makan, jadi nggak bisa kasih utang, ya.",
-        "Nah, ini yang Pak Damar takutkan. Kurang **{kurang}** lagi. Kerja dulu di sawah, nanti balik ke sini.",
-        "Sabar, sabar. Kumpulkan **{kurang}** lagi, barangnya Pak Damar simpan dulu buat kamu.",
+        "Aduh, {nama}... uangmu kurang **{kurang}**. Pak Damar juga butuh modal belanja besok, belum bisa utang ya.",
+        "Kurang **{kurang}** lagi, Nak. Coba kumpulkan bahan dulu lewat `/survival collect` atau jual hasil alam di sini.",
+        "Sabar, sabar. Kumpulkan **{kurang}** SC lagi, nanti barangnya Pak Damar siapkan.",
       ],
       farewell: [
-        "Pak Damar mau lanjut keliling dulu, ya. Sampai jumpa besok, {nama}!",
-        "Gerobak sudah mau ditarik. Kalau butuh apa-apa, cari Pak Damar di pasar desa!",
+        "Pak Damar mau lanjut keliling kampung dulu, ya. Sampai jumpa, {nama}!",
+        "Gerobak sudah mau ditarik ke balai desa. Kalau perlu bekal lagi, cari Pak Damar saja!",
       ],
     },
   },
   kota: {
     key: "kota",
     npcId: "mbak_rini",
-    shopName: "Butik Lelang Mbak Rini",
+    shopName: "Butik & Pasar Modern Mbak Rini (Kota Pratama)",
     currency: COIN,
     accentColorHex: "#F472B6",
     categories: {
-      tools: "Alat & Senjata Premium",
-      booster: "Item Booster Kerja",
-      skill: "Buku Keahlian",
-      decoration: "Dekorasi & Furnitur Mewah",
-      consumable: "Hidangan Restoran Kota",
-      material: "Material Langka & Batangan Logam",
-      special: "Barang Spesial & Properti",
+      consumable: "Kafe, Resto & Klinik Pratama",
+      tools: "Perkakas Modern & Senjata Kota",
+      booster: "Elektronik & Booster Karir",
+      skill: "Buku Keahlian Profesi",
+      decoration: "Furnitur & Interior Hunian",
+      material: "Logam Industri & Material Langka",
+      special: "Properti, Kendaraan & Lisensi Kota",
     },
     dialog: {
       greet: [
-        "Selamat datang di butik Mbak Rini, {nama}~ Jangan malu-malu, semua di sini asli, bukan barang pasar loak.",
-        "Ooh, {nama}. Mbak Rini kira kamu sudah lupa jalan ke sini. Duduk, biar Mbak tunjukkan koleksi terbaru.",
-        "Wangi parfum siapa ini? Ah, {nama}. Kebetulan sekali, ada beberapa barang yang cocok untukmu.",
+        "Selamat datang di Butik Pratama, {nama}~ Semua di sini standar kota modern, selaras sama gajimu di kantor atau klinik.",
+        "Ooh, {nama}. Sudah gajian PD hari ini? Duduk santai dulu, Mbak Rini pilihkan perlengkapan terbaiknya.",
+        "Selamat datang, {nama}! Mau upgrade dari kos ke rumah klaster, atau cari laptop kerja buat ngebut naik jabatan?",
       ],
       browse: [
-        "Pilih dengan tenang. Mbak Rini nggak suka pembeli yang tergesa-gesa, nanti salah pilih.",
-        "Yang ini? Selera bagus. Barang itu susah masuk kota, cuma Mbak Rini yang punya.",
-        "Harganya memang tinggi, sayang. Tapi kualitas kota beda dengan barang desa, kan?",
+        "Pilih dengan tenang, {nama}. Perlengkapan modern di sini membantu banget kalau kamu kerja atau masuk dungeon berat.",
+        "Kualitas barang kota memang beda, tapi Mbak Rini jaga harganya tetap masuk akal buat pekerja Pratama.",
+        "Butuh modal PD tambahan dari hasil desa? Tukarkan SC dulu di Bank Sentral lewat `/survival bank`, ya.",
       ],
       bought: [
-        "Transaksi selesai. **{barang}** resmi milikmu, {nama}. Rawat baik-baik, ya~",
-        "Pintar sekali pilihanmu. **{barang}** ini nilainya akan naik, percaya Mbak Rini.",
-        "Senang berbisnis denganmu. Mbak Rini catat kamu sebagai pelanggan prioritas sekarang.",
+        "Transaksi selesai. **{barang}** resmi milikmu, {nama}. Gunakan untuk naik kelas di Kota Pratama~",
+        "Pilihan cerdas! **{barang}** sudah aktif untuk mendukung petualangan dan kariermu.",
+        "Senang berbisnis denganmu, {nama}. Mbak Rini catat kamu di daftar pelanggan prioritas kota!",
       ],
       broke: [
-        "Ish, {nama}~ Dompetmu kurang **{kurang}**. Mbak Rini kasih diskon senyuman saja, ya, bukan potongan harga.",
-        "Kurang **{kurang}**, sayang. Mbak Rini sayang kamu, tapi lebih sayang uang. Cari dulu di kota.",
-        "Jangan buat Mbak Rini malu di depan pelanggan lain. Kumpulkan **{kurang}** dulu, baru kembali.",
+        "Ish, {nama}~ Dompet PD-mu kurang **{kurang}**. Kerja dulu lewat `/survival work` atau tukar SC di Bank Sentral.",
+        "Kurang **{kurang}**, sayang. Mbak Rini tunggu setelah shift kerja atau hasil jualanmu cair, ya.",
+        "Belum cukup **{kurang}** PD nih. Ambil shift `/survival work` dulu di kota, nanti langsung kembali ke sini.",
       ],
       farewell: [
-        "Butik mau Mbak Rini tutup dulu. Datang lagi, ya, {nama}~",
-        "Mbak Rini ada janji lelang malam ini. Jangan kangen, hehe.",
+        "Butik kota mau tutup sebentar untuk rekap stok. Datang lagi habis gajian, {nama}~",
+        "Sampai jumpa di distrik pusat Kota Pratama, {nama}!",
+      ],
+    },
+  },
+  desa_khulkhas: {
+    key: "desa_khulkhas",
+    npcId: "fatimah_salju",
+    shopName: "Kedai Teh Hangat & Pos Pendaki Khul'Khas",
+    currency: FRAGMENT,
+    accentColorHex: "#38BDF8",
+    categories: {
+      consumable: "Minuman Hangat & Sup Gletser",
+      tools: "Perlengkapan Dingin & Pendaki Es",
+      material: "Kristal Salju & Buruan Gletser",
+    },
+    dialog: {
+      greet: [
+        "Masuk ke dekat perapian, {nama}! Udara Khul'Khas menggigit hari ini, teh rempah salju baru saja diseduh.",
+        "Selamat datang di pos hangat Khul'Khas, {nama}. Siap melengkapi mantel dan beliung es sebelum naik puncak?",
+      ],
+      browse: [
+        "Semua bekal di sini dibuat khusus untuk menahan hawa beku pegunungan Khul'Khas.",
+        "Jangan nekat masuk gua gletser tanpa salep anti-dingin atau jaket bulu, ya!",
+      ],
+      bought: [
+        "Ini **{barang}** pesananmu, {nama}. Jaga kehangatan tubuhmu selama menembus salju!",
+        "Sudah dibungkus hangat-hangat, **{barang}** siap menemanimu menjelajah Khul'Khas.",
+      ],
+      broke: [
+        "Maaf ya, {nama}, Koin SC-mu masih kurang **{kurang}** untuk barang ini.",
+        "Kumpulkan **{kurang}** lagi dari berburu atau tugas pos, nanti Fatimah buatkan teh hangat gratis!",
+      ],
+      farewell: [
+        "Hati-hati di jalur es Khul'Khas, {nama}!",
+        "Kalau kedinginan, mampir lagi ke perapian kedai ya.",
+      ],
+    },
+  },
+  hutan_dha_mhai: {
+    key: "hutan_dha_mhai",
+    npcId: "embun_puri",
+    shopName: "Pondok Herbal & Damar Rimba Dha Mhai",
+    currency: FRAGMENT,
+    accentColorHex: "#34D399",
+    categories: {
+      consumable: "Madu Hutan, Penawar & Jamu Rimba",
+      tools: "Busur, Kamuflase & Peralatan Rimba",
+      material: "Getah Damar, Spora & Kayu Purba",
+    },
+    dialog: {
+      greet: [
+        "Pelan-pelan langkahnya, {nama}. Selamat datang di Pondok Herbal Dha Mhai!",
+        "Aroma damar dan madu hutan menyambutmu, {nama}. Cari penawar racun atau busur akar rimba?",
+      ],
+      browse: [
+        "Semua ramuan diracik segar dari spora ungu, madu lebah rimba, dan getah damar purba.",
+        "Di dalam kanopi lebat Dha Mhai, penawar racun jauh lebih berharga dari emas.",
+      ],
+      bought: [
+        "**{barang}** sudah kurangkai dengan daun pembungkus alami, {nama}. Semoga alam melindungimu.",
+        "Hati-hati memakai **{barang}**, energi rimba purba di dalamnya cukup kuat.",
+      ],
+      broke: [
+        "Koinmu kurang **{kurang}** lagi, {nama}. Coba bantu penyadapan damar di sekitar pos dulu.",
+        "Masih kurang **{kurang}** SC nih, {nama}. Kumpulkan dulu di rimba, pondok ini selalu terbuka.",
+      ],
+      farewell: [
+        "Semoga langkahmu ringan di bawah kanopi Dha Mhai, {nama}.",
+        "Jangan tersesat di kabut spora ya, sampai jumpa!",
+      ],
+    },
+  },
+  desa_lauh_than: {
+    key: "desa_lauh_than",
+    npcId: "mbok_darmi",
+    shopName: "Pasar Ikan & Logistik Bahari Lauh Than",
+    currency: FRAGMENT,
+    accentColorHex: "#0EA5E9",
+    categories: {
+      consumable: "Ikan Bakar, Kelapa Muda & Bekal Laut",
+      tools: "Joran Karang, Trisula & Alat Selam",
+      material: "Rumput Laut, Sisik & Mutiara Karang",
+    },
+    dialog: {
+      greet: [
+        "Oalah, {nama} datang ke dermaga! Sini cicipi ikan bakar rempah segar baru turun dari perahu cadik.",
+        "Angin selatan kencang hari ini, {nama}! Pastikan joran dan tabungan umpanmu aman sebelum melaut.",
+      ],
+      browse: [
+        "Ikan bakar, kelapa muda, sampai alat selam palung semuanya ada di lapak pesisir Mbok Darmi!",
+        "Kalau mau cari mutiara palung, minimal siapkan jangkar dan tombak trisula dulu biar aman.",
+      ],
+      bought: [
+        "Sip! **{barang}** sudah Mbok serahkan, {nama}. Jangan lupa minum air biar tidak dehidrasi di laut!",
+        "Mantap betul pilihanmu, {nama}! **{barang}** ini andalan para penyelam Lauh Than.",
+      ],
+      broke: [
+        "Waduh, {nama}, duitmu masih kurang **{kurang}**. Mancing atau bantu nelayan dulu di dermaga, ya.",
+        "Kurang **{kurang}** SC nih, Nak. Jual hasil tangkapan ikanmu dulu kalau ransel penuh!",
+      ],
+      farewell: [
+        "Selamat berlayar dan hati-hati ombak tinggi, {nama}!",
+        "Jangan lupa mampir ke dermaga lagi sore nanti!",
+      ],
+    },
+  },
+  tambang_raksasa: {
+    key: "tambang_raksasa",
+    npcId: "kang_deden",
+    shopName: "Pos Logistik Pekerja Tambang Raksasa",
+    currency: FRAGMENT,
+    accentColorHex: "#F59E0B",
+    categories: {
+      consumable: "Ransum Pekerja & Tonik Tenaga",
+      tools: "Helm Tambang, Lampu Karbit & Beliung",
+      material: "Batu Bara, Bijih Logam & Obsidian",
+    },
+    dialog: {
+      greet: [
+        "Yo, {nama}! Debu tambang makin tebal hari ini. Cek lampu karbit sama beliungmu sebelum turun lubang!",
+        "Selamat datang di pos logistik tambang, {nama}. Helm pengaman jangan sampai lepas ya.",
+      ],
+      browse: [
+        "Kalau nambang batu keras di Tambang Raksasa, pakai minimal beliung besi atau beliung titanium sekalian.",
+        "Ransum pekerja dan air pegunungan di sini harganya harga kawan sesama penambang.",
+      ],
+      bought: [
+        "**{barang}** siap dipakai turun ke terowongan kristal, {nama}! Jaga stamina baik-baik.",
+        "Mantap, {nama}! Semoga dapat banyak bijih berkilau pakai **{barang}**.",
+      ],
+      broke: [
+        "Kurang **{kurang}** SC, kawan. Gali bijih dulu atau lembur sebentar di pabrik peleburan!",
+        "Masih kurang **{kurang}** lagi. Setor batu bara atau bijih tembagamu dulu biar dompet terisi.",
+      ],
+      farewell: [
+        "Hati-hati runtuhan batu di bawah, {nama}!",
+        "Kalau beliungmu tumpul, balik lagi ke pos Kang Deden!",
+      ],
+    },
+  },
+  kampus_draken: {
+    key: "kampus_draken",
+    npcId: "koperasi_draken",
+    shopName: "Koperasi Mahasiswa & Beasiswa Universitas Draken",
+    currency: COUPON,
+    accentColorHex: "#7C3AED",
+    categories: {
+      consumable: "Suplemen Fokus & Nektar Riset",
+      skill: "Buku Keahlian Akademi",
+      special: "Kartu Beasiswa, Undian & Akses Draken",
+    },
+    dialog: {
+      greet: [
+        "Selamat datang di Koperasi Akademi Draken, {nama}. Seluruh penukaran di sini memakai **Voucher Beasiswa (VB)**.",
+        "Halo rekan akademisi {nama}! Punya tabungan VB dari riset, ujian, atau event? Silakan tukarkan di sini.",
+      ],
+      browse: [
+        "Koperasi hanya melayani penukaran prestasi akademik dan akses riset bernilai tinggi.",
+        "Kunci Kencana Draken dan Buku Keahlian bisa langsung ditebus pakai VB tanpa antre di kota.",
+      ],
+      bought: [
+        "Penukaran berhasil! **{barang}** telah dicatat atas nama mahasiswa **{nama}**.",
+        "**{barang}** resmi menjadi milikmu. Terus ukir prestasi di Draken, {nama}!",
+      ],
+      broke: [
+        "Voucher Beasiswa (VB) kamu masih kurang **{kurang}**. Ikuti kerja lab, riset, atau daily challenge untuk meraih VB!",
+        "Masih kurang **{kurang}** VB, {nama}. Selesaikan tugas akademi dulu lalu kembali ke loket koperasi.",
+      ],
+      farewell: [
+        "Terus berkarya dan selamat melanjutkan riset di Draken, {nama}!",
+        "Koperasi Universitas Draken siap melayani kembali kapan pun kamu berkunjung.",
       ],
     },
   },
 };
 
-// Wilayah alam ikut memakai warung desa, karena Pak Damar memang berkeliling.
+// Alias lokasi ke kunci toko regionalnya masing-masing.
 const LOCATION_ALIAS = {
   village: "desa",
+  desa_sukamaju: "desa",
+  sukamaju: "desa",
+  desa_adisha: "desa",
+  adisha: "desa",
+  balai_desa: "desa",
+  tambang_gua: "desa",
+  hutan_pinus: "desa",
   jalanan: "desa",
   hutan: "desa",
   sawah: "desa",
@@ -104,11 +277,20 @@ const LOCATION_ALIAS = {
   laut: "desa",
   tambang: "desa",
   city: "kota",
+  kota_pratama: "kota",
+  pratama: "kota",
+  park: "kota",
   academy: "kota",
+  khulkhas: "desa_khulkhas",
+  dhamhai: "hutan_dha_mhai",
+  lauhthan: "desa_lauh_than",
+  draken: "kampus_draken",
+  istana_draken: "kampus_draken",
 };
 
 function resolveShop(location) {
-  const key = SHOPS[location] ? location : LOCATION_ALIAS[location];
+  const normalized = String(location || "desa").trim().toLowerCase();
+  const key = SHOPS[normalized] ? normalized : LOCATION_ALIAS[normalized];
   return key ? SHOPS[key] : null;
 }
 

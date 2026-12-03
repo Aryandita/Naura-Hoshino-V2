@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * @module start
@@ -63,7 +63,12 @@ module.exports = {
           `Starter Kit sudah kamu ambil sebelumnya dan hanya bisa diambil sekali.${archName}${locName}\n\n` +
           "Ayo lanjutkan petualanganmu dengan aksi di bawah, yaa!",
         emoji: ui.getEmoji("rpg_fiber"),
-        buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("gathering", user.id, {
+            survival,
+            profile,
+          }),
+        ],
       });
       if (interaction.deferred || interaction.replied) {
         return interaction.editReply(payload);
