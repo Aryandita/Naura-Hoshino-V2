@@ -85,7 +85,11 @@ const CACHE_KEY_PREFIX = "fish_audio:";
 const CACHE_HASH_LENGTH = 32;
 
 /** Default TTS model identifier */
-const DEFAULT_TTS_MODEL = "s2.1-pro-free";
+const DEFAULT_TTS_MODEL = "s3-pro-free";
+
+/** Default retry settings for HTTP 429 rate limits (no Retry-After header) */
+const DEFAULT_429_MAX_RETRIES = 2;
+const DEFAULT_429_RETRY_DELAY_MS = 1500;
 
 /** Default audio format for TTS output */
 const DEFAULT_AUDIO_FORMAT = "mp3";
@@ -350,16 +354,48 @@ class FishAudioService {
   }
 
   /**
+   * Resolve active TTS model from per-call options, env.FISH_AUDIO_MODEL, or default.
+   * @param {Object} [options={}]
+   * @returns {string}
+   * @private
+   */
+  _resolveModel(options = {}) {
+    return (
+      String(options.model || env.FISH_AUDIO_MODEL || DEFAULT_TTS_MODEL).trim() ||
+      DEFAULT_TTS_MODEL
+    );
+  }
+
+  /**
+   * Resolve latency mode. Free-tier S3 Pro (`*-free`) disallows `low` latency,
+   * so automatically normalize `low` -> `balanced` for free models.
+   * @param {Object} [options={}]
+   * @param {string} [model=DEFAULT_TTS_MODEL]
+   * @returns {string}
+   * @private
+   */
+  _resolveLatency(options = {}, model = DEFAULT_TTS_MODEL) {
+    const requested = options.latency || DEFAULT_LATENCY_MODE;
+    if (String(model).endsWith("-free") && requested === "low") {
+      return "balanced";
+    }
+    return requested;
+  }
+
+  /**
    * Generate unique cache key for text and options combination.
    * Uses SHA256 hash for consistent, compact key format.
    * @param {string} text - Input text to synthesize
    * @param {string} [voiceId=''] - Voice reference ID
    * @param {string} [format='mp3'] - Audio output format
+   * @param {string} [model=''] - Optional TTS model identifier
    * @returns {string} Redis cache key with prefix
    * @private
    */
-  _getCacheKey(text, voiceId = "", format = DEFAULT_AUDIO_FORMAT) {
-    const raw = `${text.trim()}|${voiceId}|${format}`;
+  _getCacheKey(text, voiceId = "", format = DEFAULT_AUDIO_FORMAT, model = "") {
+    const raw = model
+      ? `${text.trim()}|${voiceId}|${format}|${model}`
+      : `${text.trim()}|${voiceId}|${format}`;
     const hash = crypto
       .createHash("sha256")
       .update(raw)
@@ -412,7 +448,9 @@ class FishAudioService {
     const cleanText = text.trim();
     const voiceId = options.referenceId || env.FISH_AUDIO_VOICE_ID || "";
     const format = options.format || DEFAULT_AUDIO_FORMAT;
-    const cacheKey = this._getCacheKey(cleanText, voiceId, format);
+    const model = this._resolveModel(options);
+    const latency = this._resolveLatency(options, model);
+    const cacheKey = this._getCacheKey(cleanText, voiceId, format, model);
 
 
     // === LOCAL AUDIO PRIORITY ===
@@ -466,27 +504,48 @@ class FishAudioService {
         const payload = {
           text: cleanText,
           format: format,
-          latency: options.latency || DEFAULT_LATENCY_MODE,
+          latency,
         };
 
         if (voiceId) {
           payload.reference_id = voiceId;
         }
 
+        const maskedVoice = voiceId ? `${voiceId.slice(0, 8)}...` : "default";
         logger.info(
-          `[FishAudio] Membuat speech: "${cleanText.slice(0, 40)}..." (Voice: ${voiceId || "default"})`,
+          `[FishAudio] Membuat speech: "${cleanText.slice(0, 40)}..." (Model: ${model}, Voice: ${maskedVoice})`,
         );
 
+        const maxRetries = options.maxRetries === 0
+          ? 0
+          : (Number.isInteger(options.maxRetries) ? options.maxRetries : DEFAULT_429_MAX_RETRIES);
+        const baseRetryDelayMs = Number.isFinite(options.retryDelayMs)
+          ? options.retryDelayMs
+          : DEFAULT_429_RETRY_DELAY_MS;
+
         const startTime = Date.now();
-        const response = await fetch(`${API_BASE}/v1/tts`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.FISH_AUDIO_API_KEY}`,
-            "Content-Type": "application/json",
-            "model": DEFAULT_TTS_MODEL,
-          },
-          body: JSON.stringify(payload),
-        });
+        let response = null;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          response = await fetch(`${API_BASE}/v1/tts`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${env.FISH_AUDIO_API_KEY}`,
+              "Content-Type": "application/json",
+              model,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          if (response.status !== 429 || attempt === maxRetries) {
+            break;
+          }
+
+          const delayMs = baseRetryDelayMs * (attempt + 1);
+          logger.warn(
+            `[FishAudio] HTTP 429 rate limit, mencoba ulang (${attempt + 1}/${maxRetries}) dalam ${delayMs}ms...`,
+          );
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
 
         if (!response.ok) {
           if (response.status === 402) {

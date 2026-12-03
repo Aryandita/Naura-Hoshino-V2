@@ -666,6 +666,7 @@
       adjustCardPlacement();
       card.classList.add("is-open");
       chatInput.focus();
+      playStaticGreeting();
     } else {
       card.classList.remove("is-open");
     }
@@ -825,6 +826,42 @@
     }
     chatBox.appendChild(msgDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function playStaticGreeting() {
+    if (!voiceEnabled) return;
+    try {
+      if (sessionStorage.getItem("naura_greeting_played") === "1") return;
+
+      let isOwner = false;
+      try {
+        const stored = sessionStorage.getItem("naura_auth_session");
+        if (stored) {
+          isOwner = Boolean(JSON.parse(stored)?.isOwner);
+        }
+      } catch (_) {}
+
+      let greetingKey = "night";
+      if (isOwner) {
+        greetingKey = "welcome_owner";
+      } else {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour <= 10) greetingKey = "morning";
+        else if (hour >= 11 && hour <= 14) greetingKey = "afternoon";
+        else if (hour >= 15 && hour <= 18) greetingKey = "evening";
+      }
+
+      sessionStorage.setItem("naura_greeting_played", "1");
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      currentAudio = new Audio(`/sounds/greetings/${greetingKey}.mp3`);
+      currentAudio.volume = 0.85;
+      currentAudio.play().catch(() => {});
+    } catch (_) {
+      // Static greeting autoplay fallback silently ignored
+    }
   }
 
   async function playVoice(text) {

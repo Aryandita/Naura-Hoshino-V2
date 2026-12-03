@@ -1,6 +1,7 @@
 {
-  "generatedAt": "2026-10-31T22:03:04.795Z",
+  "generatedAt": "2026-12-03T00:04:18.189Z",
   "provider": "Fish Audio",
+  "model": "s3-pro-free",
   "languages": [
     "id",
     "en"
@@ -32,8 +33,8 @@
       "variant": 1,
       "filename": "lofi_default_v1.mp3",
       "path": "assets/audio/dj/id/lofi_default_v1.mp3",
-      "sizeBytes": 116191,
-      "sha256": "1e831644b9a71e75069bdb22685bdc04b638f748517952e10a8ef674f675a6d3",
+      "sizeBytes": 105997,
+      "sha256": "969d9117262322e3d93b1b04f0aad3c189a3ad66413292323850c24abb4dcf90",
       "text": "Halo, Naura di sini. Kita masuk ke nuansa lofi yang adem dan pelan. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -43,8 +44,8 @@
       "variant": 2,
       "filename": "lofi_default_v2.mp3",
       "path": "assets/audio/dj/id/lofi_default_v2.mp3",
-      "sizeBytes": 133328,
-      "sha256": "b57bbb7963dd358c6abac01c3cfb349162dce9d52beb1cd740245f8a48ec6782",
+      "sizeBytes": 109132,
+      "sha256": "553d187c751275ac795a8331d4213db6aedcd207ad4fe01115e3c59ed1203a15",
       "text": "Naura sudah siap menemani. Biarkan warna lofi yang hangat mengisi ruang ini. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -142,8 +143,8 @@
       "variant": 1,
       "filename": "anime_default_v1.mp3",
       "path": "assets/audio/dj/id/anime_default_v1.mp3",
-      "sizeBytes": 139179,
-      "sha256": "f18157f5015f14ab00d687d0e9c8c688343fc13a41f9730e8b5a1212e418eb50",
+      "sizeBytes": 110386,
+      "sha256": "c5981ebd40f824bd1e6077ede27eeb0e9053a7adb587385353e6e6099671586e",
       "text": "Halo, Naura di sini. Vibes anime mulai mengudara, cerah dan penuh warna. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -153,8 +154,8 @@
       "variant": 2,
       "filename": "anime_default_v2.mp3",
       "path": "assets/audio/dj/id/anime_default_v2.mp3",
-      "sizeBytes": 154226,
-      "sha256": "44a9977209c48936cc50c4b2a4fc880b9a4f9bea0ce1d2c778fb878db465e499",
+      "sizeBytes": 106938,
+      "sha256": "8fc282b00912623c4813b0973f14a3b090eaf58f618fbdcf8f077f8737a7233b",
       "text": "Naura sudah siap menemani. Gelombang jejepangan siap membawa sedikit semangat baru. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -252,8 +253,8 @@
       "variant": 1,
       "filename": "rock_default_v1.mp3",
       "path": "assets/audio/dj/id/rock_default_v1.mp3",
-      "sizeBytes": 130402,
-      "sha256": "517503041f0b875ac519792cdd4e4509c0eb0ddc446c9d9776d1b610ab855311",
+      "sizeBytes": 99101,
+      "sha256": "f90a2cb95c4c34654af72c20681c3ea485c5032a70b31be7d7c34de14d04d5e9",
       "text": "Halo, Naura di sini. Riff rock siap menaikkan energi tanpa basa-basi. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -263,8 +264,8 @@
       "variant": 2,
       "filename": "rock_default_v2.mp3",
       "path": "assets/audio/dj/id/rock_default_v2.mp3",
-      "sizeBytes": 156315,
-      "sha256": "1e29df43e729b2779fdb13a694b2de92f7b29a72154c903b981e0ec7d1722bcd",
+      "sizeBytes": 118223,
+      "sha256": "e8bb38cb3fae5153ea9b14d3522665d4add62994d8425603efbf9275ea7c5391",
       "text": "Naura sudah siap menemani. Distorsi gitar mulai menyala. Saatnya menggoyang suasana. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -362,8 +363,8 @@
       "variant": 1,
       "filename": "edm_default_v1.mp3",
       "path": "assets/audio/dj/id/edm_default_v1.mp3",
-      "sizeBytes": 142105,
-      "sha256": "a5dd318a1e3a6a907defc470185bd436bc7c2f68d28c81ad7f6157f1e344b74e",
+      "sizeBytes": 114774,
+      "sha256": "03c4bb5d7b7db88d378cd64e4ca73235eaae940cb76d70b75709cf3e45d159e0",
       "text": "Halo, Naura di sini. Beat EDM masuk perlahan, lalu biarkan bass mengambil alih. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -373,8 +374,8 @@
       "variant": 2,
       "filename": "edm_default_v2.mp3",
       "path": "assets/audio/dj/id/edm_default_v2.mp3",
-      "sizeBytes": 140851,
-      "sha256": "78b8a24da8abf59ab6afe5c3049d12849fe785edba9fbc32e1f1b2fcfc604570",
+      "sizeBytes": 109132,
+      "sha256": "dcaea536a2645dbfc9c0b8050fa8631cc734c2d5d371603caaffc7a20420ab3d",
       "text": "Naura sudah siap menemani. Gelombang dance sudah siap membuat ruangan ini bergerak. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -472,8 +473,8 @@
       "variant": 1,
       "filename": "kpop_default_v1.mp3",
       "path": "assets/audio/dj/id/kpop_default_v1.mp3",
-      "sizeBytes": 127476,
-      "sha256": "0180447f215b9b674db4eebb66ee161d67d672795a1899887754260d8c0c9d66",
+      "sizeBytes": 101295,
+      "sha256": "99a7ad0c67d186d48e7d8b910b94206ea36d5efd598f8bcfb17be1981bce60d2",
       "text": "Halo, Naura di sini. Irama K-Pop yang rapi dan catchy siap menemani. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -483,8 +484,8 @@
       "variant": 2,
       "filename": "kpop_default_v2.mp3",
       "path": "assets/audio/dj/id/kpop_default_v2.mp3",
-      "sizeBytes": 141269,
-      "sha256": "0f1b8689ba733aea3e94ab4cdf8529700cd08a4b3fcd85a4e4d56cf62505bb5e",
+      "sizeBytes": 111013,
+      "sha256": "a9df963b18ba6aef68c559d21acc7faad8ac2aa791b7a1a21d8f5fbb1dcdec19",
       "text": "Naura sudah siap menemani. Beat K-Pop menyala dengan warna yang stylish dan ringan. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -582,8 +583,8 @@
       "variant": 1,
       "filename": "acoustic_default_v1.mp3",
       "path": "assets/audio/dj/id/acoustic_default_v1.mp3",
-      "sizeBytes": 130402,
-      "sha256": "367e4fdcfea4b701f2eddf2eeb3a67c59da06705d3ed0fd214ebb224e0a49560",
+      "sizeBytes": 106311,
+      "sha256": "740cba8427aa6571f8839423e1a71dc91f47ca788118b62d78fe31c0cfb3eb37",
       "text": "Halo, Naura di sini. Nada akustik yang hangat siap menemani tanpa tergesa. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -593,8 +594,8 @@
       "variant": 2,
       "filename": "acoustic_default_v2.mp3",
       "path": "assets/audio/dj/id/acoustic_default_v2.mp3",
-      "sizeBytes": 146702,
-      "sha256": "80570ff2a0cfd3e1c9aa671a521924cfe77d1c7b8bd20f2110b9abfc7424b825",
+      "sizeBytes": 116342,
+      "sha256": "94070e00eece8631f473fa49149b1cbe7a92b27d63bc12a84312611591dc6311",
       "text": "Naura sudah siap menemani. Kita turunkan tempo dan memberi ruang untuk melodi yang lembut. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -692,8 +693,8 @@
       "variant": 1,
       "filename": "gaming_default_v1.mp3",
       "path": "assets/audio/dj/id/gaming_default_v1.mp3",
-      "sizeBytes": 144612,
-      "sha256": "cc7d950c7a3c26272df45f335f79b7e72a65631b53040f5af6af6faa4c94df2b",
+      "sizeBytes": 111326,
+      "sha256": "649cbf8730b268686f7d6a4b275fe353ec9d9bb3ed77bb668ddda3b45703555d",
       "text": "Halo, Naura di sini. Nuansa soundtrack game membawa kita masuk ke sebuah petualangan. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -703,8 +704,8 @@
       "variant": 2,
       "filename": "gaming_default_v2.mp3",
       "path": "assets/audio/dj/id/gaming_default_v2.mp3",
-      "sizeBytes": 147956,
-      "sha256": "1a9e39b2fe8714c33af179b9b44fcd79dc39a778101ebe08ed0fb28297c008e2",
+      "sizeBytes": 112580,
+      "sha256": "24226565b347622a31245059bca28f13451c1cdc895c4f721b320b58b7ea7e12",
       "text": "Naura sudah siap menemani. Mode petualangan dimulai dengan atmosfer yang lebih epik. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -802,8 +803,8 @@
       "variant": 1,
       "filename": "stream_default_v1.mp3",
       "path": "assets/audio/dj/id/stream_default_v1.mp3",
-      "sizeBytes": 143777,
-      "sha256": "dfaed27ac7e1409ce61bf3edf97989c1b84689aa866615b80e457f8a503da317",
+      "sizeBytes": 114774,
+      "sha256": "2cbda9af1b979f66f879529413e56255399da87346a3ddad9357f8a3700a8443",
       "text": "Halo, Naura di sini. Sesi panjang dimulai. Kita jaga ritmenya tetap nyaman. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -813,8 +814,8 @@
       "variant": 2,
       "filename": "stream_default_v2.mp3",
       "path": "assets/audio/dj/id/stream_default_v2.mp3",
-      "sizeBytes": 157151,
-      "sha256": "35161be103d5b1c68846a77bc0181012995598d5846dcbb58dcc6739839d6725",
+      "sizeBytes": 117596,
+      "sha256": "c9ea1b9a5b8bc0a3136030a4c90301889f97ab1eb225c2d84898b696df2c4c0c",
       "text": "Naura sudah siap menemani. Mode fokus aktif untuk menemani aktivitas sampai selesai. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -912,8 +913,8 @@
       "variant": 1,
       "filename": "pop_default_default_v1.mp3",
       "path": "assets/audio/dj/id/pop_default_default_v1.mp3",
-      "sizeBytes": 127476,
-      "sha256": "db9ec7163b4701cf1680078dc6aba6231757bcf5e022ae57331c51d437fb4ce7",
+      "sizeBytes": 98787,
+      "sha256": "e185d85fc20a6e5dc0fcbe6df658760874fa29ca51be01555bf99dc40768af1c",
       "text": "Halo, Naura di sini. Kita mulai dengan musik yang ringan dan menyenangkan. Tarik napas, lalu nikmati musiknya."
     },
     {
@@ -923,8 +924,8 @@
       "variant": 2,
       "filename": "pop_default_default_v2.mp3",
       "path": "assets/audio/dj/id/pop_default_default_v2.mp3",
-      "sizeBytes": 135417,
-      "sha256": "a57ca3c8144e6fe68e4085a11b19e7aba1277541aa32bb894f7ce62aa28e478a",
+      "sizeBytes": 98787,
+      "sha256": "4803c9fab93054440f1fc208b703390440c44c8231de172ac6ba10f0eaada6b8",
       "text": "Naura sudah siap menemani. Suasana sudah siap untuk lagu berikutnya. Tidak perlu terburu-buru. Kita nikmati bersama."
     },
     {
@@ -1022,8 +1023,8 @@
       "variant": 1,
       "filename": "lofi_default_v1.mp3",
       "path": "assets/audio/dj/en/lofi_default_v1.mp3",
-      "sizeBytes": 124550,
-      "sha256": "9e8b0833cdaeb28745d7eea62a3cef7135d78c18a42ee2359a72164cc9caec91",
+      "sizeBytes": 105370,
+      "sha256": "898be075448764dab7e49be7f95f1cf1c4ec87c82f090beff9674299d191ba6d",
       "text": "Hello, Naura is here. We are settling into a gentle, unhurried lofi mood. Take a breath, and enjoy the music."
     },
     {
@@ -1033,8 +1034,8 @@
       "variant": 2,
       "filename": "lofi_default_v2.mp3",
       "path": "assets/audio/dj/en/lofi_default_v2.mp3",
-      "sizeBytes": 143777,
-      "sha256": "003c816721ddac1f6bdae4dde828bd9df040a04eb5449cd7f44eaabd0bb85d5d",
+      "sizeBytes": 123238,
+      "sha256": "aea14a42cff78dd826e10b7ea057617381f1204366653b1de660c68e1ffb148c",
       "text": "Naura is ready to keep you company. Let the warm colors of lofi fill the room for a while. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1132,8 +1133,8 @@
       "variant": 1,
       "filename": "anime_default_v1.mp3",
       "path": "assets/audio/dj/en/anime_default_v1.mp3",
-      "sizeBytes": 130402,
-      "sha256": "6ee3f9cf82d22eaaba2b79567992fb171649e635d739b1747e7fc7411fb2790c",
+      "sizeBytes": 103803,
+      "sha256": "5bf6b6919fbf9e859333e9c532665b3278c65a40f4c01def43ae0a32c3f8a85d",
       "text": "Hello, Naura is here. Anime vibes are on the air, bright and full of color. Take a breath, and enjoy the music."
     },
     {
@@ -1143,8 +1144,8 @@
       "variant": 2,
       "filename": "anime_default_v2.mp3",
       "path": "assets/audio/dj/en/anime_default_v2.mp3",
-      "sizeBytes": 167600,
-      "sha256": "2cdaed345047b483a981a8e14291b99a998a62ce1b41c78d0e06678ad83ac624",
+      "sizeBytes": 117596,
+      "sha256": "66e066eaae7a186b1f926b50f16e735790390d6d2e7afda9b27357b3c0cb684b",
       "text": "Naura is ready to keep you company. A little Japanese pop energy is ready to lift the room. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1242,8 +1243,8 @@
       "variant": 1,
       "filename": "rock_default_v1.mp3",
       "path": "assets/audio/dj/en/rock_default_v1.mp3",
-      "sizeBytes": 137925,
-      "sha256": "0f640dc2c51621ddadcc37ca2ea75cdccd3f8f26670ec1d7c32922e227bccaa9",
+      "sizeBytes": 107565,
+      "sha256": "736b7e8cf9d8f5f7d8b747433a3adf5a3d348ee5c70575dad97456260da1e980",
       "text": "Hello, Naura is here. Rock riffs are ready to raise the energy without hesitation. Take a breath, and enjoy the music."
     },
     {
@@ -1253,8 +1254,8 @@
       "variant": 2,
       "filename": "rock_default_v2.mp3",
       "path": "assets/audio/dj/en/rock_default_v2.mp3",
-      "sizeBytes": 154226,
-      "sha256": "edd1d14aa27247bbab949bff1a180c23f8e7b69976ecb0804bc02b2fbe0b462c",
+      "sizeBytes": 123865,
+      "sha256": "8c4315bc3457dbaca0137ee93cb32868789fad69431b2aab2a04ba12417d580b",
       "text": "Naura is ready to keep you company. The guitar distortion is warming up. Time to shake the room. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1352,8 +1353,8 @@
       "variant": 1,
       "filename": "edm_default_v1.mp3",
       "path": "assets/audio/dj/en/edm_default_v1.mp3",
-      "sizeBytes": 132492,
-      "sha256": "ef7be5066f00ae54524be6c647b3433834f86fb4ef10f2db494cac6bae34a5fc",
+      "sizeBytes": 119163,
+      "sha256": "8b9955774d4e3f4f65deea79e1d1cee47460b2dd6ae79c9cadf8cf528c714fe2",
       "text": "Hello, Naura is here. The EDM beat is coming in gently, then the bass can take over. Take a breath, and enjoy the music."
     },
     {
@@ -1363,8 +1364,8 @@
       "variant": 2,
       "filename": "edm_default_v2.mp3",
       "path": "assets/audio/dj/en/edm_default_v2.mp3",
-      "sizeBytes": 138343,
-      "sha256": "6d2114afce0a38ffa3515f26a1c019998b8c571cb5c101f3f0aaf56e2a92681f",
+      "sizeBytes": 114147,
+      "sha256": "b546c7a950ba8936281492441832a118f221222839ba4c6d03c7aea55a363d17",
       "text": "Naura is ready to keep you company. A dance wave is ready to get the room moving. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1462,8 +1463,8 @@
       "variant": 1,
       "filename": "kpop_default_v1.mp3",
       "path": "assets/audio/dj/en/kpop_default_v1.mp3",
-      "sizeBytes": 124550,
-      "sha256": "3fdde533e9972534be52b3368c1a050122afd74037ce39e610294e4ac20d81f5",
+      "sizeBytes": 108191,
+      "sha256": "dc18d1439ba79b6d530a5a7c5ea14de943c80d1107518a0a1b8bdcf83fad24ed",
       "text": "Hello, Naura is here. Crisp, catchy K-Pop rhythms are ready to keep you company. Take a breath, and enjoy the music."
     },
     {
@@ -1473,8 +1474,8 @@
       "variant": 2,
       "filename": "kpop_default_v2.mp3",
       "path": "assets/audio/dj/en/kpop_default_v2.mp3",
-      "sizeBytes": 156315,
-      "sha256": "3acab3f5814765a28ba51bc3edb6387045aa443f1679dc4084d16df590c6f9ea",
+      "sizeBytes": 123865,
+      "sha256": "cbf4df2888801b2f64be1056da818715ba9779f9fa75cd1419cf2ea0941e39c7",
       "text": "Naura is ready to keep you company. K-Pop beats are lighting up the room with a stylish, easy lift. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1572,8 +1573,8 @@
       "variant": 1,
       "filename": "acoustic_default_v1.mp3",
       "path": "assets/audio/dj/en/acoustic_default_v1.mp3",
-      "sizeBytes": 138343,
-      "sha256": "36ff7ca198ee164c5479b9af9e644fedd53c58031295260e1d4826cdfbd879f0",
+      "sizeBytes": 108191,
+      "sha256": "12de23c492a1988da05dbe6fc1db4b6add55d4ea0769af57f9bfe5456a219ca9",
       "text": "Hello, Naura is here. Warm acoustic notes are ready to stay with you without rushing. Take a breath, and enjoy the music."
     },
     {
@@ -1583,8 +1584,8 @@
       "variant": 2,
       "filename": "acoustic_default_v2.mp3",
       "path": "assets/audio/dj/en/acoustic_default_v2.mp3",
-      "sizeBytes": 174288,
-      "sha256": "ac2a9ee4145f16de8ae7343dfc1b83c4f154d1aad9424af47cf1cc60ed3ba53f",
+      "sizeBytes": 121357,
+      "sha256": "6d4c97b66576a96f6472f805144e2cfa5562ed55b0703bc72ffd4461ff47eb2f",
       "text": "Naura is ready to keep you company. We are lowering the tempo and making room for a softer melody. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1682,8 +1683,8 @@
       "variant": 1,
       "filename": "gaming_default_v1.mp3",
       "path": "assets/audio/dj/en/gaming_default_v1.mp3",
-      "sizeBytes": 127476,
-      "sha256": "b894b2baf16933cea4c562ccff1bb71af8b80cc9ea5cf17f239ceb17c7b2c98c",
+      "sizeBytes": 110386,
+      "sha256": "47cfefbf934cf216978f88e7bed10f1e0f3aefed64afc867adb91548377f394d",
       "text": "Hello, Naura is here. A game soundtrack mood is taking us into a small adventure. Take a breath, and enjoy the music."
     },
     {
@@ -1693,8 +1694,8 @@
       "variant": 2,
       "filename": "gaming_default_v2.mp3",
       "path": "assets/audio/dj/en/gaming_default_v2.mp3",
-      "sizeBytes": 145030,
-      "sha256": "ad457e72dc0b9127f5a73f93becc706acfaea0d43eca9f7d2826f5a1b2984408",
+      "sizeBytes": 114147,
+      "sha256": "36eeaed361687fc645e35fb49642bc6eee5443e1feee8433beab1b4ad4408f18",
       "text": "Naura is ready to keep you company. Adventure mode starts with a more epic atmosphere. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1792,8 +1793,8 @@
       "variant": 1,
       "filename": "stream_default_v1.mp3",
       "path": "assets/audio/dj/en/stream_default_v1.mp3",
-      "sizeBytes": 140851,
-      "sha256": "7a965c231bc96819acff21e1eebacd3e9afcdb9dded3ce4db01aad1bca2085ff",
+      "sizeBytes": 107565,
+      "sha256": "e1ce2d444f04b7612181caa81c3e2c480d67ba7b2081cd0a72248e156f531219",
       "text": "Hello, Naura is here. The long session starts now. We will keep the rhythm comfortable. Take a breath, and enjoy the music."
     },
     {
@@ -1803,8 +1804,8 @@
       "variant": 2,
       "filename": "stream_default_v2.mp3",
       "path": "assets/audio/dj/en/stream_default_v2.mp3",
-      "sizeBytes": 156315,
-      "sha256": "0ab0ea38edf4abacd1748b92f61b0de676544b5087a5ba147543444141881240",
+      "sizeBytes": 118223,
+      "sha256": "e5b5bbd2a31a50dbfc392583ba164ddb7e1eb1cb9231e3057280950f4fc35a27",
       "text": "Naura is ready to keep you company. Focus mode is active for as long as you need the company. There is no need to rush. Let us enjoy it together."
     },
     {
@@ -1902,8 +1903,8 @@
       "variant": 1,
       "filename": "pop_default_default_v1.mp3",
       "path": "assets/audio/dj/en/pop_default_default_v1.mp3",
-      "sizeBytes": 124968,
-      "sha256": "2dd11f07af4e4f06586a293326563a3af058b47135ba0c5a6f14d260f4d0c51a",
+      "sizeBytes": 98787,
+      "sha256": "ed95c2580c45dbd4767e967a55243dfb2e01f829dceb39ed24cbbb75aa52bc56",
       "text": "Hello, Naura is here. We are starting with something light and easy to enjoy. Take a breath, and enjoy the music."
     },
     {
@@ -1913,8 +1914,8 @@
       "variant": 2,
       "filename": "pop_default_default_v2.mp3",
       "path": "assets/audio/dj/en/pop_default_default_v2.mp3",
-      "sizeBytes": 133328,
-      "sha256": "0c429349d04fcbc936748b5051ddbd616fbc64d0343f3d45d1c28e3a2404a622",
+      "sizeBytes": 96907,
+      "sha256": "21e55d983cf975f440e664d2ac6cd9767b68cb8bdd81a32796ecad8344a36681",
       "text": "Naura is ready to keep you company. The room is ready for the next song. There is no need to rush. Let us enjoy it together."
     },
     {

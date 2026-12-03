@@ -382,7 +382,7 @@ class NauraViewerClass {
         if (chip.dataset.action === "astral") {
           if (this.viewer3d) this.viewer3d.playAnimation("AstralCast");
           this._playEmoteAudio("AstralCast");
-          this.setMood("Happy", "Sihir Bintang Hoshino! ✨");
+          this.setMood("Happy", "Kilau Bintang Hoshino! ✨");
           return;
         }
         if (chip.dataset.action === "idol") {
@@ -421,7 +421,7 @@ class NauraViewerClass {
         {
           anim: "AstralCast",
           mood: "Happy",
-          status: "Sihir Bintang Hoshino! ✨",
+          status: "Kilau Bintang Hoshino! ✨",
         },
         {
           anim: "Cheers",

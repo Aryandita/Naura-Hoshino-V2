@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 
 const env = require("../src/config/env");
 const fishAudioService = require("../src/services/fishAudioService");
+const { polishVoiceMp3Buffer } = require("./lib/audioPolish");
 
 const ROOT = path.join(process.cwd(), "assets", "audio", "dj");
 const LANGS = ["id", "en"];
@@ -22,6 +23,18 @@ const GENRES = [
   "stream",
   "pop_default",
 ];
+
+const GENRE_PROSODY = {
+  lofi: "[soft tone]",
+  acoustic: "[soft tone]",
+  stream: "[soft tone]",
+  anime: "[cheerful]",
+  kpop: "[cheerful]",
+  pop_default: "[cheerful]",
+  rock: "[excited]",
+  edm: "[excited]",
+  gaming: "[excited]",
+};
 
 const PERSONA_LINES = {
   id: {
@@ -164,10 +177,13 @@ function parseArgs() {
   const raw = process.argv.slice(2);
   const langIndex = raw.indexOf("--lang");
   const lang = langIndex >= 0 ? raw[langIndex + 1]?.toLowerCase() : null;
+  const personaIndex = raw.indexOf("--persona");
+  const persona = personaIndex >= 0 ? raw[personaIndex + 1]?.toLowerCase() : null;
   return {
     dryRun: raw.includes("--dry-run"),
     force: raw.includes("--force"),
     langs: lang ? [lang] : LANGS,
+    persona: persona || null,
   };
 }
 
@@ -177,6 +193,11 @@ function buildText(lang, persona, genre, variant) {
     GENRE_LINES[lang][genre][variant],
     CLOSINGS[lang][variant],
   ].join(" ");
+}
+
+function buildSpeechInput(lang, persona, genre, variant) {
+  const cue = GENRE_PROSODY[genre] || "[cheerful]";
+  return `${cue} ${buildText(lang, persona, genre, variant)}`;
 }
 
 function targetFor(lang, genre, persona, variant) {
@@ -201,6 +222,9 @@ async function main() {
   if (options.langs.some((lang) => !LANGS.includes(lang))) {
     throw new Error(`Bahasa tidak didukung. Pilih: ${LANGS.join(", ")}`);
   }
+  if (options.persona && !PERSONAS.includes(options.persona)) {
+    throw new Error(`Persona tidak didukung. Pilih: ${PERSONAS.join(", ")}`);
+  }
   if (!options.dryRun && !fishAudioService.isConfigured()) {
     throw new Error("FISH_AUDIO_API_KEY belum dikonfigurasi di .env");
   }
@@ -216,6 +240,7 @@ async function main() {
             persona,
             variant,
             text: buildText(lang, persona, genre, variant),
+            speechInput: buildSpeechInput(lang, persona, genre, variant),
             target: targetFor(lang, genre, persona, variant),
           });
         }
@@ -223,10 +248,14 @@ async function main() {
     }
   }
 
-  console.log(`[DJ Audio] ${options.dryRun ? "Preview" : "Generate"}: ${jobs.length} file`);
+  console.log(
+    `[DJ Audio] ${options.dryRun ? "Preview" : "Generate"}: ${jobs.length} file (filter persona: ${options.persona || "semua"})`,
+  );
   if (options.dryRun) {
     for (const job of jobs) {
-      console.log(`${job.lang}/${job.target.filename}: ${job.text}`);
+      if (!options.persona || job.persona === options.persona) {
+        console.log(`${job.lang}/${job.target.filename}: ${job.speechInput}`);
+      }
     }
     return;
   }
@@ -234,6 +263,7 @@ async function main() {
   const manifest = {
     generatedAt: new Date().toISOString(),
     provider: "Fish Audio",
+    model: env.FISH_AUDIO_MODEL,
     languages: options.langs,
     personas: PERSONAS,
     genres: GENRES,
@@ -243,23 +273,23 @@ async function main() {
 
   for (const [index, job] of jobs.entries()) {
     fs.mkdirSync(job.target.dir, { recursive: true });
+    const personaMatches = !options.persona || job.persona === options.persona;
+    const shouldGenerate = personaMatches && (options.force || !fs.existsSync(job.target.fullPath));
     let audio;
-    if (!options.force && fs.existsSync(job.target.fullPath)) {
+    if (!shouldGenerate && fs.existsSync(job.target.fullPath)) {
       audio = fs.readFileSync(job.target.fullPath);
-      console.log(`[${index + 1}/${jobs.length}] skip ${job.lang}/${job.target.filename}`);
+      console.log(`[${index + 1}/${jobs.length}] keep ${job.lang}/${job.target.filename}`);
     } else {
       console.log(`[${index + 1}/${jobs.length}] generate ${job.lang}/${job.target.filename}`);
-      audio = await fishAudioService.generateSpeech(job.text, {
+      const rawAudio = await fishAudioService.generateSpeech(job.speechInput, {
         format: "mp3",
-        latency: "low",
+        latency: "balanced",
         useLocal: false,
         referenceId: env.FISH_AUDIO_VOICE_ID,
       });
-      if (!Buffer.isBuffer(audio) || audio.length < 1024) {
-        throw new Error(`Audio invalid untuk ${job.lang}/${job.target.filename}`);
-      }
+      audio = polishVoiceMp3Buffer(rawAudio);
       fs.writeFileSync(job.target.fullPath, audio);
-      await sleep(2000);
+      await sleep(2200);
     }
 
     manifest.files.push({

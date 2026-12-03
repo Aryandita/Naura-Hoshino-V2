@@ -137,3 +137,92 @@ test("FishAudioService - broadcastVictoryAnnouncement without crash", async () =
     env.FISH_AUDIO_API_KEY = origKey;
   }
 });
+
+test("FishAudioService - FISH_AUDIO_MODEL default, cache key model scoping, and s3-pro-free latency coercion", async (t) => {
+  assert.equal(env.FISH_AUDIO_MODEL, "s3-pro-free");
+
+  const keyFree = fishAudioService._getCacheKey("Halo", "voice_1", "mp3", "s3-pro-free");
+  const keyPaid = fishAudioService._getCacheKey("Halo", "voice_1", "mp3", "s3-pro");
+  assert.notEqual(keyFree, keyPaid, "Cache key harus membedakan model yang berbeda");
+
+  const origFetch = globalThis.fetch;
+  const origKey = env.FISH_AUDIO_API_KEY;
+  const origModel = env.FISH_AUDIO_MODEL;
+  const calls = [];
+
+  t.after(() => {
+    globalThis.fetch = origFetch;
+    env.FISH_AUDIO_API_KEY = origKey;
+    env.FISH_AUDIO_MODEL = origModel;
+  });
+
+  env.FISH_AUDIO_API_KEY = "dummy_valid_key";
+  globalThis.fetch = async (_url, init) => {
+    calls.push({
+      headers: init.headers,
+      body: JSON.parse(init.body),
+    });
+    return {
+      ok: true,
+      status: 200,
+      arrayBuffer: async () => Buffer.from("fake_mp3_s3pro"),
+    };
+  };
+
+  // Free model harus menormalkan latency "low" ke "balanced"
+  env.FISH_AUDIO_MODEL = "s3-pro-free";
+  const bufFree = await fishAudioService.generateSpeech("Halo test S3 Pro free", {
+    useLocal: false,
+    latency: "low",
+  });
+  assert.equal(bufFree.toString(), "fake_mp3_s3pro");
+  assert.equal(calls[0].headers.model, "s3-pro-free");
+  assert.equal(calls[0].body.latency, "balanced");
+
+  // Model berbayar mempertahankan latency "low"
+  const bufPaid = await fishAudioService.generateSpeech("Halo test S3 Pro paid", {
+    useLocal: false,
+    model: "s3-pro",
+    latency: "low",
+  });
+  assert.equal(bufPaid.toString(), "fake_mp3_s3pro");
+  assert.equal(calls[1].headers.model, "s3-pro");
+  assert.equal(calls[1].body.latency, "low");
+});
+
+test("FishAudioService - retries HTTP 429 rate limit with backoff and recovers", async (t) => {
+  const origFetch = globalThis.fetch;
+  const origKey = env.FISH_AUDIO_API_KEY;
+  let attempts = 0;
+
+  t.after(() => {
+    globalThis.fetch = origFetch;
+    env.FISH_AUDIO_API_KEY = origKey;
+  });
+
+  env.FISH_AUDIO_API_KEY = "dummy_valid_key";
+  globalThis.fetch = async () => {
+    attempts++;
+    if (attempts === 1) {
+      return {
+        ok: false,
+        status: 429,
+        text: async () => "Too Many Requests",
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      arrayBuffer: async () => Buffer.from("recovered_after_429"),
+    };
+  };
+
+  const audio = await fishAudioService.generateSpeech("Uji backoff 429", {
+    useLocal: false,
+    retryDelayMs: 1,
+    maxRetries: 2,
+  });
+
+  assert.equal(attempts, 2);
+  assert.equal(audio.toString(), "recovered_after_429");
+});

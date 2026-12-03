@@ -275,6 +275,7 @@ const env = {
   // FISH AUDIO (TTS & Voice AI Companion / AI DJ)
   FISH_AUDIO_API_KEY: cleanEnv(process.env.FISH_AUDIO_API_KEY),
   FISH_AUDIO_VOICE_ID: cleanEnv(process.env.FISH_AUDIO_VOICE_ID),
+  FISH_AUDIO_MODEL: cleanEnv(process.env.FISH_AUDIO_MODEL) || "s3-pro-free",
   AI_DJ_ENABLED: cleanEnv(process.env.AI_DJ_ENABLED) === "true",
   VOICE_GATEWAY_VAD: cleanEnv(process.env.VOICE_GATEWAY_VAD) || "enabled",
   VOICE_MAX_LATENCY_MS: parseInt(process.env.VOICE_MAX_LATENCY_MS, 10) || 300,
