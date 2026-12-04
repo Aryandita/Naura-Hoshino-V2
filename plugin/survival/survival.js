@@ -16,8 +16,7 @@
  * @module plugin/survival/survival
  */
 
-const fs = require("fs");
-const path = require("path");
+const resolveSubcommand = require("../../src/survival/helpers/resolveSubcommand");
 const { logger } = require("../../src/managers/logger");
 const {
   safeParseInventory,
@@ -35,23 +34,6 @@ const {
   isAllowedPrologueStagingInteraction,
   getSyntheticUserProfile,
 } = require("../../src/config/prologueStagingIsolation");
-
-// ============================================================================
-// DYNAMIC SUBCOMMAND LOADING
-// ============================================================================
-
-/** @type {Map<string, object>} Loaded subcommand handlers */
-const subcommands = new Map();
-
-// Load all subcommand files dynamically (ignoring test files)
-const subCommandFiles = fs
-  .readdirSync(path.join(__dirname, "subcommands"))
-  .filter((file) => file.endsWith(".js") && !file.endsWith(".test.js"));
-
-for (const file of subCommandFiles) {
-  const subCmd = require(`./subcommands/${file}`);
-  subcommands.set(file.replace(".js", ""), subCmd);
-}
 
 // ============================================================================
 // PREFIX ALIAS MAPPING
@@ -122,7 +104,7 @@ module.exports = {
     }
 
     // Try subcommand-specific autocomplete
-    const cmd = subcommands.get(subCommandName);
+    const cmd = resolveSubcommand(subCommandName);
     if (cmd && typeof cmd.autocomplete === "function") {
       try {
         return await cmd.autocomplete(interaction, client);
@@ -166,7 +148,7 @@ module.exports = {
       );
     }
 
-    const cmd = subcommands.get(subCommandName);
+    const cmd = resolveSubcommand(subCommandName);
 
     // Attach auto-delete handler
     attachAutoDelete(interaction);
@@ -251,8 +233,10 @@ module.exports = {
     }
 
     // Resolve alias to canonical name
-    const subCmdName = ALIAS_MAP[inputSubCmd] || inputSubCmd;
-    const cmd = subcommands.get(subCmdName);
+    const subCmdName = Object.hasOwn(ALIAS_MAP, inputSubCmd)
+      ? ALIAS_MAP[inputSubCmd]
+      : inputSubCmd;
+    const cmd = resolveSubcommand(subCmdName);
 
     // Resolve language
     const lang = await languageManager.getUserLanguage(message.author.id);
