@@ -2068,7 +2068,12 @@ const PET_ITEMS = [
     tierKey: "UNCOMMON",
     emoji: "🍯",
     iconType: "food",
-    attributes: { petExclusive: true, hungerRestore: 35, energyRestore: 20 },
+    attributes: {
+      petExclusive: true,
+      hungerRestore: 35,
+      energyRestore: 20,
+      effects: { hunger: 35, stamina: 20, hp: 10 },
+    },
   }),
   makeItem({
     id: "petrified_wood",
@@ -2134,7 +2139,12 @@ const PET_ITEMS = [
     tierKey: "LEGENDARY",
     emoji: "🥣",
     iconType: "potion",
-    attributes: { petExclusive: true, healthRestore: 100, energyRestore: 100 },
+    attributes: {
+      petExclusive: true,
+      healthRestore: 100,
+      energyRestore: 100,
+      effects: { hp: 100, stamina: 100, hunger: 30, thirst: 30 },
+    },
   }),
 
   // --- Tier 6 / Special: Mythic ---

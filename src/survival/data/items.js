@@ -10,6 +10,11 @@ const { COUPON_ITEMS } = require("./items_coupon");
 const { DUNGEON_ITEMS } = require("./items_dungeon");
 const { BALANCED_ITEMS_CATALOG, CATALOG_BY_ID } = require("./items_catalog");
 
+const {
+  parseAttributesObject,
+  extractConsumableEffects,
+} = require("../helpers/itemEffects");
+
 // Item warisan dan khusus yang harus tetap dapat dicari di inventaris pemain lama.
 const LEGACY_ITEMS = [
   ...woodenTools,
@@ -20,10 +25,48 @@ const LEGACY_ITEMS = [
   ...staticItems,
 ];
 
+const LEGACY_BY_ID = new Map(
+  LEGACY_ITEMS.filter((item) => item && item.id).map((item) => [item.id, item]),
+);
+
 function flatten(row) {
   const data = row.toJSON();
+  const attrs = parseAttributesObject(data.attributes);
   const catalogItem = CATALOG_BY_ID.get(data.id);
+  const fallbackItem = catalogItem || LEGACY_BY_ID.get(data.id);
+  const fallbackAttrs = parseAttributesObject(fallbackItem?.attributes);
+
+  const dbEff = extractConsumableEffects({ ...attrs });
+  const localEff = extractConsumableEffects(fallbackItem);
+  const hasDbEff =
+    dbEff.hp !== 0 ||
+    dbEff.hunger !== 0 ||
+    dbEff.thirst !== 0 ||
+    dbEff.stamina !== 0;
+  const resolvedEffects = hasDbEff
+    ? {
+        ...(fallbackItem?.effects || {}),
+        ...(attrs.effects && typeof attrs.effects === "object"
+          ? attrs.effects
+          : {}),
+        ...(dbEff.hp ? { hp: dbEff.hp } : {}),
+        ...(dbEff.hunger ? { hunger: dbEff.hunger } : {}),
+        ...(dbEff.thirst ? { thirst: dbEff.thirst } : {}),
+        ...(dbEff.stamina ? { stamina: dbEff.stamina } : {}),
+      }
+    : fallbackItem?.effects ||
+      (localEff.hp || localEff.hunger || localEff.thirst || localEff.stamina
+        ? {
+            ...(localEff.hp ? { hp: localEff.hp } : {}),
+            ...(localEff.hunger ? { hunger: localEff.hunger } : {}),
+            ...(localEff.thirst ? { thirst: localEff.thirst } : {}),
+            ...(localEff.stamina ? { stamina: localEff.stamina } : {}),
+          }
+        : undefined);
+
   return {
+    ...fallbackAttrs,
+    ...attrs,
     id: data.id,
     name: data.name,
     description: data.description,
@@ -31,19 +74,22 @@ function flatten(row) {
     sellPrice: data.sellPrice,
     category: data.category,
     rarity: data.rarity,
-    tier:
-      (data.attributes && data.attributes.tier) ||
-      (catalogItem ? catalogItem.tier : 1),
+    tier: attrs.tier || (fallbackItem ? fallbackItem.tier : 1),
     tierColor:
-      (data.attributes && data.attributes.tierColor) ||
-      (catalogItem ? catalogItem.tierColor : "#9CA3AF"),
+      attrs.tierColor || (fallbackItem ? fallbackItem.tierColor : "#9CA3AF"),
     image:
-      (data.attributes && data.attributes.image) ||
-      (catalogItem ? catalogItem.image : `/items/${data.id}.svg`),
+      attrs.image ||
+      (fallbackItem ? fallbackItem.image : `/items/${data.id}.svg`),
     emoji:
-      (data.attributes && data.attributes.emoji) ||
-      (catalogItem ? catalogItem.emoji : "📦"),
-    ...data.attributes,
+      attrs.emoji ||
+      (fallbackItem && fallbackItem.emoji !== "📦"
+        ? fallbackItem.emoji
+        : null) ||
+      "📦",
+    ...(resolvedEffects ? { effects: resolvedEffects } : {}),
+    ...(attrs.effect || fallbackItem?.effect
+      ? { effect: attrs.effect || fallbackItem.effect }
+      : {}),
   };
 }
 
@@ -52,7 +98,11 @@ async function fetchFromDatabase() {
     const rows = await GameItem.findAll();
     if (rows && rows.length > 0) return rows.map(flatten);
   } catch (err) {
-    logger.error("[items:fetchFromDatabase] Operasi database gagal: " + (err?.message || err), err);
+    logger.error(
+      "[items:fetchFromDatabase] Operasi database gagal: " +
+        (err?.message || err),
+      err,
+    );
   }
   return null;
 }

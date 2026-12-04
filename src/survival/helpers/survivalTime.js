@@ -13,7 +13,6 @@
 // 3. Pemain dipulangkan ke 'village', padahal seluruh ekosistem NPC, toko, dan
 //    perjalanan memakai 'desa'. Akibatnya lokasi pulang jadi wilayah hantu.
 
-const UserSurvival = require("../../models/UserSurvival");
 const cacheManager = require("../../managers/cacheManager");
 const { safeParseInventory } = require("../engines/inventoryHelper");
 const weatherModule = require("./survivalWeather");
@@ -97,7 +96,8 @@ async function chargeTax(userId, propertyId, rpgState, days) {
  * @returns {Promise<{hour: number, day: number, passedOut: boolean, penalty: number, clinic?: string}>}
  */
 async function advanceTime(userId, hoursAdded) {
-  const [survival] = await UserSurvival.findOrCreate({ where: { userId } });
+  const survival = await cacheManager.getUserSurvival(userId);
+  if (!survival) return { hour: 6, day: 1, passedOut: false, penalty: 0 };
 
   const previousHour = survival.inGameHour || 6;
   let newHour = previousHour + hoursAdded;
@@ -147,14 +147,22 @@ async function advanceTime(userId, hoursAdded) {
       }
       penaltyAmt = Math.min(50, walletNc);
       if (penaltyAmt > 0) {
-        await cacheManager.debitUserProfile(userId, "pratamaDollars", penaltyAmt);
+        await cacheManager.debitUserProfile(
+          userId,
+          "pratamaDollars",
+          penaltyAmt,
+        );
       }
     } else {
       currencyType = "SC";
       const walletNsf = survival.sukamajuCoins || 0;
       penaltyAmt = Math.min(500, walletNsf);
       if (penaltyAmt > 0) {
-        await cacheManager.debitUserSurvival(userId, "sukamajuCoins", penaltyAmt);
+        await cacheManager.debitUserSurvival(
+          userId,
+          "sukamajuCoins",
+          penaltyAmt,
+        );
       }
     }
 
