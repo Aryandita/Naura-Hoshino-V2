@@ -42,7 +42,9 @@ module.exports = {
       const lyricsEngine = new LyricsManager(manager.client);
       lyricsEngine.clearLyrics(player.guildId);
     } catch (e) {
-      logger.debug("[queueEnd:execute] Operasi audio/voice gagal: " + (e?.message || e));
+      logger.debug(
+        "[queueEnd:execute] Operasi audio/voice gagal: " + (e?.message || e),
+      );
     }
 
     // Bersihkan antrean tersimpan, suara vote skip, dan sleep timer setelah antrean benar-benar selesai
@@ -75,7 +77,9 @@ module.exports = {
           }
         }
         if (trackToPlay) {
-          logger.music(`Memakai cadangan dari autoplayQueue: ${trackToPlay.info.title}`);
+          logger.music(
+            `Memakai cadangan dari autoplayQueue: ${trackToPlay.info.title}`,
+          );
         }
       }
 
@@ -187,7 +191,10 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
             }
           }
         } catch (e) {
-          logger.debug("[queueEnd:execute] Operasi audio/voice gagal: " + (e?.message || e));
+          logger.debug(
+            "[queueEnd:execute] Operasi audio/voice gagal: " +
+              (e?.message || e),
+          );
         }
       }
 
@@ -201,53 +208,75 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
         // ✅ Inject TTS untuk Autoplay (setiap 3 lagu)
         const aiDjManager = require("../../managers/aiDjManager");
         const fishAudioService = require("../../services/fishAudioService");
-        const isDjActive = aiDjManager.isDjEnabled(player.guildId) && fishAudioService.isConfigured();
-        
+        const isDjActive =
+          aiDjManager.isDjEnabled(player.guildId) &&
+          fishAudioService.isConfigured();
+
         let ttsTrack = null;
         if (isDjActive) {
-           const count = (aiDjManager.trackCounters.get(player.guildId) || 0) + 1;
-           aiDjManager.trackCounters.set(player.guildId, count);
-           if (count % 3 === 0) {
-              const { script, classification } = aiDjManager.generateDjScript(trackToPlay.info, "Naura DJ");
-              try {
-                const audioBuffer = await fishAudioService.generateSpeech(script, { format: "mp3", latency: "low" });
-                if (audioBuffer) {
-                  const { AttachmentBuilder } = require("discord.js");
-                  const attachment = new AttachmentBuilder(audioBuffer, { name: "naura_autoplay_dj.mp3" });
-                  const channel = manager.client.channels.cache.get(player.textChannel);
-                  if (channel) {
-                    const speakPayload = buildContainerV2({
-                      accentColorHex: ui.getColor("primary") || "#FFB6C1",
-                      title: `🎙️ Hoshino FM`,
-                      description: `> _"${script}"_`,
-                      expression: "singing",
-                      footerText: ui.getFooter("music"),
+          const count =
+            (aiDjManager.trackCounters.get(player.guildId) || 0) + 1;
+          aiDjManager.trackCounters.set(player.guildId, count);
+          if (count % 3 === 0) {
+            const { script, classification } = aiDjManager.generateDjScript(
+              trackToPlay.info,
+              "Naura DJ",
+            );
+            try {
+              const audioBuffer = await fishAudioService.generateSpeech(
+                script,
+                { format: "mp3", latency: "low" },
+              );
+              if (audioBuffer) {
+                const { AttachmentBuilder } = require("discord.js");
+                const attachment = new AttachmentBuilder(audioBuffer, {
+                  name: "naura_autoplay_dj.mp3",
+                });
+                const channel = manager.client.channels.cache.get(
+                  player.textChannel,
+                );
+                if (channel) {
+                  const speakPayload = buildContainerV2({
+                    accentColorHex: ui.getColor("primary") || "#FFB6C1",
+                    title: `🎙️ Hoshino FM`,
+                    description: `> _"${script}"_`,
+                    expression: "singing",
+                    footerText: ui.getFooter("music"),
+                  });
+                  speakPayload.files = [attachment];
+
+                  const speakMsg = await channel
+                    .send(speakPayload)
+                    .catch(() => null);
+                  if (
+                    speakMsg &&
+                    speakMsg.attachments &&
+                    speakMsg.attachments.size > 0
+                  ) {
+                    const url = speakMsg.attachments.first().url;
+                    trackToPlay.ttsMessageId = speakMsg.id;
+
+                    const ttsRes = await manager.poru.resolve({
+                      query: url,
+                      requester: manager.client.user,
                     });
-                    speakPayload.files = [attachment];
-                    
-                    const speakMsg = await channel.send(speakPayload).catch(() => null);
-                    if (speakMsg && speakMsg.attachments && speakMsg.attachments.size > 0) {
-                      const url = speakMsg.attachments.first().url;
-                      trackToPlay.ttsMessageId = speakMsg.id;
-                      
-                      const ttsRes = await manager.poru.resolve({ query: url, requester: manager.client.user });
-                      if (ttsRes && ttsRes.tracks && ttsRes.tracks.length > 0) {
-                        ttsTrack = ttsRes.tracks[0];
-                        ttsTrack.info.title = `🎙️ Naura DJ: ${classification.genre.replace("_", " ")} Session`;
-                        ttsTrack.info.author = "Naura Hoshino";
-                        ttsTrack.info.originalSource = "http";
-                        ttsTrack.isTTS = true;
-                        trackToPlay.info.skipDj = true;
-                      }
+                    if (ttsRes && ttsRes.tracks && ttsRes.tracks.length > 0) {
+                      ttsTrack = ttsRes.tracks[0];
+                      ttsTrack.info.title = `🎙️ Naura DJ: ${classification.genre.replace("_", " ")} Session`;
+                      ttsTrack.info.author = "Naura Hoshino";
+                      ttsTrack.info.originalSource = "http";
+                      ttsTrack.isTTS = true;
+                      trackToPlay.info.skipDj = true;
                     }
                   }
                 }
-              } catch(e) {
-                logger.warn(`[Autoplay] Gagal generate TTS: ${e.message}`);
               }
-           } else {
-             trackToPlay.info.skipDj = true; // Skip pengumuman manual agar tidak bentrok
-           }
+            } catch (e) {
+              logger.warn(`[Autoplay] Gagal generate TTS: ${e.message}`);
+            }
+          } else {
+            trackToPlay.info.skipDj = true; // Skip pengumuman manual agar tidak bentrok
+          }
         }
 
         if (ttsTrack) player.queue.add(ttsTrack);
@@ -275,7 +304,7 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
     }
 
     clearTransitionTimers(player);
-    
+
     const channel = manager.client.channels.cache.get(player.textChannel);
     if (channel) {
       const standbyPayload = buildContainerV2({
@@ -296,36 +325,48 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
         if (oldCache.interval) clearInterval(oldCache.interval);
         manager.uiCache.delete(player.guildId);
       }
-      
+
       // 🎙️ [PLAY STANDBY TTS]
       const aiDjManager = require("../../managers/aiDjManager");
-      
+
       let standbyAudioUrl = null;
       if (aiDjManager.isDjEnabled(player.guildId)) {
         try {
           const fs = require("fs");
           const path = require("path");
-          const standbyPath = path.join(__dirname, "../../../assets/audio/voice/standby.mp3");
-          
+          const standbyPath = path.join(
+            __dirname,
+            "../../../assets/audio/voice/standby.mp3",
+          );
+
           if (fs.existsSync(standbyPath)) {
             const audioBuffer = fs.readFileSync(standbyPath);
             const { AttachmentBuilder } = require("discord.js");
-            const attachment = new AttachmentBuilder(audioBuffer, { name: "naura_standby.mp3" });
+            const attachment = new AttachmentBuilder(audioBuffer, {
+              name: "naura_standby.mp3",
+            });
             standbyPayload.files = [attachment];
           }
         } catch (e) {
           logger.warn(`[Standby Audio] Gagal memuat file: ${e.message}`);
         }
       }
-      
+
       const standbyMsg = await channel.send(standbyPayload).catch(() => null);
 
-      if (standbyMsg && standbyMsg.attachments && standbyMsg.attachments.size > 0) {
+      if (
+        standbyMsg &&
+        standbyMsg.attachments &&
+        standbyMsg.attachments.size > 0
+      ) {
         standbyAudioUrl = standbyMsg.attachments.first().url;
       }
 
       if (standbyAudioUrl) {
-        const ttsRes = await manager.poru.resolve({ query: standbyAudioUrl, requester: manager.client.user });
+        const ttsRes = await manager.poru.resolve({
+          query: standbyAudioUrl,
+          requester: manager.client.user,
+        });
         if (ttsRes && ttsRes.tracks && ttsRes.tracks.length > 0) {
           const ttsTrack = ttsRes.tracks[0];
           ttsTrack.info.title = "🎙️ Naura DJ: Standby";
@@ -334,7 +375,7 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
           ttsTrack.isTTS = true;
           ttsTrack.isStandbyTTS = true;
           ttsTrack.info.skipDj = true;
-          
+
           player.queue.add(ttsTrack);
           player.play();
         }
@@ -343,7 +384,8 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
       // Cek apakah server mengaktifkan mode standby 24/7 (Guild Patron Tier 3)
       const isStay24_7 = Boolean(
         player.is24_7 ||
-        (typeof manager.isStay24_7 === "function" && manager.isStay24_7(player.guildId))
+        (typeof manager.isStay24_7 === "function" &&
+          manager.isStay24_7(player.guildId)),
       );
 
       if (isStay24_7) {
@@ -364,9 +406,9 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
         ) {
           return;
         }
-        
+
         if (standbyMsg) standbyMsg.delete().catch(() => {});
-        
+
         const exitPayload = buildContainerV2({
           accentColorHex: ui.getColor("primary") || "#FFB6C1",
           title: `${ui.getEmoji("offline") || ui.getEmoji("power") || "🔌"} Pemutusan Sesi Audio`,
@@ -374,25 +416,30 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
           expression: "happy",
           footerText: ui.getFooter("music"),
         });
-        
+
         let goodbyeAudioUrl = null;
         if (aiDjManager.isDjEnabled(player.guildId)) {
           try {
             const fs = require("fs");
             const path = require("path");
-            const goodbyePath = path.join(__dirname, "../../../assets/audio/voice/goodbye.mp3");
-            
+            const goodbyePath = path.join(
+              __dirname,
+              "../../../assets/audio/voice/goodbye.mp3",
+            );
+
             if (fs.existsSync(goodbyePath)) {
               const audioBuffer = fs.readFileSync(goodbyePath);
               const { AttachmentBuilder } = require("discord.js");
-              const attachment = new AttachmentBuilder(audioBuffer, { name: "naura_pamit.mp3" });
+              const attachment = new AttachmentBuilder(audioBuffer, {
+                name: "naura_pamit.mp3",
+              });
               exitPayload.files = [attachment];
             }
           } catch (e) {
             logger.warn(`[Goodbye Audio] Gagal memuat file: ${e.message}`);
           }
         }
-        
+
         const exitMsg = await channel.send(exitPayload).catch(() => null);
         if (exitMsg) {
           setTimeout(() => exitMsg.delete().catch(() => {}), 15000);
@@ -403,7 +450,10 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
 
         let playedGoodbye = false;
         if (goodbyeAudioUrl) {
-          const ttsRes = await manager.poru.resolve({ query: goodbyeAudioUrl, requester: manager.client.user });
+          const ttsRes = await manager.poru.resolve({
+            query: goodbyeAudioUrl,
+            requester: manager.client.user,
+          });
           if (ttsRes && ttsRes.tracks && ttsRes.tracks.length > 0) {
             const ttsTrack = ttsRes.tracks[0];
             ttsTrack.info.title = "🎙️ Naura DJ: Pamit";
@@ -412,13 +462,13 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
             ttsTrack.isTTS = true;
             ttsTrack.isGoodbyeTTS = true;
             ttsTrack.info.skipDj = true;
-            
+
             player.queue.add(ttsTrack);
             player.play();
             playedGoodbye = true;
           }
         }
-        
+
         if (!playedGoodbye) {
           player.destroy();
         }

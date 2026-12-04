@@ -3,7 +3,7 @@
 /**
  * @module wallet
  * @description Subcommand /survival wallet - Display dompet pemain dengan saldo semua mata uang dan kupon undian.
- * 
+ *
  * Fitur Utama:
  * - Display saldo SC, PD, VB, BA, MP, Star Fragments
  * - Kupon Astral Lottery dengan countdown reset harian
@@ -11,14 +11,12 @@
  * - UI Components V2 dengan balance breakdown
  */
 
-
 const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
   MessageFlags,
 } = require("discord.js");
-
 
 // ============================================================================
 // CONSTANTS
@@ -28,7 +26,9 @@ const cacheManager = require("../../../src/managers/cacheManager");
 const currencyHelper = require("../../../src/survival/engines/currency");
 const recyclingPoolEngine = require("../../../src/survival/engines/recyclingPoolEngine");
 const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const {
@@ -123,10 +123,16 @@ module.exports = {
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("wallet_claim_novice")
-          .setLabel(isNoviceClaimable ? "Klaim Subsidi Pemula" : "Subsidi Telah Diklaim")
+          .setLabel(
+            isNoviceClaimable
+              ? "Klaim Subsidi Pemula"
+              : "Subsidi Telah Diklaim",
+          )
           .setStyle(ButtonStyle.Success)
           .setDisabled(!isNoviceClaimable)
-          .setEmoji(ui.parseEmoji(ui.getEmoji("tier_uncommon")) || { name: "🔰" }),
+          .setEmoji(
+            ui.parseEmoji(ui.getEmoji("tier_uncommon")) || { name: "🔰" },
+          ),
         new ButtonBuilder()
           .setCustomId("wallet_lottery_info")
           .setLabel("Info Undian Astral")
@@ -173,27 +179,33 @@ module.exports = {
           const updatedPayload = buildWalletPayload();
           await interaction.editReply(updatedPayload).catch(() => {});
 
-          await i.followUp({
-            content: `${ui.getEmoji("ui_party")} **Berhasil!** Kamu telah menerima subsidi harian sebesar **${n(res.amount)} SC** dari Dana Bantuan Petualang Pemula!`,
-            flags: MessageFlags.Ephemeral,
-          }).catch(() => {});
+          await i
+            .followUp({
+              content: `${ui.getEmoji("ui_party")} **Berhasil!** Kamu telah menerima subsidi harian sebesar **${n(res.amount)} SC** dari Dana Bantuan Petualang Pemula!`,
+              flags: MessageFlags.Ephemeral,
+            })
+            .catch(() => {});
         } else {
-          await i.followUp({
-            content: `${ui.getEmoji("ui_cross")} Gagal mengklaim subsidi: ${res.reason}`,
-            flags: MessageFlags.Ephemeral,
-          }).catch(() => {});
+          await i
+            .followUp({
+              content: `${ui.getEmoji("ui_cross")} Gagal mengklaim subsidi: ${res.reason}`,
+              flags: MessageFlags.Ephemeral,
+            })
+            .catch(() => {});
         }
       } else if (i.customId === "wallet_lottery_info") {
-        await i.reply({
-          content: [
-            `${ui.getEmoji("rpg_ticket_vip")} **Informasi Astral Lottery Mingguan:**`,
-            `• **Total Jackpot Saat Ini:** \`${n(treasury.lotteryJackpot)}\` SC`,
-            `• **Tiket Anda:** \`${n(tickets)}\` Tiket Aktif`,
-            `• **Jadwal Pengundian:** Setiap hari Minggu pukul 20:00 WIB`,
-            `• **Cara Mendapatkan Tiket:** Dapatkan 1 Tiket gratis secara otomatis setiap membelanjakan/membayar 250 SC untuk biaya perbaikan alat atau administrasi bank!`,
-          ].join("\n"),
-          flags: MessageFlags.Ephemeral,
-        }).catch(() => {});
+        await i
+          .reply({
+            content: [
+              `${ui.getEmoji("rpg_ticket_vip")} **Informasi Astral Lottery Mingguan:**`,
+              `• **Total Jackpot Saat Ini:** \`${n(treasury.lotteryJackpot)}\` SC`,
+              `• **Tiket Anda:** \`${n(tickets)}\` Tiket Aktif`,
+              `• **Jadwal Pengundian:** Setiap hari Minggu pukul 20:00 WIB`,
+              `• **Cara Mendapatkan Tiket:** Dapatkan 1 Tiket gratis secara otomatis setiap membelanjakan/membayar 250 SC untuk biaya perbaikan alat atau administrasi bank!`,
+            ].join("\n"),
+            flags: MessageFlags.Ephemeral,
+          })
+          .catch(() => {});
       }
     });
   },

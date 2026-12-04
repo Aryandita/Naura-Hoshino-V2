@@ -15,7 +15,9 @@ const cacheManager = require("../../../src/managers/cacheManager");
 const aiDjManager = require("../../../src/managers/aiDjManager");
 const fishAudioService = require("../../../src/services/fishAudioService");
 const musicQuizEngine = require("../../../src/music/musicQuizEngine");
-const { lavalinkClusterManager } = require("../../../src/managers/lavalinkClusterManager");
+const {
+  lavalinkClusterManager,
+} = require("../../../src/managers/lavalinkClusterManager");
 const {
   buildContainerV2,
   buildErrorContainerV2,
@@ -306,7 +308,7 @@ module.exports = {
     });
   },
 
-  async "247"(ctx) {
+  async 247(ctx) {
     const { client, player, user, guild, sendReply } = ctx;
     const eError = ui.getEmoji("error") || "❌";
 
@@ -351,7 +353,10 @@ module.exports = {
       await guildData.save({ fields: ["music"] });
       cacheManager.invalidateGuildSettings(guild.id);
     } catch (err) {
-      logger.error("[musicFeatures] Operasi database gagal: " + (err?.message || err), err);
+      logger.error(
+        "[musicFeatures] Operasi database gagal: " + (err?.message || err),
+        err,
+      );
     }
 
     const MusicUIManager = require("../../../src/music/MusicUIManager");

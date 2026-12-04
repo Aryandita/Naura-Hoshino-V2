@@ -43,8 +43,7 @@ const VIEW_HEADERS = {
   ai: {
     pill: "plugin/ai",
     title: "Naura AI Ensemble",
-    subtitle:
-      "Kesiapan provider Naura AI, sintesis suara, dan memori arsip.",
+    subtitle: "Kesiapan provider Naura AI, sintesis suara, dan memori arsip.",
   },
   arcade: {
     pill: "plugin/arcade & leveling",

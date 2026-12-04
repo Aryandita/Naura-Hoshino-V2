@@ -14,7 +14,10 @@ const {
   buildContainerV2,
   buildErrorContainerV2,
 } = require("../utils/NauraContainerBuilder");
-const { EntityNotFoundError, ValidationError } = require("../errors/DomainError");
+const {
+  EntityNotFoundError,
+  ValidationError,
+} = require("../errors/DomainError");
 
 async function handleModmailDM(message, client) {
   const activeMail = await ModMail.findOne({
@@ -179,7 +182,9 @@ async function createTicketChannel(message, guildData, client, draft = null) {
       guild.channels.cache.find((c) => c.type === ChannelType.GuildText);
 
     if (!masterChannel)
-      throw new EntityNotFoundError("Master channel untuk modmail tidak ditemukan.");
+      throw new EntityNotFoundError(
+        "Master channel untuk modmail tidak ditemukan.",
+      );
 
     // Always create a PrivateThread if possible. If masterChannel is a category, we have a problem.
     // Modmail requires a TextChannel to create a thread. We should fall back to a text channel if a category is provided.
@@ -302,9 +307,7 @@ async function createTicketChannel(message, guildData, client, draft = null) {
     });
 
     if (isInteraction) {
-      await message
-        .editReply(successPayload)
-        .catch(() => {});
+      await message.editReply(successPayload).catch(() => {});
     } else if (message.reply) {
       await message.reply(successPayload).catch(() => {});
     }
@@ -319,9 +322,7 @@ async function createTicketChannel(message, guildData, client, draft = null) {
     });
 
     if (isInteraction) {
-      await message
-        .editReply(errPayload)
-        .catch(() => {});
+      await message.editReply(errPayload).catch(() => {});
     } else if (message.reply) {
       await message.reply(errPayload).catch(() => {});
     }

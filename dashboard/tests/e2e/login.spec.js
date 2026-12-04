@@ -17,11 +17,15 @@ test.describe("Login Flow", () => {
 
     await expect(page).toHaveTitle(/Naura|Login/i);
 
-    const loginBtn = page.locator("#headerAuthBtn, .login-btn, a[href*=\"/auth/discord\"]");
+    const loginBtn = page.locator(
+      '#headerAuthBtn, .login-btn, a[href*="/auth/discord"]',
+    );
     await expect(loginBtn.first()).toBeVisible();
   });
 
-  test("should open auth modal when clicking login button", async ({ page }) => {
+  test("should open auth modal when clicking login button", async ({
+    page,
+  }) => {
     await dashboardPage.goto();
     await dashboardPage.mockAuthStatus(false);
 
@@ -30,16 +34,20 @@ test.describe("Login Flow", () => {
     await authBtn.click();
 
     const modal = await loginPage.getAuthModal();
-    if (await modal.count() > 0) {
+    if ((await modal.count()) > 0) {
       await expect(modal).toHaveClass(/open/);
     }
   });
 
-  test("should redirect to Discord OAuth on login attempt", async ({ page }) => {
+  test("should redirect to Discord OAuth on login attempt", async ({
+    page,
+  }) => {
     await loginPage.goto();
 
-    const discordLink = page.locator("a[href*=\"/auth/discord\"], a[href*=\"discord.com\"]");
-    if (await discordLink.count() > 0) {
+    const discordLink = page.locator(
+      'a[href*="/auth/discord"], a[href*="discord.com"]',
+    );
+    if ((await discordLink.count()) > 0) {
       const href = await discordLink.first().getAttribute("href");
       expect(href).toMatch(/discord|oauth/i);
     }
@@ -57,8 +65,10 @@ test.describe("Login Flow", () => {
 
     await page.waitForTimeout(500);
 
-    const userProfile = page.locator(".user-profile, .profile-section, #userProfile");
-    if (await userProfile.count() > 0) {
+    const userProfile = page.locator(
+      ".user-profile, .profile-section, #userProfile",
+    );
+    if ((await userProfile.count()) > 0) {
       await expect(userProfile.first()).toBeVisible();
     }
   });
@@ -74,8 +84,8 @@ test.describe("Login Flow", () => {
       });
     });
 
-    const logoutLink = page.locator("a[href*=\"/auth/logout\"], .logout-btn");
-    if (await logoutLink.count() > 0) {
+    const logoutLink = page.locator('a[href*="/auth/logout"], .logout-btn');
+    if ((await logoutLink.count()) > 0) {
       await page.route("**/auth/status", (route) => {
         route.fulfill({
           status: 200,
@@ -121,7 +131,10 @@ test.describe("Login Flow", () => {
       await authBtn.click();
 
       const modal = await loginPage.getAuthModal();
-      if (await modal.count() > 0 && await modal.getAttribute("class").then(c => c.includes("open"))) {
+      if (
+        (await modal.count()) > 0 &&
+        (await modal.getAttribute("class").then((c) => c.includes("open")))
+      ) {
         await loginPage.closeAuthModal();
         await expect(modal).not.toHaveClass(/open/);
       }

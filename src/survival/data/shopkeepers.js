@@ -289,7 +289,9 @@ const LOCATION_ALIAS = {
 };
 
 function resolveShop(location) {
-  const normalized = String(location || "desa").trim().toLowerCase();
+  const normalized = String(location || "desa")
+    .trim()
+    .toLowerCase();
   const key = SHOPS[normalized] ? normalized : LOCATION_ALIAS[normalized];
   return key ? SHOPS[key] : null;
 }

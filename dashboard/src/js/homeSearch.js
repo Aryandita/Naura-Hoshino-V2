@@ -1,6 +1,10 @@
 const normalize = (value) =>
-  value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 
 export function findDashboardPages(links, query, origin) {
   const phrase = normalize(query);
@@ -9,17 +13,39 @@ export function findDashboardPages(links, query, origin) {
   const matches = [];
 
   for (const link of links) {
-    if (link.closest("[data-dashboard-role]")?.hidden || link.style.display === "none") continue;
+    if (
+      link.closest("[data-dashboard-role]")?.hidden ||
+      link.style.display === "none"
+    )
+      continue;
     const url = new URL(link.href, origin);
-    if (url.origin !== origin || !["http:", "https:"].includes(url.protocol)) continue;
+    if (url.origin !== origin || !["http:", "https:"].includes(url.protocol))
+      continue;
     const label = link.textContent.trim();
-    const category = link.closest(".bot-console__nav-group")
-      ?.querySelector(".bot-console__nav-heading")?.textContent.trim() || "";
+    const category =
+      link
+        .closest(".bot-console__nav-group")
+        ?.querySelector(".bot-console__nav-heading")
+        ?.textContent.trim() || "";
     const title = normalize(label);
-    const haystack = normalize([label, link.dataset.search || "", category].join(" "));
+    const haystack = normalize(
+      [label, link.dataset.search || "", category].join(" "),
+    );
     if (!terms.every((term) => haystack.includes(term))) continue;
-    const rank = title === phrase ? 0 : title.startsWith(phrase) ? 1 : title.includes(phrase) ? 2 : 3;
-    matches.push({ href: url.pathname + url.search + url.hash, label, category, rank });
+    const rank =
+      title === phrase
+        ? 0
+        : title.startsWith(phrase)
+          ? 1
+          : title.includes(phrase)
+            ? 2
+            : 3;
+    matches.push({
+      href: url.pathname + url.search + url.hash,
+      label,
+      category,
+      rank,
+    });
   }
 
   return matches.sort((a, b) => a.rank - b.rank);
@@ -27,7 +53,9 @@ export function findDashboardPages(links, query, origin) {
 
 export function bindHomeSearch() {
   const scope = document.getElementById("homeSearch");
-  const navigation = document.querySelector("#consoleSidebar .bot-console__nav");
+  const navigation = document.querySelector(
+    "#consoleSidebar .bot-console__nav",
+  );
   if (!scope || !navigation) return;
 
   const input = document.getElementById("homeSearchInput");
@@ -46,7 +74,11 @@ export function bindHomeSearch() {
       close();
       return;
     }
-    const pages = findDashboardPages(navigation.querySelectorAll("a[href]"), input.value, location.origin);
+    const pages = findDashboardPages(
+      navigation.querySelectorAll("a[href]"),
+      input.value,
+      location.origin,
+    );
     const rows = pages.slice(0, 8).map(({ href, label, category }) => {
       const row = document.createElement("li");
       const link = document.createElement("a");
@@ -68,7 +100,9 @@ export function bindHomeSearch() {
     list.replaceChildren(...rows);
     empty.hidden = rows.length > 0;
     panel.hidden = false;
-    status.textContent = rows.length ? rows.length + " halaman ditemukan." : empty.textContent;
+    status.textContent = rows.length
+      ? rows.length + " halaman ditemukan."
+      : empty.textContent;
   }
 
   input.addEventListener("input", render);
@@ -94,13 +128,22 @@ export function bindHomeSearch() {
     if (!scope.contains(event.target)) close();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.target.closest?.("input, textarea, select, [contenteditable]") || input.closest("[inert]")) return;
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey)
+      return;
+    if (
+      event.target.closest?.("input, textarea, select, [contenteditable]") ||
+      input.closest("[inert]")
+    )
+      return;
     event.preventDefault();
     input.focus();
   });
   const observer = new MutationObserver(() => {
     if (!panel.hidden) render();
   });
-  observer.observe(navigation, { subtree: true, attributes: true, attributeFilter: ["href", "hidden", "style"] });
+  observer.observe(navigation, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["href", "hidden", "style"],
+  });
 }

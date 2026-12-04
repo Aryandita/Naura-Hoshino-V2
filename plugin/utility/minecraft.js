@@ -15,27 +15,112 @@ const {
   buildSuccessContainerV2,
 } = require("../../src/utils/NauraContainerBuilder");
 const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
-const { getOrCreateBreaker, CircuitBreakerOpenError } = require("../../src/utils/circuitBreaker");
+const {
+  getOrCreateBreaker,
+  CircuitBreakerOpenError,
+} = require("../../src/utils/circuitBreaker");
 
 const mojangCache = new Map();
 
-function isValidMcUsername(n){return /^[A-Za-z0-9_]{3,16}$/.test(String(n||""));}
-const dns=require("dns").promises;
-function isPrivateIpSync(ip){const v=String(ip||"").toLowerCase();if(v==="::1"||v.startsWith("127.")||v.startsWith("10.")||v.startsWith("192.168.")||v.startsWith("169.254."))return true;const m=v.match(/^172\.(\d+)\./);if(m){const n=parseInt(m[1],10);if(n>=16&&n<=31)return true;}if(v.startsWith("fe80:")||v.startsWith("fc")||v.startsWith("fd"))return true;return false;}
-async function assertPingHostSafe(hostPort){
-  const host=String(hostPort||"").split(":")[0].trim();
-  if(!host)return {ok:false,reason:"empty"};
-  if(/^(localhost|.*\.local|.*\.internal)$/i.test(host))return {ok:false,reason:"private-host"};
-  try{const {address}=await dns.lookup(host,{all:false});if(isPrivateIpSync(address))return {ok:false,reason:"private-ip",ip:address};}catch(e){ if(e&&e.code!=="ENOTFOUND")return {ok:false,reason:"dns"}; }
-  return {ok:true,host};
+function isValidMcUsername(n) {
+  return /^[A-Za-z0-9_]{3,16}$/.test(String(n || ""));
 }
-const mcstatusBreaker = getOrCreateBreaker("minecraft-mcstatus", { failureThreshold: 5, resetTimeout: 60000, halfOpenMaxAttempts: 3 });
-const rconBreaker = getOrCreateBreaker("minecraft-rcon", { failureThreshold: 5, resetTimeout: 60000, halfOpenMaxAttempts: 3 });
+const dns = require("dns").promises;
+function isPrivateIpSync(ip) {
+  const v = String(ip || "").toLowerCase();
+  if (
+    v === "::1" ||
+    v.startsWith("127.") ||
+    v.startsWith("10.") ||
+    v.startsWith("192.168.") ||
+    v.startsWith("169.254.")
+  )
+    return true;
+  const m = v.match(/^172\.(\d+)\./);
+  if (m) {
+    const n = parseInt(m[1], 10);
+    if (n >= 16 && n <= 31) return true;
+  }
+  if (v.startsWith("fe80:") || v.startsWith("fc") || v.startsWith("fd"))
+    return true;
+  return false;
+}
+async function assertPingHostSafe(hostPort) {
+  const host = String(hostPort || "")
+    .split(":")[0]
+    .trim();
+  if (!host) return { ok: false, reason: "empty" };
+  if (/^(localhost|.*\.local|.*\.internal)$/i.test(host))
+    return { ok: false, reason: "private-host" };
+  try {
+    const { address } = await dns.lookup(host, { all: false });
+    if (isPrivateIpSync(address))
+      return { ok: false, reason: "private-ip", ip: address };
+  } catch (e) {
+    if (e && e.code !== "ENOTFOUND") return { ok: false, reason: "dns" };
+  }
+  return { ok: true, host };
+}
+const mcstatusBreaker = getOrCreateBreaker("minecraft-mcstatus", {
+  failureThreshold: 5,
+  resetTimeout: 60000,
+  halfOpenMaxAttempts: 3,
+});
+const rconBreaker = getOrCreateBreaker("minecraft-rcon", {
+  failureThreshold: 5,
+  resetTimeout: 60000,
+  halfOpenMaxAttempts: 3,
+});
 const { createCipheriv, createDecipheriv, randomBytes } = require("crypto");
-function rconKey(){ const env=require("../../src/config/env"); const sec=String(env.SESSION_SECRET||""); const crypto=require("crypto"); return crypto.createHash("sha256").update(sec||"naura-dev-fallback").digest(); }
-function encryptRconPassword(plain){ if(!plain)return null; const iv=randomBytes(12); const c=createCipheriv("aes-256-gcm",rconKey(),iv); const enc=Buffer.concat([c.update(String(plain),"utf8"),c.final()]); const tag=c.getAuthTag(); return ["v1",iv.toString("base64"),tag.toString("base64"),enc.toString("base64")].join(":"); }
-function decryptRconPassword(stored){ if(!stored)return null; const parts=String(stored).split(":"); if(parts[0]!=="v1")return stored; try{ const [,ivB,tagB,encB]=parts; const d=createDecipheriv("aes-256-gcm",rconKey(),Buffer.from(ivB,"base64")); d.setAuthTag(Buffer.from(tagB,"base64")); return Buffer.concat([d.update(Buffer.from(encB,"base64")),d.final()]).toString("utf8"); }catch{ return null; } }
-function sanitizeBroadcastText(t){ return String(t||"").replace(/[\u00a7\uFFFD]/g,"").replace(/[{}\[\]"]/g,"").slice(0,500).trim(); }
+function rconKey() {
+  const env = require("../../src/config/env");
+  const sec = String(env.SESSION_SECRET || "");
+  const crypto = require("crypto");
+  return crypto
+    .createHash("sha256")
+    .update(sec || "naura-dev-fallback")
+    .digest();
+}
+function encryptRconPassword(plain) {
+  if (!plain) return null;
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", rconKey(), iv);
+  const enc = Buffer.concat([c.update(String(plain), "utf8"), c.final()]);
+  const tag = c.getAuthTag();
+  return [
+    "v1",
+    iv.toString("base64"),
+    tag.toString("base64"),
+    enc.toString("base64"),
+  ].join(":");
+}
+function decryptRconPassword(stored) {
+  if (!stored) return null;
+  const parts = String(stored).split(":");
+  if (parts[0] !== "v1") return stored;
+  try {
+    const [, ivB, tagB, encB] = parts;
+    const d = createDecipheriv(
+      "aes-256-gcm",
+      rconKey(),
+      Buffer.from(ivB, "base64"),
+    );
+    d.setAuthTag(Buffer.from(tagB, "base64"));
+    return Buffer.concat([
+      d.update(Buffer.from(encB, "base64")),
+      d.final(),
+    ]).toString("utf8");
+  } catch {
+    return null;
+  }
+}
+function sanitizeBroadcastText(t) {
+  return String(t || "")
+    .replace(/[\u00a7\uFFFD]/g, "")
+    .replace(/[{}\[\]"]/g, "")
+    .slice(0, 500)
+    .trim();
+}
 const mojangBreaker = getOrCreateBreaker("minecraft-mojang", {
   failureThreshold: 5,
   resetTimeout: 60000,
@@ -75,7 +160,9 @@ async function getMojangProfile(username) {
     });
   } catch (e) {
     if (e instanceof CircuitBreakerOpenError) {
-      logger.warn("[Minecraft] Mojang circuit OPEN, mencoba fallback minetools");
+      logger.warn(
+        "[Minecraft] Mojang circuit OPEN, mencoba fallback minetools",
+      );
       try {
         const fb = await axios.get(
           `https://api.minetools.eu/uuid/${encodeURIComponent(username)}`,
@@ -216,18 +303,24 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("verify")
-        .setDescription("Verifikasi tautan akun Minecraft menggunakan kode 6 digit")
+        .setDescription(
+          "Verifikasi tautan akun Minecraft menggunakan kode 6 digit",
+        )
         .addStringOption((opt) =>
           opt
             .setName("code")
-            .setDescription("Kode verifikasi 6 digit yang didapatkan dari /minecraft link")
+            .setDescription(
+              "Kode verifikasi 6 digit yang didapatkan dari /minecraft link",
+            )
             .setRequired(true),
         ),
     )
     .addSubcommand((sub) =>
       sub
         .setName("admin-verify")
-        .setDescription("Admin: Tautkan dan verifikasi akun Minecraft pemain secara manual")
+        .setDescription(
+          "Admin: Tautkan dan verifikasi akun Minecraft pemain secara manual",
+        )
         .addUserOption((opt) =>
           opt
             .setName("user")
@@ -244,7 +337,7 @@ module.exports = {
 
   async execute(interaction) {
     const subcommand = interaction.options.getSubcommand();
-    
+
     const loadingPayload = buildLoadingContainerV2({
       interaction,
       authorName: "Naura Minecraft Radar",
@@ -258,10 +351,23 @@ module.exports = {
     await interaction.editReply(loadingPayload);
 
     if (subcommand === "ping") {
-      const ip = interaction.options.getString("ip"); const _safe = await assertPingHostSafe(ip); if(!_safe.ok){ const ep=buildErrorContainerV2({interaction,title:"Host Ditolak",description:"Ping ke IP privat/loopback/link-local/metadata tidak diizinkan.",footerText:ui.getFooter("utility")}); return interaction.editReply(ep); }
+      const ip = interaction.options.getString("ip");
+      const _safe = await assertPingHostSafe(ip);
+      if (!_safe.ok) {
+        const ep = buildErrorContainerV2({
+          interaction,
+          title: "Host Ditolak",
+          description:
+            "Ping ke IP privat/loopback/link-local/metadata tidak diizinkan.",
+          footerText: ui.getFooter("utility"),
+        });
+        return interaction.editReply(ep);
+      }
 
       try {
-        const response = await mcstatusBreaker.execute(()=>status(ip, 25565, { timeout: 5000 }));
+        const response = await mcstatusBreaker.execute(() =>
+          status(ip, 25565, { timeout: 5000 }),
+        );
 
         const fields = [
           {
@@ -304,7 +410,10 @@ module.exports = {
             favicon: response.favicon,
           });
         } catch (canvasErr) {
-          logger.warn("[Minecraft] Gagal merender radar ping canvas: " + (canvasErr?.message || canvasErr));
+          logger.warn(
+            "[Minecraft] Gagal merender radar ping canvas: " +
+              (canvasErr?.message || canvasErr),
+          );
         }
 
         const attachment = radarBuffer
@@ -336,7 +445,16 @@ module.exports = {
         return interaction.editReply(errPayload);
       }
     } else if (subcommand === "player") {
-      const username = interaction.options.getString("username"); if(!isValidMcUsername(username)){ const ep=buildErrorContainerV2({interaction,title:"Username Tidak Valid",description:"Username harus 3-16 karakter alfanumerik/underscore.",footerText:ui.getFooter("utility")}); return interaction.editReply(ep); }
+      const username = interaction.options.getString("username");
+      if (!isValidMcUsername(username)) {
+        const ep = buildErrorContainerV2({
+          interaction,
+          title: "Username Tidak Valid",
+          description: "Username harus 3-16 karakter alfanumerik/underscore.",
+          footerText: ui.getFooter("utility"),
+        });
+        return interaction.editReply(ep);
+      }
 
       try {
         const profileData = await getMojangProfile(username);
@@ -356,12 +474,15 @@ module.exports = {
         const realName = profileData.name;
 
         const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
-        const buffer = await canvasWorkerPool.execute("renderMinecraftPlayer", { uuid, realName });
+        const buffer = await canvasWorkerPool.execute("renderMinecraftPlayer", {
+          uuid,
+          realName,
+        });
 
         const attachment = new AttachmentBuilder(buffer, {
           name: "mc-player-skin.png",
         });
-        
+
         const successPayload = buildSuccessContainerV2({
           interaction,
           authorName: "Naura Minecraft Skin Renderer",
@@ -377,7 +498,9 @@ module.exports = {
         const isCircuitOpen = error instanceof CircuitBreakerOpenError;
         const errPayload = buildErrorContainerV2({
           interaction,
-          title: isCircuitOpen ? "API Mojang Sedang Istirahat" : "Gagal Render Player",
+          title: isCircuitOpen
+            ? "API Mojang Sedang Istirahat"
+            : "Gagal Render Player",
           description: isCircuitOpen
             ? `${ui.getEmoji("naura_sleepy") || "😴"} API Mojang sedang terlalu sibuk dan butuh istirahat sebentar. Coba lagi dalam 1-2 menit ya, Naura tungguin!`
             : `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, Naura gagal merender data pemain. API Mojang mungkin sedang rate-limited atau down.\n\n${ui.getEmoji("sparkle") || "✨"} *Coba beberapa saat lagi, Naura yakin akan berhasil!*`,
@@ -388,7 +511,16 @@ module.exports = {
         return interaction.editReply(errPayload);
       }
     } else if (subcommand === "link") {
-      const username = interaction.options.getString("username"); if(!isValidMcUsername(username)){ const ep=buildErrorContainerV2({interaction,title:"Username Tidak Valid",description:"Username harus 3-16 karakter alfanumerik/underscore.",footerText:ui.getFooter("utility")}); return interaction.editReply(ep); }
+      const username = interaction.options.getString("username");
+      if (!isValidMcUsername(username)) {
+        const ep = buildErrorContainerV2({
+          interaction,
+          title: "Username Tidak Valid",
+          description: "Username harus 3-16 karakter alfanumerik/underscore.",
+          footerText: ui.getFooter("utility"),
+        });
+        return interaction.editReply(ep);
+      }
 
       try {
         const profileData = await getMojangProfile(username);
@@ -469,12 +601,18 @@ module.exports = {
     } else if (subcommand === "verify") {
       const code = interaction.options.getString("code");
       const env = require("../../src/config/env");
-      const isOwner = Array.isArray(env.OWNER_IDS) && env.OWNER_IDS.includes(interaction.user.id);
+      const isOwner =
+        Array.isArray(env.OWNER_IDS) &&
+        env.OWNER_IDS.includes(interaction.user.id);
       const isAdmin =
         isOwner ||
         Boolean(
-          interaction.member?.permissions?.has?.(PermissionFlagsBits.ManageGuild) ||
-            interaction.member?.permissions?.has?.(PermissionFlagsBits.Administrator),
+          interaction.member?.permissions?.has?.(
+            PermissionFlagsBits.ManageGuild,
+          ) ||
+          interaction.member?.permissions?.has?.(
+            PermissionFlagsBits.Administrator,
+          ),
         );
 
       if (!isAdmin) {
@@ -544,7 +682,16 @@ module.exports = {
       }
 
       const targetUser = interaction.options.getUser("user");
-      const mcUsername = interaction.options.getString("username"); if(!isValidMcUsername(mcUsername)){ const ep=buildErrorContainerV2({interaction,title:"Username Tidak Valid",description:"Username harus 3-16 karakter alfanumerik/underscore.",footerText:ui.getFooter("utility")}); return interaction.editReply(ep); }
+      const mcUsername = interaction.options.getString("username");
+      if (!isValidMcUsername(mcUsername)) {
+        const ep = buildErrorContainerV2({
+          interaction,
+          title: "Username Tidak Valid",
+          description: "Username harus 3-16 karakter alfanumerik/underscore.",
+          footerText: ui.getFooter("utility"),
+        });
+        return interaction.editReply(ep);
+      }
 
       const MinecraftBridgeService = require("../../src/services/minecraftBridge");
       await MinecraftBridgeService.adminVerifyAccount(
@@ -561,7 +708,8 @@ module.exports = {
         accentColorHex: ui.getColor("success") || "#22c55e",
         authorName: "Naura Minecraft Admin Operations",
         title: "Verifikasi Manual Berhasil!",
-        description: `Admin telah berhasil menautkan dan memverifikasi akun:\n\n` +
+        description:
+          `Admin telah berhasil menautkan dan memverifikasi akun:\n\n` +
           `> 👤 **User Discord:** <@${targetUser.id}>\n` +
           `> 🎮 **Minecraft IGN:** \`${mcUsername}\`\n` +
           `> 🌟 **Bonus:** +500 Star Fragments ditambahkan ke user.`,
@@ -569,10 +717,23 @@ module.exports = {
       });
       return interaction.editReply(adminPayload);
     } else if (subcommand === "broadcast") {
-      const msgText = sanitizeBroadcastText(interaction.options.getString("message")); if(!msgText){ const ep=buildErrorContainerV2({interaction,title:"Pesan Kosong",description:"Pesan tidak valid setelah sanitasi.",footerText:ui.getFooter("utility")}); return interaction.editReply(ep); }
+      const msgText = sanitizeBroadcastText(
+        interaction.options.getString("message"),
+      );
+      if (!msgText) {
+        const ep = buildErrorContainerV2({
+          interaction,
+          title: "Pesan Kosong",
+          description: "Pesan tidak valid setelah sanitasi.",
+          footerText: ui.getFooter("utility"),
+        });
+        return interaction.editReply(ep);
+      }
       const { sendRconCommand } = require("../../src/utils/rcon");
 
-      const settings = await cacheManager.getGuildSettings(interaction.guild.id);
+      const settings = await cacheManager.getGuildSettings(
+        interaction.guild.id,
+      );
       const mc = settings?.settings?.minecraft || {};
 
       if (!mc.ip || !mc.rconPassword) {
@@ -594,12 +755,14 @@ module.exports = {
           { text: "] ", color: "light_purple" },
           { text: msgText, color: "white" },
         ]);
-        await rconBreaker.execute(()=>sendRconCommand(
-          mc.ip,
-          mc.rconPort || 25575,
-          decryptRconPassword(mc.rconPassword),
-          `tellraw @a ${rawJson}`
-        ));
+        await rconBreaker.execute(() =>
+          sendRconCommand(
+            mc.ip,
+            mc.rconPort || 25575,
+            decryptRconPassword(mc.rconPassword),
+            `tellraw @a ${rawJson}`,
+          ),
+        );
 
         const bcPayload = buildSuccessContainerV2({
           interaction,
@@ -650,7 +813,7 @@ module.exports = {
 
       try {
         let uuid = profile.minecraft_uuid;
-        
+
         if (!uuid) {
           const profileData = await getMojangProfile(username);
           if (!profileData) {
@@ -681,7 +844,7 @@ module.exports = {
         const attachment = new AttachmentBuilder(buffer, {
           name: "mc-stats.png",
         });
-        
+
         const statsPayload = buildSuccessContainerV2({
           interaction,
           authorName: "Naura Minecraft Stats Generator",
@@ -697,7 +860,9 @@ module.exports = {
         const isCircuitOpen = error instanceof CircuitBreakerOpenError;
         const errPayload = buildErrorContainerV2({
           interaction,
-          title: isCircuitOpen ? "API Mojang Sedang Istirahat" : "Gagal Generate Stats",
+          title: isCircuitOpen
+            ? "API Mojang Sedang Istirahat"
+            : "Gagal Generate Stats",
           description: isCircuitOpen
             ? `${ui.getEmoji("naura_sleepy") || "😴"} API Mojang sedang terlalu sibuk. Coba lagi dalam 1-2 menit ya!`
             : `${ui.getEmoji("naura_cry") || "😢"} Maaf ya, Naura gagal memuat data statistik. Radar sinkronisasi Mojang terganggu.\n\n${ui.getEmoji("sparkle") || "✨"} *Coba lagi beberapa saat lagi!*`,
@@ -740,7 +905,8 @@ module.exports = {
       mc.bridgeChannelId = channel.id;
       if (rconIp !== null) mc.ip = rconIp;
       if (rconPort !== null) mc.rconPort = rconPort;
-      if (rconPassword !== null) mc.rconPassword = encryptRconPassword(rconPassword);
+      if (rconPassword !== null)
+        mc.rconPassword = encryptRconPassword(rconPassword);
       if (enabled !== null) mc.bridgeEnabled = enabled;
       else if (enabled === null && mc.bridgeEnabled === undefined)
         mc.bridgeEnabled = true;
@@ -756,15 +922,15 @@ module.exports = {
       const statusEmoji = mc.bridgeEnabled
         ? ui.getEmoji("greenping") || "🟢"
         : ui.getEmoji("redping") || "🔴";
-      
-      const successTitle = mc.bridgeEnabled 
-        ? "Jembatan Chat Diaktifkan!" 
+
+      const successTitle = mc.bridgeEnabled
+        ? "Jembatan Chat Diaktifkan!"
         : "Jembatan Chat Dinonaktifkan";
-      
+
       const successDesc = mc.bridgeEnabled
         ? `Pengaturan jembatan chat Minecraft berhasil diperbarui!\n\n**Status:** ${statusEmoji} Aktif\n**Channel:** <#${mc.bridgeChannelId}>\n**IP RCON:** \`${mc.ip || "Belum Disetel"}:${mc.rconPort || 25575}\`\n**RCON Pass:** \`${mc.rconPassword ? "****** (Tersimpan)" : "Belum Disetel"}\`\n\n> ${ui.getEmoji("naura_happy") || "✨"} *Chat dari Discord sekarang akan terhubung ke Minecraft dan sebaliknya!*`
         : `Jembatan chat Minecraft telah dinonaktifkan.\n\n**Channel:** <#${mc.bridgeChannelId}>\n\n> ${ui.getEmoji("naura_read") || "📖"} *Gunakan \`/minecraft bridge\` lagi dengan \`enabled: true\` untuk mengaktifkannya kembali.*`;
-      
+
       const bridgePayload = buildSuccessContainerV2({
         interaction,
         accentColorHex: mc.bridgeEnabled ? "#22c55e" : "#ef4444",

@@ -28,7 +28,9 @@
  */
 
 const eventBus = require("../../core/eventBus");
-const { lavalinkClusterManager } = require("../../managers/lavalinkClusterManager");
+const {
+  lavalinkClusterManager,
+} = require("../../managers/lavalinkClusterManager");
 
 // ========================================================================
 // CONSTANTS
@@ -62,7 +64,10 @@ const INACTIVE_STATE = Object.freeze({
 /**
  * @type {Readonly<{currentTrack: null, queue: Array}>} Antrean kosong default
  */
-const EMPTY_QUEUE = Object.freeze({ currentTrack: null, queue: Object.freeze([]) });
+const EMPTY_QUEUE = Object.freeze({
+  currentTrack: null,
+  queue: Object.freeze([]),
+});
 
 // =======================================================================
 // INTERFACE DEFINITION
@@ -266,10 +271,17 @@ class MusicContract {
    *   Hasil operasi dengan volume aktual yang diterapkan
    */
   setVolume(guildId, volume) {
-    const safeVol = Math.max(VOLUME_MIN, Math.min(VOLUME_MAX, Math.floor(Number(volume) || 0)));
+    const safeVol = Math.max(
+      VOLUME_MIN,
+      Math.min(VOLUME_MAX, Math.floor(Number(volume) || 0)),
+    );
     const player = this.getPlayer(guildId);
     if (!player) {
-      return Object.freeze({ ok: false, volume: 0, reason: REASON_NO_ACTIVE_PLAYER });
+      return Object.freeze({
+        ok: false,
+        volume: 0,
+        reason: REASON_NO_ACTIVE_PLAYER,
+      });
     }
 
     if (typeof player.setVolume === "function") {

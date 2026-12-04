@@ -8,7 +8,9 @@ test("SoundboardService - PRESET_SOUNDS integrity", () => {
   assert.ok(Array.isArray(soundboardService.PRESET_SOUNDS));
   assert.ok(soundboardService.PRESET_SOUNDS.length >= 8);
 
-  const airhorn = soundboardService.PRESET_SOUNDS.find((s) => s.id === "airhorn");
+  const airhorn = soundboardService.PRESET_SOUNDS.find(
+    (s) => s.id === "airhorn",
+  );
   assert.ok(airhorn);
   assert.equal(airhorn.title, "Air Horn MLG");
   assert.ok(airhorn.url.startsWith("https://"));

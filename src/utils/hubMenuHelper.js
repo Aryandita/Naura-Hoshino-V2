@@ -39,20 +39,26 @@ function normalizeEmoji(val, fallback = null) {
  * @param {string} commandName
  * @returns {Promise<boolean>}
  */
-async function validateHubOwner(interaction, expectedUserId, commandName = "menu") {
+async function validateHubOwner(
+  interaction,
+  expectedUserId,
+  commandName = "menu",
+) {
   if (interaction.user.id === expectedUserId) {
     return true;
   }
 
-  await interaction.reply({
-    ...buildErrorContainerV2({
-      title: "Sesi Khusus Pemilik",
-      errorMessage: `Ehh, menu interaktif ini sedang digunakan oleh <@${expectedUserId}>. Ketik \`/${commandName}\` untuk membuka sesimu sendiri ya! ✨`,
-      lang: interaction.localeLang,
-      expression: "sleepy",
-    }),
-    flags: MessageFlags.Ephemeral,
-  }).catch(() => {});
+  await interaction
+    .reply({
+      ...buildErrorContainerV2({
+        title: "Sesi Khusus Pemilik",
+        errorMessage: `Ehh, menu interaktif ini sedang digunakan oleh <@${expectedUserId}>. Ketik \`/${commandName}\` untuk membuka sesimu sendiri ya! ✨`,
+        lang: interaction.localeLang,
+        expression: "sleepy",
+      }),
+      flags: MessageFlags.Ephemeral,
+    })
+    .catch(() => {});
 
   return false;
 }
@@ -112,7 +118,9 @@ function buildInteractiveHubPayload({
           selectOptions.slice(0, 25).map((opt) => ({
             label: opt.label.slice(0, 100),
             value: opt.value.slice(0, 100),
-            description: opt.description ? opt.description.slice(0, 100) : undefined,
+            description: opt.description
+              ? opt.description.slice(0, 100)
+              : undefined,
             emoji: normalizeEmoji(opt.emoji),
           })),
         ),

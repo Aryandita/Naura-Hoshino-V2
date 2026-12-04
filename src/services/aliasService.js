@@ -15,7 +15,10 @@ const MAX_ALIASES_DEFAULT = 20;
  */
 function sanitizeName(str) {
   if (!str) return "";
-  return str.toLowerCase().replace(/^[n!/]+/, "").trim();
+  return str
+    .toLowerCase()
+    .replace(/^[n!/]+/, "")
+    .trim();
 }
 
 /**
@@ -40,7 +43,10 @@ async function getAliases(userId) {
     memoryCache.set(userId, list);
     return list;
   } catch (err) {
-    logger.warn(`[AliasService] Gagal membaca alias untuk user ${userId}:`, err.message);
+    logger.warn(
+      `[AliasService] Gagal membaca alias untuk user ${userId}:`,
+      err.message,
+    );
     return [];
   }
 }
@@ -118,7 +124,10 @@ async function setAlias(userId, aliasName, targetCommand) {
         { upsert: true, new: true },
       );
     } catch (err) {
-      logger.error(`[AliasService] Gagal menyimpan alias ke MongoDB:`, err.message);
+      logger.error(
+        `[AliasService] Gagal menyimpan alias ke MongoDB:`,
+        err.message,
+      );
     }
   }
 
@@ -159,7 +168,10 @@ async function removeAlias(userId, aliasName) {
         { upsert: true },
       );
     } catch (err) {
-      logger.error(`[AliasService] Gagal menghapus alias di MongoDB:`, err.message);
+      logger.error(
+        `[AliasService] Gagal menghapus alias di MongoDB:`,
+        err.message,
+      );
     }
   }
 

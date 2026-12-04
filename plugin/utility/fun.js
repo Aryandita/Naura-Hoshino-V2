@@ -8,7 +8,9 @@ module.exports = {
   category: "fun",
   data: new SlashCommandBuilder()
     .setName("fun")
-    .setDescription("🎉 Buka Hub Hiburan interaktif Naura: omikuji, bola ajaib, dadu, meme, ship, dan tod"),
+    .setDescription(
+      "🎉 Buka Hub Hiburan interaktif Naura: omikuji, bola ajaib, dadu, meme, ship, dan tod",
+    ),
 
   async execute(interaction) {
     const payload = buildInteractiveHubPayload({
@@ -22,19 +24,74 @@ module.exports = {
       ].join("\n"),
       accentColorHex: "#F59E0B",
       quickButtons: [
-        { id: "fortune", label: "Omikuji Hoki", emoji: ui.parseEmoji(ui.getEmoji("life_sakura") || "🌸"), style: ButtonStyle.Success },
-        { id: "8ball", label: "Bola Ajaib", emoji: ui.parseEmoji("🎱"), style: ButtonStyle.Primary },
-        { id: "dice", label: "Lempar Dadu", emoji: ui.parseEmoji(ui.getEmoji("arcade_dice") || "🎲"), style: ButtonStyle.Secondary },
+        {
+          id: "fortune",
+          label: "Omikuji Hoki",
+          emoji: ui.parseEmoji(ui.getEmoji("life_sakura") || "🌸"),
+          style: ButtonStyle.Success,
+        },
+        {
+          id: "8ball",
+          label: "Bola Ajaib",
+          emoji: ui.parseEmoji("🎱"),
+          style: ButtonStyle.Primary,
+        },
+        {
+          id: "dice",
+          label: "Lempar Dadu",
+          emoji: ui.parseEmoji(ui.getEmoji("arcade_dice") || "🎲"),
+          style: ButtonStyle.Secondary,
+        },
       ],
       selectOptions: [
-        { value: "fortune", label: "Ramalan Omikuji", emoji: ui.parseEmoji(ui.getEmoji("life_sakura") || "🌸"), description: "Cek keberuntungan harian dan buff berkah RPG" },
-        { value: "8ball", label: "Magic 8-Ball", emoji: ui.parseEmoji("🎱"), description: "Tanyakan apa saja pada bola ajaib Naura" },
-        { value: "dice", label: "Lempar Dadu", emoji: ui.parseEmoji(ui.getEmoji("arcade_dice") || "🎲"), description: "Lempar dadu keberuntungan 6 sisi" },
-        { value: "coin", label: "Lempar Koin", emoji: ui.parseEmoji(ui.getEmoji("eco_cash") || "🪙"), description: "Tentukan pilihan dengan lemparan koin (Heads / Tails)" },
-        { value: "meme", label: "Meme Acak", emoji: ui.parseEmoji("😂"), description: "Ambil meme kocak dari internet untuk menghibur harimu" },
-        { value: "quote", label: "Kutipan Bijak", emoji: ui.parseEmoji(ui.getEmoji("edu_word") || "📖"), description: "Kata mutiara dan inspirasi penuh makna" },
-        { value: "ship", label: "Kalkulator Cinta", emoji: ui.parseEmoji(ui.getEmoji("ui_heart_arrow") || "💘"), description: "Ukur persentase kecocokanmu dengan seseorang" },
-        { value: "tod", label: "Truth or Dare", emoji: ui.parseEmoji(ui.getEmoji("ui_mask") || "🎭"), description: "Tantangan jujur atau berani seru bersama teman" },
+        {
+          value: "fortune",
+          label: "Ramalan Omikuji",
+          emoji: ui.parseEmoji(ui.getEmoji("life_sakura") || "🌸"),
+          description: "Cek keberuntungan harian dan buff berkah RPG",
+        },
+        {
+          value: "8ball",
+          label: "Magic 8-Ball",
+          emoji: ui.parseEmoji("🎱"),
+          description: "Tanyakan apa saja pada bola ajaib Naura",
+        },
+        {
+          value: "dice",
+          label: "Lempar Dadu",
+          emoji: ui.parseEmoji(ui.getEmoji("arcade_dice") || "🎲"),
+          description: "Lempar dadu keberuntungan 6 sisi",
+        },
+        {
+          value: "coin",
+          label: "Lempar Koin",
+          emoji: ui.parseEmoji(ui.getEmoji("eco_cash") || "🪙"),
+          description: "Tentukan pilihan dengan lemparan koin (Heads / Tails)",
+        },
+        {
+          value: "meme",
+          label: "Meme Acak",
+          emoji: ui.parseEmoji("😂"),
+          description: "Ambil meme kocak dari internet untuk menghibur harimu",
+        },
+        {
+          value: "quote",
+          label: "Kutipan Bijak",
+          emoji: ui.parseEmoji(ui.getEmoji("edu_word") || "📖"),
+          description: "Kata mutiara dan inspirasi penuh makna",
+        },
+        {
+          value: "ship",
+          label: "Kalkulator Cinta",
+          emoji: ui.parseEmoji(ui.getEmoji("ui_heart_arrow") || "💘"),
+          description: "Ukur persentase kecocokanmu dengan seseorang",
+        },
+        {
+          value: "tod",
+          label: "Truth or Dare",
+          emoji: ui.parseEmoji(ui.getEmoji("ui_mask") || "🎭"),
+          description: "Tantangan jujur atau berani seru bersama teman",
+        },
       ],
       category: "fun",
       userId: interaction.user.id,

@@ -2,19 +2,33 @@
 
 const { execFileSync } = require("node:child_process");
 
-const GIT_TOKEN_KEYS = ["GITHUB_TOKEN", "GIT_TOKEN", "GH_TOKEN", "github_token", "git_token"];
+const GIT_TOKEN_KEYS = [
+  "GITHUB_TOKEN",
+  "GIT_TOKEN",
+  "GH_TOKEN",
+  "github_token",
+  "git_token",
+];
 
 function createGitAccess(defaultUrl, settings = process.env) {
-  const configuredUrl = (settings.GIT_ADDRESS || defaultUrl).replace(/^["']|["']$/g, "").trim();
-  const url = new URL(/^https?:\/\//i.test(configuredUrl) ? configuredUrl : `https://${configuredUrl}`);
+  const configuredUrl = (settings.GIT_ADDRESS || defaultUrl)
+    .replace(/^["']|["']$/g, "")
+    .trim();
+  const url = new URL(
+    /^https?:\/\//i.test(configuredUrl)
+      ? configuredUrl
+      : `https://${configuredUrl}`,
+  );
   if (url.search || url.hash) {
     throw new Error("URL remote Git tidak boleh memiliki query atau fragmen.");
   }
   const token = (GIT_TOKEN_KEYS.map((key) => settings[key]).find(Boolean) || "")
-    .replace(/^["']|["']$/g, "").trim();
-  const username = !token && url.password && url.username
-    ? decodeURIComponent(url.username)
-    : "x-access-token";
+    .replace(/^["']|["']$/g, "")
+    .trim();
+  const username =
+    !token && url.password && url.username
+      ? decodeURIComponent(url.username)
+      : "x-access-token";
   const password = token || decodeURIComponent(url.password || url.username);
   url.username = "";
   url.password = "";
@@ -29,7 +43,9 @@ function createGitAccess(defaultUrl, settings = process.env) {
   }
 
   const configIndex = Number(gitEnv.GIT_CONFIG_COUNT || 0);
-  const authorization = Buffer.from(`${username}:${password}`, "utf8").toString("base64");
+  const authorization = Buffer.from(`${username}:${password}`, "utf8").toString(
+    "base64",
+  );
   const fetchEnv = {
     ...gitEnv,
     GIT_CONFIG_COUNT: String(configIndex + 1),
@@ -42,7 +58,10 @@ function createGitAccess(defaultUrl, settings = process.env) {
 
 function setGitOrigin(remoteUrl, options) {
   try {
-    execFileSync("git", ["remote", "set-url", "origin", remoteUrl], { ...options, stdio: "ignore" });
+    execFileSync("git", ["remote", "set-url", "origin", remoteUrl], {
+      ...options,
+      stdio: "ignore",
+    });
   } catch {
     execFileSync("git", ["remote", "add", "origin", remoteUrl], options);
   }

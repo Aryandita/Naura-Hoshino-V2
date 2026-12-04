@@ -97,7 +97,9 @@ module.exports = {
         const btnUpgrade = new ButtonBuilder()
           .setCustomId("btn_season_upgrade")
           .setLabel(
-            progress.isPremiumPass ? "Premium Aktif" : "Upgrade Premium (5 Kupon)",
+            progress.isPremiumPass
+              ? "Premium Aktif"
+              : "Upgrade Premium (5 Kupon)",
           )
           .setStyle(
             progress.isPremiumPass

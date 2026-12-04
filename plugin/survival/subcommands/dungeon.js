@@ -4,7 +4,7 @@
 /**
  * @module dungeon
  * @description Subcommand /survival dungeon - Infinite dungeon crawler dengan procedural rooms dan boss fights.
- * 
+ *
  * Fitur Utama:
  * - Procedural room generation
  * - Combat encounter system
@@ -12,7 +12,6 @@
  * - Loot drop pool per floor
  * - Leaderboard damage tracking
  */
-
 
 const { MessageFlags } = require("discord.js");
 const {
@@ -197,7 +196,9 @@ module.exports = {
                   title: e("run", "\ud83c\udfc3") + " Berhasil Kabur",
                   description:
                     "Kelincahanmu menyelamatkanmu. Naura ikut lari di sebelahmu sambil bawa tas, kok!",
-                  buttonsRow: [survivalUI.buildSurvivalActionRow("combat", user.id)],
+                  buttonsRow: [
+                    survivalUI.buildSurvivalActionRow("combat", user.id),
+                  ],
                 }),
               );
             }
@@ -216,7 +217,9 @@ module.exports = {
                   "Kamu tersandung dan diserang dari belakang, kehilangan **" +
                   hit.penalty +
                   " HP**. Sini, Naura obati dulu.",
-                buttonsRow: [survivalUI.buildSurvivalActionRow("combat", user.id)],
+                buttonsRow: [
+                  survivalUI.buildSurvivalActionRow("combat", user.id),
+                ],
               }),
             );
           }
@@ -296,7 +299,9 @@ module.exports = {
                 colorKey: "success",
                 title: e("cheers", "\ud83c\udf89") + " Pertarungan Menang!",
                 description: lines.join("\n"),
-                buttonsRow: [survivalUI.buildSurvivalActionRow("combat", user.id)],
+                buttonsRow: [
+                  survivalUI.buildSurvivalActionRow("combat", user.id),
+                ],
               }),
             );
           }
@@ -320,20 +325,28 @@ module.exports = {
             collector.stop("lose");
             await rewards.applyDefeat(user.id);
 
-            const bgDanger = survivalUI.getSurvivalBackground("tambang", "malam");
+            const bgDanger = survivalUI.getSurvivalBackground(
+              "tambang",
+              "malam",
+            );
             const dangerFiles = bgDanger ? [bgDanger.attachment] : [];
-            const dangerAttachmentName = bgDanger ? bgDanger.attachmentName : null;
+            const dangerAttachmentName = bgDanger
+              ? bgDanger.attachmentName
+              : null;
 
             return i.editReply(
               survivalUI.buildDangerZoneCard({
                 user,
                 title: e("cry", "💀") + " Kamu Tumbang di Dungeon!",
                 description: `**${enemy.name}** terlalu kuat kali ini. Gatot menyeretmu keluar gua dan Naura menunggumu di desa dengan air hangat. Pulihkan fisikmu sebelum mencoba lagi!`,
-                threatLevel: floor >= 20 ? "EKSTREM" : floor >= 10 ? "TINGGI" : "SEDANG",
+                threatLevel:
+                  floor >= 20 ? "EKSTREM" : floor >= 10 ? "TINGGI" : "SEDANG",
                 dangerWarning: `HP kamu habis di lantai ${floor}. Seluruh stamina terkuras!`,
                 topBannerAttachmentName: dangerAttachmentName,
                 files: dangerFiles,
-                buttonsRow: [survivalUI.buildSurvivalActionRow("combat", user.id)],
+                buttonsRow: [
+                  survivalUI.buildSurvivalActionRow("combat", user.id),
+                ],
               }),
             );
           }

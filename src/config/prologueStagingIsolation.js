@@ -30,23 +30,33 @@ const ALLOWED_STORY_COMPONENT_PREFIXES = Object.freeze([
 
 const SUPABASE_POOLER_USER_REGEX = /\bpostgres\.([a-z0-9]{15,30})\b/gi;
 const SUPABASE_ANY_USER_REF_REGEX = /\b[a-z0-9_]+\.([a-z0-9]{15,30})\b/i;
-const SUPABASE_URL_HOST_REGEX = /\b(?:db\.)?([a-z0-9]{15,30})\.supabase\.co\b/gi;
+const SUPABASE_URL_HOST_REGEX =
+  /\b(?:db\.)?([a-z0-9]{15,30})\.supabase\.co\b/gi;
 const SUPABASE_POOLER_HOST_REGEX = /^[a-z0-9-]+\.pooler\.supabase\.com$/i;
 const PROJECT_REF_ONLY_REGEX = /^[a-z0-9]{15,30}$/i;
 
 function toBoolean(value) {
-  return value === true || String(value || "").trim().toLowerCase() === "true";
+  return (
+    value === true ||
+    String(value || "")
+      .trim()
+      .toLowerCase() === "true"
+  );
 }
 
 function isExplicitFalse(value) {
   if (value === false) return true;
-  const normalized = String(value ?? "").trim().toLowerCase();
+  const normalized = String(value ?? "")
+    .trim()
+    .toLowerCase();
   return normalized === "false" || normalized === "0";
 }
 
 function cleanConfigString(val) {
   if (val === undefined || val === null) return "";
-  const cleaned = String(val).replace(/^["']|["']$/g, "").trim();
+  const cleaned = String(val)
+    .replace(/^["']|["']$/g, "")
+    .trim();
   if (
     cleaned.startsWith("YOUR_") ||
     cleaned.endsWith("_HERE") ||
@@ -165,11 +175,7 @@ function extractSupabaseProjectHints(runtimeEnv = env) {
         process.env.SUPABASE_DB_USER,
         process.env.MYSQL_USER,
       ]
-    : [
-        runtimeEnv.DB_USER,
-        runtimeEnv.SUPABASE_DB_USER,
-        runtimeEnv.MYSQL_USER,
-      ];
+    : [runtimeEnv.DB_USER, runtimeEnv.SUPABASE_DB_USER, runtimeEnv.MYSQL_USER];
   for (const rawUser of userCandidates) {
     const dbUser = cleanConfigString(rawUser);
     if (!dbUser) continue;
@@ -187,11 +193,7 @@ function extractSupabaseProjectHints(runtimeEnv = env) {
         process.env.SUPABASE_DB_HOST,
         process.env.MYSQL_HOST,
       ]
-    : [
-        runtimeEnv.DB_HOST,
-        runtimeEnv.SUPABASE_DB_HOST,
-        runtimeEnv.MYSQL_HOST,
-      ];
+    : [runtimeEnv.DB_HOST, runtimeEnv.SUPABASE_DB_HOST, runtimeEnv.MYSQL_HOST];
   for (const rawHost of hostCandidates) {
     const dbHost = cleanConfigString(rawHost);
     if (!dbHost) continue;
@@ -323,7 +325,9 @@ function resolveEffectivePostgresTarget(runtimeEnv = env) {
     );
   }
 
-  const dialectRaw = cleanConfigString(runtimeEnv.DB_DIALECT || "postgres").toLowerCase();
+  const dialectRaw = cleanConfigString(
+    runtimeEnv.DB_DIALECT || "postgres",
+  ).toLowerCase();
   if (dialectRaw !== "postgres" && dialectRaw !== "postgresql") {
     throw new Error(
       `PROLOGUE_STAGING_MODE menolak DB_DIALECT='${dialectRaw}'. Wajib PostgreSQL.`,
@@ -380,7 +384,10 @@ function resolveEffectivePostgresTarget(runtimeEnv = env) {
       mode: "url",
       dialect: "postgres",
       host: effectiveHost,
-      port: Number.isFinite(effectivePort) && effectivePort > 0 ? effectivePort : 5432,
+      port:
+        Number.isFinite(effectivePort) && effectivePort > 0
+          ? effectivePort
+          : 5432,
       user: effectiveUser,
       database: effectiveDbName,
       explicitDiscreteHost: explicitHosts[0] || "",
@@ -389,7 +396,11 @@ function resolveEffectivePostgresTarget(runtimeEnv = env) {
   }
 
   const discreteHost = explicitHosts[0] || "";
-  if (!discreteHost || discreteHost === "sqlite" || discreteHost.startsWith("/")) {
+  if (
+    !discreteHost ||
+    discreteHost === "sqlite" ||
+    discreteHost.startsWith("/")
+  ) {
     throw new Error(
       "PROLOGUE_STAGING_MODE wajib terhubung ke PostgreSQL staging (DB_HOST valid) dan menolak fallback SQLite.",
     );
@@ -434,7 +445,8 @@ function resolveEffectivePostgresTarget(runtimeEnv = env) {
     mode: "discrete",
     dialect: "postgres",
     host: discreteHost,
-    port: Number.isFinite(discretePort) && discretePort > 0 ? discretePort : 5432,
+    port:
+      Number.isFinite(discretePort) && discretePort > 0 ? discretePort : 5432,
     user: discreteUser,
     database: rawDbName,
     explicitDiscreteHost: discreteHost,
@@ -629,7 +641,9 @@ async function verifyPrologueStagingDatabase(
       }
     }
     if (sequelize.config.username) {
-      const actualUser = safeDecodeURIComponent(sequelize.config.username).trim();
+      const actualUser = safeDecodeURIComponent(
+        sequelize.config.username,
+      ).trim();
       if (actualUser !== safety.pgUser) {
         throw new Error(
           `[MIXED_TARGET_REJECTED] Instance Sequelize memakai user '${actualUser}', berbeda dari user staging tervalidasi '${safety.pgUser}'.`,
@@ -769,7 +783,10 @@ function resolveStagingGuildId(runtimeEnv = env) {
   };
 }
 
-function describePrologueStagingInteractionRejection(interaction, runtimeEnv = env) {
+function describePrologueStagingInteractionRejection(
+  interaction,
+  runtimeEnv = env,
+) {
   if (!interaction || typeof interaction !== "object") {
     return "missing_interaction";
   }
@@ -829,7 +846,10 @@ function describePrologueStagingInteractionRejection(interaction, runtimeEnv = e
 }
 
 function isAllowedPrologueStagingInteraction(interaction, runtimeEnv = env) {
-  return describePrologueStagingInteractionRejection(interaction, runtimeEnv) === null;
+  return (
+    describePrologueStagingInteractionRejection(interaction, runtimeEnv) ===
+    null
+  );
 }
 
 module.exports = {

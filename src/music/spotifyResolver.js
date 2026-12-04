@@ -76,7 +76,10 @@ async function getCachedJson(key, ttlSeconds, fetchFunction) {
       return await redisManager.getOrSetCache(key, ttlSeconds, fetchFunction);
     }
   } catch (e) {
-    logger.warn("[spotifyResolver:getCachedJson] Operasi cache Redis gagal: " + (e?.message || e));
+    logger.warn(
+      "[spotifyResolver:getCachedJson] Operasi cache Redis gagal: " +
+        (e?.message || e),
+    );
   }
   const memKey = `spotify:${key}`;
   const hit = getMemory(memKey);
@@ -181,7 +184,8 @@ async function fetchSpotifyMetadata(type, id) {
       const items = (data.tracks?.items || [])
         .map((t) => {
           const meta = toTrackMeta(t);
-          if (meta && albumArtwork && !meta.artworkUrl) meta.artworkUrl = albumArtwork;
+          if (meta && albumArtwork && !meta.artworkUrl)
+            meta.artworkUrl = albumArtwork;
           return meta;
         })
         .filter(Boolean);
@@ -306,7 +310,10 @@ async function fetchFallbackMetadata(type, id) {
             list = rawTracks;
           }
         } catch (err) {
-          logger.debug("[spotifyResolver:fetchFallbackMetadata] Operasi audio/voice gagal: " + (err?.message || err));
+          logger.debug(
+            "[spotifyResolver:fetchFallbackMetadata] Operasi audio/voice gagal: " +
+              (err?.message || err),
+          );
         }
       }
 
@@ -319,7 +326,10 @@ async function fetchFallbackMetadata(type, id) {
           const data = await scraper.getData(url);
           playlistName = data?.name || data?.title || playlistName;
         } catch (err) {
-          logger.debug("[spotifyResolver:fetchFallbackMetadata] Operasi audio/voice gagal: " + (err?.message || err));
+          logger.debug(
+            "[spotifyResolver:fetchFallbackMetadata] Operasi audio/voice gagal: " +
+              (err?.message || err),
+          );
         }
       }
 
@@ -403,7 +413,9 @@ function cleanArtistName(author, title = "") {
     const parts = title.split(" - ");
     const potentialArtist = parts[0].trim();
     const normClean = clean.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const normPotential = potentialArtist.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const normPotential = potentialArtist
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
 
     if (
       !clean ||
@@ -412,7 +424,9 @@ function cleanArtistName(author, title = "") {
       normPotential.includes(normClean) ||
       clean.toLowerCase().includes(potentialArtist.toLowerCase()) ||
       potentialArtist.toLowerCase().includes(clean.toLowerCase()) ||
-      /official|records|entertainment|music|channel|tv|productions|media/i.test(clean)
+      /official|records|entertainment|music|channel|tv|productions|media/i.test(
+        clean,
+      )
     ) {
       clean = potentialArtist;
     }
@@ -449,7 +463,10 @@ async function translateTrack(poru, meta, requester) {
         return track;
       }
     } catch (e) {
-      logger.debug("[spotifyResolver:translateTrack] Operasi audio/voice gagal: " + (e?.message || e));
+      logger.debug(
+        "[spotifyResolver:translateTrack] Operasi audio/voice gagal: " +
+          (e?.message || e),
+      );
     }
   }
   return null;
@@ -462,7 +479,10 @@ function stampSpotify(result, source) {
     if (track && track.info) {
       track.info.originalSource = "spotify";
       if (track.info.author) {
-        track.info.author = cleanArtistName(track.info.author, track.info.title);
+        track.info.author = cleanArtistName(
+          track.info.author,
+          track.info.title,
+        );
       }
     }
   }
@@ -530,7 +550,9 @@ async function resolveSpotifyQuery(poru, query, requester) {
   if (!metadata || !metadata.items || metadata.items.length === 0)
     throw (
       nativeError ||
-      new ExternalAPIError("[SpotifyResolver] Metadata Spotify tidak dapat diambil.")
+      new ExternalAPIError(
+        "[SpotifyResolver] Metadata Spotify tidak dapat diambil.",
+      )
     );
 
   const tracks = [];

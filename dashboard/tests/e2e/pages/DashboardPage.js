@@ -40,15 +40,17 @@ class DashboardPage {
       route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(stats || {
-          botName: "Naura Hoshino",
-          servers: 10,
-          users: 1000,
-          ping: 50,
-          uptime: "1d 2h",
-          ram: "1.5GB / 4GB",
-          ramPercent: 37.5,
-        }),
+        body: JSON.stringify(
+          stats || {
+            botName: "Naura Hoshino",
+            servers: 10,
+            users: 1000,
+            ping: 50,
+            uptime: "1d 2h",
+            ram: "1.5GB / 4GB",
+            ramPercent: 37.5,
+          },
+        ),
       });
     });
   }
@@ -60,7 +62,9 @@ class DashboardPage {
         contentType: "application/json",
         body: JSON.stringify({
           authenticated: authenticated,
-          user: authenticated ? { id: "123456789", username: "TestUser" } : null,
+          user: authenticated
+            ? { id: "123456789", username: "TestUser" }
+            : null,
           timestamp: Date.now(),
         }),
       });

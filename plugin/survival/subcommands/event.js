@@ -3,13 +3,12 @@
 /**
  * @module event
  * @description Subcommand /survival event - Event musiman dan limited-time activities tracker.
- * 
+ *
  * Fitur Utama:
  * - Active event listing
  * - Event reward preview
  * - Countdown timer display
  */
-
 
 // ============================================================================
 // CONSTANTS
@@ -108,7 +107,9 @@ module.exports = {
         "coupons",
         randomCoupon,
       );
-      lines.push(`> ${e("coupon", "🎫")} **${randomCoupon}x Voucher Beasiswa (VB)**`);
+      lines.push(
+        `> ${e("coupon", "🎫")} **${randomCoupon}x Voucher Beasiswa (VB)**`,
+      );
       lines.push(
         "",
         `${e("happy", "✨")} Selamat Tahun Baru! Semoga petualanganmu tahun ini semakin seru!`,

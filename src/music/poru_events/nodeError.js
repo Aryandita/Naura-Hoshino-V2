@@ -35,7 +35,10 @@ function hasHealthyPeerNode(manager, failingNodeName) {
   for (const candidate of nodes.values()) {
     if (!candidate || candidate.name === failingNodeName) continue;
     const connected = Boolean(candidate.isConnected ?? candidate.connected);
-    if (connected && !lavalinkClusterManager.isNodeQuarantined(candidate.name)) {
+    if (
+      connected &&
+      !lavalinkClusterManager.isNodeQuarantined(candidate.name)
+    ) {
       return true;
     }
   }

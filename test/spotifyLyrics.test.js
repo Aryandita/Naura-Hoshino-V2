@@ -33,7 +33,11 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
     ].join("\n");
 
     const parsed = manager.parseLRC(rawLrc);
-    assert.strictEqual(parsed.length, 3, "Harus mengabaikan baris tanpa timestamp");
+    assert.strictEqual(
+      parsed.length,
+      3,
+      "Harus mengabaikan baris tanpa timestamp",
+    );
 
     assert.strictEqual(parsed[0].text, "Hello world");
     assert.strictEqual(parsed[0].time, 500);
@@ -53,9 +57,18 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
 
   it("renderLiveTimeline memakai custom progress bar & monospace timestamp tanpa Unicode 🟢", () => {
     const line = manager.renderLiveTimeline(90000, 180000, 10);
-    assert.ok(line.startsWith("`1:30` "), "Harus diawali inline code timestamp");
-    assert.ok(line.endsWith(" `3:00`"), "Harus diakhiri inline code total durasi");
-    assert.ok(!line.includes("🟢"), "Tidak boleh mengandung Unicode lingkaran hijau");
+    assert.ok(
+      line.startsWith("`1:30` "),
+      "Harus diawali inline code timestamp",
+    );
+    assert.ok(
+      line.endsWith(" `3:00`"),
+      "Harus diakhiri inline code total durasi",
+    );
+    assert.ok(
+      !line.includes("🟢"),
+      "Tidak boleh mengandung Unicode lingkaran hijau",
+    );
   });
 
   it("renderSyncedLyricsWindow memakai subtext -# untuk baris pasif, > ### untuk aktif, dan meng-escape markdown", () => {
@@ -75,7 +88,10 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
 
   it("buildLiveLyricsPayload menaruh judul di Section thumbnail, tanpa garis ASCII wrap, dengan Separator native", () => {
     const mockClient = {
-      user: { displayAvatarURL: () => "https://cdn.discordapp.com/embed/avatars/0.png" },
+      user: {
+        displayAvatarURL: () =>
+          "https://cdn.discordapp.com/embed/avatars/0.png",
+      },
     };
     const m = new LyricsManager(mockClient);
     const payload = m.buildLiveLyricsPayload({
@@ -102,7 +118,11 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
     const container = payload.components[0];
     assert.strictEqual(container.type, 17);
     const sections = container.components.filter((c) => c.type === 9);
-    assert.strictEqual(sections.length, 1, "Header title + artist harus berada dalam Section thumbnail");
+    assert.strictEqual(
+      sections.length,
+      1,
+      "Header title + artist harus berada dalam Section thumbnail",
+    );
     assert.ok(
       sections[0].components[0].content.includes("Diri (Official Lyric Video)"),
       "Judul lagu harus muncul di header Section",
@@ -111,10 +131,19 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
       .filter((c) => c.type === 10)
       .map((c) => c.content)
       .join("\n");
-    assert.ok(!textBlocks.includes("━━━━━━"), "Tidak boleh memakai garis ASCII pemisah yang mudah ter-wrap");
-    assert.ok(!textBlocks.includes("🟢"), "Tidak boleh memakai Unicode lingkaran hijau");
+    assert.ok(
+      !textBlocks.includes("━━━━━━"),
+      "Tidak boleh memakai garis ASCII pemisah yang mudah ter-wrap",
+    );
+    assert.ok(
+      !textBlocks.includes("🟢"),
+      "Tidak boleh memakai Unicode lingkaran hijau",
+    );
     const separators = container.components.filter((c) => c.type === 14);
-    assert.ok(separators.length >= 3, "Harus memisahkan header, lirik, timeline, dan footer dengan Separator native");
+    assert.ok(
+      separators.length >= 3,
+      "Harus memisahkan header, lirik, timeline, dan footer dengan Separator native",
+    );
   });
 
   it("getInterpolatedPosition menginterpolasi waktu saat memutar dan diam saat dijeda", () => {
@@ -125,7 +154,10 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
       timestamp: Date.now() - 1000,
     };
     const pos = manager.getInterpolatedPosition(playingPlayer);
-    assert.ok(pos >= 11200 && pos <= 13000, `Interpolated position (${pos}) harus mencakup elapsed + lead buffer`);
+    assert.ok(
+      pos >= 11200 && pos <= 13000,
+      `Interpolated position (${pos}) harus mencakup elapsed + lead buffer`,
+    );
 
     const pausedPlayer = {
       isPlaying: false,
@@ -136,4 +168,3 @@ describe("Spotify Live Lyrics Engine & Timeline Suite", () => {
     assert.strictEqual(manager.getInterpolatedPosition(pausedPlayer), 10000);
   });
 });
-

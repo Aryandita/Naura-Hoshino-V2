@@ -34,9 +34,16 @@ class CombatLogService {
       await redisManager.ltrim(key, 0, MAX_LOG_ENTRIES - 1);
 
       const detailKey = `combat_log_detail:${logId}`;
-      await redisManager.set(detailKey, JSON.stringify(entry), "EX", LOG_TTL_SECONDS);
+      await redisManager.set(
+        detailKey,
+        JSON.stringify(entry),
+        "EX",
+        LOG_TTL_SECONDS,
+      );
 
-      logger.info(`[CombatLog] Recorded ${logId} (${combatData.type}) for guild ${guildId}`);
+      logger.info(
+        `[CombatLog] Recorded ${logId} (${combatData.type}) for guild ${guildId}`,
+      );
       return { ok: true, logId };
     } catch (error) {
       logger.error(`[CombatLog] Record error for guild ${guildId}:`, error);
@@ -61,7 +68,9 @@ class CombatLogService {
         parsed = parsed.filter((l) => l.type === options.filterType);
       }
       if (options.userId) {
-        parsed = parsed.filter((l) => l.participants.some((p) => p.userId === options.userId));
+        parsed = parsed.filter((l) =>
+          l.participants.some((p) => p.userId === options.userId),
+        );
       }
 
       const total = parsed.length;
@@ -104,7 +113,9 @@ class CombatLogService {
   static generateSummary(logEntry) {
     if (!logEntry) return "Log tidak ditemukan.";
 
-    const participantNames = (logEntry.participants || []).map((p) => p.name || p.userId).join(", ");
+    const participantNames = (logEntry.participants || [])
+      .map((p) => p.name || p.userId)
+      .join(", ");
     const duration = Math.round((logEntry.durationMs || 0) / 1000);
 
     let summary = `**${logEntry.type.toUpperCase()}** - ${new Date(logEntry.timestamp).toLocaleDateString("id-ID")}\n`;

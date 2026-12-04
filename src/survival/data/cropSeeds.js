@@ -99,7 +99,8 @@ const HYBRID_SEEDS = [
       xp: 100,
       cafeYieldBonus: 50,
     },
-    description: "Hasil persilangan Astral Strawberry & Cyber Mint bernilai tonik tinggi.",
+    description:
+      "Hasil persilangan Astral Strawberry & Cyber Mint bernilai tonik tinggi.",
   },
   {
     id: "hybrid_void_crystal",
@@ -115,7 +116,8 @@ const HYBRID_SEEDS = [
       xp: 200,
       cafeYieldBonus: 90,
     },
-    description: "Hasil persilangan Void Coffee & Neon Melon bertekstur kristal void.",
+    description:
+      "Hasil persilangan Void Coffee & Neon Melon bertekstur kristal void.",
   },
   {
     id: "hybrid_celestial_bloom",
@@ -131,7 +133,8 @@ const HYBRID_SEEDS = [
       xp: 350,
       cafeYieldBonus: 150,
     },
-    description: "Hasil persilangan Sakura Grain & Astral Strawberry penghasil aroma surgawi.",
+    description:
+      "Hasil persilangan Sakura Grain & Astral Strawberry penghasil aroma surgawi.",
   },
 ];
 
@@ -149,7 +152,7 @@ const CROSS_BREED_RECIPES = [
   {
     parents: ["sakura_grain", "astral_strawberry"],
     result: "hybrid_celestial_bloom",
-    chance: 0.70,
+    chance: 0.7,
   },
 ];
 

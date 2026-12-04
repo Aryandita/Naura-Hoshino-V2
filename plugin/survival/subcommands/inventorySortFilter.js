@@ -3,13 +3,12 @@
 /**
  * @module inventorySortFilter
  * @description Helper module untuk sorting dan filtering inventory items.
- * 
+ *
  * Fitur Utama:
  * - Multi-key sorting algorithms
  * - Category-based filtering
  * - Search by name substring
  */
-
 
 const { logger } = require("../../../src/managers/logger");
 // ============================================================================
@@ -17,7 +16,9 @@ const { logger } = require("../../../src/managers/logger");
 // ============================================================================
 
 const cacheManager = require("../../../src/managers/cacheManager");
-const { safeParseAndRemapInventory } = require("../../../src/survival/engines/inventoryHelper");
+const {
+  safeParseAndRemapInventory,
+} = require("../../../src/survival/engines/inventoryHelper");
 
 const SORT_MODES = ["name", "type", "rarity", "value", "quantity"];
 const RARITY_ORDER = { legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
@@ -34,7 +35,13 @@ class InventorySortFilter {
     try {
       const profile = await cacheManager.getUserProfile(userId);
       if (!profile) {
-        return { items: [], total: 0, page: 1, totalPages: 0, filters: options };
+        return {
+          items: [],
+          total: 0,
+          page: 1,
+          totalPages: 0,
+          filters: options,
+        };
       }
 
       let items = safeParseAndRemapInventory(profile.inventory);
@@ -44,18 +51,23 @@ class InventorySortFilter {
       }
 
       if (options.filterRarity) {
-        items = items.filter((i) => (i.rarity || "common") === options.filterRarity);
+        items = items.filter(
+          (i) => (i.rarity || "common") === options.filterRarity,
+        );
       }
 
       if (options.searchQuery) {
         const query = options.searchQuery.toLowerCase();
-        items = items.filter((i) =>
-          (i.name || "").toLowerCase().includes(query) ||
-          (i.id || "").toLowerCase().includes(query)
+        items = items.filter(
+          (i) =>
+            (i.name || "").toLowerCase().includes(query) ||
+            (i.id || "").toLowerCase().includes(query),
         );
       }
 
-      const sortBy = SORT_MODES.includes(options.sortBy) ? options.sortBy : "name";
+      const sortBy = SORT_MODES.includes(options.sortBy)
+        ? options.sortBy
+        : "name";
       items = this._sortItems(items, sortBy);
 
       const total = items.length;
@@ -87,19 +99,28 @@ class InventorySortFilter {
 
     switch (sortBy) {
       case "name":
-        sorted.sort((a, b) => (a.name || a.id || "").localeCompare(b.name || b.id || ""));
+        sorted.sort((a, b) =>
+          (a.name || a.id || "").localeCompare(b.name || b.id || ""),
+        );
         break;
       case "type":
         sorted.sort((a, b) => (a.type || "").localeCompare(b.type || ""));
         break;
       case "rarity":
-        sorted.sort((a, b) => (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0));
+        sorted.sort(
+          (a, b) =>
+            (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0),
+        );
         break;
       case "value":
-        sorted.sort((a, b) => (b.price || b.value || 0) - (a.price || a.value || 0));
+        sorted.sort(
+          (a, b) => (b.price || b.value || 0) - (a.price || a.value || 0),
+        );
         break;
       case "quantity":
-        sorted.sort((a, b) => (b.quantity || b.count || 0) - (a.quantity || a.count || 0));
+        sorted.sort(
+          (a, b) => (b.quantity || b.count || 0) - (a.quantity || a.count || 0),
+        );
         break;
     }
 

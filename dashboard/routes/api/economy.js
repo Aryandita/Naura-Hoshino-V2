@@ -23,13 +23,11 @@ function register(router, client) {
         if (!result.ok) {
           const insufficient =
             result.reason === "insufficient" || result.reason === "no_profile";
-          return res
-            .status(insufficient ? 400 : 503)
-            .json({
-              error: insufficient
-                ? "Saldo dompet tidak mencukupi."
-                : "Gagal memproses setoran.",
-            });
+          return res.status(insufficient ? 400 : 503).json({
+            error: insufficient
+              ? "Saldo dompet tidak mencukupi."
+              : "Gagal memproses setoran.",
+          });
         }
         return res.json({
           success: true,
@@ -58,13 +56,11 @@ function register(router, client) {
         if (!result.ok) {
           const insufficient =
             result.reason === "insufficient" || result.reason === "no_profile";
-          return res
-            .status(insufficient ? 400 : 503)
-            .json({
-              error: insufficient
-                ? "Saldo bank tidak mencukupi."
-                : "Gagal memproses penarikan.",
-            });
+          return res.status(insufficient ? 400 : 503).json({
+            error: insufficient
+              ? "Saldo bank tidak mencukupi."
+              : "Gagal memproses penarikan.",
+          });
         }
         return res.json({
           success: true,
@@ -98,11 +94,9 @@ function register(router, client) {
             message: `Berhasil mentransfer ${amount.toLocaleString("id-ID")} NC ke ${rawTarget}.`,
           });
         if (replay?.reason === "request_conflict")
-          return res
-            .status(409)
-            .json({
-              error: "ID transaksi sudah digunakan untuk transfer lain.",
-            });
+          return res.status(409).json({
+            error: "ID transaksi sudah digunakan untuk transfer lain.",
+          });
         if (replay)
           return res.status(503).json({ error: "Gagal memeriksa transfer." });
 
@@ -143,11 +137,9 @@ function register(router, client) {
         );
         if (!transfer.ok) {
           if (transfer.reason === "request_conflict")
-            return res
-              .status(409)
-              .json({
-                error: "ID transaksi sudah digunakan untuk transfer lain.",
-              });
+            return res.status(409).json({
+              error: "ID transaksi sudah digunakan untuk transfer lain.",
+            });
           if (
             transfer.reason === "insufficient" ||
             transfer.reason === "no_profile"
@@ -974,21 +966,17 @@ function register(router, client) {
       });
 
       if (!auction) {
-        return res
-          .status(404)
-          .json({
-            success: false,
-            error: "Barang lelang tidak ditemukan atau sudah terjual.",
-          });
+        return res.status(404).json({
+          success: false,
+          error: "Barang lelang tidak ditemukan atau sudah terjual.",
+        });
       }
 
       if (String(auction.sellerId) === String(buyerId)) {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            error: "Kamu tidak bisa membeli barang daganganmu sendiri.",
-          });
+        return res.status(400).json({
+          success: false,
+          error: "Kamu tidak bisa membeli barang daganganmu sendiri.",
+        });
       }
 
       const price = Number(

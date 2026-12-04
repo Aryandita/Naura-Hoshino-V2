@@ -77,10 +77,13 @@ export function initMemoryPractice(panel) {
           status.textContent = label + ". Buka satu kartu lagi.";
           break;
         case "miss":
-          status.textContent = label + ". Belum cocok. Pilihan berikutnya menutup kedua kartu tadi.";
+          status.textContent =
+            label +
+            ". Belum cocok. Pilihan berikutnya menutup kedua kartu tadi.";
           break;
         case "match":
-          status.textContent = "Pasangan " + label + " cocok. Pilih kartu berikutnya.";
+          status.textContent =
+            "Pasangan " + label + " cocok. Pilih kartu berikutnya.";
           break;
         case "complete":
           status.textContent = `Semua pasangan ditemukan dalam ${count} percobaan!`;
@@ -102,7 +105,10 @@ export function initMemoryPractice(panel) {
       };
       button.dataset.state = state;
       button.textContent = state === "covered" ? String(position) : icon;
-      button.setAttribute("aria-label", `Kartu ${position}, ${description[state]}`);
+      button.setAttribute(
+        "aria-label",
+        `Kartu ${position}, ${description[state]}`,
+      );
       button.setAttribute("aria-disabled", String(state === "matched"));
     }
     const score = round.score;

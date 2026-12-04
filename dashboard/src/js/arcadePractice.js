@@ -16,14 +16,18 @@ export function initRpsPractice(panel) {
   const status = panel.querySelector("[data-round-status]");
   const reset = panel.querySelector("[data-reset-score]");
   const buttons = Array.from(panel.querySelectorAll("[data-rps-choice]"));
-  const labels = Object.fromEntries(buttons.map((button) => [
-    button.dataset.rpsChoice,
-    button.querySelector("[data-choice-label]").textContent,
-  ]));
-  const counters = Object.fromEntries(Array.from(panel.querySelectorAll("[data-rps-score]"), (counter) => [
-    counter.dataset.rpsScore,
-    counter,
-  ]));
+  const labels = Object.fromEntries(
+    buttons.map((button) => [
+      button.dataset.rpsChoice,
+      button.querySelector("[data-choice-label]").textContent,
+    ]),
+  );
+  const counters = Object.fromEntries(
+    Array.from(panel.querySelectorAll("[data-rps-score]"), (counter) => [
+      counter.dataset.rpsScore,
+      counter,
+    ]),
+  );
   const score = { win: 0, draw: 0, loss: 0 };
   const prompt = status.textContent;
 

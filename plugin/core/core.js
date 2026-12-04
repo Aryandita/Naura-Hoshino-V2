@@ -66,22 +66,65 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("core")
     .setDescription("Pusat Informasi & Sistem Inti Naura Hoshino / Core System")
-    .addSubcommand((s) => s.setName("ping").setDescription("Cek respons latensi gateway, database, dan audio Naura."))
-    .addSubcommand((s) => s.setName("stats").setDescription("Lihat diagnostik spesifikasi server, RAM, dan OS Naura."))
-    .addSubcommand((s) => s.setName("info").setDescription("Tampilkan info spesifik server saat ini atau info bot."))
-    .addSubcommand((s) => s.setName("about").setDescription("Kenalan lebih dekat dengan Naura dan Aryandita!"))
     .addSubcommand((s) =>
-      s.setName("help").setDescription("Buka panduan perintah interaktif Naura.")
-        .addStringOption((o) => o.setName("command").setDescription("Cari nama command spesifik").setAutocomplete(true)),
-    )
-    .addSubcommand((s) =>
-      s.setName("language").setDescription("Ubah bahasa bot di server ini / Change bot language")
-        .addStringOption((o) =>
-          o.setName("lang").setDescription("Pilih bahasa / Select language").setRequired(true)
-            .addChoices({ name: "Indonesian", value: "id" }, { name: "English", value: "en" }, { name: "日本語", value: "ja" }, { name: "Español", value: "es" }),
+      s
+        .setName("ping")
+        .setDescription(
+          "Cek respons latensi gateway, database, dan audio Naura.",
         ),
     )
-    .addSubcommand((s) => s.setName("partner").setDescription("Informasi program partnership komunitas resmi.")),
+    .addSubcommand((s) =>
+      s
+        .setName("stats")
+        .setDescription(
+          "Lihat diagnostik spesifikasi server, RAM, dan OS Naura.",
+        ),
+    )
+    .addSubcommand((s) =>
+      s
+        .setName("info")
+        .setDescription(
+          "Tampilkan info spesifik server saat ini atau info bot.",
+        ),
+    )
+    .addSubcommand((s) =>
+      s
+        .setName("about")
+        .setDescription("Kenalan lebih dekat dengan Naura dan Aryandita!"),
+    )
+    .addSubcommand((s) =>
+      s
+        .setName("help")
+        .setDescription("Buka panduan perintah interaktif Naura.")
+        .addStringOption((o) =>
+          o
+            .setName("command")
+            .setDescription("Cari nama command spesifik")
+            .setAutocomplete(true),
+        ),
+    )
+    .addSubcommand((s) =>
+      s
+        .setName("language")
+        .setDescription("Ubah bahasa bot di server ini / Change bot language")
+        .addStringOption((o) =>
+          o
+            .setName("lang")
+            .setDescription("Pilih bahasa / Select language")
+            .setRequired(true)
+            .addChoices(
+              { name: "Indonesian", value: "id" },
+              { name: "English", value: "en" },
+              { name: "日本語", value: "ja" },
+              { name: "Español", value: "es" },
+            ),
+        ),
+    )
+    .addSubcommand((s) =>
+      s
+        .setName("partner")
+        .setDescription("Informasi program partnership komunitas resmi."),
+    ),
 
   /** Command aliases for prefix mode */
   aliases: ["ping", "stats", "info", "about", "help", "partner", "partnership"],
@@ -116,10 +159,15 @@ module.exports = {
    */
   async executePrefix(message, args, client) {
     const prefix = env.PREFIX || "n!";
-    const cmdName = message.content.slice(prefix.length).trim().split(/ +/)[0].toLowerCase();
+    const cmdName = message.content
+      .slice(prefix.length)
+      .trim()
+      .split(/ +/)[0]
+      .toLowerCase();
 
     // Determine subcommand from message
-    let subcommand = cmdName === "core" ? (args[0]?.toLowerCase() || null) : cmdName;
+    let subcommand =
+      cmdName === "core" ? args[0]?.toLowerCase() || null : cmdName;
 
     // Handle aliases
     if (subcommand === "lang") subcommand = "language";
@@ -128,7 +176,8 @@ module.exports = {
     // Resolve language for response
     const languageManager = require("../../src/managers/languageManager");
     const lang = message.localeLang
-      ? (languageManager.getLanguageSync(message.localeLang) || await resolveGuildLanguage(message.guild?.id))
+      ? languageManager.getLanguageSync(message.localeLang) ||
+        (await resolveGuildLanguage(message.guild?.id))
       : await resolveGuildLanguage(message.guild?.id);
 
     // Get handler
@@ -145,7 +194,8 @@ module.exports = {
     const mockInteraction = createMockInteraction(message, client, {
       lang: val?.toLowerCase() || null,
       pilihan: val?.toLowerCase() || null,
-      command: (cmdName === "core" ? args.slice(1).join(" ") : args.join(" ")) || null,
+      command:
+        (cmdName === "core" ? args.slice(1).join(" ") : args.join(" ")) || null,
       subcommand,
     });
 
@@ -168,7 +218,8 @@ module.exports = {
     // Resolve language for response
     const languageManager = require("../../src/managers/languageManager");
     const lang = interaction.localeLang
-      ? (languageManager.getLanguageSync(interaction.localeLang) || await resolveGuildLanguage(interaction.guild?.id))
+      ? languageManager.getLanguageSync(interaction.localeLang) ||
+        (await resolveGuildLanguage(interaction.guild?.id))
       : await resolveGuildLanguage(interaction.guild?.id);
 
     // Handle invalid subcommand

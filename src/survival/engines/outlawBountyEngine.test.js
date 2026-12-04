@@ -53,7 +53,10 @@ describe("OutlawBountyEngine - Wanted Outlaw PvP Board", () => {
       assert.strictEqual(board[0].rewardNsf, 1000);
 
       // Claim bounty
-      const claimRes = await outlawEngine.claimOutlawBounty("hunter_2", "outlaw_bandit");
+      const claimRes = await outlawEngine.claimOutlawBounty(
+        "hunter_2",
+        "outlaw_bandit",
+      );
       assert.strictEqual(claimRes.success, true);
       assert.strictEqual(claimRes.rewardNsf, 1000);
 

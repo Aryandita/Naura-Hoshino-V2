@@ -23,7 +23,11 @@ test("TypeRaceEngine - Quotes Bank & Random Quote Retrieval", () => {
   for (const lang of Object.keys(typeRaceEngine.QUOTES_BANK)) {
     for (const diff of Object.keys(typeRaceEngine.QUOTES_BANK[lang])) {
       for (const q of typeRaceEngine.QUOTES_BANK[lang][diff]) {
-        assert.equal(q.includes("\u2014"), false, `Found em-dash in quote: ${q}`);
+        assert.equal(
+          q.includes("\u2014"),
+          false,
+          `Found em-dash in quote: ${q}`,
+        );
       }
     }
   }
@@ -50,7 +54,10 @@ test("TypeRaceEngine - Accuracy & Levenshtein Distance", () => {
   assert.equal(typeRaceEngine.calculateAccuracy(target, exact), 100);
 
   const accTypo = typeRaceEngine.calculateAccuracy(target, typo);
-  assert.ok(accTypo >= 90 && accTypo < 100, `Expected 90 <= accTypo < 100, got ${accTypo}`);
+  assert.ok(
+    accTypo >= 90 && accTypo < 100,
+    `Expected 90 <= accTypo < 100, got ${accTypo}`,
+  );
 
   // Completely wrong text
   const garbage = "ZZZZZZZZZZZZZZZZZZZZ";

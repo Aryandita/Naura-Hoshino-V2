@@ -125,12 +125,17 @@ async function announceLevelUp(profile, user, guild, currentChannel) {
     // Sinkronisasi otomatis Discord Role Rewards bila ada konfigurasi milestone
     try {
       const { syncMemberRoles } = require("../services/roleSyncService");
-      const member = guild.members.cache.get(user.id) || await guild.members.fetch(user.id).catch(() => null);
+      const member =
+        guild.members.cache.get(user.id) ||
+        (await guild.members.fetch(user.id).catch(() => null));
       if (member) {
         await syncMemberRoles(member, { level: profile.level });
       }
     } catch (err) {
-      logger.debug("[levelingEngine:announceLevelUp] Subrutin layanan gagal: " + (err?.message || err));
+      logger.debug(
+        "[levelingEngine:announceLevelUp] Subrutin layanan gagal: " +
+          (err?.message || err),
+      );
     }
   } catch (e) {
     logger.error("[LEVELING] Gagal mengirim notifikasi naik level:", e);

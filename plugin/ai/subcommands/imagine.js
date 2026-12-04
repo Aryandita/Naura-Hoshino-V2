@@ -45,9 +45,9 @@ const POLLINATIONS_URL = "https://image.pollinations.ai/prompt";
 const FETCH_TIMEOUT_MS = 120000;
 
 /** Rate limit configuration */
-const RATE_LIMIT_NORMAL = 3;      // non-premium requests per window
-const RATE_LIMIT_PREMIUM = 10;    // premium requests per window
-const RATE_LIMIT_WINDOW = 300;    // 5 minutes in seconds
+const RATE_LIMIT_NORMAL = 3; // non-premium requests per window
+const RATE_LIMIT_PREMIUM = 10; // premium requests per window
+const RATE_LIMIT_WINDOW = 300; // 5 minutes in seconds
 
 /** Default style preset */
 const DEFAULT_STYLE = "kawaii-anime";
@@ -56,23 +56,28 @@ const DEFAULT_STYLE = "kawaii-anime";
 const STYLE_PRESETS = {
   "kawaii-anime": {
     label: "Kawaii Anime",
-    suffix: ", anime style, kawaii, vibrant colors, soft lighting, detailed illustration, Makoto Shinkai style, high quality",
+    suffix:
+      ", anime style, kawaii, vibrant colors, soft lighting, detailed illustration, Makoto Shinkai style, high quality",
   },
   cyberpunk: {
     label: "Cyberpunk",
-    suffix: ", cyberpunk, neon lights, futuristic city, dark atmosphere, rain, digital art, blade runner aesthetic, 8K",
+    suffix:
+      ", cyberpunk, neon lights, futuristic city, dark atmosphere, rain, digital art, blade runner aesthetic, 8K",
   },
   realistic: {
     label: "Realistis",
-    suffix: ", hyperrealistic, DSLR photograph, 8K ultra HD, photorealistic, bokeh, professional lighting",
+    suffix:
+      ", hyperrealistic, DSLR photograph, 8K ultra HD, photorealistic, bokeh, professional lighting",
   },
   watercolor: {
     label: "Cat Air",
-    suffix: ", watercolor painting, soft brush strokes, artistic, pastel colors, flowing ink, traditional art style",
+    suffix:
+      ", watercolor painting, soft brush strokes, artistic, pastel colors, flowing ink, traditional art style",
   },
   fantasy: {
     label: "Fantasi Epik",
-    suffix: ", epic fantasy, dramatic lighting, concept art, artstation, magical atmosphere, cinematic, highly detailed",
+    suffix:
+      ", epic fantasy, dramatic lighting, concept art, artstation, magical atmosphere, cinematic, highly detailed",
   },
   none: {
     label: "Prompt Murni",
@@ -149,7 +154,10 @@ async function generateWithGemini(prompt) {
 
   const base64 = response.generatedImages?.[0]?.image?.imageBytes;
   if (!base64) {
-    throw new DomainError("EMPTY_GENERATION", "Layanan gambar tidak mengembalikan hasil.");
+    throw new DomainError(
+      "EMPTY_GENERATION",
+      "Layanan gambar tidak mengembalikan hasil.",
+    );
   }
 
   return `data:image/png;base64,${base64}`;
@@ -200,7 +208,10 @@ async function generateWithVerba(prompt) {
     data.choices?.[0]?.url;
 
   if (!url) {
-    throw new DomainError("INVALID_RESPONSE_FORMAT", "Format balasan layanan gambar tidak dikenali.");
+    throw new DomainError(
+      "INVALID_RESPONSE_FORMAT",
+      "Format balasan layanan gambar tidak dikenali.",
+    );
   }
   return url;
 }
@@ -230,7 +241,10 @@ async function generateWithFooocus(prompt) {
   const first = Array.isArray(response.data) ? response.data[0] : null;
   if (first?.base64) return `data:image/png;base64,${first.base64}`;
   if (first?.url) return first.url;
-  throw new DomainError("INVALID_RESPONSE_FORMAT", "Format balasan Fooocus tidak valid.");
+  throw new DomainError(
+    "INVALID_RESPONSE_FORMAT",
+    "Format balasan Fooocus tidak valid.",
+  );
 }
 
 /**
@@ -366,7 +380,8 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
       return interaction.editReply(
         buildErrorContainerV2({
           title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} Lukisan Gagal`,
-          description: "Semua sumber gambar tidak dapat dihubungi. Coba lagi dalam beberapa saat ya!",
+          description:
+            "Semua sumber gambar tidak dapat dihubungi. Coba lagi dalam beberapa saat ya!",
           footerText: ui.getFooter("core"),
         }),
       );
@@ -376,13 +391,17 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
     const attachments = [];
     const attachmentNames = [];
     for (let i = 0; i < results.length; i++) {
-      const fileName = results.length > 1 ? `naura_art_${i + 1}.png` : FILE_NAME;
+      const fileName =
+        results.length > 1 ? `naura_art_${i + 1}.png` : FILE_NAME;
       try {
         const att = await toAttachment(results[i].url, fileName);
         attachments.push(att);
         attachmentNames.push(fileName);
       } catch (err) {
-        logger.error(`[AI Imagine] Failed to download variation ${i + 1}:`, err);
+        logger.error(
+          `[AI Imagine] Failed to download variation ${i + 1}:`,
+          err,
+        );
       }
     }
 
@@ -390,7 +409,8 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
       return interaction.editReply(
         buildErrorContainerV2({
           title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} Gagal Mengambil Gambar`,
-          description: "Gambarnya sudah jadi, tapi Naura kesulitan mengambilnya. Coba sekali lagi yaa?",
+          description:
+            "Gambarnya sudah jadi, tapi Naura kesulitan mengambilnya. Coba sekali lagi yaa?",
           footerText: ui.getFooter("core"),
         }),
       );
@@ -426,7 +446,8 @@ module.exports = async function imagine(interaction, { isPremiumUser }) {
     return interaction.editReply(
       buildErrorContainerV2({
         title: `${e("cry", `${ui.getEmoji("cross") || "❌"}`)} Terjadi Kesalahan`,
-        description: "Ada masalah yang tidak terduga. Naura sudah mencatatnya ya!",
+        description:
+          "Ada masalah yang tidak terduga. Naura sudah mencatatnya ya!",
         footerText: ui.getFooter("core"),
       }),
     );

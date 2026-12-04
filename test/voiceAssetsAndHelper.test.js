@@ -56,17 +56,31 @@ describe("Fish Audio S3 Pro Voice-Over Assets & Cue Helper", () => {
     ];
 
     for (const file of emotes) {
-      const fullPath = path.join(ROOT_DIR, "dashboard/public/sounds/emotes", file);
+      const fullPath = path.join(
+        ROOT_DIR,
+        "dashboard/public/sounds/emotes",
+        file,
+      );
       assert.ok(fs.existsSync(fullPath), `Emote audio hilang: ${file}`);
       const size = fs.statSync(fullPath).size;
-      assert.ok(size > 4000, `Emote audio ${file} terlalu kecil (${size} bytes)`);
+      assert.ok(
+        size > 4000,
+        `Emote audio ${file} terlalu kecil (${size} bytes)`,
+      );
     }
 
     for (const file of greetings) {
-      const fullPath = path.join(ROOT_DIR, "dashboard/public/sounds/greetings", file);
+      const fullPath = path.join(
+        ROOT_DIR,
+        "dashboard/public/sounds/greetings",
+        file,
+      );
       assert.ok(fs.existsSync(fullPath), `Greeting audio hilang: ${file}`);
       const size = fs.statSync(fullPath).size;
-      assert.ok(size > 4000, `Greeting audio ${file} terlalu kecil (${size} bytes)`);
+      assert.ok(
+        size > 4000,
+        `Greeting audio ${file} terlalu kecil (${size} bytes)`,
+      );
     }
   });
 
@@ -84,10 +98,20 @@ describe("Fish Audio S3 Pro Voice-Over Assets & Cue Helper", () => {
 
     for (const entry of defaultEntries) {
       const fullPath = path.join(ROOT_DIR, entry.path);
-      assert.ok(fs.existsSync(fullPath), `File DJ default hilang: ${entry.path}`);
+      assert.ok(
+        fs.existsSync(fullPath),
+        `File DJ default hilang: ${entry.path}`,
+      );
       const size = fs.statSync(fullPath).size;
-      assert.ok(size > 4000, `File DJ ${entry.path} terlalu kecil (${size} bytes)`);
-      assert.equal(size, entry.sizeBytes, `Size mismatch di manifest untuk ${entry.path}`);
+      assert.ok(
+        size > 4000,
+        `File DJ ${entry.path} terlalu kecil (${size} bytes)`,
+      );
+      assert.equal(
+        size,
+        entry.sizeBytes,
+        `Size mismatch di manifest untuk ${entry.path}`,
+      );
     }
   });
 });

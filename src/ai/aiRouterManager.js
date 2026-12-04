@@ -85,7 +85,11 @@ class AIRouterManager {
     if (attachment) {
       // Opsi A: Analisis gambar / Vision Multimodal adalah fitur eksklusif member Premium
       if (!isOwner && !isPremiumUser) {
-        const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+        const {
+          ActionRowBuilder,
+          ButtonBuilder,
+          ButtonStyle,
+        } = require("discord.js");
         const rowUpgrade = new ActionRowBuilder().addComponents(
           new ButtonBuilder()
             .setLabel("Upgrade VIP")

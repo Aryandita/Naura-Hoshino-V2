@@ -36,9 +36,13 @@ const LOADER_HOOK_SIGNATURES = Object.freeze([
   { id: "guard_retest_log", pattern: /story-guard-retest-/i },
   {
     id: "hosted_test_branch",
-    pattern: /codex\/(?:story-(?:tls-hosted-test|prologue-test)|gemini-staging-checks|gemini-guard-retest|prologue-vn-test-[a-z0-9._-]+)/i,
+    pattern:
+      /codex\/(?:story-(?:tls-hosted-test|prologue-test)|gemini-staging-checks|gemini-guard-retest|prologue-vn-test-[a-z0-9._-]+)/i,
   },
-  { id: "legacy_one_shot_hook", pattern: /one-shot.*(?:tls|story)|(?:tls|story).*one-shot/i },
+  {
+    id: "legacy_one_shot_hook",
+    pattern: /one-shot.*(?:tls|story)|(?:tls|story).*one-shot/i,
+  },
 ]);
 
 const PROTECTED_EXACT_NAMES = new Set([
@@ -69,7 +73,9 @@ const PROTECTED_EXACT_NAMES = new Set([
 ]);
 
 function isProtectedName(name) {
-  const lower = String(name || "").trim().toLowerCase();
+  const lower = String(name || "")
+    .trim()
+    .toLowerCase();
   if (!lower) return true;
   if (PROTECTED_EXACT_NAMES.has(lower)) return true;
   if (lower.startsWith(".env")) return true;
@@ -98,7 +104,9 @@ function isInsideBase(baseDir, candidatePath) {
 function directoryContainsProtectedEnv(dirPath) {
   try {
     const entries = fs.readdirSync(dirPath);
-    return entries.some((entry) => String(entry).toLowerCase().startsWith(".env"));
+    return entries.some((entry) =>
+      String(entry).toLowerCase().startsWith(".env"),
+    );
   } catch {
     return true;
   }
@@ -165,7 +173,10 @@ function scanStoryHostedArtifacts({
       const fullPath = path.join(resolvedRoot, name);
 
       if (isProtectedName(name)) {
-        if (name.toLowerCase().startsWith(".env") || name === ".loader_backup") {
+        if (
+          name.toLowerCase().startsWith(".env") ||
+          name === ".loader_backup"
+        ) {
           inventory.skippedProtected.push(fullPath);
         }
         continue;
@@ -262,10 +273,7 @@ function applyStoryHostedCleanup(options = {}) {
   for (const target of fileTargets) {
     try {
       const base = path.basename(target);
-      if (
-        isProtectedName(base) ||
-        !isInsideBase(inventory.rootDir, target)
-      ) {
+      if (isProtectedName(base) || !isInsideBase(inventory.rootDir, target)) {
         inventory.skippedProtected.push(target);
         continue;
       }
@@ -340,13 +348,17 @@ if (require.main === module) {
     console.log(`Root: ${inventory.rootDir}`);
     console.log(`Temp: ${inventory.tmpDir}`);
     console.log(`- Runners        : ${inventory.runners.length}`);
-    console.log(`- Logs (bukti)   : ${inventory.logs.length}${opts.includeLogs ? " (dihapus karena --include-logs)" : " (dipertahankan secara default)"}`);
+    console.log(
+      `- Logs (bukti)   : ${inventory.logs.length}${opts.includeLogs ? " (dihapus karena --include-logs)" : " (dipertahankan secara default)"}`,
+    );
     console.log(`- Markers        : ${inventory.markers.length}`);
     console.log(`- Checkout Marker: ${inventory.checkoutMarkers.length}`);
     console.log(`- Temp Checkouts : ${inventory.tempCheckouts.length}`);
     console.log(`- Protected Skip : ${inventory.skippedProtected.length}`);
     if (inventory.loaderAudit.clean) {
-      console.log("- loader.js Audit: BERSIH (tidak ada pemicu TLS/story sekali jalan).");
+      console.log(
+        "- loader.js Audit: BERSIH (tidak ada pemicu TLS/story sekali jalan).",
+      );
     } else {
       console.warn(
         `- loader.js Audit: DITEMUKAN ${inventory.loaderAudit.findings.length} potensi pemicu sekali jalan:`,

@@ -18,7 +18,8 @@ const DUNGEON_ITEMS = [
   getItemFromCatalog(DUNGEON_PASS_ID) || {
     id: DUNGEON_PASS_ID,
     name: "Kunci Perunggu Labirin Bawah Tanah",
-    description: "Kunci kuno bergigi rumit untuk membuka jeruji gerbang lantai bawah tanah tingkat satu dan dua.",
+    description:
+      "Kunci kuno bergigi rumit untuk membuka jeruji gerbang lantai bawah tanah tingkat satu dan dua.",
     price: 400,
     sellPrice: 200,
     category: "special",
@@ -27,7 +28,8 @@ const DUNGEON_ITEMS = [
   getItemFromCatalog(DUNGEON_SPECIAL_PASS_ID) || {
     id: DUNGEON_SPECIAL_PASS_ID,
     name: "Kunci Emas Gerbang Bos Dungeon",
-    description: "Kunci emas padat bertatahkan batu delima merah darah. Membuka gerbang utama sarang bos penunggu dungeon laut dalam.",
+    description:
+      "Kunci emas padat bertatahkan batu delima merah darah. Membuka gerbang utama sarang bos penunggu dungeon laut dalam.",
     price: 1200,
     sellPrice: 600,
     category: "special",

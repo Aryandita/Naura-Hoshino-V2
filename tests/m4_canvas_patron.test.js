@@ -45,13 +45,21 @@ test("M4 Canvas: profileWorker exports and VIP profile card generation", async (
   };
 
   const stdBuffer = await profileWorker.generateProfileCard(standardPayload);
-  assert.ok(Buffer.isBuffer(stdBuffer), "Buffer output standar harus dihasilkan");
-  assert.ok(stdBuffer.length > 1000, "Ukuran file kartu profil standar harus valid");
+  assert.ok(
+    Buffer.isBuffer(stdBuffer),
+    "Buffer output standar harus dihasilkan",
+  );
+  assert.ok(
+    stdBuffer.length > 1000,
+    "Ukuran file kartu profil standar harus valid",
+  );
 });
 
 test("M4 Music: stay24_7 mode on MusicManager and LavalinkClusterManager", () => {
   const MusicManager = require("../src/managers/musicManager");
-  const { lavalinkClusterManager } = require("../src/managers/lavalinkClusterManager");
+  const {
+    lavalinkClusterManager,
+  } = require("../src/managers/lavalinkClusterManager");
 
   const mockClient = {
     channels: { cache: new Map() },

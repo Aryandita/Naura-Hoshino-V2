@@ -1,24 +1,24 @@
 /**
  * @module plugin/admin/giveaway
  * @description Sistem giveaway lengkap dengan persyaratan dan pengundian otomatis.
- * 
+ *
  * FITUR UTAMA:
  * - /giveaway start: Mulai giveaway baru dengan durasi, hadiah, dan persyaratan
  * - /giveaway end: Akhiri giveaway secara paksa sebelum waktunya
  * - /giveaway reroll: Undi ulang pemenang dari peserta yang sama
  * - /giveaway list: Lihat daftar giveaway aktif di server
- * 
+ *
  * PERSYARATAN GIVEAWAY:
  * - Role wajib (requiredRoleId)
  * - Level minimum server (minLevel)
  * - Umur akun minimum (minAccountAgeDays)
  * - Server Booster only (mustBeBooster)
- * 
+ *
  * INTEGRASI:
  * - GiveawayManager untuk pengundian otomatis
  * - Dynamic banner generation via canvas engine
  * - Visual timeline UI dari uxHelper
- * 
+ *
  * @author Naura Hoshino V2 Team
  * @version 2.4.0
  */
@@ -62,8 +62,6 @@ const LIST_LIMIT = 10;
 // ============================================================================
 // HELPERS
 // ============================================================================
-
-
 
 /**
  * Menambahkan flag ephemeral ke payload respons.
@@ -212,7 +210,11 @@ module.exports = {
       const durasiStr = interaction.options.getString("durasi");
       const durasiMs = ms(durasiStr);
 
-      if (!durasiMs || durasiMs < MIN_DURATION_MS || durasiMs > MAX_DURATION_MS) {
+      if (
+        !durasiMs ||
+        durasiMs < MIN_DURATION_MS ||
+        durasiMs > MAX_DURATION_MS
+      ) {
         return interaction.reply(
           ephemeral(
             buildErrorContainerV2({
@@ -283,21 +285,28 @@ module.exports = {
           serverName: interaction.guild?.name || "Server Community",
         });
       } catch (err) {
-        logger.warn("[Giveaway] Gagal membuat dynamic banner, gunakan fallback: " + err.message);
+        logger.warn(
+          "[Giveaway] Gagal membuat dynamic banner, gunakan fallback: " +
+            err.message,
+        );
       }
 
       const files = [];
       let bannerAttachmentName = null;
       if (bannerBuffer) {
         bannerAttachmentName = "giveaway-banner.png";
-        files.push(new AttachmentBuilder(bannerBuffer, { name: bannerAttachmentName }));
+        files.push(
+          new AttachmentBuilder(bannerBuffer, { name: bannerAttachmentName }),
+        );
       } else {
         const bannerPath =
           ui.getBanner("giveaway") ||
           "./assets/general/Giveaway & Event Banner.jpeg";
         if (fs.existsSync(bannerPath)) {
           bannerAttachmentName = "giveaway-banner.jpeg";
-          files.push(new AttachmentBuilder(bannerPath, { name: bannerAttachmentName }));
+          files.push(
+            new AttachmentBuilder(bannerPath, { name: bannerAttachmentName }),
+          );
         }
       }
 

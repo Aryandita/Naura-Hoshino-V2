@@ -90,9 +90,18 @@ describe("standby247.is247Active", () => {
     const manager = { isStay24_7: (gid) => gid === "stay-guild" };
     assert.equal(standby247.is247Active(manager, null), false);
     assert.equal(standby247.is247Active(manager, { guildId: "x" }), false);
-    assert.equal(standby247.is247Active(manager, { guildId: "x", is247: true }), true);
-    assert.equal(standby247.is247Active(manager, { guildId: "x", is24_7: true }), true);
-    assert.equal(standby247.is247Active(manager, { guildId: "stay-guild" }), true);
+    assert.equal(
+      standby247.is247Active(manager, { guildId: "x", is247: true }),
+      true,
+    );
+    assert.equal(
+      standby247.is247Active(manager, { guildId: "x", is24_7: true }),
+      true,
+    );
+    assert.equal(
+      standby247.is247Active(manager, { guildId: "stay-guild" }),
+      true,
+    );
   });
 });
 
@@ -137,7 +146,10 @@ describe("standby247.greetReturningListener", () => {
     );
 
     player.aloneParked247 = true;
-    assert.equal(await standby247.greetReturningListener(client.musicManager, player), true);
+    assert.equal(
+      await standby247.greetReturningListener(client.musicManager, player),
+      true,
+    );
     assert.equal(player.aloneParked247, false);
     assert.ok(player.lastGreet247At > 0);
 
@@ -159,7 +171,11 @@ describe("musicAutoDisconnect dengan mode 24/7", () => {
     const { player, calls } = makePlayer({ is247: true });
     const client = makeClient(player, channel);
 
-    musicAutoDisconnect.execute(makeState(client, channel), makeState(client, channel), client);
+    musicAutoDisconnect.execute(
+      makeState(client, channel),
+      makeState(client, channel),
+      client,
+    );
     assert.equal(client.aloneDisconnectTimers.size, 1);
 
     mock.timers.tick(30 * 1000);
@@ -179,7 +195,11 @@ describe("musicAutoDisconnect dengan mode 24/7", () => {
     const { player, calls } = makePlayer();
     const client = makeClient(player, channel);
 
-    musicAutoDisconnect.execute(makeState(client, channel), makeState(client, channel), client);
+    musicAutoDisconnect.execute(
+      makeState(client, channel),
+      makeState(client, channel),
+      client,
+    );
     mock.timers.tick(3 * 60 * 1000);
     await new Promise((resolve) => setImmediate(resolve));
 
@@ -194,7 +214,11 @@ describe("musicAutoDisconnect dengan mode 24/7", () => {
     const { player, calls } = makePlayer();
     const client = makeClient(player, channel);
 
-    musicAutoDisconnect.execute(makeState(client, channel), makeState(client, channel), client);
+    musicAutoDisconnect.execute(
+      makeState(client, channel),
+      makeState(client, channel),
+      client,
+    );
     player.is247 = true;
     mock.timers.tick(3 * 60 * 1000);
     await new Promise((resolve) => setImmediate(resolve));
@@ -210,9 +234,17 @@ describe("musicAutoDisconnect dengan mode 24/7", () => {
     const { player, calls } = makePlayer({ is247: true });
     const client = makeClient(player, channel);
 
-    musicAutoDisconnect.execute(makeState(client, channel), makeState(client, channel), client);
+    musicAutoDisconnect.execute(
+      makeState(client, channel),
+      makeState(client, channel),
+      client,
+    );
     channel.members.set("user-1", makeMember("user-1"));
-    musicAutoDisconnect.execute(makeState(client, channel), makeState(client, channel), client);
+    musicAutoDisconnect.execute(
+      makeState(client, channel),
+      makeState(client, channel),
+      client,
+    );
 
     assert.equal(client.aloneDisconnectTimers.size, 0);
     mock.timers.tick(60 * 1000);
@@ -228,13 +260,21 @@ describe("musicAutoDisconnect dengan mode 24/7", () => {
     const { player, calls } = makePlayer({ is247: true });
     const client = makeClient(player, channel);
 
-    musicAutoDisconnect.execute(makeState(client, channel), makeState(client, channel), client);
+    musicAutoDisconnect.execute(
+      makeState(client, channel),
+      makeState(client, channel),
+      client,
+    );
     mock.timers.tick(30 * 1000);
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(player.aloneParked247, true);
 
     channel.members.set("user-1", makeMember("user-1"));
-    musicAutoDisconnect.execute(makeState(client, channel), makeState(client, channel), client);
+    musicAutoDisconnect.execute(
+      makeState(client, channel),
+      makeState(client, channel),
+      client,
+    );
     await new Promise((resolve) => setImmediate(resolve));
 
     assert.equal(player.aloneParked247, false);
@@ -242,4 +282,3 @@ describe("musicAutoDisconnect dengan mode 24/7", () => {
     assert.equal(calls.destroy, 0);
   });
 });
-

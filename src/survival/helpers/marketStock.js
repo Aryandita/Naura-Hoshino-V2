@@ -93,7 +93,8 @@ const EXTRA_STOCK = {
       id: "veh_bicycle",
       name: "Sepeda Onthel / Harian (Kendaraan)",
       price: 2000,
-      description: "Transportasi hemat bebas ongkos jalan untuk membuka travel ke kota.",
+      description:
+        "Transportasi hemat bebas ongkos jalan untuk membuka travel ke kota.",
     },
   ],
   special: [
@@ -101,7 +102,8 @@ const EXTRA_STOCK = {
       id: "prop_gudang",
       name: "Pondok Bambu / Gudang Desa (Properti)",
       price: 1500,
-      description: "Hunian sederhana di desa yang nyaman untuk beristirahat & syarat travel.",
+      description:
+        "Hunian sederhana di desa yang nyaman untuk beristirahat & syarat travel.",
     },
   ],
 };

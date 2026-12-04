@@ -24,7 +24,8 @@ const STAGING_STATE_STAGES = new Set([
 const SNOWFLAKE_REGEX = /^\d{17,20}$/;
 
 function assertValidDiscordId(value, label) {
-  const str = typeof value === "string" ? value.trim() : String(value ?? "").trim();
+  const str =
+    typeof value === "string" ? value.trim() : String(value ?? "").trim();
   if (!SNOWFLAKE_REGEX.test(str)) {
     throw new Error(
       `[DEPLOY] ${label} tidak valid untuk snapshot command (${str || "kosong"}).`,
@@ -44,7 +45,10 @@ function getStagingBackupFile(clientId, guildId, cacheDir = CACHE_DIR) {
 
 function getLegacyStagingBackupFile(guildId, cacheDir = CACHE_DIR) {
   const validGuildId = assertValidDiscordId(guildId, "guildId");
-  return path.join(cacheDir, `staging-guild-commands-backup-${validGuildId}.json`);
+  return path.join(
+    cacheDir,
+    `staging-guild-commands-backup-${validGuildId}.json`,
+  );
 }
 
 function getStagingStateFile(clientId, guildId, cacheDir = CACHE_DIR) {
@@ -169,13 +173,17 @@ function sanitizeCommandChoiceForBackup(choice, pathLabel) {
     throw new Error(`[DEPLOY] Choice pada ${pathLabel} bukan objek valid.`);
   }
   if (typeof choice.name !== "string" || !choice.name.trim()) {
-    throw new Error(`[DEPLOY] Choice pada ${pathLabel} tidak memiliki name valid.`);
+    throw new Error(
+      `[DEPLOY] Choice pada ${pathLabel} tidak memiliki name valid.`,
+    );
   }
   if (
     typeof choice.value !== "string" &&
     (typeof choice.value !== "number" || !Number.isFinite(choice.value))
   ) {
-    throw new Error(`[DEPLOY] Choice "${choice.name}" pada ${pathLabel} memiliki value tidak valid.`);
+    throw new Error(
+      `[DEPLOY] Choice "${choice.name}" pada ${pathLabel} memiliki value tidak valid.`,
+    );
   }
   const sanitized = {
     name: choice.name,
@@ -194,10 +202,14 @@ function sanitizeCommandOptionForBackup(opt, pathLabel) {
     throw new Error(`[DEPLOY] Option pada ${pathLabel} bukan objek valid.`);
   }
   if (!Number.isInteger(opt.type) || opt.type < 1) {
-    throw new Error(`[DEPLOY] Option pada ${pathLabel} memiliki type tidak valid.`);
+    throw new Error(
+      `[DEPLOY] Option pada ${pathLabel} memiliki type tidak valid.`,
+    );
   }
   if (typeof opt.name !== "string" || !opt.name.trim()) {
-    throw new Error(`[DEPLOY] Option pada ${pathLabel} tidak memiliki name valid.`);
+    throw new Error(
+      `[DEPLOY] Option pada ${pathLabel} tidak memiliki name valid.`,
+    );
   }
   if (typeof opt.description !== "string" || !opt.description.trim()) {
     throw new Error(
@@ -224,13 +236,17 @@ function sanitizeCommandOptionForBackup(opt, pathLabel) {
 
   if (opt.required !== undefined) {
     if (typeof opt.required !== "boolean") {
-      throw new Error(`[DEPLOY] required pada option "${opt.name}" harus boolean.`);
+      throw new Error(
+        `[DEPLOY] required pada option "${opt.name}" harus boolean.`,
+      );
     }
     sanitized.required = opt.required;
   }
   if (opt.choices !== undefined) {
     if (!Array.isArray(opt.choices)) {
-      throw new Error(`[DEPLOY] choices pada option "${opt.name}" harus array.`);
+      throw new Error(
+        `[DEPLOY] choices pada option "${opt.name}" harus array.`,
+      );
     }
     sanitized.choices = opt.choices.map((c) =>
       sanitizeCommandChoiceForBackup(c, `${pathLabel}.${opt.name}`),
@@ -238,10 +254,15 @@ function sanitizeCommandOptionForBackup(opt, pathLabel) {
   }
   if (opt.options !== undefined) {
     if (!Array.isArray(opt.options)) {
-      throw new Error(`[DEPLOY] sub-options pada option "${opt.name}" harus array.`);
+      throw new Error(
+        `[DEPLOY] sub-options pada option "${opt.name}" harus array.`,
+      );
     }
     sanitized.options = opt.options.map((subOpt, subIdx) =>
-      sanitizeCommandOptionForBackup(subOpt, `${pathLabel}.${opt.name}[${subIdx}]`),
+      sanitizeCommandOptionForBackup(
+        subOpt,
+        `${pathLabel}.${opt.name}[${subIdx}]`,
+      ),
     );
   }
   const channelTypes = validateIntegerArray(
@@ -252,8 +273,13 @@ function sanitizeCommandOptionForBackup(opt, pathLabel) {
 
   for (const boundField of ["min_value", "max_value"]) {
     if (opt[boundField] !== undefined) {
-      if (typeof opt[boundField] !== "number" || !Number.isFinite(opt[boundField])) {
-        throw new Error(`[DEPLOY] ${boundField} pada option "${opt.name}" harus angka valid.`);
+      if (
+        typeof opt[boundField] !== "number" ||
+        !Number.isFinite(opt[boundField])
+      ) {
+        throw new Error(
+          `[DEPLOY] ${boundField} pada option "${opt.name}" harus angka valid.`,
+        );
       }
       sanitized[boundField] = opt[boundField];
     }
@@ -261,14 +287,18 @@ function sanitizeCommandOptionForBackup(opt, pathLabel) {
   for (const lenField of ["min_length", "max_length"]) {
     if (opt[lenField] !== undefined) {
       if (!Number.isInteger(opt[lenField]) || opt[lenField] < 0) {
-        throw new Error(`[DEPLOY] ${lenField} pada option "${opt.name}" harus integer >= 0.`);
+        throw new Error(
+          `[DEPLOY] ${lenField} pada option "${opt.name}" harus integer >= 0.`,
+        );
       }
       sanitized[lenField] = opt[lenField];
     }
   }
   if (opt.autocomplete !== undefined) {
     if (typeof opt.autocomplete !== "boolean") {
-      throw new Error(`[DEPLOY] autocomplete pada option "${opt.name}" harus boolean.`);
+      throw new Error(
+        `[DEPLOY] autocomplete pada option "${opt.name}" harus boolean.`,
+      );
     }
     sanitized.autocomplete = opt.autocomplete;
   }
@@ -280,18 +310,32 @@ function sanitizeCommandForBackup(cmd, index = 0) {
     throw new Error(`[DEPLOY] Entri command #${index} bukan objek valid.`);
   }
   if (typeof cmd.name !== "string" || !cmd.name.trim()) {
-    throw new Error(`[DEPLOY] Entri command #${index} tidak memiliki name valid.`);
+    throw new Error(
+      `[DEPLOY] Entri command #${index} tidak memiliki name valid.`,
+    );
   }
-  if (cmd.type !== undefined && (!Number.isInteger(cmd.type) || cmd.type < 1 || cmd.type > 4)) {
-    throw new Error(`[DEPLOY] Command "${cmd.name}" memiliki type tidak valid.`);
+  if (
+    cmd.type !== undefined &&
+    (!Number.isInteger(cmd.type) || cmd.type < 1 || cmd.type > 4)
+  ) {
+    throw new Error(
+      `[DEPLOY] Command "${cmd.name}" memiliki type tidak valid.`,
+    );
   }
   const effectiveType = cmd.type === undefined ? 1 : cmd.type;
   if (effectiveType === 1 || effectiveType === 4) {
     if (typeof cmd.description !== "string" || !cmd.description.trim()) {
-      throw new Error(`[DEPLOY] Command "${cmd.name}" tidak memiliki description valid.`);
+      throw new Error(
+        `[DEPLOY] Command "${cmd.name}" tidak memiliki description valid.`,
+      );
     }
-  } else if (cmd.description !== undefined && typeof cmd.description !== "string") {
-    throw new Error(`[DEPLOY] Command "${cmd.name}" memiliki description non-string.`);
+  } else if (
+    cmd.description !== undefined &&
+    typeof cmd.description !== "string"
+  ) {
+    throw new Error(
+      `[DEPLOY] Command "${cmd.name}" memiliki description non-string.`,
+    );
   }
 
   const sanitized = {
@@ -316,10 +360,15 @@ function sanitizeCommandForBackup(cmd, index = 0) {
 
   if (cmd.options !== undefined) {
     if (!Array.isArray(cmd.options)) {
-      throw new Error(`[DEPLOY] options pada command "${cmd.name}" wajib berupa array.`);
+      throw new Error(
+        `[DEPLOY] options pada command "${cmd.name}" wajib berupa array.`,
+      );
     }
     sanitized.options = cmd.options.map((opt, optIdx) =>
-      sanitizeCommandOptionForBackup(opt, `commands["${cmd.name}"].options[${optIdx}]`),
+      sanitizeCommandOptionForBackup(
+        opt,
+        `commands["${cmd.name}"].options[${optIdx}]`,
+      ),
     );
   }
 
@@ -338,7 +387,9 @@ function sanitizeCommandForBackup(cmd, index = 0) {
   for (const boolField of ["default_permission", "nsfw"]) {
     if (cmd[boolField] !== undefined) {
       if (typeof cmd[boolField] !== "boolean") {
-        throw new Error(`[DEPLOY] ${boolField} pada command "${cmd.name}" harus boolean.`);
+        throw new Error(
+          `[DEPLOY] ${boolField} pada command "${cmd.name}" harus boolean.`,
+        );
       }
       sanitized[boolField] = cmd[boolField];
     }
@@ -346,7 +397,9 @@ function sanitizeCommandForBackup(cmd, index = 0) {
 
   if (cmd.dm_permission !== undefined) {
     if (cmd.dm_permission !== null && typeof cmd.dm_permission !== "boolean") {
-      throw new Error(`[DEPLOY] dm_permission pada command "${cmd.name}" harus boolean atau null.`);
+      throw new Error(
+        `[DEPLOY] dm_permission pada command "${cmd.name}" harus boolean atau null.`,
+      );
     }
     sanitized.dm_permission = cmd.dm_permission;
   }
@@ -355,7 +408,8 @@ function sanitizeCommandForBackup(cmd, index = 0) {
     cmd.integration_types,
     `commands["${cmd.name}"].integration_types`,
   );
-  if (integrationTypes !== undefined) sanitized.integration_types = integrationTypes;
+  if (integrationTypes !== undefined)
+    sanitized.integration_types = integrationTypes;
 
   const contexts = validateIntegerArray(
     cmd.contexts,
@@ -365,7 +419,9 @@ function sanitizeCommandForBackup(cmd, index = 0) {
 
   if (cmd.handler !== undefined) {
     if (!Number.isInteger(cmd.handler)) {
-      throw new Error(`[DEPLOY] handler pada command "${cmd.name}" harus integer.`);
+      throw new Error(
+        `[DEPLOY] handler pada command "${cmd.name}" harus integer.`,
+      );
     }
     sanitized.handler = cmd.handler;
   }
@@ -395,21 +451,33 @@ function validateBackupBaseFields(
   payload,
   { expectedClientId, expectedGuildId } = {},
 ) {
-  const validExpectedClientId = assertValidDiscordId(expectedClientId, "expectedClientId");
-  const validExpectedGuildId = assertValidDiscordId(expectedGuildId, "expectedGuildId");
+  const validExpectedClientId = assertValidDiscordId(
+    expectedClientId,
+    "expectedClientId",
+  );
+  const validExpectedGuildId = assertValidDiscordId(
+    expectedGuildId,
+    "expectedGuildId",
+  );
 
   if (!isPlainObject(payload)) {
     throw new Error("[DEPLOY] Payload snapshot backup bukan objek JSON valid.");
   }
 
-  const payloadClientId = assertValidDiscordId(payload.clientId, "payload.clientId");
+  const payloadClientId = assertValidDiscordId(
+    payload.clientId,
+    "payload.clientId",
+  );
   if (payloadClientId !== validExpectedClientId) {
     throw new Error(
       `[DEPLOY] Identitas aplikasi snapshot backup (${payloadClientId}) tidak cocok dengan CLIENT_ID aktif (${validExpectedClientId}).`,
     );
   }
 
-  const payloadGuildId = assertValidDiscordId(payload.guildId, "payload.guildId");
+  const payloadGuildId = assertValidDiscordId(
+    payload.guildId,
+    "payload.guildId",
+  );
   if (payloadGuildId !== validExpectedGuildId) {
     throw new Error(
       `[DEPLOY] Identitas guild snapshot backup (${payloadGuildId}) tidak cocok dengan GUILD_ID aktif (${validExpectedGuildId}).`,
@@ -425,7 +493,9 @@ function validateBackupBaseFields(
   }
 
   if (!Array.isArray(payload.commands)) {
-    throw new Error("[DEPLOY] Field commands pada snapshot backup wajib berupa array.");
+    throw new Error(
+      "[DEPLOY] Field commands pada snapshot backup wajib berupa array.",
+    );
   }
 
   const commands = payload.commands.map((cmd, idx) =>
@@ -453,14 +523,14 @@ function validateStagingCommandBackupPayload(
     );
   }
 
-  const {
-    validExpectedClientId,
-    validExpectedGuildId,
-    savedAt,
-    commands,
-  } = validateBackupBaseFields(payload, { expectedClientId, expectedGuildId });
+  const { validExpectedClientId, validExpectedGuildId, savedAt, commands } =
+    validateBackupBaseFields(payload, { expectedClientId, expectedGuildId });
 
-  if (!Number.isInteger(payload.count) || payload.count < 0 || payload.count !== commands.length) {
+  if (
+    !Number.isInteger(payload.count) ||
+    payload.count < 0 ||
+    payload.count !== commands.length
+  ) {
     throw new Error(
       `[DEPLOY] Snapshot backup v2 wajib memiliki count valid yang cocok dengan jumlah commands (${payload.count} vs ${commands.length}).`,
     );
@@ -502,7 +572,9 @@ function validateLegacyStagingCommandBackupPayload(
   { expectedClientId, expectedGuildId } = {},
 ) {
   if (!isPlainObject(payload)) {
-    throw new Error("[DEPLOY] Payload snapshot backup legacy bukan objek JSON valid.");
+    throw new Error(
+      "[DEPLOY] Payload snapshot backup legacy bukan objek JSON valid.",
+    );
   }
   if (payload.version !== undefined && payload.version !== 1) {
     throw new Error(
@@ -510,16 +582,14 @@ function validateLegacyStagingCommandBackupPayload(
     );
   }
 
-  const {
-    validExpectedClientId,
-    validExpectedGuildId,
-    savedAt,
-    commands,
-  } = validateBackupBaseFields(payload, { expectedClientId, expectedGuildId });
+  const { validExpectedClientId, validExpectedGuildId, savedAt, commands } =
+    validateBackupBaseFields(payload, { expectedClientId, expectedGuildId });
 
   if (
     payload.count !== undefined &&
-    (!Number.isInteger(payload.count) || payload.count < 0 || payload.count !== commands.length)
+    (!Number.isInteger(payload.count) ||
+      payload.count < 0 ||
+      payload.count !== commands.length)
   ) {
     throw new Error(
       `[DEPLOY] Jumlah count snapshot legacy (${payload.count}) tidak cocok dengan panjang commands (${commands.length}).`,
@@ -535,8 +605,13 @@ function validateLegacyStagingCommandBackupPayload(
       count: commands.length,
       commands,
     });
-    if (typeof payload.checksum !== "string" || payload.checksum !== legacyChecksum) {
-      throw new Error("[DEPLOY] Checksum pada snapshot backup legacy tidak cocok.");
+    if (
+      typeof payload.checksum !== "string" ||
+      payload.checksum !== legacyChecksum
+    ) {
+      throw new Error(
+        "[DEPLOY] Checksum pada snapshot backup legacy tidak cocok.",
+      );
     }
   }
 
@@ -592,7 +667,11 @@ function inspectExistingBackupFile(
   validGuildId,
   { cacheDir = CACHE_DIR, allowLegacy = false } = {},
 ) {
-  const backupFile = getStagingBackupFile(validClientId, validGuildId, cacheDir);
+  const backupFile = getStagingBackupFile(
+    validClientId,
+    validGuildId,
+    cacheDir,
+  );
   if (fs.existsSync(backupFile)) {
     const validated = readAndValidateBackupFile(
       backupFile,
@@ -665,11 +744,19 @@ function validateStagingStatePayload(
   payload,
   { expectedClientId, expectedGuildId } = {},
 ) {
-  const validExpectedClientId = assertValidDiscordId(expectedClientId, "expectedClientId");
-  const validExpectedGuildId = assertValidDiscordId(expectedGuildId, "expectedGuildId");
+  const validExpectedClientId = assertValidDiscordId(
+    expectedClientId,
+    "expectedClientId",
+  );
+  const validExpectedGuildId = assertValidDiscordId(
+    expectedGuildId,
+    "expectedGuildId",
+  );
 
   if (!isPlainObject(payload)) {
-    throw new Error("[DEPLOY] Payload penanda status staging bukan objek JSON valid.");
+    throw new Error(
+      "[DEPLOY] Payload penanda status staging bukan objek JSON valid.",
+    );
   }
   if (payload.version !== STAGING_STATE_VERSION) {
     throw new Error(
@@ -677,22 +764,33 @@ function validateStagingStatePayload(
     );
   }
 
-  const payloadClientId = assertValidDiscordId(payload.clientId, "payload.clientId");
+  const payloadClientId = assertValidDiscordId(
+    payload.clientId,
+    "payload.clientId",
+  );
   if (payloadClientId !== validExpectedClientId) {
     throw new Error(
       `[DEPLOY] Identitas aplikasi penanda status staging (${payloadClientId}) tidak cocok dengan CLIENT_ID aktif (${validExpectedClientId}).`,
     );
   }
 
-  const payloadGuildId = assertValidDiscordId(payload.guildId, "payload.guildId");
+  const payloadGuildId = assertValidDiscordId(
+    payload.guildId,
+    "payload.guildId",
+  );
   if (payloadGuildId !== validExpectedGuildId) {
     throw new Error(
       `[DEPLOY] Identitas guild penanda status staging (${payloadGuildId}) tidak cocok dengan GUILD_ID aktif (${validExpectedGuildId}).`,
     );
   }
 
-  if (typeof payload.stage !== "string" || !STAGING_STATE_STAGES.has(payload.stage)) {
-    throw new Error(`[DEPLOY] Tahap status staging tidak valid (${payload.stage}).`);
+  if (
+    typeof payload.stage !== "string" ||
+    !STAGING_STATE_STAGES.has(payload.stage)
+  ) {
+    throw new Error(
+      `[DEPLOY] Tahap status staging tidak valid (${payload.stage}).`,
+    );
   }
 
   for (const tsField of ["startedAt", "updatedAt"]) {
@@ -701,12 +799,20 @@ function validateStagingStatePayload(
       !payload[tsField].trim() ||
       Number.isNaN(Date.parse(payload[tsField]))
     ) {
-      throw new Error(`[DEPLOY] Field ${tsField} pada penanda status staging tidak valid.`);
+      throw new Error(
+        `[DEPLOY] Field ${tsField} pada penanda status staging tidak valid.`,
+      );
     }
   }
 
-  if (payload.backupFile !== null && payload.backupFile !== undefined && typeof payload.backupFile !== "string") {
-    throw new Error("[DEPLOY] Field backupFile pada penanda status staging harus string atau null.");
+  if (
+    payload.backupFile !== null &&
+    payload.backupFile !== undefined &&
+    typeof payload.backupFile !== "string"
+  ) {
+    throw new Error(
+      "[DEPLOY] Field backupFile pada penanda status staging harus string atau null.",
+    );
   }
 
   const expectedChecksum = computeStagingStateChecksum({
@@ -726,7 +832,9 @@ function validateStagingStatePayload(
     !/^[a-f0-9]{64}$/i.test(payload.checksum) ||
     payload.checksum !== expectedChecksum
   ) {
-    throw new Error("[DEPLOY] Checksum penanda status staging tidak valid atau metadata berubah.");
+    throw new Error(
+      "[DEPLOY] Checksum penanda status staging tidak valid atau metadata berubah.",
+    );
   }
 
   return {
@@ -809,16 +917,16 @@ function writeStagingState(
   const stateFile = getStagingStateFile(validClientId, validGuildId, cacheDir);
 
   let existingState = null;
-  const inspected = inspectStagingStateFile(validClientId, validGuildId, { cacheDir });
+  const inspected = inspectStagingStateFile(validClientId, validGuildId, {
+    cacheDir,
+  });
   if (inspected.status === "ok") {
     existingState = inspected.state;
   }
 
   const now = new Date().toISOString();
   const resolvedBackupFile =
-    backupFile !== undefined
-      ? backupFile
-      : existingState?.backupFile ?? null;
+    backupFile !== undefined ? backupFile : (existingState?.backupFile ?? null);
   const resolvedBackupIsLegacy =
     backupIsLegacy !== undefined
       ? Boolean(backupIsLegacy)
@@ -885,19 +993,42 @@ function findPendingStagingArtifactsForClient(clientId, cacheDir = CACHE_DIR) {
     entries = fs.readdirSync(cacheDir);
   } catch (err) {
     if (err?.code === "ENOENT") return [];
-    return [{ type: "cache_dir_unreadable", guildId: null, filePath: cacheDir, error: err }];
+    return [
+      {
+        type: "cache_dir_unreadable",
+        guildId: null,
+        filePath: cacheDir,
+        error: err,
+      },
+    ];
   }
 
   const statePrefix = `staging-guild-state-${validClientId}-`;
   const backupPrefix = `staging-guild-commands-backup-${validClientId}-`;
   const findings = [];
   for (const name of entries) {
-    if (name.startsWith(statePrefix) && name.endsWith(".json") && !name.includes(".tmp-")) {
+    if (
+      name.startsWith(statePrefix) &&
+      name.endsWith(".json") &&
+      !name.includes(".tmp-")
+    ) {
       const guildId = name.slice(statePrefix.length, -".json".length);
-      findings.push({ type: "staging_state", guildId, filePath: path.join(cacheDir, name) });
-    } else if (name.startsWith(backupPrefix) && name.endsWith(".json") && !name.includes(".tmp-")) {
+      findings.push({
+        type: "staging_state",
+        guildId,
+        filePath: path.join(cacheDir, name),
+      });
+    } else if (
+      name.startsWith(backupPrefix) &&
+      name.endsWith(".json") &&
+      !name.includes(".tmp-")
+    ) {
       const guildId = name.slice(backupPrefix.length, -".json".length);
-      findings.push({ type: "staging_backup", guildId, filePath: path.join(cacheDir, name) });
+      findings.push({
+        type: "staging_backup",
+        guildId,
+        filePath: path.join(cacheDir, name),
+      });
     }
   }
   return findings;
@@ -914,10 +1045,14 @@ async function backupGuildCommandsBeforeStaging(
   const cacheDir = options.cacheDir || CACHE_DIR;
   const allowLegacy = options.allowLegacy === true;
 
-  const existingSnapshot = inspectExistingBackupFile(validClientId, validGuildId, {
-    cacheDir,
-    allowLegacy,
-  });
+  const existingSnapshot = inspectExistingBackupFile(
+    validClientId,
+    validGuildId,
+    {
+      cacheDir,
+      allowLegacy,
+    },
+  );
   if (existingSnapshot.found) {
     return {
       backedUp: false,
@@ -929,7 +1064,9 @@ async function backupGuildCommandsBeforeStaging(
   }
 
   if (!rest || typeof rest.get !== "function") {
-    throw new Error("[DEPLOY] REST client tidak valid untuk membaca guild commands.");
+    throw new Error(
+      "[DEPLOY] REST client tidak valid untuk membaca guild commands.",
+    );
   }
 
   const existing = await rest.get(
@@ -963,7 +1100,11 @@ async function backupGuildCommandsBeforeStaging(
     commands,
   };
 
-  const backupFile = getStagingBackupFile(validClientId, validGuildId, cacheDir);
+  const backupFile = getStagingBackupFile(
+    validClientId,
+    validGuildId,
+    cacheDir,
+  );
   try {
     atomicWriteJsonFile(backupFile, payload, (persisted) =>
       validateStagingCommandBackupPayload(persisted, {
@@ -995,7 +1136,9 @@ async function restoreOrClearGuildCommands(
   const validClientId = assertValidDiscordId(clientId, "clientId");
   const validGuildId = assertValidDiscordId(guildId, "guildId");
   if (!rest || typeof rest.put !== "function") {
-    throw new Error("[DEPLOY] REST client tidak valid untuk memulihkan guild commands.");
+    throw new Error(
+      "[DEPLOY] REST client tidak valid untuk memulihkan guild commands.",
+    );
   }
 
   const cacheDir = options.cacheDir || CACHE_DIR;
@@ -1005,14 +1148,17 @@ async function restoreOrClearGuildCommands(
   const deferArtifactCleanup = options.deferArtifactCleanup === true;
 
   const cacheInspection = inspectDeployCache(cacheDir);
-  const deployCache = cacheInspection.status === "ok" ? cacheInspection.data : null;
+  const deployCache =
+    cacheInspection.status === "ok" ? cacheInspection.data : null;
   const cacheWasStaging = Boolean(
     deployCache &&
-      (deployCache.clientId === undefined || deployCache.clientId === validClientId) &&
-      (deployCache.guildId === undefined || deployCache.guildId === validGuildId) &&
-      (deployCache.stagingActive === true ||
-        (typeof deployCache.scope === "string" &&
-          deployCache.scope.startsWith("staging-guild:"))),
+    (deployCache.clientId === undefined ||
+      deployCache.clientId === validClientId) &&
+    (deployCache.guildId === undefined ||
+      deployCache.guildId === validGuildId) &&
+    (deployCache.stagingActive === true ||
+      (typeof deployCache.scope === "string" &&
+        deployCache.scope.startsWith("staging-guild:"))),
   );
   const stateInspection = inspectStagingStateFile(validClientId, validGuildId, {
     cacheDir,
@@ -1025,9 +1171,12 @@ async function restoreOrClearGuildCommands(
 
   if (snapshot.found) {
     try {
-      await rest.put(Routes.applicationGuildCommands(validClientId, validGuildId), {
-        body: snapshot.validated.commands,
-      });
+      await rest.put(
+        Routes.applicationGuildCommands(validClientId, validGuildId),
+        {
+          body: snapshot.validated.commands,
+        },
+      );
     } catch (putErr) {
       if (stateInspection.found) {
         try {
@@ -1075,12 +1224,15 @@ async function restoreOrClearGuildCommands(
     cacheInspection.status === "missing" ||
     (cacheInspection.status === "ok" &&
       deployCache.stagingActive !== true &&
-      (deployCache.clientId === undefined || deployCache.clientId === validClientId) &&
-      (deployCache.guildId === undefined || deployCache.guildId === validGuildId));
+      (deployCache.clientId === undefined ||
+        deployCache.clientId === validClientId) &&
+      (deployCache.guildId === undefined ||
+        deployCache.guildId === validGuildId));
 
   if (isRollbackContext || !allowEmptyClear || !cacheHealthyForEmptyClear) {
     const diagnosticReason =
-      cacheInspection.status === "corrupt" || cacheInspection.status === "io_error"
+      cacheInspection.status === "corrupt" ||
+      cacheInspection.status === "io_error"
         ? "deploy cache rusak atau tidak terbaca sehingga asal status guild tidak terverifikasi"
         : stateInspection.status === "invalid"
           ? "penanda status staging rusak/tidak cocok dan snapshot backup hilang"
@@ -1209,7 +1361,9 @@ class CommandHandler {
     const commandNames = new Set();
     const pendingAliases = [];
     const excludedFromSlash = [];
-    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    const {
+      isPrologueStagingMode,
+    } = require("../config/prologueStagingIsolation");
     const stagingMode = isPrologueStagingMode(this.env);
 
     try {
@@ -1461,11 +1615,15 @@ class CommandHandler {
       return false;
     }
 
-    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    const {
+      isPrologueStagingMode,
+    } = require("../config/prologueStagingIsolation");
     const stagingMode = isPrologueStagingMode(runtimeEnv);
     const forceGuildOnly = stagingMode || Boolean(runtimeEnv.DEPLOY_GUILD_ONLY);
 
-    const rawGuildId = runtimeEnv.GUILD_ID ? String(runtimeEnv.GUILD_ID).trim() : "";
+    const rawGuildId = runtimeEnv.GUILD_ID
+      ? String(runtimeEnv.GUILD_ID).trim()
+      : "";
     const guildId = SNOWFLAKE_REGEX.test(rawGuildId) ? rawGuildId : null;
 
     if (forceGuildOnly && !guildId) {
@@ -1500,65 +1658,73 @@ class CommandHandler {
     const cacheInspection = inspectDeployCache(cacheDir);
     const cache = cacheInspection.status === "ok" ? cacheInspection.data : {};
     const cacheCorruptOrUnreadable =
-      cacheInspection.status === "corrupt" || cacheInspection.status === "io_error";
+      cacheInspection.status === "corrupt" ||
+      cacheInspection.status === "io_error";
 
     const validClientForArtifacts = SNOWFLAKE_REGEX.test(String(clientId))
       ? String(clientId)
       : null;
     const stateInspection =
       validClientForArtifacts && guildId
-        ? inspectStagingStateFile(validClientForArtifacts, guildId, { cacheDir })
+        ? inspectStagingStateFile(validClientForArtifacts, guildId, {
+            cacheDir,
+          })
         : { found: false, status: "missing", state: null, error: null };
     const hasStagingStateArtifact = Boolean(stateInspection.found);
     const hasBackupArtifact =
       validClientForArtifacts && guildId
-        ? fs.existsSync(getStagingBackupFile(validClientForArtifacts, guildId, cacheDir)) ||
-          fs.existsSync(getLegacyStagingBackupFile(guildId, cacheDir))
+        ? fs.existsSync(
+            getStagingBackupFile(validClientForArtifacts, guildId, cacheDir),
+          ) || fs.existsSync(getLegacyStagingBackupFile(guildId, cacheDir))
         : false;
     const pendingArtifactsForClient =
       !deployToGuildOnly && validClientForArtifacts
-        ? findPendingStagingArtifactsForClient(validClientForArtifacts, cacheDir)
+        ? findPendingStagingArtifactsForClient(
+            validClientForArtifacts,
+            cacheDir,
+          )
         : [];
 
     const cacheWasStaging = Boolean(
       cacheInspection.status === "ok" &&
-        (cache.clientId === undefined || cache.clientId === clientId) &&
-        (!guildId || cache.guildId === undefined || cache.guildId === guildId) &&
-        (Boolean(cache.stagingActive) ||
-          (typeof cache.scope === "string" &&
-            cache.scope.startsWith("staging-guild:"))),
+      (cache.clientId === undefined || cache.clientId === clientId) &&
+      (!guildId || cache.guildId === undefined || cache.guildId === guildId) &&
+      (Boolean(cache.stagingActive) ||
+        (typeof cache.scope === "string" &&
+          cache.scope.startsWith("staging-guild:"))),
     );
     const cacheWasDevGuild = Boolean(
       guildId &&
-        cacheInspection.status === "ok" &&
-        cache.clientId === clientId &&
-        cache.guildId === guildId &&
-        cache.stagingActive !== true &&
-        typeof cache.scope === "string" &&
-        (cache.scope === `guild:${guildId}` || cache.scope === `guild-only:${guildId}`),
+      cacheInspection.status === "ok" &&
+      cache.clientId === clientId &&
+      cache.guildId === guildId &&
+      cache.stagingActive !== true &&
+      typeof cache.scope === "string" &&
+      (cache.scope === `guild:${guildId}` ||
+        cache.scope === `guild-only:${guildId}`),
     );
     const isRollbackMode = Boolean(
       !deployToGuildOnly &&
-        (options?.rollbackStaging === true ||
-          cacheWasStaging ||
-          hasStagingStateArtifact ||
-          hasBackupArtifact ||
-          pendingArtifactsForClient.length > 0),
+      (options?.rollbackStaging === true ||
+        cacheWasStaging ||
+        hasStagingStateArtifact ||
+        hasBackupArtifact ||
+        pendingArtifactsForClient.length > 0),
     );
     const stagingHasUnsettledState = Boolean(
       stagingMode &&
-        (stateInspection.status === "invalid" ||
-          (stateInspection.status === "ok" &&
-            stateInspection.state.stage !== "active") ||
-          !hasStagingStateArtifact ||
-          !hasBackupArtifact),
+      (stateInspection.status === "invalid" ||
+        (stateInspection.status === "ok" &&
+          stateInspection.state.stage !== "active") ||
+        !hasStagingStateArtifact ||
+        !hasBackupArtifact),
     );
     const mustBypassSignatureSkip = Boolean(
       force ||
-        cacheCorruptOrUnreadable ||
-        isRollbackMode ||
-        (!deployToGuildOnly && cacheWasDevGuild) ||
-        stagingHasUnsettledState,
+      cacheCorruptOrUnreadable ||
+      isRollbackMode ||
+      (!deployToGuildOnly && cacheWasDevGuild) ||
+      stagingHasUnsettledState,
     );
 
     if (!mustBypassSignatureSkip && cache.signature === signature) {
@@ -1735,10 +1901,14 @@ class CommandHandler {
             );
           }
           // Pre-flight fail-closed sebelum mengirim PUT global maupun PUT guild
-          const preflightSnapshot = inspectExistingBackupFile(clientId, guildId, {
-            cacheDir,
-            allowLegacy,
-          });
+          const preflightSnapshot = inspectExistingBackupFile(
+            clientId,
+            guildId,
+            {
+              cacheDir,
+              allowLegacy,
+            },
+          );
           if (!preflightSnapshot.found) {
             throw new Error(
               `[DEPLOY] Rollback staging dibatalkan: snapshot backup guild ${guildId} tidak ditemukan (keadaan historis guild command tidak dapat direkonstruksi otomatis; pemulihan manual diperlukan); tidak ada PUT yang dikirim.`,

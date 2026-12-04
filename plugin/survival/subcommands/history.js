@@ -3,13 +3,12 @@
 /**
  * @module history
  * @description Subcommand /survival history - Log aktivitas dan riwayat transaksi pemain.
- * 
+ *
  * Fitur Utama:
  * - Transaction history pagination
  * - Activity log filtering by type
  * - Timestamp formatting
  */
-
 
 // ============================================================================
 // CONSTANTS
@@ -42,10 +41,7 @@ module.exports = {
     try {
       let logs = [];
       if (mongoManager.isReady) {
-        logs = await mongoManager.getCommandAuditLogs(
-          { userId: user.id },
-          10,
-        );
+        logs = await mongoManager.getCommandAuditLogs({ userId: user.id }, 10);
       }
 
       if (!logs || logs.length === 0) {

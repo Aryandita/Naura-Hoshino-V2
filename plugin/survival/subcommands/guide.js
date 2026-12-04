@@ -3,7 +3,7 @@
 /**
  * @module guide
  * @description Subcommand /survival guide - Panduan interaktif Naura Wilds dengan select menu navigasi bab.
- * 
+ *
  * Fitur Utama:
  * - 5 bab panduan lengkap (Intro, Gathering, Economy, Combat, Lifestyle)
  * - Select menu dropdown untuk navigasi antar bab
@@ -11,12 +11,11 @@
  * - UI Components V2 dengan accent color moss
  */
 
-const {
-  ActionRowBuilder,
-  StringSelectMenuBuilder,
-} = require("discord.js");
+const { ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
 
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 
@@ -68,7 +67,8 @@ const CHAPTERS = {
   economy: {
     label: "Sistem Moneter & Dompet",
     emoji: ui.parseEmoji(ui.getEmoji("rpg_moneybag")),
-    description: "3 mata uang survival (SC, PD, VB), kurs dinamis, & Undian Astral",
+    description:
+      "3 mata uang survival (SC, PD, VB), kurs dinamis, & Undian Astral",
     content: [
       `### ${ui.getEmoji("rpg_moneybag")} Bab 3: Tiga Mata Uang Ekonomi Survival & Kurs Bank`,
       "",
@@ -161,7 +161,8 @@ module.exports = {
       iconURL: user.displayAvatarURL(),
       description: CHAPTERS.intro.content,
       buttonsRow: row,
-      footerText: "Pilih menu dropdown di atas untuk membaca bab panduan lainnya.",
+      footerText:
+        "Pilih menu dropdown di atas untuk membaca bab panduan lainnya.",
     });
 
     const reply = await interaction.editReply(payload);
@@ -184,7 +185,8 @@ module.exports = {
           iconURL: user.displayAvatarURL(),
           description: chapter.content,
           buttonsRow: row,
-          footerText: "Pilih menu dropdown di atas untuk membaca bab panduan lainnya.",
+          footerText:
+            "Pilih menu dropdown di atas untuk membaca bab panduan lainnya.",
         });
 
         await i.update(updatedPayload);

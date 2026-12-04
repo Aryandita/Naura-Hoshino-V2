@@ -112,4 +112,3 @@ test("AIMemory - getUserPersona and setUserPersona", async () => {
     redisManager.setCache = originalSetCache;
   }
 });
-

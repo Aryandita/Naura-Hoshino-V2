@@ -16,7 +16,10 @@ test("dashboard utama mengikuti shell Bot Console PRD v2.5 tanpa statistik conto
     /Koneksi Supabase & Redis stabil|Node Lavalink v4 siap|Music 24%/,
   );
   assert.match(html, /\/src\/css\/bot-console\.css/);
-  assert.match(html, /<script type="module" src="\/src\/js\/pages\/index\.js"><\/script>/);
+  assert.match(
+    html,
+    /<script type="module" src="\/src\/js\/pages\/index\.js"><\/script>/,
+  );
   assert.match(html, /id="themeDarkLightToggle"/);
   assert.match(html, /href="\/lounge"/);
   assert.match(html, /href="\/soundboard"/);
@@ -109,26 +112,39 @@ test("pencarian Beranda mengikuti akses menu dan mempertahankan guild tujuan", a
   const links = [
     makeLink("/music", "Musik & Radio", "lagu audio", "Studio"),
     makeLink("/tickets", "Tiket Saya", "bantuan", "Akun"),
-    makeLink("/moderation/tickets?guildId=123456789012345678", "Tiket Server", "modmail", "Kelola Server", true),
+    makeLink(
+      "/moderation/tickets?guildId=123456789012345678",
+      "Tiket Server",
+      "modmail",
+      "Kelola Server",
+      true,
+    ),
     makeLink("/admin", "Panel Owner", "admin", "Owner", true),
   ];
   function makeLink(path, textContent, search, category, hidden = false) {
     const role = { hidden };
     return {
-      href: origin + path, textContent, dataset: { search }, style: { display: "" }, role,
+      href: origin + path,
+      textContent,
+      dataset: { search },
+      style: { display: "" },
+      role,
       closest(selector) {
         if (selector === "[data-dashboard-role]") return role;
         return { querySelector: () => ({ textContent: category }) };
       },
     };
   }
-  const find = (query) => findDashboardPages(links, query, origin).map(({ href }) => href);
+  const find = (query) =>
+    findDashboardPages(links, query, origin).map(({ href }) => href);
   assert.deepEqual(find("LáGu"), ["/music"]);
   assert.deepEqual(find("tiket"), ["/tickets"]);
   assert.deepEqual(find("admin"), []);
   assert.deepEqual(find("  "), []);
   links[2].role.hidden = false;
-  assert.deepEqual(find("modmail"), ["/moderation/tickets?guildId=123456789012345678"]);
+  assert.deepEqual(find("modmail"), [
+    "/moderation/tickets?guildId=123456789012345678",
+  ]);
   assert.deepEqual(find("tiket saya"), ["/tickets"]);
   links[2].style.display = "none";
   assert.deepEqual(find("modmail"), []);

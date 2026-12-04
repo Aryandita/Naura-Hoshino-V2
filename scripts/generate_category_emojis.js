@@ -96,7 +96,14 @@ const CATEGORY_EMOJIS = [
       const r = 22;
       const pulse = opt.pulse || 0;
 
-      const grad = ctx.createRadialGradient(ox - 5, oy - 5, 2, ox, oy, r + pulse);
+      const grad = ctx.createRadialGradient(
+        ox - 5,
+        oy - 5,
+        2,
+        ox,
+        oy,
+        r + pulse,
+      );
       grad.addColorStop(0, "#FFFFFF");
       grad.addColorStop(0.3, PALETTE.cyan);
       grad.addColorStop(0.7, "#3B82F6");
@@ -162,7 +169,7 @@ const CATEGORY_EMOJIS = [
 
       // Concentric antenna pulse waves
       if (opt.isGif) {
-        const waveR = 8 + (t * 16);
+        const waveR = 8 + t * 16;
         const waveAlpha = Math.max(0, 1 - t);
         ctx.strokeStyle = `rgba(0, 255, 255, ${waveAlpha})`;
         ctx.lineWidth = 1.5;
@@ -196,12 +203,15 @@ const CATEGORY_EMOJIS = [
       ctx.stroke();
 
       // Sweeping scan line
-      const sweepAngle = opt.isGif ? (t * Math.PI * 2) : (Math.PI * 0.25);
+      const sweepAngle = opt.isGif ? t * Math.PI * 2 : Math.PI * 0.25;
       ctx.strokeStyle = PALETTE.emerald;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(rx, ry);
-      ctx.lineTo(rx + Math.cos(sweepAngle) * (r - 3), ry + Math.sin(sweepAngle) * (r - 3));
+      ctx.lineTo(
+        rx + Math.cos(sweepAngle) * (r - 3),
+        ry + Math.sin(sweepAngle) * (r - 3),
+      );
       ctx.stroke();
 
       // Ping blip
@@ -306,16 +316,16 @@ const CATEGORY_EMOJIS = [
       // Gold pins around perimeter
       ctx.fillStyle = PALETTE.gold;
       for (let i = -14; i <= 14; i += 7) {
-        ctx.fillRect(cx + i - 1.5, cy - (size / 2) - 4, 3, 4); // top
-        ctx.fillRect(cx + i - 1.5, cy + (size / 2), 3, 4); // bottom
-        ctx.fillRect(cx - (size / 2) - 4, cy + i - 1.5, 4, 3); // left
-        ctx.fillRect(cx + (size / 2), cy + i - 1.5, 4, 3); // right
+        ctx.fillRect(cx + i - 1.5, cy - size / 2 - 4, 3, 4); // top
+        ctx.fillRect(cx + i - 1.5, cy + size / 2, 3, 4); // bottom
+        ctx.fillRect(cx - size / 2 - 4, cy + i - 1.5, 4, 3); // left
+        ctx.fillRect(cx + size / 2, cy + i - 1.5, 4, 3); // right
       }
 
       // Silicon substrate
       ctx.fillStyle = PALETTE.slate;
       ctx.beginPath();
-      ctx.roundRect(cx - (size / 2), cy - (size / 2), size, size, 4);
+      ctx.roundRect(cx - size / 2, cy - size / 2, size, size, 4);
       ctx.fill();
       ctx.strokeStyle = PALETTE.cyan;
       ctx.lineWidth = 1.5;
@@ -538,7 +548,7 @@ const CATEGORY_EMOJIS = [
       ctx.fill();
 
       // Steam curls
-      const steamY = opt.isGif ? (t * 8) : 4;
+      const steamY = opt.isGif ? t * 8 : 4;
       ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -549,7 +559,7 @@ const CATEGORY_EMOJIS = [
       ctx.stroke();
 
       // Golden coin hovering
-      const coinRot = opt.isGif ? (t * Math.PI * 2) : 0;
+      const coinRot = opt.isGif ? t * Math.PI * 2 : 0;
       ctx.translate(cx + 6, cy - 28);
       ctx.rotate(coinRot);
       ctx.fillStyle = PALETTE.gold;
@@ -585,16 +595,48 @@ const CATEGORY_EMOJIS = [
 
       // Orbiting neural star sparkles
       const sparkles = [
-        { angle: t * Math.PI * 2, rx: 32, ry: 16, cx: 40, cy: 76, color: PALETTE.cyan, size: 7 },
-        { angle: (t * Math.PI * 2) + Math.PI, rx: 28, ry: 14, cx: 88, cy: 76, color: PALETTE.gold, size: 6.5 },
-        { angle: (t * Math.PI * 2) + (Math.PI * 0.5), rx: 36, ry: 18, cx: 64, cy: 40, color: PALETTE.purple, size: 8 },
-        { angle: (t * Math.PI * 2) + (Math.PI * 1.5), rx: 24, ry: 12, cx: 64, cy: 92, color: PALETTE.magenta, size: 6 },
+        {
+          angle: t * Math.PI * 2,
+          rx: 32,
+          ry: 16,
+          cx: 40,
+          cy: 76,
+          color: PALETTE.cyan,
+          size: 7,
+        },
+        {
+          angle: t * Math.PI * 2 + Math.PI,
+          rx: 28,
+          ry: 14,
+          cx: 88,
+          cy: 76,
+          color: PALETTE.gold,
+          size: 6.5,
+        },
+        {
+          angle: t * Math.PI * 2 + Math.PI * 0.5,
+          rx: 36,
+          ry: 18,
+          cx: 64,
+          cy: 40,
+          color: PALETTE.purple,
+          size: 8,
+        },
+        {
+          angle: t * Math.PI * 2 + Math.PI * 1.5,
+          rx: 24,
+          ry: 12,
+          cx: 64,
+          cy: 92,
+          color: PALETTE.magenta,
+          size: 6,
+        },
       ];
 
       ctx.save();
       sparkles.forEach((s) => {
-        const x = s.cx + (Math.cos(s.angle) * s.rx);
-        const y = s.cy + (Math.sin(s.angle) * s.ry);
+        const x = s.cx + Math.cos(s.angle) * s.rx;
+        const y = s.cy + Math.sin(s.angle) * s.ry;
         drawSparkle(ctx, x, y, s.size, s.color, s.angle);
       });
       ctx.restore();
@@ -618,9 +660,19 @@ const CATEGORY_EMOJIS = [
 
       // Neural nodes
       const layers = [
-        [{ x: nx - 12, y: ny - 14 }, { x: nx - 12, y: ny + 14 }], // Input
-        [{ x: nx, y: ny - 18 }, { x: nx, y: ny }, { x: nx, y: ny + 18 }], // Hidden
-        [{ x: nx + 12, y: ny - 10 }, { x: nx + 12, y: ny + 10 }], // Output
+        [
+          { x: nx - 12, y: ny - 14 },
+          { x: nx - 12, y: ny + 14 },
+        ], // Input
+        [
+          { x: nx, y: ny - 18 },
+          { x: nx, y: ny },
+          { x: nx, y: ny + 18 },
+        ], // Hidden
+        [
+          { x: nx + 12, y: ny - 10 },
+          { x: nx + 12, y: ny + 10 },
+        ], // Output
       ];
 
       // Draw connections
@@ -645,7 +697,8 @@ const CATEGORY_EMOJIS = [
 
       // Draw node dots
       layers.forEach((layer, li) => {
-        const col = li === 0 ? PALETTE.cyan : li === 1 ? PALETTE.purple : PALETTE.gold;
+        const col =
+          li === 0 ? PALETTE.cyan : li === 1 ? PALETTE.purple : PALETTE.gold;
         ctx.fillStyle = col;
         layer.forEach((n) => {
           ctx.beginPath();
@@ -884,7 +937,7 @@ const CATEGORY_EMOJIS = [
       // Speed streaks
       ctx.strokeStyle = "rgba(0, 255, 255, 0.7)";
       ctx.lineWidth = 1.5;
-      const streakOffset = opt.isGif ? (t * 20) : 0;
+      const streakOffset = opt.isGif ? t * 20 : 0;
       ctx.beginPath();
       ctx.moveTo(10, 50);
       ctx.lineTo(24 + (streakOffset % 12), 50);
@@ -1020,8 +1073,8 @@ const CATEGORY_EMOJIS = [
         ctx.restore();
       };
 
-      const rot1 = opt.isGif ? (t * Math.PI * 2) : 0.3;
-      const rot2 = opt.isGif ? (-t * Math.PI * 2) : -0.25;
+      const rot1 = opt.isGif ? t * Math.PI * 2 : 0.3;
+      const rot2 = opt.isGif ? -t * Math.PI * 2 : -0.25;
 
       drawDie(76, 52, rot1, 1, false);
       drawDie(98, 74, rot2, 5, true);
@@ -1444,7 +1497,13 @@ const CATEGORY_EMOJIS = [
       ctx.fillStyle = "#94A3B8";
       for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
         ctx.beginPath();
-        ctx.arc(vx + Math.cos(a) * (vr - 4), vy + Math.sin(a) * (vr - 4), 2, 0, Math.PI * 2);
+        ctx.arc(
+          vx + Math.cos(a) * (vr - 4),
+          vy + Math.sin(a) * (vr - 4),
+          2,
+          0,
+          Math.PI * 2,
+        );
         ctx.fill();
       }
 
@@ -1491,13 +1550,13 @@ const CATEGORY_EMOJIS = [
 
       // 6 Scalloped stripes (crimson & white)
       for (let i = 0; i < 6; i++) {
-        const sx = ax - 42 + (i * stripeW);
+        const sx = ax - 42 + i * stripeW;
         ctx.fillStyle = i % 2 === 0 ? PALETTE.crimson : PALETTE.white;
         ctx.beginPath();
         ctx.moveTo(sx, ay);
         ctx.lineTo(sx + stripeW, ay);
         ctx.lineTo(sx + stripeW - 2, ay + 14);
-        ctx.quadraticCurveTo(sx + (stripeW / 2), ay + 18, sx + 2, ay + 14);
+        ctx.quadraticCurveTo(sx + stripeW / 2, ay + 18, sx + 2, ay + 14);
         ctx.closePath();
         ctx.fill();
       }
@@ -1642,17 +1701,17 @@ const CATEGORY_EMOJIS = [
 
       // Box body
       ctx.fillStyle = "#06B6D4";
-      ctx.fillRect(gx - (size / 2), gy - (size / 2), size, size);
+      ctx.fillRect(gx - size / 2, gy - size / 2, size, size);
 
       // Satin golden ribbon
       ctx.fillStyle = PALETTE.gold;
-      ctx.fillRect(gx - 3, gy - (size / 2), 6, size);
-      ctx.fillRect(gx - (size / 2), gy - 3, size, 6);
+      ctx.fillRect(gx - 3, gy - size / 2, 6, size);
+      ctx.fillRect(gx - size / 2, gy - 3, size, 6);
 
       // Fluffy ribbon bow on top
       ctx.beginPath();
-      ctx.arc(gx - 5, gy - (size / 2) - 3, 5, 0, Math.PI * 2);
-      ctx.arc(gx + 5, gy - (size / 2) - 3, 5, 0, Math.PI * 2);
+      ctx.arc(gx - 5, gy - size / 2 - 3, 5, 0, Math.PI * 2);
+      ctx.arc(gx + 5, gy - size / 2 - 3, 5, 0, Math.PI * 2);
       ctx.fill();
 
       // Circular exchange arrows
@@ -1733,7 +1792,7 @@ const CATEGORY_EMOJIS = [
       // Bright yellow hazard warning triangle
       const wx = 84;
       const wy = 72;
-      const pulse = opt.isGif ? (Math.sin(t * Math.PI * 2) * 3) : 0;
+      const pulse = opt.isGif ? Math.sin(t * Math.PI * 2) * 3 : 0;
 
       ctx.save();
       ctx.shadowColor = PALETTE.gold;
@@ -1858,7 +1917,7 @@ const CATEGORY_EMOJIS = [
       const hy = 62;
 
       ctx.save();
-      const auraPulse = opt.isGif ? (Math.sin(t * Math.PI * 2) * 4) : 0;
+      const auraPulse = opt.isGif ? Math.sin(t * Math.PI * 2) * 4 : 0;
       ctx.shadowColor = PALETTE.crimson;
       ctx.shadowBlur = 10 + auraPulse;
 
@@ -1887,8 +1946,8 @@ const CATEGORY_EMOJIS = [
       // Cosmic electric discharge sparks
       const sparkCount = opt.isGif ? 4 : 2;
       for (let s = 0; s < sparkCount; s++) {
-        const sx = hx + 10 + (Math.cos((t + s) * Math.PI * 2) * 14);
-        const sy = hy - 14 + (Math.sin((t + s) * Math.PI * 2) * 14);
+        const sx = hx + 10 + Math.cos((t + s) * Math.PI * 2) * 14;
+        const sy = hy - 14 + Math.sin((t + s) * Math.PI * 2) * 14;
         drawSparkle(ctx, sx, sy, 4, PALETTE.gold);
       }
 
@@ -2035,7 +2094,7 @@ const CATEGORY_EMOJIS = [
       // Glowing neon emerald play triangle
       const px = 64;
       const py = 88;
-      const pulse = opt.isGif ? (Math.sin(t * Math.PI * 2) * 3) : 0;
+      const pulse = opt.isGif ? Math.sin(t * Math.PI * 2) * 3 : 0;
 
       ctx.shadowColor = PALETTE.emerald;
       ctx.shadowBlur = 10 + pulse;
@@ -2051,7 +2110,7 @@ const CATEGORY_EMOJIS = [
 
       // Soundwave pulse ripples
       if (opt.isGif) {
-        const ringR = 14 + (t * 16);
+        const ringR = 14 + t * 16;
         const ringAlpha = Math.max(0, 1 - t);
         ctx.strokeStyle = `rgba(16, 185, 129, ${ringAlpha})`;
         ctx.lineWidth = 1.5;
@@ -2197,7 +2256,7 @@ const CATEGORY_EMOJIS = [
       // Thumping subwoofer speaker cabinet
       const sx = 64;
       const sy = 86;
-      const bounce = opt.isGif ? (Math.sin(t * Math.PI * 2) * 2.5) : 0;
+      const bounce = opt.isGif ? Math.sin(t * Math.PI * 2) * 2.5 : 0;
 
       ctx.save();
       ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
@@ -2227,7 +2286,7 @@ const CATEGORY_EMOJIS = [
 
       // Bass shockwave rings
       if (opt.isGif) {
-        const waveR = 18 + (t * 20);
+        const waveR = 18 + t * 20;
         const waveAlpha = Math.max(0, 1 - t);
         ctx.strokeStyle = `rgba(0, 255, 255, ${waveAlpha})`;
         ctx.lineWidth = 1.5;
@@ -2253,7 +2312,7 @@ const CATEGORY_EMOJIS = [
       // DJ Turntable vinyl record
       const dx = 84;
       const dy = 76;
-      const rot = opt.isGif ? (t * Math.PI * 2) : 0.4;
+      const rot = opt.isGif ? t * Math.PI * 2 : 0.4;
 
       ctx.save();
       ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
@@ -2365,13 +2424,13 @@ const CATEGORY_EMOJIS = [
 
       // Face skin
       ctx.fillStyle = "#C68642";
-      ctx.fillRect(sx - (size / 2), sy - (size / 2), size, size);
+      ctx.fillRect(sx - size / 2, sy - size / 2, size, size);
 
       // Hair
       ctx.fillStyle = "#4A2E18";
-      ctx.fillRect(sx - (size / 2), sy - (size / 2), size, 8);
-      ctx.fillRect(sx - (size / 2), sy - (size / 2) + 8, 4, 6);
-      ctx.fillRect(sx + (size / 2) - 4, sy - (size / 2) + 8, 4, 6);
+      ctx.fillRect(sx - size / 2, sy - size / 2, size, 8);
+      ctx.fillRect(sx - size / 2, sy - size / 2 + 8, 4, 6);
+      ctx.fillRect(sx + size / 2 - 4, sy - size / 2 + 8, 4, 6);
 
       // Eyes
       ctx.fillStyle = "#FFFFFF";
@@ -2545,7 +2604,7 @@ const CATEGORY_EMOJIS = [
       // Falling rain droplets
       ctx.strokeStyle = "rgba(0, 255, 255, 0.7)";
       ctx.lineWidth = 1.5;
-      const rainOffset = opt.isGif ? (t * 24) : 8;
+      const rainOffset = opt.isGif ? t * 24 : 8;
 
       const drops = [
         { x: 18, y: (16 + rainOffset) % 118 },
@@ -2687,7 +2746,7 @@ const CATEGORY_EMOJIS = [
       // Futuristic neon cobalt blue download arrow
       const ax = 84;
       const ay = 70;
-      const arrowPulse = opt.isGif ? (Math.sin(t * Math.PI * 2) * 3) : 0;
+      const arrowPulse = opt.isGif ? Math.sin(t * Math.PI * 2) * 3 : 0;
 
       ctx.save();
       ctx.shadowColor = "#2563EB";
@@ -2714,7 +2773,7 @@ const CATEGORY_EMOJIS = [
       // Data streaming lines
       ctx.strokeStyle = "rgba(0, 255, 255, 0.7)";
       ctx.lineWidth = 1;
-      const streamY = opt.isGif ? (t * 16) : 4;
+      const streamY = opt.isGif ? t * 16 : 4;
       ctx.beginPath();
       ctx.moveTo(ax - 16, ay - 10 + streamY);
       ctx.lineTo(ax - 16, ay + 8 + streamY);
@@ -2775,13 +2834,17 @@ async function main() {
         const fCtx = fCanvas.getContext("2d");
         fCtx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-        item.render(fCtx, baseImg, { isGif: true, frame: f, totalFrames: frameCount });
+        item.render(fCtx, baseImg, {
+          isGif: true,
+          frame: f,
+          totalFrames: frameCount,
+        });
 
         const frameData = fCtx.getImageData(0, 0, CANVAS_SIZE, CANVAS_SIZE);
         const uint8 = new Uint8Array(
           frameData.data.buffer,
           frameData.data.byteOffset,
-          frameData.data.byteLength
+          frameData.data.byteLength,
         );
         encoder.addFrame(uint8, CANVAS_SIZE, CANVAS_SIZE, {
           delay: 80,

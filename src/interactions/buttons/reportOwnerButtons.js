@@ -25,7 +25,8 @@ module.exports = [
     async handler(interaction) {
       if (!isOwner(interaction.user.id)) {
         return interaction.reply({
-          content: "⛔ Hanya pengembang atau owner bot yang dapat membalas laporan pengguna.",
+          content:
+            "⛔ Hanya pengembang atau owner bot yang dapat membalas laporan pengguna.",
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -39,8 +40,12 @@ module.exports = [
 
       const replyInput = new TextInputBuilder()
         .setCustomId("reply_content")
-        .setLabel(`Balasan untuk ${report?.userName || "Pelapor"}`.substring(0, 45))
-        .setPlaceholder("Tulis penjelasan, status perbaikan, atau ucapan terima kasih di sini...")
+        .setLabel(
+          `Balasan untuk ${report?.userName || "Pelapor"}`.substring(0, 45),
+        )
+        .setPlaceholder(
+          "Tulis penjelasan, status perbaikan, atau ucapan terima kasih di sini...",
+        )
         .setStyle(TextInputStyle.Paragraph)
         .setRequired(true)
         .setMaxLength(1000);
@@ -57,13 +62,17 @@ module.exports = [
     async handler(interaction) {
       if (!isOwner(interaction.user.id)) {
         return interaction.reply({
-          content: "⛔ Hanya pengembang atau owner bot yang dapat menyelesaikan laporan.",
+          content:
+            "⛔ Hanya pengembang atau owner bot yang dapat menyelesaikan laporan.",
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      const reportId = interaction.customId.replace("report_resolve_", "").trim();
-      const resolvedBy = interaction.user.globalName || interaction.user.username;
+      const reportId = interaction.customId
+        .replace("report_resolve_", "")
+        .trim();
+      const resolvedBy =
+        interaction.user.globalName || interaction.user.username;
       const updated = await reportService.resolveReport(reportId, resolvedBy);
 
       if (!updated) {
@@ -87,7 +96,9 @@ module.exports = [
       let nextComponents = [disabledRow];
 
       if (msgComponents && msgComponents.length > 0) {
-        const firstComp = msgComponents[0].toJSON ? msgComponents[0].toJSON() : msgComponents[0];
+        const firstComp = msgComponents[0].toJSON
+          ? msgComponents[0].toJSON()
+          : msgComponents[0];
         if (firstComp.type === 17 && Array.isArray(firstComp.components)) {
           const innerComps = [...firstComp.components];
           const actionRowIdx = innerComps.findIndex((c) => c.type === 1);

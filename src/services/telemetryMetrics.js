@@ -16,7 +16,10 @@ class TelemetryMetrics {
   }
 
   incrementCommandSuccess(commandName) {
-    this.commandSuccess.set(commandName, (this.commandSuccess.get(commandName) || 0) + 1);
+    this.commandSuccess.set(
+      commandName,
+      (this.commandSuccess.get(commandName) || 0) + 1,
+    );
   }
 
   incrementCommandError(commandName, errorType = "unknown") {
@@ -39,10 +42,11 @@ class TelemetryMetrics {
       .filter(([k]) => k.startsWith(`${commandName}:`))
       .reduce((sum, [, v]) => sum + v, 0);
     const latencies = this.commandLatency.get(commandName) || [];
-    const avgLatency = latencies.length > 0 
-      ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) 
-      : 0;
-    
+    const avgLatency =
+      latencies.length > 0
+        ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
+        : 0;
+
     return { success, errors, avgLatency, total: success + errors };
   }
 
@@ -102,7 +106,7 @@ class TelemetryMetrics {
         `# HELP naura_command_success_total Success count per command`,
         `# TYPE naura_command_success_total counter`,
         `naura_command_success_total{command="${cmd}"} ${count}`,
-        ""
+        "",
       );
     }
 
@@ -112,7 +116,7 @@ class TelemetryMetrics {
         `# HELP naura_command_error_total Error count per command`,
         `# TYPE naura_command_error_total counter`,
         `naura_command_error_total{command="${cmd}",error="${errType}"} ${count}`,
-        ""
+        "",
       );
     }
 

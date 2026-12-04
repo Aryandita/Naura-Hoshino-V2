@@ -155,8 +155,7 @@ module.exports = {
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Tidak Ada Sesi",
-            description:
-              `${ui.getEmoji("ui_cross")} Kamu tidak memiliki sesi Pomodoro yang sedang aktif.`,
+            description: `${ui.getEmoji("ui_cross")} Kamu tidak memiliki sesi Pomodoro yang sedang aktif.`,
             footerText: ui.getFooter("utility"),
           }),
           flags: MessageFlags.Ephemeral,
@@ -278,9 +277,7 @@ module.exports = {
 
         const updated = buildPomodoroContainer(session);
 
-        await replyMsg
-          .edit(updated)
-          .catch(() => {});
+        await replyMsg.edit(updated).catch(() => {});
       }, 5000);
 
       activePomodoros.set(userId, session);

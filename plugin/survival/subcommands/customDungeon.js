@@ -3,13 +3,12 @@
 /**
  * @module customDungeon
  * @description Subcommand /survival customDungeon - Custom dungeon builder dengan konfigurasi difficulty.
- * 
+ *
  * Fitur Utama:
  * - Dungeon parameter configuration
  * - Difficulty scaling options
  * - Custom loot table setup
  */
-
 
 const { MessageFlags } = require("discord.js");
 const {
@@ -29,8 +28,7 @@ const customDungeonEngine = require("../../../src/survival/engines/customDungeon
 
 module.exports = {
   name: "custom-dungeon",
-  description:
-    `${ui.getEmoji("rpg_castle")} Custom Community Dungeon Maker & Arena Tantangan Buatan Pemain`,
+  description: `${ui.getEmoji("rpg_castle")} Custom Community Dungeon Maker & Arena Tantangan Buatan Pemain`,
 
   /**
    * Handler utama untuk command /survival customDungeon

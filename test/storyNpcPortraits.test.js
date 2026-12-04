@@ -19,7 +19,11 @@ describe("Story Bible NPC Portrait Coverage", () => {
       (m) => m[1],
     );
 
-    assert.strictEqual(ids.length, 53, "Story Bible harus memuat tepat 53 ID NPC");
+    assert.strictEqual(
+      ids.length,
+      53,
+      "Story Bible harus memuat tepat 53 ID NPC",
+    );
 
     const missing = [];
     let resolvedCount = 0;
@@ -38,6 +42,10 @@ describe("Story Bible NPC Portrait Coverage", () => {
       [],
       `Seluruh 53 NPC Story Bible harus memiliki potret lokal, kurang: ${missing.join(", ")}`,
     );
-    assert.strictEqual(resolvedCount, 53, `Harus 53/53 NPC teresolusi (ditemukan ${resolvedCount})`);
+    assert.strictEqual(
+      resolvedCount,
+      53,
+      `Harus 53/53 NPC teresolusi (ditemukan ${resolvedCount})`,
+    );
   });
 });

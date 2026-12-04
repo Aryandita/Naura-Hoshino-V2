@@ -42,7 +42,9 @@ module.exports = {
               const stillAlone = voiceChan.members.every((m) => m.user.bot);
               if (stillAlone && is247Active(manager, activePlayer)) {
                 parkPlayer(manager, activePlayer).catch((err) =>
-                  logger.warn(`[Standby247] Gagal memarkir player: ${err?.message || err}`),
+                  logger.warn(
+                    `[Standby247] Gagal memarkir player: ${err?.message || err}`,
+                  ),
                 );
               }
             }, PARK_DELAY_MS);
@@ -65,8 +67,13 @@ module.exports = {
                 const aloneMembers = currentChan.members.filter(
                   (m) => !m.user.bot,
                 );
-                const guardPlayer = client.musicManager?.poru?.players?.get(guild.id);
-                if (aloneMembers.size === 0 && is247Active(client.musicManager, guardPlayer)) {
+                const guardPlayer = client.musicManager?.poru?.players?.get(
+                  guild.id,
+                );
+                if (
+                  aloneMembers.size === 0 &&
+                  is247Active(client.musicManager, guardPlayer)
+                ) {
                   // 24/7 diaktifkan saat timer berjalan: jangan keluar.
                   parkPlayer(client.musicManager, guardPlayer).catch(() => {});
                   return;
@@ -119,7 +126,10 @@ module.exports = {
         }
 
         // Pendengar kembali ke player 24/7 yang sedang diparkir: sapa dan tunggu lagu baru.
-        if (activePlayer?.aloneParked247 && is247Active(manager, activePlayer)) {
+        if (
+          activePlayer?.aloneParked247 &&
+          is247Active(manager, activePlayer)
+        ) {
           greetReturningListener(manager, activePlayer).catch((err) =>
             logger.warn(`[Standby247] Gagal menyapa: ${err?.message || err}`),
           );

@@ -45,7 +45,8 @@ class CooldownRushHelper {
     if (!debitOk?.ok) {
       return {
         success: false,
-        message: "Gagal memotong Voucher Beasiswa. Saldo tidak mencukupi atau transaksi bentrok.",
+        message:
+          "Gagal memotong Voucher Beasiswa. Saldo tidak mencukupi atau transaksi bentrok.",
         remainingscholarshipVouchers: scholarshipVouchers,
       };
     }
@@ -58,18 +59,27 @@ class CooldownRushHelper {
 
     // Bersihkan cooldown di rpg_state bila ada
     try {
-      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (state) => {
-        const s = state || {};
-        if (s[`${cooldownKey}_cd`]) s[`${cooldownKey}_cd`] = 0;
-        if (s.test_cd && cooldownKey === "study") s.test_cd = 0;
-        return s;
-      });
+      await cacheManager.mutateUserSurvivalJson(
+        userId,
+        "rpg_state",
+        (state) => {
+          const s = state || {};
+          if (s[`${cooldownKey}_cd`]) s[`${cooldownKey}_cd`] = 0;
+          if (s.test_cd && cooldownKey === "study") s.test_cd = 0;
+          return s;
+        },
+      );
     } catch (_err) {
-      logger.error("[cooldownRushHelper:executeRush] Mutasi saldo ekonomi/survival gagal: " + (_err?.message || _err), _err);
+      logger.error(
+        "[cooldownRushHelper:executeRush] Mutasi saldo ekonomi/survival gagal: " +
+          (_err?.message || _err),
+        _err,
+      );
     }
 
     const updatedSurvival = await cacheManager.getUserSurvival(userId);
-    const remainingscholarshipVouchers = Number(updatedSurvival?.scholarshipVouchers) || 0;
+    const remainingscholarshipVouchers =
+      Number(updatedSurvival?.scholarshipVouchers) || 0;
 
     return {
       success: true,
@@ -95,7 +105,12 @@ class CooldownRushHelper {
    * @param {object} params
    * @returns {object} Discord Components V2 container payload
    */
-  static buildCooldownPrompt({ title, activityName, cooldownKey, remainingSeconds }) {
+  static buildCooldownPrompt({
+    title,
+    activityName,
+    cooldownKey,
+    remainingSeconds,
+  }) {
     const minutes = Math.ceil(remainingSeconds / 60);
     const rushBtn = this.buildRushButton(cooldownKey);
 

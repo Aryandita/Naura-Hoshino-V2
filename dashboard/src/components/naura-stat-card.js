@@ -1,28 +1,36 @@
 /**
  * naura-stat-card.js - Reusable Stat Card Web Component
- * 
+ *
  * Usage:
- *   <naura-stat-card 
- *     value="1,234" 
- *     label="Total Users" 
+ *   <naura-stat-card
+ *     value="1,234"
+ *     label="Total Users"
  *     icon="fa-users"
  *     delta="+12%"
  *     delta-type="up"
  *     color="primary">
  *   </naura-stat-card>
- * 
+ *
  * Colors: primary, cyan, amber, green, violet
  * Delta types: up, down, neutral
  */
 
 class NauraStatCard extends HTMLElement {
   static get observedAttributes() {
-    return ['value', 'label', 'icon', 'delta', 'delta-type', 'color', 'loading'];
+    return [
+      "value",
+      "label",
+      "icon",
+      "delta",
+      "delta-type",
+      "color",
+      "loading",
+    ];
   }
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: "open" });
   }
 
   connectedCallback() {
@@ -34,26 +42,26 @@ class NauraStatCard extends HTMLElement {
   }
 
   render() {
-    const value = this.getAttribute('value') || '0';
-    const label = this.getAttribute('label') || '';
-    const icon = this.getAttribute('icon') || '';
-    const delta = this.getAttribute('delta') || '';
-    const deltaType = this.getAttribute('delta-type') || 'neutral';
-    const color = this.getAttribute('color') || 'primary';
-    const isLoading = this.hasAttribute('loading');
+    const value = this.getAttribute("value") || "0";
+    const label = this.getAttribute("label") || "";
+    const icon = this.getAttribute("icon") || "";
+    const delta = this.getAttribute("delta") || "";
+    const deltaType = this.getAttribute("delta-type") || "neutral";
+    const color = this.getAttribute("color") || "primary";
+    const isLoading = this.hasAttribute("loading");
 
     const colorClasses = {
-      primary: 'stat--primary',
-      cyan: 'stat--cyan',
-      amber: 'stat--amber',
-      green: 'stat--green',
-      violet: 'stat--violet',
+      primary: "stat--primary",
+      cyan: "stat--cyan",
+      amber: "stat--amber",
+      green: "stat--green",
+      violet: "stat--violet",
     };
 
     const deltaClasses = {
-      up: 'delta--up',
-      down: 'delta--down',
-      neutral: 'delta--neutral',
+      up: "delta--up",
+      down: "delta--down",
+      neutral: "delta--neutral",
     };
 
     this.shadowRoot.innerHTML = `
@@ -184,12 +192,12 @@ class NauraStatCard extends HTMLElement {
         }
       </style>
 
-      <div class="stat-card ${colorClasses[color] || ''} ${isLoading ? 'stat-card--loading' : ''}">
+      <div class="stat-card ${colorClasses[color] || ""} ${isLoading ? "stat-card--loading" : ""}">
         <div class="stat__top">
           <div class="stat__icon">
             <i class="fa-solid ${icon}"></i>
           </div>
-          ${delta ? `<span class="stat__delta ${deltaClasses[deltaType] || ''}">${delta}</span>` : ''}
+          ${delta ? `<span class="stat__delta ${deltaClasses[deltaType] || ""}">${delta}</span>` : ""}
         </div>
         <div class="stat__value">${value}</div>
         <div class="stat__label">${label}</div>
@@ -198,6 +206,6 @@ class NauraStatCard extends HTMLElement {
   }
 }
 
-customElements.define('naura-stat-card', NauraStatCard);
+customElements.define("naura-stat-card", NauraStatCard);
 
 export { NauraStatCard };

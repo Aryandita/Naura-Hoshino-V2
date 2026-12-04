@@ -22,7 +22,9 @@ const {
   applyAudioFilter,
   FILTER_PRESETS,
 } = require("../../../src/music/audioFilters");
-const { clearTransitionTimers } = require("../../../src/music/poru_events/autoplayUtils");
+const {
+  clearTransitionTimers,
+} = require("../../../src/music/poru_events/autoplayUtils");
 const {
   formatDuration,
   parseTimestampToMs,
@@ -134,11 +136,17 @@ module.exports = {
           }
         }
       } catch (err) {
-        logger.debug("[playbackControls:nowplaying] Operasi audio/voice gagal: " + (err?.message || err));
+        logger.debug(
+          "[playbackControls:nowplaying] Operasi audio/voice gagal: " +
+            (err?.message || err),
+        );
       }
 
       const playbackInfo = { position: player.position, equippedBanner };
-      const imageBuffer = await canvasWorkerPool.execute("renderNowPlaying", { trackInfo: track, playbackInfo });
+      const imageBuffer = await canvasWorkerPool.execute("renderNowPlaying", {
+        trackInfo: track,
+        playbackInfo,
+      });
       const attachment = new AttachmentBuilder(imageBuffer, {
         name: "nowplaying.png",
       });

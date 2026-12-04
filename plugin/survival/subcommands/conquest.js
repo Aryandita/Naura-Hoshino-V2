@@ -3,7 +3,7 @@
 /**
  * @module conquest
  * @description Subcommand /survival conquest - Territory war dan clan conquest system.
- * 
+ *
  * Fitur Utama:
  * - Sector control tracking
  * - Clan vs clan battle mechanics
@@ -34,8 +34,7 @@ const survivalUI = require("../../../src/utils/survivalUIHelper");
 
 module.exports = {
   name: "conquest",
-  description:
-    `${ui.getEmoji("rpg_castle")} Perang Faksi Wilayah Klan & Klaim Pajak Sektor (Neo-Hoshino)`,
+  description: `${ui.getEmoji("rpg_castle")} Perang Faksi Wilayah Klan & Klaim Pajak Sektor (Neo-Hoshino)`,
 
   /**
    * Handler utama untuk command /survival conquest
@@ -64,12 +63,18 @@ module.exports = {
       const files = [];
 
       try {
-        const mapBuffer = await canvasWorkerPool.execute("renderTerritoryMap", territories);
+        const mapBuffer = await canvasWorkerPool.execute(
+          "renderTerritoryMap",
+          territories,
+        );
         files.push(
           new AttachmentBuilder(mapBuffer, { name: "territory_map.png" }),
         );
       } catch (err) {
-        logger.warn("[conquest:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+        logger.warn(
+          "[conquest:execute] Render visual canvas atau pemuatan aset gagal: " +
+            (err?.message || err),
+        );
       }
 
       const territoryList = territories

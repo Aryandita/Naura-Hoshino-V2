@@ -19,18 +19,29 @@ class ItemDecayEngine {
    */
   static calculateDecay(item) {
     if (!item || !item.lastUpdated) {
-      return { currentQuality: item?.quality ?? 100, decayed: false, hoursElapsed: 0 };
+      return {
+        currentQuality: item?.quality ?? 100,
+        decayed: false,
+        hoursElapsed: 0,
+      };
     }
 
     const decayConfig = DECAY_RATES[item.type] || DECAY_RATES.material;
     if (decayConfig.decayPerHour <= 0) {
-      return { currentQuality: item.quality ?? 100, decayed: false, hoursElapsed: 0 };
+      return {
+        currentQuality: item.quality ?? 100,
+        decayed: false,
+        hoursElapsed: 0,
+      };
     }
 
     const now = Date.now();
     const hoursElapsed = Math.max(0, (now - item.lastUpdated) / 3600000);
     const totalDecay = Math.floor(hoursElapsed * decayConfig.decayPerHour);
-    const currentQuality = Math.max(decayConfig.minQuality, (item.quality ?? 100) - totalDecay);
+    const currentQuality = Math.max(
+      decayConfig.minQuality,
+      (item.quality ?? 100) - totalDecay,
+    );
 
     return {
       currentQuality,
@@ -62,14 +73,24 @@ class ItemDecayEngine {
         if (result.decayed) {
           inventory[i].quality = result.currentQuality;
           inventory[i].lastUpdated = Date.now();
-          decayedItems.push({ name: item.name || item.id, oldQuality: item.quality, newQuality: result.currentQuality });
+          decayedItems.push({
+            name: item.name || item.id,
+            oldQuality: item.quality,
+            newQuality: result.currentQuality,
+          });
           modified = true;
         }
       }
 
       if (modified) {
-        await cacheManager.mutateUserProfileJson(userId, "inventory", JSON.stringify(inventory));
-        logger.info(`[ItemDecay] User ${userId}: ${decayedItems.length} items decayed`);
+        await cacheManager.mutateUserProfileJson(
+          userId,
+          "inventory",
+          JSON.stringify(inventory),
+        );
+        logger.info(
+          `[ItemDecay] User ${userId}: ${decayedItems.length} items decayed`,
+        );
       }
 
       return { decayedItems, totalDecayed: decayedItems.length };

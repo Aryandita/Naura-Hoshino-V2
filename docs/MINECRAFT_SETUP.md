@@ -35,12 +35,13 @@ Dokumentasi ini ditujukan bagi administrator server Minecraft (Paper, Purpur, Sp
 ## 2. Persyaratan Server
 
 Sebelum memasang skrip, pastikan server Minecraft Anda memenuhi persyaratan berikut:
+
 1. Server Minecraft berbasis Bukkit: **Paper**, **Purpur**, atau **Spigot** (Versi 1.16 sampai 1.21+).
 2. Plugin **Skript** versi 2.6 atau yang lebih baru terpasang di folder `plugins/`.
 3. Add-on Skript pendukung HTTP (pilih salah satu):
-   * **SkQuery** (Metode paling populer dan direkomendasikan).
-   * **skript-reflect** (Metode tanpa add-on HTTP eksternal, langsung memanggil Java HTTP).
-   * **ReqREST** atau **skript-json**.
+   - **SkQuery** (Metode paling populer dan direkomendasikan).
+   - **skript-reflect** (Metode tanpa add-on HTTP eksternal, langsung memanggil Java HTTP).
+   - **ReqREST** atau **skript-json**.
 4. Port HTTP bot Naura (default: `3000`) dapat diakses dari server Minecraft Anda (lihat Bagian 4).
 
 ---
@@ -58,13 +59,13 @@ Sebelum memasang skrip, pastikan server Minecraft Anda memenuhi persyaratan beri
 3. Buka berkas `naura_link.sk` menggunakan editor teks (VSCode, Notepad++, atau nano) dan sesuaikan opsi `api_url`:
    ```yaml
    options:
-       # Ganti dengan domain publik atau IP publik VPS bot Anda
-       api_url: "http://ip-bot-anda:3000/api/minecraft/verify"
+     # Ganti dengan domain publik atau IP publik VPS bot Anda
+     api_url: "http://ip-bot-anda:3000/api/minecraft/verify"
    ```
-   *Jika bot dan server Minecraft berada di satu VPS yang sama, Anda dapat menggunakan:*
+   _Jika bot dan server Minecraft berada di satu VPS yang sama, Anda dapat menggunakan:_
    ```yaml
    options:
-       api_url: "http://127.0.0.1:3000/api/minecraft/verify"
+     api_url: "http://127.0.0.1:3000/api/minecraft/verify"
    ```
 4. Di dalam konsol server atau in-game (sebagai OP), jalankan perintah reload:
    ```bash
@@ -79,13 +80,15 @@ Sebelum memasang skrip, pastikan server Minecraft Anda memenuhi persyaratan beri
 Bot Naura Hoshino secara default menjalankan dashboard dan API publik pada port `3000` (atau port yang disetel di variabel lingkungan `DASHBOARD_PORT`).
 
 ### Memastikan Port Terbuka
+
 Jika server Minecraft berada di mesin atau hosting yang berbeda dengan bot:
-* Buka port `3000` di firewall VPS bot (UFW):
+
+- Buka port `3000` di firewall VPS bot (UFW):
   ```bash
   sudo ufw allow 3000/tcp
   sudo ufw reload
   ```
-* Jika menggunakan reverse proxy NGINX di server bot:
+- Jika menggunakan reverse proxy NGINX di server bot:
   ```nginx
   location /api/minecraft/ {
       proxy_pass http://127.0.0.1:3000/api/minecraft/;
@@ -104,7 +107,9 @@ Jika server Minecraft berada di mesin atau hosting yang berbeda dengan bot:
 Perintah `/naura link` membutuhkan permission node `naura.use`.
 
 ### Menggunakan LuckPerms (Rekomendasi)
+
 Berikan izin ke grup `default` (semua pemain) dengan menjalankan perintah berikut di konsol server:
+
 ```bash
 lp group default permission set naura.use true
 ```
@@ -151,13 +156,13 @@ command /naura [<text>] [<text>]:
             if arg-2 is not set:
                 send "&c[Naura] Masukkan kode verifikasi 6 digit! Contoh: /naura link 123456" to player
                 stop
-            
+
             set {_code} to arg-2
             set {_name} to name of player
             set {_uuid} to uuid of player
-            
+
             send "&e[Naura] Memverifikasi tautan akun ke Discord..." to player
-            
+
             set {_url} to new URL("{@api_url}")
             set {_conn} to {_url}.openConnection()
             {_conn}.setRequestMethod("POST")
@@ -165,13 +170,13 @@ command /naura [<text>] [<text>]:
             {_conn}.setDoOutput(true)
             {_conn}.setConnectTimeout(5000)
             {_conn}.setReadTimeout(5000)
-            
+
             set {_json} to "{""code"": ""%{_code}%"", ""username"": ""%{_name}%"", ""uuid"": ""%{_uuid}%""}"
             set {_writer} to new OutputStreamWriter({_conn}.getOutputStream(), "UTF-8")
             {_writer}.write({_json})
             {_writer}.flush()
             {_writer}.close()
-            
+
             set {_status} to {_conn}.getResponseCode()
             if {_status} is 200:
                 send "&a&l[Naura] Berhasil! Akun Minecraft Anda terhubung ke Discord!" to player
@@ -202,10 +207,9 @@ Jika pemain mengalami kendala teknis dalam server Minecraft, Naura menyediakan d
 
 ## 9. Troubleshooting & FAQ
 
-* **Pertanyaan: Pemain mendapat pesan `Gagal memverifikasi kode. Pastikan kode benar atau belum kadaluarsa`.**
-  * Solusi: Kode verifikasi hanya berlaku selama 15 menit. Jika sudah lewat, minta pemain menjalankan ulang `/minecraft link` di Discord untuk mendapatkan kode baru.
-* **Pertanyaan: Skript mengalami error saat reload `can't understand this condition/effect`.**
-  * Solusi: Server Anda belum terpasang add-on HTTP seperti SkQuery. Anda bisa memasang plugin SkQuery atau memakai skrip berbasis `skript-reflect` pada Bagian 7.
-* **Pertanyaan: Request gagal dengan pesan connection refused.**
-  * Solusi: Periksa kembali apakah bot Naura Hoshino sedang menyala dan apakah port dashboard bot terbuka serta dapat diakses dari IP server Minecraft Anda.
-
+- **Pertanyaan: Pemain mendapat pesan `Gagal memverifikasi kode. Pastikan kode benar atau belum kadaluarsa`.**
+  - Solusi: Kode verifikasi hanya berlaku selama 15 menit. Jika sudah lewat, minta pemain menjalankan ulang `/minecraft link` di Discord untuk mendapatkan kode baru.
+- **Pertanyaan: Skript mengalami error saat reload `can't understand this condition/effect`.**
+  - Solusi: Server Anda belum terpasang add-on HTTP seperti SkQuery. Anda bisa memasang plugin SkQuery atau memakai skrip berbasis `skript-reflect` pada Bagian 7.
+- **Pertanyaan: Request gagal dengan pesan connection refused.**
+  - Solusi: Periksa kembali apakah bot Naura Hoshino sedang menyala dan apakah port dashboard bot terbuka serta dapat diakses dari IP server Minecraft Anda.

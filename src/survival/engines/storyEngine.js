@@ -26,7 +26,9 @@ class StoryEngine {
             this.storyChapters.set(chapter.chapterId, chapter);
           }
         } catch (err) {
-          logger.error(`[StoryEngine] Gagal memuat chapter ${file}: ${err.message}`);
+          logger.error(
+            `[StoryEngine] Gagal memuat chapter ${file}: ${err.message}`,
+          );
         }
       }
     }
@@ -60,8 +62,12 @@ class StoryEngine {
         return {
           currentChapter: sp.currentChapter || "prologue",
           currentScene: sp.currentScene || "start",
-          completedScenes: Array.isArray(sp.completedScenes) ? sp.completedScenes : [],
-          unlockedBackstories: Array.isArray(sp.unlockedBackstories) ? sp.unlockedBackstories : [],
+          completedScenes: Array.isArray(sp.completedScenes)
+            ? sp.completedScenes
+            : [],
+          unlockedBackstories: Array.isArray(sp.unlockedBackstories)
+            ? sp.unlockedBackstories
+            : [],
           choices: sp.choices || {},
           flags: sp.flags || {},
         };
@@ -74,16 +80,24 @@ class StoryEngine {
       const record = await StoryProgress.findOne({ where: { userId } });
       if (record) {
         return {
-          currentChapter: record.currentChapter ? `chapter_${record.currentChapter}` : "prologue",
+          currentChapter: record.currentChapter
+            ? `chapter_${record.currentChapter}`
+            : "prologue",
           currentScene: "start",
-          completedScenes: Array.isArray(record.completedScenes) ? record.completedScenes : [],
-          unlockedBackstories: Array.isArray(record.unlockedBackstories) ? record.unlockedBackstories : [],
+          completedScenes: Array.isArray(record.completedScenes)
+            ? record.completedScenes
+            : [],
+          unlockedBackstories: Array.isArray(record.unlockedBackstories)
+            ? record.unlockedBackstories
+            : [],
           choices: record.choices || {},
           flags: record.flags || {},
         };
       }
     } catch (e) {
-      logger.debug("[StoryEngine] Fallback query StoryProgress: " + (e?.message || e));
+      logger.debug(
+        "[StoryEngine] Fallback query StoryProgress: " + (e?.message || e),
+      );
     }
 
     return {
@@ -101,15 +115,23 @@ class StoryEngine {
    */
   async updateUserStoryProgress(userId, updates) {
     const fallback = await this.getUserStoryProgress(userId);
-    const result = await cacheManager.mutateUserSurvivalJson(userId, "storyProgress", (raw) => {
-      let current = raw;
-      if (typeof current === "string") {
-        try { current = JSON.parse(current); } catch { return null; }
-      }
-      if (current == null) current = fallback;
-      if (typeof current !== "object" || Array.isArray(current)) return null;
-      return { ...fallback, ...current, ...updates };
-    });
+    const result = await cacheManager.mutateUserSurvivalJson(
+      userId,
+      "storyProgress",
+      (raw) => {
+        let current = raw;
+        if (typeof current === "string") {
+          try {
+            current = JSON.parse(current);
+          } catch {
+            return null;
+          }
+        }
+        if (current == null) current = fallback;
+        if (typeof current !== "object" || Array.isArray(current)) return null;
+        return { ...fallback, ...current, ...updates };
+      },
+    );
     if (!result?.ok) throw new Error("Gagal menyimpan progres cerita");
     const newProgress = result.value;
 
@@ -119,14 +141,20 @@ class StoryEngine {
       await StoryProgress.upsert({
         userId,
         currentArc: 1,
-        currentChapter: typeof newProgress.currentChapter === "number" ? newProgress.currentChapter : 1,
+        currentChapter:
+          typeof newProgress.currentChapter === "number"
+            ? newProgress.currentChapter
+            : 1,
         completedScenes: newProgress.completedScenes,
         flags: newProgress.flags,
         choices: newProgress.choices,
         unlockedBackstories: newProgress.unlockedBackstories,
       });
     } catch (err) {
-      logger.debug("[StoryEngine] Sinkronisasi StoryProgress database: " + (err?.message || err));
+      logger.debug(
+        "[StoryEngine] Sinkronisasi StoryProgress database: " +
+          (err?.message || err),
+      );
     }
 
     return newProgress;
@@ -183,12 +211,20 @@ class StoryEngine {
    */
   async makeChoice(userId, chapterId, sceneId, choiceIndex) {
     const scene = this.getScene(chapterId, sceneId);
-    if (!scene || !Array.isArray(scene.choices) || !scene.choices[choiceIndex]) {
+    if (
+      !scene ||
+      !Array.isArray(scene.choices) ||
+      !scene.choices[choiceIndex]
+    ) {
       return { success: false, error: "Pilihan tidak valid." };
     }
 
     const choice = scene.choices[choiceIndex];
-    await this.recordChoice(userId, `${chapterId}_${sceneId}`, choice.label || choice.value);
+    await this.recordChoice(
+      userId,
+      `${chapterId}_${sceneId}`,
+      choice.label || choice.value,
+    );
     await this.markSceneCompleted(userId, sceneId);
 
     // Apply effects (afeksi NPC, dsb)
@@ -202,10 +238,15 @@ class StoryEngine {
               where: { userId, npcId },
               defaults: { affection: 0, relationshipLevel: 0 },
             });
-            npcData.affection = Math.min(100, Math.max(0, (npcData.affection || 0) + val));
+            npcData.affection = Math.min(
+              100,
+              Math.max(0, (npcData.affection || 0) + val),
+            );
             await npcData.save({ fields: ["affection"] });
           } catch (e) {
-            logger.debug("[StoryEngine] Gagal update afeksi dari choice: " + e.message);
+            logger.debug(
+              "[StoryEngine] Gagal update afeksi dari choice: " + e.message,
+            );
           }
         }
       }
@@ -275,10 +316,26 @@ class StoryEngine {
 
       const timeOfDay = contextData.timeOfDay || "night";
       const hooks = [
-        { title: "Suara Misterius di Kegelapan", type: "mystery", location: "Hutan Mistis" },
-        { title: "Pedagang Langka Muncul", type: "encounter", location: "Desa Sukamaju" },
-        { title: "Cahaya Aneh dari Reruntuhan", type: "exploration", location: "Kuil Kuno" },
-        { title: "NPC Meminta Bantuan Darurat", type: "rescue", location: "Tambang Kristal" },
+        {
+          title: "Suara Misterius di Kegelapan",
+          type: "mystery",
+          location: "Hutan Mistis",
+        },
+        {
+          title: "Pedagang Langka Muncul",
+          type: "encounter",
+          location: "Desa Sukamaju",
+        },
+        {
+          title: "Cahaya Aneh dari Reruntuhan",
+          type: "exploration",
+          location: "Kuil Kuno",
+        },
+        {
+          title: "NPC Meminta Bantuan Darurat",
+          type: "rescue",
+          location: "Tambang Kristal",
+        },
       ];
 
       const selectedHook = hooks[Math.floor(Math.random() * hooks.length)];

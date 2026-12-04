@@ -15,7 +15,9 @@ const INSTANCE_CACHE_TTL = 10 * 60 * 1000;
 const instanceCache = { instances: [], lastFetch: 0 };
 
 const env = require("../config/env");
-const PINNED_INSTANCE = env.COBALT_API_URL ? String(env.COBALT_API_URL).trim() : null;
+const PINNED_INSTANCE = env.COBALT_API_URL
+  ? String(env.COBALT_API_URL).trim()
+  : null;
 const STATIC_INSTANCES = [
   "https://api.cobalt.tools",
   "https://co.wuk.sh",
@@ -27,7 +29,13 @@ const STATIC_INSTANCES = [
  * @returns {Promise<string[]>}
  */
 const fetchCobaltInstances = async () => {
-  if(PINNED_INSTANCE){ try{ const u=new URL(PINNED_INSTANCE); if(u.protocol==="https:") return [PINNED_INSTANCE]; }catch{} return STATIC_INSTANCES; }
+  if (PINNED_INSTANCE) {
+    try {
+      const u = new URL(PINNED_INSTANCE);
+      if (u.protocol === "https:") return [PINNED_INSTANCE];
+    } catch {}
+    return STATIC_INSTANCES;
+  }
   const now = Date.now();
   if (
     instanceCache.instances.length > 0 &&

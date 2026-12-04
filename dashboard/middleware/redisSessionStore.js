@@ -31,7 +31,12 @@ class RedisSessionStore extends session.Store {
         return Math.max(1, Math.ceil((expiresMs - Date.now()) / 1000));
       }
     }
-    if (sess && sess.cookie && sess.cookie.maxAge !== undefined && sess.cookie.maxAge !== null) {
+    if (
+      sess &&
+      sess.cookie &&
+      sess.cookie.maxAge !== undefined &&
+      sess.cookie.maxAge !== null
+    ) {
       const maxAgeMs = Number(sess.cookie.maxAge);
       if (Number.isFinite(maxAgeMs)) {
         return Math.max(1, Math.ceil(maxAgeMs / 1000));

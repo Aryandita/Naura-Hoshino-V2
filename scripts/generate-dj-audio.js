@@ -38,10 +38,7 @@ const GENRE_PROSODY = {
 
 const PERSONA_LINES = {
   id: {
-    default: [
-      "Halo, Naura di sini.",
-      "Naura sudah siap menemani.",
-    ],
+    default: ["Halo, Naura di sini.", "Naura sudah siap menemani."],
     tsundere: [
       "Hmph, Naura kebetulan sedang ada di sini.",
       "Jangan salah paham, Naura cuma ingin suasananya tidak membosankan.",
@@ -60,10 +57,7 @@ const PERSONA_LINES = {
     ],
   },
   en: {
-    default: [
-      "Hello, Naura is here.",
-      "Naura is ready to keep you company.",
-    ],
+    default: ["Hello, Naura is here.", "Naura is ready to keep you company."],
     tsundere: [
       "Hmph, Naura just happened to be here.",
       "Do not get the wrong idea, Naura only wants the room to feel less dull.",
@@ -178,7 +172,8 @@ function parseArgs() {
   const langIndex = raw.indexOf("--lang");
   const lang = langIndex >= 0 ? raw[langIndex + 1]?.toLowerCase() : null;
   const personaIndex = raw.indexOf("--persona");
-  const persona = personaIndex >= 0 ? raw[personaIndex + 1]?.toLowerCase() : null;
+  const persona =
+    personaIndex >= 0 ? raw[personaIndex + 1]?.toLowerCase() : null;
   return {
     dryRun: raw.includes("--dry-run"),
     force: raw.includes("--force"),
@@ -274,13 +269,18 @@ async function main() {
   for (const [index, job] of jobs.entries()) {
     fs.mkdirSync(job.target.dir, { recursive: true });
     const personaMatches = !options.persona || job.persona === options.persona;
-    const shouldGenerate = personaMatches && (options.force || !fs.existsSync(job.target.fullPath));
+    const shouldGenerate =
+      personaMatches && (options.force || !fs.existsSync(job.target.fullPath));
     let audio;
     if (!shouldGenerate && fs.existsSync(job.target.fullPath)) {
       audio = fs.readFileSync(job.target.fullPath);
-      console.log(`[${index + 1}/${jobs.length}] keep ${job.lang}/${job.target.filename}`);
+      console.log(
+        `[${index + 1}/${jobs.length}] keep ${job.lang}/${job.target.filename}`,
+      );
     } else {
-      console.log(`[${index + 1}/${jobs.length}] generate ${job.lang}/${job.target.filename}`);
+      console.log(
+        `[${index + 1}/${jobs.length}] generate ${job.lang}/${job.target.filename}`,
+      );
       const rawAudio = await fishAudioService.generateSpeech(job.speechInput, {
         format: "mp3",
         latency: "balanced",
@@ -298,15 +298,22 @@ async function main() {
       persona: job.persona,
       variant: job.variant + 1,
       filename: job.target.filename,
-      path: path.relative(process.cwd(), job.target.fullPath).replaceAll("\\", "/"),
+      path: path
+        .relative(process.cwd(), job.target.fullPath)
+        .replaceAll("\\", "/"),
       sizeBytes: audio.length,
       sha256: sha256(audio),
       text: job.text,
     });
   }
 
-  fs.writeFileSync(path.join(ROOT, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`[DJ Audio] Selesai. Manifest: ${path.join(ROOT, "manifest.json")}`);
+  fs.writeFileSync(
+    path.join(ROOT, "manifest.json"),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+  );
+  console.log(
+    `[DJ Audio] Selesai. Manifest: ${path.join(ROOT, "manifest.json")}`,
+  );
 }
 
 main().catch((error) => {

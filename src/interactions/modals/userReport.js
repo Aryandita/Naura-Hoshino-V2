@@ -9,7 +9,8 @@ module.exports = [
   {
     id: "modal_user_report",
     label: "user-report-modal",
-    onError: "Gagal mengirimkan laporan ke pengembang. Coba lagi beberapa saat lagi ya!",
+    onError:
+      "Gagal mengirimkan laporan ke pengembang. Coba lagi beberapa saat lagi ya!",
     async handler(interaction, client) {
       const title = interaction.fields.getTextInputValue("report_title");
       const userName = interaction.fields.getTextInputValue("report_username");
@@ -17,7 +18,9 @@ module.exports = [
       const link = interaction.fields.getTextInputValue("report_link");
 
       // Cek apakah ada file lampiran yang sempat diunggah di slash command
-      const cachedAttachment = reportService.getTempAttachment(interaction.user.id);
+      const cachedAttachment = reportService.getTempAttachment(
+        interaction.user.id,
+      );
       let finalAttachmentUrl = null;
 
       if (cachedAttachment && cachedAttachment.url) {
@@ -49,11 +52,15 @@ module.exports = [
           "",
           `${ui.getEmoji("mod_ticket")} **Kode Tiket:** \`#${result.reportId}\``,
           `${ui.getEmoji("ui_pin")} **Judul Masalah:** *"${title}"*`,
-          finalAttachmentUrl ? `📎 **Bukti Foto:** [Telah Dilampirkan](${finalAttachmentUrl})` : "",
+          finalAttachmentUrl
+            ? `📎 **Bukti Foto:** [Telah Dilampirkan](${finalAttachmentUrl})`
+            : "",
           "",
           "-# *Kamu bisa mengecek status tindak lanjut laporanmu kapan saja dengan perintah:*",
           `-# \`/report status_id:${result.reportId}\``,
-        ].filter(Boolean).join("\n"),
+        ]
+          .filter(Boolean)
+          .join("\n"),
         footerText: ui.getFooter("utility"),
       });
 

@@ -58,7 +58,8 @@ function getWsUrl(port) {
   return new Promise((resolve, reject) => {
     let attempts = 0;
     const retry = () => {
-      if (++attempts > 40) return reject(new Error("Chrome CDP tidak merespons"));
+      if (++attempts > 40)
+        return reject(new Error("Chrome CDP tidak merespons"));
       setTimeout(check, 250);
     };
     const check = () => {
@@ -69,7 +70,9 @@ function getWsUrl(port) {
           res.on("end", () => {
             try {
               const list = JSON.parse(body);
-              const page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
+              const page = list.find(
+                (t) => t.type === "page" && t.webSocketDebuggerUrl,
+              );
               if (page) return resolve(page.webSocketDebuggerUrl);
             } catch {
               /* abaikan, coba lagi */
@@ -209,7 +212,8 @@ module.exports.probeHero = probeHero;
  */
 async function main() {
   const chromePath = findChrome();
-  if (!chromePath) throw new Error("Chrome atau Edge tidak ditemukan di sistem");
+  if (!chromePath)
+    throw new Error("Chrome atau Edge tidak ditemukan di sistem");
 
   const profileDir = path.join(os.tmpdir(), `chrome_hero_verify_${Date.now()}`);
   const args = [
@@ -252,7 +256,9 @@ async function main() {
       }
       if (m.method === "Runtime.exceptionThrown") {
         const d = m.params?.exceptionDetails;
-        errors.push(d?.exception?.description || d?.text || "exception tanpa detail");
+        errors.push(
+          d?.exception?.description || d?.text || "exception tanpa detail",
+        );
       }
       if (m.method === "Runtime.consoleAPICalled") {
         const text = (m.params.args || [])
@@ -304,7 +310,9 @@ async function main() {
       glError: status.glError,
       dataUrlBytes: status.dataUrlBytes,
       consoleErrors: relevantErrors,
-      consoleWarnings: warnings.filter((w) => /hero|3d|vrm|model|three/i.test(w)),
+      consoleWarnings: warnings.filter((w) =>
+        /hero|3d|vrm|model|three/i.test(w),
+      ),
     };
 
     if (status.hasCanvas && status.canvasW > 0) {
@@ -406,13 +414,18 @@ if (require.main === module) {
         "overlay loading   :",
         r.loadingVisible === false ? "sembunyi (OK)" : "MASIH TAMPIL (BAHAYA)",
       );
-      console.log("WebGL             :", r.webgl || "TIDAK ADA", r.bufferSize || "");
+      console.log(
+        "WebGL             :",
+        r.webgl || "TIDAK ADA",
+        r.bufferSize || "",
+      );
       if (r.glError) console.log("galat GL          :", r.glError);
       console.log(
         "bukti piksel      :",
         `area canvas=${r.canvasShotBytes || 0} byte, readPixels sum=${r.pixelSum}`,
       );
-      if (r.canvasShotError) console.log("galat crop        :", r.canvasShotError);
+      if (r.canvasShotError)
+        console.log("galat crop        :", r.canvasShotError);
       console.log(
         "error konsol      :",
         r.consoleErrors.length ? r.consoleErrors : "tidak ada",

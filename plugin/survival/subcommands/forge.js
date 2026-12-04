@@ -3,14 +3,13 @@
 /**
  * @module forge
  * @description Subcommand /survival forge - Crafting dan upgrading equipment di bengkel pandai besi.
- * 
+ *
  * Fitur Utama:
  * - Recipe lookup dan material validation
  * - Tier-based crafting system
  * - Durability repair mechanic
  * - Upgrade path dengan material langka
  */
-
 
 /**
  * @namespace: plugin/survival/subcommands/forge.js
@@ -27,7 +26,11 @@ const {
   ButtonBuilder,
   ButtonStyle,
 } = require("discord.js");
-const { buildContainerV2, buildErrorContainerV2, disableContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+  disableContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 // ============================================================================
 // CONSTANTS
 // ============================================================================
@@ -35,7 +38,9 @@ const { buildContainerV2, buildErrorContainerV2, disableContainerV2 } = require(
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const cacheManager = require("../../../src/managers/cacheManager");
-const { safeParseInventory } = require("../../../src/survival/engines/inventoryHelper");
+const {
+  safeParseInventory,
+} = require("../../../src/survival/engines/inventoryHelper");
 const DurabilityEngine = require("../../../src/survival/engines/durabilityEngine");
 
 const COLLECTOR_MS = 60000;
@@ -57,7 +62,8 @@ module.exports = {
       return interaction.editReply(
         buildErrorContainerV2({
           title: "Profil Belum Terdaftar",
-          errorMessage: "Kamu belum memulai perjalanan survival. Ketik `/survival start` terlebih dahulu ya!",
+          errorMessage:
+            "Kamu belum memulai perjalanan survival. Ketik `/survival start` terlebih dahulu ya!",
         }),
       );
     }
@@ -69,14 +75,24 @@ module.exports = {
       if (!item) return false;
       const cat = (item.category || "").toLowerCase();
       const id = (item.id || "").toLowerCase();
-      return cat === "weapon" || cat === "tool" || cat === "armor" || id.includes("pickaxe") || id.includes("axe") || id.includes("sword");
+      return (
+        cat === "weapon" ||
+        cat === "tool" ||
+        cat === "armor" ||
+        id.includes("pickaxe") ||
+        id.includes("axe") ||
+        id.includes("sword")
+      );
     });
 
     const salvageOptions = salvageableItems.slice(0, 25).map((it, idx) => {
       const dur = it.durability !== undefined ? it.durability : 100;
       return {
         label: `Bongkar ${it.name || it.id} (Durability: ${dur}%)`,
-        description: `Daur ulang menjadi batangan logam & bonus SC`.substring(0, 100),
+        description: `Daur ulang menjadi batangan logam & bonus SC`.substring(
+          0,
+          100,
+        ),
         value: `${it.id || it.name}_${idx}`,
         emoji: "♻️",
       };
@@ -118,13 +134,16 @@ module.exports = {
             .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_forge"))),
           new ButtonBuilder()
             .setCustomId("forge_ai_advisor")
-            .setLabel("Rekomendasi Resep AI").setEmoji(ui.parseEmoji(ui.getEmoji("ui_idea")))
+            .setLabel("Rekomendasi Resep AI")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_idea")))
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("forge_salvage_all")
             .setLabel("Bongkar Semua Alat Rusak (0%)")
             .setStyle(ButtonStyle.Danger)
-            .setEmoji(ui.parseEmoji(ui.getEmoji("ui_recycle")) || { name: "♻️" }),
+            .setEmoji(
+              ui.parseEmoji(ui.getEmoji("ui_recycle")) || { name: "♻️" },
+            ),
         ),
       );
 
@@ -151,7 +170,9 @@ module.exports = {
     collector.on("collect", async (i) => {
       if (i.customId === "forge_ai_advisor") {
         await i.deferUpdate().catch(() => {});
-        const { defaultCraftingAdvisor } = require("../../../src/services/smartCraftingAdvisor");
+        const {
+          defaultCraftingAdvisor,
+        } = require("../../../src/services/smartCraftingAdvisor");
         const inventoryItems = safeParseInventory(profile.inventory);
         const inventoryMap = {};
         for (const item of inventoryItems) {
@@ -160,14 +181,19 @@ module.exports = {
           inventoryMap[name] = (inventoryMap[name] || 0) + (item.amount || 1);
         }
 
-        const advisorRes = await defaultCraftingAdvisor.generateCraftingSuggestions(
-          user.id,
-          inventoryMap,
-          { level: profile.level || 1, tier: profile.premium_tier || "free" }
-        );
+        const advisorRes =
+          await defaultCraftingAdvisor.generateCraftingSuggestions(
+            user.id,
+            inventoryMap,
+            { level: profile.level || 1, tier: profile.premium_tier || "free" },
+          );
 
         let snippet = "";
-        if (advisorRes && advisorRes.suggestions && advisorRes.suggestions.length > 0) {
+        if (
+          advisorRes &&
+          advisorRes.suggestions &&
+          advisorRes.suggestions.length > 0
+        ) {
           const sugLines = advisorRes.suggestions
             .map((s, idx) => {
               const matStr =
@@ -185,7 +211,9 @@ module.exports = {
             sugLines,
             "",
             `${ui.getEmoji("npc_talk")} *${advisorRes.explanation}*`,
-            advisorRes.trendBonus ? `${ui.getEmoji("ui_fire")} *Sedang populer di kalangan petualang server!*` : "",
+            advisorRes.trendBonus
+              ? `${ui.getEmoji("ui_fire")} *Sedang populer di kalangan petualang server!*`
+              : "",
           ]
             .filter(Boolean)
             .join("\n");
@@ -201,7 +229,9 @@ module.exports = {
       if (i.customId === "forge_open_craft") {
         await i.deferUpdate().catch(() => {});
         collector.stop("navigated");
-        const { adaptSurvivalInteraction } = require("../../../src/survival/helpers/survivalContext");
+        const {
+          adaptSurvivalInteraction,
+        } = require("../../../src/survival/helpers/survivalContext");
         adaptSurvivalInteraction(interaction, "craft");
         const craftSubcommand = require("./craft.js");
         return craftSubcommand.execute(interaction);
@@ -234,13 +264,16 @@ module.exports = {
         const chosenVal = i.values[0];
         // Ambil itemId dari value
         const lastUnder = chosenVal.lastIndexOf("_");
-        const itemId = lastUnder !== -1 ? chosenVal.substring(0, lastUnder) : chosenVal;
+        const itemId =
+          lastUnder !== -1 ? chosenVal.substring(0, lastUnder) : chosenVal;
 
         const salvageRes = await DurabilityEngine.salvageItem(user.id, itemId);
 
         let snippet = "";
         if (salvageRes.ok) {
-          const matLines = salvageRes.materials.map((m) => `• \`${m.name}\` x${m.amount}`).join("\n");
+          const matLines = salvageRes.materials
+            .map((m) => `• \`${m.name}\` x${m.amount}`)
+            .join("\n");
           snippet = [
             `♻️ **Dekonstruksi Berhasil!**`,
             `Kamu membongkar **${salvageRes.salvagedItem.name || itemId}** dan memperoleh:`,
@@ -259,7 +292,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (currentPayload) {
-        await interaction.editReply(disableContainerV2(currentPayload)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(currentPayload))
+          .catch(() => {});
       }
     });
   },

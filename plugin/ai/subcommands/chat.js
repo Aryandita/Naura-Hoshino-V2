@@ -93,7 +93,11 @@ async function buildInstruction(guildId, userId, username) {
       instruction += ` Hal khusus yang perlu kamu tahu tentang server ini: ${settings.ai.serverKnowledge}`;
     }
   } catch (err) {
-    logger.error("[chat:buildInstruction] Database operation failed: " + (err?.message || err), err);
+    logger.error(
+      "[chat:buildInstruction] Database operation failed: " +
+        (err?.message || err),
+      err,
+    );
   }
 
   return instruction;
@@ -119,7 +123,9 @@ module.exports = async function chat(interaction) {
   if (attachment) {
     try {
       const { parseDocument } = require("../../../src/ai/documentParser");
-      const parsed = await parseDocument(attachment.url, { fileName: attachment.name });
+      const parsed = await parseDocument(attachment.url, {
+        fileName: attachment.name,
+      });
       const snippet = (parsed.text || "").slice(0, 4000);
       documentContext = `\n\n--- LAMPIRAN DOKUMEN (${attachment.name}) ---\n${snippet}\n--- AKHIR LAMPIRAN ---`;
     } catch (docErr) {

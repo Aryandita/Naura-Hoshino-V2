@@ -39,12 +39,19 @@ class GuildAnnouncementBoard {
         }
       }
 
-      await redisManager.set(`${key}:${id}`, JSON.stringify(entry), "EX", Math.ceil((entry.expiresAt - Date.now()) / 1000));
+      await redisManager.set(
+        `${key}:${id}`,
+        JSON.stringify(entry),
+        "EX",
+        Math.ceil((entry.expiresAt - Date.now()) / 1000),
+      );
 
       const indexKey = `${key}:index`;
       await redisManager.lpush(indexKey, id);
 
-      logger.info(`[GuildBoard] Created announcement ${id} for guild ${guildId}`);
+      logger.info(
+        `[GuildBoard] Created announcement ${id} for guild ${guildId}`,
+      );
       return { ok: true, id };
     } catch (error) {
       logger.error(`[GuildBoard] Create error for guild ${guildId}:`, error);
@@ -63,7 +70,9 @@ class GuildAnnouncementBoard {
       const all = await this._getAnnouncements(guildId);
       const now = Date.now();
 
-      const filtered = options.showExpired ? all : all.filter((a) => a.expiresAt > now);
+      const filtered = options.showExpired
+        ? all
+        : all.filter((a) => a.expiresAt > now);
       filtered.sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
         return b.createdAt - a.createdAt;
@@ -89,7 +98,9 @@ class GuildAnnouncementBoard {
     try {
       const key = `guild_announcements:${guildId}:${announcementId}`;
       await redisManager.del(key);
-      logger.info(`[GuildBoard] Deleted announcement ${announcementId} from guild ${guildId}`);
+      logger.info(
+        `[GuildBoard] Deleted announcement ${announcementId} from guild ${guildId}`,
+      );
       return { ok: true };
     } catch (error) {
       logger.error(`[GuildBoard] Delete error:`, error);
@@ -111,7 +122,10 @@ class GuildAnnouncementBoard {
 
       const entry = JSON.parse(raw);
       entry.pinned = pinned;
-      const ttl = Math.max(60, Math.ceil((entry.expiresAt - Date.now()) / 1000));
+      const ttl = Math.max(
+        60,
+        Math.ceil((entry.expiresAt - Date.now()) / 1000),
+      );
       await redisManager.set(key, JSON.stringify(entry), "EX", ttl);
 
       return { ok: true, pinned };
@@ -129,7 +143,9 @@ class GuildAnnouncementBoard {
 
       const results = [];
       for (const id of ids) {
-        const raw = await redisManager.get(`guild_announcements:${guildId}:${id}`);
+        const raw = await redisManager.get(
+          `guild_announcements:${guildId}:${id}`,
+        );
         if (raw) results.push(JSON.parse(raw));
       }
       return results;
@@ -140,4 +156,8 @@ class GuildAnnouncementBoard {
   }
 }
 
-module.exports = { GuildAnnouncementBoard, MAX_ANNOUNCEMENTS, DEFAULT_EXPIRY_MS };
+module.exports = {
+  GuildAnnouncementBoard,
+  MAX_ANNOUNCEMENTS,
+  DEFAULT_EXPIRY_MS,
+};

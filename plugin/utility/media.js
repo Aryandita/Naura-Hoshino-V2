@@ -7,7 +7,9 @@ const cmdMovie = require("./movie");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("media")
-    .setDescription("🎬 Pusat informasi media hiburan: pencarian anime dan katalog film/series.")
+    .setDescription(
+      "🎬 Pusat informasi media hiburan: pencarian anime dan katalog film/series.",
+    )
     .addSubcommand((sub) =>
       sub
         .setName("anime")

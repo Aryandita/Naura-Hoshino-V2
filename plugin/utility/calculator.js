@@ -27,7 +27,8 @@ function evaluateMathExpression(rawExpr) {
   if (!SAFE_MATH_REGEX.test(expr)) {
     return {
       success: false,
-      error: "Karakter tidak valid. Hanya angka dan operator matematika (+, -, *, /, ^, kurung) yang diizinkan.",
+      error:
+        "Karakter tidak valid. Hanya angka dan operator matematika (+, -, *, /, ^, kurung) yang diizinkan.",
     };
   }
 
@@ -36,12 +37,20 @@ function evaluateMathExpression(rawExpr) {
     if (typeof result !== "number" || !Number.isFinite(result)) {
       return {
         success: false,
-        error: "Hasil perhitungan bukan angka yang valid (tak hingga atau NaN).",
+        error:
+          "Hasil perhitungan bukan angka yang valid (tak hingga atau NaN).",
       };
     }
-    return { success: true, expression: rawExpr.trim(), result: String(result) };
+    return {
+      success: true,
+      expression: rawExpr.trim(),
+      result: String(result),
+    };
   } catch (err) {
-    return { success: false, error: `Sintaks matematika salah: ${err.message}` };
+    return {
+      success: false,
+      error: `Sintaks matematika salah: ${err.message}`,
+    };
   }
 }
 
@@ -75,11 +84,15 @@ module.exports = {
   aliases: ["calc"],
   data: new SlashCommandBuilder()
     .setName("calculator")
-    .setDescription("🧮 Buka kalkulator interaktif atau hitung ekspresi matematika.")
+    .setDescription(
+      "🧮 Buka kalkulator interaktif atau hitung ekspresi matematika.",
+    )
     .addStringOption((opt) =>
       opt
         .setName("ekspresi")
-        .setDescription("Ekspresi matematika yang ingin dihitung (misal: 12 * 8 + 4)")
+        .setDescription(
+          "Ekspresi matematika yang ingin dihitung (misal: 12 * 8 + 4)",
+        )
         .setRequired(false),
     ),
 
@@ -88,7 +101,9 @@ module.exports = {
     if (rawExpr) {
       const evalRes = evaluateMathExpression(rawExpr);
       if (evalRes.success) {
-        return message.reply(buildResultContainer(evalRes.expression, evalRes.result));
+        return message.reply(
+          buildResultContainer(evalRes.expression, evalRes.result),
+        );
       }
       return message.reply(buildErrorCalcContainer(rawExpr, evalRes.error));
     }
@@ -106,12 +121,14 @@ module.exports = {
         getString: () => null,
       },
       reply: async (payload) => {
-        const normalized = typeof payload === "string" ? { content: payload } : { ...payload };
+        const normalized =
+          typeof payload === "string" ? { content: payload } : { ...payload };
         delete normalized.ephemeral;
         return await message.reply(normalized);
       },
       editReply: async (payload) => {
-        const normalized = typeof payload === "string" ? { content: payload } : { ...payload };
+        const normalized =
+          typeof payload === "string" ? { content: payload } : { ...payload };
         delete normalized.ephemeral;
         return await message.channel.send(normalized);
       },
@@ -125,7 +142,10 @@ module.exports = {
     if (inputExpr) {
       const evalRes = evaluateMathExpression(inputExpr);
       if (evalRes.success) {
-        const payload = buildResultContainer(evalRes.expression, evalRes.result);
+        const payload = buildResultContainer(
+          evalRes.expression,
+          evalRes.result,
+        );
         return interaction.replied || interaction.deferred
           ? interaction.editReply(payload)
           : interaction.reply(payload);
@@ -255,8 +275,26 @@ module.exports = {
     });
 
     const ALLOWED_CALC_TOKENS = new Set([
-      "clear", "del", "=", "(", ")", "/", "*", "-", "+", ".",
-      "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+      "clear",
+      "del",
+      "=",
+      "(",
+      ")",
+      "/",
+      "*",
+      "-",
+      "+",
+      ".",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
     ]);
     const SAFE_EXPRESSION_REGEX = /^[0-9+\-*/(). ]+$/;
 
@@ -301,7 +339,9 @@ module.exports = {
       rows.forEach((row) =>
         row.components.forEach((btn) => btn.setDisabled(true)),
       );
-      await interaction.editReply(createCalcPayload(expression, rows)).catch(() => {});
+      await interaction
+        .editReply(createCalcPayload(expression, rows))
+        .catch(() => {});
     });
   },
 };

@@ -38,7 +38,8 @@ async function getWsUrl(port = 9222) {
     };
     const retry = () => {
       attempts++;
-      if (attempts > 35) return reject(new Error("Chrome debug port not ready"));
+      if (attempts > 35)
+        return reject(new Error("Chrome debug port not ready"));
       setTimeout(check, 200);
     };
     check();
@@ -54,7 +55,8 @@ async function auditPages() {
     "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
   ].filter(Boolean);
 
-  const chromePath = defaultPaths.find((p) => fs.existsSync(p)) || defaultPaths[0];
+  const chromePath =
+    defaultPaths.find((p) => fs.existsSync(p)) || defaultPaths[0];
   console.log("Using browser at:", chromePath);
 
   const debugPort = 9223;
@@ -128,7 +130,7 @@ async function auditPages() {
       console.log(`\nAuditing: ${target.name} (${url})`);
 
       await callCdp("Page.navigate", { url });
-      
+
       // Tunggu page load & scripts execution (poll hingga banner muncul atau max 3.5 detik)
       const startTime = Date.now();
       while (Date.now() - startTime < 3500) {
@@ -189,7 +191,7 @@ async function auditPages() {
     console.log("\nAudit selesai dengan sukses!");
     fs.writeFileSync(
       path.join(OUTPUT_DIR, "audit_summary.json"),
-      JSON.stringify(results, null, 2)
+      JSON.stringify(results, null, 2),
     );
   } catch (err) {
     console.error("Audit error:", err);

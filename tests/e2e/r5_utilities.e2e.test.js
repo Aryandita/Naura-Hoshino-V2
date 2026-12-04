@@ -9,7 +9,10 @@ const {
   tokenizeCode,
   THEMES,
 } = require("../../src/canvas/codeCanvas");
-const { renderPollChart, normalizePollData } = require("../../src/canvas/pollCanvas");
+const {
+  renderPollChart,
+  normalizePollData,
+} = require("../../src/canvas/pollCanvas");
 const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
 
 describe("R5 Utilities E2E - Tier 1: Feature Coverage", () => {
@@ -103,7 +106,9 @@ describe("R5 Utilities E2E - Tier 1: Feature Coverage", () => {
     assert.equal(poll.counts[1], 50);
     assert.equal(poll.counts[2], 20);
     assert.equal(poll.maxVotes, 50);
-    const percentages = poll.counts.map((c) => (poll.total > 0 ? (c / poll.total) * 100 : 0));
+    const percentages = poll.counts.map((c) =>
+      poll.total > 0 ? (c / poll.total) * 100 : 0,
+    );
     assert.equal(percentages[0], 30);
     assert.equal(percentages[1], 50);
     assert.equal(percentages[2], 20);
@@ -319,7 +324,12 @@ describe("R5 Utilities E2E - Tier 4: Real-World Scenarios", () => {
   });
 
   it("TC-M5.18: Poll options are 100% dynamic and non-hardcoded for arbitrary strings", () => {
-    const customOptions = ["Sate Padang", "Nasi Goreng Spesial", "Es Campur Durian", "Martabak Manis"];
+    const customOptions = [
+      "Sate Padang",
+      "Nasi Goreng Spesial",
+      "Es Campur Durian",
+      "Martabak Manis",
+    ];
     const poll = normalizePollData({
       question: "Menu Buka Puasa Bersama?",
       options: customOptions,

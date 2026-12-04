@@ -3,7 +3,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { wrapInteractionSafe } = require("../src/interactions/router/interactionGuards");
+const {
+  wrapInteractionSafe,
+} = require("../src/interactions/router/interactionGuards");
 
 test("wrapInteractionSafe forwards first deferReply and ignores duplicate deferReply calls", async () => {
   let deferCalls = 0;

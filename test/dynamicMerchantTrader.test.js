@@ -4,7 +4,9 @@ const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 
 const DynamicMerchantTrader = require("../src/services/dynamicMerchantTrader");
-const { defaultMerchantTrader } = require("../src/services/dynamicMerchantTrader");
+const {
+  defaultMerchantTrader,
+} = require("../src/services/dynamicMerchantTrader");
 const aiEnsembleRouter = require("../src/ai/aiEnsembleRouter");
 
 describe("DynamicMerchantTrader Suite", () => {
@@ -37,7 +39,10 @@ describe("DynamicMerchantTrader Suite", () => {
         greetingStyle: "tegas dan lugas",
         priceMultiplier: 1.25,
       };
-      const merchant = new DynamicMerchantTrader("merchant_garrick", customConfig);
+      const merchant = new DynamicMerchantTrader(
+        "merchant_garrick",
+        customConfig,
+      );
       assert.strictEqual(merchant.merchantId, "merchant_garrick");
       assert.strictEqual(merchant.name, "Garrick si Pandai Besi");
       assert.strictEqual(merchant.specialty, "weapons");
@@ -130,10 +135,14 @@ describe("DynamicMerchantTrader Suite", () => {
       const userId = "loyal_trader_456";
 
       // Initial trade without previous history
-      const firstTrade = await merchant.generateTradeInteraction(userId, "buy", {
-        name: "Batu Permata",
-        basePrice: 1000,
-      });
+      const firstTrade = await merchant.generateTradeInteraction(
+        userId,
+        "buy",
+        {
+          name: "Batu Permata",
+          basePrice: 1000,
+        },
+      );
       assert.strictEqual(firstTrade.adjustedPrice, 1000);
 
       // Record 10 transactions to hit the 15% max loyalty discount
@@ -142,10 +151,14 @@ describe("DynamicMerchantTrader Suite", () => {
       }
 
       // Next trade should reflect loyalty discount (1000 * 0.85 = 850)
-      const repeatTrade = await merchant.generateTradeInteraction(userId, "buy", {
-        name: "Batu Permata",
-        basePrice: 1000,
-      });
+      const repeatTrade = await merchant.generateTradeInteraction(
+        userId,
+        "buy",
+        {
+          name: "Batu Permata",
+          basePrice: 1000,
+        },
+      );
       assert.strictEqual(repeatTrade.adjustedPrice, 850);
     });
   });
@@ -156,10 +169,14 @@ describe("DynamicMerchantTrader Suite", () => {
       const actions = ["buy", "sell", "bargain", "inquire", "unknown_action"];
 
       for (const action of actions) {
-        const res = await merchant.generateTradeInteraction("user_action", action, {
-          name: "Belati Besi",
-          basePrice: 200,
-        });
+        const res = await merchant.generateTradeInteraction(
+          "user_action",
+          action,
+          {
+            name: "Belati Besi",
+            basePrice: 200,
+          },
+        );
 
         assert.strictEqual(res.merchantId, "action_merchant");
         assert.strictEqual(res.merchantName, "Pedagang Desa");
@@ -177,23 +194,23 @@ describe("DynamicMerchantTrader Suite", () => {
 
       assert.strictEqual(
         merchant._generateSimulatedDialogue("buy", "Potion"),
-        "Tentu, Potion tersedia! Harga spesial untukmu."
+        "Tentu, Potion tersedia! Harga spesial untukmu.",
       );
       assert.strictEqual(
         merchant._generateSimulatedDialogue("sell", "Kayu"),
-        "Saya bisa beli Kayu darimu dengan harga wajar."
+        "Saya bisa beli Kayu darimu dengan harga wajar.",
       );
       assert.strictEqual(
         merchant._generateSimulatedDialogue("bargain", "Zirah"),
-        "Hmm, mari kita negosiasi. Saya beri diskon kecil karena kamu pelanggan setia."
+        "Hmm, mari kita negosiasi. Saya beri diskon kecil karena kamu pelanggan setia.",
       );
       assert.strictEqual(
         merchant._generateSimulatedDialogue("inquire", "Peta"),
-        "Peta? Kualitas terbaik dari supplier terpercaya!"
+        "Peta? Kualitas terbaik dari supplier terpercaya!",
       );
       assert.strictEqual(
         merchant._generateSimulatedDialogue("unknown", "Barang"),
-        "Ada yang bisa saya bantu hari ini?"
+        "Ada yang bisa saya bantu hari ini?",
       );
     });
   });
@@ -218,7 +235,7 @@ describe("DynamicMerchantTrader Suite", () => {
       assert.strictEqual(res.isAiGenerated, true);
       assert.strictEqual(
         res.dialogue,
-        "Pilihan yang sangat bijak! Pedang ini dibuat dengan baja pilihan desa."
+        "Pilihan yang sangat bijak! Pedang ini dibuat dengan baja pilihan desa.",
       );
       assert.strictEqual(res.simulatedDialogue, res.dialogue);
       assert.strictEqual(res.dealAccepted, true);
@@ -233,10 +250,14 @@ describe("DynamicMerchantTrader Suite", () => {
         isPremiumRestricted: false,
       });
 
-      const res = await merchant.generateTradeInteraction("user_dash", "inquire", {
-        name: "Pedang Mistis",
-        basePrice: 750,
-      });
+      const res = await merchant.generateTradeInteraction(
+        "user_dash",
+        "inquire",
+        {
+          name: "Pedang Mistis",
+          basePrice: 750,
+        },
+      );
 
       assert.strictEqual(res.isAiGenerated, true);
       assert.ok(!res.dialogue.includes("\u2014"));
@@ -258,7 +279,7 @@ describe("DynamicMerchantTrader Suite", () => {
       assert.strictEqual(res.isAiGenerated, false);
       assert.strictEqual(
         res.dialogue,
-        "Tentu, Ramuan Penyembuh tersedia! Harga spesial untukmu."
+        "Tentu, Ramuan Penyembuh tersedia! Harga spesial untukmu.",
       );
       assert.strictEqual(res.dealAccepted, true);
       assert.strictEqual(res.readyForAiActivation, true);
@@ -281,7 +302,7 @@ describe("DynamicMerchantTrader Suite", () => {
       assert.strictEqual(res.isAiGenerated, false);
       assert.strictEqual(
         res.dialogue,
-        "Saya bisa beli Biji Besi darimu dengan harga wajar."
+        "Saya bisa beli Biji Besi darimu dengan harga wajar.",
       );
     });
   });
@@ -290,10 +311,15 @@ describe("DynamicMerchantTrader Suite", () => {
     it("should handle null playerProfile without crashing and return safe fallback", async () => {
       const merchant = new DynamicMerchantTrader("edge_merchant");
 
-      const res = await merchant.generateTradeInteraction("user_null_profile", "buy", {
-        name: "Tameng Kayu",
-        basePrice: 120,
-      }, null);
+      const res = await merchant.generateTradeInteraction(
+        "user_null_profile",
+        "buy",
+        {
+          name: "Tameng Kayu",
+          basePrice: 120,
+        },
+        null,
+      );
 
       assert.strictEqual(res.merchantId, "edge_merchant");
       assert.strictEqual(res.dealAccepted, false);
@@ -304,11 +330,16 @@ describe("DynamicMerchantTrader Suite", () => {
     it("should handle undefined and empty itemData with safe defaults", async () => {
       const merchant = new DynamicMerchantTrader("edge_merchant");
 
-      const res = await merchant.generateTradeInteraction("user_empty_item", "inquire");
+      const res = await merchant.generateTradeInteraction(
+        "user_empty_item",
+        "inquire",
+      );
 
       assert.strictEqual(res.dealAccepted, true);
       assert.strictEqual(res.adjustedPrice, 100); // Default basePrice 100
-      assert.ok(res.dialogue.includes("Barang itu") || res.dialogue.includes("barang"));
+      assert.ok(
+        res.dialogue.includes("Barang itu") || res.dialogue.includes("barang"),
+      );
     });
   });
 });

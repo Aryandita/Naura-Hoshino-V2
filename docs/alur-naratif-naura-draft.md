@@ -7,11 +7,13 @@ Dokumen ini merupakan sumber kebenaran resmi (Single Source of Truth) untuk pera
 ## 1. Panduan Utama dan Premis Dunia
 
 ### 1.1 Premis Genre: Murni Slice of Life Realistis
+
 1. **Ketiadaan Unsur Supranatural**: Seluruh dunia Naura Wilds beroperasi berdasarkan hukum alam dan dinamika sosial dunia nyata. Tidak ada sihir, monster, iblis, dungeon fantasi, ramalan kuno, takdir terpilih, batu kristal berenergi mistis, amnesia mendadak, atau teknologi fiksi ilmiah yang mustahil.
 2. **Fokus Konflik Keseharian**: Konflik naratif berakar pada tantangan nyata: pembagian waktu, kelelahan fisik setelah panen atau melaut, fluktuasi harga komoditas pasar, cuaca buruk musiman di pesisir atau pegunungan, pemeliharaan mesin dan perkakas bengkel, etika kerja, serta adaptasi sosial di lingkungan baru.
 3. **Penyelesaian Masalah secara Kolektif**: Masalah diselesaikan melalui gotong royong warga, musyawarah desa, peningkatan keahlian kerja secara bertahap, dan komunikasi yang terbuka antarwarga.
 
 ### 1.2 Sudut Pandang dan Identitas Pemain (Protagonis / MC)
+
 1. **Narasi Orang Pertama**: Narasi utama selalu menggunakan sudut pandang orang pertama (`aku`, `ku-`, `-ku`).
 2. **Karakter Terbuka**: Latar belakang masa lalu, alasan kepindahan ke Sukamaju, gender, usia pasti, penampilan fisik, riwayat keluarga, serta kecenderungan emosional pemain tidak ditetapkan secara baku. Pemain bebas membangun identitas kepribadiannya sendiri.
 3. **Penyapaan Dinamis**: Nama panggilan pemain pada antarmuka Visual Novel dan dialog NPC diambil secara bertingkat:
@@ -22,10 +24,12 @@ Dokumen ini merupakan sumber kebenaran resmi (Single Source of Truth) untuk pera
 4. **Pilihan Dialog yang Beragam**: Pilihan tanggapan pemain selalu menyediakan variasi sikap yang realistis (misalnya: ramah dan santun, lugas dan hemat bicara, atau ingin tahu lebih dalam) tanpa memaksakan respon yang berlebihan atau klise.
 
 ### 1.3 Kedudukan Naura dan Pendampingan Warga
+
 1. **Bukan Karakter Pendamping Wajib**: Naura adalah sahabat pertama yang menyambut pemain di stasiun/pemberhentian Sukamaju. Ia menjadi jembatan awal menuju kehidupan desa, namun memiliki kehidupan dan kesibukannya sendiri.
 2. **Bukan Sumber Solusi Segala Masalah**: Naura tidak mengetahui seluruh urusan teknis wilayah lain. Pemain didorong untuk berinteraksi langsung dengan para ahli di masing-masing bidang (misalnya mesin kapal kepada Dimas dan Reza, tanaman obat kepada Joyo dan Embun, atau keselamatan kargo kepada Raden).
 
 ### 1.4 Standarisasi Sistem Ekonomi dan Mata Uang Naratif
+
 1. **Sukamaju Koin (SC)**: Mata uang lokal perdesaan untuk transaksi harian, pembelian bibit, peralatan sederhana, dan makanan warung.
 2. **Pratama Dollar (PD)**: Mata uang resmi perkotaan untuk transaksi modern, suku cadang mesin, peralatan medis, dan transportasi antarwilayah.
 3. **Voucher Beasiswa (VB)**: Kupon khusus pendidikan dan pelatihan vokasi dari Balai Pelatihan atau Perpustakaan Kota.
@@ -38,20 +42,20 @@ Dokumen ini merupakan sumber kebenaran resmi (Single Source of Truth) untuk pera
 
 Tabel berikut menegaskan status setiap komponen perancangan untuk menjaga transparansi antara fitur yang telah disetujui (Canonical) dan aspek yang masih menunggu keputusan pemilik (Proposed).
 
-| Komponen / Topik | Status Otoritatif | Realitas yang Ditetapkan (Canonical) | Usulan / Menunggu Keputusan Pemilik (Proposed) |
-| :--- | :--- | :--- | :--- |
-| **Genre Cerita** | **Disetujui (Canonical)** | Murni slice of life realistis; bebas sihir dan monster. | Tidak ada. |
-| **Sudut Pandang MC** | **Disetujui (Canonical)** | Orang pertama (`aku`, `ku-`, `-ku`), identitas terbuka. | Tidak ada. |
-| **Jumlah Total NPC** | **Disetujui (Canonical)** | Tepat 53 NPC (49 lama + 4 baru: Nadia, Raka, Mira, Dimas). | Penambahan karakter di luar 53 memerlukan persetujuan baru. |
-| **Pemisahan Raden vs Bram** | **Disetujui (Canonical)** | `gargoyle_malakor` bernama tampilan **Raden** (keamanan terminal kota). `raden_bram` bernama tampilan **Bram** (koordinator relawan jalur hutan). | Penyesuaian nama tampilan pada runtime data `npcs.js`. |
-| **Pemisahan Siti vs Mbak Siti** | **Disetujui (Canonical)** | `siti` adalah anak SD (teman Budi, bebas romansa). `mbak_siti` adalah pedagang jamu dewasa. | Tidak ada. |
-| **Persebaran Wilayah** | **Disetujui (Canonical)** | Kuota formula 16 / 8 / 16 / 7 / 6 = 53 NPC. | Penjadwalan real-time per jam pada engine roaming. |
-| **Alur Prolog VN** | **Disetujui (Canonical)** | 23 simpul adegan (node) di `prologueSliceOfLife.js` dalam 5 babak prolog dengan 4 cabang aktivitas. | Integrasi migrasi tabel v55 pada server remote hosting. |
-| **Peran Berlian Adisha (BA)** | **Menunggu Keputusan** | Mata uang bernilai tinggi pada sistem survival. | Pemanfaatan spesifik dalam alur cerita realistis (misal: pameran kriya budaya vs relik keluarga). |
-| **Tujuan Akhir Pemain** | **Menunggu Keputusan** | Kebebasan menentukan gaya hidup tanpa akhir yang mengunci dunia. | Perlukah pencapaian resmi berlisensi (misal: lisensi usaha mandiri atau pembina komunitas). |
-| **Format Kegiatan Bab 5** | **Menunggu Keputusan** | Kegiatan kolaborasi sukarela lintas kawasan warga. | Pemilihan format spesifik: Pekan Pasar Raya, Pameran Kriya Budaya, atau Festival Panen Raya. |
-| **Toponimi Pegunungan & Hutan**| **Menunggu Keputusan** | Nama Khul'Khas dan Dha Mhai tetap digunakan sebagai pengenal. | Apakah perlu diselaraskan ke penamaan lokal Nusantara yang lebih realistis. |
-| **Aktivasi Romansa Dewasa** | **Menunggu Keputusan** | Romansa bersifat opsional hanya untuk karakter dewasa. | Apakah romansa mulai diaktifkan pada Fase 1 atau difokuskan pada pertemanan penuh. |
+| Komponen / Topik                | Status Otoritatif         | Realitas yang Ditetapkan (Canonical)                                                                                                              | Usulan / Menunggu Keputusan Pemilik (Proposed)                                                    |
+| :------------------------------ | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------ |
+| **Genre Cerita**                | **Disetujui (Canonical)** | Murni slice of life realistis; bebas sihir dan monster.                                                                                           | Tidak ada.                                                                                        |
+| **Sudut Pandang MC**            | **Disetujui (Canonical)** | Orang pertama (`aku`, `ku-`, `-ku`), identitas terbuka.                                                                                           | Tidak ada.                                                                                        |
+| **Jumlah Total NPC**            | **Disetujui (Canonical)** | Tepat 53 NPC (49 lama + 4 baru: Nadia, Raka, Mira, Dimas).                                                                                        | Penambahan karakter di luar 53 memerlukan persetujuan baru.                                       |
+| **Pemisahan Raden vs Bram**     | **Disetujui (Canonical)** | `gargoyle_malakor` bernama tampilan **Raden** (keamanan terminal kota). `raden_bram` bernama tampilan **Bram** (koordinator relawan jalur hutan). | Penyesuaian nama tampilan pada runtime data `npcs.js`.                                            |
+| **Pemisahan Siti vs Mbak Siti** | **Disetujui (Canonical)** | `siti` adalah anak SD (teman Budi, bebas romansa). `mbak_siti` adalah pedagang jamu dewasa.                                                       | Tidak ada.                                                                                        |
+| **Persebaran Wilayah**          | **Disetujui (Canonical)** | Kuota formula 16 / 8 / 16 / 7 / 6 = 53 NPC.                                                                                                       | Penjadwalan real-time per jam pada engine roaming.                                                |
+| **Alur Prolog VN**              | **Disetujui (Canonical)** | 23 simpul adegan (node) di `prologueSliceOfLife.js` dalam 5 babak prolog dengan 4 cabang aktivitas.                                               | Integrasi migrasi tabel v55 pada server remote hosting.                                           |
+| **Peran Berlian Adisha (BA)**   | **Menunggu Keputusan**    | Mata uang bernilai tinggi pada sistem survival.                                                                                                   | Pemanfaatan spesifik dalam alur cerita realistis (misal: pameran kriya budaya vs relik keluarga). |
+| **Tujuan Akhir Pemain**         | **Menunggu Keputusan**    | Kebebasan menentukan gaya hidup tanpa akhir yang mengunci dunia.                                                                                  | Perlukah pencapaian resmi berlisensi (misal: lisensi usaha mandiri atau pembina komunitas).       |
+| **Format Kegiatan Bab 5**       | **Menunggu Keputusan**    | Kegiatan kolaborasi sukarela lintas kawasan warga.                                                                                                | Pemilihan format spesifik: Pekan Pasar Raya, Pameran Kriya Budaya, atau Festival Panen Raya.      |
+| **Toponimi Pegunungan & Hutan** | **Menunggu Keputusan**    | Nama Khul'Khas dan Dha Mhai tetap digunakan sebagai pengenal.                                                                                     | Apakah perlu diselaraskan ke penamaan lokal Nusantara yang lebih realistis.                       |
+| **Aktivasi Romansa Dewasa**     | **Menunggu Keputusan**    | Romansa bersifat opsional hanya untuk karakter dewasa.                                                                                            | Apakah romansa mulai diaktifkan pada Fase 1 atau difokuskan pada pertemanan penuh.                |
 
 ---
 
@@ -87,18 +91,20 @@ Sebaran 53 NPC terbagi secara seimbang ke dalam 5 kawasan utama yang saling meno
 ```
 
 ### Rincian Kuota Wilayah
+
 1. **Sukamaju (Desa Pertanian & Permukiman Awal)**: 16 NPC (16 Legacy, 0 Baru)
 2. **Pesisir (Dermaga & Komunitas Bahari Lauh Than)**: 8 NPC (7 Legacy, 1 Baru: Dimas)
 3. **Kota Pratama (Pusat Administrasi, Transportasi & Layanan Medis)**: 16 NPC (15 Legacy, 1 Baru: Nadia)
 4. **Pegunungan (Dataran Tinggi & Kerajinan Mineral Khul'Khas)**: 7 NPC (6 Legacy, 1 Baru: Raka)
 5. **Hutan dan Perkebunan (Kawasan Konservasi & Budidaya Dha Mhai)**: 6 NPC (5 Legacy, 1 Baru: Mira)
-*Total Akumulasi: 16 + 8 + 16 + 7 + 6 = Tepat 53 NPC.*
+   _Total Akumulasi: 16 + 8 + 16 + 7 + 6 = Tepat 53 NPC._
 
 ---
 
 ## 4. Master Story Bible 53 NPC
 
 Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap profil mencakup identitas internal, profesi realistis, kepribadian, batas pribadi (boundaries), rutinitas harian, relasi antarkarakter, aturan usia, serta **tepat 3 contoh dialog** kanonikal:
+
 - **Dialog 1 (Rutinitas / Pekerjaan)**: Menggambarkan keahlian, dedikasi, atau kesibukan vokasionalnya sehari-hari.
 - **Dialog 2 (Batasan Pribadi / Etika Kerja)**: Menegaskan prinsip batas personal, penolakan jalan pintas, perlindungan privasi, atau protokol keselamatan kerja.
 - **Dialog 3 (Kedekatan Emosional / Perkembangan Hubungan)**: Menggambarkan keterbukaan bertahap, empati yang tulus, atau apresiasi persahabatan seiring meningkatnya rasa percaya.
@@ -108,6 +114,7 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 ### 4.1 Wilayah Sukamaju (16 NPC)
 
 #### 01. Naura
+
 - **ID Database**: `naura`
 - **Nama Tampilan**: Naura
 - **Kawasan**: Sukamaju
@@ -123,11 +130,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (20-an awal).
 - **Relasi Utama**: Sepupu Shino Hoshino di Kota Pratama; rekan dialog Pak Kades Tirto; sahabat Ningsih dan Bagas.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Selamat pagi! Angin desa hari ini sejuk sekali, kan? Aku baru saja merapikan rak buku di balai. Kalau nanti siang kamu butuh tempat teduh untuk membaca, pintunya selalu terbuka."
-  2. *Batasan Pribadi*: "Aku senang mendengarkan ceritamu, tapi kalau ada hal yang belum siap kamu bagikan, tidak apa-apa sama sekali. Kita tidak perlu terburu-buru membuka semua pintu."
-  3. *Kedekatan Emosional*: "Melihat caramu mulai menyukai ritme Sukamaju membuatku ikut tenang. Awalnya aku cemas kamu merasa kesepian di sini, tapi sekarang desa ini terasa lebih hidup karenamu."
+  1. _Rutinitas_: "Selamat pagi! Angin desa hari ini sejuk sekali, kan? Aku baru saja merapikan rak buku di balai. Kalau nanti siang kamu butuh tempat teduh untuk membaca, pintunya selalu terbuka."
+  2. _Batasan Pribadi_: "Aku senang mendengarkan ceritamu, tapi kalau ada hal yang belum siap kamu bagikan, tidak apa-apa sama sekali. Kita tidak perlu terburu-buru membuka semua pintu."
+  3. _Kedekatan Emosional_: "Melihat caramu mulai menyukai ritme Sukamaju membuatku ikut tenang. Awalnya aku cemas kamu merasa kesepian di sini, tapi sekarang desa ini terasa lebih hidup karenamu."
 
 #### 02. Pak Kades Tirto
+
 - **ID Database**: `kades_tirto`
 - **Nama Tampilan**: Pak Kades Tirto
 - **Kawasan**: Sukamaju
@@ -143,11 +151,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya senior (50-an akhir).
 - **Relasi Utama**: Mitra kerja Bupati Rahmat di Kota Pratama; pelindung bagi Budi dan Siti; penasihat bagi generasi muda Sukamaju.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Mari duduk, silakan minum tehnya dulu. Membangun kehidupan di desa itu seperti menanam pohon jati; butuh kesabaran melihat akarnya mencengkeram tanah sebelum batangnya kokoh berdiri."
-  2. *Batasan Pribadi*: "Sebagai kepala desa, pintuku terbuka untuk keluhan siapa pun. Namun jika kamu meminta saya mengabaikan aturan musyawarah demi keuntungan perorangan, maaf, itu tidak bisa saya izinkan."
-  3. *Kedekatan Emosional*: "Aku sudah melihat banyak pendatang singgah lalu pergi begitu saja. Tapi melihat ketulusanmu merawat pekarangan dan menghargai warga, aku merasa Sukamaju beruntung memilikimu."
+  1. _Rutinitas_: "Mari duduk, silakan minum tehnya dulu. Membangun kehidupan di desa itu seperti menanam pohon jati; butuh kesabaran melihat akarnya mencengkeram tanah sebelum batangnya kokoh berdiri."
+  2. _Batasan Pribadi_: "Sebagai kepala desa, pintuku terbuka untuk keluhan siapa pun. Namun jika kamu meminta saya mengabaikan aturan musyawarah demi keuntungan perorangan, maaf, itu tidak bisa saya izinkan."
+  3. _Kedekatan Emosional_: "Aku sudah melihat banyak pendatang singgah lalu pergi begitu saja. Tapi melihat ketulusanmu merawat pekarangan dan menghargai warga, aku merasa Sukamaju beruntung memilikimu."
 
 #### 03. Ningsih
+
 - **ID Database**: `ningsih`
 - **Nama Tampilan**: Ningsih
 - **Kawasan**: Sukamaju
@@ -163,11 +172,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (22 tahun).
 - **Relasi Utama**: Pemasok hasil panen ke koperasi Mira di Dha Mhai; rekan diskusi budidaya tanaman obat bersama Ki Ageng Joyo; sahabat Naura.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Ujung daun selada ini mulai renyah. Jika dipetik sebelum matahari terlalu terik, kesegarannya bisa tahan sampai dua hari tanpa lemari es."
-  2. *Batasan Pribadi*: "T-tolong jangan memuji berlebihan begitu, aku hanya melakukan pekerjaan yang semestinya. Kalau kamu memang ingin membantu, pegang cangkul ini dan bantu aku meratakan tanah."
-  3. *Kedekatan Emosional*: "Biasanya aku lebih nyaman berbicara dengan tanaman daripada dengan orang lain. Tapi saat bersamamu... hening di kebun ini tidak terasa canggung. Rasanya sangat menenangkan."
+  1. _Rutinitas_: "Ujung daun selada ini mulai renyah. Jika dipetik sebelum matahari terlalu terik, kesegarannya bisa tahan sampai dua hari tanpa lemari es."
+  2. _Batasan Pribadi_: "T-tolong jangan memuji berlebihan begitu, aku hanya melakukan pekerjaan yang semestinya. Kalau kamu memang ingin membantu, pegang cangkul ini dan bantu aku meratakan tanah."
+  3. _Kedekatan Emosional_: "Biasanya aku lebih nyaman berbicara dengan tanaman daripada dengan orang lain. Tapi saat bersamamu... hening di kebun ini tidak terasa canggung. Rasanya sangat menenangkan."
 
 #### 04. Bidan Sari
+
 - **ID Database**: `bidan_sari`
 - **Nama Tampilan**: Bidan Sari
 - **Kawasan**: Sukamaju
@@ -183,11 +193,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (28 tahun).
 - **Relasi Utama**: Bekerja sama dalam jalur rujukan medis ke Dokter Wira dan Suster Maya di RSUD Kota Pratama; mengawasi kesehatan anak-anak sekolah Bu Ratna.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Tensi darahmu sedikit rendah hari ini. Pastikan kamu sarapan sebelum mencangkul di kebun dan minum air putih yang cukup, ya."
-  2. *Batasan Pribadi*: "Jangan menyepelekan luka gores berkarat itu hanya karena tidak terasa sakit sekarang. Tubuhmu bukan mesin cadangan; kamu harus dirawat sekarang juga."
-  3. *Kedekatan Emosional*: "Pekerjaan ini menuntutku selalu tampak kuat di depan pasien. Namun saat kamu menyeduhkan teh hangat ini dan menanyakan kabarku terlebih dahulu... aku merasa benar-benar diperhatikan."
+  1. _Rutinitas_: "Tensi darahmu sedikit rendah hari ini. Pastikan kamu sarapan sebelum mencangkul di kebun dan minum air putih yang cukup, ya."
+  2. _Batasan Pribadi_: "Jangan menyepelekan luka gores berkarat itu hanya karena tidak terasa sakit sekarang. Tubuhmu bukan mesin cadangan; kamu harus dirawat sekarang juga."
+  3. _Kedekatan Emosional_: "Pekerjaan ini menuntutku selalu tampak kuat di depan pasien. Namun saat kamu menyeduhkan teh hangat ini dan menanyakan kabarku terlebih dahulu... aku merasa benar-benar diperhatikan."
 
 #### 05. Bu Ratna
+
 - **ID Database**: `bu_ratna`
 - **Nama Tampilan**: Bu Ratna
 - **Kawasan**: Sukamaju
@@ -203,11 +214,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (30 tahun).
 - **Relasi Utama**: Mengajar Budi dan Siti; berkoordinasi bahan buku dengan Wulan (Pustakawati Kota) dan modul ajar dengan Prof. Habibie.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Anak-anak desa ini memiliki rasa ingin tahu yang luar biasa. Tugas kita bukan mengisi kepala mereka dengan hafalan, melainkan menyalakan rasa kagum pada ilmu pengetahuan."
-  2. *Batasan Pribadi*: "Saya sangat menghargai keramahan Anda di luar jam sekolah. Namun selama jam pelajaran berlangsung, tolong hormati konsentrasi murid-murid saya di dalam kelas."
-  3. *Kedekatan Emosional*: "Mengajar di desa terpencil kadang membuat saya bertanya apakah usaha saya berdampak cukup besar. Dukungan dan kehadiranmu di sini mengingatkan saya kembali pada alasan saya pertama kali memilih jalan ini."
+  1. _Rutinitas_: "Anak-anak desa ini memiliki rasa ingin tahu yang luar biasa. Tugas kita bukan mengisi kepala mereka dengan hafalan, melainkan menyalakan rasa kagum pada ilmu pengetahuan."
+  2. _Batasan Pribadi_: "Saya sangat menghargai keramahan Anda di luar jam sekolah. Namun selama jam pelajaran berlangsung, tolong hormati konsentrasi murid-murid saya di dalam kelas."
+  3. _Kedekatan Emosional_: "Mengajar di desa terpencil kadang membuat saya bertanya apakah usaha saya berdampak cukup besar. Dukungan dan kehadiranmu di sini mengingatkan saya kembali pada alasan saya pertama kali memilih jalan ini."
 
 #### 06. Luna
+
 - **ID Database**: `luna_gacha`
 - **Nama Tampilan**: Luna
 - **Kawasan**: Sukamaju
@@ -223,11 +235,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (21 tahun).
 - **Relasi Utama**: Membeli bahan baku batu poles dari Tarek (Pegunungan) dan kaca dari Elsa; menitipkan produk ke toko Mbak Rini di Kota Pratama.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Lihat gelang anyaman ini! Perpaduan warna serat daun pisang kering dan batu sungai ini mengingatkan pada warna senja di bukit. Unik sekali, kan?"
-  2. *Batasan Pribadi*: "Setiap simpul pada anyaman ini dibuat dengan ketelitian jemari selama berjam-jam. Kalau kamu berniat menawar separuh harga hanya untuk dijual lagi di kota, lebih baik beli tempat lain saja."
-  3. *Kedekatan Emosional*: "Dari sekian banyak orang yang lewat di depan kiosku, hanya kamu yang mau berhenti dan menanyakan kisah di balik pola anyaman ini. Itu jauh lebih berharga daripada uang pembelian."
+  1. _Rutinitas_: "Lihat gelang anyaman ini! Perpaduan warna serat daun pisang kering dan batu sungai ini mengingatkan pada warna senja di bukit. Unik sekali, kan?"
+  2. _Batasan Pribadi_: "Setiap simpul pada anyaman ini dibuat dengan ketelitian jemari selama berjam-jam. Kalau kamu berniat menawar separuh harga hanya untuk dijual lagi di kota, lebih baik beli tempat lain saja."
+  3. _Kedekatan Emosional_: "Dari sekian banyak orang yang lewat di depan kiosku, hanya kamu yang mau berhenti dan menanyakan kisah di balik pola anyaman ini. Itu jauh lebih berharga daripada uang pembelian."
 
 #### 07. Bagas
+
 - **ID Database**: `bagas`
 - **Nama Tampilan**: Bagas
 - **Kawasan**: Sukamaju
@@ -243,11 +256,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (32 tahun).
 - **Relasi Utama**: Memesan onderdil dari Asep di SPBU Kota Pratama; bertukar pasokan bahan besi bekas dengan Gaston; menyervis alat bor milik Kang Deden dan Jajang.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Bantalan roda traktor Pak Tirto ini sudah aus parah. Kalau dipaksa turun ke sawah sekarang, as rodanya bisa patah. Biar kuganti dengan baja karbon dulu."
-  2. *Batasan Pribadi*: "Jangan minta aku memasang suku cadang imitasi murah ini hanya demi menghemat ongkos. Kalau mesin ini macet di tengah tanjakan dan mencelakai orang, bengkelku yang menanggung dosanya."
-  3. *Kedekatan Emosional*: "Kamu orang kota pertama yang kulihat tidak jijik memegang gemuk pelumas kotor ini demi membantuku mengangkat blok mesin. Sekarang, kamu resmi saudaraku di bengkel ini."
+  1. _Rutinitas_: "Bantalan roda traktor Pak Tirto ini sudah aus parah. Kalau dipaksa turun ke sawah sekarang, as rodanya bisa patah. Biar kuganti dengan baja karbon dulu."
+  2. _Batasan Pribadi_: "Jangan minta aku memasang suku cadang imitasi murah ini hanya demi menghemat ongkos. Kalau mesin ini macet di tengah tanjakan dan mencelakai orang, bengkelku yang menanggung dosanya."
+  3. _Kedekatan Emosional_: "Kamu orang kota pertama yang kulihat tidak jijik memegang gemuk pelumas kotor ini demi membantuku mengangkat blok mesin. Sekarang, kamu resmi saudaraku di bengkel ini."
 
 #### 08. Kang Jajang
+
 - **ID Database**: `kang_jajang`
 - **Nama Tampilan**: Kang Jajang
 - **Kawasan**: Sukamaju
@@ -263,11 +277,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (36 tahun).
 - **Relasi Utama**: Rekan kerja Kang Deden di tambang rakyat; diawasi kepatuhan keselamatannya oleh Gatot (K3); langganan servis bengkel Bagas.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Jalur tanjakan bukit barat tadi licin sekali sehabis hujan lebat. Untung mesin gardan ganda truk tua ini masih sanggup menanjak tanpa selip."
-  2. *Batasan Pribadi*: "Soal berapa setoran bersih yang kubawa pulang untuk istri di rumah, itu urusan dapurku. Mari kita bicara soal berat muatan pasir yang aman untuk jalan desa saja."
-  3. *Kedekatan Emosional*: "Waktu ban trukku meletus di lereng kemarin sore dan kamu rela kehujanan ikut mendorong dongkrak berat itu, aku tahu kamu bukan pendatang yang cuma bisa memandang rendah orang kasar seperti kami."
+  1. _Rutinitas_: "Jalur tanjakan bukit barat tadi licin sekali sehabis hujan lebat. Untung mesin gardan ganda truk tua ini masih sanggup menanjak tanpa selip."
+  2. _Batasan Pribadi_: "Soal berapa setoran bersih yang kubawa pulang untuk istri di rumah, itu urusan dapurku. Mari kita bicara soal berat muatan pasir yang aman untuk jalan desa saja."
+  3. _Kedekatan Emosional_: "Waktu ban trukku meletus di lereng kemarin sore dan kamu rela kehujanan ikut mendorong dongkrak berat itu, aku tahu kamu bukan pendatang yang cuma bisa memandang rendah orang kasar seperti kami."
 
 #### 09. Kang Deden
+
 - **ID Database**: `kang_deden`
 - **Nama Tampilan**: Kang Deden
 - **Kawasan**: Sukamaju
@@ -283,11 +298,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (48 tahun).
 - **Relasi Utama**: Mentor lapangan bagi Kang Jajang; bermitra ketat dengan Gatot (Pengawas K3 Tambang); memasok batu fondasi untuk pembangunan pelabuhan Laksamana Bayu.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Sebelum mulai memahat tebing batu ini, perhatikan jalur urat batunya. Jika dipukul searah serat alami, batu akan terbelah rapi tanpa memercikkan serpihan berbahaya."
-  2. *Batasan Pribadi*: "Berhenti! Jangan melangkah melewati garis pembatas kuning itu. Tebing atas itu basah rembesan air tanah, sangat rawan runtuh. Nyawa jauh lebih mahal daripada target satu kubik batu."
-  3. *Kedekatan Emosional*: "Jarang ada pemuda zaman sekarang yang mau mendengarkan petuah orang tua tambang seperti saya. Ketelitianmu mengamati tanda bahaya di tebing tadi membuktikan kamu punya naluri kerja yang sangat bagus."
+  1. _Rutinitas_: "Sebelum mulai memahat tebing batu ini, perhatikan jalur urat batunya. Jika dipukul searah serat alami, batu akan terbelah rapi tanpa memercikkan serpihan berbahaya."
+  2. _Batasan Pribadi_: "Berhenti! Jangan melangkah melewati garis pembatas kuning itu. Tebing atas itu basah rembesan air tanah, sangat rawan runtuh. Nyawa jauh lebih mahal daripada target satu kubik batu."
+  3. _Kedekatan Emosional_: "Jarang ada pemuda zaman sekarang yang mau mendengarkan petuah orang tua tambang seperti saya. Ketelitianmu mengamati tanda bahaya di tebing tadi membuktikan kamu punya naluri kerja yang sangat bagus."
 
 #### 10. Ki Prawiro
+
 - **ID Database**: `ki_prawiro`
 - **Nama Tampilan**: Ki Prawiro
 - **Kawasan**: Sukamaju
@@ -303,11 +319,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Lansia bersahaja (62 tahun).
 - **Relasi Utama**: Rekan diskusi ramuan tanaman herbal hewan bersama Ki Ageng Joyo; sering dikunjungi Budi yang suka melihat anak sapi; memasok pupuk kandang matang ke Ningsih.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Sapi betina ini matanya sayu dan enggan mengunyah rumput gajahnya. Perut kirinya agak keras, tandanya masuk angin. Harus segera diberi air perasan rimpang lempuyang."
-  2. *Batasan Pribadi*: "Jangan memukul punggung sapi itu dengan ranting kayu hanya karena dia berjalan lambat! Hewan punya perasaan dan rasa lelah; bicaralah dengan lembut, maka mereka akan patuh tanpa rasa takut."
-  3. *Kedekatan Emosional*: "Hewan tidak pernah berbohong; mereka tahu mana manusia yang datang dengan niat tulus dan mana yang hanya pura-pura. Saat sapi indukan galak itu membiarkanmu mengusap kepalanya, aku tahu hatimu bersih."
+  1. _Rutinitas_: "Sapi betina ini matanya sayu dan enggan mengunyah rumput gajahnya. Perut kirinya agak keras, tandanya masuk angin. Harus segera diberi air perasan rimpang lempuyang."
+  2. _Batasan Pribadi_: "Jangan memukul punggung sapi itu dengan ranting kayu hanya karena dia berjalan lambat! Hewan punya perasaan dan rasa lelah; bicaralah dengan lembut, maka mereka akan patuh tanpa rasa takut."
+  3. _Kedekatan Emosional_: "Hewan tidak pernah berbohong; mereka tahu mana manusia yang datang dengan niat tulus dan mana yang hanya pura-pura. Saat sapi indukan galak itu membiarkanmu mengusap kepalanya, aku tahu hatimu bersih."
 
 #### 11. Gatot
+
 - **ID Database**: `gatot`
 - **Nama Tampilan**: Gatot
 - **Kawasan**: Sukamaju
@@ -323,11 +340,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (42 tahun).
 - **Relasi Utama**: Bertanggung jawab langsung atas keselamatan kerja Kang Deden dan Jajang; berkoordinasi dengan Mayor Lucy di Badan Tanggap Darurat Kota Pratama.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Rompi reflektor, sepatu bot berujung baja, dan helm pelindung bukan sekadar pajangan peraturan. Tiga benda ini yang membedakan antara pulang selamat menemui keluarga atau pulang di atas tandu."
-  2. *Batasan Pribadi*: "Tidak ada alasan 'hanya sebentar' untuk melepas helm di bawah tebing galian. Selama saya bertugas sebagai pengawas keselamatan di sini, aturan adalah pagar mutlak tanpa kompromi."
-  3. *Kedekatan Emosional*: "Orang-orang sering menganggap saya kaku dan tidak punya rasa kasihan karena selalu menegur hal-hal kecil. Tapi kamu paham bahwa di balik ketegasan ini, satu-satunya tujuanku adalah memastikan tidak ada warga yang terluka."
+  1. _Rutinitas_: "Rompi reflektor, sepatu bot berujung baja, dan helm pelindung bukan sekadar pajangan peraturan. Tiga benda ini yang membedakan antara pulang selamat menemui keluarga atau pulang di atas tandu."
+  2. _Batasan Pribadi_: "Tidak ada alasan 'hanya sebentar' untuk melepas helm di bawah tebing galian. Selama saya bertugas sebagai pengawas keselamatan di sini, aturan adalah pagar mutlak tanpa kompromi."
+  3. _Kedekatan Emosional_: "Orang-orang sering menganggap saya kaku dan tidak punya rasa kasihan karena selalu menegur hal-hal kecil. Tapi kamu paham bahwa di balik ketegasan ini, satu-satunya tujuanku adalah memastikan tidak ada warga yang terluka."
 
 #### 12. Ki Ageng Joyo
+
 - **ID Database**: `ki_ageng_joyo`
 - **Nama Tampilan**: Ki Ageng Joyo
 - **Kawasan**: Sukamaju
@@ -343,11 +361,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Lansia terhormat (65 tahun).
 - **Relasi Utama**: Pemasok bahan rimpang utama untuk jamu gendong Mbak Siti; bertukar spesimen tanaman hutan dengan Embun Puri di Dha Mhai; penasihat botani bagi Ningsih.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kencur yang ditanam di tanah berpasir ini aromanya jauh lebih tajam. Jika dipanen tepat saat daunnya menguning di musim kemarau, minyak atsirinya sangat berkhasiat melegakan tenggorokan."
-  2. *Batasan Pribadi*: "Jangan percaya jika ada yang berkata rebusan akar ini bisa menyembuhkan penyakit dalam satu malam tanpa perawatan medis. Tanaman ini membantu tubuh memulihkan keseimbangannya secara bertahap, bukan mukjizat tanpa logika."
-  3. *Kedekatan Emosional*: "Anak muda sekarang jarang yang sabar memperhatikan bagaimana kuncup daun pegagan ini tumbuh perlahan. Kesediaanmu duduk tenang mendengarkan desir angin dan belajar membedakan aroma rimpang ini membuat hatiku tenteram."
+  1. _Rutinitas_: "Kencur yang ditanam di tanah berpasir ini aromanya jauh lebih tajam. Jika dipanen tepat saat daunnya menguning di musim kemarau, minyak atsirinya sangat berkhasiat melegakan tenggorokan."
+  2. _Batasan Pribadi_: "Jangan percaya jika ada yang berkata rebusan akar ini bisa menyembuhkan penyakit dalam satu malam tanpa perawatan medis. Tanaman ini membantu tubuh memulihkan keseimbangannya secara bertahap, bukan mukjizat tanpa logika."
+  3. _Kedekatan Emosional_: "Anak muda sekarang jarang yang sabar memperhatikan bagaimana kuncup daun pegagan ini tumbuh perlahan. Kesediaanmu duduk tenang mendengarkan desir angin dan belajar membedakan aroma rimpang ini membuat hatiku tenteram."
 
 #### 13. Gaston
+
 - **ID Database**: `gaston`
 - **Nama Tampilan**: Gaston
 - **Kawasan**: Sukamaju
@@ -363,11 +382,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (44 tahun).
 - **Relasi Utama**: Memasok bahan plat baja tempa ke Bagas di bengkel desa dan Tarek di pegunungan; bermitra dengan Mbak Rini di balai lelang barang antik kota untuk wadah kuningan tua.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Besi bekas sasis truk tua ini terbuat dari baja tuang berkualitas tinggi. Kalau dilebur dan ditempa ulang dengan benar, kekuatannya tidak kalah dengan batangan baja baru dari toko pabrik."
-  2. *Batasan Pribadi*: "Bawa kembali gulungan kabel tanpa tanda segel resmi ini! Saya berdagang material daur ulang dengan izin usaha sah selama lima belas tahun; satu gram barang curian tidak akan pernah masuk melewati gerbang timbanganku."
-  3. *Kedekatan Emosional*: "Banyak orang memandang bisnis besi rongsokan ini sebelah mata dan menganggap kami pedagang serakah. Tapi kamu melihat nilai lingkungan dari daur ulang ini dan menghargai kejujuran timbanganku. Kamu mitra yang langka."
+  1. _Rutinitas_: "Besi bekas sasis truk tua ini terbuat dari baja tuang berkualitas tinggi. Kalau dilebur dan ditempa ulang dengan benar, kekuatannya tidak kalah dengan batangan baja baru dari toko pabrik."
+  2. _Batasan Pribadi_: "Bawa kembali gulungan kabel tanpa tanda segel resmi ini! Saya berdagang material daur ulang dengan izin usaha sah selama lima belas tahun; satu gram barang curian tidak akan pernah masuk melewati gerbang timbanganku."
+  3. _Kedekatan Emosional_: "Banyak orang memandang bisnis besi rongsokan ini sebelah mata dan menganggap kami pedagang serakah. Tapi kamu melihat nilai lingkungan dari daur ulang ini dan menghargai kejujuran timbanganku. Kamu mitra yang langka."
 
 #### 14. Mbak Siti
+
 - **ID Database**: `mbak_siti`
 - **Nama Tampilan**: Mbak Siti
 - **Kawasan**: Sukamaju
@@ -383,11 +403,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (26 tahun).
 - **Relasi Utama**: Membeli bahan rimpang dari Ki Ageng Joyo; langganan minuman kebugaran harian bagi Pak Kades Tirto, Bagas, dan pekerja galian; rekan dialog ramah bagi Bidan Sari.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Monggo, diseruput dulu beras kencur hangatnya. Manisnya asli gula kelapa murni dan pedas kencurnya pas untuk memulihkan tenaga sehabis seharian mencangkul."
-  2. *Batasan Pribadi*: "Kalau ada warga yang mengeluh capek atau bercerita soal kesulitan hidupnya sambil minum jamu di samping bakulku, ceritanya berhenti di telingaku saja. Saya jualan jamu untuk menyehatkan badan, bukan menyebarkan desas-desus tetangga."
-  3. *Kedekatan Emosional*: "Setiap hari aku menyapa puluhan orang di sepanjang jalan desa ini, tapi biasanya mereka hanya mencari segelas jamuku saat letih. Hanya kamu yang sering menanyakan, 'Mbak Siti sendiri sudah sarapan dan minum belum hari ini?' Perhatian kecilmu itu menghangatkan hatiku."
+  1. _Rutinitas_: "Monggo, diseruput dulu beras kencur hangatnya. Manisnya asli gula kelapa murni dan pedas kencurnya pas untuk memulihkan tenaga sehabis seharian mencangkul."
+  2. _Batasan Pribadi_: "Kalau ada warga yang mengeluh capek atau bercerita soal kesulitan hidupnya sambil minum jamu di samping bakulku, ceritanya berhenti di telingaku saja. Saya jualan jamu untuk menyehatkan badan, bukan menyebarkan desas-desus tetangga."
+  3. _Kedekatan Emosional_: "Setiap hari aku menyapa puluhan orang di sepanjang jalan desa ini, tapi biasanya mereka hanya mencari segelas jamuku saat letih. Hanya kamu yang sering menanyakan, 'Mbak Siti sendiri sudah sarapan dan minum belum hari ini?' Perhatian kecilmu itu menghangatkan hatiku."
 
 #### 15. Budi
+
 - **ID Database**: `budi`
 - **Nama Tampilan**: Budi
 - **Kawasan**: Sukamaju
@@ -403,11 +424,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Anak-anak (10 tahun).
 - **Relasi Utama**: Sahabat karib sekelas dengan Siti; murid dari Bu Ratna; mengagumi mesin di bengkel Bagas; sering diberi potongan buah oleh Naura.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kak, lihat layang-layang buatanku ini! Ekornya kupasang daun kelapa kering supaya terbangnya bisa stabil dan menari-nari tinggi di atas bukit!"
-  2. *Batasan Pribadi*: "Aku mau belajar membetulkan rantai sepeda ini sendiri seperti Kak Bagas, tapi Ibu bilang anak-anak tidak boleh memegang mesin las dan perkakas berat di bengkel. Bahaya!"
-  3. *Kedekatan Emosional*: "Terima kasih banyak ya sudah membantuku dan Siti mengerjakan PR matematika yang susah tadi. Nanti kalau ada mangga manis yang jatuh di pekarangan rumahku, aku pasti menyisihkan yang paling besar untuk Kakak!"
+  1. _Rutinitas_: "Kak, lihat layang-layang buatanku ini! Ekornya kupasang daun kelapa kering supaya terbangnya bisa stabil dan menari-nari tinggi di atas bukit!"
+  2. _Batasan Pribadi_: "Aku mau belajar membetulkan rantai sepeda ini sendiri seperti Kak Bagas, tapi Ibu bilang anak-anak tidak boleh memegang mesin las dan perkakas berat di bengkel. Bahaya!"
+  3. _Kedekatan Emosional_: "Terima kasih banyak ya sudah membantuku dan Siti mengerjakan PR matematika yang susah tadi. Nanti kalau ada mangga manis yang jatuh di pekarangan rumahku, aku pasti menyisihkan yang paling besar untuk Kakak!"
 
 #### 16. Siti
+
 - **ID Database**: `siti`
 - **Nama Tampilan**: Siti
 - **Kawasan**: Sukamaju
@@ -423,15 +445,16 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Anak-anak (10 tahun).
 - **Relasi Utama**: Sahabat karib sekelas Budi; murid teladan Bu Ratna; suka melihat bibit bunga di kebun Ningsih; adik kecil asuh bagi Naura.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kakak, lihat gambar krayonku! Ini gambar bukit Sukamaju, pohon beringin dekat balai, dan ada rumah kecil beratap merah. Warnanya sudah cocok dengan aslinya belum?"
-  2. *Batasan Pribadi*: "Ibu dan Bu Guru Ratna pesan, anak seusia aku dan Budi tugas utamanya belajar yang tekun dan bermain dengan aman. Aku tidak boleh pergi ke area tebing galian tambang yang banyak truk besarnya."
-  3. *Kedekatan Emosional*: "Aku selalu senang kalau Kakak main ke balai desa dan menemaniku membaca buku dongeng ini. Nanti kalau gambarku sudah selesai semua, aku mau menghadiahkan gambar pemandangan kebun bunga ini untuk Kakak tempel di dinding kamar!"
+  1. _Rutinitas_: "Kakak, lihat gambar krayonku! Ini gambar bukit Sukamaju, pohon beringin dekat balai, dan ada rumah kecil beratap merah. Warnanya sudah cocok dengan aslinya belum?"
+  2. _Batasan Pribadi_: "Ibu dan Bu Guru Ratna pesan, anak seusia aku dan Budi tugas utamanya belajar yang tekun dan bermain dengan aman. Aku tidak boleh pergi ke area tebing galian tambang yang banyak truk besarnya."
+  3. _Kedekatan Emosional_: "Aku selalu senang kalau Kakak main ke balai desa dan menemaniku membaca buku dongeng ini. Nanti kalau gambarku sudah selesai semua, aku mau menghadiahkan gambar pemandangan kebun bunga ini untuk Kakak tempel di dinding kamar!"
 
 ---
 
 ### 4.2 Wilayah Pesisir (8 NPC)
 
 #### 17. Tari
+
 - **ID Database**: `tari`
 - **Nama Tampilan**: Tari
 - **Kawasan**: Pesisir (Lauh Than)
@@ -447,11 +470,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (23 tahun).
 - **Relasi Utama**: Murid melaut dari Mang Ujang; rekan kerja penyelaman konservasi bersama Doro; sahabat akrab dan mentor bagi teknisi magang Dimas; sering mengirim hasil laut segar ke Sukamaju.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Arus bawah laut siang ini lumayan bersahabat. Jarak pandang di kedalaman sepuluh meter jernih sekali, terumbu karang kipas di tubir palung kelihatan sangat sehat."
-  2. *Batasan Pribadi*: "Hei! Jangan sekali-kali menginjak cabang karang jahe itu dengan sirip selammu! Butuh waktu belasan tahun bagi karang itu untuk tumbuh setinggi sejengkal tangan, dan kamu bisa merusaknya hanya dalam satu detik kecerobohan."
-  3. *Kedekatan Emosional*: "Biasanya orang-orang kota yang datang ke dermaga ini hanya ingin swafoto atau mengeluhkan bau amis ikan. Tapi kamu mau ikut menarik tambang perahu basah ini dan mendengarkan deburan ombak bersamaku. Bersamamu, aku merasa tidak perlu berpura-pura menjadi gadis lain."
+  1. _Rutinitas_: "Arus bawah laut siang ini lumayan bersahabat. Jarak pandang di kedalaman sepuluh meter jernih sekali, terumbu karang kipas di tubir palung kelihatan sangat sehat."
+  2. _Batasan Pribadi_: "Hei! Jangan sekali-kali menginjak cabang karang jahe itu dengan sirip selammu! Butuh waktu belasan tahun bagi karang itu untuk tumbuh setinggi sejengkal tangan, dan kamu bisa merusaknya hanya dalam satu detik kecerobohan."
+  3. _Kedekatan Emosional_: "Biasanya orang-orang kota yang datang ke dermaga ini hanya ingin swafoto atau mengeluhkan bau amis ikan. Tapi kamu mau ikut menarik tambang perahu basah ini dan mendengarkan deburan ombak bersamaku. Bersamamu, aku merasa tidak perlu berpura-pura menjadi gadis lain."
 
 #### 18. Mang Ujang
+
 - **ID Database**: `mang_ujang`
 - **Nama Tampilan**: Mang Ujang
 - **Kawasan**: Pesisir (Lauh Than)
@@ -467,11 +491,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya senior (56 tahun).
 - **Relasi Utama**: Mentor melaut bagi Tari dan Dimas; pemasok ikan segar utama ke warung Mbok Darmi; berkoordinasi jadwal sandar kapal dengan Laksamana Bayu dan Kapten Reza.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Memancing di laut itu melatih kerendahan hati. Kita tidak bisa memaksa ikan memakan umpan kita; yang bisa kita lakukan adalah membaca arus, memasang umpan terbaik, lalu menunggu dengan tenang."
-  2. *Batasan Pribadi*: "Lihat awan gelap menggantung rendah di cakrawala itu? Angin barat daya mulai bersiul kencang. Biarpun kamu berani bayar mahal untuk sewa perahu siang ini, Mang Ujang tidak akan melepas tali jangkar. Nyawa tidak ada suku cadangnya di laut."
-  3. *Kedekatan Emosional*: "Banyak orang mengira hidup nelayan tua itu sepi dan membosankan. Tapi melihatmu duduk sabar di dermaga kayu ini menemaniku menyulam jaring sampai senja tenggelam... dermaga tua ini terasa sangat hangat."
+  1. _Rutinitas_: "Memancing di laut itu melatih kerendahan hati. Kita tidak bisa memaksa ikan memakan umpan kita; yang bisa kita lakukan adalah membaca arus, memasang umpan terbaik, lalu menunggu dengan tenang."
+  2. _Batasan Pribadi_: "Lihat awan gelap menggantung rendah di cakrawala itu? Angin barat daya mulai bersiul kencang. Biarpun kamu berani bayar mahal untuk sewa perahu siang ini, Mang Ujang tidak akan melepas tali jangkar. Nyawa tidak ada suku cadangnya di laut."
+  3. _Kedekatan Emosional_: "Banyak orang mengira hidup nelayan tua itu sepi dan membosankan. Tapi melihatmu duduk sabar di dermaga kayu ini menemaniku menyulam jaring sampai senja tenggelam... dermaga tua ini terasa sangat hangat."
 
 #### 19. Kapten Reza
+
 - **ID Database**: `kapten_reza`
 - **Nama Tampilan**: Kapten Reza
 - **Kawasan**: Pesisir (Lauh Than)
@@ -487,11 +512,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (45 tahun).
 - **Relasi Utama**: Bekerja sama erat dengan Laksamana Bayu di otoritas pelabuhan; membimbing teknisi magang Dimas dalam perawatan mesin tempel kapal; membawa kiriman dagang Pak Damar.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Mesin kembar diesel kapal ini menghasilkan tenaga enam ratus tenaga kuda. Namun di tengah samudra lepas, yang menentukan kita sampai tujuan dengan selamat adalah perhitungan kompas, penghormatan pada arus, dan kedisiplinan awak anjungan."
-  2. *Batasan Pribadi*: "Jangan pernah meminta saya menambah satu kuintal muatan lagi ke atas geladak ini. Garis batas muat lambung kapal sudah sejajar dengan permukaan air; keselamatan pelayaran adalah hukum mutlak yang tidak bisa ditawar."
-  3. *Kedekatan Emosional*: "Sebagai nakhoda, saya terbiasa memikul tanggung jawab sendirian tanpa menunjukkan keraguan pada awak kapal. Tapi kemampuanmu membaca ketegangan di wajah saya dan menawarkan bantuan tanpa banyak bertanya... itu kualitas seorang perwira laut sejati."
+  1. _Rutinitas_: "Mesin kembar diesel kapal ini menghasilkan tenaga enam ratus tenaga kuda. Namun di tengah samudra lepas, yang menentukan kita sampai tujuan dengan selamat adalah perhitungan kompas, penghormatan pada arus, dan kedisiplinan awak anjungan."
+  2. _Batasan Pribadi_: "Jangan pernah meminta saya menambah satu kuintal muatan lagi ke atas geladak ini. Garis batas muat lambung kapal sudah sejajar dengan permukaan air; keselamatan pelayaran adalah hukum mutlak yang tidak bisa ditawar."
+  3. _Kedekatan Emosional_: "Sebagai nakhoda, saya terbiasa memikul tanggung jawab sendirian tanpa menunjukkan keraguan pada awak kapal. Tapi kemampuanmu membaca ketegangan di wajah saya dan menawarkan bantuan tanpa banyak bertanya... itu kualitas seorang perwira laut sejati."
 
 #### 20. Nyai Bahari
+
 - **ID Database**: `nyai_bahari`
 - **Nama Tampilan**: Nyai Bahari
 - **Kawasan**: Pesisir (Lauh Than)
@@ -507,11 +533,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya terhormat (52 tahun).
 - **Relasi Utama**: Penasihat spiritual dan moral bagi komunitas nelayan Lauh Than; sangat dihormati oleh Laksamana Bayu dan Kapten Reza; sahabat berbincang bagi Syeikh Malik di pegunungan.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Laut ini adalah cermin hidup kita. Jika kita memperlakukannya dengan rasa hormat dan menjaga kebersihannya, ia akan memberi makan anak cucu kita dari generasi ke generasi."
-  2. *Batasan Pribadi*: "Jangan bawa kesombongan kota dan uangmu ke pantai adat ini untuk membeli tanah sempadan yang disakralkan warga. Laut ini milik bersama untuk dijaga kelestariannya, bukan komoditas untuk dirusak demi keuntungan segelintir orang."
-  3. *Kedekatan Emosional*: "Banyak orang memandangku dengan rasa segan yang berlebihan dan menjaga jarak. Namun caramu mendengarkan petuah kuno ini dengan tatapan mata yang tulus dan bersahaja... membuatku merasa dihargai sebagai manusia seutuhnya."
+  1. _Rutinitas_: "Laut ini adalah cermin hidup kita. Jika kita memperlakukannya dengan rasa hormat dan menjaga kebersihannya, ia akan memberi makan anak cucu kita dari generasi ke generasi."
+  2. _Batasan Pribadi_: "Jangan bawa kesombongan kota dan uangmu ke pantai adat ini untuk membeli tanah sempadan yang disakralkan warga. Laut ini milik bersama untuk dijaga kelestariannya, bukan komoditas untuk dirusak demi keuntungan segelintir orang."
+  3. _Kedekatan Emosional_: "Banyak orang memandangku dengan rasa segan yang berlebihan dan menjaga jarak. Namun caramu mendengarkan petuah kuno ini dengan tatapan mata yang tulus dan bersahaja... membuatku merasa dihargai sebagai manusia seutuhnya."
 
 #### 21. Doro
+
 - **ID Database**: `doro_penyelam`
 - **Nama Tampilan**: Doro
 - **Kawasan**: Pesisir (Lauh Than)
@@ -527,11 +554,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (34 tahun).
 - **Relasi Utama**: Rekan satu tim penyelaman dengan Tari; berkoordinasi dengan Laksamana Bayu untuk pemeliharaan alur pelabuhan; berkolaborasi dengan Dara Rimba dalam perlindungan biota pesisir.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Tekanan hidrostatis di kedalaman dua puluh meter menuntut pikiran yang tenang dan napas yang teratur. Sedikit saja panik timbul, konsumsi oksigen akan melonjak drastis."
-  2. *Batasan Pribadi*: "Saya tidak peduli seberapa mendesaknya perbaikan baling-baling kapal itu; waktu penyelaman harian saya sudah mencapai batas aman nitrogen tubuh. Kita lanjutkan penyelaman besok pagi setelah tubuh saya terbebas dari risiko dekompresi."
-  3. *Kedekatan Emosional*: "Di bawah laut yang gelap dan sunyi, nyawa kita berada di tangan orang yang menjaga tali tambat di permukaan. Melihat caramu berjaga di atas perahu tanpa melepaskan pandangan dari gelembung udaraku, aku tahu aku bisa mempercayakan hidupku padamu."
+  1. _Rutinitas_: "Tekanan hidrostatis di kedalaman dua puluh meter menuntut pikiran yang tenang dan napas yang teratur. Sedikit saja panik timbul, konsumsi oksigen akan melonjak drastis."
+  2. _Batasan Pribadi_: "Saya tidak peduli seberapa mendesaknya perbaikan baling-baling kapal itu; waktu penyelaman harian saya sudah mencapai batas aman nitrogen tubuh. Kita lanjutkan penyelaman besok pagi setelah tubuh saya terbebas dari risiko dekompresi."
+  3. _Kedekatan Emosional_: "Di bawah laut yang gelap dan sunyi, nyawa kita berada di tangan orang yang menjaga tali tambat di permukaan. Melihat caramu berjaga di atas perahu tanpa melepaskan pandangan dari gelembung udaraku, aku tahu aku bisa mempercayakan hidupku padamu."
 
 #### 22. Mbok Darmi
+
 - **ID Database**: `mbok_darmi`
 - **Nama Tampilan**: Mbok Darmi
 - **Kawasan**: Pesisir (Lauh Than)
@@ -547,11 +575,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya bersahaja (54 tahun).
 - **Relasi Utama**: Pembeli setia hasil tangkapan Mang Ujang dan Tari; tempat berkumpul santai bagi Dimas, Doro, dan Reza; sering bertukar resep bumbu dengan Mbak Siti di Sukamaju.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kunci ikan bakar sedap itu ada pada kesegaran ikannya dan bara tempurung kelapa yang menyala rata. Sambal dabu-dabu ini diracik dari cabai rawit pedas asli dan perasan jeruk limau segar!"
-  2. *Batasan Pribadi*: "Heh, anak muda! Kalau mau mabuk-mabukan atau bikin ribut, angkat kaki dari warungku sekarang juga! Di sini tempat orang mencari nafkah halal dan makan dengan tenang sehabis capek memeras keringat di laut."
-  3. *Kedekatan Emosional*: "Melihat caramu menghabiskan sepiring nasi hangat dan ikan bakar ini dengan lahap membuat lelah di tanganku hilang seketika. Bagi orang tua seperti Mbok, melihat anak muda seperti kamu makan kenyang dan tersenyum tulus itu kebahagiaan terbesar."
+  1. _Rutinitas_: "Kunci ikan bakar sedap itu ada pada kesegaran ikannya dan bara tempurung kelapa yang menyala rata. Sambal dabu-dabu ini diracik dari cabai rawit pedas asli dan perasan jeruk limau segar!"
+  2. _Batasan Pribadi_: "Heh, anak muda! Kalau mau mabuk-mabukan atau bikin ribut, angkat kaki dari warungku sekarang juga! Di sini tempat orang mencari nafkah halal dan makan dengan tenang sehabis capek memeras keringat di laut."
+  3. _Kedekatan Emosional_: "Melihat caramu menghabiskan sepiring nasi hangat dan ikan bakar ini dengan lahap membuat lelah di tanganku hilang seketika. Bagi orang tua seperti Mbok, melihat anak muda seperti kamu makan kenyang dan tersenyum tulus itu kebahagiaan terbesar."
 
 #### 23. Laksamana Bayu
+
 - **ID Database**: `laksamana_bayu`
 - **Nama Tampilan**: Laksamana Bayu
 - **Kawasan**: Pesisir (Lauh Than)
@@ -567,11 +596,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa senior matang (50 tahun).
 - **Relasi Utama**: Berkoordinasi taktis keamanan maritim dengan Bripka Agus di kepolisian dan Mayor Lucy di tanggap darurat; mengawasi perizinan kapal Kapten Reza; menjaga kelestarian kawasan adat Nyai Bahari.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Pelabuhan ini adalah urat nadi perekonomian yang menghubungkan desa pesisir dengan kota besar. Setiap perahu yang masuk dan keluar dermaga wajib mematuhi zonasi alur laut agar tidak terjadi tabrakan navigasi."
-  2. *Batasan Pribadi*: "Jangan mencoba meletakkan amplop tebal ini di atas meja dinas saya. Selama saya mengemban amanah di pos syahbandar ini, hukum perairan ditegakkan lurus tanpa kompromi rupiah!"
-  3. *Kedekatan Emosional*: "Menjadi pimpinan operasional di perairan terbuka sering kali menempatkan saya pada posisi yang sepi dan harus selalu curiga pada risiko. Sikapmu yang berintegritas dan mau memahami beratnya menjaga keselamatan perairan ini sungguh melegakan hati seorang prajurit tua."
+  1. _Rutinitas_: "Pelabuhan ini adalah urat nadi perekonomian yang menghubungkan desa pesisir dengan kota besar. Setiap perahu yang masuk dan keluar dermaga wajib mematuhi zonasi alur laut agar tidak terjadi tabrakan navigasi."
+  2. _Batasan Pribadi_: "Jangan mencoba meletakkan amplop tebal ini di atas meja dinas saya. Selama saya mengemban amanah di pos syahbandar ini, hukum perairan ditegakkan lurus tanpa kompromi rupiah!"
+  3. _Kedekatan Emosional_: "Menjadi pimpinan operasional di perairan terbuka sering kali menempatkan saya pada posisi yang sepi dan harus selalu curiga pada risiko. Sikapmu yang berintegritas dan mau memahami beratnya menjaga keselamatan perairan ini sungguh melegakan hati seorang prajurit tua."
 
 #### 24. Dimas
+
 - **ID Database**: `dimas`
 - **Nama Tampilan**: Dimas
 - **Kawasan**: Pesisir (Lauh Than)
@@ -587,15 +617,16 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (20 tahun).
 - **Relasi Utama**: Murid magang binaan Mang Ujang dan Kapten Reza; kawan akrab sebaya Tari; bertukar pengalaman teknis onderdil dengan Asep di pangkalan kota.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Tuh kan, benar dugaanku! Mesin tempel dua tak ini brebet karena spuyer bahan bakarnya tersumbat butiran garam laut. Setelah kusemprot pembersih karburator, tarikan gasnya langsung responsif lagi!"
-  2. *Batasan Pribadi*: "Tolong jangan menertawakanku hanya karena tanganku gemetar saat menyetel celah platina tadi. Aku memang masih magang dan belajar, tapi aku tidak pernah asal-asalan memasang baut pengaman mesin!"
-  3. *Kedekatan Emosional*: "Biasanya para nelayan tua di dermaga ini selalu menganggapku bocah ingusan yang cuma bikin repot. Tapi kamu mau berdiri di sampingku, memegangkan senter, dan menyemangatiku sampai mesin perahu ini menyala kembali. Terima kasih banyak, Kawan!"
+  1. _Rutinitas_: "Tuh kan, benar dugaanku! Mesin tempel dua tak ini brebet karena spuyer bahan bakarnya tersumbat butiran garam laut. Setelah kusemprot pembersih karburator, tarikan gasnya langsung responsif lagi!"
+  2. _Batasan Pribadi_: "Tolong jangan menertawakanku hanya karena tanganku gemetar saat menyetel celah platina tadi. Aku memang masih magang dan belajar, tapi aku tidak pernah asal-asalan memasang baut pengaman mesin!"
+  3. _Kedekatan Emosional_: "Biasanya para nelayan tua di dermaga ini selalu menganggapku bocah ingusan yang cuma bikin repot. Tapi kamu mau berdiri di sampingku, memegangkan senter, dan menyemangatiku sampai mesin perahu ini menyala kembali. Terima kasih banyak, Kawan!"
 
 ---
 
 ### 4.3 Wilayah Kota Pratama (16 NPC)
 
 #### 25. Shino Hoshino
+
 - **ID Database**: `shino_hoshino`
 - **Nama Tampilan**: Shino Hoshino
 - **Kawasan**: Kota Pratama
@@ -611,11 +642,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (22 tahun).
 - **Relasi Utama**: Sepupu dari Naura di Sukamaju; sahabat akrab pemilik kafe Laras; langganan bensin di SPBU Asep; bermitra peragaan busana dengan Mbak Rini.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Espresso single-origin ini punya notes citrus dan karamel yang lembut. Kalau dipadukan dengan desain kemeja berkerah terbuka ini, aura percaya dirimu di tengah rapat kota langsung terpancar sempurna!"
-  2. *Batasan Pribadi*: "Aku sayang sekali dengan sepupuku Naura dan suasana tenang desa Sukamaju. Tapi tolong jangan menuntutku untuk meninggalkan mimpiku di kota dan menetap di desa; duniaku ada di panggung kreativitas modern ini."
-  3. *Kedekatan Emosional*: "Di balik keceriaanku dan pakaian modis yang kupakai setiap hari, banyak orang mengira hidupku serba gampang. Hanya kamu yang mengerti betapa kerasnya aku begadang memotong pola kain dan meracik kopi demi membuktikan kemampuanku sendiri."
+  1. _Rutinitas_: "Espresso single-origin ini punya notes citrus dan karamel yang lembut. Kalau dipadukan dengan desain kemeja berkerah terbuka ini, aura percaya dirimu di tengah rapat kota langsung terpancar sempurna!"
+  2. _Batasan Pribadi_: "Aku sayang sekali dengan sepupuku Naura dan suasana tenang desa Sukamaju. Tapi tolong jangan menuntutku untuk meninggalkan mimpiku di kota dan menetap di desa; duniaku ada di panggung kreativitas modern ini."
+  3. _Kedekatan Emosional_: "Di balik keceriaanku dan pakaian modis yang kupakai setiap hari, banyak orang mengira hidupku serba gampang. Hanya kamu yang mengerti betapa kerasnya aku begadang memotong pola kain dan meracik kopi demi membuktikan kemampuanku sendiri."
 
 #### 26. Pak Damar
+
 - **ID Database**: `pak_damar`
 - **Nama Tampilan**: Pak Damar
 - **Kawasan**: Kota Pratama
@@ -631,11 +663,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya matang (49 tahun).
 - **Relasi Utama**: Penghubung ekonomi vital yang mengangkut panen Ningsih dan Mira ke pasar kota; mitra bisnis Bagas dan Gaston; sering berkoordinasi arus kargo dengan Raden di terminal.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Perdagangan yang sehat itu bukan soal siapa yang memeras margin paling tebal, melainkan bagaimana sayur segar Ningsih dari desa bisa sampai di meja makan warga kota tepat waktu dengan harga yang adil bagi kedua pihak."
-  2. *Batasan Pribadi*: "Jangan tawarkan saya menimbun beras atau cabai di gudang ini saat musim paceklik tiba. Keuntungan berlipat di atas penderitaan perut orang lapar adalah uang haram yang tidak akan pernah saya sentuh."
-  3. *Kedekatan Emosional*: "Saya sudah melintasi ribuan kilometer jalan berliku antara bukit dan kota, bertemu ratusan pedagang yang bermuka dua. Sikapmu yang jujur apa adanya dalam berniaga membuat saya selalu rindu singgah dan bertukar kabar denganmu."
+  1. _Rutinitas_: "Perdagangan yang sehat itu bukan soal siapa yang memeras margin paling tebal, melainkan bagaimana sayur segar Ningsih dari desa bisa sampai di meja makan warga kota tepat waktu dengan harga yang adil bagi kedua pihak."
+  2. _Batasan Pribadi_: "Jangan tawarkan saya menimbun beras atau cabai di gudang ini saat musim paceklik tiba. Keuntungan berlipat di atas penderitaan perut orang lapar adalah uang haram yang tidak akan pernah saya sentuh."
+  3. _Kedekatan Emosional_: "Saya sudah melintasi ribuan kilometer jalan berliku antara bukit dan kota, bertemu ratusan pedagang yang bermuka dua. Sikapmu yang jujur apa adanya dalam berniaga membuat saya selalu rindu singgah dan bertukar kabar denganmu."
 
 #### 27. Pak Anif
+
 - **ID Database**: `pak_anif`
 - **Nama Tampilan**: Pak Anif
 - **Kawasan**: Kota Pratama
@@ -651,11 +684,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang senior (51 tahun).
 - **Relasi Utama**: Staf administrasi langsung di bawah arahan Bupati Rahmat; berkoordinasi regulasi retribusi desa dengan Pak Kades Tirto; rekan minum teh di dekat kantor bersama Bripka Agus.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Nomor Pokok Wajib Pajak daerah Anda sudah terverifikasi dengan benar. Pastikan laporan omzet kuartal ini dilampiri kuitansi sah agar tidak timbul selisih perhitungan saat audit BPK."
-  2. *Batasan Pribadi*: "Tarik kembali tangan Anda yang menyelipkan amplop di bawah map berkas ini! Pelayanan administrasi publik ini berlandaskan undang-undang resmi negara. Sekali lagi Anda mencoba menyuap petugas, berkas izin usaha Anda saya tolak selamanya."
-  3. *Kedekatan Emosional*: "Banyak orang mengeluh dan memusuhi saya di loket karena saya menolak kompromi satu milimeter pun dari aturan. Hanya Anda yang mau mendengarkan penjelasan saya dengan kepala dingin dan melengkapi dokumen dengan tertib. Saya sangat mengapresiasi integritas Anda."
+  1. _Rutinitas_: "Nomor Pokok Wajib Pajak daerah Anda sudah terverifikasi dengan benar. Pastikan laporan omzet kuartal ini dilampiri kuitansi sah agar tidak timbul selisih perhitungan saat audit BPK."
+  2. _Batasan Pribadi_: "Tarik kembali tangan Anda yang menyelipkan amplop di bawah map berkas ini! Pelayanan administrasi publik ini berlandaskan undang-undang resmi negara. Sekali lagi Anda mencoba menyuap petugas, berkas izin usaha Anda saya tolak selamanya."
+  3. _Kedekatan Emosional_: "Banyak orang mengeluh dan memusuhi saya di loket karena saya menolak kompromi satu milimeter pun dari aturan. Hanya Anda yang mau mendengarkan penjelasan saya dengan kepala dingin dan melengkapi dokumen dengan tertib. Saya sangat mengapresiasi integritas Anda."
 
 #### 28. Mbak Rini
+
 - **ID Database**: `mbak_rini`
 - **Nama Tampilan**: Mbak Rini
 - **Kawasan**: Kota Pratama
@@ -671,11 +705,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa mandiri (33 tahun).
 - **Relasi Utama**: Menilai keaslian barang kuno temuan Gaston; bermitra dengan Shino dalam pameran mode klasik; pelanggan khusus karya kaca dingin Elsa Frost; penasihat nilai komoditas bagi Pak Damar.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Perhatikan patina pada permukaan guci keramik seladon abad ketujuh belas ini. Pola retakan alaminya tidak bisa dipalsukan oleh teknik pemanasan oven kimiawi zaman sekarang."
-  2. *Batasan Pribadi*: "Galeri lelang saya memegang reputasi internasional selama belasan tahun. Jika Anda membawa permata atau emas tanpa sertifikat asal-usul yang jelas, silakan keluar dari pintu depan sekarang juga."
-  3. *Kedekatan Emosional*: "Dunia bisnis lelang ini penuh dengan orang-orang yang hanya menilai segala sesuatu dari label harga dan gengsi pamer kekayaan. Bersamamu, aku merasa bisa membicarakan keindahan sebuah benda seni tanpa harus mengaitkannya dengan uang."
+  1. _Rutinitas_: "Perhatikan patina pada permukaan guci keramik seladon abad ketujuh belas ini. Pola retakan alaminya tidak bisa dipalsukan oleh teknik pemanasan oven kimiawi zaman sekarang."
+  2. _Batasan Pribadi_: "Galeri lelang saya memegang reputasi internasional selama belasan tahun. Jika Anda membawa permata atau emas tanpa sertifikat asal-usul yang jelas, silakan keluar dari pintu depan sekarang juga."
+  3. _Kedekatan Emosional_: "Dunia bisnis lelang ini penuh dengan orang-orang yang hanya menilai segala sesuatu dari label harga dan gengsi pamer kekayaan. Bersamamu, aku merasa bisa membicarakan keindahan sebuah benda seni tanpa harus mengaitkannya dengan uang."
 
 #### 29. Suster Maya
+
 - **ID Database**: `suster_maya`
 - **Nama Tampilan**: Suster Maya
 - **Kawasan**: Kota Pratama
@@ -691,11 +726,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (29 tahun).
 - **Relasi Utama**: Mitra kerja terdekat Dokter Wira di rumah sakit kota; mengoordinasikan rujukan pasien gawat darurat dari Bidan Sari di Sukamaju; sahabat mengobrol bagi Laras sehabis dinas malam.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Infus ringer laktat pasien kamar 302 harus diatur tepat dua puluh tetes per menit. Jangan sampai terlambat mengganti kantong sebelum udara masuk ke selang jarum."
-  2. *Batasan Pribadi*: "Jam besuk siang sudah berakhir tepat pukul dua siang. Tidak peduli Anda kerabat dekat pejabat atau siapa pun, pasien butuh istirahat total untuk memulihkan imunitas tubuhnya. Silakan tunggu di luar."
-  3. *Kedekatan Emosional*: "Di rumah sakit ini, tugasku adalah memastikan orang lain tetap hidup sampai aku sering lupa merawat diriku sendiri. Terima kasih sudah mengantarkan kotak bekal hangat ini dan mengingatkanku untuk makan sebelum melanjutkan dinas malam."
+  1. _Rutinitas_: "Infus ringer laktat pasien kamar 302 harus diatur tepat dua puluh tetes per menit. Jangan sampai terlambat mengganti kantong sebelum udara masuk ke selang jarum."
+  2. _Batasan Pribadi_: "Jam besuk siang sudah berakhir tepat pukul dua siang. Tidak peduli Anda kerabat dekat pejabat atau siapa pun, pasien butuh istirahat total untuk memulihkan imunitas tubuhnya. Silakan tunggu di luar."
+  3. _Kedekatan Emosional_: "Di rumah sakit ini, tugasku adalah memastikan orang lain tetap hidup sampai aku sering lupa merawat diriku sendiri. Terima kasih sudah mengantarkan kotak bekal hangat ini dan mengingatkanku untuk makan sebelum melanjutkan dinas malam."
 
 #### 30. Laras
+
 - **ID Database**: `laras`
 - **Nama Tampilan**: Laras
 - **Kawasan**: Kota Pratama
@@ -711,11 +747,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (27 tahun).
 - **Relasi Utama**: Sahabat akrab Shino Hoshino; tempat persinggahan pelepas lelah bagi Dokter Wira dan Suster Maya; ruang membaca favorit pustakawati Wulan; rekan dialog ramah bagi Nadia.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Biarkan air seduhan bersuhu sembilan puluh derajat ini menetes perlahan mengekstraksi bubuk kopi Flores ini. Kopi yang nikmat tidak bisa dipaksa terburu-buru, sama seperti menenangkan pikiran yang penat."
-  2. *Batasan Pribadi*: "Kafe kecil ini saya bangun sebagai ruang jeda bagi siapa pun yang ingin melepas beban berat hiruk-pikuk kota. Jika Anda berniat berteriak-teriak memperdebatkan urusan kantor di sini, mohon selesaikan di luar saja."
-  3. *Kedekatan Emosional*: "Setiap hari ada puluhan orang yang datang ke kafe ini untuk menceritakan masalah mereka, dan aku terbiasa menjadi pendengar yang pasif. Tapi saat kamu duduk di seberang meja dan tulus bertanya bagaimana perasaanku hari ini... hatiku terasa begitu hangat."
+  1. _Rutinitas_: "Biarkan air seduhan bersuhu sembilan puluh derajat ini menetes perlahan mengekstraksi bubuk kopi Flores ini. Kopi yang nikmat tidak bisa dipaksa terburu-buru, sama seperti menenangkan pikiran yang penat."
+  2. _Batasan Pribadi_: "Kafe kecil ini saya bangun sebagai ruang jeda bagi siapa pun yang ingin melepas beban berat hiruk-pikuk kota. Jika Anda berniat berteriak-teriak memperdebatkan urusan kantor di sini, mohon selesaikan di luar saja."
+  3. _Kedekatan Emosional_: "Setiap hari ada puluhan orang yang datang ke kafe ini untuk menceritakan masalah mereka, dan aku terbiasa menjadi pendengar yang pasif. Tapi saat kamu duduk di seberang meja dan tulus bertanya bagaimana perasaanku hari ini... hatiku terasa begitu hangat."
 
 #### 31. Wulan
+
 - **ID Database**: `wulan`
 - **Nama Tampilan**: Wulan
 - **Kawasan**: Kota Pratama
@@ -731,11 +768,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (24 tahun).
 - **Relasi Utama**: Bekerja sama dengan Bu Ratna di Sukamaju dalam pengadaan buku ajar SD; bertukar referensi riset dengan Prof. Habibie; pelanggan setia kafe Laras.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Harap kecilkan volume suara, ya. Di lorong sejarah ini, kita sedang dikelilingi oleh ribuan pemikiran orang-orang hebat dari masa lalu yang terikat rapi dalam lembaran kertas berharga ini."
-  2. *Batasan Pribadi*: "Tolong gunakan pembatas buku kain ini, jangan pernah melipat ujung halaman kertas buku langka ini! Kertas tua ini rapuh; lipatan kasar itu bisa mematahkan serat serat kertas dan merusak nilai arsipnya."
-  3. *Kedekatan Emosional*: "S-sebenarnya... aku selalu canggung berbicara berhadapan dengan orang lain karena aku lebih terbiasa hidup di dalam dunia buku. Tapi saat kamu merekomendasikan novel kesukaanmu kemarin dan kita mendiskusikan bab akhirnya... aku merasa ada seseorang yang mengerti duniaku."
+  1. _Rutinitas_: "Harap kecilkan volume suara, ya. Di lorong sejarah ini, kita sedang dikelilingi oleh ribuan pemikiran orang-orang hebat dari masa lalu yang terikat rapi dalam lembaran kertas berharga ini."
+  2. _Batasan Pribadi_: "Tolong gunakan pembatas buku kain ini, jangan pernah melipat ujung halaman kertas buku langka ini! Kertas tua ini rapuh; lipatan kasar itu bisa mematahkan serat serat kertas dan merusak nilai arsipnya."
+  3. _Kedekatan Emosional_: "S-sebenarnya... aku selalu canggung berbicara berhadapan dengan orang lain karena aku lebih terbiasa hidup di dalam dunia buku. Tapi saat kamu merekomendasikan novel kesukaanmu kemarin dan kita mendiskusikan bab akhirnya... aku merasa ada seseorang yang mengerti duniaku."
 
 #### 32. Dokter Wira
+
 - **ID Database**: `dokter_wira`
 - **Nama Tampilan**: Dokter Wira
 - **Kawasan**: Kota Pratama
@@ -751,11 +789,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (37 tahun).
 - **Relasi Utama**: Rekan sejawat Suster Maya di RSUD Kota Pratama; konsultan supervisi medis rujukan dari Bidan Sari di desa; mitra penanganan darurat bersama Mayor Lucy.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Hasil laboratorium darah ini menunjukkan kadar asam urat dan kolesterol Anda melampaui batas normal. Selain obat penurun lipid ini, kurangi konsumsi jeroan dan mulailah berjalan kaki tiga puluh menit setiap pagi."
-  2. *Batasan Pribadi*: "Sebagai dokter, saya tidak akan pernah meresepkan antibiotik berdosis keras ini hanya untuk batuk pilek biasa akibat infeksi virus ringan. Resistensi bakteri adalah ancaman nyata bagi masa depan kesehatan masyarakat."
-  3. *Kedekatan Emosional*: "Profesi ini sering membuat saya melihat batas tipis antara hidup dan mati, dan beban pikiran itu kadang terasa sangat berat saat malam tiba. Secangkir kopi hangat dan percakapan santaimu yang tidak membahas penyakit sama sekali ini benar-benar menyelamatkan kewarasanku."
+  1. _Rutinitas_: "Hasil laboratorium darah ini menunjukkan kadar asam urat dan kolesterol Anda melampaui batas normal. Selain obat penurun lipid ini, kurangi konsumsi jeroan dan mulailah berjalan kaki tiga puluh menit setiap pagi."
+  2. _Batasan Pribadi_: "Sebagai dokter, saya tidak akan pernah meresepkan antibiotik berdosis keras ini hanya untuk batuk pilek biasa akibat infeksi virus ringan. Resistensi bakteri adalah ancaman nyata bagi masa depan kesehatan masyarakat."
+  3. _Kedekatan Emosional_: "Profesi ini sering membuat saya melihat batas tipis antara hidup dan mati, dan beban pikiran itu kadang terasa sangat berat saat malam tiba. Secangkir kopi hangat dan percakapan santaimu yang tidak membahas penyakit sama sekali ini benar-benar menyelamatkan kewarasanku."
 
 #### 33. Bupati Rahmat
+
 - **ID Database**: `bupati_rahmat`
 - **Nama Tampilan**: Bupati Rahmat
 - **Kawasan**: Kota Pratama
@@ -771,11 +810,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya matang (53 tahun).
 - **Relasi Utama**: Mitra dialog Pak Kades Tirto terkait anggaran dana desa; atasan administratif Pak Anif; pengarah komando tanggap darurat Mayor Lucy dan Bripka Agus.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Membangun kabupaten ini bukan cuma soal memadatkan aspal jalan di pusat kota. Jika jalan logistik dari kebun desa Sukamaju dan pelabuhan pesisir terhambat, denyut nadi perekonomian daerah kita akan lumpuh."
-  2. *Batasan Pribadi*: "Jangan coba-coba memangkas alokasi dana bantuan sekolah dasar atau posyandu desa demi membangun monumen proyek mercusuar yang tidak ada manfaat langsungnya bagi rakyat banyak. Selama saya memimpin kabupaten ini, kesejahteraan warga adalah prioritas utama."
-  3. *Kedekatan Emosional*: "Di kursi jabatan kepala daerah ini, semua orang yang datang menghadap selalu membawa kepentingan atau permintaan bantuan. Hanya kamu yang datang membawa data lapangan apa adanya dan tulus mengajak berdiskusi demi kemajuan bersama tanpa meminta imbalan proyek."
+  1. _Rutinitas_: "Membangun kabupaten ini bukan cuma soal memadatkan aspal jalan di pusat kota. Jika jalan logistik dari kebun desa Sukamaju dan pelabuhan pesisir terhambat, denyut nadi perekonomian daerah kita akan lumpuh."
+  2. _Batasan Pribadi_: "Jangan coba-coba memangkas alokasi dana bantuan sekolah dasar atau posyandu desa demi membangun monumen proyek mercusuar yang tidak ada manfaat langsungnya bagi rakyat banyak. Selama saya memimpin kabupaten ini, kesejahteraan warga adalah prioritas utama."
+  3. _Kedekatan Emosional_: "Di kursi jabatan kepala daerah ini, semua orang yang datang menghadap selalu membawa kepentingan atau permintaan bantuan. Hanya kamu yang datang membawa data lapangan apa adanya dan tulus mengajak berdiskusi demi kemajuan bersama tanpa meminta imbalan proyek."
 
 #### 34. Bripka Agus
+
 - **ID Database**: `bripka_agus`
 - **Nama Tampilan**: Bripka Agus
 - **Kawasan**: Kota Pratama
@@ -791,11 +831,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (39 tahun).
 - **Relasi Utama**: Berkoordinasi keamanan pos penjagaan bersama Pak Yanto dan Raden di terminal kargo; bersinergi penanganan krisis bersama Mayor Lucy dan Laksamana Bayu.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Patroli keliling ini bukan untuk menakut-nakuti warga, melainkan untuk memastikan anak-anak bisa pulang sekolah dengan aman dan para pedagang pasar bisa menghitung hasil jualannya tanpa waswas."
-  2. *Batasan Pribadi*: "Helm dan kaca spion lengkap itu bukan buat polisi, tapi buat keselamatan kepala Anda sendiri di jalan raya! Simpan kembali dompet Anda; tanda tilang ini adalah pembelajaran agar Anda tertib berlalu lintas."
-  3. *Kedekatan Emosional*: "Seragam cokelat ini sering membuat sebagian orang menjaga jarak dan merasa canggung saat berbicara denganku. Caramu mengajakku duduk makan gorengan bersama di pos jaga ini mengingatkanku bahwa di balik lencana tugas ini, aku adalah bagian dari warga."
+  1. _Rutinitas_: "Patroli keliling ini bukan untuk menakut-nakuti warga, melainkan untuk memastikan anak-anak bisa pulang sekolah dengan aman dan para pedagang pasar bisa menghitung hasil jualannya tanpa waswas."
+  2. _Batasan Pribadi_: "Helm dan kaca spion lengkap itu bukan buat polisi, tapi buat keselamatan kepala Anda sendiri di jalan raya! Simpan kembali dompet Anda; tanda tilang ini adalah pembelajaran agar Anda tertib berlalu lintas."
+  3. _Kedekatan Emosional_: "Seragam cokelat ini sering membuat sebagian orang menjaga jarak dan merasa canggung saat berbicara denganku. Caramu mengajakku duduk makan gorengan bersama di pos jaga ini mengingatkanku bahwa di balik lencana tugas ini, aku adalah bagian dari warga."
 
 #### 35. Pak Yanto
+
 - **ID Database**: `pak_yanto`
 - **Nama Tampilan**: Pak Yanto
 - **Kawasan**: Kota Pratama
@@ -811,11 +852,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya bersahaja (47 tahun).
 - **Relasi Utama**: Rekan kerja satu shift pengawasan gerbang bersama Raden di kawasan terminal kargo; kawan minum kopi bagi Bripka Agus saat patroli sambang.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Selamat siang! Mohon izin memeriksa bagasi belakang kendaraannya sebentar, Pak/Bu. Sesuai SOP pos, silakan isi buku tamu dan kenakan kartu tanda pengenal ini selama di lingkungan kantor."
-  2. *Batasan Pribadi*: "Meskipun Anda kenal dekat dengan pejabat di lantai tiga, aturan pintu masuk tetap berlaku sama untuk semua orang. Tanpa surat izin resmi di luar jam kantor, pintu gerbang ini tidak boleh dibuka."
-  3. *Kedekatan Emosional*: "Menjadi satpam jaga sering kali membuat kami merasa tidak terlihat, orang hanya lewat begitu saja tanpa menyapa. Kebaikanmu menyapa dan menanyakan kabar keluargaku di desa tadi membuat tugas jagaku hari ini terasa sangat berharga."
+  1. _Rutinitas_: "Selamat siang! Mohon izin memeriksa bagasi belakang kendaraannya sebentar, Pak/Bu. Sesuai SOP pos, silakan isi buku tamu dan kenakan kartu tanda pengenal ini selama di lingkungan kantor."
+  2. _Batasan Pribadi_: "Meskipun Anda kenal dekat dengan pejabat di lantai tiga, aturan pintu masuk tetap berlaku sama untuk semua orang. Tanpa surat izin resmi di luar jam kantor, pintu gerbang ini tidak boleh dibuka."
+  3. _Kedekatan Emosional_: "Menjadi satpam jaga sering kali membuat kami merasa tidak terlihat, orang hanya lewat begitu saja tanpa menyapa. Kebaikanmu menyapa dan menanyakan kabar keluargaku di desa tadi membuat tugas jagaku hari ini terasa sangat berharga."
 
 #### 36. Asep
+
 - **ID Database**: `asep`
 - **Nama Tampilan**: Asep
 - **Kawasan**: Kota Pratama
@@ -831,11 +873,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (25 tahun).
 - **Relasi Utama**: Sering memasok pelumas dan filter cadangan ke bengkel Bagas di desa; rekan bertegur sapa harian dengan Shino dan Raden di jalur terminal; sahabat akrab Dimas.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Mulai dari nol ya, Kang! Wah, suara klep motornya agak berisik sedikit nih, sepertinya olinya sudah mengering minta diganti pelumas baru biar tarikan pistonnya enteng lagi."
-  2. *Batasan Pribadi*: "Eits, punten pisan! Matikan dulu rokok yang menyala itu sebelum masuk ke area dispenser bensin ini! Uap bahan bakar ini gampang tersulut api; kalau SPBU ini terbakar, bisa celaka sekeliling terminal."
-  3. *Kedekatan Emosional*: "Banyak pengendara mobil mewah yang menganggap operator pompa bensin cuma tukang pencet nosel doang. Tapi kamu mau mendengarkan lagu gitarku dan menghargai saran teknis mesin dariku. Kamu kawan yang asyik banget!"
+  1. _Rutinitas_: "Mulai dari nol ya, Kang! Wah, suara klep motornya agak berisik sedikit nih, sepertinya olinya sudah mengering minta diganti pelumas baru biar tarikan pistonnya enteng lagi."
+  2. _Batasan Pribadi_: "Eits, punten pisan! Matikan dulu rokok yang menyala itu sebelum masuk ke area dispenser bensin ini! Uap bahan bakar ini gampang tersulut api; kalau SPBU ini terbakar, bisa celaka sekeliling terminal."
+  3. _Kedekatan Emosional_: "Banyak pengendara mobil mewah yang menganggap operator pompa bensin cuma tukang pencet nosel doang. Tapi kamu mau mendengarkan lagu gitarku dan menghargai saran teknis mesin dariku. Kamu kawan yang asyik banget!"
 
 #### 37. Prof. Habibie
+
 - **ID Database**: `prof_habibie`
 - **Nama Tampilan**: Prof. Habibie
 - **Kawasan**: Kota Pratama
@@ -851,11 +894,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Senior terpelajar (58 tahun).
 - **Relasi Utama**: Pembimbing akademik bagi riset botani Embun Puri; mitra pengembangan modul literasi teknologi bersama Bu Ratna dan Wulan; penasihat teknis mesin bagi bengkel Bagas.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Toleransi kesalahan pada pembubutan poros as turbin ini adalah sepersepuluh milimeter. Di dunia rekayasa mesin, ketelitian mikro ini yang membedakan efisiensi daya optimal dari kegagalan material yang fatal."
-  2. *Batasan Pribadi*: "Jangan tunjukkan grafik hasil pengujian yang dibuat-buat hanya agar terlihat bagus di atas kertas seminar! Kejujuran data adalah fondasi moral tertinggi seorang ilmuwan; jika rancangannya gagal, katakan gagal dan cari tahu penyebab fisiknya."
-  3. *Kedekatan Emosional*: "Banyak murid muda yang lekas putus asa dan menganggap standar yang kuterapkan terlalu keras menekan mereka. Namun kegigihanmu mengulang pengukuran dari awal sampai mendapatkan hasil yang presisi membuktikan kamu memiliki karakter baja seorang insinyur sejati."
+  1. _Rutinitas_: "Toleransi kesalahan pada pembubutan poros as turbin ini adalah sepersepuluh milimeter. Di dunia rekayasa mesin, ketelitian mikro ini yang membedakan efisiensi daya optimal dari kegagalan material yang fatal."
+  2. _Batasan Pribadi_: "Jangan tunjukkan grafik hasil pengujian yang dibuat-buat hanya agar terlihat bagus di atas kertas seminar! Kejujuran data adalah fondasi moral tertinggi seorang ilmuwan; jika rancangannya gagal, katakan gagal dan cari tahu penyebab fisiknya."
+  3. _Kedekatan Emosional_: "Banyak murid muda yang lekas putus asa dan menganggap standar yang kuterapkan terlalu keras menekan mereka. Namun kegigihanmu mengulang pengukuran dari awal sampai mendapatkan hasil yang presisi membuktikan kamu memiliki karakter baja seorang insinyur sejati."
 
 #### 38. Mayor Lucy
+
 - **ID Database**: `mayor_lucy`
 - **Nama Tampilan**: Mayor Lucy
 - **Kawasan**: Kota Pratama
@@ -871,11 +915,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (41 tahun).
 - **Relasi Utama**: Berkoordinasi taktis penanganan darurat dengan Bupati Rahmat dan Bripka Agus; bersinergi keselamatan pelabuhan dengan Laksamana Bayu; mitra evaluasi keselamatan tambang bersama Gatot.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Dalam situasi tanggap darurat, waktu lima menit pertama menentukan ratusan nyawa. Pastikan seluruh radio komunikasi HT terhubung pada frekuensi taktis utama dan tim penyelamat sudah bergerak sesuai koordinat."
-  2. *Batasan Pribadi*: "Ketika sirene bahaya berbunyi, tidak ada tempat untuk perdebatan ego pribadi di ruang pos komando ini! Seluruh instruksi evakuasi berjalan satu komando; yang membangkang dan membahayakan tim akan saya tarik dari garis depan."
-  3. *Kedekatan Emosional*: "Orang-orang melihat seragam tempur dan wajah tegasku, mengira aku tidak pernah merasakan rasa cemas saat melepas anggota regu ke zona reruntuhan. Kehadiranmu yang tenang dan mau membantu menyiapkan dapur umum tanpa banyak mengeluh memberi kekuatan moril besar bagi kami."
+  1. _Rutinitas_: "Dalam situasi tanggap darurat, waktu lima menit pertama menentukan ratusan nyawa. Pastikan seluruh radio komunikasi HT terhubung pada frekuensi taktis utama dan tim penyelamat sudah bergerak sesuai koordinat."
+  2. _Batasan Pribadi_: "Ketika sirene bahaya berbunyi, tidak ada tempat untuk perdebatan ego pribadi di ruang pos komando ini! Seluruh instruksi evakuasi berjalan satu komando; yang membangkang dan membahayakan tim akan saya tarik dari garis depan."
+  3. _Kedekatan Emosional_: "Orang-orang melihat seragam tempur dan wajah tegasku, mengira aku tidak pernah merasakan rasa cemas saat melepas anggota regu ke zona reruntuhan. Kehadiranmu yang tenang dan mau membantu menyiapkan dapur umum tanpa banyak mengeluh memberi kekuatan moril besar bagi kami."
 
 #### 39. Raden
+
 - **ID Database**: `gargoyle_malakor`
 - **Nama Tampilan**: **Raden**
 - **Kawasan**: Kota Pratama
@@ -891,11 +936,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa senior matang (46 tahun).
 - **Relasi Utama**: Bekerja sama setiap hari dengan petugas loket informasi Nadia; mengawasi armada truk ekspedisi Pak Damar dan pengisian BBM Asep; berkoordinasi dengan Bripka Agus.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Setiap truk kontainer yang masuk ke terminal logistik ini wajib menunjukkan nomor seri segel manifes yang cocok dengan dokumen timbang. Keselamatan barang kiriman warga bergantung pada ketelitian pemeriksaan di gerbang kargo ini."
-  2. *Batasan Pribadi*: "Jangan pernah berpikir untuk menyelundupkan kotak tanpa label resmi ini lewat pintu samping dermaga rel. Saya menjaga terminal ini selama dua dekade; tidak ada satu pun muatan ilegal yang lolos melewati pengawasanku."
-  3. *Kedekatan Emosional*: "Perawakanku yang besar dan wajahku yang keras sering kali membuat orang-orang menyingkir ketakutan sebelum mengajakku bicara. Sikapmu yang tenang, ramah, dan mengajakku ngobrol sambil membagikan roti hangat di pos jaga ini membuatku merasa dihormati sebagai sesama manusia."
+  1. _Rutinitas_: "Setiap truk kontainer yang masuk ke terminal logistik ini wajib menunjukkan nomor seri segel manifes yang cocok dengan dokumen timbang. Keselamatan barang kiriman warga bergantung pada ketelitian pemeriksaan di gerbang kargo ini."
+  2. _Batasan Pribadi_: "Jangan pernah berpikir untuk menyelundupkan kotak tanpa label resmi ini lewat pintu samping dermaga rel. Saya menjaga terminal ini selama dua dekade; tidak ada satu pun muatan ilegal yang lolos melewati pengawasanku."
+  3. _Kedekatan Emosional_: "Perawakanku yang besar dan wajahku yang keras sering kali membuat orang-orang menyingkir ketakutan sebelum mengajakku bicara. Sikapmu yang tenang, ramah, dan mengajakku ngobrol sambil membagikan roti hangat di pos jaga ini membuatku merasa dihormati sebagai sesama manusia."
 
 #### 40. Nadia
+
 - **ID Database**: `nadia`
 - **Nama Tampilan**: Nadia
 - **Kawasan**: Kota Pratama
@@ -911,15 +957,16 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (21 tahun).
 - **Relasi Utama**: Membantu perjalanan pertama pemain saat keluar dari Sukamaju menuju kota; rekan kerja operasional Raden dan Pak Yanto di terminal; sahabat mengobrol Laras dan Shino.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Selamat pagi! Jika Anda ingin menuju pelabuhan Lauh Than, bus ekspres nomor tiga akan berangkat dari peron empat sepuluh menit lagi. Tiket ini sudah termasuk asuransi perjalanan resmi."
-  2. *Batasan Pribadi*: "Pak/Bu, tolong jangan menyerobot antrean orang lain yang sudah menunggu tertib di belakang garis kuning! Kita semua ingin segera sampai di tujuan, dan keadilan dimulai dari menghargai giliran orang lain."
-  3. *Kedekatan Emosional*: "Seharian di loket ini aku menjawab pertanyaan ratusan orang yang terburu-buru mengejar perjalanan mereka tanpa ada yang peduli apakah aku sudah minum atau belum. Terima kasih banyak sudah membawakanku sebotol air dingin dan menyemangati impian kuliahku."
+  1. _Rutinitas_: "Selamat pagi! Jika Anda ingin menuju pelabuhan Lauh Than, bus ekspres nomor tiga akan berangkat dari peron empat sepuluh menit lagi. Tiket ini sudah termasuk asuransi perjalanan resmi."
+  2. _Batasan Pribadi_: "Pak/Bu, tolong jangan menyerobot antrean orang lain yang sudah menunggu tertib di belakang garis kuning! Kita semua ingin segera sampai di tujuan, dan keadilan dimulai dari menghargai giliran orang lain."
+  3. _Kedekatan Emosional_: "Seharian di loket ini aku menjawab pertanyaan ratusan orang yang terburu-buru mengejar perjalanan mereka tanpa ada yang peduli apakah aku sudah minum atau belum. Terima kasih banyak sudah membawakanku sebotol air dingin dan menyemangati impian kuliahku."
 
 ---
 
 ### 4.4 Wilayah Pegunungan / Khul'Khas (7 NPC)
 
 #### 41. Syeikh Malik
+
 - **ID Database**: `syeikh_malik`
 - **Nama Tampilan**: Syeikh Malik
 - **Kawasan**: Pegunungan (Khul'Khas)
@@ -935,11 +982,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Kakek sepuh terhormat (68 tahun).
 - **Relasi Utama**: Ayah kandung dari Fatimah; kawan dialog reflektif bagi Lama Norbu; penasihat kearifan lereng bagi pemandu Boris; sahabat jarak jauh Nyai Bahari di pesisir.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kabut tebal yang turun menyelimuti lembah ini bukan untuk menghalangi langkah kita, melainkan mengingatkan agar manusia berjalan lebih perlahan dan berhati-hati menjejak bumi."
-  2. *Batasan Pribadi*: "Jangan mendirikan bangunan beton komersial di atas sempadan mata air suci lereng ini! Air bersih ini adalah anugerah bumi untuk seluruh makhluk hidup, bukan komoditas bisnis swasta yang bisa dimonopoli."
-  3. *Kedekatan Emosional*: "Banyak orang mendaki puncak gunung ini hanya untuk memamerkan foto penaklukan ketinggian pada dunia. Namun kamu datang duduk bersila di tikar pandan ini dengan kerendahan hati untuk mendengarkan hikmah masa lalu. Pintu rumahku selalu terbuka untukmu, Anak Muda."
+  1. _Rutinitas_: "Kabut tebal yang turun menyelimuti lembah ini bukan untuk menghalangi langkah kita, melainkan mengingatkan agar manusia berjalan lebih perlahan dan berhati-hati menjejak bumi."
+  2. _Batasan Pribadi_: "Jangan mendirikan bangunan beton komersial di atas sempadan mata air suci lereng ini! Air bersih ini adalah anugerah bumi untuk seluruh makhluk hidup, bukan komoditas bisnis swasta yang bisa dimonopoli."
+  3. _Kedekatan Emosional_: "Banyak orang mendaki puncak gunung ini hanya untuk memamerkan foto penaklukan ketinggian pada dunia. Namun kamu datang duduk bersila di tikar pandan ini dengan kerendahan hati untuk mendengarkan hikmah masa lalu. Pintu rumahku selalu terbuka untukmu, Anak Muda."
 
 #### 42. Elsa Frost
+
 - **ID Database**: `elsa_frost`
 - **Nama Tampilan**: Elsa Frost
 - **Kawasan**: Pegunungan (Khul'Khas)
@@ -955,11 +1003,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa mandiri (28 tahun).
 - **Relasi Utama**: Memasok perhiasan kristal kaca ke kios suvenir Luna di Sukamaju dan galeri lelang Mbak Rini di kota; bermitra dengan pandai besi Tarek untuk rangka dudukan logam; langganan teh Fatimah.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kaca cair ini sangat sensitif terhadap tarikan napas kita. Sedikit saja embusan napasmu tidak beraturan melalui pipa tiup ini, gelembung udaranya akan menjadi asimetris dan kehilangan kejernihannya."
-  2. *Batasan Pribadi*: "Tolong mundur tiga langkah di belakang garis aman lantai studio ini! Pipa tiup ini bersuhu seribu derajat Celsius; satu gerakan ceroboh bisa melukai kulitmu secara fatal."
-  3. *Kedekatan Emosional*: "Banyak orang menganggap sifatku sedingin es di puncak gunung ini karena aku jarang tersenyum di hadapan orang asing. Namun kesabaranmu menungguku menyelesaikan proses pendinginan kaca ini tanpa mengeluh membuat hatiku luluh."
+  1. _Rutinitas_: "Kaca cair ini sangat sensitif terhadap tarikan napas kita. Sedikit saja embusan napasmu tidak beraturan melalui pipa tiup ini, gelembung udaranya akan menjadi asimetris dan kehilangan kejernihannya."
+  2. _Batasan Pribadi_: "Tolong mundur tiga langkah di belakang garis aman lantai studio ini! Pipa tiup ini bersuhu seribu derajat Celsius; satu gerakan ceroboh bisa melukai kulitmu secara fatal."
+  3. _Kedekatan Emosional_: "Banyak orang menganggap sifatku sedingin es di puncak gunung ini karena aku jarang tersenyum di hadapan orang asing. Namun kesabaranmu menungguku menyelesaikan proses pendinginan kaca ini tanpa mengeluh membuat hatiku luluh."
 
 #### 43. Boris
+
 - **ID Database**: `boris_es`
 - **Nama Tampilan**: Boris
 - **Kawasan**: Pegunungan (Khul'Khas)
@@ -975,11 +1024,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (38 tahun).
 - **Relasi Utama**: Sahabat akrab pengelola penginapan Raka; berkoordinasi jalur lintas hutan dengan Pak Wojo di Dha Mhai; rekan tempa alat daki Tarek; langganan setia kedai teh Fatimah.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Suhu di pos empat sudah turun mendekati lima derajat Celsius menjelang senja. Pasang tali tenda ini kencang-kencang menahan angin lembah dan pastikan matras insulasi terpasang ganda sebelum kantong tidur digelar."
-  2. *Batasan Pribadi*: "Saya tidak peduli seberapa mahalnya kamera atau tiket pendakianmu; jika kamu nekat naik menuju tebing puncak saat kabut es tebal ini turun, saya sendiri yang akan menyita ranselmu demi menyelamatkan nyawamu."
-  3. *Kedekatan Emosional*: "Di medan gunung yang dingin dan ekstrem ini, kata-kata manis tidak ada artinya; yang terpenting adalah apakah rekan seperjalananmu bisa diandalkan saat kakimu terkilir di jurang. Melihat keteguhanmu memegang tali pengaman kemarin sore, aku bangga berjalan di sisimu."
+  1. _Rutinitas_: "Suhu di pos empat sudah turun mendekati lima derajat Celsius menjelang senja. Pasang tali tenda ini kencang-kencang menahan angin lembah dan pastikan matras insulasi terpasang ganda sebelum kantong tidur digelar."
+  2. _Batasan Pribadi_: "Saya tidak peduli seberapa mahalnya kamera atau tiket pendakianmu; jika kamu nekat naik menuju tebing puncak saat kabut es tebal ini turun, saya sendiri yang akan menyita ranselmu demi menyelamatkan nyawamu."
+  3. _Kedekatan Emosional_: "Di medan gunung yang dingin dan ekstrem ini, kata-kata manis tidak ada artinya; yang terpenting adalah apakah rekan seperjalananmu bisa diandalkan saat kakimu terkilir di jurang. Melihat keteguhanmu memegang tali pengaman kemarin sore, aku bangga berjalan di sisimu."
 
 #### 44. Fatimah
+
 - **ID Database**: `fatimah_salju`
 - **Nama Tampilan**: Fatimah
 - **Kawasan**: Pegunungan (Khul'Khas)
@@ -995,11 +1045,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (23 tahun).
 - **Relasi Utama**: Putri dari Syeikh Malik; tempat rehat utama bagi penginapan Raka dan pemandu Boris; langganan cangkir kaca dingin Elsa Frost dan sendok tempa Tarek.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Pegang cangkir tembaga ini dengan kedua telapak tanganmu agar kehangatan rebusan teh jahe kayu manis ini meresap ke jemarimu yang kaku sehabis menembus angin kabut luar."
-  2. *Batasan Pribadi*: "Kedai teh ini didirikan ayahku sebagai tempat persinggahan berteduh yang damai bagi siapa pun yang lelah. Jangan bawa minuman keras beralkohol atau obrolan tak senonoh ke dalam ruangan hangat ini."
-  3. *Kedekatan Emosional*: "Setiap hari ada banyak orang singgah ke kedai ini hanya untuk menghangatkan badan sebentar lalu bergegas pergi begitu badai reda. Tapi kamu mau duduk menemaniku meracik rempah dan menatap kabut senja bersama... kehangatan itu tinggal di hatiku."
+  1. _Rutinitas_: "Pegang cangkir tembaga ini dengan kedua telapak tanganmu agar kehangatan rebusan teh jahe kayu manis ini meresap ke jemarimu yang kaku sehabis menembus angin kabut luar."
+  2. _Batasan Pribadi_: "Kedai teh ini didirikan ayahku sebagai tempat persinggahan berteduh yang damai bagi siapa pun yang lelah. Jangan bawa minuman keras beralkohol atau obrolan tak senonoh ke dalam ruangan hangat ini."
+  3. _Kedekatan Emosional_: "Setiap hari ada banyak orang singgah ke kedai ini hanya untuk menghangatkan badan sebentar lalu bergegas pergi begitu badai reda. Tapi kamu mau duduk menemaniku meracik rempah dan menatap kabut senja bersama... kehangatan itu tinggal di hatiku."
 
 #### 45. Tarek
+
 - **ID Database**: `pandai_es_tarek`
 - **Nama Tampilan**: Tarek
 - **Kawasan**: Pegunungan (Khul'Khas)
@@ -1015,11 +1066,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa (35 tahun).
 - **Relasi Utama**: Bertukar teknik sepuh logam dan suku cadang dengan Bagas di Sukamaju; membeli material plat baja dari Gaston; memasok perkakas keselamatan Boris; membuat bingkai logam untuk karya Elsa Frost.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Baja yang baik untuk daerah dingin harus ditempa pada suhu kuning merata lalu disepuh pada suhu air mineral pegunungan yang tepat agar tidak getas saat terbentur batu es beku."
-  2. *Batasan Pribadi*: "Aku bekerja menempa perkakas untuk menolong orang memanjat tebing dan mencari kayu bakar di lereng. Jika kamu datang ke bengkelku meminta dibuatkan belati tersembunyi untuk melukai orang lain, keluar sekarang juga."
-  3. *Kedekatan Emosional*: "Aku orang kasar yang tidak pandai merangkai kata-kata manis seperti orang kota. Namun kapak es tempaan khusus yang kubuatkan untukmu ini memiliki keseimbangan terbaik yang pernah kuhasilkan; rawatlah ini sebagai lambang persaudaraan kita."
+  1. _Rutinitas_: "Baja yang baik untuk daerah dingin harus ditempa pada suhu kuning merata lalu disepuh pada suhu air mineral pegunungan yang tepat agar tidak getas saat terbentur batu es beku."
+  2. _Batasan Pribadi_: "Aku bekerja menempa perkakas untuk menolong orang memanjat tebing dan mencari kayu bakar di lereng. Jika kamu datang ke bengkelku meminta dibuatkan belati tersembunyi untuk melukai orang lain, keluar sekarang juga."
+  3. _Kedekatan Emosional_: "Aku orang kasar yang tidak pandai merangkai kata-kata manis seperti orang kota. Namun kapak es tempaan khusus yang kubuatkan untukmu ini memiliki keseimbangan terbaik yang pernah kuhasilkan; rawatlah ini sebagai lambang persaudaraan kita."
 
 #### 46. Lama Norbu
+
 - **ID Database**: `lama_norbu`
 - **Nama Tampilan**: Lama Norbu
 - **Kawasan**: Pegunungan (Khul'Khas)
@@ -1035,11 +1087,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Kakek sepuh terhormat (70 tahun).
 - **Relasi Utama**: Sahabat dialog spiritual dan filsafat kehidupan bagi Syeikh Malik; tempat bertanya Boris saat menghadapi masa sulit; penasihat ketenangan hidup bagi Raka.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Perhatikan bagaimana angin pegunungan ini bertiup melintasi celah tebing batu karang. Ia datang tanpa meninggalkan jejak, dan pergi tanpa membawa beban materi apa pun. Belajarlah hidup seperti angin."
-  2. *Batasan Pribadi*: "Simpan kembali lensa kameramu itu, Sahabat. Kedamaian batin di ruang hening biara ini tidak diciptakan untuk dipamerkan pada linimasa media sosial; ia hanya bisa dialami oleh hati yang sujud dalam keheningan."
-  3. *Kedekatan Emosional*: "Banyak orang mendaki tangga seribu batu ini membawa segudang ambisi dan pertanyaan gelisah tentang masa depan. Namun ketenanganmu duduk di samping bebatuan ini tanpa menuntut jawaban instan membuatku melihat benih kedamaian sejati di jiwamu."
+  1. _Rutinitas_: "Perhatikan bagaimana angin pegunungan ini bertiup melintasi celah tebing batu karang. Ia datang tanpa meninggalkan jejak, dan pergi tanpa membawa beban materi apa pun. Belajarlah hidup seperti angin."
+  2. _Batasan Pribadi_: "Simpan kembali lensa kameramu itu, Sahabat. Kedamaian batin di ruang hening biara ini tidak diciptakan untuk dipamerkan pada linimasa media sosial; ia hanya bisa dialami oleh hati yang sujud dalam keheningan."
+  3. _Kedekatan Emosional_: "Banyak orang mendaki tangga seribu batu ini membawa segudang ambisi dan pertanyaan gelisah tentang masa depan. Namun ketenanganmu duduk di samping bebatuan ini tanpa menuntut jawaban instan membuatku melihat benih kedamaian sejati di jiwamu."
 
 #### 47. Raka
+
 - **ID Database**: `raka`
 - **Nama Tampilan**: Raka
 - **Kawasan**: Pegunungan (Khul'Khas)
@@ -1055,15 +1108,16 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (22 tahun).
 - **Relasi Utama**: Penginapannya dipasok sayur segar dari Ningsih di desa dan hasil kebun koperasi Mira; kawan jalan berburu foto bersama pemandu Boris; langganan teh Fatimah.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Cahaya matahari pagi pada pukul enam lewat seperempat ini adalah golden hour terbaik di Khul'Khas. Bayangan tebing jurang dan kilau embun di pucuk daun pinus menghasilkan gradasi kontras yang luar biasa."
-  2. *Batasan Pribadi*: "Penginapan keluarga kami dibangun dari kayu pinus tua yang mudah menghantarkan suara. Jika Anda berniat memutar musik keras sampai larut malam, tolong hormati hak tidur tamu lain yang harus mendaki esok subuh."
-  3. *Kedekatan Emosional*: "Sejujurnya... aku selalu merasa canggung berbicara di depan banyak orang dan lebih memilih bersembunyi di balik lensa kamera. Tapi saat kamu mau duduk di sampingku di ruang gelap melihat hasil cetak foto pertamaku... aku merasa sangat dihargai."
+  1. _Rutinitas_: "Cahaya matahari pagi pada pukul enam lewat seperempat ini adalah golden hour terbaik di Khul'Khas. Bayangan tebing jurang dan kilau embun di pucuk daun pinus menghasilkan gradasi kontras yang luar biasa."
+  2. _Batasan Pribadi_: "Penginapan keluarga kami dibangun dari kayu pinus tua yang mudah menghantarkan suara. Jika Anda berniat memutar musik keras sampai larut malam, tolong hormati hak tidur tamu lain yang harus mendaki esok subuh."
+  3. _Kedekatan Emosional_: "Sejujurnya... aku selalu merasa canggung berbicara di depan banyak orang dan lebih memilih bersembunyi di balik lensa kamera. Tapi saat kamu mau duduk di sampingku di ruang gelap melihat hasil cetak foto pertamaku... aku merasa sangat dihargai."
 
 ---
 
 ### 4.5 Wilayah Hutan dan Perkebunan / Dha Mhai (6 NPC)
 
 #### 48. Dara Rimba
+
 - **ID Database**: `dara_rimba`
 - **Nama Tampilan**: Dara Rimba
 - **Kawasan**: Hutan dan Perkebunan (Dha Mhai)
@@ -1079,11 +1133,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (26 tahun).
 - **Relasi Utama**: Rekan patroli kehutanan veteran Pak Wojo; berkoordinasi jalur relawan bersama Bram; bertukar data konservasi keanekaragaman hayati dengan peneliti Embun Puri; bersinergi kelautan dengan Doro.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kamera jebak nomor tujuh di dekat kubangan lumpur tadi malam berhasil merekam jejak macan dahan yang sangat langka. Ini bukti bahwa koridor hutan primer Dha Mhai masih terjaga keasriannya."
-  2. *Batasan Pribadi*: "Jangan pernah memintaku membocorkan titik koordinat pohon tempat bersarangnya burung rangkong itu! Sedikit saja informasi itu bocor ke telinga pemburu liar kota, nyawa satwa dilindungi itu akan berakhir di dalam sangkar pasar gelap."
-  3. *Kedekatan Emosional*: "Hutan lebat ini adalah rumahku, dan sebagian besar orang menganggapku gadis liar yang terlalu keras dan tidak kenal rasa takut. Namun saat kita duduk di atas dahan pohon tinggi ini menikmati matahari terbenam bersama... aku merasa tenang bersandar di sisimu."
+  1. _Rutinitas_: "Kamera jebak nomor tujuh di dekat kubangan lumpur tadi malam berhasil merekam jejak macan dahan yang sangat langka. Ini bukti bahwa koridor hutan primer Dha Mhai masih terjaga keasriannya."
+  2. _Batasan Pribadi_: "Jangan pernah memintaku membocorkan titik koordinat pohon tempat bersarangnya burung rangkong itu! Sedikit saja informasi itu bocor ke telinga pemburu liar kota, nyawa satwa dilindungi itu akan berakhir di dalam sangkar pasar gelap."
+  3. _Kedekatan Emosional_: "Hutan lebat ini adalah rumahku, dan sebagian besar orang menganggapku gadis liar yang terlalu keras dan tidak kenal rasa takut. Namun saat kita duduk di atas dahan pohon tinggi ini menikmati matahari terbenam bersama... aku merasa tenang bersandar di sisimu."
 
 #### 49. Pak Wojo
+
 - **ID Database**: `pak_wojo`
 - **Nama Tampilan**: Pak Wojo
 - **Kawasan**: Hutan dan Perkebunan (Dha Mhai)
@@ -1099,11 +1154,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Paruh baya senior (57 tahun).
 - **Relasi Utama**: Mentor navigasi rimba bagi Dara Rimba dan Bram; sahabat lama penyadap getah Kakek Danu; kawan berdiskusi kondisi cuaca gunung bersama pemandu Boris.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Lihat bekas cakaran pada batang pohon meranti ini dan daun semak yang patah ke arah barat. Kawanan rusa baru saja lewat melintasi jalur ini kurang dari setengah jam yang lalu."
-  2. *Batasan Pribadi*: "Jangan pernah sesumbar berkata kamu sudah menaklukkan hutan rimba ini! Hutan ini sudah berdiri tegak ratusan tahun sebelum kakekmu lahir; sekali saja kamu berlaku sombong dan meremehkan arah kompas, rimba ini tidak akan pernah melepaskanmu pulang."
-  3. *Kedekatan Emosional*: "Banyak anak muda zaman sekarang yang berjalan di hutan sambil menatap layar gawai tanpa mau menyimak suara gesekan dahan pohon. Tapi caramu berjalan di belakangku dengan langkah hati-hati dan menghargai setiap tanda rimba membuktikan kamu pantas mewarisi ilmu hutan ini."
+  1. _Rutinitas_: "Lihat bekas cakaran pada batang pohon meranti ini dan daun semak yang patah ke arah barat. Kawanan rusa baru saja lewat melintasi jalur ini kurang dari setengah jam yang lalu."
+  2. _Batasan Pribadi_: "Jangan pernah sesumbar berkata kamu sudah menaklukkan hutan rimba ini! Hutan ini sudah berdiri tegak ratusan tahun sebelum kakekmu lahir; sekali saja kamu berlaku sombong dan meremehkan arah kompas, rimba ini tidak akan pernah melepaskanmu pulang."
+  3. _Kedekatan Emosional_: "Banyak anak muda zaman sekarang yang berjalan di hutan sambil menatap layar gawai tanpa mau menyimak suara gesekan dahan pohon. Tapi caramu berjalan di belakangku dengan langkah hati-hati dan menghargai setiap tanda rimba membuktikan kamu pantas mewarisi ilmu hutan ini."
 
 #### 50. Kakek Danu
+
 - **ID Database**: `kakek_danu`
 - **Nama Tampilan**: Kakek Danu
 - **Kawasan**: Hutan dan Perkebunan (Dha Mhai)
@@ -1119,11 +1175,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Kakek sepuh bersahaja (66 tahun).
 - **Relasi Utama**: Pemasok getah damar alami ke koperasi Mira; sahabat karib Pak Wojo sejak masa muda; sering memberi getah perekat alami ke bengkel Bagas.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Torehan pada kulit pohon damar ini harus dibuat miring tipis sedalam dua jari saja. Jika terlalu dalam menyentuh kayu inti, pohon ini akan terluka dan mati mengering."
-  2. *Batasan Pribadi*: "Pohon damar tua ini sudah memberi getah untuk menghidupi tiga generasi keluargaku. Biarpun ada tengkulak kota menawarkan uang jutaan rupiah untuk menebang kayunya, Kakek tidak akan pernah mengizinkan kapak menyentuh batangnya!"
-  3. *Kedekatan Emosional*: "Tenaga Kakek Danu memang sudah tidak sekuat dahulu, dan memanjat pohon setinggi dua puluh meter ini membuat lutut tua ini gemetar. Bantuanmu mengikatkan keranjang getah dan menungguku turun dengan sabar di bawah pohon tadi sangat meringankan beban Kakek."
+  1. _Rutinitas_: "Torehan pada kulit pohon damar ini harus dibuat miring tipis sedalam dua jari saja. Jika terlalu dalam menyentuh kayu inti, pohon ini akan terluka dan mati mengering."
+  2. _Batasan Pribadi_: "Pohon damar tua ini sudah memberi getah untuk menghidupi tiga generasi keluargaku. Biarpun ada tengkulak kota menawarkan uang jutaan rupiah untuk menebang kayunya, Kakek tidak akan pernah mengizinkan kapak menyentuh batangnya!"
+  3. _Kedekatan Emosional_: "Tenaga Kakek Danu memang sudah tidak sekuat dahulu, dan memanjat pohon setinggi dua puluh meter ini membuat lutut tua ini gemetar. Bantuanmu mengikatkan keranjang getah dan menungguku turun dengan sabar di bawah pohon tadi sangat meringankan beban Kakek."
 
 #### 51. Embun Puri
+
 - **ID Database**: `embun_puri`
 - **Nama Tampilan**: Embun Puri
 - **Kawasan**: Hutan dan Perkebunan (Dha Mhai)
@@ -1139,11 +1196,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda (25 tahun).
 - **Relasi Utama**: Melakukan riset kolaborasi ilmiah dengan Prof. Habibie di Kota Pratama; bertukar catatan khasiat rimpang herbal dengan Ki Ageng Joyo di desa; dibantu keamanannya oleh Dara Rimba.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Spesimen anggrek kantung semar ini memiliki cairan enzim pencerna serangga yang sangat asam. Hubungan simbiotiknya dengan mikroorganisme hutan hujan tropis ini merupakan keajaiban evolusi botani yang mempesona."
-  2. *Batasan Pribadi*: "Tolong letakkan kembali anggrek hitam itu di cabang pohon inangnya! Jangan pernah memetik tanaman liar langka hanya untuk dijadikan hiasan layu di meja rumahmu; keindahannya hanya bermakna jika ia hidup bebas di habitat aslinya."
-  3. *Kedekatan Emosional*: "Sebagian besar orang menganggap pekerjaanku mencatat nama latin dedaunan di tengah hutan ini aneh dan membosankan. Namun caramu menemaniku memegang kaca pembesar dan ikut mengagumi pola urat daun ini membuat duniaku terasa begitu indah dan dipahami."
+  1. _Rutinitas_: "Spesimen anggrek kantung semar ini memiliki cairan enzim pencerna serangga yang sangat asam. Hubungan simbiotiknya dengan mikroorganisme hutan hujan tropis ini merupakan keajaiban evolusi botani yang mempesona."
+  2. _Batasan Pribadi_: "Tolong letakkan kembali anggrek hitam itu di cabang pohon inangnya! Jangan pernah memetik tanaman liar langka hanya untuk dijadikan hiasan layu di meja rumahmu; keindahannya hanya bermakna jika ia hidup bebas di habitat aslinya."
+  3. _Kedekatan Emosional_: "Sebagian besar orang menganggap pekerjaanku mencatat nama latin dedaunan di tengah hutan ini aneh dan membosankan. Namun caramu menemaniku memegang kaca pembesar dan ikut mengagumi pola urat daun ini membuat duniaku terasa begitu indah dan dipahami."
 
 #### 52. Bram
+
 - **ID Database**: `raden_bram`
 - **Nama Tampilan**: **Bram**
 - **Kawasan**: Hutan dan Perkebunan (Dha Mhai)
@@ -1159,11 +1217,12 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa matang (36 tahun).
 - **Relasi Utama**: Berkoordinasi pemeliharaan jalan logistik bersama pengurus koperasi Mira; dibantu navigasi jalurnya oleh Pak Wojo dan Dara Rimba; rekan tukar onderdil alat berat bersama Bagas di bengkel desa.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Kayu gelondongan ulin ini yang akan kita pasang sebagai gelagar utama jembatan penyeberangan sungai Dha Mhai. Dengan fondasi ini, mobil pikap pengangkut kopi warga bisa melintas aman tanpa takut ambles."
-  2. *Batasan Pribadi*: "Jangan pernah menarik uang retribusi sepeser pun dari petani yang melintasi jembatan darurat buatan relawan ini! Jalur ini dibangun dari keringat gotong royong warga untuk mempermudah hidup sesama, bukan ladang pungli!"
-  3. *Kedekatan Emosional*: "Memimpin puluhan relawan di lapangan sering kali menuntutku selalu tampak tegas dan tidak boleh menunjukkan keraguan. Tapi melihatmu datang membawa sekeranjang singkong rebus dan ikut mengangkut batu kali bersamaku tanpa banyak mengeluh... itu mengangkat separuh beban di pundakku."
+  1. _Rutinitas_: "Kayu gelondongan ulin ini yang akan kita pasang sebagai gelagar utama jembatan penyeberangan sungai Dha Mhai. Dengan fondasi ini, mobil pikap pengangkut kopi warga bisa melintas aman tanpa takut ambles."
+  2. _Batasan Pribadi_: "Jangan pernah menarik uang retribusi sepeser pun dari petani yang melintasi jembatan darurat buatan relawan ini! Jalur ini dibangun dari keringat gotong royong warga untuk mempermudah hidup sesama, bukan ladang pungli!"
+  3. _Kedekatan Emosional_: "Memimpin puluhan relawan di lapangan sering kali menuntutku selalu tampak tegas dan tidak boleh menunjukkan keraguan. Tapi melihatmu datang membawa sekeranjang singkong rebus dan ikut mengangkut batu kali bersamaku tanpa banyak mengeluh... itu mengangkat separuh beban di pundakku."
 
 #### 53. Mira
+
 - **ID Database**: `mira`
 - **Nama Tampilan**: Mira
 - **Kawasan**: Hutan dan Perkebunan (Dha Mhai)
@@ -1179,9 +1238,9 @@ Bagian ini menyajikan profil utuh untuk setiap karakter dari 53 NPC. Setiap prof
 - **Kesesuaian Usia**: Dewasa muda mandiri (27 tahun).
 - **Relasi Utama**: Menampung panen hortikultura Ningsih dan getah Kakek Danu; berkoordinasi distribusi kargo ke kota dengan Pak Damar dan Raden; memesan pasokan sayur untuk penginapan Raka; bermitra jalur dengan Bram.
 - **Tiga Contoh Dialog**:
-  1. *Rutinitas*: "Biji kopi robusta hasil panen kelompok tani lereng timur ini kadar airnya sudah tepat dua belas persen setelah dijemur empat hari. Aromanya wangi dan siap dikemas dalam karung goni bertuliskan segel mutu koperasi kita."
-  2. *Batasan Pribadi*: "Bawa kembali surat penawaran kontrak monopoli sepihak ini! Koperasi ini didirikan untuk melindungi keringat petani dari jeratan tengkulak; kami tidak akan pernah menjual seluruh hasil panen dengan harga murah yang ditentukan sepihak oleh perusahaanmu."
-  3. *Kedekatan Emosional*: "Mengurus koperasi yang menaungi ratusan kepala keluarga perkebunan ini sering kali membuatku kehabisan tenaga dan merasa sendirian menghadapi tekanan pasar. Namun caramu membantuku menyortir karung panen dan selalu ada saat aku butuh teman bertukar pikiran... membuatku merasa perjuangan ini tidak sia-sia."
+  1. _Rutinitas_: "Biji kopi robusta hasil panen kelompok tani lereng timur ini kadar airnya sudah tepat dua belas persen setelah dijemur empat hari. Aromanya wangi dan siap dikemas dalam karung goni bertuliskan segel mutu koperasi kita."
+  2. _Batasan Pribadi_: "Bawa kembali surat penawaran kontrak monopoli sepihak ini! Koperasi ini didirikan untuk melindungi keringat petani dari jeratan tengkulak; kami tidak akan pernah menjual seluruh hasil panen dengan harga murah yang ditentukan sepihak oleh perusahaanmu."
+  3. _Kedekatan Emosional_: "Mengurus koperasi yang menaungi ratusan kepala keluarga perkebunan ini sering kali membuatku kehabisan tenaga dan merasa sendirian menghadapi tekanan pasar. Namun caramu membantuku menyortir karung panen dan selalu ada saat aku butuh teman bertukar pikiran... membuatku merasa perjuangan ini tidak sia-sia."
 
 ---
 
@@ -1282,36 +1341,43 @@ Alur narasi dirancang dengan struktur perkembangan bertahap yang realistis. Eksp
 ```
 
 ### 6.1 Prolog: Hari Pertama di Sukamaju
+
 - **Fokus Utama**: Pemain tiba di Sukamaju, disambut oleh Naura dan Pak Kades Tirto. Pemain memilih satu dari empat pengantar aktivitas: Kebun Ningsih, Bengkel Bagas, Pasar Kios Luna, atau Pesisir Tari.
 - **Konflik Realistis**: Beradaptasi dengan lingkungan baru yang tenang sehabis perjalanan jauh; mengatasi rasa canggung; mengenal nama warga tanpa harus menghafal semuanya dalam satu hari.
 - **Penutup**: Menulis catatan refleksi pertama di buku jurnal (suasana, orang yang ditemui, atau harapan esok hari) dan menerima sapaan hangat untuk hari esok.
 
 ### 6.2 Bab 1: Mengenal Ritme Sukamaju
+
 - **Fokus Utama**: Membangun rutinitas mandiri melalui pekerjaan kecil berulang; memahami bahwa setiap warga memiliki jadwal kesibukan masing-masing.
 - **Konflik Realistis**: Memilih di mana ingin memusatkan perhatian: membantu Ningsih menjaga kebun dari hama ulat, membantu Bagas menyortir perkakas logam, mendampingi Luna menata kios suvenir, atau menemani Tari memperbaiki jaring ikan di dermaga.
 - **Pertanyaan Introspeksi**: Apa yang membuatku merasa nyaman tinggal dan mencoba hal baru di desa ini?
 
 ### 6.3 Bab 2: Jalan ke Kota Pratama
+
 - **Fokus Utama**: Alasan nyata pertama untuk keluar dari desa: menemani Bagas mencari suku cadang mesin di bengkel kota, mengantar sampel sayur Ningsih ke pasar induk, atau membawa dokumen perizinan kapal Tari ke kantor syahbandar.
 - **Pengalaman Baru**: Tiba di terminal transit kota yang ramai, bertemu petugas informasi tiket Nadia, petugas keamanan Raden, serta mengisi bahan bakar bersama Asep. Opsi mampir ke kafe santai Laras dan bertemu desainer Shino.
 - **Penutup Bab**: Membeli tiket pulang ke Sukamaju tepat waktu; menyadari bahwa kota menawarkan peluang baru tanpa harus memutus ikatan dengan desa.
 
 ### 6.4 Bab 3: Jarak yang Mulai Terasa
+
 - **Fokus Utama**: Menavigasi keseimbangan waktu antara urusan di Sukamaju, Kota Pratama, dan pesisir.
 - **Konflik Realistis**: Warga yang ingin ditemui tidak selalu berada di tempat karena tuntutan pekerjaan dinas (misalnya Dokter Wira sedang visitasi darurat, atau Bidan Sari sedang melakukan imunisasi keliling). Janji temu diatur ulang secara fleksibel tanpa hukuman bagi pemain yang jarang online.
 - **Pelajaran Sosial**: Hubungan persahabatan yang sehat tidak menuntut kehadiran fisik setiap menit, melainkan rasa saling percaya dan saling menghargai waktu luang masing-masing.
 
 ### 6.5 Bab 4: Pesisir dan Pegunungan
+
 - **Fokus Utama**: Memperluas daya jelajah ke wilayah Pegunungan Khul'Khas dan perairan terbuka Lauh Than berdasarkan urusan kerja nyata (pengiriman suku cadang tempa dari Tarek, pengamatan kaca dingin Elsa, serta perawatan mesin kapal bersama Dimas).
 - **Peran Pemain**: Pemain hadir sebagai rekan belajar yang menghormati kearifan lokal, bukan penyelamat serba bisa. Belajar membaca arus pasang surut bersama Mang Ujang dan mengamati cuaca kabut es bersama Boris.
 - **Penutup Bab**: Memahami bahwa setiap wilayah memiliki ritme iklim dan tantangan hidup unik yang membentuk karakter warganya.
 
 ### 6.6 Bab 5: Hutan, Perkebunan dan Pilihan Bersama
+
 - **Fokus Utama**: Kolaborasi lintas kawasan warga dalam sebuah inisiatif sukarela bersama (penguatan jalur distribusi hasil panen koperasi Mira, pemeliharaan jembatan Bram, dan perlindungan koridor satwa Dara Rimba).
 - **Pilihan Peran Bebas**: Pemain bebas memilih bentuk kontribusi yang disukai: membantu pembukuan, mengangkut bahan kayu, memasak di dapur umum, atau mendokumentasikan kegiatan bersama Raka. Keberhasilan acara tidak diukur dari kekayaan material, melainkan partisipasi gotong royong warga.
 - **Refleksi Kolektif**: Melihat bagaimana kebun desa, bengkel, nelayan pesisir, pekerja kota, pengrajin gunung, dan perambah hutan bersatu dalam sebuah komunitas besar yang saling menguatkan.
 
 ### 6.7 Bab 6: Tempat untuk Kembali
+
 - **Fokus Utama**: Pemain menentukan arah kesehariannya untuk masa depan: memilih lebih banyak menetap di desa, berkarier/belajar di kota, menekuni kerajinan pegunungan, bekerja di laut pesisir, atau memadukan seluruhnya secara seimbang.
 - **Pertemuan Sederhana**: Sebuah pertemuan minum teh santai di teras balai desa bersama Naura, Tirto, dan rekan-rekan terdekat untuk merayakan perjalanan yang telah dilalui.
 - **Dunia Terbuka Tanpa Akhir Terkunci**: Tidak ada ending yang mengunci atau menghapus dunia. Seluruh 53 NPC tetap berada di jadwal rutinitas mereka, dapat dikunjungi, diajak berbincang, dan persahabatan tetap terus berjalan.
@@ -1323,74 +1389,81 @@ Alur narasi dirancang dengan struktur perkembangan bertahap yang realistis. Eksp
 Berikut adalah naskah adegan percontohan Visual Novel Discord Components V2 per bab, memperlihatkan format interaksi, pilihan aksi, dan suara dialog orang pertama.
 
 ### 7.1 Prolog (Hari Pertama di Sukamaju - Scene Kades Tirto)
+
 - **Karakter**: Pak Kades Tirto (`kades_tirto`)
 - **Latar Tempat**: Balai Desa Sukamaju (Pagi Hari)
 - **Teks Dialog**:
   > **Pak Kades Tirto:**  
   > "Selamat datang di Sukamaju, Nak. Ini kunci gubuk kecil di dekat kebun timur; tempatnya sederhana, tapi atapnya baru saja diperbaiki Bagas minggu lalu. Beristirahatlah dulu, atau jika tenagamu masih segar, Naura bisa menunjukkan papan kegiatan warga di depan."
 - **Pilihan Interaksi**:
-  - `[Pilihan A]`: "Terima kasih banyak, Pak Kades. Saya ingin merapikan barang bawaan di rumah dulu." -> *(Menuju adegan istirahat)*
-  - `[Pilihan B]`: "Terima kasih, Pak. Saya ingin langsung melihat kegiatan warga di sekitar desa." -> *(Menuju papan aktivitas)*
+  - `[Pilihan A]`: "Terima kasih banyak, Pak Kades. Saya ingin merapikan barang bawaan di rumah dulu." -> _(Menuju adegan istirahat)_
+  - `[Pilihan B]`: "Terima kasih, Pak. Saya ingin langsung melihat kegiatan warga di sekitar desa." -> _(Menuju papan aktivitas)_
 
 ### 7.2 Bab 1 (Ritme Sukamaju - Scene Kebun Ningsih)
+
 - **Karakter**: Ningsih (`ningsih`)
 - **Latar Tempat**: Kebun Hortikultura Sukamaju (Pagi Menjelang Siang)
 - **Teks Dialog**:
   > **Ningsih:**  
   > "Tanah di bedengan tiga ini sudah siap ditanami bibit cabai rawit. Tapi... kita harus hati-hati mencabut bibit dari polybag kecil ini agar akar tunggangnya tidak putus. Kamu mau membantuku melubangi tanahnya?"
 - **Pilihan Interaksi**:
-  - `[Pilihan A]`: "Tentu, tunjukkan jarak tanam yang benar agar bibitnya tumbuh subur." -> *(Meningkatkan pemahaman hortikultura)*
-  - `[Pilihan B]`: "Boleh, aku bantu angkat ember air untuk menyiram bedengan setelahnya." -> *(Membantu kerja fisik penyiraman)*
+  - `[Pilihan A]`: "Tentu, tunjukkan jarak tanam yang benar agar bibitnya tumbuh subur." -> _(Meningkatkan pemahaman hortikultura)_
+  - `[Pilihan B]`: "Boleh, aku bantu angkat ember air untuk menyiram bedengan setelahnya." -> _(Membantu kerja fisik penyiraman)_
 
 ### 7.3 Bab 2 (Jalan ke Kota Pratama - Scene Terminal Nadia)
+
 - **Karakter**: Nadia (`nadia`)
 - **Latar Tempat**: Loket Tiket Terminal Kota Pratama (Siang Hari)
 - **Teks Dialog**:
   > **Nadia:**  
   > "Halo! Baru pertama kali turun di Terminal Kota Pratama, ya? Jangan bingung dengan ramainya peron ini. Kalau kamu mencari bengkel suku cadang Asep, jalurnya lurus ke arah barat di samping pangkalan SPBU."
 - **Pilihan Interaksi**:
-  - `[Pilihan A]`: "Terima kasih informasinya! Apakah bus terakhir ke Sukamaju berangkat pukul enam sore?" -> *(Mencatat jadwal pulang)*
-  - `[Pilihan B]`: "Terima kasih! Sebelum ke bengkel, di mana kafe tenang terdekat untuk duduk sebentar?" -> *(Membuka rute Kafe Laras)*
+  - `[Pilihan A]`: "Terima kasih informasinya! Apakah bus terakhir ke Sukamaju berangkat pukul enam sore?" -> _(Mencatat jadwal pulang)_
+  - `[Pilihan B]`: "Terima kasih! Sebelum ke bengkel, di mana kafe tenang terdekat untuk duduk sebentar?" -> _(Membuka rute Kafe Laras)_
 
 ### 7.4 Bab 3 (Jarak yang Mulai Terasa - Scene Kafe Laras)
+
 - **Karakter**: Laras (`laras`)
 - **Latar Tempat**: Kafe Sudut Kota Pratama (Sore Hari)
 - **Teks Dialog**:
   > **Laras:**  
   > "Dokter Wira tadi baru saja berangkat kembali ke rumah sakit karena ada operasi darurat, jadi dia menitipkan pesan maaf padamu. Membagi waktu di kota ini memang tidak mudah; minumlah teh hangat ini dulu sambil melepas lelah."
 - **Pilihan Interaksi**:
-  - `[Pilihan A]`: "Tidak apa-apa, tugas medis pasien jauh lebih utama. Saya senang bisa menikmati suasana tenang di sini." -> *(Menunjukkan kedewasaan empati)*
-  - `[Pilihan B]`: "Terima kasih, Mbak Laras. Boleh saya membaca buku di sudut meja dekat jendela?" -> *(Membuka interaksi dengan Wulan)*
+  - `[Pilihan A]`: "Tidak apa-apa, tugas medis pasien jauh lebih utama. Saya senang bisa menikmati suasana tenang di sini." -> _(Menunjukkan kedewasaan empati)_
+  - `[Pilihan B]`: "Terima kasih, Mbak Laras. Boleh saya membaca buku di sudut meja dekat jendela?" -> _(Membuka interaksi dengan Wulan)_
 
 ### 7.5 Bab 4 (Pesisir dan Pegunungan - Scene Pos Pendakian Boris)
+
 - **Karakter**: Boris (`boris_es`)
 - **Latar Tempat**: Pos Perizinan Pendakian Lereng Khul'Khas (Pagi Hari Berkabut)
 - **Teks Dialog**:
   > **Boris:**  
   > "Angin gunung pagi ini membawa kabut es dari puncak. Pakai jaket tebalmu dan eratkan tali sepatu boot ini. Di jalur bebatuan terjal Khul'Khas, kita tidak mendaki untuk unjuk keberanian, melainkan saling menjaga keselamatan langkah kawan."
 - **Pilihan Interaksi**:
-  - `[Pilihan A]`: "Siap, Boris. Tali pengaman sudah terpasang kencang; aku siap mengikuti ritme langkahmu." -> *(Fokus pada kedisiplinan pendakian)*
-  - `[Pilihan B]`: "Apakah kita akan singgah di kedai teh Fatimah sebelum melintasi punggung jurang?" -> *(Memeriksa titik peristirahatan)*
+  - `[Pilihan A]`: "Siap, Boris. Tali pengaman sudah terpasang kencang; aku siap mengikuti ritme langkahmu." -> _(Fokus pada kedisiplinan pendakian)_
+  - `[Pilihan B]`: "Apakah kita akan singgah di kedai teh Fatimah sebelum melintasi punggung jurang?" -> _(Memeriksa titik peristirahatan)_
 
 ### 7.6 Bab 5 (Hutan dan Perkebunan - Scene Gudang Koperasi Mira)
+
 - **Karakter**: Mira (`mira`)
 - **Latar Tempat**: Halaman Koperasi Usaha Bersama Dha Mhai (Siang Hari)
 - **Teks Dialog**:
   > **Mira:**  
   > "Pikap pengangkut panen kopi dari lereng barat baru saja tiba, dan Bram sedang mengarahkan tim relawan merapikan jembatan sungai. Kamu ingin membantu mengecek timbangan karung kopi di gudang, atau bergabung ke dapur umum bersama warga?"
 - **Pilihan Interaksi**:
-  - `[Pilihan A]`: "Aku bantu kamu mengecek timbangan karung dan mencatat manifest pengiriman, Mira." -> *(Membantu administrasi logistik)*
-  - `[Pilihan B]`: "Aku ke dapur umum dulu membawakan singkong rebus untuk kawan-kawan relawan jembatan." -> *(Mendukung logistik dapur relawan)*
+  - `[Pilihan A]`: "Aku bantu kamu mengecek timbangan karung dan mencatat manifest pengiriman, Mira." -> _(Membantu administrasi logistik)_
+  - `[Pilihan B]`: "Aku ke dapur umum dulu membawakan singkong rebus untuk kawan-kawan relawan jembatan." -> _(Mendukung logistik dapur relawan)_
 
 ### 7.7 Bab 6 (Tempat untuk Kembali - Scene Teras Balai Desa Naura)
+
 - **Karakter**: Naura (`naura`)
 - **Latar Tempat**: Teras Balai Desa Sukamaju (Sore Hari Menjelang Senja)
 - **Teks Dialog**:
   > **Naura:**  
   > "Matahari senja di bukit Sukamaju masih sama hangatnya seperti hari pertamamu tiba di sini. Kamu sudah menjelajahi pelabuhan pesisir, ramainya terminal kota, puncak dingin Khul'Khas, dan lebatnya Dha Mhai. Bagaimana rasanya kembali duduk di teras desa ini?"
 - **Pilihan Interaksi**:
-  - `[Pilihan A]`: "Rasanya menyenangkan menjelajahi tempat baru, tapi Sukamaju selalu menjadi rumah tempatku kembali." -> *(Menegaskan ikatan desa)*
-  - `[Pilihan B]`: "Setiap wilayah memberiku sahabat dan pelajaran berharga; aku senang bisa menjalani kehidupan ini." -> *(Menghargai seluruh perjalanan hidup)*
+  - `[Pilihan A]`: "Rasanya menyenangkan menjelajahi tempat baru, tapi Sukamaju selalu menjadi rumah tempatku kembali." -> _(Menegaskan ikatan desa)_
+  - `[Pilihan B]`: "Setiap wilayah memberiku sahabat dan pelajaran berharga; aku senang bisa menjalani kehidupan ini." -> _(Menghargai seluruh perjalanan hidup)_
 
 ---
 
@@ -1399,6 +1472,7 @@ Berikut adalah naskah adegan percontohan Visual Novel Discord Components V2 per 
 Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka berinteraksi secara autentik di depan pemain, memperkuat kesan dunia yang hidup dan saling terhubung.
 
 ### Kartu 01: Koordinasi Pelayanan Daerah (Tirto & Rahmat)
+
 - **Lokasi**: Teras Kantor Balai Pertemuan Kabupaten Pratama
 - **Konteks**: Membahas perbaikan jembatan penghubung desa dan alokasi dana pemeliharaan jalan logistik hasil bumi.
 - **Dialog**:
@@ -1410,6 +1484,7 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Alhamdulillah, terima kasih atas respons cepatnya, Pak. Warga kami siap bergotong royong membantu pekerjaan tenaganya."
 
 ### Kartu 02: Diskusi Suku Cadang Mesin (Bagas & Asep)
+
 - **Lokasi**: Sudut Bengkel Pompa SPBU Kota Pratama
 - **Konteks**: Memilih suku cadang kampas rem traktor desa yang kompatibel dengan suku cadang otomotif kota.
 - **Dialog**:
@@ -1421,6 +1496,7 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Bagus sekali! Bungkus dua set, ya. Nanti kalau ada motor pelangganmu yang as roda belakangnya goyang, bawa saja ke bengkel Sukamaju biar kububutkan bos baru."
 
 ### Kartu 03: Standarisasi Mutu Panen (Ningsih & Mira)
+
 - **Lokasi**: Gudang Sortir Koperasi Dha Mhai
 - **Konteks**: Menyelaraskan pengemasan sayur daun segar dari kebun Sukamaju sebelum didistribusikan ke restoran kota.
 - **Dialog**:
@@ -1432,6 +1508,7 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Terima kasih, Mira. Senang sekali hasil jerih payah warga kebun kami dihargai dengan sangat baik di sini."
 
 ### Kartu 04: Perawatan Mesin Tempel Kapal (Tari & Dimas)
+
 - **Lokasi**: Dermaga Kayu Lauh Than (Pesisir)
 - **Konteks**: Menguji coba setelan tarikan tali starter mesin perahu karet konservasi.
 - **Dialog**:
@@ -1439,11 +1516,12 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Dimas, perahu ini mau kupakai patroli terumbu karang bersama Doro siang ini. Suara mesinnya kok tadi terdengar agak kasar di putaran bawah?"  
   > **Dimas:**  
   > "Santai, Mbak Tari! Tadi jarum pelampung karburatornya cuma sedikit tersangkut endapan garam. Sudah kubongkar, kubersihkan saringannya, dan setelan udaranya kubuat pas. Coba tarik tali starternya sekarang!"  
-  > *(Tari menarik tali starter sekali, mesin langsung menderu halus dan stabil)*  
+  > _(Tari menarik tali starter sekali, mesin langsung menderu halus dan stabil)_  
   > **Tari:**  
   > "Wah, langsung tokcer! Keren kamu, Dimas! Bakat mekanikmu makin matang saja. Nanti malam kutraktir es kelapa muda di warung Mbok Darmi, ya!"
 
 ### Kartu 05: Rujukan Pasien Medis (Bidan Sari & Dokter Wira)
+
 - **Lokasi**: Ruang Konsultasi RSUD Kota Pratama
 - **Konteks**: Koordinasi rekam medis rujukan warga desa yang membutuhkan pemeriksaan ultrasonografi (USG) lanjutan.
 - **Dialog**:
@@ -1455,6 +1533,7 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Terima kasih, Dokter. Saya pamit kembali ke klinik desa untuk pelayanan posyandu sore."
 
 ### Kartu 06: Bimbingan Ruang Kelas SD (Bu Ratna, Budi & Siti)
+
 - **Lokasi**: Ruang Kelas 4 SDN Sukamaju
 - **Konteks**: Memeriksa tugas menggambar peta lingkungan desa ramah anak.
 - **Dialog**:
@@ -1468,6 +1547,7 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Luar biasa bagus! Gambarnya sangat rapi dan menunjukkan bahwa kalian berdua sangat mencintai lingkungan tempat tinggal kita. Nah, sekarang simpan krayonnya, mari kita buka buku bacaan cerita fabel di halaman sepuluh."
 
 ### Kartu 07: Keamanan Arus Penumpang Terminal (Raden & Nadia)
+
 - **Lokasi**: Pos Terpadu Depan Peron Keberangkatan Terminal Kota Pratama
 - **Konteks**: Mengantisipasi lonjakan penumpang akhir pekan dan menertibkan calo liar di area loket.
 - **Dialog**:
@@ -1481,6 +1561,7 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Terima kasih banyak atas dukungannya, Pak Raden!"
 
 ### Kartu 08: Dudukan Logam Karya Seni Kaca (Elsa Frost & Tarek)
+
 - **Lokasi**: Studio Kaca Lereng Khul'Khas
 - **Konteks**: Menyelaraskan dimensi rangka besi tempa sebagai tatakan vas kristal kaca dingin.
 - **Dialog**:
@@ -1494,6 +1575,7 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
   > "Sama-sama. Kualitas adalah yang utama."
 
 ### Kartu 09: Patroli Jalur Rawan Rimba (Dara Rimba & Pak Wojo)
+
 - **Lokasi**: Persimpangan Jalur Kanopi Dha Mhai
 - **Konteks**: Memeriksa bekas perambahan liar dan memastikan jalur patroli aman dari pohon tumbang.
 - **Dialog**:
@@ -1509,18 +1591,21 @@ Kartu dialog berikut menunjukkan percakapan dinamis antarkarakter saat mereka be
 ## 9. Catatan Teknis dan Panduan Integrasi Visual Novel
 
 ### 9.1 Kepatuhan Discord Components V2
+
 - Seluruh antarmuka Visual Novel dirender menggunakan utilitas `buildContainerV2()` dengan flags `MessageFlags.IsComponentsV2` (`32768`).
 - Komponen pesan tidak boleh mencampur `content` teks biasa dan embed warisan di dalam payload yang sama.
 - Kotak teks dialog dibatasi 1 sampai 3 kalimat padat per layar agar nyaman dibaca di layar ponsel maupun desktop Discord.
 - Header dan footer pesan disanitasi dari emoji kustom untuk menghindari kegagalan render Discord API.
 
 ### 9.2 Pencegahan Memory Leak dan Stale Interaction
+
 - Tombol pilihan visual novel menggunakan Custom ID acak unik per sesi berformat: `sol_<random_nonce>_<index>`.
 - Tombol collector dilindungi oleh flag debounce `busy = true` untuk mencegah eksekusi ganda akibat double-click cepat.
 - Saat berpindah layar (navigasi adegan baru), collector lama dihentikan menggunakan alasan eksplisit: `collector.stop("navigated")`. Ini mencegah listener `end` lama menghapus atau mendisabel komponen layar baru yang baru saja dirender.
 - Saat timeout 180 detik tercapai, state layar terakhir dipertahankan di database, tombol pada container Components V2 dinonaktifkan (`disabled: true` via `disableComponents`), dan catatan cara melanjutkan (`/survival profile story`) ditambahkan di container agar pemain dapat melanjutkan kapan pun.
 
 ### 9.3 Isolasi Persistensi Progres Cerita
+
 - Progres alur cerita disimpan pada tabel terisolasi `slice_of_life_progress_v1` (model `SliceOfLifeProgressV1`, migrasi basis data v55).
 - Sistem menerapkan penguncian optimistik berbasis versi revisi (`revision: current.revision + 1`) pada klausa SQL `WHERE: { userId, scene: expectedScene, completed: false, revision: current.revision }`.
 - Mekanisme ini menjamin keamanan konkurensi tingkat tinggi: percobaan klik ganda atau interaksi usang akan ditolak dengan status `{ ok: false, reason: "stale" }`, tanpa merusak progres cerita pemain lain atau memicu mutasi ekonomi liar.

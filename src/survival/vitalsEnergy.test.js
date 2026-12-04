@@ -10,7 +10,10 @@ const survivalUI = require("../utils/survivalUIHelper");
 test("survivalVitals - calculateFoodEnergyBonus tiering scaling", () => {
   // Non-food / non-consumable
   assert.strictEqual(
-    survivalVitals.calculateFoodEnergyBonus({ id: "iron_ore", category: "material" }),
+    survivalVitals.calculateFoodEnergyBonus({
+      id: "iron_ore",
+      category: "material",
+    }),
     0,
   );
 
@@ -96,7 +99,10 @@ test("survivalVitals - calculateFoodEnergyBonus tiering scaling", () => {
 });
 
 test("worldWeatherEngine - getWeatherFlavorText context", () => {
-  const chopRain = worldWeatherEngine.getWeatherFlavorText("HEAVY_RAIN", "chop");
+  const chopRain = worldWeatherEngine.getWeatherFlavorText(
+    "HEAVY_RAIN",
+    "chop",
+  );
   assert.ok(chopRain.includes("hujan"));
   assert.ok(!chopRain.includes("\u2014")); // No em-dash
 
@@ -104,7 +110,10 @@ test("worldWeatherEngine - getWeatherFlavorText context", () => {
   assert.ok(mineSand.includes("gurun"));
   assert.ok(!mineSand.includes("\u2014"));
 
-  const defaultClear = worldWeatherEngine.getWeatherFlavorText("CLEAR_SKY", "default");
+  const defaultClear = worldWeatherEngine.getWeatherFlavorText(
+    "CLEAR_SKY",
+    "default",
+  );
   assert.ok(defaultClear.includes("Langit cerah"));
 });
 

@@ -8,15 +8,30 @@ test("katalog Discord bisa dibaca dan difilter dari kontrak API Arcade oleh peng
   const { normalizeArcadeCatalog } = await import("../src/js/pages/arcade.js");
   const router = express.Router();
   register(router, {});
-  const path = router.stack.find((item) => item.route?.path === "/arcade/games");
+  const path = router.stack.find(
+    (item) => item.route?.path === "/arcade/games",
+  );
   let result;
-  await path.route.stack[0].handle({}, { json(value) { result = value; } });
+  await path.route.stack[0].handle(
+    {},
+    {
+      json(value) {
+        result = value;
+      },
+    },
+  );
   assert.equal(result.success, true);
   const games = normalizeArcadeCatalog(result.games, result.config);
   assert.ok(games.length >= 10);
-  assert.equal(games.some((game) => game.id === "leaderboard"), false);
+  assert.equal(
+    games.some((game) => game.id === "leaderboard"),
+    false,
+  );
   assert.equal(games.find((game) => game.id === "memory").category, "puzzle");
-  assert.equal(games.find((game) => game.id === "rps").fee, result.config.rps.fee);
+  assert.equal(
+    games.find((game) => game.id === "rps").fee,
+    result.config.rps.fee,
+  );
 });
 
 test("latihan Batu Gunting Kertas menentukan hasil untuk setiap pasangan pilihan", async () => {
@@ -33,7 +48,11 @@ test("latihan Batu Gunting Kertas menentukan hasil untuk setiap pasangan pilihan
     ["scissors", "scissors", "draw"],
   ];
   for (const [player, naura, expected] of rounds) {
-    assert.equal(resolveRpsRound(player, naura), expected, player + " vs " + naura);
+    assert.equal(
+      resolveRpsRound(player, naura),
+      expected,
+      player + " vs " + naura,
+    );
   }
 });
 

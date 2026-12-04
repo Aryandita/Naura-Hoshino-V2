@@ -3,14 +3,13 @@
 /**
  * @module enchant
  * @description Subcommand /survival enchant - Enchanting equipment dengan rune dan material khusus.
- * 
+ *
  * Fitur Utama:
  * - Enchantment slot system
  * - Rune compatibility check
  * - Success rate dengan luck modifier
  * - Enchantment effect display
  */
-
 
 const {
   ActionRowBuilder,
@@ -41,9 +40,21 @@ function e(name, fallback) {
 }
 
 const SOCKETABLE_GEAR = [
-  { id: "sword", name: `Pedang Petualang ${e("arcade_duel", "⚔️")}`, maxSockets: 3 },
-  { id: "armor", name: `Zirah Perlindungan ${e("mod_shield", "🛡️")}`, maxSockets: 3 },
-  { id: "pickaxe", name: `Beliung Penambang ${e("mc_pickaxe", "⛏️")}`, maxSockets: 2 },
+  {
+    id: "sword",
+    name: `Pedang Petualang ${e("arcade_duel", "⚔️")}`,
+    maxSockets: 3,
+  },
+  {
+    id: "armor",
+    name: `Zirah Perlindungan ${e("mod_shield", "🛡️")}`,
+    maxSockets: 3,
+  },
+  {
+    id: "pickaxe",
+    name: `Beliung Penambang ${e("mc_pickaxe", "⛏️")}`,
+    maxSockets: 2,
+  },
   { id: "fishing_rod", name: "Pancingan Sakti 🎣", maxSockets: 2 },
 ];
 
@@ -98,7 +109,9 @@ module.exports = {
       const socketVisual = (gearData.cosmic_sockets || [])
         .map((s) => `[${e("naura_shard", "💎")} ${s.name}]`)
         .concat(
-          Array(Math.max(0, g.maxSockets - socketCount)).fill(`[${ui.getEmoji("rank_unranked")} Kosong]`),
+          Array(Math.max(0, g.maxSockets - socketCount)).fill(
+            `[${ui.getEmoji("rank_unranked")} Kosong]`,
+          ),
         )
         .join(" ");
       return `• **${g.name}** (${socketCount}/${g.maxSockets} Socket)\n  ${socketVisual}`;

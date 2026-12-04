@@ -34,7 +34,10 @@ class TreasuryAuditService {
         totalPages: Math.ceil(count / limit),
       };
     } catch (error) {
-      logger.error(`[TreasuryAudit] Error fetching audit log for guild ${guildId}:`, error);
+      logger.error(
+        `[TreasuryAudit] Error fetching audit log for guild ${guildId}:`,
+        error,
+      );
       return { entries: [], total: 0, page: 1, totalPages: 0 };
     }
   }
@@ -67,25 +70,42 @@ class TreasuryAuditService {
    */
   static async exportCSV(guildId, filters = {}) {
     try {
-      const result = await this.getAuditLog(guildId, { ...filters, limit: 500, page: 1 });
-      const headers = ["Timestamp", "Type", "Amount", "Currency", "Actor", "Description", "Reference"];
+      const result = await this.getAuditLog(guildId, {
+        ...filters,
+        limit: 500,
+        page: 1,
+      });
+      const headers = [
+        "Timestamp",
+        "Type",
+        "Amount",
+        "Currency",
+        "Actor",
+        "Description",
+        "Reference",
+      ];
       const lines = [headers.join(",")];
 
       for (const entry of result.entries) {
-        lines.push([
-          new Date(entry.createdAt).toISOString(),
-          entry.mutationType,
-          entry.amount,
-          entry.currency,
-          entry.actorUserId || "system",
-          `"${(entry.description || "").replace(/"/g, '""')}"`,
-          entry.referenceId || "",
-        ].join(","));
+        lines.push(
+          [
+            new Date(entry.createdAt).toISOString(),
+            entry.mutationType,
+            entry.amount,
+            entry.currency,
+            entry.actorUserId || "system",
+            `"${(entry.description || "").replace(/"/g, '""')}"`,
+            entry.referenceId || "",
+          ].join(","),
+        );
       }
 
       return lines.join("\n");
     } catch (error) {
-      logger.error(`[TreasuryAudit] Error exporting CSV for guild ${guildId}:`, error);
+      logger.error(
+        `[TreasuryAudit] Error exporting CSV for guild ${guildId}:`,
+        error,
+      );
       return "Error generating CSV export";
     }
   }
@@ -115,9 +135,16 @@ class TreasuryAuditService {
         summary[key] = (summary[key] || 0) + 1;
       }
 
-      return { periodDays: daysBack, totalEntries: results.length, breakdown: summary };
+      return {
+        periodDays: daysBack,
+        totalEntries: results.length,
+        breakdown: summary,
+      };
     } catch (error) {
-      logger.error(`[TreasuryAudit] Error getting summary for guild ${guildId}:`, error);
+      logger.error(
+        `[TreasuryAudit] Error getting summary for guild ${guildId}:`,
+        error,
+      );
       return { periodDays: daysBack, totalEntries: 0, breakdown: {} };
     }
   }

@@ -77,7 +77,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("join-voice")
-        .setDescription("🎙️ Ajak Naura bergabung ke Voice Channel untuk sesi obrolan suara dua arah"),
+        .setDescription(
+          "🎙️ Ajak Naura bergabung ke Voice Channel untuk sesi obrolan suara dua arah",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -98,7 +100,8 @@ module.exports = {
       locale: "id",
       options: {
         getSubcommand: () => {
-          if (["room", "gallery", "talk", "play", "about"].includes(subcommand)) return subcommand;
+          if (["room", "gallery", "talk", "play", "about"].includes(subcommand))
+            return subcommand;
           return "about";
         },
         getUser: (name) => {
@@ -140,7 +143,10 @@ module.exports = {
     const subcommand = interaction.options.getSubcommand();
     const user = interaction.user;
     const authorDisplayName =
-      interaction.member?.displayName || user?.displayName || user?.username || "Sahabat Naura";
+      interaction.member?.displayName ||
+      user?.displayName ||
+      user?.username ||
+      "Sahabat Naura";
     const isEn =
       interaction.locale?.startsWith("en") || interaction.localeLang === "en";
     const lang = isEn ? "en" : "id";
@@ -172,7 +178,9 @@ module.exports = {
         footerCategory: "naura",
         accentColorHex: "#38BDF8",
         authorName: "Naura Voice Companion",
-        title: isEn ? `${ui.getEmoji("ai_voice")} Duplex Voice Session Active!` : `${ui.getEmoji("ai_voice")} Sesi Suara Duplex Aktif!`,
+        title: isEn
+          ? `${ui.getEmoji("ai_voice")} Duplex Voice Session Active!`
+          : `${ui.getEmoji("ai_voice")} Sesi Suara Duplex Aktif!`,
         expression: "happy",
         description: isEn
           ? `Yay! Naura has joined <#${voiceChannel.id}>! Talk in voice or send a message to chat with Naura!`
@@ -185,7 +193,9 @@ module.exports = {
 
     if (subcommand === "leave-voice") {
       const voiceCompanionService = require("../../src/services/voiceCompanionService");
-      const leaveResult = await voiceCompanionService.leaveVoice(interaction.guild?.id);
+      const leaveResult = await voiceCompanionService.leaveVoice(
+        interaction.guild?.id,
+      );
 
       const payload = buildContainerV2({
         lang,
@@ -267,7 +277,10 @@ module.exports = {
       try {
         room = await UserRoom.findOne({ userId: targetUser.id });
       } catch (err) {
-        logger.error("[naura:execute] Operasi database gagal: " + (err?.message || err), err);
+        logger.error(
+          "[naura:execute] Operasi database gagal: " + (err?.message || err),
+          err,
+        );
       }
 
       if (!room) {
@@ -319,8 +332,11 @@ module.exports = {
     } else if (subcommand === "gallery") {
       const cacheManager = require("../../src/managers/cacheManager");
       const profile = await cacheManager.getUserProfile(user.id);
-      const isPremium =
-        Boolean(profile?.isPremium && profile?.premiumUntil && new Date(profile.premiumUntil) > new Date());
+      const isPremium = Boolean(
+        profile?.isPremium &&
+        profile?.premiumUntil &&
+        new Date(profile.premiumUntil) > new Date(),
+      );
 
       const galleryPath = path.join(
         __dirname,
@@ -385,9 +401,12 @@ module.exports = {
       const rep = profile?.reputation || 0;
 
       let affectionLevel = `Sahabat Baru ${ui.getEmoji("life_sakura")}`;
-      if (rep >= 100) affectionLevel = `Sahabat Sejati ${ui.getEmoji("ui_heart")}`;
-      else if (rep >= 50) affectionLevel = `Teman Akrab ${ui.getEmoji("ai_sparkle")}`;
-      else if (rep >= 20) affectionLevel = `Teman Baik ${ui.getEmoji("naura_happy")}`;
+      if (rep >= 100)
+        affectionLevel = `Sahabat Sejati ${ui.getEmoji("ui_heart")}`;
+      else if (rep >= 50)
+        affectionLevel = `Teman Akrab ${ui.getEmoji("ai_sparkle")}`;
+      else if (rep >= 20)
+        affectionLevel = `Teman Baik ${ui.getEmoji("naura_happy")}`;
 
       const greetings = [
         `Hai **${authorDisplayName}**! Senang banget bisa ketemu kamu hari ini! Kamu sudah minum air putih belum? Jangan lupa istirahat yaa~ ${ui.getEmoji("ai_sparkle")}`,
@@ -444,7 +463,11 @@ module.exports = {
           try {
             await cacheManager.incrementUserProfile(user.id, "reputation", 5);
           } catch (err) {
-            logger.error("[naura:execute] Mutasi saldo ekonomi/survival gagal: " + (err?.message || err), err);
+            logger.error(
+              "[naura:execute] Mutasi saldo ekonomi/survival gagal: " +
+                (err?.message || err),
+              err,
+            );
           }
           const newRep = rep + 5;
           return i.update(

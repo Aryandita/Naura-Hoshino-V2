@@ -22,7 +22,11 @@ test("FishAudioService - isConfigured and Cache Key Generation", () => {
   const key3 = fishAudioService._getCacheKey("Lain Teks", "voice_1", "mp3");
 
   assert.equal(key1, key2, "Hash cache key harus konsisten dan deterministik");
-  assert.notEqual(key1, key3, "Hash teks berbeda harus menghasilkan key berbeda");
+  assert.notEqual(
+    key1,
+    key3,
+    "Hash teks berbeda harus menghasilkan key berbeda",
+  );
   assert.ok(key1.startsWith("fish_audio:"));
 });
 
@@ -141,9 +145,23 @@ test("FishAudioService - broadcastVictoryAnnouncement without crash", async () =
 test("FishAudioService - FISH_AUDIO_MODEL default, cache key model scoping, and s3-pro-free latency coercion", async (t) => {
   assert.equal(env.FISH_AUDIO_MODEL, "s3-pro-free");
 
-  const keyFree = fishAudioService._getCacheKey("Halo", "voice_1", "mp3", "s3-pro-free");
-  const keyPaid = fishAudioService._getCacheKey("Halo", "voice_1", "mp3", "s3-pro");
-  assert.notEqual(keyFree, keyPaid, "Cache key harus membedakan model yang berbeda");
+  const keyFree = fishAudioService._getCacheKey(
+    "Halo",
+    "voice_1",
+    "mp3",
+    "s3-pro-free",
+  );
+  const keyPaid = fishAudioService._getCacheKey(
+    "Halo",
+    "voice_1",
+    "mp3",
+    "s3-pro",
+  );
+  assert.notEqual(
+    keyFree,
+    keyPaid,
+    "Cache key harus membedakan model yang berbeda",
+  );
 
   const origFetch = globalThis.fetch;
   const origKey = env.FISH_AUDIO_API_KEY;
@@ -171,20 +189,26 @@ test("FishAudioService - FISH_AUDIO_MODEL default, cache key model scoping, and 
 
   // Free model harus menormalkan latency "low" ke "balanced"
   env.FISH_AUDIO_MODEL = "s3-pro-free";
-  const bufFree = await fishAudioService.generateSpeech("Halo test S3 Pro free", {
-    useLocal: false,
-    latency: "low",
-  });
+  const bufFree = await fishAudioService.generateSpeech(
+    "Halo test S3 Pro free",
+    {
+      useLocal: false,
+      latency: "low",
+    },
+  );
   assert.equal(bufFree.toString(), "fake_mp3_s3pro");
   assert.equal(calls[0].headers.model, "s3-pro-free");
   assert.equal(calls[0].body.latency, "balanced");
 
   // Model berbayar mempertahankan latency "low"
-  const bufPaid = await fishAudioService.generateSpeech("Halo test S3 Pro paid", {
-    useLocal: false,
-    model: "s3-pro",
-    latency: "low",
-  });
+  const bufPaid = await fishAudioService.generateSpeech(
+    "Halo test S3 Pro paid",
+    {
+      useLocal: false,
+      model: "s3-pro",
+      latency: "low",
+    },
+  );
   assert.equal(bufPaid.toString(), "fake_mp3_s3pro");
   assert.equal(calls[1].headers.model, "s3-pro");
   assert.equal(calls[1].body.latency, "low");

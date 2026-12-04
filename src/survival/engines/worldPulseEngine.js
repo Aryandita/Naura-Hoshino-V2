@@ -12,9 +12,16 @@ const worldWeatherEngine = require("./worldWeatherEngine");
  * @param {number} [options.timestamp=Date.now()]
  * @returns {object} Status denyut dunia
  */
-function getWorldPulse({ regionId = "desa_sukamaju", action = "default", timestamp = Date.now() } = {}) {
+function getWorldPulse({
+  regionId = "desa_sukamaju",
+  action = "default",
+  timestamp = Date.now(),
+} = {}) {
   const weather = worldWeatherEngine.getCurrentWeather(regionId, timestamp);
-  const flavorText = worldWeatherEngine.getWeatherFlavorText(weather.id, action);
+  const flavorText = worldWeatherEngine.getWeatherFlavorText(
+    weather.id,
+    action,
+  );
 
   const regionName =
     regionId === "desa_khulkhas" || regionId === "khulkhas"

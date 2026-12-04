@@ -18,7 +18,12 @@ class TalentShowEngine {
         createdAt: Date.now(),
       };
 
-      await redisManager.set(`talent_show:${showId}`, JSON.stringify(show), "EX", 86400);
+      await redisManager.set(
+        `talent_show:${showId}`,
+        JSON.stringify(show),
+        "EX",
+        86400,
+      );
       logger.info(`[TalentShow] Created ${showId} in ${guildId}`);
       return { ok: true, showId };
     } catch (error) {
@@ -32,11 +37,23 @@ class TalentShowEngine {
       if (!raw) return { ok: false, reason: "SHOW_NOT_FOUND" };
 
       const show = JSON.parse(raw);
-      if (show.status !== "registration") return { ok: false, reason: "REGISTRATION_CLOSED" };
-      if (show.performers.some((p) => p.userId === userId)) return { ok: false, reason: "ALREADY_REGISTERED" };
+      if (show.status !== "registration")
+        return { ok: false, reason: "REGISTRATION_CLOSED" };
+      if (show.performers.some((p) => p.userId === userId))
+        return { ok: false, reason: "ALREADY_REGISTERED" };
 
-      show.performers.push({ userId, performanceType, score: 0, registeredAt: Date.now() });
-      await redisManager.set(`talent_show:${showId}`, JSON.stringify(show), "EX", 86400);
+      show.performers.push({
+        userId,
+        performanceType,
+        score: 0,
+        registeredAt: Date.now(),
+      });
+      await redisManager.set(
+        `talent_show:${showId}`,
+        JSON.stringify(show),
+        "EX",
+        86400,
+      );
 
       return { ok: true, performerCount: show.performers.length };
     } catch (error) {
@@ -46,7 +63,8 @@ class TalentShowEngine {
 
   static async voteForPerformer(showId, voterId, performerUserId, rating) {
     try {
-      if (rating < 1 || rating > 10) return { ok: false, reason: "INVALID_RATING" };
+      if (rating < 1 || rating > 10)
+        return { ok: false, reason: "INVALID_RATING" };
 
       const raw = await redisManager.get(`talent_show:${showId}`);
       if (!raw) return { ok: false, reason: "SHOW_NOT_FOUND" };
@@ -55,13 +73,21 @@ class TalentShowEngine {
       if (show.status !== "live") return { ok: false, reason: "SHOW_NOT_LIVE" };
 
       const voteKey = `${voterId}:${performerUserId}`;
-      if (show.votes[voteKey]) return { ok: false, reason: "ALREADY_VOTED_FOR_THIS_PERFORMER" };
+      if (show.votes[voteKey])
+        return { ok: false, reason: "ALREADY_VOTED_FOR_THIS_PERFORMER" };
 
       show.votes[voteKey] = rating;
-      const performer = show.performers.find((p) => p.userId === performerUserId);
+      const performer = show.performers.find(
+        (p) => p.userId === performerUserId,
+      );
       if (performer) performer.score += rating;
 
-      await redisManager.set(`talent_show:${showId}`, JSON.stringify(show), "EX", 86400);
+      await redisManager.set(
+        `talent_show:${showId}`,
+        JSON.stringify(show),
+        "EX",
+        86400,
+      );
       return { ok: true, newScore: performer?.score || 0 };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
@@ -76,7 +102,11 @@ class TalentShowEngine {
       const show = JSON.parse(raw);
       const ranked = [...show.performers].sort((a, b) => b.score - a.score);
 
-      return { ok: true, rankings: ranked, totalVoters: Object.keys(show.votes).length };
+      return {
+        ok: true,
+        rankings: ranked,
+        totalVoters: Object.keys(show.votes).length,
+      };
     } catch (error) {
       return { ok: false, reason: "INTERNAL_ERROR" };
     }

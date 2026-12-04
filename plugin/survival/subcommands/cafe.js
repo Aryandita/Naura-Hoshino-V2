@@ -3,7 +3,7 @@
 /**
  * @module cafe
  * @description Subcommand /survival cafe - Cozy Cyber-Cafe & Maid Lounge Management
- * 
+ *
  * Fitur Utama:
  * - Status kafe dengan canvas card rendering
  * - Masak menu/resep untuk etalase
@@ -13,7 +13,7 @@
  * - Order dari kafe pemain lain (multiplayer trading)
  * - Button collector untuk interaksi cepat
  * - Level progression dan reputation system
- * 
+ *
  * @requires discord.js
  * @requires ../../../src/managers/logger
  * @requires ../../../src/utils/NauraContainerBuilder
@@ -106,8 +106,10 @@ const FAIL_REASONS = {
  * @returns {string} Formatted dish summary markdown
  */
 function formatDishSummary(dishes) {
-  const entries = Object.entries(dishes || {}).filter(([, count]) => Number(count) > 0);
-  
+  const entries = Object.entries(dishes || {}).filter(
+    ([, count]) => Number(count) > 0,
+  );
+
   if (entries.length === 0) {
     return "_Etalase masih kosong. Masak hidangan baru untuk mulai berjualan!_";
   }
@@ -135,15 +137,18 @@ function buildCafeButtonsRow() {
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(BUTTON_IDS.SERVE)
-      .setLabel("Layani Tamu").setEmoji(ui.parseEmoji(ui.getEmoji("npc_group")))
+      .setLabel("Layani Tamu")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("npc_group")))
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId(BUTTON_IDS.COLLECT)
-      .setLabel("Klaim Pendapatan").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_moneybag")))
+      .setLabel("Klaim Pendapatan")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_moneybag")))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(BUTTON_IDS.MENU)
-      .setLabel("Buku Resep").setEmoji(ui.parseEmoji(ui.getEmoji("edu_word")))
+      .setLabel("Buku Resep")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("edu_word")))
       .setStyle(ButtonStyle.Secondary),
   );
 }
@@ -227,19 +232,19 @@ module.exports = {
     switch (action) {
       case ACTIONS.STATUS:
         return handleStatus(interaction, userId, username);
-      
+
       case ACTIONS.COOK:
         return handleCook(interaction, userId, recipeId);
-      
+
       case ACTIONS.SERVE:
         return handleServe(interaction, userId);
-      
+
       case ACTIONS.COLLECT:
         return handleCollect(interaction, userId);
-      
+
       case ACTIONS.ORDER:
         return handleOrder(interaction, userId, username, targetUser, recipeId);
-      
+
       default:
         return handleStatus(interaction, userId, username);
     }
@@ -266,7 +271,10 @@ async function handleStatus(interaction, userId, username) {
     const cardBuffer = await canvasWorkerPool.execute("renderCafe", cafe);
     files.push(new AttachmentBuilder(cardBuffer, { name: CAFE_IMAGE_NAME }));
   } catch (err) {
-    logger.warn("[cafe:execute] Render visual canvas atau pemuatan aset gagal: " + (err?.message || err));
+    logger.warn(
+      "[cafe:execute] Render visual canvas atau pemuatan aset gagal: " +
+        (err?.message || err),
+    );
   }
 
   const dishSummary = formatDishSummary(cafe.activeDishes);
@@ -313,13 +321,13 @@ async function handleStatus(interaction, userId, username) {
     switch (btnInteraction.customId) {
       case BUTTON_IDS.COLLECT:
         return handleCollectorCollect(interaction, userId);
-      
+
       case BUTTON_IDS.SERVE:
         return handleCollectorServe(interaction, userId);
-      
+
       case BUTTON_IDS.MENU:
         return handleCollectorMenu(interaction);
-      
+
       case BUTTON_IDS.COOK:
         return handleCollectorCook(interaction, userId);
     }
@@ -334,12 +342,13 @@ async function handleStatus(interaction, userId, username) {
  */
 async function handleCollectorCollect(interaction, userId) {
   const collectRes = await cafeEngine.collectIdleRevenue(userId);
-  
+
   if (!collectRes.success) {
     return interaction.followUp({
       ...buildErrorContainerV2({
         title: "Belum Ada Pendapatan",
-        description: "Belum ada akumulasi koin yang bisa diklaim saat ini. Tunggu beberapa waktu lagi!",
+        description:
+          "Belum ada akumulasi koin yang bisa diklaim saat ini. Tunggu beberapa waktu lagi!",
       }),
       flags: MessageFlags.Ephemeral,
     });
@@ -364,12 +373,13 @@ async function handleCollectorCollect(interaction, userId) {
  */
 async function handleCollectorServe(interaction, userId) {
   const serveRes = await cafeEngine.serveNpcCustomers(userId);
-  
+
   if (!serveRes.success) {
     return interaction.followUp({
       ...buildErrorContainerV2({
         title: "Etalase Kosong",
-        description: "Tidak ada makanan/minuman yang siap disajikan! Masak menu terlebih dahulu.",
+        description:
+          "Tidak ada makanan/minuman yang siap disajikan! Masak menu terlebih dahulu.",
       }),
       flags: MessageFlags.Ephemeral,
     });
@@ -377,7 +387,9 @@ async function handleCollectorServe(interaction, userId) {
 
   // Increment quest progress
   const questGen = require("../../../src/survival/engines/questGenerator");
-  await questGen.incrementQuestProgress(userId, "cafe_serve", 1).catch(() => {});
+  await questGen
+    .incrementQuestProgress(userId, "cafe_serve", 1)
+    .catch(() => {});
 
   return interaction.followUp({
     ...buildContainerV2({
@@ -424,7 +436,7 @@ async function handleCollectorMenu(interaction) {
  */
 async function handleCollectorCook(interaction, userId) {
   const cookRes = await cafeEngine.cookRecipe(userId, DEFAULT_RECIPE_ID, 1);
-  
+
   if (!cookRes.success) {
     return interaction.followUp({
       ...buildErrorContainerV2({
@@ -466,8 +478,12 @@ async function handleCook(interaction, userId, recipeId) {
   const cookRes = await cafeEngine.cookRecipe(userId, targetRecipe, 1);
 
   if (!cookRes.success) {
-    const msg = getCookFailMessage(cookRes.reason, targetRecipe, cookRes.requiredLevel);
-    
+    const msg = getCookFailMessage(
+      cookRes.reason,
+      targetRecipe,
+      cookRes.requiredLevel,
+    );
+
     return interaction.editReply({
       ...buildErrorContainerV2({
         title: "Gagal Memasak",
@@ -505,12 +521,13 @@ async function handleCook(interaction, userId, recipeId) {
  */
 async function handleServe(interaction, userId) {
   const serveRes = await cafeEngine.serveNpcCustomers(userId);
-  
+
   if (!serveRes.success) {
     return interaction.editReply({
       ...buildErrorContainerV2({
         title: "Etalase Kosong",
-        description: "Tidak ada makanan atau minuman siap saji di etalasemu! Masak hidangan terlebih dahulu.",
+        description:
+          "Tidak ada makanan atau minuman siap saji di etalasemu! Masak hidangan terlebih dahulu.",
         footerText: ui.getFooter("survival"),
       }),
     });
@@ -518,7 +535,9 @@ async function handleServe(interaction, userId) {
 
   // Increment quest progress
   const questGen = require("../../../src/survival/engines/questGenerator");
-  await questGen.incrementQuestProgress(userId, "cafe_serve", 1).catch(() => {});
+  await questGen
+    .incrementQuestProgress(userId, "cafe_serve", 1)
+    .catch(() => {});
 
   const payload = buildContainerV2({
     accentColorHex: ACCENT_COLORS.SERVE_BLUE,
@@ -546,12 +565,13 @@ async function handleServe(interaction, userId) {
  */
 async function handleCollect(interaction, userId) {
   const collectRes = await cafeEngine.collectIdleRevenue(userId);
-  
+
   if (!collectRes.success) {
     return interaction.editReply({
       ...buildErrorContainerV2({
         title: "Belum Ada Pendapatan",
-        description: "Belum ada akumulasi pendapatan pasif yang bisa diklaim saat ini. Tunggu beberapa waktu lagi!",
+        description:
+          "Belum ada akumulasi pendapatan pasif yang bisa diklaim saat ini. Tunggu beberapa waktu lagi!",
         footerText: ui.getFooter("survival"),
       }),
     });
@@ -583,13 +603,20 @@ async function handleCollect(interaction, userId) {
  * @param {string|null} recipeId - ID resep yang dipesan
  * @returns {Promise<void>}
  */
-async function handleOrder(interaction, userId, username, targetUser, recipeId) {
+async function handleOrder(
+  interaction,
+  userId,
+  username,
+  targetUser,
+  recipeId,
+) {
   // Guard: target user required
   if (!targetUser) {
     return interaction.editReply({
       ...buildErrorContainerV2({
         title: "Pemain Tidak Ditentukan",
-        description: "Tentukan pemilik kafe yang ingin kamu kunjungi menggunakan opsi `target_user`!",
+        description:
+          "Tentukan pemilik kafe yang ingin kamu kunjungi menggunakan opsi `target_user`!",
         footerText: ui.getFooter("survival"),
       }),
     });
@@ -604,8 +631,13 @@ async function handleOrder(interaction, userId, username, targetUser, recipeId) 
   );
 
   if (!orderRes.success) {
-    const msg = getOrderFailMessage(orderRes.reason, targetUser.id, targetRecipe, orderRes.price);
-    
+    const msg = getOrderFailMessage(
+      orderRes.reason,
+      targetUser.id,
+      targetRecipe,
+      orderRes.price,
+    );
+
     return interaction.editReply({
       ...buildErrorContainerV2({
         title: "Pesanan Gagal",

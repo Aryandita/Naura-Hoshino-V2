@@ -9,7 +9,9 @@ const {
 } = require("../../src/utils/NauraContainerBuilder");
 
 const { SLASH_DEPLOY_EXCLUDE } = require("../../src/managers/CommandHandler");
-const { getContextMenuCommands } = require("../../src/interactions/contextMenus");
+const {
+  getContextMenuCommands,
+} = require("../../src/interactions/contextMenus");
 
 module.exports = {
   name: "deploy",

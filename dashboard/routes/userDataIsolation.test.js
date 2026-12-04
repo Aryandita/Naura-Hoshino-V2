@@ -496,18 +496,29 @@ test("daftar tiket pribadi dan tiket staf memakai scope yang berbeda", async (t)
   });
   const client = {
     guilds: {
-      cache: new Map([[guildA, {
-        members: {
-          async fetch({ user, force }) {
-            assert.equal(force, true);
-            return { id: user, guild: { id: guildA }, permissions: { has: () => true } };
+      cache: new Map([
+        [
+          guildA,
+          {
+            members: {
+              async fetch({ user, force }) {
+                assert.equal(force, true);
+                return {
+                  id: user,
+                  guild: { id: guildA },
+                  permissions: { has: () => true },
+                };
+              },
+            },
           },
-        },
-      }]]),
+        ],
+      ]),
     },
   };
   const router = ticketRoutes(client);
-  const route = router.stack.find(layer => layer.route?.path === "/api/tickets");
+  const route = router.stack.find(
+    (layer) => layer.route?.path === "/api/tickets",
+  );
   const [login, scope, list] = route.route.stack;
   const user = { id: userId, guilds: [{ id: guildA, permissions: "32" }] };
   const access = async (query) => {
@@ -524,10 +535,16 @@ test("daftar tiket pribadi dan tiket staf memakai scope yang berbeda", async (t)
 
   const mine = await access({});
   assert.deepEqual(scopes[0], { userId });
-  assert.deepEqual(mine.getJson().tickets.map(t => t.ticketId), ["own"]);
+  assert.deepEqual(
+    mine.getJson().tickets.map((t) => t.ticketId),
+    ["own"],
+  );
   const managed = await access({ guildId: guildA });
   assert.deepEqual(scopes[1], { guildId: guildA });
-  assert.deepEqual(managed.getJson().tickets.map(t => t.ticketId), ["own", "guild"]);
+  assert.deepEqual(
+    managed.getJson().tickets.map((t) => t.ticketId),
+    ["own", "guild"],
+  );
   assert.equal((await access({ guildId: guildB })).getStatus(), 403);
   assert.equal(scopes.length, 2);
 });

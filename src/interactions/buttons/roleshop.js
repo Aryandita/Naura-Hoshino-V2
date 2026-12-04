@@ -115,11 +115,23 @@ module.exports = [
       // Lakukan pemotongan saldo secara atomik
       let debitResult = { ok: false };
       if (currency === "SC") {
-        debitResult = await cacheManager.debitUserSurvival(userId, "sukamajuCoins", price);
+        debitResult = await cacheManager.debitUserSurvival(
+          userId,
+          "sukamajuCoins",
+          price,
+        );
       } else if (currency === "coin") {
-        debitResult = await cacheManager.debitUserProfile(userId, "pratamaDollars", price);
+        debitResult = await cacheManager.debitUserProfile(
+          userId,
+          "pratamaDollars",
+          price,
+        );
       } else if (currency === "coupon") {
-        debitResult = await cacheManager.debitUserSurvival(userId, "scholarshipVouchers", price);
+        debitResult = await cacheManager.debitUserSurvival(
+          userId,
+          "scholarshipVouchers",
+          price,
+        );
       }
 
       if (!debitResult || !debitResult.ok) {

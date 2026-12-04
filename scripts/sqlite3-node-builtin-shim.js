@@ -109,7 +109,11 @@ function normalizeSqlValue(value) {
   if (value === undefined) return null;
   if (typeof value === "boolean") return value ? 1 : 0;
   if (value instanceof Date) return value.toISOString();
-  if (value !== null && typeof value === "object" && !ArrayBuffer.isView(value)) {
+  if (
+    value !== null &&
+    typeof value === "object" &&
+    !ArrayBuffer.isView(value)
+  ) {
     return JSON.stringify(value);
   }
   return value;
@@ -219,7 +223,9 @@ function buildBuiltinSqlite3Shim() {
         this.open
       ) {
         try {
-          this._db.exec(`PRAGMA busy_timeout = ${Math.max(0, Math.trunc(Number(value)))}`);
+          this._db.exec(
+            `PRAGMA busy_timeout = ${Math.max(0, Math.trunc(Number(value)))}`,
+          );
         } catch (_) {
           // Abaikan bila handle sudah tertutup atau readonly menolak PRAGMA
         }
@@ -261,13 +267,17 @@ function buildBuiltinSqlite3Shim() {
     }
 
     run(sql, paramsOrCallback, maybeCallback) {
-      const { params, callback } = this._resolveArgs(paramsOrCallback, maybeCallback);
+      const { params, callback } = this._resolveArgs(
+        paramsOrCallback,
+        maybeCallback,
+      );
       const normalized = normalizeSqlParams(params);
       let meta = new Statement(0, 0);
       let execError = null;
 
       try {
-        if (!this._db || !this.open) throw new Error("SQLite database is closed");
+        if (!this._db || !this.open)
+          throw new Error("SQLite database is closed");
         const hasParams = Array.isArray(normalized)
           ? normalized.length > 0
           : Object.keys(normalized).length > 0;
@@ -278,7 +288,9 @@ function buildBuiltinSqlite3Shim() {
           const info = this._invoke(stmt, "run", normalized) || {};
           const rawLastId = info.lastInsertRowid ?? 0;
           const lastID =
-            typeof rawLastId === "bigint" ? Number(rawLastId) : Number(rawLastId) || 0;
+            typeof rawLastId === "bigint"
+              ? Number(rawLastId)
+              : Number(rawLastId) || 0;
           const changes = Number(info.changes ?? 0) || 0;
           meta = new Statement(lastID, changes);
         }
@@ -293,21 +305,28 @@ function buildBuiltinSqlite3Shim() {
     }
 
     all(sql, paramsOrCallback, maybeCallback) {
-      const { params, callback } = this._resolveArgs(paramsOrCallback, maybeCallback);
+      const { params, callback } = this._resolveArgs(
+        paramsOrCallback,
+        maybeCallback,
+      );
       const normalized = normalizeSqlParams(params);
       let meta = new Statement(0, 0);
       let rows = [];
       let execError = null;
 
       try {
-        if (!this._db || !this.open) throw new Error("SQLite database is closed");
+        if (!this._db || !this.open)
+          throw new Error("SQLite database is closed");
         const stmt = this._prepare(sql);
-        const colCount = typeof stmt.columns === "function" ? stmt.columns().length : 1;
+        const colCount =
+          typeof stmt.columns === "function" ? stmt.columns().length : 1;
         if (colCount === 0) {
           const info = this._invoke(stmt, "run", normalized) || {};
           const rawLastId = info.lastInsertRowid ?? 0;
           const lastID =
-            typeof rawLastId === "bigint" ? Number(rawLastId) : Number(rawLastId) || 0;
+            typeof rawLastId === "bigint"
+              ? Number(rawLastId)
+              : Number(rawLastId) || 0;
           const changes = Number(info.changes ?? 0) || 0;
           meta = new Statement(lastID, changes);
           rows = [];
@@ -327,7 +346,9 @@ function buildBuiltinSqlite3Shim() {
     get(sql, paramsOrCallback, maybeCallback) {
       return this.all(sql, paramsOrCallback, (err, rows) => {
         const callback =
-          typeof paramsOrCallback === "function" ? paramsOrCallback : maybeCallback;
+          typeof paramsOrCallback === "function"
+            ? paramsOrCallback
+            : maybeCallback;
         if (typeof callback === "function") {
           callback.call(this, err, Array.isArray(rows) ? rows[0] : undefined);
         }
@@ -337,7 +358,8 @@ function buildBuiltinSqlite3Shim() {
     exec(sql, callback) {
       let execError = null;
       try {
-        if (!this._db || !this.open) throw new Error("SQLite database is closed");
+        if (!this._db || !this.open)
+          throw new Error("SQLite database is closed");
         this._db.exec(sql);
       } catch (err) {
         execError = mapSqliteError(err);

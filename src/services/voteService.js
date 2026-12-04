@@ -139,7 +139,10 @@ class VoteService {
         unlockedBiggestFan: Boolean(result.unlockedBiggestFan),
       };
     } catch (err) {
-      logger.error(`[VoteService] Failed to process vote for user ${userId}:`, err.message);
+      logger.error(
+        `[VoteService] Failed to process vote for user ${userId}:`,
+        err.message,
+      );
       return {
         success: false,
         vipGranted: false,
@@ -195,7 +198,9 @@ class VoteService {
 
     // Calculate cooldown status
     const onCooldown = lastVote && Date.now() - lastVote < VOTE_COOLDOWN_MS;
-    const nextVoteAt = onCooldown ? new Date(lastVote + VOTE_COOLDOWN_MS) : null;
+    const nextVoteAt = onCooldown
+      ? new Date(lastVote + VOTE_COOLDOWN_MS)
+      : null;
 
     return {
       canVote: !onCooldown,

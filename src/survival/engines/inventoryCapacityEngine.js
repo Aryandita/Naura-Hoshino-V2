@@ -60,7 +60,12 @@ class InventoryCapacityEngine {
       };
     } catch (error) {
       logger.error(`[InventoryCapacity] Check error for ${userId}:`, error);
-      return { full: false, current: 0, capacity: BASE_CAPACITY, remaining: BASE_CAPACITY };
+      return {
+        full: false,
+        current: 0,
+        capacity: BASE_CAPACITY,
+        remaining: BASE_CAPACITY,
+      };
     }
   }
 
@@ -75,7 +80,7 @@ class InventoryCapacityEngine {
     if (ratio < 0.8) return null;
 
     const severity = ratio >= 1 ? "critical" : ratio >= 0.9 ? "high" : "medium";
-    const colors = { critical: 0xFF0000, high: 0xFFA500, medium: 0xFFFF00 };
+    const colors = { critical: 0xff0000, high: 0xffa500, medium: 0xffff00 };
 
     return {
       title: `Inventory ${ratio >= 1 ? "PENUH!" : "Hampir Penuh"}`,

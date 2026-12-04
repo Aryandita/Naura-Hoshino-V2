@@ -24,7 +24,9 @@ async function executeRemoteStagingSmokeWithDb({
     );
   }
   if (!sequelize || typeof sequelize.authenticate !== "function") {
-    throw new Error("executeRemoteStagingSmokeWithDb membutuhkan instance Sequelize.");
+    throw new Error(
+      "executeRemoteStagingSmokeWithDb membutuhkan instance Sequelize.",
+    );
   }
 
   const {
@@ -67,9 +69,17 @@ async function executeRemoteStagingSmokeWithDb({
   const SmokeModel = sequelize.define(
     `SliceOfLifeProgressSmoke_${suffix}`,
     {
-      userId: { type: DataTypes.STRING(25), primaryKey: true, allowNull: false },
+      userId: {
+        type: DataTypes.STRING(25),
+        primaryKey: true,
+        allowNull: false,
+      },
       scene: { type: DataTypes.STRING(100), allowNull: false },
-      completed: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+      completed: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
       choices: { type: DataTypes.JSON, allowNull: false, defaultValue: {} },
       revision: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     },
@@ -91,7 +101,9 @@ async function executeRemoteStagingSmokeWithDb({
     await sequelize.query(
       `CREATE TABLE "${smokeTable}" ("userId" VARCHAR(25) PRIMARY KEY, "scene" VARCHAR(100) NOT NULL, "completed" BOOLEAN NOT NULL DEFAULT FALSE, "choices" JSON NOT NULL, "revision" INTEGER NOT NULL DEFAULT 0)`,
     );
-    await sequelize.query(`ALTER TABLE "${smokeTable}" ENABLE ROW LEVEL SECURITY`);
+    await sequelize.query(
+      `ALTER TABLE "${smokeTable}" ENABLE ROW LEVEL SECURITY`,
+    );
     await sequelize.query(`REVOKE ALL ON TABLE "${smokeTable}" FROM PUBLIC`);
 
     const store = createStoryIsolatedStore(SmokeModel);
@@ -195,11 +207,17 @@ if (require.main === module) {
     });
   } else {
     const expected = process.argv[2];
-    if (!/^[a-f0-9]{40}$/.test(expected || "")) throw new Error("Argumen harus berupa SHA-1 commit lengkap");
+    if (!/^[a-f0-9]{40}$/.test(expected || ""))
+      throw new Error("Argumen harus berupa SHA-1 commit lengkap");
     const markerPath = path.join(root, ".naura-story-test-checkout.json");
-    if (!fs.existsSync(markerPath)) throw new Error("Penanda checkout uji tidak ditemukan");
+    if (!fs.existsSync(markerPath))
+      throw new Error("Penanda checkout uji tidak ditemukan");
     const marker = JSON.parse(fs.readFileSync(markerPath, "utf8"));
-    if (marker.purpose !== "disposable-story-test" || marker.commit !== expected) throw new Error("Penanda checkout tidak cocok");
+    if (
+      marker.purpose !== "disposable-story-test" ||
+      marker.commit !== expected
+    )
+      throw new Error("Penanda checkout tidak cocok");
     for (const name of [
       ".env",
       ".env ALPHA",
@@ -208,12 +226,24 @@ if (require.main === module) {
       ".env.staging",
       ".env.test",
     ]) {
-      if (fs.existsSync(path.join(root, name))) throw new Error("Konfigurasi environment tidak boleh ada pada checkout uji");
+      if (fs.existsSync(path.join(root, name)))
+        throw new Error(
+          "Konfigurasi environment tidak boleh ada pada checkout uji",
+        );
     }
-    const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
-    if (head !== expected) throw new Error("HEAD checkout uji berbeda dari commit yang diminta");
-    const changed = execFileSync("git", ["status", "--porcelain", "--untracked-files=no"], { cwd: root, encoding: "utf8" });
-    if (changed.trim()) throw new Error("Checkout uji memiliki perubahan tracked");
+    const head = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+    }).trim();
+    if (head !== expected)
+      throw new Error("HEAD checkout uji berbeda dari commit yang diminta");
+    const changed = execFileSync(
+      "git",
+      ["status", "--porcelain", "--untracked-files=no"],
+      { cwd: root, encoding: "utf8" },
+    );
+    if (changed.trim())
+      throw new Error("Checkout uji memiliki perubahan tracked");
     const files = [
       "src/config/prologueStagingIsolation.test.js",
       "src/survival/helpers/storyDisplayName.test.js",
@@ -227,18 +257,37 @@ if (require.main === module) {
       "test/sqlite3NodeBuiltinShim.test.js",
     ];
     for (const file of files) {
-      execFileSync("git", ["cat-file", "-e", `HEAD:${file}`], { cwd: root, stdio: "ignore" });
+      execFileSync("git", ["cat-file", "-e", `HEAD:${file}`], {
+        cwd: root,
+        stdio: "ignore",
+      });
     }
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura-story-test-"));
-    const env = { PATH: process.env.PATH || "", NODE_ENV: "test", USE_SQLITE: "true", TZ: "UTC" };
+    const env = {
+      PATH: process.env.PATH || "",
+      NODE_ENV: "test",
+      USE_SQLITE: "true",
+      TZ: "UTC",
+    };
     if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
     if (process.env.TEMP) env.TEMP = process.env.TEMP;
     if (process.env.TMP) env.TMP = process.env.TMP;
     console.log(`Prolog test commit=${head}; temporary directory=${tempDir}`);
-    const sqliteShimPath = path.join(root, "scripts", "sqlite3-node-builtin-shim.js");
+    const sqliteShimPath = path.join(
+      root,
+      "scripts",
+      "sqlite3-node-builtin-shim.js",
+    );
     const result = spawnSync(
       process.execPath,
-      ["--require", sqliteShimPath, "--test", "--test-timeout=30000", "--test-concurrency=1", ...files.map((file) => path.join(root, file))],
+      [
+        "--require",
+        sqliteShimPath,
+        "--test",
+        "--test-timeout=30000",
+        "--test-concurrency=1",
+        ...files.map((file) => path.join(root, file)),
+      ],
       { cwd: tempDir, env, stdio: "inherit" },
     );
     if (result.error) throw result.error;

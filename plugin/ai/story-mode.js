@@ -192,7 +192,9 @@ ${
   desc += `${narrative}\n\n`;
   desc += `─────────\n`;
   desc += `${ui.getEmoji("ui_gift")} **Hadiah Babak Ini:** +${rewards.fragments} Star Fragments ${ui.getEmoji("ui_star")}, +${rewards.xp} XP ${ui.getEmoji("ui_glow_star")}${
-    rewards.coupons > 0 ? `, +${rewards.coupons} Naura Coupon ${ui.getEmoji("rpg_ticket_vip")}` : ""
+    rewards.coupons > 0
+      ? `, +${rewards.coupons} Naura Coupon ${ui.getEmoji("rpg_ticket_vip")}`
+      : ""
   }\n`;
 
   if (isFinale) {
@@ -219,7 +221,8 @@ ${
     buttons.push(
       new ButtonBuilder()
         .setCustomId("story_btn_reset")
-        .setLabel("Reset").setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")))
+        .setLabel("Reset")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")))
         .setStyle(ButtonStyle.Danger),
     );
   } else {
@@ -246,14 +249,18 @@ ${
       {
         turn: currentChapter,
         maxTurns: 10,
-        title: isFinale ? "Konklusi Petualangan" : `Petualangan Babak ${currentChapter}`,
+        title: isFinale
+          ? "Konklusi Petualangan"
+          : `Petualangan Babak ${currentChapter}`,
         narrative: narrative.slice(0, 260),
         location: `Zona Petualangan ${genre}`,
       },
       userId,
     );
     if (sceneBuffer) {
-      fileAttachment = new AttachmentBuilder(sceneBuffer, { name: "story_scene.png" });
+      fileAttachment = new AttachmentBuilder(sceneBuffer, {
+        name: "story_scene.png",
+      });
     }
   } catch (canvasErr) {
     logger.warn("[Story Canvas Warn]", canvasErr.message);
@@ -293,8 +300,7 @@ ${
   collector.on("collect", async (btnInteraction) => {
     if (btnInteraction.user.id !== userId) {
       return btnInteraction.reply({
-        content:
-          `${ui.getEmoji("ui_cross")} Ini adalah buku petualangan pemain lain! Gunakan \`/story start\` untuk membuka ceritamu sendiri.`,
+        content: `${ui.getEmoji("ui_cross")} Ini adalah buku petualangan pemain lain! Gunakan \`/story start\` untuk membuka ceritamu sendiri.`,
         flags: MessageFlags.Ephemeral,
       });
     }

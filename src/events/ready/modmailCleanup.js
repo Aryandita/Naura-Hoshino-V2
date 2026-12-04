@@ -37,7 +37,9 @@ module.exports = {
 
             if (ticket.userId && SNOWFLAKE_REGEX.test(String(ticket.userId))) {
               try {
-                const user = await client.users.fetch(ticket.userId).catch(() => null);
+                const user = await client.users
+                  .fetch(ticket.userId)
+                  .catch(() => null);
                 if (user) {
                   const embed = new EmbedBuilder()
                     .setColor("#FF0000")
@@ -52,10 +54,18 @@ module.exports = {
                   await user.send({ embeds: [embed] }).catch(() => {});
                 }
               } catch (e) {
-                if (e?.code && [10008, 10013, 40060, 50027, 50013, 50007, 50035, 10062].includes(e.code)) {
+                if (
+                  e?.code &&
+                  [
+                    10008, 10013, 40060, 50027, 50013, 50007, 50035, 10062,
+                  ].includes(e.code)
+                ) {
                   // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
                 } else {
-                  logger.debug("[modmailCleanup:execute] Pemanggilan Discord API gagal: " + (e?.message || e));
+                  logger.debug(
+                    "[modmailCleanup:execute] Pemanggilan Discord API gagal: " +
+                      (e?.message || e),
+                  );
                 }
               }
             }

@@ -1,21 +1,21 @@
 /**
  * naura-toast.js - Reusable Toast Notification Web Component
- * 
+ *
  * Usage:
  *   <naura-toast type="success" message="Operation completed!" duration="4000"></naura-toast>
- * 
+ *
  * Types: info, success, warning, error
  * Auto-dismisses after duration (default 4000ms)
  */
 
 class NauraToast extends HTMLElement {
   static get observedAttributes() {
-    return ['type', 'title', 'message', 'duration'];
+    return ["type", "title", "message", "duration"];
   }
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: "open" });
     this._timeoutId = null;
   }
 
@@ -35,7 +35,7 @@ class NauraToast extends HTMLElement {
   }
 
   startAutoDismiss() {
-    const duration = parseInt(this.getAttribute('duration') || '4000', 10);
+    const duration = parseInt(this.getAttribute("duration") || "4000", 10);
     if (duration > 0) {
       this._timeoutId = setTimeout(() => {
         this.dismiss();
@@ -44,22 +44,22 @@ class NauraToast extends HTMLElement {
   }
 
   dismiss() {
-    this.classList.add('toast--dismissing');
+    this.classList.add("toast--dismissing");
     setTimeout(() => {
       this.remove();
     }, 300);
   }
 
   render() {
-    const type = this.getAttribute('type') || 'info';
-    const title = this.getAttribute('title') || '';
-    const message = this.getAttribute('message') || '';
+    const type = this.getAttribute("type") || "info";
+    const title = this.getAttribute("title") || "";
+    const message = this.getAttribute("message") || "";
 
     const icons = {
-      info: 'fa-circle-info',
-      success: 'fa-circle-check',
-      warning: 'fa-triangle-exclamation',
-      error: 'fa-circle-xmark',
+      info: "fa-circle-info",
+      success: "fa-circle-check",
+      warning: "fa-triangle-exclamation",
+      error: "fa-circle-xmark",
     };
 
     const iconClass = icons[type] || icons.info;
@@ -173,7 +173,7 @@ class NauraToast extends HTMLElement {
           <i class="fa-solid ${iconClass}"></i>
         </div>
         <div class="toast__content">
-          ${title ? `<div class="toast__title">${title}</div>` : ''}
+          ${title ? `<div class="toast__title">${title}</div>` : ""}
           <div class="toast__message">${message}</div>
         </div>
         <button class="toast__close" aria-label="Close">
@@ -183,14 +183,14 @@ class NauraToast extends HTMLElement {
     `;
 
     // Add close button handler
-    const closeBtn = this.shadowRoot.querySelector('.toast__close');
+    const closeBtn = this.shadowRoot.querySelector(".toast__close");
     if (closeBtn) {
-      closeBtn.addEventListener('click', () => this.dismiss());
+      closeBtn.addEventListener("click", () => this.dismiss());
     }
   }
 }
 
-customElements.define('naura-toast', NauraToast);
+customElements.define("naura-toast", NauraToast);
 
 /**
  * Toast Manager - Global toast notification system
@@ -203,8 +203,8 @@ class ToastManager {
 
   init() {
     if (!this.container) {
-      this.container = document.createElement('div');
-      this.container.id = 'naura-toast-container';
+      this.container = document.createElement("div");
+      this.container.id = "naura-toast-container";
       this.container.style.cssText = `
         position: fixed;
         top: 20px;
@@ -220,24 +220,25 @@ class ToastManager {
   }
 
   show(options = {}) {
-    const toast = document.createElement('naura-toast');
-    
-    if (typeof options === 'string') {
-      toast.setAttribute('message', options);
-      toast.setAttribute('type', 'info');
+    const toast = document.createElement("naura-toast");
+
+    if (typeof options === "string") {
+      toast.setAttribute("message", options);
+      toast.setAttribute("type", "info");
     } else {
-      if (options.type) toast.setAttribute('type', options.type);
-      if (options.title) toast.setAttribute('title', options.title);
-      if (options.message) toast.setAttribute('message', options.message);
-      if (options.duration) toast.setAttribute('duration', String(options.duration));
+      if (options.type) toast.setAttribute("type", options.type);
+      if (options.title) toast.setAttribute("title", options.title);
+      if (options.message) toast.setAttribute("message", options.message);
+      if (options.duration)
+        toast.setAttribute("duration", String(options.duration));
     }
 
-    toast.style.pointerEvents = 'auto';
+    toast.style.pointerEvents = "auto";
     this.container.appendChild(toast);
 
     // Auto-remove after animation
-    toast.addEventListener('animationend', (e) => {
-      if (e.animationName === 'slideOut') {
+    toast.addEventListener("animationend", (e) => {
+      if (e.animationName === "slideOut") {
         toast.remove();
       }
     });
@@ -245,20 +246,20 @@ class ToastManager {
     return toast;
   }
 
-  info(message, title = '') {
-    return this.show({ type: 'info', message, title });
+  info(message, title = "") {
+    return this.show({ type: "info", message, title });
   }
 
-  success(message, title = 'Success') {
-    return this.show({ type: 'success', message, title });
+  success(message, title = "Success") {
+    return this.show({ type: "success", message, title });
   }
 
-  warning(message, title = 'Warning') {
-    return this.show({ type: 'warning', message, title });
+  warning(message, title = "Warning") {
+    return this.show({ type: "warning", message, title });
   }
 
-  error(message, title = 'Error') {
-    return this.show({ type: 'error', message, title });
+  error(message, title = "Error") {
+    return this.show({ type: "error", message, title });
   }
 }
 
@@ -266,10 +267,10 @@ class ToastManager {
 const toastManager = new ToastManager();
 
 // Expose globally for legacy compatibility
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   window.nauraToast = toastManager;
   // Legacy showToast compatibility
-  window.showToast = (message, type = 'info', duration = 4000) => {
+  window.showToast = (message, type = "info", duration = 4000) => {
     return toastManager.show({ message, type, duration });
   };
 }

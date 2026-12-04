@@ -1,17 +1,17 @@
 /**
  * @module plugin/admin/lockdown
  * @description Sistem penguncian channel dan server untuk situasi darurat.
- * 
+ *
  * FITUR UTAMA:
  * - /lockdown channel: Kunci channel saat ini dari pesan publik
  * - /lockdown server: Kunci SELURUH server (mode anti-raid)
  * - /lockdown unlock: Buka kunci channel atau server
- * 
+ *
  * INTEGRASI:
  * - Mengatur permission overwrites @everyone
  * - Menyimpan status lockdown di guild settings (antiRaid.lockdown)
  * - Logging otomatis ke modlog channel
- * 
+ *
  * @author Naura Hoshino V2 Team
  * @version 2.4.0
  */
@@ -97,8 +97,7 @@ module.exports = {
    */
   async execute(interaction) {
     const subcommand = interaction.options.getSubcommand();
-    const reason =
-      interaction.options.getString("alasan") || DEFAULT_REASON;
+    const reason = interaction.options.getString("alasan") || DEFAULT_REASON;
     const everyoneRole = interaction.guild.roles.everyone;
 
     await interaction.deferReply();

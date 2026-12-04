@@ -22,7 +22,9 @@ const TARGET_ANIMATION_FRAMES = 12;
 const TARGET_MIN_FPS = 12;
 const TARGET_MAX_FPS = 15;
 
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
 
 const BRAND_TOKENS = {
   primary: {
@@ -219,7 +221,9 @@ function parsePngHeader(buffer) {
     let offset = 33;
     while (offset + 8 <= buffer.length) {
       const chunkLen = buffer.readUInt32BE(offset);
-      const chunkType = buffer.subarray(offset + 4, offset + 8).toString("ascii");
+      const chunkType = buffer
+        .subarray(offset + 4, offset + 8)
+        .toString("ascii");
       if (chunkType === "tRNS") {
         hasAlpha = true;
         break;
@@ -298,7 +302,9 @@ function parseGifHeader(buffer) {
       } else if (label === 0xff) {
         const blockSize = buffer[offset + 2];
         if (blockSize >= 11 && offset + 3 + 11 <= buffer.length) {
-          const appName = buffer.subarray(offset + 3, offset + 14).toString("ascii");
+          const appName = buffer
+            .subarray(offset + 3, offset + 14)
+            .toString("ascii");
           if (appName === "NETSCAPE2.0" || appName === "ANIMEXTS1.0") {
             isLooping = true;
             const subBlockLen = buffer[offset + 14];
@@ -341,11 +347,15 @@ function parseGifHeader(buffer) {
     }
   }
 
-  const frameHashes = frameBlocks.map((b) => crypto.createHash("sha256").update(b).digest("hex"));
+  const frameHashes = frameBlocks.map((b) =>
+    crypto.createHash("sha256").update(b).digest("hex"),
+  );
   const uniqueFrames = new Set(frameHashes).size;
   const hasAnimationEntropy = uniqueFrames > 1;
 
-  const avgDelay = delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : 0;
+  const avgDelay = delays.length
+    ? delays.reduce((a, b) => a + b, 0) / delays.length
+    : 0;
   const fps = avgDelay > 0 ? 100 / avgDelay : 0;
 
   return {
@@ -390,7 +400,9 @@ function validateSvgColorTokens(svgContent) {
   }
 
   if (primaryFound.length === 0) {
-    errors.push("No primary brand color tokens (#FFB6C1, #00FFFF, #C084FC, #22C55E) detected in SVG");
+    errors.push(
+      "No primary brand color tokens (#FFB6C1, #00FFFF, #C084FC, #22C55E) detected in SVG",
+    );
   }
 
   const viewBoxMatch = svgContent.match(/viewBox=["']([^"']+)["']/i);
@@ -402,7 +414,9 @@ function validateSvgColorTokens(svgContent) {
       if (coords[2] <= 0 || coords[3] <= 0) {
         errors.push(`Invalid viewBox dimensions: ${viewBoxMatch[1]}`);
       } else if (coords[2] !== coords[3]) {
-        errors.push(`Non-square viewBox aspect ratio: ${coords[2]}x${coords[3]}`);
+        errors.push(
+          `Non-square viewBox aspect ratio: ${coords[2]}x${coords[3]}`,
+        );
       }
     } else {
       errors.push(`Malformed viewBox attribute: ${viewBoxMatch[1]}`);
@@ -424,11 +438,18 @@ function validateSvgColorTokens(svgContent) {
  * @param {string} manifestFilename
  * @returns {{ valid: boolean, emojiCount: number, errors: string[] }}
  */
-function validateManifestStructure(manifest, manifestFilename = "manifest.json") {
+function validateManifestStructure(
+  manifest,
+  manifestFilename = "manifest.json",
+) {
   const errors = [];
 
   if (!manifest || typeof manifest !== "object") {
-    return { valid: false, emojiCount: 0, errors: [`${manifestFilename} is not a valid JSON object`] };
+    return {
+      valid: false,
+      emojiCount: 0,
+      errors: [`${manifestFilename} is not a valid JSON object`],
+    };
   }
 
   if (!manifest.version) {
@@ -441,7 +462,9 @@ function validateManifestStructure(manifest, manifestFilename = "manifest.json")
 
   const emojis = Array.isArray(manifest.emojis) ? manifest.emojis : [];
   if (emojis.length !== 90) {
-    errors.push(`${manifestFilename} contains ${emojis.length} emojis (expected exactly 90)`);
+    errors.push(
+      `${manifestFilename} contains ${emojis.length} emojis (expected exactly 90)`,
+    );
   }
 
   const seenNames = new Set();
@@ -462,32 +485,54 @@ function validateManifestStructure(manifest, manifestFilename = "manifest.json")
     }
 
     if (!item.category || !EMOJI_CATEGORIES[item.category]) {
-      errors.push(`${manifestFilename}: Invalid category '${item.category}' for '${item.name}'`);
+      errors.push(
+        `${manifestFilename}: Invalid category '${item.category}' for '${item.name}'`,
+      );
     }
 
     if (!Array.isArray(item.tags) || item.tags.length === 0) {
-      errors.push(`${manifestFilename}: Emoji '${item.name}' missing valid 'tags' array`);
+      errors.push(
+        `${manifestFilename}: Emoji '${item.name}' missing valid 'tags' array`,
+      );
     }
 
     if (!item.fallback || typeof item.fallback !== "string") {
-      errors.push(`${manifestFilename}: Emoji '${item.name}' missing 'fallback' string`);
+      errors.push(
+        `${manifestFilename}: Emoji '${item.name}' missing 'fallback' string`,
+      );
     }
 
     if (typeof item.sheetIndex === "number") {
       if (item.sheetIndex < 0 || item.sheetIndex >= 96) {
-        errors.push(`${manifestFilename}: Emoji '${item.name}' sheetIndex out of bounds: ${item.sheetIndex}`);
+        errors.push(
+          `${manifestFilename}: Emoji '${item.name}' sheetIndex out of bounds: ${item.sheetIndex}`,
+        );
       }
     }
 
     if (typeof item.x32 === "number" && typeof item.y32 === "number") {
-      if (item.x32 < 0 || item.x32 > 512 - 32 || item.y32 < 0 || item.y32 > 192 - 32) {
-        errors.push(`${manifestFilename}: Emoji '${item.name}' 32px coordinates out of bounds: (${item.x32}, ${item.y32})`);
+      if (
+        item.x32 < 0 ||
+        item.x32 > 512 - 32 ||
+        item.y32 < 0 ||
+        item.y32 > 192 - 32
+      ) {
+        errors.push(
+          `${manifestFilename}: Emoji '${item.name}' 32px coordinates out of bounds: (${item.x32}, ${item.y32})`,
+        );
       }
     }
 
     if (typeof item.x64 === "number" && typeof item.y64 === "number") {
-      if (item.x64 < 0 || item.x64 > 512 - 64 || item.y64 < 0 || item.y64 > 768 - 64) {
-        errors.push(`${manifestFilename}: Emoji '${item.name}' 64px coordinates out of bounds: (${item.x64}, ${item.y64})`);
+      if (
+        item.x64 < 0 ||
+        item.x64 > 512 - 64 ||
+        item.y64 < 0 ||
+        item.y64 > 768 - 64
+      ) {
+        errors.push(
+          `${manifestFilename}: Emoji '${item.name}' 64px coordinates out of bounds: (${item.x64}, ${item.y64})`,
+        );
       }
     }
   }
@@ -495,11 +540,15 @@ function validateManifestStructure(manifest, manifestFilename = "manifest.json")
   if (manifest.spritesheets) {
     const s32 = manifest.spritesheets["32"];
     if (!s32 || s32.width !== 512 || s32.height !== 192) {
-      errors.push(`${manifestFilename}: Spritesheet 32 dimensions mismatch (expected 512x192)`);
+      errors.push(
+        `${manifestFilename}: Spritesheet 32 dimensions mismatch (expected 512x192)`,
+      );
     }
     const s64 = manifest.spritesheets["64"];
     if (!s64 || s64.width !== 512 || s64.height !== 768) {
-      errors.push(`${manifestFilename}: Spritesheet 64 dimensions mismatch (expected 512x768)`);
+      errors.push(
+        `${manifestFilename}: Spritesheet 64 dimensions mismatch (expected 512x768)`,
+      );
     }
   } else {
     errors.push(`${manifestFilename} missing 'spritesheets' metadata block`);
@@ -562,7 +611,9 @@ function verifyAll(options = {}) {
 
     const sourceCatDir = path.join(SOURCE_DIR, cat.id);
     if (!fs.existsSync(sourceCatDir)) {
-      errors.push(`Category source directory missing: assets/emojis/source/${cat.id}`);
+      errors.push(
+        `Category source directory missing: assets/emojis/source/${cat.id}`,
+      );
     }
 
     for (const emojiName of cat.emojis) {
@@ -581,17 +632,28 @@ function verifyAll(options = {}) {
         if (!pngHeader || !pngHeader.isPng) {
           errors.push(`Invalid PNG signature / corrupt IHDR: ${emojiName}.png`);
         } else {
-          if (pngHeader.width !== TARGET_CANVAS_DIMENSION || pngHeader.height !== TARGET_CANVAS_DIMENSION) {
-            errors.push(`Static PNG dimension mismatch for ${emojiName}.png: ${pngHeader.width}x${pngHeader.height} (expected 128x128)`);
+          if (
+            pngHeader.width !== TARGET_CANVAS_DIMENSION ||
+            pngHeader.height !== TARGET_CANVAS_DIMENSION
+          ) {
+            errors.push(
+              `Static PNG dimension mismatch for ${emojiName}.png: ${pngHeader.width}x${pngHeader.height} (expected 128x128)`,
+            );
           }
           if (!pngHeader.hasAlpha) {
-            errors.push(`Static PNG missing 8-bit alpha transparency channel: ${emojiName}.png`);
+            errors.push(
+              `Static PNG missing 8-bit alpha transparency channel: ${emojiName}.png`,
+            );
           }
           if (pngHeader.bitDepth !== 8) {
-            errors.push(`Static PNG bit depth mismatch for ${emojiName}.png: ${pngHeader.bitDepth} (expected 8)`);
+            errors.push(
+              `Static PNG bit depth mismatch for ${emojiName}.png: ${pngHeader.bitDepth} (expected 8)`,
+            );
           }
           if (pngStat.size >= MAX_FILE_SIZE) {
-            errors.push(`Static PNG exceeds 256 KB: ${emojiName}.png (${(pngStat.size / 1024).toFixed(1)} KB)`);
+            errors.push(
+              `Static PNG exceeds 256 KB: ${emojiName}.png (${(pngStat.size / 1024).toFixed(1)} KB)`,
+            );
           }
           if (pngStat.size === 0) {
             errors.push(`Static PNG empty 0 bytes: ${emojiName}.png`);
@@ -621,28 +683,50 @@ function verifyAll(options = {}) {
         const gifHeader = parseGifHeader(gifBuf);
 
         if (!gifHeader) {
-          errors.push(`Invalid GIF signature / corrupt header: ${emojiName}.gif`);
+          errors.push(
+            `Invalid GIF signature / corrupt header: ${emojiName}.gif`,
+          );
         } else {
-          if (gifHeader.width !== TARGET_CANVAS_DIMENSION || gifHeader.height !== TARGET_CANVAS_DIMENSION) {
-            errors.push(`Animated GIF dimension mismatch for ${emojiName}.gif: ${gifHeader.width}x${gifHeader.height} (expected 128x128)`);
+          if (
+            gifHeader.width !== TARGET_CANVAS_DIMENSION ||
+            gifHeader.height !== TARGET_CANVAS_DIMENSION
+          ) {
+            errors.push(
+              `Animated GIF dimension mismatch for ${emojiName}.gif: ${gifHeader.width}x${gifHeader.height} (expected 128x128)`,
+            );
           }
           if (!gifHeader.hasTransparency) {
-            errors.push(`Animated GIF missing GCE transparency flag: ${emojiName}.gif`);
+            errors.push(
+              `Animated GIF missing GCE transparency flag: ${emojiName}.gif`,
+            );
           }
           if (!gifHeader.isLooping) {
-            errors.push(`Animated GIF missing NETSCAPE2.0 infinite loop extension: ${emojiName}.gif`);
+            errors.push(
+              `Animated GIF missing NETSCAPE2.0 infinite loop extension: ${emojiName}.gif`,
+            );
           }
           if (gifHeader.frameCount !== TARGET_ANIMATION_FRAMES) {
-            errors.push(`Animated GIF frame count mismatch for ${emojiName}.gif: ${gifHeader.frameCount} frames (expected 12 frames)`);
+            errors.push(
+              `Animated GIF frame count mismatch for ${emojiName}.gif: ${gifHeader.frameCount} frames (expected 12 frames)`,
+            );
           }
-          if (gifHeader.fps < TARGET_MIN_FPS || gifHeader.fps > TARGET_MAX_FPS) {
-            errors.push(`Animated GIF frame rate out of bounds for ${emojiName}.gif: ${gifHeader.fps.toFixed(1)} fps (expected 12-15 fps)`);
+          if (
+            gifHeader.fps < TARGET_MIN_FPS ||
+            gifHeader.fps > TARGET_MAX_FPS
+          ) {
+            errors.push(
+              `Animated GIF frame rate out of bounds for ${emojiName}.gif: ${gifHeader.fps.toFixed(1)} fps (expected 12-15 fps)`,
+            );
           }
           if (!gifHeader.hasAnimationEntropy || gifHeader.uniqueFrames <= 1) {
-            errors.push(`Animated GIF static frame facade detected for ${emojiName}.gif: ${gifHeader.uniqueFrames}/${gifHeader.frameCount} unique frames (zero delta entropy)`);
+            errors.push(
+              `Animated GIF static frame facade detected for ${emojiName}.gif: ${gifHeader.uniqueFrames}/${gifHeader.frameCount} unique frames (zero delta entropy)`,
+            );
           }
           if (gifStat.size >= MAX_FILE_SIZE) {
-            errors.push(`Animated GIF exceeds 256 KB: ${emojiName}.gif (${(gifStat.size / 1024).toFixed(1)} KB)`);
+            errors.push(
+              `Animated GIF exceeds 256 KB: ${emojiName}.gif (${(gifStat.size / 1024).toFixed(1)} KB)`,
+            );
           }
           if (gifStat.size === 0) {
             errors.push(`Animated GIF empty 0 bytes: ${emojiName}.gif`);
@@ -670,10 +754,16 @@ function verifyAll(options = {}) {
       // C. Master SVG Verification
       const svgPath = path.join(sourceCatDir, `${emojiName}.svg`);
       const fallbackSvgPath = path.join(SOURCE_DIR, `${emojiName}.svg`);
-      const activeSvgPath = fs.existsSync(svgPath) ? svgPath : fs.existsSync(fallbackSvgPath) ? fallbackSvgPath : null;
+      const activeSvgPath = fs.existsSync(svgPath)
+        ? svgPath
+        : fs.existsSync(fallbackSvgPath)
+          ? fallbackSvgPath
+          : null;
 
       if (!activeSvgPath) {
-        errors.push(`Missing master SVG: ${emojiName}.svg in assets/emojis/source/${cat.id}/`);
+        errors.push(
+          `Missing master SVG: ${emojiName}.svg in assets/emojis/source/${cat.id}/`,
+        );
         catStats.errors.push(`Missing master SVG: ${emojiName}.svg`);
       } else {
         const svgText = fs.readFileSync(activeSvgPath, "utf8");
@@ -698,28 +788,44 @@ function verifyAll(options = {}) {
   const sheet64Path = path.join(SPRITESHEETS_DIR, "emoji_sheet_64.png");
 
   if (!fs.existsSync(sheet32Path)) {
-    errors.push("Missing 32px spritesheet: assets/emojis/spritesheets/emoji_sheet_32.png");
+    errors.push(
+      "Missing 32px spritesheet: assets/emojis/spritesheets/emoji_sheet_32.png",
+    );
   } else {
     const s32Buf = fs.readFileSync(sheet32Path);
     const s32Header = parsePngHeader(s32Buf);
     if (!s32Header || !s32Header.isPng) {
       errors.push("Invalid PNG signature for emoji_sheet_32.png");
-    } else if (s32Header.width !== 512 || s32Header.height !== 192 || !s32Header.hasAlpha) {
-      errors.push(`Invalid 32px spritesheet format: ${s32Header.width}x${s32Header.height}, alpha=${s32Header.hasAlpha} (expected 512x192 with alpha)`);
+    } else if (
+      s32Header.width !== 512 ||
+      s32Header.height !== 192 ||
+      !s32Header.hasAlpha
+    ) {
+      errors.push(
+        `Invalid 32px spritesheet format: ${s32Header.width}x${s32Header.height}, alpha=${s32Header.hasAlpha} (expected 512x192 with alpha)`,
+      );
     } else {
       stats.spritesheetsValid++;
     }
   }
 
   if (!fs.existsSync(sheet64Path)) {
-    errors.push("Missing 64px spritesheet: assets/emojis/spritesheets/emoji_sheet_64.png");
+    errors.push(
+      "Missing 64px spritesheet: assets/emojis/spritesheets/emoji_sheet_64.png",
+    );
   } else {
     const s64Buf = fs.readFileSync(sheet64Path);
     const s64Header = parsePngHeader(s64Buf);
     if (!s64Header || !s64Header.isPng) {
       errors.push("Invalid PNG signature for emoji_sheet_64.png");
-    } else if (s64Header.width !== 512 || s64Header.height !== 768 || !s64Header.hasAlpha) {
-      errors.push(`Invalid 64px spritesheet format: ${s64Header.width}x${s64Header.height}, alpha=${s64Header.hasAlpha} (expected 512x768 with alpha)`);
+    } else if (
+      s64Header.width !== 512 ||
+      s64Header.height !== 768 ||
+      !s64Header.hasAlpha
+    ) {
+      errors.push(
+        `Invalid 64px spritesheet format: ${s64Header.width}x${s64Header.height}, alpha=${s64Header.hasAlpha} (expected 512x768 with alpha)`,
+      );
     } else {
       stats.spritesheetsValid++;
     }
@@ -767,15 +873,29 @@ function verifyAll(options = {}) {
 function printReport(result) {
   const { success, errors, warnings, stats } = result;
 
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
-  console.log(`${COLORS.bold}${COLORS.magenta}       NAURA HOSHINO V2 -- CUSTOM EMOJIS AUTOMATED VERIFIER (R3)${COLORS.reset}`);
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
-  console.log(`Target Assets Directory : ${path.relative(ROOT_DIR, ASSETS_ROOT)}`);
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.bold}${COLORS.magenta}       NAURA HOSHINO V2 -- CUSTOM EMOJIS AUTOMATED VERIFIER (R3)${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
+  console.log(
+    `Target Assets Directory : ${path.relative(ROOT_DIR, ASSETS_ROOT)}`,
+  );
   console.log(`Standards Reference     : docs/NAURA_EMOJI_DESIGN_SYSTEM.md`);
-  console.log(`Requirement Scope       : R3 Automated Verification Script (All 90 Assets)`);
-  console.log(`${COLORS.cyan}--------------------------------------------------------------------------------${COLORS.reset}\n`);
+  console.log(
+    `Requirement Scope       : R3 Automated Verification Script (All 90 Assets)`,
+  );
+  console.log(
+    `${COLORS.cyan}--------------------------------------------------------------------------------${COLORS.reset}\n`,
+  );
 
-  console.log(`${COLORS.bold}[1/4] KELENGKAPAN ASET PER KATEGORI (90 EMOJIS)${COLORS.reset}`);
+  console.log(
+    `${COLORS.bold}[1/4] KELENGKAPAN ASET PER KATEGORI (90 EMOJIS)${COLORS.reset}`,
+  );
   for (const cat of Object.values(EMOJI_CATEGORIES)) {
     const cStat = stats.categories[cat.id];
     const isCatComplete =
@@ -784,13 +904,17 @@ function printReport(result) {
       cStat.animatedCount === cat.count &&
       cStat.sourceCount === cat.count;
 
-    const icon = isCatComplete ? `${COLORS.green}✔ PASS${COLORS.reset}` : `${COLORS.red}✖ FAIL${COLORS.reset}`;
+    const icon = isCatComplete
+      ? `${COLORS.green}✔ PASS${COLORS.reset}`
+      : `${COLORS.red}✖ FAIL${COLORS.reset}`;
     console.log(
       `  ${icon} ${cat.name.padEnd(26)} : SVG ${cStat?.sourceCount || 0}/${cat.count} | PNG ${cStat?.staticCount || 0}/${cat.count} | GIF ${cStat?.animatedCount || 0}/${cat.count}`,
     );
   }
 
-  console.log(`\n${COLORS.bold}[2/4] SPESIFIKASI BINARY HEADER & TRANSPARANSI${COLORS.reset}`);
+  console.log(
+    `\n${COLORS.bold}[2/4] SPESIFIKASI BINARY HEADER & TRANSPARANSI${COLORS.reset}`,
+  );
   const pngOk = stats.staticPngValid === 90;
   const gifOk = stats.animatedGifValid === 90;
   console.log(
@@ -800,7 +924,9 @@ function printReport(result) {
     `  ${gifOk ? `${COLORS.green}✔ PASS${COLORS.reset}` : `${COLORS.red}✖ FAIL${COLORS.reset}`} Animated GIFs : ${stats.animatedGifValid}/90 conform 128x128 px, 12 frames, 12-15 fps, loop, non-zero entropy, <256 KB`,
   );
 
-  console.log(`\n${COLORS.bold}[3/4] SPRITESHEETS & JSON MANIFEST${COLORS.reset}`);
+  console.log(
+    `\n${COLORS.bold}[3/4] SPRITESHEETS & JSON MANIFEST${COLORS.reset}`,
+  );
   const sheetsOk = stats.spritesheetsValid === 2;
   const manifestsOk = stats.manifestsValid === 2;
   console.log(
@@ -810,7 +936,9 @@ function printReport(result) {
     `  ${manifestsOk ? `${COLORS.green}✔ PASS${COLORS.reset}` : `${COLORS.red}✖ FAIL${COLORS.reset}`} JSON Manifest : ${stats.manifestsValid}/2 valid (emoji_manifest.json & manifest.json mapped 90)`,
   );
 
-  console.log(`\n${COLORS.bold}[4/4] BRAND PALETTE & FILTER WARNA NEON${COLORS.reset}`);
+  console.log(
+    `\n${COLORS.bold}[4/4] BRAND PALETTE & FILTER WARNA NEON${COLORS.reset}`,
+  );
   const svgOk = stats.sourceSvgValid === 90;
   console.log(
     `  ${svgOk ? `${COLORS.green}✔ PASS${COLORS.reset}` : `${COLORS.red}✖ FAIL${COLORS.reset}`} Master SVGs   : ${stats.sourceSvgValid}/90 comply with Brand Palette (Pink, Cyan, Purple, Green)`,
@@ -824,7 +952,9 @@ function printReport(result) {
   }
 
   if (errors.length > 0) {
-    console.log(`\n${COLORS.red}[ERRORS DETECTED] (${errors.length} issue${errors.length > 1 ? "s" : ""}):${COLORS.reset}`);
+    console.log(
+      `\n${COLORS.red}[ERRORS DETECTED] (${errors.length} issue${errors.length > 1 ? "s" : ""}):${COLORS.reset}`,
+    );
     for (let i = 0; i < Math.min(errors.length, 20); i++) {
       console.log(`  ✖ ${errors[i]}`);
     }
@@ -833,15 +963,31 @@ function printReport(result) {
     }
   }
 
-  console.log(`\n${COLORS.cyan}================================================================================${COLORS.reset}`);
-  console.log(`${COLORS.bold}                      VERIFICATION AUDIT SUMMARY${COLORS.reset}`);
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}`);
-  console.log(`Total Assets Checked   : 90 Static PNG + 90 Animated GIF + 90 Master SVG (270 total)`);
+  console.log(
+    `\n${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.bold}                      VERIFICATION AUDIT SUMMARY${COLORS.reset}`,
+  );
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}`,
+  );
+  console.log(
+    `Total Assets Checked   : 90 Static PNG + 90 Animated GIF + 90 Master SVG (270 total)`,
+  );
   console.log(`Spritesheets Checked   : 2 (32px & 64px)`);
-  console.log(`Manifests Checked      : 2 (emoji_manifest.json & manifest.json)`);
-  console.log(`Validation Errors      : ${errors.length === 0 ? `${COLORS.green}0 Errors${COLORS.reset}` : `${COLORS.red}${errors.length} Errors${COLORS.reset}`}`);
-  console.log(`Verification Status    : ${success ? `${COLORS.green}${COLORS.bold}ALL 90 ASSETS PASSED (100% SPEC CONFORMANT)${COLORS.reset}` : `${COLORS.red}${COLORS.bold}VERIFICATION FAILED${COLORS.reset}`}`);
-  console.log(`${COLORS.cyan}================================================================================${COLORS.reset}\n`);
+  console.log(
+    `Manifests Checked      : 2 (emoji_manifest.json & manifest.json)`,
+  );
+  console.log(
+    `Validation Errors      : ${errors.length === 0 ? `${COLORS.green}0 Errors${COLORS.reset}` : `${COLORS.red}${errors.length} Errors${COLORS.reset}`}`,
+  );
+  console.log(
+    `Verification Status    : ${success ? `${COLORS.green}${COLORS.bold}ALL 90 ASSETS PASSED (100% SPEC CONFORMANT)${COLORS.reset}` : `${COLORS.red}${COLORS.bold}VERIFICATION FAILED${COLORS.reset}`}`,
+  );
+  console.log(
+    `${COLORS.cyan}================================================================================${COLORS.reset}\n`,
+  );
 }
 
 function parseCliArgs() {
@@ -879,7 +1025,9 @@ function main() {
     console.log(JSON.stringify(jsonOutput, null, 2));
   } else {
     printReport(result);
-    console.log(`${COLORS.dim}Executed in ${durationMs}ms | Exit code: ${result.success ? 0 : 1}${COLORS.reset}\n`);
+    console.log(
+      `${COLORS.dim}Executed in ${durationMs}ms | Exit code: ${result.success ? 0 : 1}${COLORS.reset}\n`,
+    );
   }
 
   process.exit(result.success ? 0 : 1);

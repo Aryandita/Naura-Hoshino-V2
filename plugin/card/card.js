@@ -34,7 +34,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("ranked")
-        .setDescription("🏆 Lihat papan peringkat divisi TCG Ranked Ladder global"),
+        .setDescription(
+          "🏆 Lihat papan peringkat divisi TCG Ranked Ladder global",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -63,7 +65,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("deck")
-        .setDescription("Kelola susunan deck pertarungan TCG Anda (hingga 5 kartu)")
+        .setDescription(
+          "Kelola susunan deck pertarungan TCG Anda (hingga 5 kartu)",
+        )
         .addStringOption((opt) =>
           opt
             .setName("card1")
@@ -310,7 +314,11 @@ module.exports = {
       const zsetKey = "leaderboard:zset:card_elo";
       if (redisManager && redisManager.isReady) {
         try {
-          const cachedScores = await redisManager.zRevRangeWithScores(zsetKey, 0, 9);
+          const cachedScores = await redisManager.zRevRangeWithScores(
+            zsetKey,
+            0,
+            9,
+          );
           if (cachedScores && cachedScores.length > 0) {
             const userIds = cachedScores.map((entry) => entry.value);
             const userDecks = await UserCardDeck.findAll({
@@ -368,7 +376,8 @@ module.exports = {
         const deck = topDecks[i];
         const elo = deck.eloRating || 1000;
         const tier = CardBattleV2Engine.getRankTier(elo);
-        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `\`#${i + 1}\``;
+        const medal =
+          i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `\`#${i + 1}\``;
         const winLoss =
           typeof deck.wins === "number" && typeof deck.losses === "number"
             ? ` | ${ui.getEmoji("arcade_duel")} ${deck.wins}W - ${deck.losses}L`
@@ -629,16 +638,19 @@ module.exports = {
       const actionRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`card_battle_atk_${sessionId}`)
-          .setLabel("Attack").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
+          .setLabel("Attack")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`card_battle_skill_${sessionId}`)
-          .setLabel(`Skill (${p1Card.skill.name})`).setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")))
+          .setLabel(`Skill (${p1Card.skill.name})`)
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")))
           .setStyle(ButtonStyle.Success)
           .setDisabled(p1Card.energy < p1Card.skill.energyCost),
         new ButtonBuilder()
           .setCustomId(`card_battle_def_${sessionId}`)
-          .setLabel("Guard").setEmoji(ui.parseEmoji(ui.getEmoji("mod_shield")))
+          .setLabel("Guard")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("mod_shield")))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`card_battle_burst_${sessionId}`)
@@ -647,7 +659,8 @@ module.exports = {
           .setDisabled(p1Card.energy < 5),
         new ButtonBuilder()
           .setCustomId(`card_battle_forfeit_${sessionId}`)
-          .setLabel("Forfeit").setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
+          .setLabel("Forfeit")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
           .setStyle(ButtonStyle.Danger),
       );
 
@@ -804,16 +817,19 @@ module.exports = {
       const actionRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`card_battle_atk_${sessionId}`)
-          .setLabel("Attack").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
+          .setLabel("Attack")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`card_battle_skill_${sessionId}`)
-          .setLabel(`Skill (${p1Card.skill.name})`).setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")))
+          .setLabel(`Skill (${p1Card.skill.name})`)
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ai_sparkle")))
           .setStyle(ButtonStyle.Success)
           .setDisabled(p1Card.energy < p1Card.skill.energyCost),
         new ButtonBuilder()
           .setCustomId(`card_battle_def_${sessionId}`)
-          .setLabel("Guard").setEmoji(ui.parseEmoji(ui.getEmoji("mod_shield")))
+          .setLabel("Guard")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("mod_shield")))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`card_battle_burst_${sessionId}`)
@@ -822,7 +838,8 @@ module.exports = {
           .setDisabled(p1Card.energy < 5),
         new ButtonBuilder()
           .setCustomId(`card_battle_forfeit_${sessionId}`)
-          .setLabel("Forfeit").setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
+          .setLabel("Forfeit")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
           .setStyle(ButtonStyle.Danger),
       );
 
@@ -1071,11 +1088,13 @@ module.exports = {
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`card_trade_accept_${tradeId}`)
-          .setLabel("Terima Barter").setEmoji(ui.parseEmoji(ui.getEmoji("eco_trade")))
+          .setLabel("Terima Barter")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("eco_trade")))
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`card_trade_decline_${tradeId}`)
-          .setLabel("Tolak").setEmoji(ui.parseEmoji(ui.getEmoji("ui_cross")))
+          .setLabel("Tolak")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cross")))
           .setStyle(ButtonStyle.Secondary),
       );
 
@@ -1132,7 +1151,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "awakened_card.png",
       });
@@ -1178,7 +1200,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "inscribed_card.png",
       });
@@ -1226,7 +1251,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "awakened_card.png",
       });
@@ -1272,7 +1300,10 @@ module.exports = {
         });
       }
 
-      const imgBuffer = await canvasWorkerPool.execute("renderCard", result.card);
+      const imgBuffer = await canvasWorkerPool.execute(
+        "renderCard",
+        result.card,
+      );
       const attachment = new AttachmentBuilder(imgBuffer, {
         name: "framed_card.png",
       });

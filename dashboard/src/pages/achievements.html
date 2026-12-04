@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trophy Room & 34 Achievements | Naura OS</title>
-    <meta name="description" content="Koleksi 34 medali kehormatan, lencana langka, dan gelar prestisius petualang Naura Wilds." />
+    <meta
+      name="description"
+      content="Koleksi 34 medali kehormatan, lencana langka, dan gelar prestisius petualang Naura Wilds."
+    />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +38,10 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 16px;
-        box-shadow: var(--glass-specular, inset 0 1px 0 0 rgba(255, 255, 255, 0.08));
+        box-shadow: var(
+          --glass-specular,
+          inset 0 1px 0 0 rgba(255, 255, 255, 0.08)
+        );
       }
       .progress-bar-bg {
         width: 100%;
@@ -47,7 +53,11 @@
       }
       .progress-bar-fill {
         height: 100%;
-        background: linear-gradient(90deg, var(--ui-primary, #e8368f), var(--accent-cyan, #8b5cf6));
+        background: linear-gradient(
+          90deg,
+          var(--ui-primary, #e8368f),
+          var(--accent-cyan, #8b5cf6)
+        );
         border-radius: 9999px;
         transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       }
@@ -124,7 +134,11 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
-        transition: transform var(--t-base, 200ms) var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--t-base, 200ms ease), box-shadow var(--t-base, 200ms ease);
+        transition:
+          transform var(--t-base, 200ms)
+            var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)),
+          border-color var(--t-base, 200ms ease),
+          box-shadow var(--t-base, 200ms ease);
         box-shadow: var(--glass-specular);
       }
       .trophy-card:hover {
@@ -175,9 +189,15 @@
         color: #047857;
         border: 1px solid rgba(16, 185, 129, 0.35);
       }
-      [data-theme="dark"] .rarity-mythic { color: #fca5a5; }
-      [data-theme="dark"] .rarity-rare { color: #d8b4fe; }
-      [data-theme="dark"] .rarity-common { color: #6ee7b7; }
+      [data-theme="dark"] .rarity-mythic {
+        color: #fca5a5;
+      }
+      [data-theme="dark"] .rarity-rare {
+        color: #d8b4fe;
+      }
+      [data-theme="dark"] .rarity-common {
+        color: #6ee7b7;
+      }
       .trophy-title {
         margin: 0;
         font-size: 15px;
@@ -221,7 +241,9 @@
         align-items: center;
         gap: 4px;
       }
-      [data-theme="dark"] .trophy-reward { color: #fbbf24; }
+      [data-theme="dark"] .trophy-reward {
+        color: #fbbf24;
+      }
     </style>
   </head>
   <body>
@@ -230,23 +252,62 @@
 
     <main class="trophy-container" id="mainContent">
       <section class="trophy-hero">
-        <div style="flex:1 1 280px; min-width:0;">
-          <h1 style="margin:0 0 6px; font-size:26px; font-family:var(--font-heading); display:flex; align-items:center; gap:10px;">
-            <i class="fa-solid fa-trophy" style="color:#f59e0b;"></i> Ruang Trofi & 34 Pencapaian Langka
+        <div style="flex: 1 1 280px; min-width: 0">
+          <h1
+            style="
+              margin: 0 0 6px;
+              font-size: 26px;
+              font-family: var(--font-heading);
+              display: flex;
+              align-items: center;
+              gap: 10px;
+            "
+          >
+            <i class="fa-solid fa-trophy" style="color: #f59e0b"></i> Ruang
+            Trofi & 34 Pencapaian Langka
           </h1>
-          <p style="margin:0; color:var(--text-secondary); font-size:14px;">Koleksi lengkap medali kehormatan, lencana langka, dan gelar prestisius petualang Naura Wilds.</p>
-          <div style="margin-top:14px;">
-            <div style="display:flex; flex-wrap:wrap; gap:var(--space-1); justify-content:space-between; font-size:12px; color:var(--text-muted); font-family:var(--font-mono);">
+          <p style="margin: 0; color: var(--text-secondary); font-size: 14px">
+            Koleksi lengkap medali kehormatan, lencana langka, dan gelar
+            prestisius petualang Naura Wilds.
+          </p>
+          <div style="margin-top: 14px">
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: var(--space-1);
+                justify-content: space-between;
+                font-size: 12px;
+                color: var(--text-muted);
+                font-family: var(--font-mono);
+              "
+            >
               <span>PROGRES PENCAPAIAN</span>
-              <span style="color:#F59E0B;" id="progressRatioText">0 / 34 TERBUKA (0%)</span>
+              <span style="color: #f59e0b" id="progressRatioText"
+                >0 / 34 TERBUKA (0%)</span
+              >
             </div>
             <div class="progress-bar-bg">
-              <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+              <div
+                class="progress-bar-fill"
+                id="progressBarFill"
+                style="width: 0%"
+              ></div>
             </div>
           </div>
         </div>
         <div>
-          <a href="/profile" class="btn btn-primary btn-sm" style="min-height:44px; padding:0 18px; display:inline-flex; align-items:center; gap:8px;">
+          <a
+            href="/profile"
+            class="btn btn-primary btn-sm"
+            style="
+              min-height: 44px;
+              padding: 0 18px;
+              display: inline-flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
             <i class="fa-solid fa-id-card"></i> Lihat di Profil Lengkap
           </a>
         </div>
@@ -254,59 +315,92 @@
 
       <section class="trophy-filter-bar">
         <div class="trophy-pill-group">
-          <button type="button" class="filter-pill active" data-filter="all">Semua (34)</button>
-          <button type="button" class="filter-pill" data-filter="unlocked">Terbuka</button>
-          <button type="button" class="filter-pill" data-filter="locked">Terkunci</button>
-          <button type="button" class="filter-pill" data-filter="mythic">Mitos</button>
-          <button type="button" class="filter-pill" data-filter="rare">Langka</button>
+          <button type="button" class="filter-pill active" data-filter="all">
+            Semua (34)
+          </button>
+          <button type="button" class="filter-pill" data-filter="unlocked">
+            Terbuka
+          </button>
+          <button type="button" class="filter-pill" data-filter="locked">
+            Terkunci
+          </button>
+          <button type="button" class="filter-pill" data-filter="mythic">
+            Mitos
+          </button>
+          <button type="button" class="filter-pill" data-filter="rare">
+            Langka
+          </button>
         </div>
 
         <div class="trophy-search">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="achSearchInput" placeholder="Cari pencapaian..." />
+          <input
+            type="text"
+            id="achSearchInput"
+            placeholder="Cari pencapaian..."
+          />
         </div>
       </section>
 
       <section class="trophy-grid" id="trophyGrid">
-        <div style="grid-column:1/-1; text-align:center; padding:40px 20px; color:var(--text-muted);">
-          <i class="fa-solid fa-spinner fa-spin" style="font-size:24px; color:var(--primary); margin-bottom:10px;"></i>
+        <div
+          style="
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+          "
+        >
+          <i
+            class="fa-solid fa-spinner fa-spin"
+            style="font-size: 24px; color: var(--primary); margin-bottom: 10px"
+          ></i>
           <div>Menyinkronkan 34 trofi pencapaian dari database...</div>
         </div>
       </section>
     </main>
 
-      <script>
-      (function() {
-        'use strict';
+    <script>
+      (function () {
+        "use strict";
         let allAchievements = [];
-        let activeFilter = 'all';
-        let searchQuery = '';
+        let activeFilter = "all";
+        let searchQuery = "";
 
         function escapeHtml(str) {
-          if (str === null || str === undefined) return '';
+          if (str === null || str === undefined) return "";
           return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
         }
 
         async function fetchAchievements() {
           try {
-            const res = await fetch('/api/achievements');
+            const res = await fetch("/api/achievements");
             const data = await res.json();
-            if (!data.success) throw new Error(data.error || 'Gagal memuat data');
+            if (!data.success)
+              throw new Error(data.error || "Gagal memuat data");
 
             allAchievements = data.achievements || [];
-            const ratioText = data.unlockedCount + ' / ' + data.total + ' TERBUKA (' + data.percentage + '%)';
-            document.getElementById('progressRatioText').textContent = ratioText;
-            document.getElementById('progressBarFill').style.width = data.percentage + '%';
+            const ratioText =
+              data.unlockedCount +
+              " / " +
+              data.total +
+              " TERBUKA (" +
+              data.percentage +
+              "%)";
+            document.getElementById("progressRatioText").textContent =
+              ratioText;
+            document.getElementById("progressBarFill").style.width =
+              data.percentage + "%";
 
             renderGrid();
           } catch (e) {
-            console.error('Error fetching achievements:', e);
-            document.getElementById('trophyGrid').innerHTML = `
+            console.error("Error fetching achievements:", e);
+            document.getElementById("trophyGrid").innerHTML = `
               <div style="grid-column:1/-1; text-align:center; padding:36px; color:var(--color-danger, #ef4444);">
                 <i class="fa-solid fa-triangle-exclamation" style="font-size:24px; margin-bottom:8px;"></i>
                 <div>Gagal memuat katalog pencapaian. Silakan muat ulang halaman.</div>
@@ -316,29 +410,42 @@
         }
 
         function formatEmoji(raw) {
-          if (!raw) return '<i class="fa-solid fa-trophy" aria-hidden="true"></i>';
+          if (!raw)
+            return '<i class="fa-solid fa-trophy" aria-hidden="true"></i>';
           const match = String(raw).match(/<a?:([a-zA-Z0-9_]+):(\d+)>/);
           if (match) {
-            const isAnimated = String(raw).startsWith('<a:');
-            const ext = isAnimated ? 'gif' : 'webp';
-            return '<img class="trophy-emoji-img" src="https://cdn.discordapp.com/emojis/' + encodeURIComponent(match[2]) + '.' + ext + '?size=64&quality=lossless" alt="' + escapeHtml(match[1]) + '" style="width:26px;height:26px;object-fit:contain;vertical-align:middle;" />';
+            const isAnimated = String(raw).startsWith("<a:");
+            const ext = isAnimated ? "gif" : "webp";
+            return (
+              '<img class="trophy-emoji-img" src="https://cdn.discordapp.com/emojis/' +
+              encodeURIComponent(match[2]) +
+              "." +
+              ext +
+              '?size=64&quality=lossless" alt="' +
+              escapeHtml(match[1]) +
+              '" style="width:26px;height:26px;object-fit:contain;vertical-align:middle;" />'
+            );
           }
           return escapeHtml(raw);
         }
 
         function renderGrid() {
-          const container = document.getElementById('trophyGrid');
+          const container = document.getElementById("trophyGrid");
           if (!container) return;
 
           const filtered = allAchievements.filter((ach) => {
-            if (activeFilter === 'unlocked' && !ach.unlocked) return false;
-            if (activeFilter === 'locked' && ach.unlocked) return false;
-            if (activeFilter === 'mythic' && ach.rarity !== 'Mythic') return false;
-            if (activeFilter === 'rare' && ach.rarity !== 'Rare') return false;
+            if (activeFilter === "unlocked" && !ach.unlocked) return false;
+            if (activeFilter === "locked" && ach.unlocked) return false;
+            if (activeFilter === "mythic" && ach.rarity !== "Mythic")
+              return false;
+            if (activeFilter === "rare" && ach.rarity !== "Rare") return false;
 
             if (searchQuery) {
               const q = searchQuery.toLowerCase();
-              return (ach.title || '').toLowerCase().includes(q) || (ach.description || '').toLowerCase().includes(q);
+              return (
+                (ach.title || "").toLowerCase().includes(q) ||
+                (ach.description || "").toLowerCase().includes(q)
+              );
             }
             return true;
           });
@@ -353,22 +460,39 @@
             return;
           }
 
-          container.innerHTML = filtered.map((ach) => {
-            const isLocked = !ach.unlocked;
-            const rarityKey = String(ach.rarity || 'common').toLowerCase();
-            const rarityClass = rarityKey === 'mythic' ? 'rarity-mythic' : (rarityKey === 'rare' ? 'rarity-rare' : 'rarity-common');
-            const rarityLabel = ach.rarity === 'Mythic' ? 'Mitos' : (ach.rarity === 'Rare' ? 'Langka' : 'Umum');
-            const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(String(ach.color || '')) ? ach.color : '#e8368f';
+          container.innerHTML = filtered
+            .map((ach) => {
+              const isLocked = !ach.unlocked;
+              const rarityKey = String(ach.rarity || "common").toLowerCase();
+              const rarityClass =
+                rarityKey === "mythic"
+                  ? "rarity-mythic"
+                  : rarityKey === "rare"
+                    ? "rarity-rare"
+                    : "rarity-common";
+              const rarityLabel =
+                ach.rarity === "Mythic"
+                  ? "Mitos"
+                  : ach.rarity === "Rare"
+                    ? "Langka"
+                    : "Umum";
+              const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(
+                String(ach.color || ""),
+              )
+                ? ach.color
+                : "#e8368f";
 
-            let rewardHtml = '';
-            if (ach.rarity === 'Mythic') {
-              rewardHtml = '<span class="trophy-reward"><i class="fa-solid fa-ticket" aria-hidden="true"></i> +3 Kupon</span>';
-            } else if (ach.rarity === 'Rare') {
-              rewardHtml = '<span class="trophy-reward"><i class="fa-solid fa-ticket" aria-hidden="true"></i> +1 Kupon</span>';
-            }
+              let rewardHtml = "";
+              if (ach.rarity === "Mythic") {
+                rewardHtml =
+                  '<span class="trophy-reward"><i class="fa-solid fa-ticket" aria-hidden="true"></i> +3 Kupon</span>';
+              } else if (ach.rarity === "Rare") {
+                rewardHtml =
+                  '<span class="trophy-reward"><i class="fa-solid fa-ticket" aria-hidden="true"></i> +1 Kupon</span>';
+              }
 
-            return `
-              <div class="trophy-card ${isLocked ? 'locked' : ''}">
+              return `
+              <div class="trophy-card ${isLocked ? "locked" : ""}">
                 <div class="trophy-card-header">
                   <div class="trophy-icon" style="color:${safeColor};">
                     ${formatEmoji(ach.emoji)}
@@ -380,44 +504,54 @@
                   <p class="trophy-desc">${escapeHtml(ach.description)}</p>
                 </div>
                 <div class="trophy-card-footer">
-                  ${ach.unlocked
-                    ? '<span class="status-ok"><i class="fa-solid fa-check" aria-hidden="true"></i> TERBUKA</span>'
-                    : '<span class="status-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i> TERKUNCI</span>'
+                  ${
+                    ach.unlocked
+                      ? '<span class="status-ok"><i class="fa-solid fa-check" aria-hidden="true"></i> TERBUKA</span>'
+                      : '<span class="status-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i> TERKUNCI</span>'
                   }
                   ${rewardHtml}
                 </div>
               </div>
             `;
-          }).join('');
+            })
+            .join("");
 
-          container.querySelectorAll('img.trophy-emoji-img').forEach((img) => {
-            img.addEventListener('error', () => {
-              const fallback = document.createElement('span');
-              fallback.textContent = '🏆';
-              img.replaceWith(fallback);
-            }, { once: true });
+          container.querySelectorAll("img.trophy-emoji-img").forEach((img) => {
+            img.addEventListener(
+              "error",
+              () => {
+                const fallback = document.createElement("span");
+                fallback.textContent = "🏆";
+                img.replaceWith(fallback);
+              },
+              { once: true },
+            );
           });
         }
 
         // Filter buttons
-        document.querySelectorAll('.filter-pill').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            document.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            activeFilter = btn.dataset.filter || 'all';
+        document.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".filter-pill")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeFilter = btn.dataset.filter || "all";
             renderGrid();
           });
         });
 
         // Search input
-        document.getElementById('achSearchInput')?.addEventListener('input', (e) => {
-          searchQuery = e.target.value.trim();
-          renderGrid();
-        });
+        document
+          .getElementById("achSearchInput")
+          ?.addEventListener("input", (e) => {
+            searchQuery = e.target.value.trim();
+            renderGrid();
+          });
 
         fetchAchievements();
       })();
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

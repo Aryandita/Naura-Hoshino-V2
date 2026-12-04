@@ -158,7 +158,13 @@ async function buildBattleView({
 }
 
 // Kartu penutup (menang, kalah, kabur) dengan tombol aksi kontekstual combat.
-function buildClosingView({ expression, colorKey, title, description, buttonsRow }) {
+function buildClosingView({
+  expression,
+  colorKey,
+  title,
+  description,
+  buttonsRow,
+}) {
   const payload = buildContainerV2({
     accentColorHex: ui.getColor(colorKey),
     authorName: "Naura Battle Log",

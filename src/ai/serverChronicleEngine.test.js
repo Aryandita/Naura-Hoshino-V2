@@ -35,7 +35,9 @@ test("ServerChronicleEngine - mengangkat boss kill jika ada dan tidak ada pemena
 
 test("ServerChronicleEngine - menyajikan pergerakan komoditas pasar bullish", () => {
   const result = synthesizeChronicle({
-    marketItems: [{ name: "Cyber Ruby", trend: "bullish", priceChangePercent: 25 }],
+    marketItems: [
+      { name: "Cyber Ruby", trend: "bullish", priceChangePercent: 25 },
+    ],
   });
   assert.match(result.economySection, /Cyber Ruby/);
   assert.match(result.economySection, /\+25%/);
@@ -51,7 +53,12 @@ test("ServerChronicleEngine - mencantumkan klan teratas dalam kolom klan", () =>
 test("ServerChronicleEngine - recordMessageActivity menangani parameter kosong dengan aman", async () => {
   await assert.doesNotReject(async () => {
     await recordMessageActivity(null, null);
-    await recordMessageActivity("guild_123", "user_456", "tester", "Pesan halo dunia");
+    await recordMessageActivity(
+      "guild_123",
+      "user_456",
+      "tester",
+      "Pesan halo dunia",
+    );
   });
 });
 

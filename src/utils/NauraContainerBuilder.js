@@ -18,9 +18,7 @@ const {
   truncateText,
   enforceComponentBudget,
 } = require("./componentBudget");
-const {
-  replaceContainerUnicodeEmojis,
-} = require("./containerEmojiNormalizer");
+const { replaceContainerUnicodeEmojis } = require("./containerEmojiNormalizer");
 
 // Catatan pemotongan sengaja memakai teks tetap, bukan kunci bahasa.
 // Pesan ini hanya muncul saat pemanggil salah ukuran, dan menambah kunci baru
@@ -121,8 +119,10 @@ function resolveFooterCategoryColor(category, fallbackColorInt = 0xffc0cb) {
       : 0xffc0cb;
   if (!category || typeof category !== "string") return safeFallback;
   const key = category.trim().toLowerCase();
-  return Object.prototype.hasOwnProperty.call(FOOTER_CATEGORY_PILLAR_MAP, key) &&
-    typeof FOOTER_CATEGORY_PILLAR_MAP[key] === "number"
+  return Object.prototype.hasOwnProperty.call(
+    FOOTER_CATEGORY_PILLAR_MAP,
+    key,
+  ) && typeof FOOTER_CATEGORY_PILLAR_MAP[key] === "number"
     ? FOOTER_CATEGORY_PILLAR_MAP[key]
     : safeFallback;
 }

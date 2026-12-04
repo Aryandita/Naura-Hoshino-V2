@@ -3,7 +3,17 @@
 const { createCanvas, loadImage, runWithLimit } = require("./canvasRuntime");
 const { logger } = require("../managers/logger");
 
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -63,7 +73,17 @@ async function renderGithubCard(payload = {}) {
     ctx.fillRect(0, 0, W, H);
 
     // Frame Border
-    drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 16, null, "rgba(255, 255, 255, 0.08)", 1.5);
+    drawRoundedRect(
+      ctx,
+      12,
+      12,
+      W - 24,
+      H - 24,
+      16,
+      null,
+      "rgba(255, 255, 255, 0.08)",
+      1.5,
+    );
 
     // 2. Avatar Section (Kiri: 90 x 90)
     const avatarX = 40;
@@ -76,19 +96,38 @@ async function renderGithubCard(payload = {}) {
         const img = await loadImage(avatar_url);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+        ctx.arc(
+          avatarX + avatarSize / 2,
+          avatarY + avatarSize / 2,
+          avatarSize / 2,
+          0,
+          Math.PI * 2,
+        );
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(img, avatarX, avatarY, avatarSize, avatarSize);
         ctx.restore();
         avatarDrawn = true;
       } catch (err) {
-        logger.warn("[githubCanvas:renderGithubCard] Avatar load fallback: " + (err?.message || err));
+        logger.warn(
+          "[githubCanvas:renderGithubCard] Avatar load fallback: " +
+            (err?.message || err),
+        );
       }
     }
 
     if (!avatarDrawn) {
-      drawRoundedRect(ctx, avatarX, avatarY, avatarSize, avatarSize, 45, "#1f2937", "#58a6ff", 2);
+      drawRoundedRect(
+        ctx,
+        avatarX,
+        avatarY,
+        avatarSize,
+        avatarSize,
+        45,
+        "#1f2937",
+        "#58a6ff",
+        2,
+      );
       ctx.fillStyle = "#58a6ff";
       ctx.font = "bold 36px sans-serif";
       ctx.textAlign = "center";
@@ -99,7 +138,13 @@ async function renderGithubCard(payload = {}) {
     // Border Ring
     ctx.save();
     ctx.beginPath();
-    ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2 + 4, 0, Math.PI * 2);
+    ctx.arc(
+      avatarX + avatarSize / 2,
+      avatarY + avatarSize / 2,
+      avatarSize / 2 + 4,
+      0,
+      Math.PI * 2,
+    );
     ctx.strokeStyle = "rgba(88, 166, 255, 0.4)";
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -107,7 +152,17 @@ async function renderGithubCard(payload = {}) {
 
     // 3. User Identity (Tengah)
     const infoX = 155;
-    drawRoundedRect(ctx, infoX, 36, 120, 22, 6, "rgba(88, 166, 255, 0.15)", "#58a6ff", 1);
+    drawRoundedRect(
+      ctx,
+      infoX,
+      36,
+      120,
+      22,
+      6,
+      "rgba(88, 166, 255, 0.15)",
+      "#58a6ff",
+      1,
+    );
     ctx.fillStyle = "#58a6ff";
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.fillText("✦ GITHUB DEV", infoX + 12, 51);
@@ -136,7 +191,17 @@ async function renderGithubCard(payload = {}) {
     // 4. Stats Metrics Grid (Bawah)
     const statsY = 175;
     const statsW = W - 80;
-    drawRoundedRect(ctx, 40, statsY, statsW, 60, 10, "rgba(22, 27, 34, 0.8)", "rgba(48, 54, 61, 0.6)", 1);
+    drawRoundedRect(
+      ctx,
+      40,
+      statsY,
+      statsW,
+      60,
+      10,
+      "rgba(22, 27, 34, 0.8)",
+      "rgba(48, 54, 61, 0.6)",
+      1,
+    );
 
     const statColW = statsW / 3;
 
@@ -176,4 +241,3 @@ async function renderGithubCard(payload = {}) {
 module.exports = {
   renderGithubCard,
 };
-

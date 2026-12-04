@@ -52,9 +52,15 @@ module.exports = {
             .setDescription("Pilih banner gacha")
             .setRequired(true)
             .addChoices(
-              { name: "Silver Supply Drop (Pratama Dollar)", value: "standard" },
+              {
+                name: "Silver Supply Drop (Pratama Dollar)",
+                value: "standard",
+              },
               { name: "Gold Mystic Crate (Sukamaju Koin)", value: "gold" },
-              { name: "Diamond Mythic Crate (Voucher Beasiswa)", value: "premium" },
+              {
+                name: "Diamond Mythic Crate (Voucher Beasiswa)",
+                value: "premium",
+              },
             ),
         ),
     )
@@ -138,7 +144,11 @@ module.exports = {
       } else if (currencyType === "sukamajuCoins") {
         await cacheManager.debitUserSurvival(userId, "sukamajuCoins", cost);
       } else if (currencyType === "coupon") {
-        await cacheManager.debitUserSurvival(userId, "scholarshipVouchers", cost);
+        await cacheManager.debitUserSurvival(
+          userId,
+          "scholarshipVouchers",
+          cost,
+        );
       }
 
       // Fetch and Update Pity
@@ -242,7 +252,10 @@ module.exports = {
             ? JSON.parse(profile.inventory)
             : profile.inventory || {};
       } catch (e) {
-        logger.debug("[gacha:execute] Parsing data gagal, menggunakan fallback: " + (e?.message || e));
+        logger.debug(
+          "[gacha:execute] Parsing data gagal, menggunakan fallback: " +
+            (e?.message || e),
+        );
       }
 
       if (!inventory[itemId] || inventory[itemId] <= 0) {
@@ -256,11 +269,15 @@ module.exports = {
       }
 
       // Save to Profile
-      await cacheManager.mutateUserProfileJson(userId, "activeBanners", (draft) => {
-        const nextDraft = draft && typeof draft === "object" ? draft : {};
-        nextDraft.equippedBanner = targetItem.attributes?.banner_url || null;
-        return nextDraft;
-      });
+      await cacheManager.mutateUserProfileJson(
+        userId,
+        "activeBanners",
+        (draft) => {
+          const nextDraft = draft && typeof draft === "object" ? draft : {};
+          nextDraft.equippedBanner = targetItem.attributes?.banner_url || null;
+          return nextDraft;
+        },
+      );
 
       return interaction.reply({
         ...buildContainerV2({

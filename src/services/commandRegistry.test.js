@@ -176,16 +176,10 @@ test("CommandRegistry - buildRegistry parses real SlashCommandBuilder instances 
             ),
         ),
     )
-    .addSubcommand((sub) =>
-      sub
-        .setName("view")
-        .setDescription("Lihat album"),
-    );
+    .addSubcommand((sub) => sub.setName("view").setDescription("Lihat album"));
 
   const client = {
-    commands: new Map([
-      ["card", { data: cardCmd, category: "card" }],
-    ]),
+    commands: new Map([["card", { data: cardCmd, category: "card" }]]),
   };
 
   registry.buildRegistry(client);

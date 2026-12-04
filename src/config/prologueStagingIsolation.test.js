@@ -109,7 +109,8 @@ test("assertPrologueStagingSafety mengatur target loopback dengan ALLOW_LOCAL_PR
     () =>
       assertPrologueStagingSafety({
         PROLOGUE_STAGING_MODE: true,
-        DATABASE_URL: "postgresql://naura_story_test:pw@127.0.0.1:55439/postgres",
+        DATABASE_URL:
+          "postgresql://naura_story_test:pw@127.0.0.1:55439/postgres",
         GUILD_ID: "123456789012345678",
       }),
     /ALLOW_LOCAL_PROLOGUE_STAGING/,
@@ -141,9 +142,15 @@ test("isAllowedPrologueStagingInteraction membatasi interaksi hanya ke jalur pro
   const stagingEnv = { GUILD_ID: "1453217350257082370" };
 
   assert.equal(resolveStagingGuildId(stagingEnv).valid, true);
-  assert.equal(resolveStagingGuildId(stagingEnv).guildId, "1453217350257082370");
+  assert.equal(
+    resolveStagingGuildId(stagingEnv).guildId,
+    "1453217350257082370",
+  );
   assert.equal(resolveStagingGuildId({ GUILD_ID: "" }).valid, false);
-  assert.equal(resolveStagingGuildId({ GUILD_ID: "bukan-snowflake" }).valid, false);
+  assert.equal(
+    resolveStagingGuildId({ GUILD_ID: "bukan-snowflake" }).valid,
+    false,
+  );
 
   // 1. Slash /survival profile story di server Discord uji -> diizinkan
   assert.equal(
@@ -224,7 +231,10 @@ test("isAllowedPrologueStagingInteraction membatasi interaksi hanya ke jalur pro
       getSubcommand: () => "story",
     },
   };
-  assert.equal(isAllowedPrologueStagingInteraction(wrongGuildSlash, stagingEnv), false);
+  assert.equal(
+    isAllowedPrologueStagingInteraction(wrongGuildSlash, stagingEnv),
+    false,
+  );
   assert.equal(
     describePrologueStagingInteractionRejection(wrongGuildSlash, stagingEnv),
     "wrong_guild",
@@ -235,9 +245,15 @@ test("isAllowedPrologueStagingInteraction membatasi interaksi hanya ke jalur pro
     isMessageComponent: () => true,
     customId: "sol_deadbeef12345678_0",
   };
-  assert.equal(isAllowedPrologueStagingInteraction(wrongGuildComponent, stagingEnv), false);
   assert.equal(
-    describePrologueStagingInteractionRejection(wrongGuildComponent, stagingEnv),
+    isAllowedPrologueStagingInteraction(wrongGuildComponent, stagingEnv),
+    false,
+  );
+  assert.equal(
+    describePrologueStagingInteractionRejection(
+      wrongGuildComponent,
+      stagingEnv,
+    ),
     "wrong_guild",
   );
 
@@ -252,7 +268,10 @@ test("isAllowedPrologueStagingInteraction membatasi interaksi hanya ke jalur pro
         getSubcommand: () => "story",
       },
     };
-    assert.equal(isAllowedPrologueStagingInteraction(dmSlash, stagingEnv), false);
+    assert.equal(
+      isAllowedPrologueStagingInteraction(dmSlash, stagingEnv),
+      false,
+    );
     assert.equal(
       describePrologueStagingInteractionRejection(dmSlash, stagingEnv),
       "dm_not_allowed",
@@ -263,7 +282,10 @@ test("isAllowedPrologueStagingInteraction membatasi interaksi hanya ke jalur pro
       isMessageComponent: () => true,
       customId: "sol_deadbeef12345678_0",
     };
-    assert.equal(isAllowedPrologueStagingInteraction(dmComponent, stagingEnv), false);
+    assert.equal(
+      isAllowedPrologueStagingInteraction(dmComponent, stagingEnv),
+      false,
+    );
     assert.equal(
       describePrologueStagingInteractionRejection(dmComponent, stagingEnv),
       "dm_not_allowed",
@@ -278,7 +300,10 @@ test("isAllowedPrologueStagingInteraction membatasi interaksi hanya ke jalur pro
         getSubcommand: () => "story",
       },
     };
-    assert.equal(isAllowedPrologueStagingInteraction(dmAutocomplete, stagingEnv), false);
+    assert.equal(
+      isAllowedPrologueStagingInteraction(dmAutocomplete, stagingEnv),
+      false,
+    );
   }
 
   // 6. Konfigurasi GUILD_ID staging invalid -> fail-closed
@@ -406,7 +431,8 @@ test("assertPrologueStagingSafety menolak seluruh konfigurasi target campuran da
     () =>
       assertPrologueStagingSafety({
         PROLOGUE_STAGING_MODE: true,
-        DATABASE_URL: "postgresql://user:pw@synthetic.example.com:5432/postgres",
+        DATABASE_URL:
+          "postgresql://user:pw@synthetic.example.com:5432/postgres",
         DB_USER: `postgres.${ref}`,
         GUILD_ID: guildId,
       }),
@@ -571,7 +597,10 @@ test("executeRemoteStagingSmokeWithDb melaporkan lulus hanya setelah DROP TABLE 
     DATABASE_URL: `postgresql://postgres.${ref}:pw@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres`,
   };
 
-  function createFakeSequelize({ failDrop = false, leftoverTable = false } = {}) {
+  function createFakeSequelize({
+    failDrop = false,
+    leftoverTable = false,
+  } = {}) {
     let row = null;
     const events = [];
     return {
@@ -616,7 +645,9 @@ test("executeRemoteStagingSmokeWithDb melaporkan lulus hanya setelah DROP TABLE 
           return [[]];
         }
         if (sql.includes("to_regclass")) {
-          return [[{ reg: leftoverTable ? opts?.replacements?.qualifiedName : null }]];
+          return [
+            [{ reg: leftoverTable ? opts?.replacements?.qualifiedName : null }],
+          ];
         }
         return [[]];
       },
@@ -649,7 +680,9 @@ test("executeRemoteStagingSmokeWithDb melaporkan lulus hanya setelah DROP TABLE 
   const regIdx = okSeq.events.findIndex((e) => e.includes("to_regclass"));
   const closeIdx = okSeq.events.indexOf("close");
   const logIdx = okSeq.events.findIndex((e) => e.startsWith("LOG:"));
-  assert.ok(dropIdx > 0 && regIdx > dropIdx && closeIdx > regIdx && logIdx > closeIdx);
+  assert.ok(
+    dropIdx > 0 && regIdx > dropIdx && closeIdx > regIdx && logIdx > closeIdx,
+  );
 
   const dropFailLogs = [];
   const dropFailErrLogs = [];
@@ -714,14 +747,18 @@ test("isolasi layanan P1: presenceRotation, cacheManager write-behind, dan cronM
     assert.equal(musicAccessed, false);
 
     const queueBefore = cacheManager.writeQueue.size;
-    cacheManager._enqueue(cacheManager.writeQueue, "123456789", { set: { balance: 999 } });
+    cacheManager._enqueue(cacheManager.writeQueue, "123456789", {
+      set: { balance: 999 },
+    });
     assert.equal(cacheManager.writeQueue.size, queueBefore);
     assert.equal(cacheManager.flushTimer, null);
     await cacheManager.flushAll();
     assert.equal(cacheManager.isFlushing, false);
 
     // Tidak menjadwalkan cron maupun melempar error walau client minimal
-    assert.doesNotThrow(() => cronManager.init({ guilds: { cache: new Map() } }));
+    assert.doesNotThrow(() =>
+      cronManager.init({ guilds: { cache: new Map() } }),
+    );
   } finally {
     env.PROLOGUE_STAGING_MODE = prevStaging;
   }
@@ -733,7 +770,9 @@ test("P0 backup command guild: deploy staging berhenti fail-closed saat REST GET
   const sampleStagingCmd = [{ name: "survival", description: "Main survival" }];
 
   // 1. Kegagalan REST GET menghentikan backup dan deploy staging sebelum rest.put
-  const tmpDirGetFail = fs.mkdtempSync(path.join(os.tmpdir(), "naura-cmd-getfail-"));
+  const tmpDirGetFail = fs.mkdtempSync(
+    path.join(os.tmpdir(), "naura-cmd-getfail-"),
+  );
   try {
     let putCalls = 0;
     const failingGetRest = {
@@ -772,7 +811,11 @@ test("P0 backup command guild: deploy staging berhenti fail-closed saat REST GET
     });
     const deployed = await handler.deploy(sampleStagingCmd, { force: true });
     assert.equal(deployed, false);
-    assert.equal(putCalls, 0, "rest.put tidak boleh dijalankan bila backup REST GET gagal");
+    assert.equal(
+      putCalls,
+      0,
+      "rest.put tidak boleh dijalankan bila backup REST GET gagal",
+    );
     assert.equal(
       fs.existsSync(path.join(tmpDirGetFail, "commands-deploy.json")),
       false,
@@ -782,7 +825,9 @@ test("P0 backup command guild: deploy staging berhenti fail-closed saat REST GET
   }
 
   // 2. Kegagalan penulisan file backup (cacheDir berupa file reguler) membatalkan deploy staging sebelum rest.put
-  const tmpDirWriteFail = fs.mkdtempSync(path.join(os.tmpdir(), "naura-cmd-writefail-"));
+  const tmpDirWriteFail = fs.mkdtempSync(
+    path.join(os.tmpdir(), "naura-cmd-writefail-"),
+  );
   try {
     const blockedCachePath = path.join(tmpDirWriteFail, "not-a-directory");
     fs.writeFileSync(blockedCachePath, "blocker", "utf8");
@@ -809,21 +854,29 @@ test("P0 backup command guild: deploy staging berhenti fail-closed saat REST GET
     assert.equal(getCalls, 1);
     assert.equal(putCalls, 0);
 
-    const handler = new CommandHandler({}, path.join(tmpDirWriteFail, "plugin"), {
-      cacheDir: blockedCachePath,
-      rest: restMock,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "true",
-        DEPLOY_GUILD_ONLY: true,
+    const handler = new CommandHandler(
+      {},
+      path.join(tmpDirWriteFail, "plugin"),
+      {
+        cacheDir: blockedCachePath,
+        rest: restMock,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "true",
+          DEPLOY_GUILD_ONLY: true,
+        },
       },
-    });
+    );
     const deployed = await handler.deploy(sampleStagingCmd, { force: true });
     assert.equal(deployed, false);
-    assert.equal(putCalls, 0, "rest.put tidak boleh dijalankan bila penulisan backup gagal");
+    assert.equal(
+      putCalls,
+      0,
+      "rest.put tidak boleh dijalankan bila penulisan backup gagal",
+    );
   } finally {
     fs.rmSync(tmpDirWriteFail, { recursive: true, force: true });
   }
@@ -886,7 +939,11 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
     const recordedCalls = [];
     const rest = {
       async get(route, opts) {
-        recordedCalls.push({ method: "GET", route, query: opts?.query?.toString() || "" });
+        recordedCalls.push({
+          method: "GET",
+          route,
+          query: opts?.query?.toString() || "",
+        });
         if (route === Routes.applicationGuildCommands(clientA, guildId)) {
           return [richApiCommandA];
         }
@@ -902,12 +959,22 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
     };
 
     // Dua aplikasi di guild yang sama menyimpan snapshot terpisah tanpa bentrok
-    const backA = await backupGuildCommandsBeforeStaging(rest, clientA, guildId, {
-      cacheDir: tmpDir,
-    });
-    const backB = await backupGuildCommandsBeforeStaging(rest, clientB, guildId, {
-      cacheDir: tmpDir,
-    });
+    const backA = await backupGuildCommandsBeforeStaging(
+      rest,
+      clientA,
+      guildId,
+      {
+        cacheDir: tmpDir,
+      },
+    );
+    const backB = await backupGuildCommandsBeforeStaging(
+      rest,
+      clientB,
+      guildId,
+      {
+        cacheDir: tmpDir,
+      },
+    );
     assert.equal(backA.backedUp, true);
     assert.equal(backB.backedUp, true);
     assert.notEqual(backA.backupFile, backB.backupFile);
@@ -920,8 +987,14 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
       expectedGuildId: guildId,
     });
     assert.equal(validatedA.commands[0].name_localizations.ja, "設定");
-    assert.equal(validatedA.commands[0].description_localizations.id, "Atur server");
-    assert.equal(validatedA.commands[0].options[0].choices[0].name_localizations.id, "Ketat");
+    assert.equal(
+      validatedA.commands[0].description_localizations.id,
+      "Atur server",
+    );
+    assert.equal(
+      validatedA.commands[0].options[0].choices[0].name_localizations.id,
+      "Ketat",
+    );
     assert.equal(validatedA.commands[0].default_member_permissions, "8");
     assert.deepStrictEqual(validatedA.commands[0].integration_types, [0]);
     assert.deepStrictEqual(validatedA.commands[0].contexts, [0]);
@@ -929,19 +1002,29 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
     assert.equal(validatedA.commands[0].name_localized, undefined);
 
     // Restore aplikasi A memulihkan metadata penuh dan hanya menghapus file milik A
-    const resRestoreA = await restoreOrClearGuildCommands(rest, clientA, guildId, {
-      cacheDir: tmpDir,
-    });
+    const resRestoreA = await restoreOrClearGuildCommands(
+      rest,
+      clientA,
+      guildId,
+      {
+        cacheDir: tmpDir,
+      },
+    );
     assert.equal(resRestoreA.restored, true);
     assert.equal(resRestoreA.count, 1);
     assert.equal(fs.existsSync(backA.backupFile), false);
     assert.equal(fs.existsSync(backB.backupFile), true);
 
     const putA = recordedCalls.find(
-      (c) => c.method === "PUT" && c.route === Routes.applicationGuildCommands(clientA, guildId),
+      (c) =>
+        c.method === "PUT" &&
+        c.route === Routes.applicationGuildCommands(clientA, guildId),
     );
     assert.equal(putA.body[0].name_localizations.ja, "設定");
-    assert.equal(putA.body[0].options[0].choices[0].name_localizations.id, "Ketat");
+    assert.equal(
+      putA.body[0].options[0].choices[0].name_localizations.id,
+      "Ketat",
+    );
 
     // Kegagalan REST PUT saat restore mempertahankan file backup B di disk
     const failingPutRest = {
@@ -962,9 +1045,14 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
     );
 
     // Restore berhasil pada retry setelah PUT pulih
-    const resRestoreB = await restoreOrClearGuildCommands(rest, clientB, guildId, {
-      cacheDir: tmpDir,
-    });
+    const resRestoreB = await restoreOrClearGuildCommands(
+      rest,
+      clientB,
+      guildId,
+      {
+        cacheDir: tmpDir,
+      },
+    );
     assert.equal(resRestoreB.restored, true);
     assert.equal(fs.existsSync(backB.backupFile), false);
 
@@ -981,9 +1069,13 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
       }),
       "utf8",
     );
-    const putCountBeforeCorrupt = recordedCalls.filter((c) => c.method === "PUT").length;
+    const putCountBeforeCorrupt = recordedCalls.filter(
+      (c) => c.method === "PUT",
+    ).length;
     await assert.rejects(
-      backupGuildCommandsBeforeStaging(rest, clientA, guildId, { cacheDir: tmpDir }),
+      backupGuildCommandsBeforeStaging(rest, clientA, guildId, {
+        cacheDir: tmpDir,
+      }),
       /wajib berupa array/,
     );
     await assert.rejects(
@@ -999,20 +1091,27 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
 
     // Skenario JSON rusak total juga membatalkan deploy staging
     fs.writeFileSync(fileA, "{broken-json", "utf8");
-    const corruptDeployHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: tmpDir,
-      rest,
-      env: {
-        CLIENT_ID: clientA,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "true",
-        DEPLOY_GUILD_ONLY: true,
+    const corruptDeployHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: tmpDir,
+        rest,
+        env: {
+          CLIENT_ID: clientA,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "true",
+          DEPLOY_GUILD_ONLY: true,
+        },
       },
-    });
+    );
     assert.equal(
-      await corruptDeployHandler.deploy([{ name: "survival", description: "Story" }], { force: true }),
+      await corruptDeployHandler.deploy(
+        [{ name: "survival", description: "Story" }],
+        { force: true },
+      ),
       false,
     );
     assert.equal(
@@ -1035,7 +1134,9 @@ test("P0 integritas backup command guild: mempertahankan lokalisasi/metadata, me
       "utf8",
     );
     await assert.rejects(
-      backupGuildCommandsBeforeStaging(rest, clientA, guildId, { cacheDir: tmpDir }),
+      backupGuildCommandsBeforeStaging(rest, clientA, guildId, {
+        cacheDir: tmpDir,
+      }),
       /tanpa opsi allowLegacy=true/,
     );
     await assert.rejects(
@@ -1072,11 +1173,17 @@ function createIsolatedRestMock(initialGuildCommandsByGuild = {}) {
 
   const rest = {
     async get(route, reqOptions = {}) {
-      calls.push({ method: "GET", route, query: reqOptions.query?.toString() || "" });
+      calls.push({
+        method: "GET",
+        route,
+        query: reqOptions.query?.toString() || "",
+      });
       const guildMatch = String(route).match(/\/guilds\/(\d+)\/commands$/);
       if (guildMatch) {
         const gid = guildMatch[1];
-        return JSON.parse(JSON.stringify(initialGuildCommandsByGuild[gid] || []));
+        return JSON.parse(
+          JSON.stringify(initialGuildCommandsByGuild[gid] || []),
+        );
       }
       return [];
     },
@@ -1108,7 +1215,10 @@ test("snapshot v2 mewajibkan count dan checksum serta menolak hilangnya field, d
     name: "naura-guild",
     description: "Perintah guild awal",
     name_localizations: { id: "naura-id", "en-US": "naura-en" },
-    description_localizations: { id: "Deskripsi ID", "en-US": "Description EN" },
+    description_localizations: {
+      id: "Deskripsi ID",
+      "en-US": "Description EN",
+    },
     options: [
       {
         type: 3,
@@ -1127,9 +1237,14 @@ test("snapshot v2 mewajibkan count dan checksum serta menolak hilangnya field, d
 
   try {
     const mock = createIsolatedRestMock({ [guildId]: [richCmd] });
-    const backRes = await backupGuildCommandsBeforeStaging(mock.rest, clientId, guildId, {
-      cacheDir: tmpDir,
-    });
+    const backRes = await backupGuildCommandsBeforeStaging(
+      mock.rest,
+      clientId,
+      guildId,
+      {
+        cacheDir: tmpDir,
+      },
+    );
     assert.equal(backRes.backedUp, true);
     assert.equal(backRes.count, 1);
 
@@ -1191,7 +1306,8 @@ test("snapshot v2 mewajibkan count dan checksum serta menolak hilangnya field, d
         pattern: /wajib berversi 2/,
       },
       {
-        label: "version 1 dengan checksum dihitung ulang tetap ditolak oleh validator v2",
+        label:
+          "version 1 dengan checksum dihitung ulang tetap ditolak oleh validator v2",
         mutate: (p) => {
           p.version = 1;
           p.checksum = computeStagingBackupChecksum(p);
@@ -1201,7 +1317,9 @@ test("snapshot v2 mewajibkan count dan checksum serta menolak hilangnya field, d
       {
         label: "metadata savedAt diubah",
         mutate: (p) => {
-          p.savedAt = new Date(Date.parse(baseline.savedAt) + 1000).toISOString();
+          p.savedAt = new Date(
+            Date.parse(baseline.savedAt) + 1000,
+          ).toISOString();
         },
         pattern: /checksum SHA-256 yang valid dan cocok/,
       },
@@ -1247,35 +1365,48 @@ test("snapshot v2 mewajibkan count dan checksum serta menolak hilangnya field, d
         DEPLOY_GUILD_ONLY: true,
       },
     });
-    const rollbackHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: tmpDir,
-      rest: mock.rest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "false",
-        DEPLOY_GUILD_ONLY: false,
+    const rollbackHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: tmpDir,
+        rest: mock.rest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "false",
+          DEPLOY_GUILD_ONLY: false,
+        },
       },
-    });
+    );
 
     for (const item of mutations.slice(0, 8)) {
       const tampered = clonePayload();
       item.mutate(tampered);
       fs.writeFileSync(backRes.backupFile, JSON.stringify(tampered), "utf8");
-      const putCountBefore = mock.calls.filter((c) => c.method === "PUT").length;
+      const putCountBefore = mock.calls.filter(
+        (c) => c.method === "PUT",
+      ).length;
 
       await assert.rejects(
-        backupGuildCommandsBeforeStaging(mock.rest, clientId, guildId, { cacheDir: tmpDir }),
+        backupGuildCommandsBeforeStaging(mock.rest, clientId, guildId, {
+          cacheDir: tmpDir,
+        }),
         item.pattern,
       );
       await assert.rejects(
-        restoreOrClearGuildCommands(mock.rest, clientId, guildId, { cacheDir: tmpDir }),
+        restoreOrClearGuildCommands(mock.rest, clientId, guildId, {
+          cacheDir: tmpDir,
+        }),
         item.pattern,
       );
       assert.equal(
-        await stagingHandler.deploy([{ name: "story", description: "Prolog" }], { force: true }),
+        await stagingHandler.deploy(
+          [{ name: "story", description: "Prolog" }],
+          { force: true },
+        ),
         false,
         `Deploy staging harus gagal untuk mutasi "${item.label}"`,
       );
@@ -1312,10 +1443,13 @@ test("snapshot legacy v1 dipisahkan secara eksplisit dan tidak menurunkan valida
       guildId,
       commands: [legacyCmd],
     };
-    const legacyParsed = validateLegacyStagingCommandBackupPayload(validUnversioned, {
-      expectedClientId: clientId,
-      expectedGuildId: guildId,
-    });
+    const legacyParsed = validateLegacyStagingCommandBackupPayload(
+      validUnversioned,
+      {
+        expectedClientId: clientId,
+        expectedGuildId: guildId,
+      },
+    );
     assert.equal(legacyParsed.isLegacy, true);
     assert.equal(legacyParsed.version, 1);
     assert.equal(legacyParsed.count, 1);
@@ -1350,20 +1484,29 @@ test("snapshot legacy v1 dipisahkan secara eksplisit dan tidak menurunkan valida
     fs.writeFileSync(legacyFile, JSON.stringify(validUnversioned), "utf8");
 
     await assert.rejects(
-      restoreOrClearGuildCommands(mock.rest, clientId, guildId, { cacheDir: tmpDir }),
+      restoreOrClearGuildCommands(mock.rest, clientId, guildId, {
+        cacheDir: tmpDir,
+      }),
       /tanpa opsi allowLegacy=true/,
     );
     assert.equal(mock.calls.filter((c) => c.method === "PUT").length, 0);
     assert.equal(fs.existsSync(legacyFile), true);
 
-    const restoredLegacy = await restoreOrClearGuildCommands(mock.rest, clientId, guildId, {
-      cacheDir: tmpDir,
-      allowLegacy: true,
-    });
+    const restoredLegacy = await restoreOrClearGuildCommands(
+      mock.rest,
+      clientId,
+      guildId,
+      {
+        cacheDir: tmpDir,
+        allowLegacy: true,
+      },
+    );
     assert.equal(restoredLegacy.restored, true);
     assert.equal(restoredLegacy.isLegacy, true);
     assert.equal(fs.existsSync(legacyFile), false);
-    assert.deepEqual(mock.calls.filter((c) => c.method === "PUT").pop().body, [legacyCmd]);
+    assert.deepEqual(mock.calls.filter((c) => c.method === "PUT").pop().body, [
+      legacyCmd,
+    ]);
 
     // Primary v2 file tidak boleh memakai validasi legacy meskipun allowLegacy=true
     const primaryFile = getStagingBackupFile(clientId, guildId, tmpDir);
@@ -1383,7 +1526,10 @@ test("snapshot legacy v1 dipisahkan secara eksplisit dan tidak menurunkan valida
       }),
       /wajib berversi 2/,
     );
-    assert.equal(mock.calls.filter((c) => c.method === "PUT").length, putBefore);
+    assert.equal(
+      mock.calls.filter((c) => c.method === "PUT").length,
+      putBefore,
+    );
     assert.equal(fs.existsSync(primaryFile), true);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -1391,7 +1537,9 @@ test("snapshot legacy v1 dipisahkan secara eksplisit dan tidak menurunkan valida
 });
 
 test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sementara jalur non-staging aman", async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura-missing-backup-"));
+  const tmpDir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "naura-missing-backup-"),
+  );
   const clientId = "111222333444555666";
   const guildId = "777888999000111222";
 
@@ -1402,7 +1550,9 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
 
     // Tanpa backup & tanpa izin allowEmptyClear -> fail-closed tanpa PUT []
     await assert.rejects(
-      restoreOrClearGuildCommands(mock.rest, clientId, guildId, { cacheDir: tmpDir }),
+      restoreOrClearGuildCommands(mock.rest, clientId, guildId, {
+        cacheDir: tmpDir,
+      }),
       /pembersihan kosong dibatalkan fail-closed tanpa mengirim PUT/,
     );
     // rollbackStaging=true selalu fail-closed meski allowEmptyClear=true
@@ -1430,7 +1580,9 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
       },
     });
     assert.equal(
-      await stagingHandler.deploy([{ name: "story", description: "Prolog" }], { force: true }),
+      await stagingHandler.deploy([{ name: "story", description: "Prolog" }], {
+        force: true,
+      }),
       true,
     );
 
@@ -1438,7 +1590,9 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
     assert.equal(fs.existsSync(backupFile), true);
     fs.unlinkSync(backupFile);
 
-    const putBeforeRollback = mock.calls.filter((c) => c.method === "PUT").length;
+    const putBeforeRollback = mock.calls.filter(
+      (c) => c.method === "PUT",
+    ).length;
     // Jejak staging di cache tetap menolak allowEmptyClear=true
     await assert.rejects(
       restoreOrClearGuildCommands(mock.rest, clientId, guildId, {
@@ -1461,7 +1615,9 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
       },
     });
     assert.equal(
-      await prodHandler.deploy([{ name: "help", description: "Help" }], { force: true }),
+      await prodHandler.deploy([{ name: "help", description: "Help" }], {
+        force: true,
+      }),
       false,
     );
     assert.equal(
@@ -1472,18 +1628,22 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
 
     // Cache kosong + rollbackStaging=true -> fail-closed tanpa PUT
     const emptyCacheDir = path.join(tmpDir, "empty-cache");
-    const wipedProdHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: emptyCacheDir,
-      rest: mock.rest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "false",
-        DEPLOY_GUILD_ONLY: false,
+    const wipedProdHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: emptyCacheDir,
+        rest: mock.rest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "false",
+          DEPLOY_GUILD_ONLY: false,
+        },
       },
-    });
+    );
     assert.equal(
       await wipedProdHandler.deploy([{ name: "help", description: "Help" }], {
         force: true,
@@ -1491,18 +1651,26 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
       }),
       false,
     );
-    assert.equal(mock.calls.filter((c) => c.method === "PUT").length, putBeforeRollback);
+    assert.equal(
+      mock.calls.filter((c) => c.method === "PUT").length,
+      putBeforeRollback,
+    );
 
     // Cache kosong tanpa rollbackStaging -> global PUT jalan, guild tidak dikosongkan diam-diam
     assert.equal(
-      await wipedProdHandler.deploy([{ name: "help", description: "Help" }], { force: true }),
+      await wipedProdHandler.deploy([{ name: "help", description: "Help" }], {
+        force: true,
+      }),
       true,
     );
     const nonRollbackPuts = mock.calls
       .filter((c) => c.method === "PUT")
       .slice(putBeforeRollback);
     assert.equal(nonRollbackPuts.length, 1);
-    assert.equal(nonRollbackPuts[0].route, Routes.applicationCommands(clientId));
+    assert.equal(
+      nonRollbackPuts[0].route,
+      Routes.applicationCommands(clientId),
+    );
 
     // Jalur normal dev -> production: jejak guild dev membersihkan guild commands secara aman
     const devCacheDir = path.join(tmpDir, "dev-cache");
@@ -1520,29 +1688,41 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
       },
     });
     assert.equal(
-      await devHandler.deploy([{ name: "help", description: "Help" }], { force: true }),
+      await devHandler.deploy([{ name: "help", description: "Help" }], {
+        force: true,
+      }),
       true,
     );
-    const prodAfterDevHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: devCacheDir,
-      rest: devMock.rest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "false",
-        DEPLOY_GUILD_ONLY: false,
+    const prodAfterDevHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: devCacheDir,
+        rest: devMock.rest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "false",
+          DEPLOY_GUILD_ONLY: false,
+        },
       },
-    });
+    );
     assert.equal(
-      await prodAfterDevHandler.deploy([{ name: "help", description: "Help" }], { force: true }),
+      await prodAfterDevHandler.deploy(
+        [{ name: "help", description: "Help" }],
+        { force: true },
+      ),
       true,
     );
     const devProdPuts = devMock.calls.filter((c) => c.method === "PUT");
     assert.equal(devProdPuts.length, 3);
     assert.equal(devProdPuts[1].route, Routes.applicationCommands(clientId));
-    assert.equal(devProdPuts[2].route, Routes.applicationGuildCommands(clientId, guildId));
+    assert.equal(
+      devProdPuts[2].route,
+      Routes.applicationGuildCommands(clientId, guildId),
+    );
     assert.deepEqual(devProdPuts[2].body, []);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -1550,7 +1730,9 @@ test("rollback staging gagal tertutup tanpa mengirim PUT bila backup hilang, sem
 });
 
 test("deploy rollback mempertahankan backup dan status staging bila PUT restore guild gagal lalu pulih saat retry", async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura-restore-fail-deploy-"));
+  const tmpDir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "naura-restore-fail-deploy-"),
+  );
   const clientId = "111222333444555666";
   const guildId = "777888999000111222";
   const originalCmd = {
@@ -1574,7 +1756,9 @@ test("deploy rollback mempertahankan backup dan status staging bila PUT restore 
       },
     });
     assert.equal(
-      await stagingHandler.deploy([{ name: "story", description: "Prolog" }], { force: true }),
+      await stagingHandler.deploy([{ name: "story", description: "Prolog" }], {
+        force: true,
+      }),
       true,
     );
 
@@ -1596,7 +1780,9 @@ test("deploy rollback mempertahankan backup dan status staging bila PUT restore 
       },
     });
     assert.equal(
-      await prodHandler.deploy([{ name: "help", description: "Help" }], { force: true }),
+      await prodHandler.deploy([{ name: "help", description: "Help" }], {
+        force: true,
+      }),
       false,
     );
     assert.equal(fs.existsSync(backupFile), true);
@@ -1604,7 +1790,9 @@ test("deploy rollback mempertahankan backup dan status staging bila PUT restore 
 
     mock.setFailGuildPut(false);
     assert.equal(
-      await prodHandler.deploy([{ name: "help", description: "Help" }], { force: true }),
+      await prodHandler.deploy([{ name: "help", description: "Help" }], {
+        force: true,
+      }),
       true,
     );
     assert.equal(fs.existsSync(backupFile), false);
@@ -1622,7 +1810,9 @@ test("deploy rollback mempertahankan backup dan status staging bila PUT restore 
 });
 
 test("ketahanan deploy cache write failure sebelum/sesudah PUT staging dan sesudah PUT restore menjaga bukti staging serta backup", async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura-cache-writefail-"));
+  const tmpDir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "naura-cache-writefail-"),
+  );
   const clientId = "111222333444555666";
   const guildId = "777888999000111222";
   const originalCmd = { name: "orig", description: "Command guild asli" };
@@ -1635,19 +1825,26 @@ test("ketahanan deploy cache write failure sebelum/sesudah PUT staging dan sesud
     fs.mkdirSync(preFailDir, { recursive: true });
     fs.mkdirSync(getDeployCachePath(preFailDir));
     const preMock = createIsolatedRestMock({ [guildId]: [originalCmd] });
-    const preStagingHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: preFailDir,
-      rest: preMock.rest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "true",
-        DEPLOY_GUILD_ONLY: true,
+    const preStagingHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: preFailDir,
+        rest: preMock.rest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "true",
+          DEPLOY_GUILD_ONLY: true,
+        },
       },
-    });
-    assert.equal(await preStagingHandler.deploy(stagingCmds, { force: true }), false);
+    );
+    assert.equal(
+      await preStagingHandler.deploy(stagingCmds, { force: true }),
+      false,
+    );
     assert.equal(
       preMock.calls.filter((c) => c.method === "PUT").length,
       0,
@@ -1676,18 +1873,22 @@ test("ketahanan deploy cache write failure sebelum/sesudah PUT staging dan sesud
         return reqOptions.body;
       },
     };
-    const postStagingHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: postStagingDir,
-      rest: postStagingRest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "true",
-        DEPLOY_GUILD_ONLY: true,
+    const postStagingHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: postStagingDir,
+        rest: postStagingRest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "true",
+          DEPLOY_GUILD_ONLY: true,
+        },
       },
-    });
+    );
     assert.equal(
       await postStagingHandler.deploy(stagingCmds, { force: true }),
       false,
@@ -1698,26 +1899,41 @@ test("ketahanan deploy cache write failure sebelum/sesudah PUT staging dan sesud
     });
     assert.equal(stateAfterPostFail.status, "ok");
     assert.equal(stateAfterPostFail.state.stage, "active");
-    assert.equal(fs.existsSync(getStagingBackupFile(clientId, guildId, postStagingDir)), true);
+    assert.equal(
+      fs.existsSync(getStagingBackupFile(clientId, guildId, postStagingDir)),
+      true,
+    );
 
     // Pulihkan cache path -> rollback tanpa force tetap berjalan dan memulihkan guild
     fs.rmSync(deployCachePath, { recursive: true, force: true });
-    const prodHandlerPostStaging = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: postStagingDir,
-      rest: postStagingRest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "false",
-        DEPLOY_GUILD_ONLY: false,
+    const prodHandlerPostStaging = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: postStagingDir,
+        rest: postStagingRest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "false",
+          DEPLOY_GUILD_ONLY: false,
+        },
       },
-    });
+    );
     assert.equal(await prodHandlerPostStaging.deploy(prodCmds), true);
-    assert.equal(fs.existsSync(getStagingBackupFile(clientId, guildId, postStagingDir)), false);
-    assert.equal(fs.existsSync(getStagingStateFile(clientId, guildId, postStagingDir)), false);
-    assert.deepEqual(stagingMockCalls[stagingMockCalls.length - 1].body, [originalCmd]);
+    assert.equal(
+      fs.existsSync(getStagingBackupFile(clientId, guildId, postStagingDir)),
+      false,
+    );
+    assert.equal(
+      fs.existsSync(getStagingStateFile(clientId, guildId, postStagingDir)),
+      false,
+    );
+    assert.deepEqual(stagingMockCalls[stagingMockCalls.length - 1].body, [
+      originalCmd,
+    ]);
 
     // 3. Post-restore cache write failure saat rollback: backup + status staging wajib tetap ada sampai deploy cache sukses diperbarui
     const postRestoreDir = path.join(tmpDir, "post-restore-fail");
@@ -1731,7 +1947,10 @@ test("ketahanan deploy cache write failure sebelum/sesudah PUT staging dan sesud
       },
       async put(route, reqOptions = {}) {
         postRestoreCalls.push({ route, body: reqOptions.body });
-        if (blockCacheOnNextGuildPut && route === Routes.applicationGuildCommands(clientId, guildId)) {
+        if (
+          blockCacheOnNextGuildPut &&
+          route === Routes.applicationGuildCommands(clientId, guildId)
+        ) {
           fs.rmSync(restoreCachePath, { force: true });
           fs.mkdirSync(restoreCachePath);
           blockCacheOnNextGuildPut = false;
@@ -1739,19 +1958,26 @@ test("ketahanan deploy cache write failure sebelum/sesudah PUT staging dan sesud
         return reqOptions.body;
       },
     };
-    const stagingForRestore = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: postRestoreDir,
-      rest: postRestoreRest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "true",
-        DEPLOY_GUILD_ONLY: true,
+    const stagingForRestore = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: postRestoreDir,
+        rest: postRestoreRest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "true",
+          DEPLOY_GUILD_ONLY: true,
+        },
       },
-    });
-    assert.equal(await stagingForRestore.deploy(stagingCmds, { force: true }), true);
+    );
+    assert.equal(
+      await stagingForRestore.deploy(stagingCmds, { force: true }),
+      true,
+    );
 
     blockCacheOnNextGuildPut = true;
     const prodForRestore = new CommandHandler({}, path.join(tmpDir, "plugin"), {
@@ -1772,12 +1998,21 @@ test("ketahanan deploy cache write failure sebelum/sesudah PUT staging dan sesud
       true,
       "Backup tidak boleh dihapus sebelum deploy cache global selesai ditulis",
     );
-    assert.equal(fs.existsSync(getStagingStateFile(clientId, guildId, postRestoreDir)), true);
+    assert.equal(
+      fs.existsSync(getStagingStateFile(clientId, guildId, postRestoreDir)),
+      true,
+    );
 
     fs.rmSync(restoreCachePath, { recursive: true, force: true });
     assert.equal(await prodForRestore.deploy(prodCmds), true);
-    assert.equal(fs.existsSync(getStagingBackupFile(clientId, guildId, postRestoreDir)), false);
-    assert.equal(fs.existsSync(getStagingStateFile(clientId, guildId, postRestoreDir)), false);
+    assert.equal(
+      fs.existsSync(getStagingBackupFile(clientId, guildId, postRestoreDir)),
+      false,
+    );
+    assert.equal(
+      fs.existsSync(getStagingStateFile(clientId, guildId, postRestoreDir)),
+      false,
+    );
     assert.equal(inspectDeployCache(postRestoreDir).status, "ok");
     assert.equal(inspectDeployCache(postRestoreDir).data.stagingActive, false);
   } finally {
@@ -1808,21 +2043,27 @@ test("cache corrupt, cache hilang, dan cache stale dev-guild tidak pernah memicu
       }),
       /pembersihan kosong dibatalkan fail-closed tanpa mengirim PUT/,
     );
-    const prodCorruptHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: corruptDir,
-      rest: corruptMock.rest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "false",
-        DEPLOY_GUILD_ONLY: false,
+    const prodCorruptHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: corruptDir,
+        rest: corruptMock.rest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "false",
+          DEPLOY_GUILD_ONLY: false,
+        },
       },
-    });
+    );
     assert.equal(await prodCorruptHandler.deploy(prodCmds), true);
     const corruptGuildPuts = corruptMock.calls.filter(
-      (c) => c.method === "PUT" && c.route === Routes.applicationGuildCommands(clientId, guildId),
+      (c) =>
+        c.method === "PUT" &&
+        c.route === Routes.applicationGuildCommands(clientId, guildId),
     );
     assert.equal(corruptGuildPuts.length, 0);
     assert.equal(inspectDeployCache(corruptDir).status, "ok");
@@ -1852,7 +2093,11 @@ test("cache corrupt, cache hilang, dan cache stale dev-guild tidak pernah memicu
     ]) {
       const staleDir = path.join(tmpDir, label);
       fs.mkdirSync(staleDir, { recursive: true });
-      fs.writeFileSync(getDeployCachePath(staleDir), JSON.stringify(staleCache), "utf8");
+      fs.writeFileSync(
+        getDeployCachePath(staleDir),
+        JSON.stringify(staleCache),
+        "utf8",
+      );
       const staleMock = createIsolatedRestMock();
       const staleHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
         cacheDir: staleDir,
@@ -1868,7 +2113,9 @@ test("cache corrupt, cache hilang, dan cache stale dev-guild tidak pernah memicu
       });
       assert.equal(await staleHandler.deploy(prodCmds, { force: true }), true);
       const guildPuts = staleMock.calls.filter(
-        (c) => c.method === "PUT" && c.route === Routes.applicationGuildCommands(clientId, guildId),
+        (c) =>
+          c.method === "PUT" &&
+          c.route === Routes.applicationGuildCommands(clientId, guildId),
       );
       assert.equal(
         guildPuts.length,
@@ -1886,20 +2133,27 @@ test("cache corrupt, cache hilang, dan cache stale dev-guild tidak pernah memicu
       "utf8",
     );
     const brokenStateMock = createIsolatedRestMock();
-    const brokenStateHandler = new CommandHandler({}, path.join(tmpDir, "plugin"), {
-      cacheDir: brokenStateDir,
-      rest: brokenStateMock.rest,
-      env: {
-        CLIENT_ID: clientId,
-        GUILD_ID: guildId,
-        TOKEN: "fake-token",
-        NODE_ENV: "production",
-        PROLOGUE_STAGING_MODE: "false",
-        DEPLOY_GUILD_ONLY: false,
+    const brokenStateHandler = new CommandHandler(
+      {},
+      path.join(tmpDir, "plugin"),
+      {
+        cacheDir: brokenStateDir,
+        rest: brokenStateMock.rest,
+        env: {
+          CLIENT_ID: clientId,
+          GUILD_ID: guildId,
+          TOKEN: "fake-token",
+          NODE_ENV: "production",
+          PROLOGUE_STAGING_MODE: "false",
+          DEPLOY_GUILD_ONLY: false,
+        },
       },
-    });
+    );
     assert.equal(await brokenStateHandler.deploy(prodCmds), false);
-    assert.equal(brokenStateMock.calls.filter((c) => c.method === "PUT").length, 0);
+    assert.equal(
+      brokenStateMock.calls.filter((c) => c.method === "PUT").length,
+      0,
+    );
     await assert.rejects(
       restoreOrClearGuildCommands(brokenStateMock.rest, clientId, guildId, {
         cacheDir: brokenStateDir,
@@ -1917,14 +2171,19 @@ test("cache corrupt, cache hilang, dan cache stale dev-guild tidak pernah memicu
       }),
       /keadaan historis guild command pra-staging tidak dapat direkonstruksi otomatis/,
     );
-    assert.equal(brokenStateMock.calls.filter((c) => c.method === "PUT").length, 0);
+    assert.equal(
+      brokenStateMock.calls.filter((c) => c.method === "PUT").length,
+      0,
+    );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
 test("jaringan uncertain pada PUT staging/global/restore terpulihkan dan boot ulang normal (tanpa force) tidak melewati rollback lewat signature", async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "naura-uncertain-retry-"));
+  const tmpDir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "naura-uncertain-retry-"),
+  );
   const clientId = "111222333444555666";
   const guildId = "777888999000111222";
   const originalCmd = {
@@ -1947,7 +2206,8 @@ test("jaringan uncertain pada PUT staging/global/restore terpulihkan dan boot ul
         const bodyCopy = JSON.parse(JSON.stringify(reqOptions.body || []));
         calls.push({ method: "PUT", route, body: bodyCopy });
         const isGlobal = route === Routes.applicationCommands(clientId);
-        const isGuild = route === Routes.applicationGuildCommands(clientId, guildId);
+        const isGuild =
+          route === Routes.applicationGuildCommands(clientId, guildId);
         if (isGuild && failMode === "staging_guild_put") {
           throw new Error("ETIMEDOUT uncertain staging guild PUT");
         }
@@ -1988,34 +2248,50 @@ test("jaringan uncertain pada PUT staging/global/restore terpulihkan dan boot ul
 
     // Awali dengan deploy production normal untuk mengisi commands-deploy.json dengan signature global bersih
     assert.equal(await prodHandler.deploy(prodCmds), true);
-    const prodDeployCacheSnapshot = fs.readFileSync(getDeployCachePath(tmpDir), "utf8");
+    const prodDeployCacheSnapshot = fs.readFileSync(
+      getDeployCachePath(tmpDir),
+      "utf8",
+    );
 
     // 1. PUT staging mengalami network timeout uncertain -> backup & staging_put_uncertain tersimpan
     failMode = "staging_guild_put";
     assert.equal(await stagingHandler.deploy(stagingCmds), false);
     const backupFile = getStagingBackupFile(clientId, guildId, tmpDir);
     assert.equal(fs.existsSync(backupFile), true);
-    const stateAfterPutErr = inspectStagingStateFile(clientId, guildId, { cacheDir: tmpDir });
+    const stateAfterPutErr = inspectStagingStateFile(clientId, guildId, {
+      cacheDir: tmpDir,
+    });
     assert.equal(stateAfterPutErr.status, "ok");
     assert.equal(stateAfterPutErr.state.stage, "staging_put_uncertain");
     assert.match(stateAfterPutErr.state.lastError, /ETIMEDOUT/);
-    assert.equal(validateStagingStatePayload(stateAfterPutErr.state, {
-      expectedClientId: clientId,
-      expectedGuildId: guildId,
-    }).stage, "staging_put_uncertain");
+    assert.equal(
+      validateStagingStatePayload(stateAfterPutErr.state, {
+        expectedClientId: clientId,
+        expectedGuildId: guildId,
+      }).stage,
+      "staging_put_uncertain",
+    );
 
     // Retry staging TANPA force -> wajib mengulang PUT staging memakai backup yang sama (tanpa GET ulang)
     const getCountBeforeRetry = calls.filter((c) => c.method === "GET").length;
     failMode = "none";
     assert.equal(await stagingHandler.deploy(stagingCmds), true);
-    assert.equal(calls.filter((c) => c.method === "GET").length, getCountBeforeRetry);
     assert.equal(
-      inspectStagingStateFile(clientId, guildId, { cacheDir: tmpDir }).state.stage,
+      calls.filter((c) => c.method === "GET").length,
+      getCountBeforeRetry,
+    );
+    assert.equal(
+      inspectStagingStateFile(clientId, guildId, { cacheDir: tmpDir }).state
+        .stage,
       "active",
     );
 
     // 2. Crash simulasi: andaikan commands-deploy.json tertinggal signature global lama padahal staging state + backup masih aktif!
-    fs.writeFileSync(getDeployCachePath(tmpDir), prodDeployCacheSnapshot, "utf8");
+    fs.writeFileSync(
+      getDeployCachePath(tmpDir),
+      prodDeployCacheSnapshot,
+      "utf8",
+    );
 
     // Rollback dengan global PUT uncertain -> tetap aman & backup masih utuh
     failMode = "global_put";
@@ -2025,13 +2301,18 @@ test("jaringan uncertain pada PUT staging/global/restore terpulihkan dan boot ul
       "Meski signature commands-deploy.json cocok dengan global lama, adanya penanda staging wajib menolak skip dan mencoba rollback",
     );
     assert.equal(fs.existsSync(backupFile), true);
-    assert.equal(fs.existsSync(getStagingStateFile(clientId, guildId, tmpDir)), true);
+    assert.equal(
+      fs.existsSync(getStagingStateFile(clientId, guildId, tmpDir)),
+      true,
+    );
 
     // 3. Global PUT berhasil lalu guild restore PUT uncertain -> stage = restore_uncertain, backup tetap utuh
     failMode = "restore_guild_put";
     assert.equal(await prodHandler.deploy(prodCmds), false);
     assert.equal(fs.existsSync(backupFile), true);
-    const stateAfterRestoreErr = inspectStagingStateFile(clientId, guildId, { cacheDir: tmpDir });
+    const stateAfterRestoreErr = inspectStagingStateFile(clientId, guildId, {
+      cacheDir: tmpDir,
+    });
     assert.equal(stateAfterRestoreErr.status, "ok");
     assert.equal(stateAfterRestoreErr.state.stage, "restore_uncertain");
 
@@ -2039,9 +2320,16 @@ test("jaringan uncertain pada PUT staging/global/restore terpulihkan dan boot ul
     failMode = "none";
     assert.equal(await prodHandler.deploy(prodCmds), true);
     assert.equal(fs.existsSync(backupFile), false);
-    assert.equal(fs.existsSync(getStagingStateFile(clientId, guildId, tmpDir)), false);
+    assert.equal(
+      fs.existsSync(getStagingStateFile(clientId, guildId, tmpDir)),
+      false,
+    );
     const finalGuildPut = calls
-      .filter((c) => c.method === "PUT" && c.route === Routes.applicationGuildCommands(clientId, guildId))
+      .filter(
+        (c) =>
+          c.method === "PUT" &&
+          c.route === Routes.applicationGuildCommands(clientId, guildId),
+      )
       .pop();
     assert.deepEqual(finalGuildPut.body, [originalCmd]);
   } finally {
@@ -2102,19 +2390,32 @@ test("CommandHandler.load(true) pada PROLOGUE_STAGING_MODE hanya memuat survival
     assert.equal(mockClient.commands.has("ping"), false);
 
     const globalPuts = mock.calls.filter(
-      (c) => c.method === "PUT" && c.route === Routes.applicationCommands(clientId),
+      (c) =>
+        c.method === "PUT" && c.route === Routes.applicationCommands(clientId),
     );
-    assert.equal(globalPuts.length, 0, "Staging load(true) dilarang keras memanggil PUT global");
+    assert.equal(
+      globalPuts.length,
+      0,
+      "Staging load(true) dilarang keras memanggil PUT global",
+    );
     const guildPuts = mock.calls.filter(
-      (c) => c.method === "PUT" && c.route === Routes.applicationGuildCommands(clientId, guildId),
+      (c) =>
+        c.method === "PUT" &&
+        c.route === Routes.applicationGuildCommands(clientId, guildId),
     );
     assert.equal(guildPuts.length, 1);
     assert.deepEqual(
       guildPuts[0].body.map((c) => c.name),
       ["survival"],
     );
-    assert.equal(fs.existsSync(getStagingBackupFile(clientId, guildId, cacheDir)), true);
-    assert.equal(inspectStagingStateFile(clientId, guildId, { cacheDir }).state.stage, "active");
+    assert.equal(
+      fs.existsSync(getStagingBackupFile(clientId, guildId, cacheDir)),
+      true,
+    );
+    assert.equal(
+      inspectStagingStateFile(clientId, guildId, { cacheDir }).state.stage,
+      "active",
+    );
 
     // Rollback dengan CommandHandler production memulihkan guild command sebelum staging
     const prodClient = {};
@@ -2134,11 +2435,21 @@ test("CommandHandler.load(true) pada PROLOGUE_STAGING_MODE hanya memuat survival
     assert.equal(prodClient.commands.has("survival"), true);
     assert.equal(prodClient.commands.has("ping"), true);
     const restoredGuildPut = mock.calls
-      .filter((c) => c.method === "PUT" && c.route === Routes.applicationGuildCommands(clientId, guildId))
+      .filter(
+        (c) =>
+          c.method === "PUT" &&
+          c.route === Routes.applicationGuildCommands(clientId, guildId),
+      )
       .pop();
     assert.deepEqual(restoredGuildPut.body, [originalCmd]);
-    assert.equal(fs.existsSync(getStagingBackupFile(clientId, guildId, cacheDir)), false);
-    assert.equal(fs.existsSync(getStagingStateFile(clientId, guildId, cacheDir)), false);
+    assert.equal(
+      fs.existsSync(getStagingBackupFile(clientId, guildId, cacheDir)),
+      false,
+    );
+    assert.equal(
+      fs.existsSync(getStagingStateFile(clientId, guildId, cacheDir)),
+      false,
+    );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -2156,9 +2467,21 @@ test("guard fitur, languageManager, dan struktur slash /survival aman untuk bata
   try {
     const languageManager = require("../managers/languageManager");
     const features = require("./features");
-    assert.equal(await languageManager.getUserLanguage("999999999999999999", "1453217350257082370"), "id");
-    assert.equal(await features.isFeatureEnabled("1453217350257082370", "survival"), true);
-    assert.equal(await features.isFeatureEnabled("1453217350257082370", "dashboard"), false);
+    assert.equal(
+      await languageManager.getUserLanguage(
+        "999999999999999999",
+        "1453217350257082370",
+      ),
+      "id",
+    );
+    assert.equal(
+      await features.isFeatureEnabled("1453217350257082370", "survival"),
+      true,
+    );
+    assert.equal(
+      await features.isFeatureEnabled("1453217350257082370", "dashboard"),
+      false,
+    );
 
     const survivalCmd = require("../../plugin/survival/survival");
     const json = survivalCmd.data.toJSON();

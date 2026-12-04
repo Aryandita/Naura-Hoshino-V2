@@ -388,9 +388,14 @@ test("Dashboard Survival: kredit penjualan yang gagal dilaporkan tidak pasti", a
 });
 
 test("pengguna biasa dapat menjelajah Adisha dari API web dengan akun sesi sendiri", async (t) => {
-  const state = installCacheFakes(t, { survival: { currentLocation: "desa_sukamaju" } });
+  const state = installCacheFakes(t, {
+    survival: { currentLocation: "desa_sukamaju" },
+  });
   const route = findRoute(createSurvivalRouter(), "post", "/world/roam");
-  const params = { targetAreaId: "desa_sukamaju", targetLocationId: "balai_desa" };
+  const params = {
+    targetAreaId: "desa_sukamaju",
+    targetLocationId: "balai_desa",
+  };
   const request = createReqRes(params);
   await invokeRoute(route, request.req, request.res);
   assert.equal(request.getStatus(), 200);

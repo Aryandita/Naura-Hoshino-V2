@@ -3,7 +3,17 @@
 const { createCanvas, loadImage, runWithLimit } = require("./canvasRuntime");
 const { logger } = require("../managers/logger");
 
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -60,10 +70,30 @@ async function renderShipCard(payload = {}) {
     ctx.fillRect(0, 0, W, H);
 
     // Border Frame
-    drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 16, null, "rgba(244, 63, 94, 0.2)", 1.5);
+    drawRoundedRect(
+      ctx,
+      12,
+      12,
+      W - 24,
+      H - 24,
+      16,
+      null,
+      "rgba(244, 63, 94, 0.2)",
+      1.5,
+    );
 
     // Header Pill
-    drawRoundedRect(ctx, W / 2 - 100, 24, 200, 26, 8, "rgba(244, 63, 94, 0.2)", "#f43f5e", 1);
+    drawRoundedRect(
+      ctx,
+      W / 2 - 100,
+      24,
+      200,
+      26,
+      8,
+      "rgba(244, 63, 94, 0.2)",
+      "#f43f5e",
+      1,
+    );
     ctx.fillStyle = "#fda4af";
     ctx.font = "bold 11px InterBold, sans-serif";
     ctx.textAlign = "center";
@@ -81,18 +111,37 @@ async function renderShipCard(payload = {}) {
         const img = await loadImage(user1Avatar);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(av1X + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+        ctx.arc(
+          av1X + avSize / 2,
+          avY + avSize / 2,
+          avSize / 2,
+          0,
+          Math.PI * 2,
+        );
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(img, av1X, avY, avSize, avSize);
         ctx.restore();
         av1Drawn = true;
       } catch (err) {
-        logger.warn("[shipCanvas:renderShipCard] User 1 avatar fallback: " + (err?.message || err));
+        logger.warn(
+          "[shipCanvas:renderShipCard] User 1 avatar fallback: " +
+            (err?.message || err),
+        );
       }
     }
     if (!av1Drawn) {
-      drawRoundedRect(ctx, av1X, avY, avSize, avSize, 42, "#3b0764", "#ec4899", 2);
+      drawRoundedRect(
+        ctx,
+        av1X,
+        avY,
+        avSize,
+        avSize,
+        42,
+        "#3b0764",
+        "#ec4899",
+        2,
+      );
       ctx.fillStyle = "#f472b6";
       ctx.font = "32px sans-serif";
       ctx.textAlign = "center";
@@ -102,7 +151,13 @@ async function renderShipCard(payload = {}) {
 
     ctx.save();
     ctx.beginPath();
-    ctx.arc(av1X + avSize / 2, avY + avSize / 2, avSize / 2 + 4, 0, Math.PI * 2);
+    ctx.arc(
+      av1X + avSize / 2,
+      avY + avSize / 2,
+      avSize / 2 + 4,
+      0,
+      Math.PI * 2,
+    );
     ctx.strokeStyle = "rgba(244, 63, 94, 0.6)";
     ctx.lineWidth = 2.5;
     ctx.stroke();
@@ -111,7 +166,11 @@ async function renderShipCard(payload = {}) {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 14px InterBold, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(user1Name.substring(0, 14), av1X + avSize / 2, avY + avSize + 22);
+    ctx.fillText(
+      user1Name.substring(0, 14),
+      av1X + avSize / 2,
+      avY + avSize + 22,
+    );
 
     // 3. Avatar 2 (Kanan)
     const av2X = W - 60 - avSize;
@@ -121,18 +180,37 @@ async function renderShipCard(payload = {}) {
         const img = await loadImage(user2Avatar);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(av2X + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+        ctx.arc(
+          av2X + avSize / 2,
+          avY + avSize / 2,
+          avSize / 2,
+          0,
+          Math.PI * 2,
+        );
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(img, av2X, avY, avSize, avSize);
         ctx.restore();
         av2Drawn = true;
       } catch (err) {
-        logger.warn("[shipCanvas:renderShipCard] User 2 avatar fallback: " + (err?.message || err));
+        logger.warn(
+          "[shipCanvas:renderShipCard] User 2 avatar fallback: " +
+            (err?.message || err),
+        );
       }
     }
     if (!av2Drawn) {
-      drawRoundedRect(ctx, av2X, avY, avSize, avSize, 42, "#3b0764", "#ec4899", 2);
+      drawRoundedRect(
+        ctx,
+        av2X,
+        avY,
+        avSize,
+        avSize,
+        42,
+        "#3b0764",
+        "#ec4899",
+        2,
+      );
       ctx.fillStyle = "#f472b6";
       ctx.font = "32px sans-serif";
       ctx.textAlign = "center";
@@ -142,7 +220,13 @@ async function renderShipCard(payload = {}) {
 
     ctx.save();
     ctx.beginPath();
-    ctx.arc(av2X + avSize / 2, avY + avSize / 2, avSize / 2 + 4, 0, Math.PI * 2);
+    ctx.arc(
+      av2X + avSize / 2,
+      avY + avSize / 2,
+      avSize / 2 + 4,
+      0,
+      Math.PI * 2,
+    );
     ctx.strokeStyle = "rgba(244, 63, 94, 0.6)";
     ctx.lineWidth = 2.5;
     ctx.stroke();
@@ -150,7 +234,11 @@ async function renderShipCard(payload = {}) {
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 14px InterBold, sans-serif";
-    ctx.fillText(user2Name.substring(0, 14), av2X + avSize / 2, avY + avSize + 22);
+    ctx.fillText(
+      user2Name.substring(0, 14),
+      av2X + avSize / 2,
+      avY + avSize + 22,
+    );
 
     // 4. Center Meter & Percentage
     const centerX = W / 2;
@@ -187,7 +275,11 @@ async function renderShipCard(payload = {}) {
     // Footer Watermark
     ctx.fillStyle = "rgba(244, 63, 94, 0.4)";
     ctx.font = "10px Inter, sans-serif";
-    ctx.fillText("NAURA HOSHINO V2 • AFFINITY & COMPATIBILITY INTELLIGENCE", 36, H - 16);
+    ctx.fillText(
+      "NAURA HOSHINO V2 • AFFINITY & COMPATIBILITY INTELLIGENCE",
+      36,
+      H - 16,
+    );
 
     return canvas.toBuffer("image/png");
   });
@@ -196,4 +288,3 @@ async function renderShipCard(payload = {}) {
 module.exports = {
   renderShipCard,
 };
-

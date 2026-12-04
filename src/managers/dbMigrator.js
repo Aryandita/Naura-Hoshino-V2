@@ -368,7 +368,7 @@ const MIGRATIONS = [
     description: "Catat pajak transfer Pratama Dollar secara terpisah",
     sql: "CREATE TABLE IF NOT EXISTS economy_transfer_taxes (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, amount INT NOT NULL, createdAt DATETIME NOT NULL, updatedAt DATETIME NOT NULL);",
     pgSql:
-      'DO $$ DECLARE seq_name text; BEGIN CREATE TABLE IF NOT EXISTS "economy_transfer_taxes" ("id" BIGSERIAL PRIMARY KEY, "amount" INTEGER NOT NULL, "createdAt" TIMESTAMPTZ NOT NULL, "updatedAt" TIMESTAMPTZ NOT NULL); ALTER TABLE "economy_transfer_taxes" ENABLE ROW LEVEL SECURITY; REVOKE ALL ON TABLE "economy_transfer_taxes" FROM PUBLIC; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'anon\') THEN REVOKE ALL ON TABLE "economy_transfer_taxes" FROM anon; END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'authenticated\') THEN REVOKE ALL ON TABLE "economy_transfer_taxes" FROM authenticated; END IF; seq_name := pg_get_serial_sequence(\'economy_transfer_taxes\', \'id\'); IF seq_name IS NOT NULL THEN EXECUTE format(\'REVOKE ALL ON SEQUENCE %s FROM PUBLIC\', seq_name); IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'anon\') THEN EXECUTE format(\'REVOKE ALL ON SEQUENCE %s FROM anon\', seq_name); END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'authenticated\') THEN EXECUTE format(\'REVOKE ALL ON SEQUENCE %s FROM authenticated\', seq_name); END IF; END IF; END $$;',
+      "DO $$ DECLARE seq_name text; BEGIN CREATE TABLE IF NOT EXISTS \"economy_transfer_taxes\" (\"id\" BIGSERIAL PRIMARY KEY, \"amount\" INTEGER NOT NULL, \"createdAt\" TIMESTAMPTZ NOT NULL, \"updatedAt\" TIMESTAMPTZ NOT NULL); ALTER TABLE \"economy_transfer_taxes\" ENABLE ROW LEVEL SECURITY; REVOKE ALL ON TABLE \"economy_transfer_taxes\" FROM PUBLIC; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN REVOKE ALL ON TABLE \"economy_transfer_taxes\" FROM anon; END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN REVOKE ALL ON TABLE \"economy_transfer_taxes\" FROM authenticated; END IF; seq_name := pg_get_serial_sequence('economy_transfer_taxes', 'id'); IF seq_name IS NOT NULL THEN EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM PUBLIC', seq_name); IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM anon', seq_name); END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM authenticated', seq_name); END IF; END IF; END $$;",
   },
   {
     id: "v54_create_economy_event_outbox",
@@ -381,7 +381,8 @@ const MIGRATIONS = [
     id: "v55_create_slice_of_life_progress_v1",
     description: "Buat penyimpanan terpisah progres cerita slice of life",
     sql: "CREATE TABLE IF NOT EXISTS slice_of_life_progress_v1 (userId VARCHAR(25) NOT NULL PRIMARY KEY, scene VARCHAR(100) NOT NULL, completed BOOLEAN NOT NULL DEFAULT FALSE, choices JSON NOT NULL, revision INT NOT NULL DEFAULT 0);",
-    pgSql: 'DO $$ BEGIN CREATE TABLE IF NOT EXISTS "slice_of_life_progress_v1" ("userId" VARCHAR(25) PRIMARY KEY, "scene" VARCHAR(100) NOT NULL, "completed" BOOLEAN NOT NULL DEFAULT FALSE, "choices" JSON NOT NULL, "revision" INTEGER NOT NULL DEFAULT 0); ALTER TABLE "slice_of_life_progress_v1" ENABLE ROW LEVEL SECURITY; REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM PUBLIC; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'anon\') THEN REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM anon; END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'authenticated\') THEN REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM authenticated; END IF; END $$;',
+    pgSql:
+      'DO $$ BEGIN CREATE TABLE IF NOT EXISTS "slice_of_life_progress_v1" ("userId" VARCHAR(25) PRIMARY KEY, "scene" VARCHAR(100) NOT NULL, "completed" BOOLEAN NOT NULL DEFAULT FALSE, "choices" JSON NOT NULL, "revision" INTEGER NOT NULL DEFAULT 0); ALTER TABLE "slice_of_life_progress_v1" ENABLE ROW LEVEL SECURITY; REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM PUBLIC; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'anon\') THEN REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM anon; END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'authenticated\') THEN REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM authenticated; END IF; END $$;',
   },
 ];
 
@@ -781,14 +782,35 @@ async function verifyBusinessOperationSchema(sequelize) {
 
 /** Verifikasi bentuk dan akses backend sebelum mencatat migrasi cerita. */
 async function verifySliceOfLifeSchema(sequelize) {
-  const columns = await sequelize.getQueryInterface().describeTable("slice_of_life_progress_v1");
-  if (!["userId", "scene", "completed", "choices", "revision"].every((name) => columns[name]) ||
-      !columns.userId.primaryKey || ["scene", "completed", "choices", "revision"].some((name) => columns[name].allowNull !== false)) {
+  const columns = await sequelize
+    .getQueryInterface()
+    .describeTable("slice_of_life_progress_v1");
+  if (
+    !["userId", "scene", "completed", "choices", "revision"].every(
+      (name) => columns[name],
+    ) ||
+    !columns.userId.primaryKey ||
+    ["scene", "completed", "choices", "revision"].some(
+      (name) => columns[name].allowNull !== false,
+    )
+  ) {
     throw new Error("Skema slice_of_life_progress_v1 tidak sesuai");
   }
   if (sequelize.options.dialect === "postgres") {
-    const [rows] = await sequelize.query("SELECT c.relrowsecurity AS enabled, row_security_active(c.oid) AS active, EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid) AS has_policy, (has_table_privilege(c.oid, 'SELECT') AND has_table_privilege(c.oid, 'INSERT') AND has_table_privilege(c.oid, 'UPDATE')) AS table_access, EXISTS (SELECT 1 FROM aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) a WHERE a.grantee = 0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE')) AS public_access, EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') AND (has_table_privilege(r.oid, c.oid, 'SELECT') OR has_table_privilege(r.oid, c.oid, 'INSERT') OR has_table_privilege(r.oid, c.oid, 'UPDATE') OR has_table_privilege(r.oid, c.oid, 'DELETE'))) AS exposed_access FROM pg_class c WHERE c.oid = to_regclass('slice_of_life_progress_v1')");
-    if (!rows?.[0]?.enabled || rows[0].active || rows[0].has_policy || !rows[0].table_access || rows[0].public_access || rows[0].exposed_access) throw new Error("RLS atau peran database slice_of_life_progress_v1 tidak sesuai");
+    const [rows] = await sequelize.query(
+      "SELECT c.relrowsecurity AS enabled, row_security_active(c.oid) AS active, EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid) AS has_policy, (has_table_privilege(c.oid, 'SELECT') AND has_table_privilege(c.oid, 'INSERT') AND has_table_privilege(c.oid, 'UPDATE')) AS table_access, EXISTS (SELECT 1 FROM aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) a WHERE a.grantee = 0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE')) AS public_access, EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') AND (has_table_privilege(r.oid, c.oid, 'SELECT') OR has_table_privilege(r.oid, c.oid, 'INSERT') OR has_table_privilege(r.oid, c.oid, 'UPDATE') OR has_table_privilege(r.oid, c.oid, 'DELETE'))) AS exposed_access FROM pg_class c WHERE c.oid = to_regclass('slice_of_life_progress_v1')",
+    );
+    if (
+      !rows?.[0]?.enabled ||
+      rows[0].active ||
+      rows[0].has_policy ||
+      !rows[0].table_access ||
+      rows[0].public_access ||
+      rows[0].exposed_access
+    )
+      throw new Error(
+        "RLS atau peran database slice_of_life_progress_v1 tidak sesuai",
+      );
   }
 }
 /** Pastikan ledger pajak dan akses peran migrasi tersedia sebelum dicatat. */
@@ -945,7 +967,8 @@ async function runMigrations(sequelize, options = {}) {
         await verifyBusinessOperationSchema(sequelize);
       if (migration.id === "v53_create_economy_transfer_taxes")
         await verifyTransferTaxSchema(sequelize);
-      if (migration.id === "v55_create_slice_of_life_progress_v1") await verifySliceOfLifeSchema(sequelize);
+      if (migration.id === "v55_create_slice_of_life_progress_v1")
+        await verifySliceOfLifeSchema(sequelize);
       if (migration.id === "v54_create_economy_event_outbox")
         await verifyEconomyOutboxSchema(sequelize);
       await recordMigration(sequelize, migration.id);

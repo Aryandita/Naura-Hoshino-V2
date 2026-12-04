@@ -302,7 +302,9 @@ async function assertSsrSafeUrl(raw) {
       return { ok: false, reason: "private-ip", ip: address };
   } catch (e) {
     if (e && e.code !== "ENOTFOUND") {
-      logger.debug(`[Downloader] DNS lookup failed for ${u.hostname}: ${e.code || e.message}`);
+      logger.debug(
+        `[Downloader] DNS lookup failed for ${u.hostname}: ${e.code || e.message}`,
+      );
     }
   }
   return { ok: true, url: u.hostname };

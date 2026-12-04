@@ -3,7 +3,7 @@
 /**
  * @module study
  * @description Subcommand /survival study - Sistem belajar di kampus untuk meningkatkan stat INT dan mendapatkan XP.
- * 
+ *
  * Fitur Utama:
  * - Biaya stamina per sesi belajar
  * - Bonus INT stat berdasarkan level dan perlengkapan
@@ -11,7 +11,6 @@
  * - Time advancement setelah belajar
  * - Quest progress increment
  */
-
 
 const {
   ActionRowBuilder,
@@ -94,7 +93,8 @@ module.exports = {
         .setStyle(ButtonStyle.Primary),
     );
 
-    const inGameHour = survival.inGameHour || (new Date().getUTCHours() * 2) % 24;
+    const inGameHour =
+      survival.inGameHour || (new Date().getUTCHours() * 2) % 24;
     const bg = survivalUI.getSurvivalBackground("academy", inGameHour);
     const files = bg ? [bg.attachment] : [];
 
@@ -118,7 +118,11 @@ module.exports = {
       footerText: ui.getFooter("survival"),
     });
 
-    const response = await interaction.editReply({ ...academyPayload, files, embeds: [] });
+    const response = await interaction.editReply({
+      ...academyPayload,
+      files,
+      embeds: [],
+    });
 
     const collector = response.createMessageComponentCollector({
       filter: (i) => i.user.id === user.id,
@@ -202,7 +206,9 @@ module.exports = {
           footerText: ui.getFooter("survival"),
         });
 
-        return i.editReply({ ...studyPayload, files, embeds: [] }).catch(() => {});
+        return i
+          .editReply({ ...studyPayload, files, embeds: [] })
+          .catch(() => {});
       }
 
       if (i.customId !== "study_exam") return;
@@ -279,14 +285,20 @@ module.exports = {
           footerText: ui.getFooter("survival"),
         });
 
-        return i.editReply({ ...passPayload, files, embeds: [] }).catch(() => {});
+        return i
+          .editReply({ ...passPayload, files, embeds: [] })
+          .catch(() => {});
       }
 
-      await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
-        const nextState = state && typeof state === "object" ? state : {};
-        nextState.test_cd = (survival.inGameDay || 1) + 1;
-        return nextState;
-      });
+      await cacheManager.mutateUserSurvivalJson(
+        user.id,
+        "rpg_state",
+        (state) => {
+          const nextState = state && typeof state === "object" ? state : {};
+          nextState.test_cd = (survival.inGameDay || 1) + 1;
+          return nextState;
+        },
+      );
       await advanceTime(user.id, EXAM_HOURS);
 
       const failPayload = buildContainerV2({

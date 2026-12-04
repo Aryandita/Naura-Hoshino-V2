@@ -287,32 +287,26 @@ module.exports = () => {
     try {
       const { targetAreaId, targetLocationId } = req.body || {};
       if (!targetAreaId || !targetLocationId) {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            error: "Target wilayah dan sub-lokasi wajib diisi.",
-          });
+        return res.status(400).json({
+          success: false,
+          error: "Target wilayah dan sub-lokasi wajib diisi.",
+        });
       }
 
       const area = ADISHA_REGIONS[targetAreaId];
       if (!area) {
-        return res
-          .status(404)
-          .json({
-            success: false,
-            error: `Wilayah ${targetAreaId} tidak ditemukan.`,
-          });
+        return res.status(404).json({
+          success: false,
+          error: `Wilayah ${targetAreaId} tidak ditemukan.`,
+        });
       }
 
       const location = area.locations?.[targetLocationId];
       if (!location) {
-        return res
-          .status(404)
-          .json({
-            success: false,
-            error: `Sub-lokasi ${targetLocationId} tidak ditemukan di wilayah ini.`,
-          });
+        return res.status(404).json({
+          success: false,
+          error: `Sub-lokasi ${targetLocationId} tidak ditemukan di wilayah ini.`,
+        });
       }
 
       const outcome = await runPlayerMutation(req, async (player) => {
@@ -397,12 +391,10 @@ module.exports = () => {
 
       const location = area.locations?.[locationId];
       if (!location || !location.workAvailable) {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            error: "Tidak ada lowongan pekerjaan di tempat ini.",
-          });
+        return res.status(400).json({
+          success: false,
+          error: "Tidak ada lowongan pekerjaan di tempat ini.",
+        });
       }
 
       const outcome = await runPlayerMutation(req, async (player) => {
@@ -496,12 +488,10 @@ module.exports = () => {
 
       const item = location.shopItems.find((it) => it.itemId === itemId);
       if (!item) {
-        return res
-          .status(404)
-          .json({
-            success: false,
-            error: "Barang tidak tersedia di toko ini.",
-          });
+        return res.status(404).json({
+          success: false,
+          error: "Barang tidak tersedia di toko ini.",
+        });
       }
 
       const currencyType = item.currency || "SC";
@@ -604,12 +594,10 @@ module.exports = () => {
       const { vehicleId } = req.body || {};
       const vehicle = getVehicleInfo(vehicleId);
       if (!vehicle) {
-        return res
-          .status(404)
-          .json({
-            success: false,
-            error: "Kendaraan tidak terdaftar di dealer Adisha.",
-          });
+        return res.status(404).json({
+          success: false,
+          error: "Kendaraan tidak terdaftar di dealer Adisha.",
+        });
       }
 
       const currencyType = vehicle.currency || "SC";

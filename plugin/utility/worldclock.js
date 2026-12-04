@@ -6,15 +6,35 @@ const {
 } = require("../../src/utils/NauraContainerBuilder");
 
 const TIMEZONES = [
-  { code: "WIB", name: "🇮🇩 WIB (Indonesia Barat / Jakarta)", tz: "Asia/Jakarta" },
-  { code: "WITA", name: "🇮🇩 WITA (Indonesia Tengah / Bali, Makassar)", tz: "Asia/Makassar" },
-  { code: "WIT", name: "🇮🇩 WIT (Indonesia Timur / Jayapura)", tz: "Asia/Jayapura" },
+  {
+    code: "WIB",
+    name: "🇮🇩 WIB (Indonesia Barat / Jakarta)",
+    tz: "Asia/Jakarta",
+  },
+  {
+    code: "WITA",
+    name: "🇮🇩 WITA (Indonesia Tengah / Bali, Makassar)",
+    tz: "Asia/Makassar",
+  },
+  {
+    code: "WIT",
+    name: "🇮🇩 WIT (Indonesia Timur / Jayapura)",
+    tz: "Asia/Jayapura",
+  },
   { code: "JST", name: "🇯🇵 JST (Jepang / Tokyo)", tz: "Asia/Tokyo" },
   { code: "SGT", name: "🇸🇬 SGT (Singapura / Singapore)", tz: "Asia/Singapore" },
   { code: "UTC", name: "🌐 UTC (Universal Time Coordinated)", tz: "UTC" },
   { code: "GMT", name: "🇬🇧 GMT / BST (Inggris / London)", tz: "Europe/London" },
-  { code: "EST", name: "🇺🇸 EST / EDT (AS Timur / New York)", tz: "America/New_York" },
-  { code: "PST", name: "🇺🇸 PST / PDT (AS Pasifik / Los Angeles)", tz: "America/Los_Angeles" },
+  {
+    code: "EST",
+    name: "🇺🇸 EST / EDT (AS Timur / New York)",
+    tz: "America/New_York",
+  },
+  {
+    code: "PST",
+    name: "🇺🇸 PST / PDT (AS Pasifik / Los Angeles)",
+    tz: "America/Los_Angeles",
+  },
 ];
 
 const ZONE_CHOICES = TIMEZONES.map((z) => ({
@@ -78,20 +98,28 @@ function convertTimezone(timeStr, fromTz, toTz) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("worldclock")
-    .setDescription("Jam dunia terpadu & konversi waktu antar zona internasional")
+    .setDescription(
+      "Jam dunia terpadu & konversi waktu antar zona internasional",
+    )
     .addSubcommand((sub) =>
       sub
         .setName("view")
-        .setDescription("Lihat waktu saat ini di berbagai zona waktu utama dunia"),
+        .setDescription(
+          "Lihat waktu saat ini di berbagai zona waktu utama dunia",
+        ),
     )
     .addSubcommand((sub) =>
       sub
         .setName("convert")
-        .setDescription("Konversi jam tertentu dari satu zona waktu ke zona lain")
+        .setDescription(
+          "Konversi jam tertentu dari satu zona waktu ke zona lain",
+        )
         .addStringOption((opt) =>
           opt
             .setName("jam")
-            .setDescription("Jam yang ingin dikonversi format 24 jam (contoh: 14:30 atau 09:15)")
+            .setDescription(
+              "Jam yang ingin dikonversi format 24 jam (contoh: 14:30 atau 09:15)",
+            )
             .setRequired(true),
         )
         .addStringOption((opt) =>
@@ -143,7 +171,8 @@ module.exports = {
         accentColorHex: ui.getColor("info") || "#3b82f6",
         title: "Jam Dunia (World Clock)",
         expression: "happy",
-        description: "Berikut adalah waktu lokal saat ini di berbagai zona waktu utama dunia.",
+        description:
+          "Berikut adalah waktu lokal saat ini di berbagai zona waktu utama dunia.",
         fields,
         footerText: ui.getFooter("utility"),
       });
@@ -161,7 +190,8 @@ module.exports = {
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Format Jam Salah",
-            description: "Masukkan jam dengan format 24 jam yang valid, contoh: `14:30` atau `08:00`.",
+            description:
+              "Masukkan jam dengan format 24 jam yang valid, contoh: `14:30` atau `08:00`.",
             footerText: ui.getFooter("utility"),
           }),
           flags: MessageFlags.Ephemeral,

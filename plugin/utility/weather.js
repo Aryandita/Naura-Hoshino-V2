@@ -550,32 +550,27 @@ module.exports = {
           if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(codeVal)) {
             biomeBuff = {
               name: `${ui.getEmoji("weather_rain")} Efek Biome RPG (Hujan)`,
-              value:
-                `• ${ui.getEmoji("rpg_fishing_net")} Memancing: **+25% Peluang Ikan Langka**\n• ${ui.getEmoji("ai_vip_fast")} Konsumsi Stamina: **-10%**`,
+              value: `• ${ui.getEmoji("rpg_fishing_net")} Memancing: **+25% Peluang Ikan Langka**\n• ${ui.getEmoji("ai_vip_fast")} Konsumsi Stamina: **-10%**`,
             };
           } else if ([71, 73, 75, 85, 86].includes(codeVal)) {
             biomeBuff = {
               name: "❄️ Efek Biome RPG (Salju)",
-              value:
-                `• ${ui.getEmoji("mod_shield")} Defensif Dungeon: **+15% Armor**\n• 🧊 Kecepatan Gerak: -5%`,
+              value: `• ${ui.getEmoji("mod_shield")} Defensif Dungeon: **+15% Armor**\n• 🧊 Kecepatan Gerak: -5%`,
             };
           } else if ([95, 96, 99].includes(codeVal)) {
             biomeBuff = {
               name: `${ui.getEmoji("ai_vip_fast")} Efek Biome RPG (Badai Petir)`,
-              value:
-                `• ${ui.getEmoji("mc_pickaxe")} Tambang: **+30% Rare Ore Drop**\n• ${ui.getEmoji("arcade_duel")} Bahaya Monster: **Monster Lebih Agresif (+10% ATK)**`,
+              value: `• ${ui.getEmoji("mc_pickaxe")} Tambang: **+30% Rare Ore Drop**\n• ${ui.getEmoji("arcade_duel")} Bahaya Monster: **Monster Lebih Agresif (+10% ATK)**`,
             };
           } else if ([0, 1].includes(codeVal)) {
             biomeBuff = {
               name: `${ui.getEmoji("weather_sun")} Efek Biome RPG (Cerah)`,
-              value:
-                `• 🌾 Panen Ladang: **+20% Hasil Panen**\n• ${ui.getEmoji("rpg_scroll")} Quest EXP: **+15% Bonus EXP**`,
+              value: `• 🌾 Panen Ladang: **+20% Hasil Panen**\n• ${ui.getEmoji("rpg_scroll")} Quest EXP: **+15% Bonus EXP**`,
             };
           } else {
             biomeBuff = {
               name: "⛅ Efek Biome RPG (Sejuk)",
-              value:
-                `• 🚶 Perjalanan Travel: **Waktu tempuh normal**\n• ${ui.getEmoji("ui_heart")} Regenerasi HP: **+5 HP / menit**`,
+              value: `• 🚶 Perjalanan Travel: **Waktu tempuh normal**\n• ${ui.getEmoji("ui_heart")} Regenerasi HP: **+5 HP / menit**`,
             };
           }
           fields.push(biomeBuff);

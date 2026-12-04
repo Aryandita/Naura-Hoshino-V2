@@ -6,7 +6,17 @@ const { logger } = require("../managers/logger");
 /**
  * Helper menggambar rounded rect
  */
-function drawRoundedRect(ctx, x, y, w, h, r, fillColor, strokeColor = null, lineWidth = 1) {
+function drawRoundedRect(
+  ctx,
+  x,
+  y,
+  w,
+  h,
+  r,
+  fillColor,
+  strokeColor = null,
+  lineWidth = 1,
+) {
   ctx.save();
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
@@ -114,23 +124,50 @@ async function renderAnimeCard(payload) {
         ctx.restore();
 
         // Poster Border
-        drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 18, null, "rgba(168, 85, 247, 0.4)", 2);
+        drawRoundedRect(
+          ctx,
+          posterX,
+          posterY,
+          posterW,
+          posterH,
+          18,
+          null,
+          "rgba(168, 85, 247, 0.4)",
+          2,
+        );
         posterRendered = true;
       } catch (err) {
-        logger.warn("[animeCanvas:renderAnimeCard] Poster load fallback: " + (err?.message || err));
+        logger.warn(
+          "[animeCanvas:renderAnimeCard] Poster load fallback: " +
+            (err?.message || err),
+        );
       }
     }
 
     if (!posterRendered) {
       // Fallback Poster Art
-      drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 18, "#181228", "#8b5cf6", 2);
+      drawRoundedRect(
+        ctx,
+        posterX,
+        posterY,
+        posterW,
+        posterH,
+        18,
+        "#181228",
+        "#8b5cf6",
+        2,
+      );
       ctx.fillStyle = "#8b5cf6";
       ctx.font = "64px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("🎬", posterX + posterW / 2, posterY + 180);
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "bold 16px InterBold, sans-serif";
-      ctx.fillText("NAURA ANIME SPOTLIGHT", posterX + posterW / 2, posterY + 240);
+      ctx.fillText(
+        "NAURA ANIME SPOTLIGHT",
+        posterX + posterW / 2,
+        posterY + 240,
+      );
       ctx.textAlign = "left";
     }
 
@@ -139,7 +176,17 @@ async function renderAnimeCard(payload) {
     const rightW = W - 390;
 
     // Header Tag Pill
-    drawRoundedRect(ctx, rightX, 40, 160, 30, 8, "rgba(168, 85, 247, 0.2)", "#a855f7", 1);
+    drawRoundedRect(
+      ctx,
+      rightX,
+      40,
+      160,
+      30,
+      8,
+      "rgba(168, 85, 247, 0.2)",
+      "#a855f7",
+      1,
+    );
     ctx.fillStyle = "#c084fc";
     ctx.font = "bold 12px InterBold, sans-serif";
     ctx.fillText(`✦ ${sourceName.toUpperCase()}`, rightX + 16, 60);
@@ -156,7 +203,8 @@ async function renderAnimeCard(payload) {
     let titleOffset = 0;
     if (titleLines.length > 1) {
       ctx.fillText(titleLines[0], rightX, 94);
-      const secondLine = titleLines.length > 2 ? titleLines[1] + "..." : titleLines[1];
+      const secondLine =
+        titleLines.length > 2 ? titleLines[1] + "..." : titleLines[1];
       ctx.fillText(secondLine, rightX, 118);
       titleOffset = 20;
     } else {
@@ -171,12 +219,18 @@ async function renderAnimeCard(payload) {
       GlobalFonts.has("SystemCJKWindows3") ||
       GlobalFonts.has("SystemCJKLinux") ||
       GlobalFonts.has("SystemCJKLinux2");
-    const hasCjkChars = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/.test(String(titleJapanese));
-    const shouldRenderSubtitle = Boolean(titleJapanese && (!hasCjkChars || hasCJKFont));
+    const hasCjkChars =
+      /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/.test(
+        String(titleJapanese),
+      );
+    const shouldRenderSubtitle = Boolean(
+      titleJapanese && (!hasCjkChars || hasCJKFont),
+    );
 
     if (shouldRenderSubtitle) {
       ctx.fillStyle = "#94a3b8";
-      ctx.font = '15px "SystemCJKWindows", "SystemCJKWindows2", "SystemCJKLinux", "Yu Gothic", "MS Gothic", Inter, sans-serif';
+      ctx.font =
+        '15px "SystemCJKWindows", "SystemCJKWindows2", "SystemCJKLinux", "Yu Gothic", "MS Gothic", Inter, sans-serif';
       ctx.fillText(titleJapanese, rightX, 134 + titleOffset);
     }
 
@@ -200,7 +254,9 @@ async function renderAnimeCard(payload) {
     const formatLabel = String(type || "TV").toUpperCase();
 
     // Status Pill (Sanitasi underscore & pemetaan label ramah pengguna)
-    const rawStatus = String(status || "N/A").replace(/_/g, " ").trim();
+    const rawStatus = String(status || "N/A")
+      .replace(/_/g, " ")
+      .trim();
     const upperStatus = rawStatus.toUpperCase();
     let statusLabel = rawStatus;
     let statusColor = "#06b6d4";
@@ -229,7 +285,11 @@ async function renderAnimeCard(payload) {
     ) {
       statusLabel = "Tayang";
       statusColor = "#f59e0b";
-    } else if (upperStatus.includes("CANCEL") || upperStatus.includes("DIBATALKAN") || upperStatus.includes("BATAL")) {
+    } else if (
+      upperStatus.includes("CANCEL") ||
+      upperStatus.includes("DIBATALKAN") ||
+      upperStatus.includes("BATAL")
+    ) {
       statusLabel = "Dibatalkan";
       statusColor = "#ef4444";
     } else if (upperStatus.includes("HIATUS")) {
@@ -238,7 +298,9 @@ async function renderAnimeCard(payload) {
     }
 
     // Episodes Pill
-    const epLabel = String(episodes || "1 Ep").replace(/_/g, " ").trim();
+    const epLabel = String(episodes || "1 Ep")
+      .replace(/_/g, " ")
+      .trim();
 
     // Responsive Badges Strip (Anti-Overlap Engine)
     const badgeConfigs = [
@@ -289,12 +351,25 @@ async function renderAnimeCard(payload) {
     const requiredTotal = totalPillW + (measuredBadges.length - 1) * defaultGap;
     const badgeGap =
       requiredTotal > availableW
-        ? Math.max(5, Math.floor((availableW - totalPillW) / (measuredBadges.length - 1)))
+        ? Math.max(
+            5,
+            Math.floor((availableW - totalPillW) / (measuredBadges.length - 1)),
+          )
         : defaultGap;
 
     let curBadgeX = rightX;
     for (const b of measuredBadges) {
-      drawRoundedRect(ctx, curBadgeX, badgeY, b.pillW, 34, 10, b.bgColor, b.borderColor, 1);
+      drawRoundedRect(
+        ctx,
+        curBadgeX,
+        badgeY,
+        b.pillW,
+        34,
+        10,
+        b.bgColor,
+        b.borderColor,
+        1,
+      );
       ctx.fillStyle = b.textColor;
       ctx.font = b.font;
       const textX = curBadgeX + (b.pillW - b.textW) / 2;
@@ -304,7 +379,17 @@ async function renderAnimeCard(payload) {
 
     // 5. Studio & Musim Metadata Box (2-Kolom Terstruktur & Anti-Tumpang-Tindih)
     const metaY = badgeY + 48;
-    drawRoundedRect(ctx, rightX, metaY, rightW, 44, 12, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.08)", 1);
+    drawRoundedRect(
+      ctx,
+      rightX,
+      metaY,
+      rightW,
+      44,
+      12,
+      "rgba(15, 23, 42, 0.65)",
+      "rgba(255, 255, 255, 0.08)",
+      1,
+    );
 
     const colW = (rightW - 32) / 2;
     const leftColX = rightX + 16;
@@ -319,9 +404,13 @@ async function renderAnimeCard(payload) {
 
     const studioValX = leftColX + studioLabelW + 2;
     const maxStudioW = colW - studioLabelW - 8;
-    let studioDisplay = studio && studio !== "N/A" ? String(studio).trim() : "Belum diumumkan";
+    let studioDisplay =
+      studio && studio !== "N/A" ? String(studio).trim() : "Belum diumumkan";
     ctx.font = "bold 14px InterBold, sans-serif";
-    while (ctx.measureText(studioDisplay).width > maxStudioW && studioDisplay.length > 4) {
+    while (
+      ctx.measureText(studioDisplay).width > maxStudioW &&
+      studioDisplay.length > 4
+    ) {
       studioDisplay = studioDisplay.slice(0, -4).trim() + "...";
     }
     ctx.fillStyle = "#38bdf8";
@@ -336,9 +425,15 @@ async function renderAnimeCard(payload) {
 
     const musimValX = rightColX + musimLabelW + 2;
     const maxMusimW = colW - musimLabelW - 8;
-    let seasonDisplay = seasonYear && seasonYear !== "N/A" ? String(seasonYear).trim() : "Akan datang";
+    let seasonDisplay =
+      seasonYear && seasonYear !== "N/A"
+        ? String(seasonYear).trim()
+        : "Akan datang";
     ctx.font = "bold 14px InterBold, sans-serif";
-    while (ctx.measureText(seasonDisplay).width > maxMusimW && seasonDisplay.length > 4) {
+    while (
+      ctx.measureText(seasonDisplay).width > maxMusimW &&
+      seasonDisplay.length > 4
+    ) {
       seasonDisplay = seasonDisplay.slice(0, -4).trim() + "...";
     }
     ctx.fillStyle = "#f472b6";
@@ -346,11 +441,24 @@ async function renderAnimeCard(payload) {
 
     // 6. Genre Pills
     const genreY = metaY + 54;
-    const genreList = String(genres).split(",").map((g) => g.trim()).slice(0, 4);
+    const genreList = String(genres)
+      .split(",")
+      .map((g) => g.trim())
+      .slice(0, 4);
     let currGenreX = rightX;
     genreList.forEach((g) => {
       const gWidth = Math.max(ctx.measureText(g).width + 30, 70);
-      drawRoundedRect(ctx, currGenreX, genreY, gWidth, 28, 8, "rgba(244, 114, 182, 0.15)", "#ec4899", 1);
+      drawRoundedRect(
+        ctx,
+        currGenreX,
+        genreY,
+        gWidth,
+        28,
+        8,
+        "rgba(244, 114, 182, 0.15)",
+        "#ec4899",
+        1,
+      );
       ctx.fillStyle = "#f472b6";
       ctx.font = "bold 12px InterBold, sans-serif";
       ctx.fillText(g, currGenreX + 14, genreY + 19);
@@ -360,7 +468,17 @@ async function renderAnimeCard(payload) {
     // 7. Synopsis Text Box
     const synY = genreY + 40;
     const synH = H - synY - 45;
-    drawRoundedRect(ctx, rightX, synY, rightW, synH, 14, "rgba(15, 23, 42, 0.55)", "rgba(255, 255, 255, 0.06)", 1);
+    drawRoundedRect(
+      ctx,
+      rightX,
+      synY,
+      rightW,
+      synH,
+      14,
+      "rgba(15, 23, 42, 0.55)",
+      "rgba(255, 255, 255, 0.06)",
+      1,
+    );
 
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "14px Inter, sans-serif";
@@ -372,7 +490,8 @@ async function renderAnimeCard(payload) {
     });
 
     // Footer Watermark with Bot Avatar
-    const footerText = "NAURA HOSHINO ANIME SPOTLIGHT • GLOBAL ANIME INTELLIGENCE";
+    const footerText =
+      "NAURA HOSHINO ANIME SPOTLIGHT • GLOBAL ANIME INTELLIGENCE";
     ctx.font = "11px Inter, sans-serif";
     const avatarSize = 24;
     const footerGap = 8;
@@ -386,18 +505,29 @@ async function renderAnimeCard(payload) {
         const avatarY = H - 20 - avatarSize / 2 - 3;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+        ctx.arc(
+          avatarX + avatarSize / 2,
+          avatarY + avatarSize / 2,
+          avatarSize / 2,
+          0,
+          Math.PI * 2,
+        );
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(avatarImg, avatarX, avatarY, avatarSize, avatarSize);
         ctx.restore();
         avatarDrawn = true;
       } catch (err) {
-        logger.warn("[animeCanvas:renderAnimeCard] Avatar load failed: " + (err?.message || err));
+        logger.warn(
+          "[animeCanvas:renderAnimeCard] Avatar load failed: " +
+            (err?.message || err),
+        );
       }
     }
 
-    const textX = avatarDrawn ? footerStartX + avatarSize + footerGap : footerStartX;
+    const textX = avatarDrawn
+      ? footerStartX + avatarSize + footerGap
+      : footerStartX;
     ctx.fillStyle = "rgba(148, 163, 184, 0.4)";
     ctx.fillText(footerText, textX, H - 20);
 

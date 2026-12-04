@@ -42,7 +42,10 @@ module.exports = [
           );
           guildSettings = data?.settings;
         } catch (e) {
-          logger.warn("[ticketSubmit:handler] Operasi database gagal: " + (e?.message || e));
+          logger.warn(
+            "[ticketSubmit:handler] Operasi database gagal: " +
+              (e?.message || e),
+          );
         }
 
         const mode = guildSettings?.ticketMode || "thread";

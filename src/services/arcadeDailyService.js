@@ -21,7 +21,9 @@ class ArcadeDailyService {
   init(client) {
     this.client = client;
     this.startReminderLoop();
-    logger.info("[ArcadeDailyService] Inisialisasi selesai, reminder loop dimulai");
+    logger.info(
+      "[ArcadeDailyService] Inisialisasi selesai, reminder loop dimulai",
+    );
   }
 
   /**
@@ -34,7 +36,10 @@ class ArcadeDailyService {
 
     const checkAndRemind = async () => {
       const now = new Date();
-      if (now.getUTCHours() === DAILY_REMINDER_HOUR && now.getUTCMinutes() === 0) {
+      if (
+        now.getUTCHours() === DAILY_REMINDER_HOUR &&
+        now.getUTCMinutes() === 0
+      ) {
         await this.sendDailyReminders();
       }
     };
@@ -71,16 +76,24 @@ class ArcadeDailyService {
           if (dmSent) sent++;
         } catch (err) {
           failed++;
-          logger.debug(`[ArcadeDailyService] Gagal kirim DM ke ${userId}:`, err.message);
+          logger.debug(
+            `[ArcadeDailyService] Gagal kirim DM ke ${userId}:`,
+            err.message,
+          );
         }
 
         // Rate limit: jeda 100ms per user
         await new Promise((r) => setTimeout(r, 100));
       }
 
-      logger.info(`[ArcadeDailyService] Daily reminder terkirim: ${sent} sukses, ${failed} gagal`);
+      logger.info(
+        `[ArcadeDailyService] Daily reminder terkirim: ${sent} sukses, ${failed} gagal`,
+      );
     } catch (err) {
-      logger.error("[ArcadeDailyService] Error sendDailyReminders:", err.message);
+      logger.error(
+        "[ArcadeDailyService] Error sendDailyReminders:",
+        err.message,
+      );
     }
   }
 
@@ -113,7 +126,9 @@ class ArcadeDailyService {
   async getUserLang(userId) {
     const UserProfile = require("../models/UserProfile");
     try {
-      const profile = await UserProfile.findByPk(userId, { attributes: ["language"] });
+      const profile = await UserProfile.findByPk(userId, {
+        attributes: ["language"],
+      });
       return profile?.language || "id";
     } catch {
       return "id";
@@ -148,7 +163,10 @@ class ArcadeDailyService {
       });
       return true;
     } catch (err) {
-      logger.debug(`[ArcadeDailyService] DM blocked/failed for ${user.id}:`, err.message);
+      logger.debug(
+        `[ArcadeDailyService] DM blocked/failed for ${user.id}:`,
+        err.message,
+      );
       return false;
     }
   }

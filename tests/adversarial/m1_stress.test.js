@@ -117,19 +117,29 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             headerNames: ["saweria-token"],
             secretOverride: TEST_SAWERIA_SECRET,
           });
-          assert.equal(auth.ok, false, `Forged token '${forged.slice(0, 10)}...' must be rejected`);
+          assert.equal(
+            auth.ok,
+            false,
+            `Forged token '${forged.slice(0, 10)}...' must be rejected`,
+          );
         }
       });
 
       it("ADV-WH-02: Rejects tampered payload even if valid HMAC of different payload is supplied", () => {
-        const originalPayload = JSON.stringify({ amount: 50000, message: "123456789012345678" });
+        const originalPayload = JSON.stringify({
+          amount: 50000,
+          message: "123456789012345678",
+        });
         const validHmacForOriginal = crypto
           .createHmac("sha256", TEST_SAWERIA_SECRET)
           .update(originalPayload)
           .digest("hex");
 
         // Attacker tampered with amount to 100000
-        const tamperedPayload = JSON.stringify({ amount: 100000, message: "123456789012345678" });
+        const tamperedPayload = JSON.stringify({
+          amount: 100000,
+          message: "123456789012345678",
+        });
 
         const req = {
           headers: { "x-saweria-signature": validHmacForOriginal },
@@ -141,7 +151,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           headerNames: ["x-saweria-signature"],
           secretOverride: TEST_SAWERIA_SECRET,
         });
-        assert.equal(auth.ok, false, "Tampered payload with mismatched HMAC must be rejected");
+        assert.equal(
+          auth.ok,
+          false,
+          "Tampered payload with mismatched HMAC must be rejected",
+        );
       });
 
       it("ADV-WH-03: Prefix / suffix extension attack does not bypass secret match", () => {
@@ -164,7 +178,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             secretOverride: TEST_SAWERIA_SECRET,
           });
           if (bp.trim() !== TEST_SAWERIA_SECRET) {
-            assert.equal(auth.ok, false, `Bypass attempt '${bp}' must be rejected`);
+            assert.equal(
+              auth.ok,
+              false,
+              `Bypass attempt '${bp}' must be rejected`,
+            );
           }
         }
       });
@@ -172,7 +190,9 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
 
     describe("1.2 timingSafeEqual Length-Mismatch & Buffer Stress", () => {
       it("ADV-WH-04: Never throws RangeError on buffer length mismatches across arbitrary buffer sizes", () => {
-        const testLengths = [0, 1, 2, 15, 16, 31, 32, 33, 63, 64, 65, 128, 256, 1024, 65536];
+        const testLengths = [
+          0, 1, 2, 15, 16, 31, 32, 33, 63, 64, 65, 128, 256, 1024, 65536,
+        ];
 
         for (const len of testLengths) {
           const testBuffer = Buffer.alloc(len, 0x41); // 'A' repeated
@@ -195,8 +215,16 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             threw = true;
           }
 
-          assert.equal(threw, false, `Length ${len} buffer must NOT throw RangeError in timingSafeEqual`);
-          assert.equal(authResult.ok, false, `Length ${len} buffer must fail authentication safely`);
+          assert.equal(
+            threw,
+            false,
+            `Length ${len} buffer must NOT throw RangeError in timingSafeEqual`,
+          );
+          assert.equal(
+            authResult.ok,
+            false,
+            `Length ${len} buffer must fail authentication safely`,
+          );
         }
       });
     });
@@ -224,7 +252,9 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             "Content-Type": "application/json",
             "saweria-token": TEST_SAWERIA_SECRET,
           },
-          body: JSON.stringify([{ amount: 50000, message: "123456789012345678" }]),
+          body: JSON.stringify([
+            { amount: 50000, message: "123456789012345678" },
+          ]),
         });
         assert.equal(resArr.status, 400);
 
@@ -262,9 +292,16 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
               "Content-Type": "application/json",
               "saweria-token": TEST_SAWERIA_SECRET,
             },
-            body: JSON.stringify({ amount: amt, message: "123456789012345678" }),
+            body: JSON.stringify({
+              amount: amt,
+              message: "123456789012345678",
+            }),
           });
-          assert.equal(res.status, 400, `Amount ${amt} must be rejected with 400`);
+          assert.equal(
+            res.status,
+            400,
+            `Amount ${amt} must be rejected with 400`,
+          );
         }
       });
     });
@@ -276,16 +313,31 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         assert.equal(extractDiscordId({ user_id: "1234567890123456" }), null);
 
         // 17 digits: MUST SUCCEED
-        assert.equal(extractDiscordId("12345678901234567"), "12345678901234567");
-        assert.equal(extractDiscordId({ user_id: "12345678901234567" }), "12345678901234567");
+        assert.equal(
+          extractDiscordId("12345678901234567"),
+          "12345678901234567",
+        );
+        assert.equal(
+          extractDiscordId({ user_id: "12345678901234567" }),
+          "12345678901234567",
+        );
 
         // 20 digits: MUST SUCCEED
-        assert.equal(extractDiscordId("12345678901234567890"), "12345678901234567890");
-        assert.equal(extractDiscordId({ user_id: "12345678901234567890" }), "12345678901234567890");
+        assert.equal(
+          extractDiscordId("12345678901234567890"),
+          "12345678901234567890",
+        );
+        assert.equal(
+          extractDiscordId({ user_id: "12345678901234567890" }),
+          "12345678901234567890",
+        );
 
         // 21 digits: MUST FAIL
         assert.equal(extractDiscordId("123456789012345678901"), null);
-        assert.equal(extractDiscordId({ user_id: "123456789012345678901" }), null);
+        assert.equal(
+          extractDiscordId({ user_id: "123456789012345678901" }),
+          null,
+        );
       });
 
       it("ADV-WH-10: Adversarial strings with letters mixed with digits are rejected", () => {
@@ -313,9 +365,15 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         const validFormats = [
           { msg: "<@123456789012345678>", expected: "123456789012345678" },
           { msg: "<@!123456789012345678>", expected: "123456789012345678" },
-          { msg: "Tolong donasi ini untuk (123456789012345678), makasih!", expected: "123456789012345678" },
+          {
+            msg: "Tolong donasi ini untuk (123456789012345678), makasih!",
+            expected: "123456789012345678",
+          },
           { msg: "ID: [123456789012345678]", expected: "123456789012345678" },
-          { msg: "User ID = 123456789012345678; amount = 50000", expected: "123456789012345678" },
+          {
+            msg: "User ID = 123456789012345678; amount = 50000",
+            expected: "123456789012345678",
+          },
         ];
 
         for (const { msg, expected } of validFormats) {
@@ -328,7 +386,9 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
       it("ADV-WH-12: High concurrency stress: 20 simultaneous duplicate webhooks result in EXACTLY ONE extension", async () => {
         const testUserId = "998877665544332211";
         const testTxId = "stress_concurrent_tx_999";
-        const preCount = extendedPremiumLog.filter((u) => u.userId === testUserId).length;
+        const preCount = extendedPremiumLog.filter(
+          (u) => u.userId === testUserId,
+        ).length;
 
         const payload = {
           id: testTxId,
@@ -356,18 +416,36 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         }
 
         const successCount = dataList.filter((d) => d.success === true).length;
-        const duplicateCount = dataList.filter((d) => d.duplicate === true).length;
+        const duplicateCount = dataList.filter(
+          (d) => d.duplicate === true,
+        ).length;
 
-        assert.equal(successCount, 1, "Exactly ONE request should receive success: true");
-        assert.equal(duplicateCount, 19, "Exactly 19 requests should be marked duplicate: true");
+        assert.equal(
+          successCount,
+          1,
+          "Exactly ONE request should receive success: true",
+        );
+        assert.equal(
+          duplicateCount,
+          19,
+          "Exactly 19 requests should be marked duplicate: true",
+        );
 
-        const postCount = extendedPremiumLog.filter((u) => u.userId === testUserId).length;
-        assert.equal(postCount - preCount, 1, "extendPremium must be executed exactly ONCE");
+        const postCount = extendedPremiumLog.filter(
+          (u) => u.userId === testUserId,
+        ).length;
+        assert.equal(
+          postCount - preCount,
+          1,
+          "extendPremium must be executed exactly ONCE",
+        );
       });
 
       it("ADV-WH-13: Rapid double delivery without explicit transaction ID (fingerprint mode)", async () => {
         const testUserId = "887766554433221100";
-        const preCount = extendedPremiumLog.filter((u) => u.userId === testUserId).length;
+        const preCount = extendedPremiumLog.filter(
+          (u) => u.userId === testUserId,
+        ).length;
 
         const payload = {
           amount: 75000,
@@ -390,13 +468,29 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         const dataList = await Promise.all(responses.map((r) => r.json()));
 
         const successCount = dataList.filter((d) => d.success === true).length;
-        const duplicateCount = dataList.filter((d) => d.duplicate === true).length;
+        const duplicateCount = dataList.filter(
+          (d) => d.duplicate === true,
+        ).length;
 
-        assert.equal(successCount, 1, "Only first request should succeed in fingerprint mode");
-        assert.equal(duplicateCount, 4, "Subsequent requests should be flagged duplicate");
+        assert.equal(
+          successCount,
+          1,
+          "Only first request should succeed in fingerprint mode",
+        );
+        assert.equal(
+          duplicateCount,
+          4,
+          "Subsequent requests should be flagged duplicate",
+        );
 
-        const postCount = extendedPremiumLog.filter((u) => u.userId === testUserId).length;
-        assert.equal(postCount - preCount, 1, "extendPremium executed only once in fingerprint mode");
+        const postCount = extendedPremiumLog.filter(
+          (u) => u.userId === testUserId,
+        ).length;
+        assert.equal(
+          postCount - preCount,
+          1,
+          "extendPremium executed only once in fingerprint mode",
+        );
       });
     });
 
@@ -406,25 +500,41 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           {
             path: "/saweria",
             headers: { "saweria-token": TEST_SAWERIA_SECRET },
-            body: { amount: 35000, message: "ID 123456789012345678", id: "reach_sw_1" },
+            body: {
+              amount: 35000,
+              message: "ID 123456789012345678",
+              id: "reach_sw_1",
+            },
             expectedTier: "Naura Supporter (1 Bulan)",
           },
           {
             path: "/api/webhook/saweria",
             headers: { "saweria-token": TEST_SAWERIA_SECRET },
-            body: { amount: 50000, message: "ID 123456789012345678", id: "reach_sw_2" },
+            body: {
+              amount: 50000,
+              message: "ID 123456789012345678",
+              id: "reach_sw_2",
+            },
             expectedTier: "Naura Friends (6 Bulan)",
           },
           {
             path: "/trakteer",
             headers: { "x-trakteer-token": TEST_TRAKTEER_SECRET },
-            body: { amount: 35000, supporter_message: "ID 123456789012345678", transaction_id: "reach_tr_1" },
+            body: {
+              amount: 35000,
+              supporter_message: "ID 123456789012345678",
+              transaction_id: "reach_tr_1",
+            },
             expectedTier: "Naura Supporter (1 Bulan)",
           },
           {
             path: "/api/webhook/trakteer",
             headers: { "x-trakteer-token": TEST_TRAKTEER_SECRET },
-            body: { amount: 75000, supporter_message: "ID 123456789012345678", transaction_id: "reach_tr_2" },
+            body: {
+              amount: 75000,
+              supporter_message: "ID 123456789012345678",
+              transaction_id: "reach_tr_2",
+            },
             expectedTier: "Naura Bestie (1 Tahun)",
           },
         ];
@@ -439,10 +549,22 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             body: JSON.stringify(r.body),
           });
 
-          assert.equal(res.status, 200, `Route ${r.path} must respond with 200 OK`);
+          assert.equal(
+            res.status,
+            200,
+            `Route ${r.path} must respond with 200 OK`,
+          );
           const data = await res.json();
-          assert.equal(data.success, true, `Route ${r.path} must process donation successfully`);
-          assert.equal(data.tier, r.expectedTier, `Route ${r.path} must resolve expected tier`);
+          assert.equal(
+            data.success,
+            true,
+            `Route ${r.path} must process donation successfully`,
+          );
+          assert.equal(
+            data.tier,
+            r.expectedTier,
+            `Route ${r.path} must resolve expected tier`,
+          );
         }
       });
 
@@ -468,7 +590,9 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         );
 
         const legacyRouter = express.Router();
-        legacyRouter.post("/api/webhook/legacy", (req, res) => res.json({ legacy: true }));
+        legacyRouter.post("/api/webhook/legacy", (req, res) =>
+          res.json({ legacy: true }),
+        );
 
         dualApp.use(donationRouter);
         dualApp.use(legacyRouter);
@@ -484,7 +608,12 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         });
 
         try {
-          const paths = ["/saweria", "/trakteer", "/api/webhook/saweria", "/api/webhook/trakteer"];
+          const paths = [
+            "/saweria",
+            "/trakteer",
+            "/api/webhook/saweria",
+            "/api/webhook/trakteer",
+          ];
           for (const p of paths) {
             const isSaweria = p.includes("saweria");
             const res = await fetch(`${dualBaseUrl}${p}`, {
@@ -501,7 +630,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
                 supporter_message: "123456789012345678",
               }),
             });
-            assert.equal(res.status, 200, `Path ${p} must be reachable and not shadowed`);
+            assert.equal(
+              res.status,
+              200,
+              `Path ${p} must be reachable and not shadowed`,
+            );
             const data = await res.json();
             assert.equal(data.success, true);
           }
@@ -513,7 +646,9 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
       it("ADV-WH-16: Concurrent replay attack on /trakteer with 30 rapid requests", async () => {
         const testUserId = "776655443322110099";
         const testTxId = "trakteer_concurrent_tx_888";
-        const preCount = extendedPremiumLog.filter((u) => u.userId === testUserId).length;
+        const preCount = extendedPremiumLog.filter(
+          (u) => u.userId === testUserId,
+        ).length;
 
         const payload = {
           transaction_id: testTxId,
@@ -541,13 +676,29 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         }
 
         const successCount = dataList.filter((d) => d.success === true).length;
-        const duplicateCount = dataList.filter((d) => d.duplicate === true).length;
+        const duplicateCount = dataList.filter(
+          (d) => d.duplicate === true,
+        ).length;
 
-        assert.equal(successCount, 1, "Exactly ONE Trakteer request should receive success: true");
-        assert.equal(duplicateCount, 29, "Exactly 29 Trakteer requests should be marked duplicate: true");
+        assert.equal(
+          successCount,
+          1,
+          "Exactly ONE Trakteer request should receive success: true",
+        );
+        assert.equal(
+          duplicateCount,
+          29,
+          "Exactly 29 Trakteer requests should be marked duplicate: true",
+        );
 
-        const postCount = extendedPremiumLog.filter((u) => u.userId === testUserId).length;
-        assert.equal(postCount - preCount, 1, "extendPremium must be executed exactly ONCE for concurrent Trakteer webhooks");
+        const postCount = extendedPremiumLog.filter(
+          (u) => u.userId === testUserId,
+        ).length;
+        assert.equal(
+          postCount - preCount,
+          1,
+          "extendPremium must be executed exactly ONCE for concurrent Trakteer webhooks",
+        );
       });
 
       it("ADV-WH-17: End-to-end HTTP Snowflake boundary testing (16 vs 17 vs 20 vs 21 digits)", async () => {
@@ -558,9 +709,16 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             "Content-Type": "application/json",
             "saweria-token": TEST_SAWERIA_SECRET,
           },
-          body: JSON.stringify({ amount: 50000, message: "User: 1234567890123456" }),
+          body: JSON.stringify({
+            amount: 50000,
+            message: "User: 1234567890123456",
+          }),
         });
-        assert.equal(res16.status, 400, "16-digit ID must return 400 Bad Request");
+        assert.equal(
+          res16.status,
+          400,
+          "16-digit ID must return 400 Bad Request",
+        );
 
         // 17-digit: must return 200
         const res17 = await fetch(`${baseUrl}/api/webhook/saweria`, {
@@ -569,7 +727,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             "Content-Type": "application/json",
             "saweria-token": TEST_SAWERIA_SECRET,
           },
-          body: JSON.stringify({ amount: 50000, message: "User: 12345678901234567", id: "tx_17digit" }),
+          body: JSON.stringify({
+            amount: 50000,
+            message: "User: 12345678901234567",
+            id: "tx_17digit",
+          }),
         });
         assert.equal(res17.status, 200, "17-digit ID must return 200 OK");
         const data17 = await res17.json();
@@ -582,7 +744,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             "Content-Type": "application/json",
             "x-trakteer-token": TEST_TRAKTEER_SECRET,
           },
-          body: JSON.stringify({ amount: 50000, supporter_message: "User: 12345678901234567890", transaction_id: "tx_20digit" }),
+          body: JSON.stringify({
+            amount: 50000,
+            supporter_message: "User: 12345678901234567890",
+            transaction_id: "tx_20digit",
+          }),
         });
         assert.equal(res20.status, 200, "20-digit ID must return 200 OK");
         const data20 = await res20.json();
@@ -595,9 +761,16 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
             "Content-Type": "application/json",
             "x-trakteer-token": TEST_TRAKTEER_SECRET,
           },
-          body: JSON.stringify({ amount: 50000, supporter_message: "User: 123456789012345678901" }),
+          body: JSON.stringify({
+            amount: 50000,
+            supporter_message: "User: 123456789012345678901",
+          }),
         });
-        assert.equal(res21.status, 400, "21-digit ID must return 400 Bad Request");
+        assert.equal(
+          res21.status,
+          400,
+          "21-digit ID must return 400 Bad Request",
+        );
       });
 
       it("ADV-WH-18: HTTP timingSafeEqual buffer length stress over wire", async () => {
@@ -610,9 +783,16 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
               "Content-Type": "application/json",
               "x-saweria-signature": forgedSig,
             },
-            body: JSON.stringify({ amount: 50000, message: "123456789012345678" }),
+            body: JSON.stringify({
+              amount: 50000,
+              message: "123456789012345678",
+            }),
           });
-          assert.equal(res.status, 401, `Forged signature of length ${len} must return 401 without server crash`);
+          assert.equal(
+            res.status,
+            401,
+            `Forged signature of length ${len} must return 401 without server crash`,
+          );
         }
       });
     });
@@ -628,14 +808,20 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         const testEntitlementId = "ent_stress_replay_1001";
         let couponsGranted = 0;
 
-        const persistentRpgState = { entitlements: {}, processed_entitlements: [] };
+        const persistentRpgState = {
+          entitlements: {},
+          processed_entitlements: [],
+        };
 
         const origMutate = cacheManager.mutateUserProfileJson;
         const origIncrement = cacheManager.incrementUserSurvival;
         const origGetUserProfile = cacheManager.getUserProfile;
         const origUpdateUserProfile = cacheManager.updateUserProfile;
 
-        cacheManager.getUserProfile = async () => ({ isPremium: false, premiumUntil: null });
+        cacheManager.getUserProfile = async () => ({
+          isPremium: false,
+          premiumUntil: null,
+        });
         cacheManager.updateUserProfile = async () => true;
         cacheManager.incrementUserSurvival = async (uid, field, amt) => {
           if (field === "coupons") couponsGranted += amt;
@@ -669,7 +855,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           assert.equal(res2.success, true);
           assert.equal(res2.duplicate, true);
           assert.equal(res2.rewardCoupons, 0);
-          assert.equal(couponsGranted, 25, "Coupons must not be incremented on replay even after in-memory cache clear");
+          assert.equal(
+            couponsGranted,
+            25,
+            "Coupons must not be incremented on replay even after in-memory cache clear",
+          );
         } finally {
           cacheManager.mutateUserProfileJson = origMutate;
           cacheManager.incrementUserSurvival = origIncrement;
@@ -690,7 +880,10 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
 
         for (const sku of unknownSkus) {
           const resolved = entitlementService.resolveSku(sku);
-          assert.ok(resolved, `Unknown SKU '${sku}' must resolve to generic fallback`);
+          assert.ok(
+            resolved,
+            `Unknown SKU '${sku}' must resolve to generic fallback`,
+          );
           assert.equal(resolved.type, "GENERIC_PREMIUM");
           assert.equal(resolved.tier, "tier1");
           assert.equal(resolved.durationDays, 30);
@@ -764,7 +957,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           });
 
           assert.equal(res.success, true);
-          assert.equal(couponsMutated, 0, "Negative coupons must NOT trigger debit or negative increment");
+          assert.equal(
+            couponsMutated,
+            0,
+            "Negative coupons must NOT trigger debit or negative increment",
+          );
         } finally {
           entitlementService.skus = origSkus;
           cacheManager.mutateUserProfileJson = origMutate;
@@ -790,7 +987,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           });
 
           assert.equal(res.success, true);
-          assert.equal(res.revoked, false, "Non-existent entitlement was not active, so revoked should be false");
+          assert.equal(
+            res.revoked,
+            false,
+            "Non-existent entitlement was not active, so revoked should be false",
+          );
         } finally {
           cacheManager.mutateUserProfileJson = origMutate;
           cacheManager.updateUserProfile = origUpdateUserProfile;
@@ -800,7 +1001,10 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
       it("ADV-ES-06: Repeated double deletion of same entitlement does not crash", async () => {
         const sharedState = {
           entitlements: {
-            sku_star_pass: { active: false, revokedAt: new Date().toISOString() },
+            sku_star_pass: {
+              active: false,
+              revokedAt: new Date().toISOString(),
+            },
           },
         };
 
@@ -821,7 +1025,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           });
 
           assert.equal(res.success, true);
-          assert.equal(res.revoked, false, "Repeated deletion of inactive entitlement returns revoked: false");
+          assert.equal(
+            res.revoked,
+            false,
+            "Repeated deletion of inactive entitlement returns revoked: false",
+          );
         } finally {
           cacheManager.mutateUserProfileJson = origMutate;
           cacheManager.updateUserProfile = origUpdateUserProfile;
@@ -861,7 +1069,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           assert.equal(res.success, true);
           assert.equal(res.revoked, true);
 
-          assert.equal(profilePatch, null, "User profile must remain premium since sku_premium_vip is still active");
+          assert.equal(
+            profilePatch,
+            null,
+            "User profile must remain premium since sku_premium_vip is still active",
+          );
           assert.equal(sharedState.entitlements.sku_star_pass.active, false);
           assert.equal(sharedState.entitlements.sku_premium_vip.active, true);
         } finally {
@@ -909,7 +1121,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           // handleEntitlementDelete does not wipe external premium because sku was not active
           assert.equal(res.success, true);
           assert.equal(res.revoked, false);
-          assert.equal(profilePatchApplied, null, "UserProfile must not be wiped when deleting unowned entitlement");
+          assert.equal(
+            profilePatchApplied,
+            null,
+            "UserProfile must not be wiped when deleting unowned entitlement",
+          );
         } finally {
           cacheManager.mutateUserProfileJson = origMutate;
           cacheManager.updateUserProfile = origUpdateUserProfile;
@@ -926,7 +1142,10 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         const origGet = cacheManager.getUserProfile;
         const origInc = cacheManager.incrementUserSurvival;
 
-        cacheManager.getUserProfile = async () => ({ isPremium: false, premiumUntil: null });
+        cacheManager.getUserProfile = async () => ({
+          isPremium: false,
+          premiumUntil: null,
+        });
         cacheManager.updateUserProfile = async () => true;
         cacheManager.mutateUserProfileJson = async (uid, field, fn) => fn({});
         cacheManager.incrementUserSurvival = async () => ({ ok: true });
@@ -945,12 +1164,22 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
               threw = true;
             }
 
-            assert.equal(threw, false, `handleEntitlementCreate must not throw for sku: ${sku}`);
-            assert.ok(result, `handleEntitlementCreate must return an object for sku: ${sku}`);
+            assert.equal(
+              threw,
+              false,
+              `handleEntitlementCreate must not throw for sku: ${sku}`,
+            );
+            assert.ok(
+              result,
+              `handleEntitlementCreate must return an object for sku: ${sku}`,
+            );
 
             if (!sku) {
               assert.equal(result.success, false);
-              assert.equal(result.error, "Invalid or missing SKU in entitlement");
+              assert.equal(
+                result.error,
+                "Invalid or missing SKU in entitlement",
+              );
             } else {
               assert.equal(result.success, true);
               assert.equal(result.tier, "tier1");
@@ -985,12 +1214,22 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
               threw = true;
             }
 
-            assert.equal(threw, false, `handleEntitlementUpdate must not throw for sku: ${sku}`);
-            assert.ok(result, `handleEntitlementUpdate must return an object for sku: ${sku}`);
+            assert.equal(
+              threw,
+              false,
+              `handleEntitlementUpdate must not throw for sku: ${sku}`,
+            );
+            assert.ok(
+              result,
+              `handleEntitlementUpdate must return an object for sku: ${sku}`,
+            );
 
             if (!sku) {
               assert.equal(result.success, false);
-              assert.equal(result.error, "Invalid or missing SKU in entitlement");
+              assert.equal(
+                result.error,
+                "Invalid or missing SKU in entitlement",
+              );
             } else {
               assert.equal(result.success, true);
             }
@@ -1007,7 +1246,10 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
         const origUpdate = cacheManager.updateUserProfile;
         const origGet = cacheManager.getUserProfile;
 
-        cacheManager.getUserProfile = async () => ({ isPremium: false, premiumUntil: null });
+        cacheManager.getUserProfile = async () => ({
+          isPremium: false,
+          premiumUntil: null,
+        });
         cacheManager.updateUserProfile = async () => true;
         cacheManager.mutateUserProfileJson = async (uid, field, fn) => fn({});
 
@@ -1024,13 +1266,23 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
               threw = true;
             }
 
-            assert.equal(threw, false, `handleEntitlementDelete must not throw for sku: ${sku}`);
-            assert.ok(result, `handleEntitlementDelete must return an object for sku: ${sku}`);
+            assert.equal(
+              threw,
+              false,
+              `handleEntitlementDelete must not throw for sku: ${sku}`,
+            );
+            assert.ok(
+              result,
+              `handleEntitlementDelete must return an object for sku: ${sku}`,
+            );
 
             if (!sku) {
               assert.equal(result.success, false);
               assert.equal(result.revoked, false);
-              assert.equal(result.error, "Invalid or missing SKU in entitlement");
+              assert.equal(
+                result.error,
+                "Invalid or missing SKU in entitlement",
+              );
             } else {
               assert.equal(result.success, true);
               assert.equal(result.revoked, false);
@@ -1077,7 +1329,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           });
           assert.equal(resTier1.success, true);
           assert.equal(capturedPatch.isPremium, true);
-          assert.equal(capturedPatch.premium_tier, undefined, "Active tier3 must not be downgraded to tier1");
+          assert.equal(
+            capturedPatch.premium_tier,
+            undefined,
+            "Active tier3 must not be downgraded to tier1",
+          );
 
           // 2. Receiving tier2 (VIP Member) via handleEntitlementCreate
           capturedPatch = null;
@@ -1088,13 +1344,25 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           });
           assert.equal(resTier2.success, true);
           assert.equal(capturedPatch.isPremium, true);
-          assert.equal(capturedPatch.premium_tier, undefined, "Active tier3 must not be downgraded to tier2");
+          assert.equal(
+            capturedPatch.premium_tier,
+            undefined,
+            "Active tier3 must not be downgraded to tier2",
+          );
 
           // 3. Receiving vip_starter (Voter trial) via extendUserPremium
           capturedPatch = null;
-          await entitlementService.extendUserPremium(testUserId, 12 * 3600 * 1000, "vip_starter");
+          await entitlementService.extendUserPremium(
+            testUserId,
+            12 * 3600 * 1000,
+            "vip_starter",
+          );
           assert.equal(capturedPatch.isPremium, true);
-          assert.equal(capturedPatch.premium_tier, undefined, "Active tier3 must not be downgraded to vip_starter");
+          assert.equal(
+            capturedPatch.premium_tier,
+            undefined,
+            "Active tier3 must not be downgraded to vip_starter",
+          );
 
           // 4. Receiving tier3 (VVIP Elite) preserves tier3
           capturedPatch = null;
@@ -1105,7 +1373,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           });
           assert.equal(resTier3.success, true);
           assert.equal(capturedPatch.isPremium, true);
-          assert.equal(capturedPatch.premium_tier, "tier3", "tier3 can refresh tier3");
+          assert.equal(
+            capturedPatch.premium_tier,
+            "tier3",
+            "tier3 can refresh tier3",
+          );
         } finally {
           cacheManager.getUserProfile = origGet;
           cacheManager.updateUserProfile = origUpdate;
@@ -1119,7 +1391,11 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
       it("ADV-ES-13: Purchasing 30-day subscription extends premiumUntil by exactly 30 days from now, and second purchase extends by exactly 30 days from previous expiry (not 60+ days)", async () => {
         const testUserId = "user_duration_oracle_test";
         const THIRTY_DAYS_MS = 30 * 86400 * 1000;
-        let simulatedProfile = { isPremium: false, premiumUntil: null, premium_tier: "none" };
+        let simulatedProfile = {
+          isPremium: false,
+          premiumUntil: null,
+          premium_tier: "none",
+        };
 
         const origGet = cacheManager.getUserProfile;
         const origUpdate = cacheManager.updateUserProfile;
@@ -1259,8 +1535,13 @@ describe("Milestone M1 Adversarial Stress & Verification Suite", () => {
           );
 
           // Verify through isUserPremium oracle
-          const isStillPremium = await entitlementService.isUserPremium(testUserId);
-          assert.equal(isStillPremium, true, "User must still be recognized as premium due to active Saweria donation");
+          const isStillPremium =
+            await entitlementService.isUserPremium(testUserId);
+          assert.equal(
+            isStillPremium,
+            true,
+            "User must still be recognized as premium due to active Saweria donation",
+          );
         } finally {
           cacheManager.getUserProfile = origGet;
           cacheManager.updateUserProfile = origUpdate;

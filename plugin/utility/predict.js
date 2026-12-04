@@ -259,10 +259,13 @@ module.exports = {
 
       const pool1 = Number(options[0]?.pool || options[0]?.totalBet) || 0;
       const pool2 = Number(options[1]?.pool || options[1]?.totalBet) || 0;
-      const percent1 = totalPool > 0 ? Math.round((pool1 / totalPool) * 100) : 50;
+      const percent1 =
+        totalPool > 0 ? Math.round((pool1 / totalPool) * 100) : 50;
       const percent2 = 100 - percent1;
-      const odds1 = pool1 > 0 && totalPool > 0 ? (totalPool / pool1).toFixed(2) : "1.00";
-      const odds2 = pool2 > 0 && totalPool > 0 ? (totalPool / pool2).toFixed(2) : "1.00";
+      const odds1 =
+        pool1 > 0 && totalPool > 0 ? (totalPool / pool1).toFixed(2) : "1.00";
+      const odds2 =
+        pool2 > 0 && totalPool > 0 ? (totalPool / pool2).toFixed(2) : "1.00";
 
       const bar1Blocks = Math.round(percent1 / 10);
       const bar2Blocks = 10 - bar1Blocks;

@@ -126,7 +126,9 @@ class LanguageManager {
       if (!fs.existsSync(file)) return null;
       return JSON.parse(fs.readFileSync(file, "utf8"));
     } catch (error) {
-      logger.error(`[LanguageManager] Failed to read ${file}: ${error.message}`);
+      logger.error(
+        `[LanguageManager] Failed to read ${file}: ${error.message}`,
+      );
       return null;
     }
   }
@@ -261,7 +263,9 @@ class LanguageManager {
    * const lang = await languageManager.getUserLanguage('123456789');
    */
   async getUserLanguage(userId, guildId = null) {
-    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    const {
+      isPrologueStagingMode,
+    } = require("../config/prologueStagingIsolation");
     if (isPrologueStagingMode()) return this.default;
 
     if (!userId) return this.default;
@@ -315,7 +319,9 @@ class LanguageManager {
     const normalized = this.normalize(lang);
     if (!userId) return normalized;
 
-    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    const {
+      isPrologueStagingMode,
+    } = require("../config/prologueStagingIsolation");
     if (isPrologueStagingMode()) {
       this.userCache.set(userId, {
         lang: normalized,

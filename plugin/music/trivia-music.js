@@ -122,7 +122,11 @@ module.exports = {
     const voiceChannel = interaction.member.voice.channel;
     if (!voiceChannel) {
       return interaction.reply(
-        buildError("Koneksi Gagal", `${ui.getEmoji("ui_cross")} Kamu harus berada di Voice Channel untuk bermain Trivia.`, true),
+        buildError(
+          "Koneksi Gagal",
+          `${ui.getEmoji("ui_cross")} Kamu harus berada di Voice Channel untuk bermain Trivia.`,
+          true,
+        ),
       );
     }
 
@@ -135,7 +139,10 @@ module.exports = {
     let player = poru.players.get(guildId);
     if (player && player.isPlaying) {
       return interaction.editReply(
-        buildError("Sistem Sibuk", `${ui.getEmoji("ui_cross")} Naura sedang memutar musik. Hentikan musik terlebih dahulu untuk bermain Trivia.`),
+        buildError(
+          "Sistem Sibuk",
+          `${ui.getEmoji("ui_cross")} Naura sedang memutar musik. Hentikan musik terlebih dahulu untuk bermain Trivia.`,
+        ),
       );
     }
 
@@ -158,7 +165,10 @@ module.exports = {
 
     if (!res || !res.tracks || res.tracks.length === 0) {
       return interaction.editReply(
-        buildError("Gagal Muat Playlist", `${ui.getEmoji("ui_cross")} Gagal memuat playlist untuk Trivia.`),
+        buildError(
+          "Gagal Muat Playlist",
+          `${ui.getEmoji("ui_cross")} Gagal memuat playlist untuk Trivia.`,
+        ),
       );
     }
 

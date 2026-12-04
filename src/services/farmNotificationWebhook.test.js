@@ -12,7 +12,10 @@ test("FarmNotificationWebhook validates and manages user webhooks", async () => 
   assert.strictEqual(invalidRes.success, false);
 
   // Valid URL
-  const validRes = await farmWebhook.setWebhook(userId, "https://webhook.site/test-uuid");
+  const validRes = await farmWebhook.setWebhook(
+    userId,
+    "https://webhook.site/test-uuid",
+  );
   assert.strictEqual(validRes.success, true);
 
   // Retrieve URL

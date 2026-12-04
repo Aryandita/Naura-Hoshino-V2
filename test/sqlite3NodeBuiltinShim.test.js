@@ -26,21 +26,52 @@ function execCallback(fn) {
 }
 
 test("isMissingSqliteNativeError hanya menerima pola galat native sqlite3 hilang", () => {
-  assert.equal(isMissingSqliteNativeError(new Error("Cannot find module 'sqlite3'")), true);
-  assert.equal(isMissingSqliteNativeError(new Error("Could not locate the bindings file. Tried: ...")), true);
-  assert.equal(isMissingSqliteNativeError(new Error("Please install sqlite3 package manually")), true);
-  assert.equal(isMissingSqliteNativeError(new Error("EACCES: permission denied")), false);
-  assert.equal(isMissingSqliteNativeError(new Error("Module version mismatch")), false);
+  assert.equal(
+    isMissingSqliteNativeError(new Error("Cannot find module 'sqlite3'")),
+    true,
+  );
+  assert.equal(
+    isMissingSqliteNativeError(
+      new Error("Could not locate the bindings file. Tried: ..."),
+    ),
+    true,
+  );
+  assert.equal(
+    isMissingSqliteNativeError(
+      new Error("Please install sqlite3 package manually"),
+    ),
+    true,
+  );
+  assert.equal(
+    isMissingSqliteNativeError(new Error("EACCES: permission denied")),
+    false,
+  );
+  assert.equal(
+    isMissingSqliteNativeError(new Error("Module version mismatch")),
+    false,
+  );
   assert.equal(isMissingSqliteNativeError(null), false);
 });
 
 test("isMultiStatementSql membedakan batch multi-statement vs titik koma di string/komentar", () => {
   assert.equal(isMultiStatementSql("SELECT 'a;b';"), false);
-  assert.equal(isMultiStatementSql("INSERT INTO items (name) VALUES ('a''b;c');"), false);
-  assert.equal(isMultiStatementSql("-- comment ; \nINSERT INTO t VALUES (1);"), false);
+  assert.equal(
+    isMultiStatementSql("INSERT INTO items (name) VALUES ('a''b;c');"),
+    false,
+  );
+  assert.equal(
+    isMultiStatementSql("-- comment ; \nINSERT INTO t VALUES (1);"),
+    false,
+  );
   assert.equal(isMultiStatementSql("/* block ; comment */ SELECT 1;"), false);
-  assert.equal(isMultiStatementSql("CREATE TABLE a (id INT); CREATE TABLE b (id INT);"), true);
-  assert.equal(isMultiStatementSql("PRAGMA foreign_keys = ON; INSERT INTO a VALUES (1)"), true);
+  assert.equal(
+    isMultiStatementSql("CREATE TABLE a (id INT); CREATE TABLE b (id INT);"),
+    true,
+  );
+  assert.equal(
+    isMultiStatementSql("PRAGMA foreign_keys = ON; INSERT INTO a VALUES (1)"),
+    true,
+  );
 });
 
 test("normalizeSqlValue dan normalizeSqlParams menormalkan boolean, Date, objek, dan undefined", () => {
@@ -51,23 +82,43 @@ test("normalizeSqlValue dan normalizeSqlParams menormalkan boolean, Date, objek,
   assert.equal(normalizeSqlValue(isoDate), "2026-11-15T00:00:00.000Z");
   assert.equal(normalizeSqlValue({ ok: true }), '{"ok":true}');
 
-  const mapped = normalizeSqlParams({ flag: true, empty: undefined, meta: { a: 1 } });
+  const mapped = normalizeSqlParams({
+    flag: true,
+    empty: undefined,
+    meta: { a: 1 },
+  });
   assert.equal(mapped.flag, 1);
   assert.equal(mapped.empty, null);
   assert.equal(mapped.meta, '{"a":1}');
 });
 
 test("mapSqliteError memetakan galat constraint dan busy menjadi kode ala node-sqlite3", () => {
-  const uniq = mapSqliteError(Object.assign(new Error("UNIQUE constraint failed: t.email"), { code: "ERR_SQLITE_ERROR" }));
+  const uniq = mapSqliteError(
+    Object.assign(new Error("UNIQUE constraint failed: t.email"), {
+      code: "ERR_SQLITE_ERROR",
+    }),
+  );
   assert.equal(uniq.code, "SQLITE_CONSTRAINT_UNIQUE");
 
-  const pk = mapSqliteError(Object.assign(new Error("PRIMARY KEY constraint failed"), { code: "ERR_SQLITE_ERROR" }));
+  const pk = mapSqliteError(
+    Object.assign(new Error("PRIMARY KEY constraint failed"), {
+      code: "ERR_SQLITE_ERROR",
+    }),
+  );
   assert.equal(pk.code, "SQLITE_CONSTRAINT_PRIMARYKEY");
 
-  const fk = mapSqliteError(Object.assign(new Error("FOREIGN KEY constraint failed"), { code: "ERR_SQLITE_ERROR" }));
+  const fk = mapSqliteError(
+    Object.assign(new Error("FOREIGN KEY constraint failed"), {
+      code: "ERR_SQLITE_ERROR",
+    }),
+  );
   assert.equal(fk.code, "SQLITE_CONSTRAINT_FOREIGNKEY");
 
-  const busy = mapSqliteError(Object.assign(new Error("database is locked"), { code: "ERR_SQLITE_ERROR" }));
+  const busy = mapSqliteError(
+    Object.assign(new Error("database is locked"), {
+      code: "ERR_SQLITE_ERROR",
+    }),
+  );
   assert.equal(busy.code, "SQLITE_BUSY");
 });
 
@@ -116,7 +167,11 @@ test("buildBuiltinSqlite3Shim mendukung CRUD, metadata lastID/changes bertitik-k
       );
     });
     const child = await execCallback((cb) =>
-      db.get("SELECT id, parent_id, note FROM children WHERE parent_id = ?", [1], cb),
+      db.get(
+        "SELECT id, parent_id, note FROM children WHERE parent_id = ?",
+        [1],
+        cb,
+      ),
     );
     assert.equal(child.parent_id, 1);
     assert.equal(child.note, '{"active":true}');
@@ -124,8 +179,10 @@ test("buildBuiltinSqlite3Shim mendukung CRUD, metadata lastID/changes bertitik-k
     // Constraint error mapping
     await assert.rejects(
       new Promise((resolve, reject) => {
-        db.run("INSERT INTO parents (code) VALUES (?)", ["ALPHA;BETA"], (err) =>
-          err ? reject(err) : resolve(),
+        db.run(
+          "INSERT INTO parents (code) VALUES (?)",
+          ["ALPHA;BETA"],
+          (err) => (err ? reject(err) : resolve()),
         );
       }),
       (err) => err && err.code === "SQLITE_CONSTRAINT_UNIQUE",
@@ -150,14 +207,20 @@ test("buildBuiltinSqlite3Shim mendukung mode OPEN_READONLY pada berkas SQLite se
 
   try {
     const rw = new sqlite3Shim.Database(dbPath);
-    await execCallback((cb) => rw.exec("CREATE TABLE items (id INTEGER PRIMARY KEY, label TEXT);", cb));
+    await execCallback((cb) =>
+      rw.exec("CREATE TABLE items (id INTEGER PRIMARY KEY, label TEXT);", cb),
+    );
     await new Promise((resolve, reject) => {
-      rw.run("INSERT INTO items (label) VALUES (?)", ["ready"], (err) => (err ? reject(err) : resolve()));
+      rw.run("INSERT INTO items (label) VALUES (?)", ["ready"], (err) =>
+        err ? reject(err) : resolve(),
+      );
     });
     await execCallback((cb) => rw.close(cb));
 
     const ro = new sqlite3Shim.Database(dbPath, sqlite3Shim.OPEN_READONLY);
-    const row = await execCallback((cb) => ro.get("SELECT label FROM items WHERE id = ?", [1], cb));
+    const row = await execCallback((cb) =>
+      ro.get("SELECT label FROM items WHERE id = ?", [1], cb),
+    );
     assert.equal(row.label, "ready");
     await assert.rejects(
       new Promise((resolve, reject) => {
@@ -179,7 +242,9 @@ test("simulasi Module._load fallback aktif ketika binary native sqlite3 tidak di
   Module._load = function simulatedNativeMissing(request, parent, isMain) {
     if (request === "sqlite3") {
       try {
-        throw new Error("Could not locate the bindings file. Tried: node_sqlite3.node");
+        throw new Error(
+          "Could not locate the bindings file. Tried: node_sqlite3.node",
+        );
       } catch (err) {
         if (isMissingSqliteNativeError(err)) {
           return shim;

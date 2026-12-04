@@ -39,12 +39,10 @@ function register(router) {
 
       res.json({ success: true, received: true });
     } catch (err) {
-      res
-        .status(500)
-        .json({
-          success: false,
-          error: "Failed to register push subscription.",
-        });
+      res.status(500).json({
+        success: false,
+        error: "Failed to register push subscription.",
+      });
     }
   });
 

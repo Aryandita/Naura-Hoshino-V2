@@ -111,14 +111,16 @@ function createManagedCollector(message, user, options = {}) {
     ) {
       const stagingErrPayload = buildErrorContainerV2({
         title: "Akses Ditolak",
-        description: "Interaksi ini hanya diizinkan pada server Discord uji yang aktif.",
+        description:
+          "Interaksi ini hanya diizinkan pada server Discord uji yang aktif.",
         footerText: ui.getFooter(footerCategory),
       });
       try {
         if (!i.deferred && !i.replied) {
           await i.reply({
             ...stagingErrPayload,
-            flags: (Number(stagingErrPayload?.flags) || 0) | MessageFlags.Ephemeral,
+            flags:
+              (Number(stagingErrPayload?.flags) || 0) | MessageFlags.Ephemeral,
           });
         }
       } catch (err) {
@@ -163,7 +165,8 @@ function createManagedCollector(message, user, options = {}) {
 
   collector.on("end", async (collected, reason) => {
     // Kolektor lama dapat berhenti setelah kolektor baru terdaftar pada pesan yang sama.
-    if (activeCollectors.get(message.id) === collector) activeCollectors.delete(message.id);
+    if (activeCollectors.get(message.id) === collector)
+      activeCollectors.delete(message.id);
 
     if (deleteOnEnd || (reason === "time" && deleteOnTimeout)) {
       try {

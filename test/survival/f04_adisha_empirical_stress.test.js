@@ -77,17 +77,30 @@ test.describe("F04 Empirical Stress - Locale Parsing & Parity", () => {
     const ja = new Set(flatten(localeData.ja));
     const languageLabels = new Set(["setting.lang_es", "setting.lang_ja"]);
 
-    for (const [lang, keys] of [["es", es], ["ja", ja]]) {
+    for (const [lang, keys] of [
+      ["es", es],
+      ["ja", ja],
+    ]) {
       assert.ok(keys.size > 0, `${lang}.json must contain translations`);
       assert.deepEqual(
-        [...keys].filter((key) => !primary.has(key) && !languageLabels.has(key)),
+        [...keys].filter(
+          (key) => !primary.has(key) && !languageLabels.has(key),
+        ),
         [],
         `${lang}.json contains keys without a primary locale counterpart`,
       );
     }
 
-    assert.deepEqual([...es].filter((key) => !ja.has(key) && key !== "setting.lang_es"), []);
-    assert.deepEqual([...ja].filter((key) => !es.has(key) && key !== "arcade.profile.games_available"), []);
+    assert.deepEqual(
+      [...es].filter((key) => !ja.has(key) && key !== "setting.lang_es"),
+      [],
+    );
+    assert.deepEqual(
+      [...ja].filter(
+        (key) => !es.has(key) && key !== "arcade.profile.games_available",
+      ),
+      [],
+    );
   });
 
   test("zero empty or whitespace-only strings across all 4 locales", () => {

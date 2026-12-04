@@ -24,7 +24,10 @@ if (cleanupTimer.unref) cleanupTimer.unref();
 
 function reportSpike(commandName, userId) {
   try {
-    require("../managers/trafficMonitor").recordRateLimitSpike(commandName, userId);
+    require("../managers/trafficMonitor").recordRateLimitSpike(
+      commandName,
+      userId,
+    );
   } catch (_err) {
     // Intentional: Lingkungan atau modul opsional dilewati
   }
@@ -128,19 +131,33 @@ class RateLimiter {
         const elapsed = now - data.lastRefill;
         const refilled = Math.floor(elapsed / refillIntervalMs) * refillRate;
         tokens = Math.min(maxTokens, data.tokens + refilled);
-        lastRefill = data.lastRefill + Math.floor(elapsed / refillIntervalMs) * refillIntervalMs;
+        lastRefill =
+          data.lastRefill +
+          Math.floor(elapsed / refillIntervalMs) * refillIntervalMs;
       }
 
       if (tokens >= 1) {
         tokens -= 1;
-        await redisManager.set(key, JSON.stringify({ tokens, lastRefill }), "EX", 60);
+        await redisManager.set(
+          key,
+          JSON.stringify({ tokens, lastRefill }),
+          "EX",
+          60,
+        );
         return { allowed: true, remaining: tokens, retryAfterMs: 0 };
       }
 
       const timeUntilRefill = refillIntervalMs - (now - lastRefill);
-      return { allowed: false, remaining: 0, retryAfterMs: Math.max(0, timeUntilRefill) };
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterMs: Math.max(0, timeUntilRefill),
+      };
     } catch (error) {
-      logger.error(`[RateLimiter] Check error for ${userId}:${actionKey}:`, error);
+      logger.error(
+        `[RateLimiter] Check error for ${userId}:${actionKey}:`,
+        error,
+      );
       return { allowed: true, remaining: maxTokens, retryAfterMs: 0 };
     }
   }

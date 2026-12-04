@@ -27,20 +27,28 @@ const ownerPages = {
 
 // tickets.html also renders self-service for signed-in members at /tickets.
 const protectedDocuments = new Set([
-  ...Object.values(moderatorPages), ...Object.values(ownerPages),
+  ...Object.values(moderatorPages),
+  ...Object.values(ownerPages),
 ]);
 
 function protectDashboardDocuments(req, res, next) {
   let segments;
   try {
-    segments = decodeURIComponent(req.path).replaceAll("\\", "/").toLowerCase().split("/");
+    segments = decodeURIComponent(req.path)
+      .replaceAll("\\", "/")
+      .toLowerCase()
+      .split("/");
   } catch {
     return res.sendStatus(400);
   }
-  const normalized = segments.map((segment) => segment.split(":")[0].replace(/[. ]+$/, ""));
-  if (normalized.some((segment) => protectedDocuments.has(segment))) return res.sendStatus(404);
+  const normalized = segments.map((segment) =>
+    segment.split(":")[0].replace(/[. ]+$/, ""),
+  );
+  if (normalized.some((segment) => protectedDocuments.has(segment)))
+    return res.sendStatus(404);
   if (normalized.includes("transcripts")) {
-    if (!/^\/transcripts\/[a-zA-Z0-9_-]+\.html$/.test(req.path)) return res.sendStatus(404);
+    if (!/^\/transcripts\/[a-zA-Z0-9_-]+\.html$/.test(req.path))
+      return res.sendStatus(404);
     req.isProtectedTranscript = true;
   }
   return next();
@@ -48,14 +56,18 @@ function protectDashboardDocuments(req, res, next) {
 
 function guildCandidates(user) {
   const guilds = Array.isArray(user?.guilds) ? user.guilds : [];
-  return guilds.filter((guild) => /^\d{17,20}$/.test(guild?.id) &&
-    (guild.owner === true || canManageGuild({ guilds: [guild] }, guild.id)));
+  return guilds.filter(
+    (guild) =>
+      /^\d{17,20}$/.test(guild?.id) &&
+      (guild.owner === true || canManageGuild({ guilds: [guild] }, guild.id)),
+  );
 }
 
 async function firstManagedGuild(client, user) {
   // Menentukan satu titik masuk. Setiap akses halaman/API memeriksa guild target lagi.
   for (const guild of guildCandidates(user)) {
-    if (await guildManagerStatus(client, user, guild.id) === 200) return guild.id;
+    if ((await guildManagerStatus(client, user, guild.id)) === 200)
+      return guild.id;
   }
   return null;
 }
@@ -65,9 +77,12 @@ async function getDashboardAccess(req, res) {
   if (!isLoggedIn(req)) return res.json({ owner: false, guildId: null });
   const client = req.app.locals.discordClient;
   const selected = req.query?.guildId;
-  const guildId = selected === undefined
-    ? await firstManagedGuild(client, req.user)
-    : await guildManagerStatus(client, req.user, selected) === 200 ? selected : null;
+  const guildId =
+    selected === undefined
+      ? await firstManagedGuild(client, req.user)
+      : (await guildManagerStatus(client, req.user, selected)) === 200
+        ? selected
+        : null;
   return res.json({ owner: isOwner(req.user.id), guildId });
 }
 
@@ -78,9 +93,13 @@ function privateDashboardPage(_req, res, next) {
 
 async function requireModeratorPage(req, res, next) {
   if (!isLoggedIn(req)) return guildAccessError(res, 401);
-  if (req.query?.guildId !== undefined) return requireLiveGuildManager(req, res, next);
+  if (req.query?.guildId !== undefined)
+    return requireLiveGuildManager(req, res, next);
 
-  const guildId = await firstManagedGuild(req.app.locals.discordClient, req.user);
+  const guildId = await firstManagedGuild(
+    req.app.locals.discordClient,
+    req.user,
+  );
   if (!guildId) return guildAccessError(res, 403);
   return res.redirect(req.path + "?guildId=" + encodeURIComponent(guildId));
 }

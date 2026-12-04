@@ -42,15 +42,27 @@ describe("Survival Regional Economy, Nusantara Pricing, & Context UI", () => {
   });
 
   it("mengizinkan lokasi awal onboarding mengakses pasar desa namun tetap menolak hutan", () => {
-    for (const loc of ["desa", "desa_sukamaju", "balai_desa", "tambang_gua", "hutan_pinus"]) {
+    for (const loc of [
+      "desa",
+      "desa_sukamaju",
+      "balai_desa",
+      "tambang_gua",
+      "hutan_pinus",
+    ]) {
       assert.equal(
         evaluateMarketAccess({ currentLocation: loc }).isAllowed,
         true,
         `${loc} harus bisa mengakses pasar desa`,
       );
     }
-    assert.equal(evaluateMarketAccess({ currentLocation: "hutan" }).isAllowed, false);
-    assert.equal(evaluateMarketAccess({ currentLocation: "prison" }).isAllowed, false);
+    assert.equal(
+      evaluateMarketAccess({ currentLocation: "hutan" }).isAllowed,
+      false,
+    );
+    assert.equal(
+      evaluateMarketAccess({ currentLocation: "prison" }).isAllowed,
+      false,
+    );
   });
 
   it("memisahkan katalog tiap toko wilayah dan membatasi maksimal 25 opsi per kategori", () => {
@@ -85,8 +97,12 @@ describe("Survival Regional Economy, Nusantara Pricing, & Context UI", () => {
     assert.equal(shopStock.priceOverrideFor("kota", "boba_tea"), 25);
 
     // Pasar Desa menyediakan hunian & sepeda pemula dengan harga terjangkau
-    const gudang = marketStock.poolFor("special").find((i) => i.id === "prop_gudang");
-    const sepeda = marketStock.poolFor("tools").find((i) => i.id === "veh_bicycle");
+    const gudang = marketStock
+      .poolFor("special")
+      .find((i) => i.id === "prop_gudang");
+    const sepeda = marketStock
+      .poolFor("tools")
+      .find((i) => i.id === "veh_bicycle");
     assert.equal(gudang.finalPrice, 1500);
     assert.equal(sepeda.finalPrice, 2000);
 
@@ -141,18 +157,31 @@ describe("Survival Regional Economy, Nusantara Pricing, & Context UI", () => {
     assert.equal(progPemula.stage, "pemula");
     assert.match(progPemula.nextMilestoneHint, /Pasar|market/i);
 
-    const rowPemula = survivalUI.buildSurvivalActionRow("economy", "123456789012345678", {
-      exclude: ["shop"],
-      survival: pemula,
-    });
+    const rowPemula = survivalUI.buildSurvivalActionRow(
+      "economy",
+      "123456789012345678",
+      {
+        exclude: ["shop"],
+        survival: pemula,
+      },
+    );
     const idsPemula = rowPemula.components.map((c) => c.data.custom_id);
-    assert.ok(!idsPemula.some((id) => id.includes("_work:")), "Pemula di desa dilarang melihat tombol Kerja Kota");
-    assert.ok(!idsPemula.some((id) => id.includes("_bank:")), "Pemula di desa dilarang melihat tombol Bank Sentral");
+    assert.ok(
+      !idsPemula.some((id) => id.includes("_work:")),
+      "Pemula di desa dilarang melihat tombol Kerja Kota",
+    );
+    assert.ok(
+      !idsPemula.some((id) => id.includes("_bank:")),
+      "Pemula di desa dilarang melihat tombol Bank Sentral",
+    );
     assert.ok(idsPemula.some((id) => id.includes("_market:")));
     assert.ok(idsPemula.some((id) => id.includes("_collect:")));
 
     // Default tanpa snapshot survival juga tidak boleh memunculkan jebakan work/bank
-    const defaultRow = survivalUI.buildSurvivalActionRow("economy", "123456789012345678");
+    const defaultRow = survivalUI.buildSurvivalActionRow(
+      "economy",
+      "123456789012345678",
+    );
     const defaultIds = defaultRow.components.map((c) => c.data.custom_id);
     assert.ok(!defaultIds.some((id) => id.includes("_work:")));
     assert.ok(!defaultIds.some((id) => id.includes("_bank:")));
@@ -173,9 +202,13 @@ describe("Survival Regional Economy, Nusantara Pricing, & Context UI", () => {
     assert.equal(progKota.isCity, true);
     assert.equal(progKota.canTravelOutsideVillage, true);
 
-    const rowKota = survivalUI.buildSurvivalActionRow("economy", "123456789012345678", {
-      survival: wargaKota,
-    });
+    const rowKota = survivalUI.buildSurvivalActionRow(
+      "economy",
+      "123456789012345678",
+      {
+        survival: wargaKota,
+      },
+    );
     const idsKota = rowKota.components.map((c) => c.data.custom_id);
     assert.ok(idsKota.some((id) => id.includes("_work:")));
     assert.ok(idsKota.some((id) => id.includes("_bank:")));

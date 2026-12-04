@@ -1,4 +1,8 @@
-const { SlashCommandBuilder, MessageFlags, AttachmentBuilder } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  MessageFlags,
+  AttachmentBuilder,
+} = require("discord.js");
 const { logger } = require("../../src/managers/logger");
 const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
 const ui = require("../../src/config/ui");
@@ -22,8 +26,7 @@ module.exports = {
 
     if (user1.id === user2.id) {
       return interaction.reply({
-        content:
-          `Mencintai diri sendiri itu penting, tapi coba tag orang lain! ${ui.getEmoji("naura_akward")}`,
+        content: `Mencintai diri sendiri itu penting, tapi coba tag orang lain! ${ui.getEmoji("naura_akward")}`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -83,7 +86,9 @@ module.exports = {
         payload.imageURL = "attachment://ship_card.png";
       }
     } catch (err) {
-      logger.warn("[ship:execute] Render visual canvas gagal: " + (err?.message || err));
+      logger.warn(
+        "[ship:execute] Render visual canvas gagal: " + (err?.message || err),
+      );
     }
 
     await interaction.reply({ ...payload, files });

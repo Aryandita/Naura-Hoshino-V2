@@ -21,10 +21,18 @@ const owner = "523456789012345678";
 test("halaman dan rute live memverifikasi sesi, pemilik bot, dan pasangan guild Discord", async (t) => {
   const oldOwnerIds = env.OWNER_IDS;
   env.OWNER_IDS = [owner];
-  t.after(() => { env.OWNER_IDS = oldOwnerIds; });
+  t.after(() => {
+    env.OWNER_IDS = oldOwnerIds;
+  });
   const users = {
     member: { id: ordinary, guilds: [{ id: guildA, permissions: "0" }] },
-    moderator: { id: moderator, guilds: [{ id: guildA, permissions: "32" }, { id: guildB, permissions: "0" }] },
+    moderator: {
+      id: moderator,
+      guilds: [
+        { id: guildA, permissions: "32" },
+        { id: guildB, permissions: "0" },
+      ],
+    },
     owner: { id: owner, guilds: [{ id: guildA, permissions: "0" }] },
   };
   let currentPermission = true;
@@ -33,18 +41,29 @@ test("halaman dan rute live memverifikasi sesi, pemilik bot, dan pasangan guild 
   let unavailable = false;
   const client = {
     guilds: {
-      cache: new Map([guildA, guildB].map((id) => [id, {
-        members: {
-          async fetch(options) {
-            assert.equal(options.force, true);
-            if (unavailable) throw new Error("Discord unavailable");
-            return {
-              id: returnedId, guild: { id: returnedGuild },
-              permissions: { has: () => id === guildA && options.user === moderator && currentPermission },
-            };
+      cache: new Map(
+        [guildA, guildB].map((id) => [
+          id,
+          {
+            members: {
+              async fetch(options) {
+                assert.equal(options.force, true);
+                if (unavailable) throw new Error("Discord unavailable");
+                return {
+                  id: returnedId,
+                  guild: { id: returnedGuild },
+                  permissions: {
+                    has: () =>
+                      id === guildA &&
+                      options.user === moderator &&
+                      currentPermission,
+                  },
+                };
+              },
+            },
           },
-        },
-      }])),
+        ]),
+      ),
     },
   };
 
@@ -58,9 +77,14 @@ test("halaman dan rute live memverifikasi sesi, pemilik bot, dan pasangan guild 
     next();
   });
   app.get("/auth/dashboard-access", getDashboardAccess);
-  app.post("/fixture/guild/:guildId", requireLiveGuildManager, (req, res) => res.json({ guildId: req.guildId }));
+  app.post("/fixture/guild/:guildId", requireLiveGuildManager, (req, res) =>
+    res.json({ guildId: req.guildId }),
+  );
   app.get("/fixture/owner", requireOwner, (req, res) => res.sendStatus(204));
-  registerPrivilegedPages(app, (file) => (req, res) => res.json({ file, guildId: req.guildId }));
+  registerPrivilegedPages(
+    app,
+    (file) => (req, res) => res.json({ file, guildId: req.guildId }),
+  );
 
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -72,9 +96,12 @@ test("halaman dan rute live memverifikasi sesi, pemilik bot, dan pasangan guild 
   function request(route, user, body) {
     const headers = user ? { "session-fixture": user } : {};
     return fetch(base + route, {
-      headers: body ? { ...headers, "Content-Type": "application/json" } : headers,
+      headers: body
+        ? { ...headers, "Content-Type": "application/json" }
+        : headers,
       method: body ? "POST" : "GET",
-      body: body ? JSON.stringify(body) : undefined, redirect: "manual",
+      body: body ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
   }
 
@@ -86,22 +113,46 @@ test("halaman dan rute live memverifikasi sesi, pemilik bot, dan pasangan guild 
   assert.equal((await request("/topology", "owner")).status, 200);
   assert.equal((await request("/src/pages/admin.html", "owner")).status, 404);
 
-  assert.deepEqual(await (await request("/auth/dashboard-access", "member")).json(), { owner: false, guildId: null });
-  assert.deepEqual(await (await request("/auth/dashboard-access", "owner")).json(), { owner: true, guildId: null });
+  assert.deepEqual(
+    await (await request("/auth/dashboard-access", "member")).json(),
+    { owner: false, guildId: null },
+  );
+  assert.deepEqual(
+    await (await request("/auth/dashboard-access", "owner")).json(),
+    { owner: true, guildId: null },
+  );
   const moderatorEntry = await request("/auth/dashboard-access", "moderator");
   assert.match(moderatorEntry.headers.get("cache-control"), /no-store/);
-  assert.deepEqual(await moderatorEntry.json(), { owner: false, guildId: guildA });
+  assert.deepEqual(await moderatorEntry.json(), {
+    owner: false,
+    guildId: guildA,
+  });
 
   const redirect = await request("/automod", "moderator");
   assert.equal(redirect.status, 302);
   assert.equal(redirect.headers.get("location"), "/automod?guildId=" + guildA);
-  assert.equal((await request("/automod?guildId=" + guildA, "moderator")).status, 200);
-  assert.equal((await request("/automod?guildId=" + guildA, "owner")).status, 403);
-  assert.equal((await request("/automod?guildId=" + guildB, "moderator")).status, 403);
+  assert.equal(
+    (await request("/automod?guildId=" + guildA, "moderator")).status,
+    200,
+  );
+  assert.equal(
+    (await request("/automod?guildId=" + guildA, "owner")).status,
+    403,
+  );
+  assert.equal(
+    (await request("/automod?guildId=" + guildB, "moderator")).status,
+    403,
+  );
 
   const target = "/fixture/guild/" + guildA;
-  assert.equal((await request(target, "moderator", { guildId: guildB })).status, 400);
-  assert.equal((await request("/fixture/guild/sandbox", "moderator", {})).status, 400);
+  assert.equal(
+    (await request(target, "moderator", { guildId: guildB })).status,
+    400,
+  );
+  assert.equal(
+    (await request("/fixture/guild/sandbox", "moderator", {})).status,
+    400,
+  );
   assert.equal((await request(target, "moderator", {})).status, 200);
   returnedId = ordinary;
   assert.equal((await request(target, "moderator", {})).status, 403);

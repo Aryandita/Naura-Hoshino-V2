@@ -18,7 +18,7 @@ const CRC_TABLE = new Uint32Array(256);
 for (let n = 0; n < 256; n++) {
   let c = n;
   for (let k = 0; k < 8; k++) {
-    c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
   }
   CRC_TABLE[n] = c;
 }
@@ -60,7 +60,10 @@ function parseAndValidatePng(filePath) {
 
   while (offset < size) {
     if (offset + 8 > size) {
-      return { ok: false, error: `Truncated chunk header at byte offset ${offset}` };
+      return {
+        ok: false,
+        error: `Truncated chunk header at byte offset ${offset}`,
+      };
     }
 
     const chunkLength = buf.readUInt32BE(offset);
@@ -70,7 +73,10 @@ function parseAndValidatePng(filePath) {
     const crcOffset = dataEnd;
 
     if (crcOffset + 4 > size) {
-      return { ok: false, error: `Truncated chunk data for ${chunkType} at offset ${offset}` };
+      return {
+        ok: false,
+        error: `Truncated chunk data for ${chunkType} at offset ${offset}`,
+      };
     }
 
     // CRC covers Chunk Type + Chunk Data
@@ -87,7 +93,11 @@ function parseAndValidatePng(filePath) {
 
     if (chunkType === "IHDR") {
       if (ihdrFound) return { ok: false, error: "Duplicate IHDR chunk found" };
-      if (chunkLength !== 13) return { ok: false, error: `Invalid IHDR length: ${chunkLength} (must be 13)` };
+      if (chunkLength !== 13)
+        return {
+          ok: false,
+          error: `Invalid IHDR length: ${chunkLength} (must be 13)`,
+        };
       ihdrFound = true;
       width = buf.readUInt32BE(dataStart);
       height = buf.readUInt32BE(dataStart + 4);
@@ -102,7 +112,10 @@ function parseAndValidatePng(filePath) {
       iendFound = true;
       if (crcOffset + 4 !== size) {
         const extraBytes = size - (crcOffset + 4);
-        return { ok: false, error: `Extra trailing ${extraBytes} garbage bytes after IEND chunk` };
+        return {
+          ok: false,
+          error: `Extra trailing ${extraBytes} garbage bytes after IEND chunk`,
+        };
       }
       break;
     }
@@ -111,7 +124,8 @@ function parseAndValidatePng(filePath) {
   }
 
   if (!ihdrFound) return { ok: false, error: "Missing IHDR chunk" };
-  if (!iendFound) return { ok: false, error: "Missing IEND chunk or truncated before IEND" };
+  if (!iendFound)
+    return { ok: false, error: "Missing IEND chunk or truncated before IEND" };
 
   return {
     ok: true,
@@ -131,7 +145,10 @@ function parseAndValidateGif(filePath) {
   const size = buf.length;
 
   if (size < 13) {
-    return { ok: false, error: "Buffer smaller than 13 bytes (truncated GIF header)" };
+    return {
+      ok: false,
+      error: "Buffer smaller than 13 bytes (truncated GIF header)",
+    };
   }
 
   const sig = buf.toString("ascii", 0, 6);
@@ -169,7 +186,10 @@ function parseAndValidateGif(filePath) {
       trailerFound = true;
       if (offset + 1 !== size) {
         const trailing = size - (offset + 1);
-        return { ok: false, error: `Found ${trailing} extra bytes after GIF trailer (0x3B)` };
+        return {
+          ok: false,
+          error: `Found ${trailing} extra bytes after GIF trailer (0x3B)`,
+        };
       }
       break;
     }
@@ -177,17 +197,24 @@ function parseAndValidateGif(filePath) {
     if (blockIntro === 0x21) {
       // Extension Block
       offset++;
-      if (offset >= size) return { ok: false, error: "Truncated after extension introducer 0x21" };
+      if (offset >= size)
+        return {
+          ok: false,
+          error: "Truncated after extension introducer 0x21",
+        };
       const extLabel = buf.readUInt8(offset);
       offset++;
 
       if (extLabel === 0xf9) {
         // Graphic Control Extension
-        if (offset >= size) return { ok: false, error: "Truncated GCE block size" };
+        if (offset >= size)
+          return { ok: false, error: "Truncated GCE block size" };
         const blockSize = buf.readUInt8(offset);
         offset++;
-        if (blockSize !== 4) return { ok: false, error: `Invalid GCE block size: ${blockSize}` };
-        if (offset + 4 > size) return { ok: false, error: "Truncated GCE payload" };
+        if (blockSize !== 4)
+          return { ok: false, error: `Invalid GCE block size: ${blockSize}` };
+        if (offset + 4 > size)
+          return { ok: false, error: "Truncated GCE payload" };
 
         const gcePacked = buf.readUInt8(offset);
         const delay = buf.readUInt16LE(offset + 1);
@@ -197,16 +224,23 @@ function parseAndValidateGif(filePath) {
         }
         offset += 4;
 
-        if (offset >= size) return { ok: false, error: "Truncated GCE terminator" };
+        if (offset >= size)
+          return { ok: false, error: "Truncated GCE terminator" };
         const term = buf.readUInt8(offset);
-        if (term !== 0x00) return { ok: false, error: `Non-zero GCE terminator: 0x${term.toString(16)}` };
+        if (term !== 0x00)
+          return {
+            ok: false,
+            error: `Non-zero GCE terminator: 0x${term.toString(16)}`,
+          };
         offset++;
       } else if (extLabel === 0xff) {
         // Application Extension
-        if (offset >= size) return { ok: false, error: "Truncated App Extension block size" };
+        if (offset >= size)
+          return { ok: false, error: "Truncated App Extension block size" };
         const blockSize = buf.readUInt8(offset);
         offset++;
-        if (offset + blockSize > size) return { ok: false, error: "Truncated App Extension header" };
+        if (offset + blockSize > size)
+          return { ok: false, error: "Truncated App Extension header" };
         const appIdentifier = buf.toString("ascii", offset, offset + blockSize);
         offset += blockSize;
 
@@ -215,9 +249,13 @@ function parseAndValidateGif(filePath) {
           const subLen = buf.readUInt8(offset);
           offset++;
           if (subLen === 0x00) break;
-          if (offset + subLen > size) return { ok: false, error: "Truncated App Extension sub-block" };
+          if (offset + subLen > size)
+            return { ok: false, error: "Truncated App Extension sub-block" };
 
-          if (appIdentifier === "NETSCAPE2.0" || appIdentifier === "ANIMEXTS1.0") {
+          if (
+            appIdentifier === "NETSCAPE2.0" ||
+            appIdentifier === "ANIMEXTS1.0"
+          ) {
             netscapeLoopFound = true;
             if (subLen === 3 && buf.readUInt8(offset) === 0x01) {
               loopCount = buf.readUInt16LE(offset + 1);
@@ -232,14 +270,22 @@ function parseAndValidateGif(filePath) {
           offset++;
           if (subLen === 0x00) break;
           offset += subLen;
-          if (offset > size) return { ok: false, error: `Truncated extension sub-block (label 0x${extLabel.toString(16)})` };
+          if (offset > size)
+            return {
+              ok: false,
+              error: `Truncated extension sub-block (label 0x${extLabel.toString(16)})`,
+            };
         }
       }
     } else if (blockIntro === 0x2c) {
       // Image Descriptor
       frameCount++;
       offset++;
-      if (offset + 9 > size) return { ok: false, error: `Truncated Image Descriptor for frame ${frameCount}` };
+      if (offset + 9 > size)
+        return {
+          ok: false,
+          error: `Truncated Image Descriptor for frame ${frameCount}`,
+        };
       const imgLeft = buf.readUInt16LE(offset);
       const imgTop = buf.readUInt16LE(offset + 2);
       const imgWidth = buf.readUInt16LE(offset + 4);
@@ -248,17 +294,28 @@ function parseAndValidateGif(filePath) {
       offset += 9;
 
       if (imgLeft + imgWidth > width || imgTop + imgHeight > height) {
-        return { ok: false, error: `Frame ${frameCount} bounds exceed canvas: ${imgLeft}+${imgWidth}x${imgTop}+${imgHeight} > ${width}x${height}` };
+        return {
+          ok: false,
+          error: `Frame ${frameCount} bounds exceed canvas: ${imgLeft}+${imgWidth}x${imgTop}+${imgHeight} > ${width}x${height}`,
+        };
       }
 
       const lctFlag = (imgPacked & 0x80) !== 0;
       if (lctFlag) {
         const lctSize = 2 ** ((imgPacked & 0x07) + 1);
         offset += 3 * lctSize;
-        if (offset > size) return { ok: false, error: `Truncated Local Color Table in frame ${frameCount}` };
+        if (offset > size)
+          return {
+            ok: false,
+            error: `Truncated Local Color Table in frame ${frameCount}`,
+          };
       }
 
-      if (offset >= size) return { ok: false, error: `Truncated LZW min code size in frame ${frameCount}` };
+      if (offset >= size)
+        return {
+          ok: false,
+          error: `Truncated LZW min code size in frame ${frameCount}`,
+        };
       offset++; // LZW min code size byte
 
       // Image Data Sub-blocks
@@ -267,16 +324,28 @@ function parseAndValidateGif(filePath) {
         offset++;
         if (subLen === 0x00) break;
         offset += subLen;
-        if (offset > size) return { ok: false, error: `Truncated LZW image data in frame ${frameCount}` };
+        if (offset > size)
+          return {
+            ok: false,
+            error: `Truncated LZW image data in frame ${frameCount}`,
+          };
       }
     } else {
-      return { ok: false, error: `Unknown GIF block introducer 0x${blockIntro.toString(16)} at offset ${offset}` };
+      return {
+        ok: false,
+        error: `Unknown GIF block introducer 0x${blockIntro.toString(16)} at offset ${offset}`,
+      };
     }
   }
 
-  if (!trailerFound) return { ok: false, error: "Premature end of buffer: missing GIF trailer 0x3B" };
+  if (!trailerFound)
+    return {
+      ok: false,
+      error: "Premature end of buffer: missing GIF trailer 0x3B",
+    };
 
-  const avgDelay = delays.length > 0 ? delays.reduce((a, b) => a + b, 0) / delays.length : 0;
+  const avgDelay =
+    delays.length > 0 ? delays.reduce((a, b) => a + b, 0) / delays.length : 0;
   const fps = avgDelay > 0 ? 1000 / avgDelay : 0;
 
   return {
@@ -317,13 +386,19 @@ function parseAndValidateSvg(filePath) {
   }
   const viewBoxVal = viewBoxMatch[1].trim();
   if (viewBoxVal !== "0 0 128 128") {
-    return { ok: false, error: `viewBox is '${viewBoxVal}', expected '0 0 128 128'` };
+    return {
+      ok: false,
+      error: `viewBox is '${viewBoxVal}', expected '0 0 128 128'`,
+    };
   }
 
   // 3. Strict XML well-formedness: check tag pairing and attribute quotes
   // Check for any unquoted attribute value
   if (/<[a-zA-Z0-9_-]+\s+[^>]*[a-zA-Z0-9_-]+=[^"'\s>]+[^>]*>/i.test(content)) {
-    return { ok: false, error: "Detected unquoted attribute value (violates strict XML)" };
+    return {
+      ok: false,
+      error: "Detected unquoted attribute value (violates strict XML)",
+    };
   }
 
   // 4. Forbidden Color Check
@@ -338,7 +413,10 @@ function parseAndValidateSvg(filePath) {
   }
 
   // Also check rgb/rgba forms: rgb(255, 0, 255), rgb(0, 255, 0)
-  if (/rgb\s*\(\s*255\s*,\s*0\s*,\s*255\s*\)/i.test(content) || /rgb\s*\(\s*0\s*,\s*255\s*,\s*0\s*\)/i.test(content)) {
+  if (
+    /rgb\s*\(\s*255\s*,\s*0\s*,\s*255\s*\)/i.test(content) ||
+    /rgb\s*\(\s*0\s*,\s*255\s*,\s*0\s*\)/i.test(content)
+  ) {
     forbiddenFound.push("rgb-forbidden-neon");
   }
 
@@ -365,7 +443,10 @@ function parseAndValidateSvg(filePath) {
 
   return {
     ok: forbiddenFound.length === 0,
-    error: forbiddenFound.length > 0 ? `Forbidden neon colors found: ${forbiddenFound.join(", ")}` : null,
+    error:
+      forbiddenFound.length > 0
+        ? `Forbidden neon colors found: ${forbiddenFound.join(", ")}`
+        : null,
     viewBox: viewBoxVal,
     forbiddenFound,
     detectedTokens,
@@ -375,13 +456,21 @@ function parseAndValidateSvg(filePath) {
 
 // 5. Main Execution Suite
 async function runAudit() {
-  console.log("================================================================================");
-  console.log("  EMPIRICAL CHALLENGER AUDIT: 90 CUSTOM EMOJIS COMPREHENSIVE VERIFICATION");
-  console.log("================================================================================");
+  console.log(
+    "================================================================================",
+  );
+  console.log(
+    "  EMPIRICAL CHALLENGER AUDIT: 90 CUSTOM EMOJIS COMPREHENSIVE VERIFICATION",
+  );
+  console.log(
+    "================================================================================",
+  );
   console.log(`Execution Timestamp : ${new Date().toISOString()}`);
   console.log(`Node.js Version     : ${process.version}`);
   console.log(`Assets Directory    : ${ASSETS_ROOT}`);
-  console.log("--------------------------------------------------------------------------------\n");
+  console.log(
+    "--------------------------------------------------------------------------------\n",
+  );
 
   const manifestPath = path.join(SPRITESHEETS_DIR, "emoji_manifest.json");
   if (!fs.existsSync(manifestPath)) {
@@ -390,7 +479,9 @@ async function runAudit() {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 
   const emojis = manifest.emojis;
-  console.log(`[MANIFEST] Total emojis registered in manifest: ${emojis.length}`);
+  console.log(
+    `[MANIFEST] Total emojis registered in manifest: ${emojis.length}`,
+  );
   if (emojis.length !== 90) {
     throw new Error(`Expected exactly 90 emojis, got ${emojis.length}`);
   }
@@ -417,17 +508,26 @@ async function runAudit() {
     }
 
     if (result.width !== 128 || result.height !== 128) {
-      pngFailures.push({ name: e.name, error: `Invalid dimensions: ${result.width}x${result.height}` });
+      pngFailures.push({
+        name: e.name,
+        error: `Invalid dimensions: ${result.width}x${result.height}`,
+      });
       continue;
     }
 
     if (!result.hasAlpha) {
-      pngFailures.push({ name: e.name, error: "Missing alpha transparency channel" });
+      pngFailures.push({
+        name: e.name,
+        error: "Missing alpha transparency channel",
+      });
       continue;
     }
 
     if (result.size >= MAX_FILE_SIZE) {
-      pngFailures.push({ name: e.name, error: `Size exceeds 256KB: ${result.size} bytes` });
+      pngFailures.push({
+        name: e.name,
+        error: `Size exceeds 256KB: ${result.size} bytes`,
+      });
       continue;
     }
 
@@ -439,7 +539,9 @@ async function runAudit() {
   if (pngFailures.length > 0) {
     console.error("  ❌ PNG FAILURES:", pngFailures);
   } else {
-    console.log("  ✔ All 90 PNGs have valid CRC32, exactly 128x128 px, 8-bit alpha, <256KB.");
+    console.log(
+      "  ✔ All 90 PNGs have valid CRC32, exactly 128x128 px, 8-bit alpha, <256KB.",
+    );
   }
 
   // ----------------------------------------------------
@@ -468,31 +570,51 @@ async function runAudit() {
     }
 
     if (result.width !== 128 || result.height !== 128) {
-      gifFailures.push({ name: e.name, error: `Invalid dimensions: ${result.width}x${result.height}` });
+      gifFailures.push({
+        name: e.name,
+        error: `Invalid dimensions: ${result.width}x${result.height}`,
+      });
       continue;
     }
 
     if (!result.netscapeLoopFound || result.loopCount !== 0) {
-      gifFailures.push({ name: e.name, error: `Missing or non-zero infinite loop flag (loopCount=${result.loopCount})` });
+      gifFailures.push({
+        name: e.name,
+        error: `Missing or non-zero infinite loop flag (loopCount=${result.loopCount})`,
+      });
       continue;
     }
 
     if (!result.hasGceTransparency) {
-      gifFailures.push({ name: e.name, error: "Missing Graphic Control Extension transparency" });
+      gifFailures.push({
+        name: e.name,
+        error: "Missing Graphic Control Extension transparency",
+      });
       continue;
     }
 
     if (result.fps < 10 || result.fps > 20) {
-      gifFailures.push({ name: e.name, error: `FPS out of spec (12-15 expected): ${result.fps.toFixed(2)}` });
+      gifFailures.push({
+        name: e.name,
+        error: `FPS out of spec (12-15 expected): ${result.fps.toFixed(2)}`,
+      });
       continue;
     }
 
     if (result.size >= MAX_FILE_SIZE) {
-      gifFailures.push({ name: e.name, error: `Size exceeds 256KB: ${result.size} bytes` });
+      gifFailures.push({
+        name: e.name,
+        error: `Size exceeds 256KB: ${result.size} bytes`,
+      });
       continue;
     }
 
-    gifSizes.push({ name: e.name, size: result.size, fps: result.fps, frames: result.frameCount });
+    gifSizes.push({
+      name: e.name,
+      size: result.size,
+      fps: result.fps,
+      frames: result.frameCount,
+    });
     if (result.size > maxGifSize) {
       maxGifSize = result.size;
       maxGifFile = e.name;
@@ -505,13 +627,15 @@ async function runAudit() {
   }
 
   // Calculate GIF Size Distribution Stats
-  const sortedSizes = gifSizes.map(g => g.size).sort((a, b) => a - b);
+  const sortedSizes = gifSizes.map((g) => g.size).sort((a, b) => a - b);
   const totalGifBytes = sortedSizes.reduce((a, b) => a + b, 0);
   const meanSize = totalGifBytes / sortedSizes.length;
   const medianSize = sortedSizes[Math.floor(sortedSizes.length / 2)];
   const p95Size = sortedSizes[Math.floor(sortedSizes.length * 0.95)];
   const p99Size = sortedSizes[Math.floor(sortedSizes.length * 0.99)];
-  const variance = sortedSizes.reduce((acc, val) => acc + (val - meanSize) ** 2, 0) / sortedSizes.length;
+  const variance =
+    sortedSizes.reduce((acc, val) => acc + (val - meanSize) ** 2, 0) /
+    sortedSizes.length;
   const stdDev = Math.sqrt(variance);
 
   // Size distribution buckets (in KB)
@@ -538,21 +662,33 @@ async function runAudit() {
   if (gifFailures.length > 0) {
     console.error("  ❌ GIF FAILURES:", gifFailures);
   } else {
-    console.log("  ✔ All 90 GIFs have valid block structure, Netscape2.0 loop, 128x128 px, <256KB.");
+    console.log(
+      "  ✔ All 90 GIFs have valid block structure, Netscape2.0 loop, 128x128 px, <256KB.",
+    );
   }
 
   console.log("\n  --- GIF FILE SIZE DISTRIBUTION METRICS ---");
-  console.log(`  Min Size          : ${(minGifSize / 1024).toFixed(2)} KB (${minGifSize} bytes) -> '${minGifFile}.gif'`);
-  console.log(`  Max Size          : ${(maxGifSize / 1024).toFixed(2)} KB (${maxGifSize} bytes) -> '${maxGifFile}.gif' [Limit: 256 KB]`);
-  console.log(`  Mean Size         : ${(meanSize / 1024).toFixed(2)} KB (${Math.round(meanSize)} bytes)`);
-  console.log(`  Median Size       : ${(medianSize / 1024).toFixed(2)} KB (${medianSize} bytes)`);
+  console.log(
+    `  Min Size          : ${(minGifSize / 1024).toFixed(2)} KB (${minGifSize} bytes) -> '${minGifFile}.gif'`,
+  );
+  console.log(
+    `  Max Size          : ${(maxGifSize / 1024).toFixed(2)} KB (${maxGifSize} bytes) -> '${maxGifFile}.gif' [Limit: 256 KB]`,
+  );
+  console.log(
+    `  Mean Size         : ${(meanSize / 1024).toFixed(2)} KB (${Math.round(meanSize)} bytes)`,
+  );
+  console.log(
+    `  Median Size       : ${(medianSize / 1024).toFixed(2)} KB (${medianSize} bytes)`,
+  );
   console.log(`  Std Dev           : ${(stdDev / 1024).toFixed(2)} KB`);
   console.log(`  95th Percentile   : ${(p95Size / 1024).toFixed(2)} KB`);
   console.log(`  99th Percentile   : ${(p99Size / 1024).toFixed(2)} KB`);
   console.log("  Distribution Histogram:");
   for (const [range, count] of Object.entries(buckets)) {
     const bar = "#".repeat(Math.round((count / 90) * 40));
-    console.log(`    ${range.padEnd(23)}: ${String(count).padStart(2)} emojis | ${bar}`);
+    console.log(
+      `    ${range.padEnd(23)}: ${String(count).padStart(2)} emojis | ${bar}`,
+    );
   }
 
   // ----------------------------------------------------
@@ -579,14 +715,20 @@ async function runAudit() {
   }
 
   const allSvgFiles = findSvgs(SOURCE_DIR);
-  console.log(`  Found ${allSvgFiles.length} SVG files across source category subdirectories`);
+  console.log(
+    `  Found ${allSvgFiles.length} SVG files across source category subdirectories`,
+  );
 
   for (const svgFile of allSvgFiles) {
     const baseName = path.basename(svgFile, ".svg");
     const result = parseAndValidateSvg(svgFile);
 
     if (!result.ok) {
-      svgFailures.push({ name: baseName, file: path.relative(ROOT_DIR, svgFile), error: result.error });
+      svgFailures.push({
+        name: baseName,
+        file: path.relative(ROOT_DIR, svgFile),
+        error: result.error,
+      });
       continue;
     }
 
@@ -601,7 +743,9 @@ async function runAudit() {
   if (svgFailures.length > 0) {
     console.error("  ❌ SVG FAILURES:", svgFailures);
   } else {
-    console.log("  ✔ All 90 SVGs are valid XML, declare viewBox='0 0 128 128', 0 forbidden neons.");
+    console.log(
+      "  ✔ All 90 SVGs are valid XML, declare viewBox='0 0 128 128', 0 forbidden neons.",
+    );
   }
   console.log("  Brand Token Representation in SVGs:");
   for (const [token, count] of Object.entries(brandTokenSummary)) {
@@ -619,34 +763,66 @@ async function runAudit() {
   const sheet32Meta = manifest.spritesheets["32"];
   const sheet64Meta = manifest.spritesheets["64"];
 
-  console.log(`  Spritesheet 32px: ${sheet32Meta.width}x${sheet32Meta.height} (${sheet32Meta.cols} cols x ${sheet32Meta.rows} rows, cell: ${sheet32Meta.cellSize}px)`);
-  console.log(`  Spritesheet 64px: ${sheet64Meta.width}x${sheet64Meta.height} (${sheet64Meta.cols} cols x ${sheet64Meta.rows} rows, cell: ${sheet64Meta.cellSize}px)`);
+  console.log(
+    `  Spritesheet 32px: ${sheet32Meta.width}x${sheet32Meta.height} (${sheet32Meta.cols} cols x ${sheet32Meta.rows} rows, cell: ${sheet32Meta.cellSize}px)`,
+  );
+  console.log(
+    `  Spritesheet 64px: ${sheet64Meta.width}x${sheet64Meta.height} (${sheet64Meta.cols} cols x ${sheet64Meta.rows} rows, cell: ${sheet64Meta.cellSize}px)`,
+  );
 
   for (const e of emojis) {
     // Check 32px coordinates
     const key32 = `${e.x32},${e.y32}`;
-    if (e.x32 < 0 || e.x32 + 32 > sheet32Meta.width || e.y32 < 0 || e.y32 + 32 > sheet32Meta.height) {
-      manifestFailures.push({ name: e.name, error: `32px out-of-bounds: (${e.x32}, ${e.y32}) exceeds sheet ${sheet32Meta.width}x${sheet32Meta.height}` });
+    if (
+      e.x32 < 0 ||
+      e.x32 + 32 > sheet32Meta.width ||
+      e.y32 < 0 ||
+      e.y32 + 32 > sheet32Meta.height
+    ) {
+      manifestFailures.push({
+        name: e.name,
+        error: `32px out-of-bounds: (${e.x32}, ${e.y32}) exceeds sheet ${sheet32Meta.width}x${sheet32Meta.height}`,
+      });
     }
     if (e.x32 % 32 !== 0 || e.y32 % 32 !== 0) {
-      manifestFailures.push({ name: e.name, error: `32px not cell-aligned: (${e.x32}, ${e.y32})` });
+      manifestFailures.push({
+        name: e.name,
+        error: `32px not cell-aligned: (${e.x32}, ${e.y32})`,
+      });
     }
     if (sheet32Cells.has(key32)) {
-      manifestFailures.push({ name: e.name, error: `32px CELL COLLISION with ${sheet32Cells.get(key32)} at (${e.x32}, ${e.y32})` });
+      manifestFailures.push({
+        name: e.name,
+        error: `32px CELL COLLISION with ${sheet32Cells.get(key32)} at (${e.x32}, ${e.y32})`,
+      });
     } else {
       sheet32Cells.set(key32, e.name);
     }
 
     // Check 64px coordinates
     const key64 = `${e.x64},${e.y64}`;
-    if (e.x64 < 0 || e.x64 + 64 > sheet64Meta.width || e.y64 < 0 || e.y64 + 64 > sheet64Meta.height) {
-      manifestFailures.push({ name: e.name, error: `64px out-of-bounds: (${e.x64}, ${e.y64}) exceeds sheet ${sheet64Meta.width}x${sheet64Meta.height}` });
+    if (
+      e.x64 < 0 ||
+      e.x64 + 64 > sheet64Meta.width ||
+      e.y64 < 0 ||
+      e.y64 + 64 > sheet64Meta.height
+    ) {
+      manifestFailures.push({
+        name: e.name,
+        error: `64px out-of-bounds: (${e.x64}, ${e.y64}) exceeds sheet ${sheet64Meta.width}x${sheet64Meta.height}`,
+      });
     }
     if (e.x64 % 64 !== 0 || e.y64 % 64 !== 0) {
-      manifestFailures.push({ name: e.name, error: `64px not cell-aligned: (${e.x64}, ${e.y64})` });
+      manifestFailures.push({
+        name: e.name,
+        error: `64px not cell-aligned: (${e.x64}, ${e.y64})`,
+      });
     }
     if (sheet64Cells.has(key64)) {
-      manifestFailures.push({ name: e.name, error: `64px CELL COLLISION with ${sheet64Cells.get(key64)} at (${e.x64}, ${e.y64})` });
+      manifestFailures.push({
+        name: e.name,
+        error: `64px CELL COLLISION with ${sheet64Cells.get(key64)} at (${e.x64}, ${e.y64})`,
+      });
     } else {
       sheet64Cells.set(key64, e.name);
     }
@@ -659,42 +835,84 @@ async function runAudit() {
   const parsed32 = parseAndValidatePng(sheet32Path);
   const parsed64 = parseAndValidatePng(sheet64Path);
 
-  if (!parsed32.ok) manifestFailures.push({ name: sheet32Meta.file, error: parsed32.error });
-  else if (parsed32.width !== sheet32Meta.width || parsed32.height !== sheet32Meta.height) {
-    manifestFailures.push({ name: sheet32Meta.file, error: `Dimension mismatch: expected ${sheet32Meta.width}x${sheet32Meta.height}, got ${parsed32.width}x${parsed32.height}` });
+  if (!parsed32.ok)
+    manifestFailures.push({ name: sheet32Meta.file, error: parsed32.error });
+  else if (
+    parsed32.width !== sheet32Meta.width ||
+    parsed32.height !== sheet32Meta.height
+  ) {
+    manifestFailures.push({
+      name: sheet32Meta.file,
+      error: `Dimension mismatch: expected ${sheet32Meta.width}x${sheet32Meta.height}, got ${parsed32.width}x${parsed32.height}`,
+    });
   }
 
-  if (!parsed64.ok) manifestFailures.push({ name: sheet64Meta.file, error: parsed64.error });
-  else if (parsed64.width !== sheet64Meta.width || parsed64.height !== sheet64Meta.height) {
-    manifestFailures.push({ name: sheet64Meta.file, error: `Dimension mismatch: expected ${sheet64Meta.width}x${sheet64Meta.height}, got ${parsed64.width}x${parsed64.height}` });
+  if (!parsed64.ok)
+    manifestFailures.push({ name: sheet64Meta.file, error: parsed64.error });
+  else if (
+    parsed64.width !== sheet64Meta.width ||
+    parsed64.height !== sheet64Meta.height
+  ) {
+    manifestFailures.push({
+      name: sheet64Meta.file,
+      error: `Dimension mismatch: expected ${sheet64Meta.width}x${sheet64Meta.height}, got ${parsed64.width}x${parsed64.height}`,
+    });
   }
 
   if (manifestFailures.length > 0) {
     console.error("  ❌ SPRITESHEET & MANIFEST FAILURES:", manifestFailures);
   } else {
-    console.log("  ✔ Spritesheet cell mapping: 90 unique cells mapped in 32px & 64px sheets, 0 overlaps, 0 out-of-bounds.");
-    console.log("  ✔ Spritesheet PNG files verified: 512x192 (32px) and 512x768 (64px) with valid CRC32 and alpha.");
+    console.log(
+      "  ✔ Spritesheet cell mapping: 90 unique cells mapped in 32px & 64px sheets, 0 overlaps, 0 out-of-bounds.",
+    );
+    console.log(
+      "  ✔ Spritesheet PNG files verified: 512x192 (32px) and 512x768 (64px) with valid CRC32 and alpha.",
+    );
   }
 
   // ----------------------------------------------------
   // FINAL VERDICT
   // ----------------------------------------------------
-  console.log("\n================================================================================");
+  console.log(
+    "\n================================================================================",
+  );
   console.log("                       EMPIRICAL AUDIT SUMMARY");
-  console.log("================================================================================");
-  console.log(`PNG Binaries Audited       : ${pngPassCount}/90 PASSED (Failures: ${pngFailures.length})`);
-  console.log(`GIF Binaries Audited       : ${gifPassCount}/90 PASSED (Failures: ${gifFailures.length})`);
-  console.log(`SVG Sources Audited        : ${svgPassCount}/90 PASSED (Failures: ${svgFailures.length})`);
-  console.log(`Manifest & Spritesheets    : ${manifestFailures.length === 0 ? "PASSED" : "FAILED"} (Failures: ${manifestFailures.length})`);
-  console.log("--------------------------------------------------------------------------------");
+  console.log(
+    "================================================================================",
+  );
+  console.log(
+    `PNG Binaries Audited       : ${pngPassCount}/90 PASSED (Failures: ${pngFailures.length})`,
+  );
+  console.log(
+    `GIF Binaries Audited       : ${gifPassCount}/90 PASSED (Failures: ${gifFailures.length})`,
+  );
+  console.log(
+    `SVG Sources Audited        : ${svgPassCount}/90 PASSED (Failures: ${svgFailures.length})`,
+  );
+  console.log(
+    `Manifest & Spritesheets    : ${manifestFailures.length === 0 ? "PASSED" : "FAILED"} (Failures: ${manifestFailures.length})`,
+  );
+  console.log(
+    "--------------------------------------------------------------------------------",
+  );
 
-  const totalErrors = pngFailures.length + gifFailures.length + svgFailures.length + manifestFailures.length;
+  const totalErrors =
+    pngFailures.length +
+    gifFailures.length +
+    svgFailures.length +
+    manifestFailures.length;
   if (totalErrors === 0) {
-    console.log("CHALLENGER VERDICT: >>> APPROVE <<< (0 ERRORS DETECTED ACROSS ALL 270 ASSETS)");
+    console.log(
+      "CHALLENGER VERDICT: >>> APPROVE <<< (0 ERRORS DETECTED ACROSS ALL 270 ASSETS)",
+    );
   } else {
-    console.log(`CHALLENGER VERDICT: >>> REQUEST_CHANGES <<< (${totalErrors} DEFECTS FOUND)`);
+    console.log(
+      `CHALLENGER VERDICT: >>> REQUEST_CHANGES <<< (${totalErrors} DEFECTS FOUND)`,
+    );
   }
-  console.log("================================================================================\n");
+  console.log(
+    "================================================================================\n",
+  );
 
   return {
     totalErrors,
@@ -716,12 +934,12 @@ async function runAudit() {
 }
 
 runAudit()
-  .then(report => {
+  .then((report) => {
     if (report && report.totalErrors > 0) {
       process.exit(1);
     }
   })
-  .catch(err => {
+  .catch((err) => {
     console.error("FATAL ERROR IN AUDIT SCRIPT:", err);
     process.exit(1);
   });

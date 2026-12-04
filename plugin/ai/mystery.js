@@ -87,8 +87,7 @@ module.exports = {
   async execute(interaction) {
     if (!interaction.guild) {
       return interaction.reply({
-        content:
-          `${ui.getEmoji("ui_cross")} Command ini hanya dapat digunakan di dalam server Discord.`,
+        content: `${ui.getEmoji("ui_cross")} Command ini hanya dapat digunakan di dalam server Discord.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -115,11 +114,13 @@ module.exports = {
       const buttonsRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("mystery_btn_clue")
-          .setLabel("Buka Petunjuk").setEmoji(ui.parseEmoji(ui.getEmoji("ui_search")))
+          .setLabel("Buka Petunjuk")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_search")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("mystery_btn_status")
-          .setLabel("Status Kasus").setEmoji(ui.parseEmoji(ui.getEmoji("ui_clipboard")))
+          .setLabel("Status Kasus")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_clipboard")))
           .setStyle(ButtonStyle.Secondary),
       );
 

@@ -240,25 +240,46 @@ function generateCraftSuggestions(playerInventory = [], playerLevel = 1) {
     promptTemplate += `Sarankan 3 resep optimal dalam format JSON: [{ name, materials{}, rarity, benefit }].`;
 
     const basicRecipes = [
-      { name: "Health Potion", materials: ["herb_common"], rarity: "common", benefit: "Restore 50 HP" },
-      { name: "Iron Sword", materials: ["ore_iron", "wood_log"], rarity: "uncommon", benefit: "+15 ATK" },
-      { name: "Leather Armor", materials: ["leather_hide"], rarity: "common", benefit: "+10 DEF" },
+      {
+        name: "Health Potion",
+        materials: ["herb_common"],
+        rarity: "common",
+        benefit: "Restore 50 HP",
+      },
+      {
+        name: "Iron Sword",
+        materials: ["ore_iron", "wood_log"],
+        rarity: "uncommon",
+        benefit: "+15 ATK",
+      },
+      {
+        name: "Leather Armor",
+        materials: ["leather_hide"],
+        rarity: "common",
+        benefit: "+10 DEF",
+      },
     ];
 
     const feasible = basicRecipes.filter((r) =>
-      r.materials.every((m) => availableMaterials.has(m))
+      r.materials.every((m) => availableMaterials.has(m)),
     );
 
     return {
       suggestions: feasible.length > 0 ? feasible : basicRecipes.slice(0, 1),
-      explanation: feasible.length > 0
-        ? `Berdasarkan material Anda, saya sarankan ${feasible[0].name} sebagai prioritas.`
-        : "Material Anda belum cukup. Kumpulkan bahan terlebih dahulu.",
+      explanation:
+        feasible.length > 0
+          ? `Berdasarkan material Anda, saya sarankan ${feasible[0].name} sebagai prioritas.`
+          : "Material Anda belum cukup. Kumpulkan bahan terlebih dahulu.",
       promptPrepared: promptTemplate,
       readyForAiActivation: true,
     };
   } catch (error) {
-    return { suggestions: [], explanation: "Tidak dapat memberikan saran saat ini.", promptPrepared: "", readyForAiActivation: false };
+    return {
+      suggestions: [],
+      explanation: "Tidak dapat memberikan saran saat ini.",
+      promptPrepared: "",
+      readyForAiActivation: false,
+    };
   }
 }
 

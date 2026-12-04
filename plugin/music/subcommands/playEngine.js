@@ -17,7 +17,8 @@ module.exports = {
 
   async radio(ctx) {
     let { player } = ctx;
-    const { poru, guild, memberVoice, channel, subcommand, user, sendReply } = ctx;
+    const { poru, guild, memberVoice, channel, subcommand, user, sendReply } =
+      ctx;
     const eError = ui.getEmoji("error") || "❌";
     const divider = "-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
 
@@ -46,7 +47,10 @@ module.exports = {
     const scanPayload = buildContainerV2({
       accentColorHex: stColor,
       title: "Radio Stasiun",
-      description: `${ui.getEmoji("naura_uptime") || "⏳"} Memindai frekuensi stasiun **` + subcommand.toUpperCase() + "**...",
+      description:
+        `${ui.getEmoji("naura_uptime") || "⏳"} Memindai frekuensi stasiun **` +
+        subcommand.toUpperCase() +
+        "**...",
       footerText: ui.getFooter("music"),
     });
     await sendReply(scanPayload, false);
@@ -106,7 +110,8 @@ module.exports = {
     if (!query) {
       const errPayload = buildErrorContainerV2({
         title: "Query Kosong",
-        description: eError + " | Harap masukkan judul lagu atau URL yang ingin diputar.",
+        description:
+          eError + " | Harap masukkan judul lagu atau URL yang ingin diputar.",
         footerText: ui.getFooter("music"),
       });
       return sendReply(errPayload, true);
@@ -141,10 +146,15 @@ module.exports = {
     // pada client MUSIC youtube-plugin yang tidak aktif di semua node (Hyperion
     // mengembalikan loadType "empty"), sedangkan ytsearch terbukti menghasilkan
     // track di setiap node yang dipakai bot.
-    const configuredSearch = String(env.MUSIC_DEFAULT_SEARCH || "").toLowerCase();
-    const defaultSearch = ["ytsearch", "ytmsearch", "spsearch", "amsearch"].includes(
-      configuredSearch,
-    )
+    const configuredSearch = String(
+      env.MUSIC_DEFAULT_SEARCH || "",
+    ).toLowerCase();
+    const defaultSearch = [
+      "ytsearch",
+      "ytmsearch",
+      "spsearch",
+      "amsearch",
+    ].includes(configuredSearch)
       ? configuredSearch
       : "ytsearch";
     let searchSource = defaultSearch;
@@ -190,8 +200,12 @@ module.exports = {
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
       title: "Mencari Audio",
       description: isDjActive
-        ? `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` + query + `**...\n${ui.getEmoji("ai_voice") || "🎙️"} Menyiapkan suara Naura...`
-        : `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` + query + "**...",
+        ? `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` +
+          query +
+          `**...\n${ui.getEmoji("ai_voice") || "🎙️"} Menyiapkan suara Naura...`
+        : `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` +
+          query +
+          "**...",
       footerText: ui.getFooter("music"),
     });
     await sendReply(searchingPayload, false);
@@ -201,7 +215,9 @@ module.exports = {
       res = await resolveSpotifyQuery(poru, finalQuery, user);
     } catch (err) {
       const { logger } = require("../../../src/managers/logger");
-      logger.warn(`[playEngine] Resolve awal gagal untuk "${finalQuery}": ${err?.message || err}`);
+      logger.warn(
+        `[playEngine] Resolve awal gagal untuk "${finalQuery}": ${err?.message || err}`,
+      );
     }
 
     // Pencarian utama memakai YouTube. SoundCloud hanya cadangan pencarian.
@@ -219,7 +235,10 @@ module.exports = {
 
     if (!isDirectLink && isResEmpty(finalRes)) {
       const cleanRawQuery = query
-        .replace(/^(?:scsearch|ytsearch|ytmsearch|amsearch|spsearch|dzsearch|sc|yt|ytm|am|sp|dz):/i, "")
+        .replace(
+          /^(?:scsearch|ytsearch|ytmsearch|amsearch|spsearch|dzsearch|sc|yt|ytm|am|sp|dz):/i,
+          "",
+        )
         .trim();
       // Urutan fallback: ytsearch lebih dulu karena terbukti menghasilkan track
       // di setiap node. ytmsearch dicoba kedua (aktif hanya di node yang punya
@@ -262,7 +281,6 @@ module.exports = {
         }
       } catch (_) {}
     }
-
 
     if (
       !finalRes ||
@@ -308,7 +326,10 @@ module.exports = {
       brandEmoji = ui.getEmoji("apple") || "🍎";
     }
 
-    if (finalRes.loadType === "playlist" || finalRes.loadType === "PLAYLIST_LOADED") {
+    if (
+      finalRes.loadType === "playlist" ||
+      finalRes.loadType === "PLAYLIST_LOADED"
+    ) {
       const trackToPlay = finalRes.tracks[0];
       ensurePlayer();
       for (const track of finalRes.tracks) {
@@ -320,7 +341,10 @@ module.exports = {
         title: brandEmoji + " Playlist Dimuat",
         iconURL: trackToPlay.info.image || client.user.displayAvatarURL(),
         description:
-          (ui.getEmoji("musicArtist") || "👤") + " **Total:** `" + finalRes.tracks.length + ` Lagu\`\n${ui.getEmoji("naura_uptime") || "⏳"} Memasukkan ke antrean.`,
+          (ui.getEmoji("musicArtist") || "👤") +
+          " **Total:** `" +
+          finalRes.tracks.length +
+          ` Lagu\`\n${ui.getEmoji("naura_uptime") || "⏳"} Memasukkan ke antrean.`,
         footerText: ui.getFooter("music"),
       });
       sendReply(playlistPayload, true);
@@ -341,7 +365,11 @@ module.exports = {
         title: `${ui.getEmoji("mod_warn") || `${ui.getEmoji("warning") || "⚠️"}`} Lagu Terdeteksi Duplikat`,
         iconURL: track.info.image || client.user.displayAvatarURL(),
         description:
-          "Lagu **" + track.info.title + "** oleh **" + track.info.author + "** sudah diputar baru-baru ini dalam 5 lagu terakhir di server ini!\n\n" +
+          "Lagu **" +
+          track.info.title +
+          "** oleh **" +
+          track.info.author +
+          "** sudah diputar baru-baru ini dalam 5 lagu terakhir di server ini!\n\n" +
           "Demi menjaga keragaman musik di channel suara, lagu tidak ditambahkan ke antrean.\n" +
           `${ui.getEmoji("ui_idea")} *Gunakan \`/music duplicates mode:off\` jika ingin mengizinkan pemutaran lagu berulang.*`,
         expression: "thinking",
@@ -371,13 +399,24 @@ module.exports = {
     // Jika Lavalink berhasil me-resolve stream HTTP intro (ttsTrack), putar langsung
     // lewat koneksi Lavalink yang sama (tanpa bentrok sesi @discordjs/voice).
     // Fallback ke VoiceManager native hanya bila ttsTrack tidak tersedia DAN Poru belum terhubung ke voice.
-    const isPoruConnected = Boolean(player && (player.isConnected || player.isPlaying || player.isPaused));
-    if (djIntro && !djIntro.ttsTrack && (djIntro.audioBuffer || djIntro.localFilePath) && !isPoruConnected) {
+    const isPoruConnected = Boolean(
+      player && (player.isConnected || player.isPlaying || player.isPaused),
+    );
+    if (
+      djIntro &&
+      !djIntro.ttsTrack &&
+      (djIntro.audioBuffer || djIntro.localFilePath) &&
+      !isPoruConnected
+    ) {
       const VoiceManager = require("../../../src/managers/voiceManager");
       const { logger } = require("../../../src/managers/logger");
 
       const resolveVoiceChannel = () => {
-        if (memberVoice && typeof memberVoice === "object" && memberVoice.guild) {
+        if (
+          memberVoice &&
+          typeof memberVoice === "object" &&
+          memberVoice.guild
+        ) {
           return memberVoice;
         }
         const channelId =
@@ -448,7 +487,10 @@ module.exports = {
         const startWait = Date.now();
         while (
           !player.isConnected &&
-          !(player.connection?.voice?.endpoint && player.connection?.voice?.sessionId) &&
+          !(
+            player.connection?.voice?.endpoint &&
+            player.connection?.voice?.sessionId
+          ) &&
           Date.now() - startWait < 1500
         ) {
           await new Promise((r) => setTimeout(r, 75));
@@ -475,7 +517,12 @@ module.exports = {
       title: brandEmoji + " " + track.info.title,
       iconURL: track.info.image || client.user.displayAvatarURL(),
       description:
-        (ui.getEmoji("musicArtist") || "👤") + " **Artis:** `" + track.info.author + `\`\n${ui.getEmoji("naura_uptime") || "⏳"} **Durasi:** \`` + formatDuration(track.info.length) + "`",
+        (ui.getEmoji("musicArtist") || "👤") +
+        " **Artis:** `" +
+        track.info.author +
+        `\`\n${ui.getEmoji("naura_uptime") || "⏳"} **Durasi:** \`` +
+        formatDuration(track.info.length) +
+        "`",
       footerText: ui.getFooter("music"),
     });
 

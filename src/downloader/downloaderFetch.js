@@ -26,8 +26,10 @@ const mb = (bytes) => (bytes / (1024 * 1024)).toFixed(1);
 /** Unduh tautan ke berkas sementara, lalu pulangkan path dan ekstensinya. */
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const streamToTempFile = async (link, platform, fallbackExt) => {
-  const _ss = await require("./downloaderCore").assertSsrSafeUrl(link).catch(()=>({ok:false}));
-  if(!_ss.ok) throw new Error("Blocked SSRF target");
+  const _ss = await require("./downloaderCore")
+    .assertSsrSafeUrl(link)
+    .catch(() => ({ ok: false }));
+  if (!_ss.ok) throw new Error("Blocked SSRF target");
   const response = await axios.get(link, {
     responseType: "stream",
     maxRedirects: 5,
@@ -46,7 +48,15 @@ const streamToTempFile = async (link, platform, fallbackExt) => {
   );
   const writer = fs.createWriteStream(finalPath);
 
-  let _bytes=0; response.data.on("data",(c)=>{_bytes+=c.length; if(_bytes>MAX_FILE_BYTES){writer.destroy(); throw new Error("File exceeds 100MB");}}); response.data.pipe(writer);
+  let _bytes = 0;
+  response.data.on("data", (c) => {
+    _bytes += c.length;
+    if (_bytes > MAX_FILE_BYTES) {
+      writer.destroy();
+      throw new Error("File exceeds 100MB");
+    }
+  });
+  response.data.pipe(writer);
 
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => {

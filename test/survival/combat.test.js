@@ -171,7 +171,10 @@ test.describe("DungeonCombat Engine", () => {
 
       const avgLow = lowLuckDrops.reduce((a, b) => a + b, 0) / 20;
       const avgHigh = highLuckDrops.reduce((a, b) => a + b, 0) / 20;
-      assert.ok(avgHigh >= avgLow, "Higher luck should give more drops on average");
+      assert.ok(
+        avgHigh >= avgLow,
+        "Higher luck should give more drops on average",
+      );
     });
   });
 
@@ -214,7 +217,11 @@ test.describe("DungeonCombat Engine", () => {
     const mockProfile = { weapon_level: 5 };
 
     test("should deal damage without skill", () => {
-      const result = resolveAttack({ useSkill: false, stats: mockStats, profile: mockProfile });
+      const result = resolveAttack({
+        useSkill: false,
+        stats: mockStats,
+        profile: mockProfile,
+      });
       assert.ok(result.damage > 0);
       assert.equal(result.cost, 0);
       assert.ok(result.log.includes("damage"));
@@ -225,23 +232,51 @@ test.describe("DungeonCombat Engine", () => {
       const skillHits = [];
 
       for (let i = 0; i < 20; i++) {
-        normalHits.push(resolveAttack({ useSkill: false, stats: mockStats, profile: mockProfile }).damage);
-        skillHits.push(resolveAttack({ useSkill: true, stats: mockStats, profile: mockProfile }).damage);
+        normalHits.push(
+          resolveAttack({
+            useSkill: false,
+            stats: mockStats,
+            profile: mockProfile,
+          }).damage,
+        );
+        skillHits.push(
+          resolveAttack({
+            useSkill: true,
+            stats: mockStats,
+            profile: mockProfile,
+          }).damage,
+        );
       }
 
       const avgNormal = normalHits.reduce((a, b) => a + b, 0) / 20;
       const avgSkill = skillHits.reduce((a, b) => a + b, 0) / 20;
-      assert.ok(avgSkill > avgNormal, "Skill should deal more damage on average");
+      assert.ok(
+        avgSkill > avgNormal,
+        "Skill should deal more damage on average",
+      );
     });
 
     test("should consume stamina when using skill", () => {
-      const result = resolveAttack({ useSkill: true, stats: mockStats, profile: mockProfile });
+      const result = resolveAttack({
+        useSkill: true,
+        stats: mockStats,
+        profile: mockProfile,
+      });
       assert.equal(result.cost, SKILLS.warrior.cost);
     });
 
     test("mage should use intelligence for magic damage", () => {
-      const mageStats = { ...mockStats, userClass: "mage", skill: SKILLS.mage, intelligence: 20 };
-      const result = resolveAttack({ useSkill: true, stats: mageStats, profile: mockProfile });
+      const mageStats = {
+        ...mockStats,
+        userClass: "mage",
+        skill: SKILLS.mage,
+        intelligence: 20,
+      };
+      const result = resolveAttack({
+        useSkill: true,
+        stats: mageStats,
+        profile: mockProfile,
+      });
       assert.ok(result.log.includes("Fireball"));
       assert.ok(result.damage > 0);
     });
@@ -347,7 +382,13 @@ test.describe("DuelEngine", () => {
     });
 
     test("should allow dodge based on agility", () => {
-      const attacker = { weaponDmg: 100, stamina: 50, agility: 5, luck: 5, petBuffs: {} };
+      const attacker = {
+        weaponDmg: 100,
+        stamina: 50,
+        agility: 5,
+        luck: 5,
+        petBuffs: {},
+      };
       const target = { hp: 200, agility: 30, petBuffs: { dodge: 15 } };
 
       let dodged = false;
@@ -362,7 +403,13 @@ test.describe("DuelEngine", () => {
     });
 
     test("should restore stamina on attack", () => {
-      const attacker = { weaponDmg: 100, stamina: 50, agility: 10, luck: 10, petBuffs: {} };
+      const attacker = {
+        weaponDmg: 100,
+        stamina: 50,
+        agility: 10,
+        luck: 10,
+        petBuffs: {},
+      };
       const target = { hp: 200, agility: 5, petBuffs: {} };
 
       basicAttack(attacker, target);
@@ -382,7 +429,12 @@ test.describe("DuelEngine", () => {
 
     test("should fail without enough stamina", () => {
       const attacker = {
-        skill: { name: "Test", staminaCost: 50, multiplier: 1.5, kind: "physical" },
+        skill: {
+          name: "Test",
+          staminaCost: 50,
+          multiplier: 1.5,
+          kind: "physical",
+        },
         stamina: 30,
         synergy: { hasSynergy: false },
       };
@@ -395,7 +447,12 @@ test.describe("DuelEngine", () => {
 
     test("should consume stamina on successful skill", () => {
       const attacker = {
-        skill: { name: "Test", staminaCost: 20, multiplier: 1.5, kind: "physical" },
+        skill: {
+          name: "Test",
+          staminaCost: 20,
+          multiplier: 1.5,
+          kind: "physical",
+        },
         stamina: 50,
         weaponDmg: 100,
         synergy: { hasSynergy: false },
@@ -409,7 +466,12 @@ test.describe("DuelEngine", () => {
 
     test("magic skill should use intelligence", () => {
       const attacker = {
-        skill: { name: "Fireball", staminaCost: 25, multiplier: 1.1, kind: "magic" },
+        skill: {
+          name: "Fireball",
+          staminaCost: 25,
+          multiplier: 1.1,
+          kind: "magic",
+        },
         stamina: 100,
         intelligence: 30,
         weaponDmg: 50,
@@ -476,7 +538,11 @@ test.describe("DuelEngine", () => {
     test("should narrate skill usage", () => {
       const active = { username: "Player1" };
       const target = { username: "Player2" };
-      const result = { skill: { name: "Iron Slash" }, damage: 80, dodged: false };
+      const result = {
+        skill: { name: "Iron Slash" },
+        damage: 80,
+        dodged: false,
+      };
 
       const text = narrate(active, target, result);
       assert.ok(text.includes("Iron Slash"));

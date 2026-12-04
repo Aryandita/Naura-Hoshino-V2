@@ -9,9 +9,14 @@
 
 const redisManager = require("../managers/redisManager");
 const { logger } = require("../managers/logger");
-const { getMarketOverview } = require("../survival/engines/commodityMarketEngine");
+const {
+  getMarketOverview,
+} = require("../survival/engines/commodityMarketEngine");
 const designTokens = require("../config/tokens/designTokens");
-const { defaultEventNarrator, WorldEventNarrator } = require("../services/worldEventNarrator");
+const {
+  defaultEventNarrator,
+  WorldEventNarrator,
+} = require("../services/worldEventNarrator");
 
 /**
  * Rekam aktivitas pesan chat harian ke buffer Redis.
@@ -116,7 +121,10 @@ async function generateChronicleData(guild) {
       }
     }
   } catch (err) {
-    logger.warn("[serverChronicleEngine:generateChronicleData] Operasi cache Redis gagal: " + (err?.message || err));
+    logger.warn(
+      "[serverChronicleEngine:generateChronicleData] Operasi cache Redis gagal: " +
+        (err?.message || err),
+    );
   }
 
   let topUser = {
@@ -175,7 +183,10 @@ async function generateChronicleData(guild) {
       }
     }
   } catch (err) {
-    logger.debug("[serverChronicleEngine:generateChronicleData] Subrutin AI atau memori gagal: " + (err?.message || err));
+    logger.debug(
+      "[serverChronicleEngine:generateChronicleData] Subrutin AI atau memori gagal: " +
+        (err?.message || err),
+    );
   }
 
   return {
@@ -211,16 +222,20 @@ async function generateChronicleData(guild) {
  */
 function synthesizeChronicle(data = {}) {
   const guildName = data.guildName || "Astral Sanctuary";
-  const lotteryWinners = Array.isArray(data.lotteryWinners) ? data.lotteryWinners : [];
+  const lotteryWinners = Array.isArray(data.lotteryWinners)
+    ? data.lotteryWinners
+    : [];
   const bossKills = Array.isArray(data.bossKills) ? data.bossKills : [];
   const topClans = Array.isArray(data.topClans) ? data.topClans : [];
-  const marketItems = Array.isArray(data.marketItems) && data.marketItems.length > 0
-    ? data.marketItems
-    : getMarketOverview();
+  const marketItems =
+    Array.isArray(data.marketItems) && data.marketItems.length > 0
+      ? data.marketItems
+      : getMarketOverview();
 
   // 1. Headline & Lead Story
   let headline = "KOTA HOSHINO DAMAI & CERAH BERCAHAYA";
-  let leadStory = "Aktivitas kota berjalan tertib, para petualang giat mengumpulkan Sukamaju Koin di rimba Naura Wilds.";
+  let leadStory =
+    "Aktivitas kota berjalan tertib, para petualang giat mengumpulkan Sukamaju Koin di rimba Naura Wilds.";
 
   if (lotteryWinners.length > 0) {
     const topWin = lotteryWinners[0];
@@ -236,7 +251,8 @@ function synthesizeChronicle(data = {}) {
   const bullish = marketItems.filter((i) => i.trend === "bullish");
   const bearish = marketItems.filter((i) => i.trend === "bearish");
 
-  let economySection = "Pasar komoditas terpantau stabil tanpa gejolak harga ekstrem.";
+  let economySection =
+    "Pasar komoditas terpantau stabil tanpa gejolak harga ekstrem.";
   if (bullish.length > 0) {
     economySection = `Komoditas yang melonjak tinggi dipimpin oleh **${bullish[0].name}** (+${bullish[0].priceChangePercent}%). Permintaan melonjak drastis!`;
   } else if (bearish.length > 0) {
@@ -244,13 +260,15 @@ function synthesizeChronicle(data = {}) {
   }
 
   // 3. Kolom Klan & Petualang
-  let guildSection = "Klan petualang aktif memperkuat benteng dan garnisun di wilayah teritorinya.";
+  let guildSection =
+    "Klan petualang aktif memperkuat benteng dan garnisun di wilayah teritorinya.";
   if (topClans.length > 0) {
     guildSection = `Klan **${topClans[0].name}** memuncaki klasemen prestise pekan ini dengan dominasi wilayah teritorial terluas!`;
   }
 
   // 4. Ramalan Cuaca Kosmik
-  const weatherForecast = "Langit Astral memancarkan starlight hangat, memberikan efisiensi memancing dan bertani +15% di akhir pekan.";
+  const weatherForecast =
+    "Langit Astral memancarkan starlight hangat, memberikan efisiensi memancing dan bertani +15% di akhir pekan.";
 
   return {
     editionTitle: `Warta Mingguan ${guildName}`,
@@ -274,13 +292,16 @@ async function publishMorningChronicle(client) {
   const ui = require("../config/ui");
   const cacheManager = require("../managers/cacheManager");
 
-  logger.info("[ServerChronicleEngine] Memulai penerbitan koran harian ke guild...");
+  logger.info(
+    "[ServerChronicleEngine] Memulai penerbitan koran harian ke guild...",
+  );
 
   for (const [guildId, guild] of client.guilds.cache) {
     try {
       const settings = await cacheManager.getGuildSettings(guildId);
       const s = settings?.settings || {};
-      const channelId = s.chronicleChannelId || s.channels?.general || s.channels?.news;
+      const channelId =
+        s.chronicleChannelId || s.channels?.general || s.channels?.news;
       if (!channelId) continue;
 
       const channel = await guild.channels.fetch(channelId).catch(() => null);
@@ -330,17 +351,20 @@ function generateCinematicNarration(eventData = {}, narrativeStyle = "epic") {
       participants,
       outcome,
       narrativeStyle,
-      location
+      location,
     );
 
-    const participantList = participants.length > 0
-      ? participants.slice(0, 3).join(", ")
-      : "para petualang";
+    const participantList =
+      participants.length > 0
+        ? participants.slice(0, 3).join(", ")
+        : "para petualang";
 
     const promptTemplate = `Ubah log peristiwa menjadi narasi sinematik RPG.\nGaya: ${narrativeStyle}. Event: ${eventType}. Lokasi: ${location}.\nPartisipan: ${participantList}. Buat 2-3 paragraf narasi dalam bahasa Indonesia.`;
 
     const baseResult = {
-      narration: (baseNarration && baseNarration.text) || `Peristiwa terjadi di ${location}.`,
+      narration:
+        (baseNarration && baseNarration.text) ||
+        `Peristiwa terjadi di ${location}.`,
       title: (baseNarration && baseNarration.title) || "Peristiwa Dunia",
       promptPrepared: promptTemplate,
       readyForAiActivation: true,
@@ -380,7 +404,10 @@ function generateCinematicNarration(eventData = {}, narrativeStyle = "epic") {
  * @param {string} [narrativeStyle="epic"]
  * @returns {Promise<{ narration: string, title: string, promptPrepared: string, readyForAiActivation: boolean, isAiGenerated?: boolean }>}
  */
-async function generateCinematicNarrationAsync(eventData = {}, narrativeStyle = "epic") {
+async function generateCinematicNarrationAsync(
+  eventData = {},
+  narrativeStyle = "epic",
+) {
   return Promise.resolve(generateCinematicNarration(eventData, narrativeStyle));
 }
 

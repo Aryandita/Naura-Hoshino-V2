@@ -542,7 +542,9 @@ let healthCheckTimer = disableHealthCheckTimer
             `\x1b[42m\x1b[30m ✨ RECONNECTED \x1b[0m \x1b[32mBerhasil terhubung kembali ke database ${dbType}.\x1b[0m`,
           );
 
-          const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+          const {
+            isPrologueStagingMode,
+          } = require("../config/prologueStagingIsolation");
           if (hasMySQLConfig && isPrimaryProcess && !isPrologueStagingMode()) {
             const { syncFallbackToMySQL } = require("./dbMigrator");
             const syncResult = await syncFallbackToMySQL(sequelize);

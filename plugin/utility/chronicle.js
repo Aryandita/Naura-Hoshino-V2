@@ -16,9 +16,7 @@ const ui = require("../../src/config/ui");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("chronicle")
-    .setDescription(
-      "📰 Baca Koran Harian & Ramalan Server 'The Hoshino Times'",
-    )
+    .setDescription("📰 Baca Koran Harian & Ramalan Server 'The Hoshino Times'")
     .addStringOption((opt) =>
       opt
         .setName("topik")
@@ -31,8 +29,7 @@ module.exports = {
   async execute(interaction) {
     if (!interaction.guild) {
       return interaction.reply({
-        content:
-          `${ui.getEmoji("ui_cross")} Command ini hanya dapat digunakan di dalam server Discord.`,
+        content: `${ui.getEmoji("ui_cross")} Command ini hanya dapat digunakan di dalam server Discord.`,
         flags: MessageFlags.Ephemeral,
       });
     }

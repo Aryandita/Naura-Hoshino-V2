@@ -263,7 +263,10 @@ const tryRedirectService = async (shortcode) => {
         return { status: "stream", url: finalUrl };
       }
     } catch (e) {
-      logger.warn("[downloaderInstagram:tryRedirectService] Permintaan API eksternal gagal: " + (e?.message || e));
+      logger.warn(
+        "[downloaderInstagram:tryRedirectService] Permintaan API eksternal gagal: " +
+          (e?.message || e),
+      );
     }
   }
   return null;

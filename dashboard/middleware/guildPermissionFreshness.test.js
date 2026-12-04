@@ -11,7 +11,11 @@ test("akses guild ditolak bila izin Discord terbaru sudah dicabut", async () => 
     members: {
       fetch: async (options) => {
         calls.push(options);
-        return { id: options.user, guild: { id: guildId }, permissions: { has: () => false } };
+        return {
+          id: options.user,
+          guild: { id: guildId },
+          permissions: { has: () => false },
+        };
       },
     },
   };

@@ -163,7 +163,9 @@ test("Dashboard API Route - GET /topology/status returns complete multi-tier tel
   };
 
   const [authorization, handler] = topologyRoute.route.stack;
-  await authorization.handle(mockReq, mockRes, () => assert.fail("Topologi wajib akses owner"));
+  await authorization.handle(mockReq, mockRes, () =>
+    assert.fail("Topologi wajib akses owner"),
+  );
   assert.equal(statusCode, 401);
   statusCode = 200;
   await handler.handle(mockReq, mockRes);

@@ -16,8 +16,10 @@ class MailboxService {
     try {
       const { senderId, recipientId, subject, body } = mail;
 
-      if (!senderId || !recipientId) return { ok: false, reason: "INVALID_PARAMS" };
-      if (senderId === recipientId) return { ok: false, reason: "SELF_MAIL_NOT_ALLOWED" };
+      if (!senderId || !recipientId)
+        return { ok: false, reason: "INVALID_PARAMS" };
+      if (senderId === recipientId)
+        return { ok: false, reason: "SELF_MAIL_NOT_ALLOWED" };
 
       const recipientKey = `mailbox:${recipientId}`;
       const existingMails = await redisManager.lrange(recipientKey, 0, -1);
@@ -43,7 +45,9 @@ class MailboxService {
       await redisManager.lpush(recipientKey, JSON.stringify(entry));
       await redisManager.ltrim(recipientKey, 0, MAX_MAILBOX_SIZE - 1);
 
-      logger.info(`[Mailbox] ${senderId} -> ${recipientId}: "${entry.subject}"`);
+      logger.info(
+        `[Mailbox] ${senderId} -> ${recipientId}: "${entry.subject}"`,
+      );
       return { ok: true, mailId };
     } catch (error) {
       logger.error("[Mailbox] Send error:", error);
@@ -63,7 +67,9 @@ class MailboxService {
       const rawList = await redisManager.lrange(key, 0, -1);
       const now = Date.now();
 
-      let mails = rawList.map((raw) => JSON.parse(raw)).filter((m) => m && m.expiresAt > now);
+      let mails = rawList
+        .map((raw) => JSON.parse(raw))
+        .filter((m) => m && m.expiresAt > now);
 
       if (options.unreadOnly) {
         mails = mails.filter((m) => !m.read);

@@ -25,7 +25,8 @@ function readGltfJson(file) {
   if (buf.length < 20) throw new Error("berkas terlalu kecil untuk GLB");
 
   const magic = buf.toString("ascii", 0, 4);
-  if (magic !== "glTF") throw new Error(`magic bukan 'glTF' (dapat "${magic}")`);
+  if (magic !== "glTF")
+    throw new Error(`magic bukan 'glTF' (dapat "${magic}")`);
 
   const jsonLength = buf.readUInt32LE(12);
   const json = JSON.parse(buf.toString("utf8", 20, 20 + jsonLength));
@@ -68,7 +69,8 @@ function analyze(file) {
     if (node.mesh === undefined) continue;
     const mesh = meshes[node.mesh];
     const skinned =
-      node.skin !== undefined || (mesh?.primitives || []).some((p) => p.targets);
+      node.skin !== undefined ||
+      (mesh?.primitives || []).some((p) => p.targets);
     if (skinned) skinnedMeshCount += 1;
     else staticMeshCount += 1;
   }
@@ -107,7 +109,6 @@ function analyze(file) {
     isVrm: Boolean(json.extensions?.VRM),
   };
 }
-
 
 /** Kriteria "layak tampil" untuk avatar karakter. */
 function verdict(a) {
@@ -154,14 +155,25 @@ function main() {
       console.log(`  GAGAL DIBACA: ${r.error}`);
       continue;
     }
-    console.log(`  format    : ${r.isVrm ? "VRM" : "GLB"} (glTF v${r.version})`);
+    console.log(
+      `  format    : ${r.isVrm ? "VRM" : "GLB"} (glTF v${r.version})`,
+    );
     console.log(`  nodes     : ${r.nodes}`);
     console.log(`  skin/bone : ${r.skinCount} skin, ${r.boneCount} bone`);
-    console.log(`  mesh      : ${r.skinnedMeshCount} skinned, ${r.staticMeshCount} static`);
-    console.log(`  geometri  : ${r.vertexCount} vertex, ${r.triangleCount} tri, ${r.primitiveCount} primitif`);
-    console.log(`  morph     : ${r.morphTargetCount}${r.morphTargetCount ? " -> " + r.morphTargetNames.join(", ") : ""}`);
-    console.log(`  animasi   : ${r.animationCount} clip, durasi maks ${r.maxDuration.toFixed(2)}s`);
-    if (r.clipNames.length) console.log(`  clip      : ${r.clipNames.join(", ")}`);
+    console.log(
+      `  mesh      : ${r.skinnedMeshCount} skinned, ${r.staticMeshCount} static`,
+    );
+    console.log(
+      `  geometri  : ${r.vertexCount} vertex, ${r.triangleCount} tri, ${r.primitiveCount} primitif`,
+    );
+    console.log(
+      `  morph     : ${r.morphTargetCount}${r.morphTargetCount ? " -> " + r.morphTargetNames.join(", ") : ""}`,
+    );
+    console.log(
+      `  animasi   : ${r.animationCount} clip, durasi maks ${r.maxDuration.toFixed(2)}s`,
+    );
+    if (r.clipNames.length)
+      console.log(`  clip      : ${r.clipNames.join(", ")}`);
     console.log(`  doubleSide: ${r.doubleSidedMaterials} material`);
     console.log(
       `  VERDICT   : ${r.ok ? "LAYAK TAMPIL" : "TIDAK LAYAK -> " + r.problems.join("; ")}`,
@@ -181,4 +193,3 @@ function main() {
 
 if (require.main === module) main();
 module.exports = { analyze, verdict, readGltfJson, MODELS_DIR };
-

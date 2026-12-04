@@ -3,7 +3,7 @@
 /**
  * @module chop
  * @description Subcommand /survival chop - Mini-game tebang pohon dengan quick-time button clicking.
- * 
+ *
  * Fitur Utama:
  * - Deteksi kapak terbaik dari inventory (obsidian > diamond > iron > stone > wooden)
  * - Quick-time event: tekan tombol CHOP! N kali dalam batas waktu
@@ -14,13 +14,13 @@
  * - World Pulse flavor text dan background dinamis
  * - Quest progress increment untuk "collect" type
  * - Time advancement 2 jam setelah berhasil
- * 
+ *
  * Mekanik Kapak:
  * - obsidian_axe: 1 klik
  * - diamond_axe: 2 klik
  * - iron_axe: 3 klik
  * - stone_axe/wooden_axe: 4 klik
- * 
+ *
  * Reward Table:
  * - Base: 1-3 wood
  * - 10% chance bonus: 50% fiber (2x) atau 50% extra wood (+3)
@@ -112,7 +112,8 @@ function buildChopPayload(progress, clicksNeeded, user, row) {
  * @returns {{rewardId: string, rewardName: string, rewardEmoji: string, rewardAmount: number, bonusLine: string, seasonDrops: Array}}
  */
 function calculateReward(season) {
-  let rewardAmount = Math.floor(Math.random() * BASE_REWARD_MAX) + BASE_REWARD_MIN;
+  let rewardAmount =
+    Math.floor(Math.random() * BASE_REWARD_MAX) + BASE_REWARD_MIN;
   let rewardId = "wood";
   let rewardName = "Kayu";
   let rewardEmoji = e("wood", "\uD83E\uDEB5");
@@ -148,7 +149,14 @@ function calculateReward(season) {
     }
   }
 
-  return { rewardId, rewardName, rewardEmoji, rewardAmount, bonusLine, seasonDrops };
+  return {
+    rewardId,
+    rewardName,
+    rewardEmoji,
+    rewardAmount,
+    bonusLine,
+    seasonDrops,
+  };
 }
 
 // ============================================================================
@@ -246,7 +254,14 @@ module.exports = {
       } = require("../../../src/survival/helpers/survivalContext");
       const season = getCurrentSeason();
 
-      const { rewardId, rewardName, rewardEmoji, rewardAmount, bonusLine, seasonDrops } = calculateReward(season);
+      const {
+        rewardId,
+        rewardName,
+        rewardEmoji,
+        rewardAmount,
+        bonusLine,
+        seasonDrops,
+      } = calculateReward(season);
 
       const itemsToStore = [
         {
@@ -279,7 +294,10 @@ module.exports = {
       }
 
       const worldPulseEngine = require("../../../src/survival/engines/worldPulseEngine");
-      const pulse = worldPulseEngine.getWorldPulse({ regionId: "hutan_lebat", action: "chop" });
+      const pulse = worldPulseEngine.getWorldPulse({
+        regionId: "hutan_lebat",
+        action: "chop",
+      });
 
       const descLines = [
         "Hebat banget! Pohonnya tumbang sekali jalan. Naura bangga sama kamu!",

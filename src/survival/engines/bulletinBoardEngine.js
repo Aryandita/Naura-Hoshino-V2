@@ -40,13 +40,17 @@ class BulletinBoardEngine {
       const rawList = await redisManager.lrange(key, 0, -1);
       let bulletins = rawList.map((r) => JSON.parse(r)).filter(Boolean);
 
-      if (options.type) bulletins = bulletins.filter((b) => b.type === options.type);
+      if (options.type)
+        bulletins = bulletins.filter((b) => b.type === options.type);
 
       const page = Math.max(1, options.page || 1);
       const limit = Math.min(20, options.limit || 10);
       const start = (page - 1) * limit;
 
-      return { bulletins: bulletins.slice(start, start + limit), total: bulletins.length };
+      return {
+        bulletins: bulletins.slice(start, start + limit),
+        total: bulletins.length,
+      };
     } catch (error) {
       logger.error(`[BulletinBoard] Get error:`, error);
       return { bulletins: [], total: 0 };

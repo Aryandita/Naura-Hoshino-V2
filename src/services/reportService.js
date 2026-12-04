@@ -7,7 +7,10 @@ const env = require("../config/env");
 const ui = require("../config/ui");
 const mongoManager = require("../managers/mongoManager");
 const UserReport = require("../models/mongo/UserReport");
-const { ValidationError, EntityNotFoundError } = require("../errors/DomainError");
+const {
+  ValidationError,
+  EntityNotFoundError,
+} = require("../errors/DomainError");
 
 const SNOWFLAKE_REGEX = /^\d{17,20}$/;
 
@@ -65,7 +68,9 @@ async function createReport({
   client = null,
 }) {
   if (!userId || !title || !description) {
-    throw new ValidationError("Parameter laporan tidak lengkap (userId, title, dan description wajib diisi).");
+    throw new ValidationError(
+      "Parameter laporan tidak lengkap (userId, title, dan description wajib diisi).",
+    );
   }
 
   const reportId = generateReportId();
@@ -91,7 +96,9 @@ async function createReport({
     try {
       await UserReport.create(reportData);
     } catch (dbErr) {
-      logger.warn(`[ReportService] Gagal menyimpan ke MongoDB, menggunakan memory store: ${dbErr.message}`);
+      logger.warn(
+        `[ReportService] Gagal menyimpan ke MongoDB, menggunakan memory store: ${dbErr.message}`,
+      );
       inMemoryReports.set(reportId, reportData);
     }
   } else {
@@ -134,16 +141,23 @@ async function createReport({
         `\`\`\`text`,
         sanitizedDesc,
         `\`\`\``,
-        attachmentUrl ? `📎 **Lampiran Foto / Bukti:** [Klik untuk melihat berkas](${attachmentUrl})` : "",
+        attachmentUrl
+          ? `📎 **Lampiran Foto / Bukti:** [Klik untuk melihat berkas](${attachmentUrl})`
+          : "",
         "",
         "-# Gunakan tombol di bawah ini untuk membalas langsung ke DM pengguna atau menandai laporan telah selesai.",
-      ].filter(Boolean).join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n"),
       buttonsRow: [actionRow],
       footerText: ui.getFooter("utility"),
     });
 
     // Tambahkan gambar banner jika berupa URL foto
-    if (attachmentUrl && /\.(jpg|jpeg|png|webp|gif)($|\?)/i.test(attachmentUrl)) {
+    if (
+      attachmentUrl &&
+      /\.(jpg|jpeg|png|webp|gif)($|\?)/i.test(attachmentUrl)
+    ) {
       ownerPayload.image = { url: attachmentUrl };
     }
 
@@ -154,10 +168,14 @@ async function createReport({
         if (ownerUser) {
           await ownerUser.send(ownerPayload);
           deliveredCount++;
-          logger.info(`[ReportService] Laporan ${reportId} berhasil dikirim ke DM owner (${ownerId}).`);
+          logger.info(
+            `[ReportService] Laporan ${reportId} berhasil dikirim ke DM owner (${ownerId}).`,
+          );
         }
       } catch (dmErr) {
-        logger.warn(`[ReportService] Tidak dapat mengirim DM ke owner (${ownerId}): ${dmErr.message}`);
+        logger.warn(
+          `[ReportService] Tidak dapat mengirim DM ke owner (${ownerId}): ${dmErr.message}`,
+        );
       }
     }
   }
@@ -198,7 +216,9 @@ async function resolveReport(reportId, resolvedBy = "Owner") {
         { status: "RESOLVED", resolvedAt: now },
       );
     } catch (err) {
-      logger.warn(`[ReportService] Gagal update status di MongoDB: ${err.message}`);
+      logger.warn(
+        `[ReportService] Gagal update status di MongoDB: ${err.message}`,
+      );
     }
   }
 
@@ -209,14 +229,21 @@ async function resolveReport(reportId, resolvedBy = "Owner") {
   return report;
 }
 
-async function replyToReport(reportId, replyText, repliedBy = "Owner", client = null) {
+async function replyToReport(
+  reportId,
+  replyText,
+  repliedBy = "Owner",
+  client = null,
+) {
   if (!reportId || !replyText) {
     throw new ValidationError("ID Laporan dan teks balasan wajib diisi.");
   }
 
   const report = await getReport(reportId);
   if (!report) {
-    throw new EntityNotFoundError(`Laporan dengan ID #${reportId} tidak ditemukan.`);
+    throw new EntityNotFoundError(
+      `Laporan dengan ID #${reportId} tidak ditemukan.`,
+    );
   }
 
   const cleanReply = String(replyText).trim();
@@ -235,7 +262,9 @@ async function replyToReport(reportId, replyText, repliedBy = "Owner", client = 
         },
       );
     } catch (err) {
-      logger.warn(`[ReportService] Gagal update balasan di MongoDB: ${err.message}`);
+      logger.warn(
+        `[ReportService] Gagal update balasan di MongoDB: ${err.message}`,
+      );
     }
   }
 
@@ -251,7 +280,9 @@ async function replyToReport(reportId, replyText, repliedBy = "Owner", client = 
   let deliveredToUser = false;
   if (client && report.userId && SNOWFLAKE_REGEX.test(String(report.userId))) {
     try {
-      const reporter = await client.users.fetch(report.userId).catch(() => null);
+      const reporter = await client.users
+        .fetch(report.userId)
+        .catch(() => null);
       if (reporter) {
         const userReplyPayload = buildContainerV2({
           accentColorHex: ui.getColor("info") || "#3B82F6",
@@ -272,10 +303,14 @@ async function replyToReport(reportId, replyText, repliedBy = "Owner", client = 
 
         await reporter.send(userReplyPayload);
         deliveredToUser = true;
-        logger.info(`[ReportService] Balasan untuk laporan ${report.reportId} berhasil dikirim ke DM pelapor (${report.userId}).`);
+        logger.info(
+          `[ReportService] Balasan untuk laporan ${report.reportId} berhasil dikirim ke DM pelapor (${report.userId}).`,
+        );
       }
     } catch (dmErr) {
-      logger.warn(`[ReportService] Gagal mengirim DM balasan ke pelapor (${report.userId}): ${dmErr.message}`);
+      logger.warn(
+        `[ReportService] Gagal mengirim DM balasan ke pelapor (${report.userId}): ${dmErr.message}`,
+      );
     }
   }
 

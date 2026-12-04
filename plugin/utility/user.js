@@ -18,8 +18,8 @@ module.exports = {
           opt
             .setName("target")
             .setDescription("Pengguna yang ingin dilihat profilnya")
-            .setRequired(false)
-        )
+            .setRequired(false),
+        ),
     ),
 
   async execute(interaction) {
@@ -27,34 +27,49 @@ module.exports = {
     const subcommand = interaction.options.getSubcommand();
 
     if (subcommand === "info") {
-      const targetUser = interaction.options.getUser("target") || interaction.user;
+      const targetUser =
+        interaction.options.getUser("target") || interaction.user;
 
       try {
         // Fetch profiles
         const profile = await cacheManager.getUserProfile(targetUser.id);
-        const survival = await cacheManager.getUserSurvival(targetUser.id).catch(() => null);
+        const survival = await cacheManager
+          .getUserSurvival(targetUser.id)
+          .catch(() => null);
 
         // Calculate friends in voice
         let friendsInVoice = [];
         try {
-          const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+          const member = await interaction.guild.members
+            .fetch(targetUser.id)
+            .catch(() => null);
           if (member && member.voice && member.voice.channel) {
             friendsInVoice = Array.from(member.voice.channel.members.values())
-              .filter(m => m.id !== targetUser.id && !m.user.bot)
-              .map(m => m.displayName || m.user.username);
+              .filter((m) => m.id !== targetUser.id && !m.user.bot)
+              .map((m) => m.displayName || m.user.username);
           }
         } catch (e) {
-          logger.warn("[user:execute] Permintaan API eksternal gagal: " + (e?.message || e));
+          logger.warn(
+            "[user:execute] Permintaan API eksternal gagal: " +
+              (e?.message || e),
+          );
         }
 
         const payload = {
           user: {
             id: targetUser.id,
             username: targetUser.username,
-            avatarUrl: targetUser.displayAvatarURL({ extension: "png", size: 256 }),
+            avatarUrl: targetUser.displayAvatarURL({
+              extension: "png",
+              size: 256,
+            }),
           },
-          profile: profile ? profile.toJSON ? profile.toJSON() : profile : {},
-          survival: survival ? survival.toJSON ? survival.toJSON() : survival : {},
+          profile: profile ? (profile.toJSON ? profile.toJSON() : profile) : {},
+          survival: survival
+            ? survival.toJSON
+              ? survival.toJSON()
+              : survival
+            : {},
           extra: {
             friendsInVoice,
           },
@@ -63,7 +78,7 @@ module.exports = {
         const imageBuffer = await canvasWorkerPool.runTask(
           "renderUnifiedProfile",
           payload,
-          10000
+          10000,
         );
 
         const attachment = new AttachmentBuilder(imageBuffer, {

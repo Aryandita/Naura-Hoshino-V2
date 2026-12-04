@@ -43,9 +43,15 @@ function readFileSafe(relPath) {
 
 function checkVersionParity() {
   const startTime = Date.now();
-  console.log(`\n${C.bold}${C.cyan}╔══════════════════════════════════════════════════════════════════════════╗${C.reset}`);
-  console.log(`${C.bold}${C.cyan}║   NAURA HOSHINO V2 - SSOT REPOSITORY VERSION PARITY CHECKER             ║${C.reset}`);
-  console.log(`${C.bold}${C.cyan}╚══════════════════════════════════════════════════════════════════════════╝${C.reset}\n`);
+  console.log(
+    `\n${C.bold}${C.cyan}╔══════════════════════════════════════════════════════════════════════════╗${C.reset}`,
+  );
+  console.log(
+    `${C.bold}${C.cyan}║   NAURA HOSHINO V2 - SSOT REPOSITORY VERSION PARITY CHECKER             ║${C.reset}`,
+  );
+  console.log(
+    `${C.bold}${C.cyan}╚══════════════════════════════════════════════════════════════════════════╝${C.reset}\n`,
+  );
 
   // 1. Read Canonical Version SSOT
   const pkgPath = path.join(projectRoot, "package.json");
@@ -53,11 +59,15 @@ function checkVersionParity() {
   const expectedVer = pkg.version;
 
   if (!expectedVer) {
-    console.error(`${C.red}✖ package.json tidak memiliki properti "version"${C.reset}`);
+    console.error(
+      `${C.red}✖ package.json tidak memiliki properti "version"${C.reset}`,
+    );
     process.exit(1);
   }
 
-  console.log(`[SSOT] Versi Referensi Resmi (package.json): ${C.bold}${C.green}v${expectedVer}${C.reset}\n`);
+  console.log(
+    `[SSOT] Versi Referensi Resmi (package.json): ${C.bold}${C.green}v${expectedVer}${C.reset}\n`,
+  );
 
   const checks = [];
   function assert(name, condition, details) {
@@ -74,7 +84,9 @@ function checkVersionParity() {
     );
     assert(
       "package-lock.json (packages[''].version)",
-      lock.packages && lock.packages[""] && lock.packages[""].version === expectedVer,
+      lock.packages &&
+        lock.packages[""] &&
+        lock.packages[""].version === expectedVer,
       `Diharapkan "${expectedVer}", ditemukan "${lock.packages && lock.packages[""] && lock.packages[""].version}"`,
     );
   } catch (err) {
@@ -84,12 +96,16 @@ function checkVersionParity() {
   // 3. .env.example
   try {
     const envExample = readFileSafe(".env.example");
-    const hasOutdated = envExample.includes('BOT_VERSION="2.3.0"') || envExample.includes('ENGINE_VERSION="2.3.0"');
+    const hasOutdated =
+      envExample.includes('BOT_VERSION="2.3.0"') ||
+      envExample.includes('ENGINE_VERSION="2.3.0"');
     const hasSSOTNote = envExample.includes(expectedVer);
     assert(
       ".env.example (tidak memuat versi usang 2.3.0 & menyelaraskan SSOT)",
       !hasOutdated && hasSSOTNote,
-      hasOutdated ? "Masih memuat BOT_VERSION/ENGINE_VERSION 2.3.0" : `Tidak memuat referensi v${expectedVer}`,
+      hasOutdated
+        ? "Masih memuat BOT_VERSION/ENGINE_VERSION 2.3.0"
+        : `Tidak memuat referensi v${expectedVer}`,
     );
   } catch (err) {
     assert(".env.example", false, err.message);
@@ -99,7 +115,9 @@ function checkVersionParity() {
   try {
     const pagesDir = path.join(projectRoot, "dashboard", "src", "pages");
     if (fs.existsSync(pagesDir)) {
-      const pageFiles = fs.readdirSync(pagesDir).filter((f) => f.endsWith(".html"));
+      const pageFiles = fs
+        .readdirSync(pagesDir)
+        .filter((f) => f.endsWith(".html"));
       let outdatedCount = 0;
       const failedPages = [];
 
@@ -119,7 +137,9 @@ function checkVersionParity() {
       assert(
         `dashboard/src/pages/*.html (${pageFiles.length} file bebas versi usang)`,
         outdatedCount === 0,
-        outdatedCount > 0 ? `Halaman berikut memuat versi usang: ${failedPages.join(", ")}` : "",
+        outdatedCount > 0
+          ? `Halaman berikut memuat versi usang: ${failedPages.join(", ")}`
+          : "",
       );
     }
   } catch (err) {
@@ -128,10 +148,13 @@ function checkVersionParity() {
 
   // 6. Dashboard Components & Tokens
   try {
-    const viewerIdx = readFileSafe("dashboard/src/components/NauraViewer/index.js");
+    const viewerIdx = readFileSafe(
+      "dashboard/src/components/NauraViewer/index.js",
+    );
     assert(
       "dashboard/src/components/NauraViewer/index.js (3D AI badge)",
-      viewerIdx.includes(`v${expectedVer} 3D AI`) || viewerIdx.includes(`v${expectedVer.slice(0, 3)} 3D AI`),
+      viewerIdx.includes(`v${expectedVer} 3D AI`) ||
+        viewerIdx.includes(`v${expectedVer.slice(0, 3)} 3D AI`),
       `Harus memuat badge v${expectedVer} 3D AI`,
     );
 
@@ -157,8 +180,9 @@ function checkVersionParity() {
     const buildModel = readFileSafe("scripts/build_naura_model_new.js");
     assert(
       "scripts/build_naura_model_new.js (exporter & meta version)",
-      buildModel.includes(`exporterVersion: "NauraEngine-${expectedVer}-NEW"`) &&
-        buildModel.includes(`version: "${expectedVer}"`),
+      buildModel.includes(
+        `exporterVersion: "NauraEngine-${expectedVer}-NEW"`,
+      ) && buildModel.includes(`version: "${expectedVer}"`),
       `Harus memuat: exporterVersion "NauraEngine-${expectedVer}-NEW" & version "${expectedVer}"`,
     );
   } catch (err) {
@@ -254,12 +278,18 @@ function checkVersionParity() {
   }
 
   const durationSec = ((Date.now() - startTime) / 1000).toFixed(2);
-  console.log(`\n${C.cyan}──────────────────────────────────────────────────────────────────────${C.reset}`);
+  console.log(
+    `\n${C.cyan}──────────────────────────────────────────────────────────────────────${C.reset}`,
+  );
   if (allPassed) {
-    console.log(`${C.green}${C.bold}✔ PARITAS VERSI 100% TERCAPAI across ${checks.length} checks (${durationSec}s)${C.reset}\n`);
+    console.log(
+      `${C.green}${C.bold}✔ PARITAS VERSI 100% TERCAPAI across ${checks.length} checks (${durationSec}s)${C.reset}\n`,
+    );
     process.exit(0);
   } else {
-    console.error(`${C.red}${C.bold}✖ DITEMUKAN DISKREPANSI VERSI PADA REPOSITORI (${durationSec}s)${C.reset}\n`);
+    console.error(
+      `${C.red}${C.bold}✖ DITEMUKAN DISKREPANSI VERSI PADA REPOSITORI (${durationSec}s)${C.reset}\n`,
+    );
     process.exit(1);
   }
 }

@@ -416,12 +416,18 @@ function buildMilestoneHint(state) {
 function inspectPlayerProgression(survival, profile = null) {
   const safeSurvival = survival || {};
   const locMeta = normalizeSurvivalLocation(safeSurvival.currentLocation);
-  const inGameDay = Math.max(1, Math.floor(Number(safeSurvival.inGameDay) || 1));
+  const inGameDay = Math.max(
+    1,
+    Math.floor(Number(safeSurvival.inGameDay) || 1),
+  );
   const inGameHour = Math.max(
     0,
     Math.min(23, Math.floor(Number(safeSurvival.inGameHour) || 6)),
   );
-  const level = Math.max(1, Math.floor(Number(safeSurvival.survival_level) || 1));
+  const level = Math.max(
+    1,
+    Math.floor(Number(safeSurvival.survival_level) || 1),
+  );
 
   const propertyId = String(safeSurvival.propertyId || "jalanan")
     .trim()
@@ -434,7 +440,9 @@ function inspectPlayerProgression(survival, profile = null) {
   const rawVehicle = safeSurvival.vehicle
     ? String(safeSurvival.vehicle).trim().toLowerCase()
     : "";
-  const hasVehicle = Boolean(rawVehicle && rawVehicle !== "none" && rawVehicle !== "null");
+  const hasVehicle = Boolean(
+    rawVehicle && rawVehicle !== "none" && rawVehicle !== "null",
+  );
   const vehicleLabel = hasVehicle
     ? VEHICLE_LABELS[rawVehicle] || rawVehicle
     : "Jalan Kaki (Belum punya kendaraan)";
@@ -451,7 +459,8 @@ function inspectPlayerProgression(survival, profile = null) {
   const hp = Number.isFinite(Number(safeSurvival.hp))
     ? Number(safeSurvival.hp)
     : 100;
-  const needsRecovery = hunger <= 25 || thirst <= 25 || stamina <= 20 || hp <= 30;
+  const needsRecovery =
+    hunger <= 25 || thirst <= 25 || stamina <= 20 || hp <= 30;
 
   const canTravelOutsideVillage = Boolean(
     hasProperty && hasVehicle && !locMeta.isPrison,
@@ -464,7 +473,9 @@ function inspectPlayerProgression(survival, profile = null) {
     stageLabel = "Masa Tahanan";
   } else if (locMeta.isCity || locMeta.isAcademy) {
     stage = locMeta.isAcademy ? "akademisi" : "kota_warga";
-    stageLabel = locMeta.isAcademy ? "Pelajar Naura Academy" : "Warga Kota Pratama";
+    stageLabel = locMeta.isAcademy
+      ? "Pelajar Naura Academy"
+      : "Warga Kota Pratama";
   } else if (locMeta.isOtherRegion) {
     stage = "penjelajah";
     stageLabel = "Penjelajah Nusantara";

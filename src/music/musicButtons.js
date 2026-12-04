@@ -75,11 +75,15 @@ module.exports = async (interaction, client) => {
   }
 
   const memberVoice = interaction.member?.voice?.channel;
-  if (interaction.customId !== "music_save" && interaction.customId !== "music_lyrics") {
+  if (
+    interaction.customId !== "music_save" &&
+    interaction.customId !== "music_lyrics"
+  ) {
     if (!memberVoice) {
       const errPayload = buildErrorContainerV2({
         title: "Voice Channel Dibutuhkan",
-        description: "Anda harus berada di Voice Channel untuk mengontrol pemutar musik.",
+        description:
+          "Anda harus berada di Voice Channel untuk mengontrol pemutar musik.",
         footerText: ui.getFooter("music"),
       });
       return interaction.editReply(errPayload);
@@ -87,7 +91,8 @@ module.exports = async (interaction, client) => {
     if (player.voiceChannel && player.voiceChannel !== memberVoice.id) {
       const errPayload = buildErrorContainerV2({
         title: "Voice Channel Berbeda",
-        description: "Anda harus berada di Voice Channel yang sama dengan Naura.",
+        description:
+          "Anda harus berada di Voice Channel yang sama dengan Naura.",
         footerText: ui.getFooter("music"),
       });
       return interaction.editReply(errPayload);
@@ -191,7 +196,9 @@ module.exports = async (interaction, client) => {
         const filterType = interaction.values[0];
 
         if (premiumFilters.includes(filterType)) {
-          const profile = await cacheManager.getUserProfile(interaction.user.id);
+          const profile = await cacheManager.getUserProfile(
+            interaction.user.id,
+          );
           if (
             !profile.isPremium ||
             !profile.premiumUntil ||
@@ -407,7 +414,10 @@ module.exports = async (interaction, client) => {
           s.music = musicData;
         });
       } catch (e) {
-        logger.error("[musicButtons] Operasi database gagal: " + (e?.message || e), e);
+        logger.error(
+          "[musicButtons] Operasi database gagal: " + (e?.message || e),
+          e,
+        );
       }
 
       if (player.is247) {

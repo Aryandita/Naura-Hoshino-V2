@@ -104,8 +104,17 @@ describe("RedisSessionStore", () => {
         },
       },
     });
-    await assert.rejects(() => callStore(brokenStore.get.bind(brokenStore), "x"), /redis down/);
-    await assert.rejects(() => callStore(brokenStore.set.bind(brokenStore), "x", {}), /redis down/);
-    await assert.rejects(() => callStore(brokenStore.destroy.bind(brokenStore), "x"), /redis down/);
+    await assert.rejects(
+      () => callStore(brokenStore.get.bind(brokenStore), "x"),
+      /redis down/,
+    );
+    await assert.rejects(
+      () => callStore(brokenStore.set.bind(brokenStore), "x", {}),
+      /redis down/,
+    );
+    await assert.rejects(
+      () => callStore(brokenStore.destroy.bind(brokenStore), "x"),
+      /redis down/,
+    );
   });
 });

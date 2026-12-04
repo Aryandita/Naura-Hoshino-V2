@@ -360,13 +360,11 @@ function register(router, client) {
 
   // --- 5. Realtime Feed ---
   router.get("/realtime/feed", (_req, res) => {
-    res
-      .status(503)
-      .json({
-        success: false,
-        error: "Riwayat aktivitas belum tersedia.",
-        data: [],
-      });
+    res.status(503).json({
+      success: false,
+      error: "Riwayat aktivitas belum tersedia.",
+      data: [],
+    });
   });
 
   // --- 6. Automations Status & Pipeline Metrics ---
@@ -510,97 +508,103 @@ function register(router, client) {
 
   router.get("/automations/pipelines", pipelinesAuthGuard, handlePipelines);
 
-  router.post("/automations/toggle", requireLiveGuildManager, async (req, res) => {
-    try {
-      const targetGuildId = req.guildId;
-      const { pipelineId, enabled } = req.body || {};
-      if (!targetGuildId || !pipelineId) {
-        return res
-          .status(400)
-          .json({ error: "guildId dan pipelineId wajib dikirimkan." });
-      }
+  router.post(
+    "/automations/toggle",
+    requireLiveGuildManager,
+    async (req, res) => {
+      try {
+        const targetGuildId = req.guildId;
+        const { pipelineId, enabled } = req.body || {};
+        if (!targetGuildId || !pipelineId) {
+          return res
+            .status(400)
+            .json({ error: "guildId dan pipelineId wajib dikirimkan." });
+        }
 
-      const isEnabled = Boolean(enabled);
+        const isEnabled = Boolean(enabled);
 
-      if (
-        req.isSandbox ||
-        targetGuildId === "sandbox" ||
-        targetGuildId === "demo" ||
-        targetGuildId === "current"
-      ) {
+        if (
+          req.isSandbox ||
+          targetGuildId === "sandbox" ||
+          targetGuildId === "demo" ||
+          targetGuildId === "current"
+        ) {
+          return res.json({
+            success: true,
+            guildId: targetGuildId,
+            pipelineId,
+            enabled: isEnabled,
+            isSandbox: true,
+            message: `[Simulasi] Pipeline ${pipelineId} berhasil ${isEnabled ? "diaktifkan" : "dinonaktifkan"} pada server sandbox.`,
+          });
+        }
+
+        const GuildSettings = require("../../../src/models/GuildSettings");
+        const [record] = await GuildSettings.findOrCreate({
+          where: { guildId: targetGuildId },
+          defaults: { guildId: targetGuildId },
+        });
+
+        const currentSettings = { ...(record.settings || {}) };
+        const currentMusic = { ...(record.music || {}) };
+
+        switch (pipelineId) {
+          case "antiRaid": {
+            currentSettings.antiRaid = {
+              ...(currentSettings.antiRaid || {}),
+              enabled: isEnabled,
+            };
+            await record.update({ settings: currentSettings });
+            break;
+          }
+          case "aiTriage": {
+            currentSettings.aiTriage = isEnabled;
+            await record.update({ settings: currentSettings });
+            break;
+          }
+          case "voiceEviction": {
+            currentMusic.twentyFourSeven = !isEnabled;
+            await record.update({ music: currentMusic });
+            break;
+          }
+          case "autoRoleLeveling": {
+            currentSettings.features = {
+              ...(currentSettings.features || {}),
+              leveling: isEnabled,
+            };
+            await record.update({ settings: currentSettings });
+            break;
+          }
+          case "treasurySettlement":
+          case "writeBehind": {
+            return res.json({
+              success: true,
+              guildId: targetGuildId,
+              pipelineId,
+              enabled: true,
+              systemManaged: true,
+              message:
+                "Pipeline sistem inti aktif permanen untuk stabilitas database.",
+            });
+          }
+          default:
+            return res
+              .status(400)
+              .json({ error: "Pipeline ID tidak dikenali." });
+        }
+
         return res.json({
           success: true,
           guildId: targetGuildId,
           pipelineId,
           enabled: isEnabled,
-          isSandbox: true,
-          message: `[Simulasi] Pipeline ${pipelineId} berhasil ${isEnabled ? "diaktifkan" : "dinonaktifkan"} pada server sandbox.`,
+          message: `Pipeline ${pipelineId} berhasil ${isEnabled ? "diaktifkan" : "dinonaktifkan"}.`,
         });
+      } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
       }
-
-      const GuildSettings = require("../../../src/models/GuildSettings");
-      const [record] = await GuildSettings.findOrCreate({
-        where: { guildId: targetGuildId },
-        defaults: { guildId: targetGuildId },
-      });
-
-      const currentSettings = { ...(record.settings || {}) };
-      const currentMusic = { ...(record.music || {}) };
-
-      switch (pipelineId) {
-        case "antiRaid": {
-          currentSettings.antiRaid = {
-            ...(currentSettings.antiRaid || {}),
-            enabled: isEnabled,
-          };
-          await record.update({ settings: currentSettings });
-          break;
-        }
-        case "aiTriage": {
-          currentSettings.aiTriage = isEnabled;
-          await record.update({ settings: currentSettings });
-          break;
-        }
-        case "voiceEviction": {
-          currentMusic.twentyFourSeven = !isEnabled;
-          await record.update({ music: currentMusic });
-          break;
-        }
-        case "autoRoleLeveling": {
-          currentSettings.features = {
-            ...(currentSettings.features || {}),
-            leveling: isEnabled,
-          };
-          await record.update({ settings: currentSettings });
-          break;
-        }
-        case "treasurySettlement":
-        case "writeBehind": {
-          return res.json({
-            success: true,
-            guildId: targetGuildId,
-            pipelineId,
-            enabled: true,
-            systemManaged: true,
-            message:
-              "Pipeline sistem inti aktif permanen untuk stabilitas database.",
-          });
-        }
-        default:
-          return res.status(400).json({ error: "Pipeline ID tidak dikenali." });
-      }
-
-      return res.json({
-        success: true,
-        guildId: targetGuildId,
-        pipelineId,
-        enabled: isEnabled,
-        message: `Pipeline ${pipelineId} berhasil ${isEnabled ? "diaktifkan" : "dinonaktifkan"}.`,
-      });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
+    },
+  );
 
   // --- 8. Topology Status ---
   router.get("/topology/status", requireOwner, async (req, res) => {

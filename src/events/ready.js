@@ -18,13 +18,11 @@ module.exports = {
     // Load and execute all ready handlers dynamically
     const handlersPath = path.join(__dirname, "ready");
     if (fs.existsSync(handlersPath)) {
-      const handlerFiles = fs
-        .readdirSync(handlersPath)
-        .filter((file) => {
-          if (!file.endsWith(".js") || file.endsWith(".test.js")) return false;
-          if (stagingMode) return STAGING_ALLOWED_READY_HANDLERS.has(file);
-          return true;
-        });
+      const handlerFiles = fs.readdirSync(handlersPath).filter((file) => {
+        if (!file.endsWith(".js") || file.endsWith(".test.js")) return false;
+        if (stagingMode) return STAGING_ALLOWED_READY_HANDLERS.has(file);
+        return true;
+      });
       for (const file of handlerFiles) {
         try {
           const handler = require(path.join(handlersPath, file));

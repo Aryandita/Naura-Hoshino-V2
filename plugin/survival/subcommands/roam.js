@@ -3,14 +3,13 @@
 /**
  * @module roam
  * @description Subcommand /survival roam - Eksplorasi bebas lokasi dengan random encounter dan flavor text.
- * 
+ *
  * Fitur Utama:
  * - Random event trigger system
  * - Location-based encounter table
  * - Stamina cost per roam
  * - Flavor text dari World Pulse engine
  */
-
 
 const {
   StringSelectMenuBuilder,
@@ -36,7 +35,9 @@ const visualNovelRenderer = require("../../../src/survival/engines/visualNovelRe
 const currency = require("../../../src/survival/engines/currency");
 const itemsCatalog = require("../../../src/survival/data/items");
 const { ROAM_LOCATIONS } = require("../../../src/survival/data/roamLocations");
-const { createManagedCollector } = require("../../../src/utils/interactionPipeline");
+const {
+  createManagedCollector,
+} = require("../../../src/utils/interactionPipeline");
 const {
   normalizeSurvivalLocation,
   inspectPlayerProgression,
@@ -49,7 +50,9 @@ const ITEM_NAME_BY_ID = new Map(
 function resolveRoamItemName(shopItem) {
   if (!shopItem) return "";
   if (shopItem.name) return shopItem.name;
-  return ITEM_NAME_BY_ID.get(shopItem.itemId) || shopItem.itemId.replace(/_/g, " ");
+  return (
+    ITEM_NAME_BY_ID.get(shopItem.itemId) || shopItem.itemId.replace(/_/g, " ")
+  );
 }
 
 const LOCATION_EMOJIS = {
@@ -87,10 +90,16 @@ function normalizeLocationKey(raw) {
   if (ROAM_LOCATIONS[locMeta.regionGroup]) {
     return locMeta.regionGroup;
   }
-  const normalized = raw.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+  const normalized = raw
+    .toLowerCase()
+    .replace(/\s+/g, "_")
+    .replace(/[^a-z0-9_]/g, "");
   if (ROAM_LOCATIONS[normalized]) return normalized;
   for (const key of Object.keys(ROAM_LOCATIONS)) {
-    if (key.includes(normalized) || normalized.includes(key.replace(/_/g, ""))) {
+    if (
+      key.includes(normalized) ||
+      normalized.includes(key.replace(/_/g, ""))
+    ) {
       return key;
     }
   }
@@ -107,7 +116,11 @@ function getStaminaBar(current, max) {
       : pct > 20
         ? survivalUI.getColor("amber")
         : survivalUI.getColor("danger");
-  return { bar: "█".repeat(filled) + "░".repeat(empty), pct: Math.round(pct), color };
+  return {
+    bar: "█".repeat(filled) + "░".repeat(empty),
+    pct: Math.round(pct),
+    color,
+  };
 }
 
 // ============================================================================
@@ -138,8 +151,9 @@ module.exports = {
           buildErrorContainerV2({
             authorName: "Naura Wilds",
             title: "Petualangan Belum Dimulai",
-            description: "Kamu harus memulai petualangan dengan `/survival start` terlebih dahulu.",
-            buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+            description:
+              "Kamu harus memulai petualangan dengan `/survival start` terlebih dahulu.",
+            buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
             footerText: ui.getFooter("survival"),
           }),
         );
@@ -155,47 +169,70 @@ module.exports = {
             authorName: "Naura Wilds",
             title: "Kawasan Tidak Dikenal",
             description: "Kamu berada di kawasan yang tidak bisa dijelajahi.",
-            buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+            buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
             footerText: ui.getFooter("survival"),
           }),
         );
       }
 
       if (aksi === "explore") {
-        return await handleExplore(interaction, userId, currentArea, areaData, survival, lang);
+        return await handleExplore(
+          interaction,
+          userId,
+          currentArea,
+          areaData,
+          survival,
+          lang,
+        );
       } else if (aksi === "work") {
         if (!lokasi) {
           return interaction.editReply(
             buildErrorContainerV2({
               authorName: "Naura Wilds",
               title: "Lokasi Diperlukan",
-              description: "Pilih lokasi tempat bekerja dengan mengisi parameter `lokasi`.",
-              buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+              description:
+                "Pilih lokasi tempat bekerja dengan mengisi parameter `lokasi`.",
+              buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
               footerText: ui.getFooter("survival"),
             }),
           );
         }
-        return await handleWork(interaction, userId, currentArea, lokasi, survival, lang);
+        return await handleWork(
+          interaction,
+          userId,
+          currentArea,
+          lokasi,
+          survival,
+          lang,
+        );
       } else if (aksi === "shop") {
         if (!item) {
           return interaction.editReply(
             buildErrorContainerV2({
               authorName: "Naura Wilds",
               title: "Item Diperlukan",
-              description: "Sebutkan item yang ingin dibeli dengan mengisi parameter `item`.",
-              buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+              description:
+                "Sebutkan item yang ingin dibeli dengan mengisi parameter `item`.",
+              buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
               footerText: ui.getFooter("survival"),
             }),
           );
         }
-        return await handleShop(interaction, userId, currentArea, item, survival, lang);
+        return await handleShop(
+          interaction,
+          userId,
+          currentArea,
+          item,
+          survival,
+          lang,
+        );
       }
     } catch (error) {
       const payload = buildErrorContainerV2({
         authorName: "Naura Wilds",
         title: "Terjadi Kesalahan",
         description: error.message || "Coba lagi nanti.",
-        buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+        buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
         footerText: ui.getFooter("survival"),
       });
       await interaction.editReply(payload).catch(() => {});
@@ -203,7 +240,14 @@ module.exports = {
   },
 };
 
-async function handleExplore(interaction, userId, areaId, areaData, survival, lang) {
+async function handleExplore(
+  interaction,
+  userId,
+  areaId,
+  areaData,
+  survival,
+  lang,
+) {
   const locations = roamEngine.getAvailableLocations(areaId);
 
   if (locations.length === 0) {
@@ -212,7 +256,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
         authorName: "Naura Wilds",
         title: "Tidak Ada Lokasi",
         description: "Kawasan ini belum memiliki lokasi yang bisa dijelajahi.",
-        buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+        buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
         footerText: ui.getFooter("survival"),
       }),
     );
@@ -276,8 +320,9 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
           const backPayload = buildContainerV2({
             accentColorHex: survivalUI.getColor("emerald"),
             title: "Kembali ke Beranda",
-            description: "Gunakan perintah `/survival` untuk membuka menu utama petualangan.",
-            buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+            description:
+              "Gunakan perintah `/survival` untuk membuka menu utama petualangan.",
+            buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
             footerText: ui.getFooter("survival"),
           });
           return i.editReply(backPayload);
@@ -288,7 +333,8 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
       if (i.isStringSelectMenu() && i.customId === "roam_location_select") {
         await i.deferUpdate().catch(() => {});
         const locationId = i.values[0];
-        const locEmoji = LOCATION_EMOJIS[locationId] || ui.getEmoji("ui_location");
+        const locEmoji =
+          LOCATION_EMOJIS[locationId] || ui.getEmoji("ui_location");
 
         const result = await roamEngine.executeRoam(userId, areaId, locationId);
 
@@ -298,7 +344,7 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
               authorName: "Naura Wilds",
               title: "Gagal Menjelajah",
               description: result.error,
-              buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+              buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
               footerText: ui.getFooter("survival"),
             }),
           );
@@ -307,9 +353,12 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
         // VN Scene events
         if (
           result.event &&
-          (result.event.type === "first_meet" || result.event.type === "relationship")
+          (result.event.type === "first_meet" ||
+            result.event.type === "relationship")
         ) {
-          const vnPayload = await visualNovelRenderer.renderScene(result.event.scene);
+          const vnPayload = await visualNovelRenderer.renderScene(
+            result.event.scene,
+          );
           return i.editReply(vnPayload);
         }
 
@@ -317,12 +366,21 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
         if (result.event && result.event.type === "location_event") {
           const ev = result.event.event;
           const rewardParts = [];
-          if (ev?.reward?.itemId) rewardParts.push(`${ui.getEmoji("rpg_backpack")} ${ev.reward.itemId} x${ev.reward.amount || 1}`);
+          if (ev?.reward?.itemId)
+            rewardParts.push(
+              `${ui.getEmoji("rpg_backpack")} ${ev.reward.itemId} x${ev.reward.amount || 1}`,
+            );
           if (ev?.reward?.currency) {
-            rewardParts.push(`${currency.emojiOf(ev.reward.currency)} +${ev.reward.amount}`);
+            rewardParts.push(
+              `${currency.emojiOf(ev.reward.currency)} +${ev.reward.amount}`,
+            );
           }
-          if (ev?.reward?.stamina) rewardParts.push(`${ui.getEmoji("ai_vip_fast")} Stamina +${ev.reward.stamina}`);
-          if (ev?.reward?.hunger) rewardParts.push(`🍖 Lapar +${ev.reward.hunger}`);
+          if (ev?.reward?.stamina)
+            rewardParts.push(
+              `${ui.getEmoji("ai_vip_fast")} Stamina +${ev.reward.stamina}`,
+            );
+          if (ev?.reward?.hunger)
+            rewardParts.push(`🍖 Lapar +${ev.reward.hunger}`);
 
           const eventPayload = buildContainerV2({
             accentColorHex: survivalUI.getColor("amber"),
@@ -333,11 +391,13 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
               "",
               ev?.description || "Kamu menemukan sesuatu yang menarik di sini.",
               "",
-              rewardParts.length > 0 ? `**Hadiah:** ${rewardParts.join(" · ")}` : "",
+              rewardParts.length > 0
+                ? `**Hadiah:** ${rewardParts.join(" · ")}`
+                : "",
             ]
               .filter(Boolean)
               .join("\n"),
-            buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+            buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
             footerText: ui.getFooter("survival"),
           });
           return i.editReply(eventPayload);
@@ -358,7 +418,12 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
             const itemName = resolveRoamItemName(shopItem);
             const buyBtn = new ButtonBuilder()
               .setCustomId(`roam_buy_${shopItem.itemId}`)
-              .setLabel(`${itemName} (${shopItem.price} ${currencyCode})`.substring(0, 80))
+              .setLabel(
+                `${itemName} (${shopItem.price} ${currencyCode})`.substring(
+                  0,
+                  80,
+                ),
+              )
               .setStyle(ButtonStyle.Success);
             if (parsedCurrencyEmoji) {
               buyBtn.setEmoji(parsedCurrencyEmoji);
@@ -388,7 +453,9 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
         const buttonRows = [];
         for (let idx = 0; idx < actionButtons.length; idx += 5) {
           buttonRows.push(
-            new ActionRowBuilder().addComponents(actionButtons.slice(idx, idx + 5)),
+            new ActionRowBuilder().addComponents(
+              actionButtons.slice(idx, idx + 5),
+            ),
           );
         }
         buttonRows.push(
@@ -446,12 +513,21 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
               }
 
               const currencyEmoji = currency.emojiOf(areaData.currency);
-              const shopItem = locData.shopItems.find((si) => si.itemId === itemId);
+              const shopItem = locData.shopItems.find(
+                (si) => si.itemId === itemId,
+              );
 
               const restores = [];
-              if (shopItem?.restores?.stamina) restores.push(`${ui.getEmoji("ai_vip_fast")} +${shopItem.restores.stamina}`);
-              if (shopItem?.restores?.hunger) restores.push(`🍖 +${shopItem.restores.hunger}`);
-              if (shopItem?.restores?.thirst) restores.push(`${ui.getEmoji("rpg_droplet")} +${shopItem.restores.thirst}`);
+              if (shopItem?.restores?.stamina)
+                restores.push(
+                  `${ui.getEmoji("ai_vip_fast")} +${shopItem.restores.stamina}`,
+                );
+              if (shopItem?.restores?.hunger)
+                restores.push(`🍖 +${shopItem.restores.hunger}`);
+              if (shopItem?.restores?.thirst)
+                restores.push(
+                  `${ui.getEmoji("rpg_droplet")} +${shopItem.restores.thirst}`,
+                );
 
               const buySuccessPayload = buildContainerV2({
                 accentColorHex: survivalUI.getColor("emerald"),
@@ -477,7 +553,11 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
               const workLocId = customId.replace("roam_work_", "");
               await btnInteraction.deferUpdate().catch(() => {});
 
-              const workResult = await roamEngine.executeWork(userId, areaId, workLocId);
+              const workResult = await roamEngine.executeWork(
+                userId,
+                areaId,
+                workLocId,
+              );
 
               if (!workResult.success) {
                 return btnInteraction.followUp({
@@ -491,7 +571,9 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
                 });
               }
 
-              const currencyEmoji = currency.emojiOf(workResult.reward.currency);
+              const currencyEmoji = currency.emojiOf(
+                workResult.reward.currency,
+              );
               const workSuccessPayload = buildContainerV2({
                 accentColorHex: survivalUI.getColor("emerald"),
                 authorName: "Naura Wilds • Tempat Kerja",
@@ -531,7 +613,14 @@ async function handleExplore(interaction, userId, areaId, areaData, survival, la
   return message;
 }
 
-async function handleWork(interaction, userId, areaId, locationId, survival, lang) {
+async function handleWork(
+  interaction,
+  userId,
+  areaId,
+  locationId,
+  survival,
+  lang,
+) {
   const result = await roamEngine.executeWork(userId, areaId, locationId);
 
   if (!result.success) {
@@ -540,14 +629,15 @@ async function handleWork(interaction, userId, areaId, locationId, survival, lan
         authorName: "Naura Wilds",
         title: "Tidak Bisa Bekerja",
         description: result.error,
-        buttonsRow: [survivalUI.buildSurvivalActionRow('town', userId)],
+        buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
         footerText: ui.getFooter("survival"),
       }),
     );
   }
 
   const currencyEmoji = currency.emojiOf(result.reward.currency);
-  const locEmoji = LOCATION_EMOJIS[locationId] || ui.getEmoji("eco_work") || "💼";
+  const locEmoji =
+    LOCATION_EMOJIS[locationId] || ui.getEmoji("eco_work") || "💼";
   const areaData = roamEngine.getAreaData(areaId);
 
   const payload = buildContainerV2({
@@ -605,7 +695,12 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
     );
   }
 
-  const result = await roamEngine.purchaseItem(userId, areaId, shopLocation.id, itemId);
+  const result = await roamEngine.purchaseItem(
+    userId,
+    areaId,
+    shopLocation.id,
+    itemId,
+  );
 
   if (!result.success) {
     return interaction.editReply(
@@ -642,9 +737,16 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
     ].join("\n");
   } else {
     const restores = [];
-    if (shopItem.restores.stamina) restores.push(`${ui.getEmoji("ai_vip_fast")} Stamina +${shopItem.restores.stamina}`);
-    if (shopItem.restores.hunger) restores.push(`🍖 Lapar +${shopItem.restores.hunger}`);
-    if (shopItem.restores.thirst) restores.push(`${ui.getEmoji("rpg_droplet")} Haus +${shopItem.restores.thirst}`);
+    if (shopItem.restores.stamina)
+      restores.push(
+        `${ui.getEmoji("ai_vip_fast")} Stamina +${shopItem.restores.stamina}`,
+      );
+    if (shopItem.restores.hunger)
+      restores.push(`🍖 Lapar +${shopItem.restores.hunger}`);
+    if (shopItem.restores.thirst)
+      restores.push(
+        `${ui.getEmoji("rpg_droplet")} Haus +${shopItem.restores.thirst}`,
+      );
 
     description = [
       `Kamu membeli **${boughtName}** seharga **${shopItem.price}** ${currencyEmoji}.`,

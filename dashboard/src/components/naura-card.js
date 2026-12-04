@@ -1,25 +1,25 @@
 /**
  * naura-card.js - Reusable Card Web Component
- * 
+ *
  * Usage:
  *   <naura-card variant="solid" padding="comfortable">
  *     <span slot="header">Card Title</span>
  *     <p>Card content goes here</p>
  *     <span slot="footer">Footer content</span>
  *   </naura-card>
- * 
+ *
  * Variants: solid, glass, elevated
  * Padding: compact, comfortable, spacious
  */
 
 class NauraCard extends HTMLElement {
   static get observedAttributes() {
-    return ['variant', 'padding', 'hoverable', 'clickable'];
+    return ["variant", "padding", "hoverable", "clickable"];
   }
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: "open" });
   }
 
   connectedCallback() {
@@ -31,10 +31,10 @@ class NauraCard extends HTMLElement {
   }
 
   render() {
-    const variant = this.getAttribute('variant') || 'solid';
-    const padding = this.getAttribute('padding') || 'comfortable';
-    const hoverable = this.hasAttribute('hoverable');
-    const clickable = this.hasAttribute('clickable');
+    const variant = this.getAttribute("variant") || "solid";
+    const padding = this.getAttribute("padding") || "comfortable";
+    const hoverable = this.hasAttribute("hoverable");
+    const clickable = this.hasAttribute("clickable");
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -146,9 +146,9 @@ class NauraCard extends HTMLElement {
         }
       </style>
 
-      <div class="card card--${variant} card--${padding} ${hoverable ? 'card--hoverable' : ''} ${clickable ? 'card--clickable' : ''}" 
-           tabindex="${clickable ? '0' : '-1'}"
-           role="${clickable ? 'button' : 'article'}">
+      <div class="card card--${variant} card--${padding} ${hoverable ? "card--hoverable" : ""} ${clickable ? "card--clickable" : ""}" 
+           tabindex="${clickable ? "0" : "-1"}"
+           role="${clickable ? "button" : "article"}">
         <div class="card__header">
           <slot name="header"></slot>
         </div>
@@ -163,20 +163,24 @@ class NauraCard extends HTMLElement {
 
     // Add click handler for clickable cards
     if (clickable) {
-      const card = this.shadowRoot.querySelector('.card');
-      card.addEventListener('click', () => {
-        this.dispatchEvent(new CustomEvent('card-click', { bubbles: true, composed: true }));
+      const card = this.shadowRoot.querySelector(".card");
+      card.addEventListener("click", () => {
+        this.dispatchEvent(
+          new CustomEvent("card-click", { bubbles: true, composed: true }),
+        );
       });
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          this.dispatchEvent(new CustomEvent('card-click', { bubbles: true, composed: true }));
+          this.dispatchEvent(
+            new CustomEvent("card-click", { bubbles: true, composed: true }),
+          );
         }
       });
     }
   }
 }
 
-customElements.define('naura-card', NauraCard);
+customElements.define("naura-card", NauraCard);
 
 export { NauraCard };

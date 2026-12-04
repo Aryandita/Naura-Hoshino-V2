@@ -24,7 +24,9 @@ function ephemeral(payload) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("modnote")
-    .setDescription("Kelola catatan rahasia dan riwayat anggota untuk staf/moderator")
+    .setDescription(
+      "Kelola catatan rahasia dan riwayat anggota untuk staf/moderator",
+    )
     .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageMessages)
     .addSubcommand((sub) =>
       sub
@@ -92,16 +94,24 @@ module.exports = {
     const author = interaction.user;
 
     try {
-function detectCategory(text) {
-  const lower = text.toLowerCase();
-  if (/(transaksi|scam|saldo|beli|jual|transfer|pasar|coin|uang|tipu)/i.test(lower)) {
-    return { name: "Transaksi", badge: "💳 Transaksi" };
-  }
-  if (/(bug|crash|spam|bot|raid|teknis|error|script|glitch|nuke)/i.test(lower)) {
-    return { name: "Teknis", badge: `${ui.getEmoji("ui_gear")} Teknis` };
-  }
-  return { name: "Perilaku", badge: "🚨 Perilaku" };
-}
+      function detectCategory(text) {
+        const lower = text.toLowerCase();
+        if (
+          /(transaksi|scam|saldo|beli|jual|transfer|pasar|coin|uang|tipu)/i.test(
+            lower,
+          )
+        ) {
+          return { name: "Transaksi", badge: "💳 Transaksi" };
+        }
+        if (
+          /(bug|crash|spam|bot|raid|teknis|error|script|glitch|nuke)/i.test(
+            lower,
+          )
+        ) {
+          return { name: "Teknis", badge: `${ui.getEmoji("ui_gear")} Teknis` };
+        }
+        return { name: "Perilaku", badge: "🚨 Perilaku" };
+      }
 
       if (subcommand === "add") {
         const target = interaction.options.getUser("user", true);

@@ -286,7 +286,8 @@ class NauraFloatingAvatar extends HTMLElement {
     this._updateTransform();
     this._savePosition();
 
-    this._container.style.transition = "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)";
+    this._container.style.transition =
+      "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)";
     setTimeout(() => {
       this._container.style.transition = "";
     }, 300);
@@ -303,7 +304,10 @@ class NauraFloatingAvatar extends HTMLElement {
 
   _startPhysicsLoop() {
     const loop = () => {
-      if (!this._isDragging && (Math.abs(this._velocity.x) > 1 || Math.abs(this._velocity.y) > 1)) {
+      if (
+        !this._isDragging &&
+        (Math.abs(this._velocity.x) > 1 || Math.abs(this._velocity.y) > 1)
+      ) {
         const friction = 0.92;
         this._velocity.x *= friction;
         this._velocity.y *= friction;
@@ -311,13 +315,25 @@ class NauraFloatingAvatar extends HTMLElement {
         this._position.x += this._velocity.x * 0.016;
         this._position.y += this._velocity.y * 0.016;
 
-        if (this._position.x <= 0 || this._position.x >= window.innerWidth - 64) {
+        if (
+          this._position.x <= 0 ||
+          this._position.x >= window.innerWidth - 64
+        ) {
           this._velocity.x *= -0.5;
-          this._position.x = Math.max(0, Math.min(window.innerWidth - 64, this._position.x));
+          this._position.x = Math.max(
+            0,
+            Math.min(window.innerWidth - 64, this._position.x),
+          );
         }
-        if (this._position.y <= 0 || this._position.y >= window.innerHeight - 64) {
+        if (
+          this._position.y <= 0 ||
+          this._position.y >= window.innerHeight - 64
+        ) {
           this._velocity.y *= -0.5;
-          this._position.y = Math.max(0, Math.min(window.innerHeight - 64, this._position.y));
+          this._position.y = Math.max(
+            0,
+            Math.min(window.innerHeight - 64, this._position.y),
+          );
         }
 
         this._updateTransform();

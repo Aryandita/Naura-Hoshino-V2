@@ -3,7 +3,7 @@
 /**
  * @module travel
  * @description Subcommand /survival travel - Perpindahan lokasi dengan biaya stamina dan waktu perjalanan.
- * 
+ *
  * Fitur Utama:
  * - Location selector UI
  * - Travel cost calculation
@@ -156,7 +156,6 @@ const TRAVEL_DESTINATIONS = [
   },
 ];
 
-
 function e(name, fallback) {
   return ui.getEmoji(name) || fallback;
 }
@@ -182,7 +181,9 @@ function findBackground(locKey, period) {
 // ============================================================================
 
 async function performTravel(interaction, user, survival, tujuan) {
-  const normalizedNow = normalizeSurvivalLocation(survival.currentLocation).canonicalTravelKey;
+  const normalizedNow = normalizeSurvivalLocation(
+    survival.currentLocation,
+  ).canonicalTravelKey;
   const normalizedTarget =
     LOCATION_ALIAS[String(tujuan || "").toLowerCase()] ||
     normalizeSurvivalLocation(tujuan).canonicalTravelKey;
@@ -522,7 +523,8 @@ module.exports = {
     }
 
     const collector = response.createMessageComponentCollector({
-      filter: (i) => i.user.id === user.id && i.customId === "travel_select_dest",
+      filter: (i) =>
+        i.user.id === user.id && i.customId === "travel_select_dest",
       time: COLLECTOR_MS,
       max: 1,
     });

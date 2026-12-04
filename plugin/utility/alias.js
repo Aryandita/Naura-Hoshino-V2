@@ -2,7 +2,11 @@
 
 const { SlashCommandBuilder } = require("discord.js");
 const aliasService = require("../../src/services/aliasService");
-const { buildContainerV2, buildSuccessContainerV2, buildErrorContainerV2 } = require("../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildSuccessContainerV2,
+  buildErrorContainerV2,
+} = require("../../src/utils/NauraContainerBuilder");
 const { logger } = require("../../src/managers/logger");
 const ui = require("../../src/config/ui");
 
@@ -23,7 +27,9 @@ module.exports = {
         .addStringOption((opt) =>
           opt
             .setName("perintah")
-            .setDescription("Perintah target lengkap yang akan dijalankan (contoh: farm status, daily, leaderboard)")
+            .setDescription(
+              "Perintah target lengkap yang akan dijalankan (contoh: farm status, daily, leaderboard)",
+            )
             .setRequired(true),
         ),
     )
@@ -53,7 +59,11 @@ module.exports = {
         const shortcut = interaction.options.getString("shortcut");
         const targetCommand = interaction.options.getString("perintah");
 
-        const result = await aliasService.setAlias(userId, shortcut, targetCommand);
+        const result = await aliasService.setAlias(
+          userId,
+          shortcut,
+          targetCommand,
+        );
         if (!result.success) {
           const errPayload = buildErrorContainerV2({
             title: "Gagal Menyimpan Shortcut",
@@ -68,7 +78,9 @@ module.exports = {
           message: [
             result.message,
             "",
-            "- # *Kakak sekarang bisa mengetik `n!" + shortcut + "` untuk langsung mengeksekusi perintah tersebut!*",
+            "- # *Kakak sekarang bisa mengetik `n!" +
+              shortcut +
+              "` untuk langsung mengeksekusi perintah tersebut!*",
           ].join("\n"),
           footerText: ui.getFooter("utility"),
         });

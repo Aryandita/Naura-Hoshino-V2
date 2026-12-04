@@ -3,13 +3,13 @@
 /**
  * @module StealEmojiCommand
  * @description Mencuri emoji custom dari server lain untuk ditambahkan ke server ini.
- * 
+ *
  * Fitur Utama:
  * - Parse emoji custom dari input teks (format Discord <:name:id> atau <a:name:id>)
  * - Download dan upload ulang emoji ke server saat ini
  * - Support emoji statis (PNG) dan animasi (GIF)
  * - Opsional rename emoji saat import
- * 
+ *
  * Permission: ManageGuildExpressions
  * Subcommand: true (bagian dari /admin command group)
  */
@@ -59,7 +59,7 @@ module.exports = {
   /**
    * Main executor untuk command /admin steal
    * Mem-parse emoji input, mendownload dari CDN Discord, lalu mengupload ke guild.
-   * 
+   *
    * @param {import("discord.js").ChatInputCommandInteraction} interaction - Discord interaction object
    * @returns {Promise<void>}
    */

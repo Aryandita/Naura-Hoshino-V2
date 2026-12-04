@@ -3,14 +3,14 @@
 /**
  * @module quick
  * @description Subcommand /survival quick - Menu aksi cepat dengan select menu untuk navigasi fitur survival.
- * 
+ *
  * Fitur Utama:
  * - Select menu kategori aksi (Gathering, Vitals, Combat, Economy, Inventory, Town, Premium)
  * - Tombol shortcut ke panduan lengkap dan cek status diri
  * - Autocomplete handler (placeholder, return empty)
  * - Error handling dengan logger dan error container V2
  * - UI Components V2 dengan emoji dan deskripsi per opsi
- * 
+ *
  * Kategori Aksi:
  * - gathering: Tebang, tambang, mancing
  * - vitals: Makan, minum, istirahat, HP
@@ -28,7 +28,10 @@ const {
   ButtonStyle,
 } = require("discord.js");
 
-const { buildContainerV2, buildErrorContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const { logger } = require("../../../src/managers/logger");
 const ui = require("../../../src/config/ui");
@@ -42,13 +45,48 @@ const QUICK_INFO_PREFIX = "survival_quick_info";
 const QUICK_STATUS_PREFIX = "survival_quick_status";
 
 const ACTION_CATEGORIES = [
-  { label: "Kumpul Bahan", description: "Tebang pohon, tambang batu, atau mancing ikan", value: "gathering", emoji: ui.parseEmoji(e("mc_pickaxe", "⛏️")) },
-  { label: "Perawatan Diri", description: "Makan, minum, istirahat, pulihkan HP/stamina", value: "vitals", emoji: ui.parseEmoji("❤️") },
-  { label: "Petualangan", description: "Masuk dungeon, duel, atau zona bahaya", value: "combat", emoji: ui.parseEmoji(ui.getEmoji("rpg_dagger") || "🗡️") },
-  { label: "Ekonomi", description: "Toko desa, bank, dompet, cari nafkah", value: "economy", emoji: ui.parseEmoji(ui.getEmoji("ui_cart") || "🛒") },
-  { label: "Inventaris", description: "Buka ransel, craft item, perbaiki alat", value: "inventory", emoji: ui.parseEmoji(ui.getEmoji("ui_box") || "📦") },
-  { label: "Desa Sukamaju", description: "Kafe, bank, sapa warga, peta wilayah", value: "town", emoji: ui.parseEmoji("🏘️") },
-  { label: "Premium Naura", description: "Lihat manfaat tier VIP, beli upgrade", value: "premium", emoji: ui.parseEmoji(e("naura_shard", "💎")) },
+  {
+    label: "Kumpul Bahan",
+    description: "Tebang pohon, tambang batu, atau mancing ikan",
+    value: "gathering",
+    emoji: ui.parseEmoji(e("mc_pickaxe", "⛏️")),
+  },
+  {
+    label: "Perawatan Diri",
+    description: "Makan, minum, istirahat, pulihkan HP/stamina",
+    value: "vitals",
+    emoji: ui.parseEmoji("❤️"),
+  },
+  {
+    label: "Petualangan",
+    description: "Masuk dungeon, duel, atau zona bahaya",
+    value: "combat",
+    emoji: ui.parseEmoji(ui.getEmoji("rpg_dagger") || "🗡️"),
+  },
+  {
+    label: "Ekonomi",
+    description: "Toko desa, bank, dompet, cari nafkah",
+    value: "economy",
+    emoji: ui.parseEmoji(ui.getEmoji("ui_cart") || "🛒"),
+  },
+  {
+    label: "Inventaris",
+    description: "Buka ransel, craft item, perbaiki alat",
+    value: "inventory",
+    emoji: ui.parseEmoji(ui.getEmoji("ui_box") || "📦"),
+  },
+  {
+    label: "Desa Sukamaju",
+    description: "Kafe, bank, sapa warga, peta wilayah",
+    value: "town",
+    emoji: ui.parseEmoji("🏘️"),
+  },
+  {
+    label: "Premium Naura",
+    description: "Lihat manfaat tier VIP, beli upgrade",
+    value: "premium",
+    emoji: ui.parseEmoji(e("naura_shard", "💎")),
+  },
 ];
 
 // ============================================================================

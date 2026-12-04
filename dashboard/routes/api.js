@@ -40,7 +40,9 @@ function withTimeout(promise, ms) {
   const timeoutReject = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error("timeout")), ms);
   });
-  return Promise.race([promise, timeoutReject]).finally(() => clearTimeout(timer));
+  return Promise.race([promise, timeoutReject]).finally(() =>
+    clearTimeout(timer),
+  );
 }
 
 async function checkDatabase() {
@@ -49,10 +51,10 @@ async function checkDatabase() {
     const status = getDbStatus();
     let ok = Boolean(
       status.state === "ready" ||
-        status.ready === true ||
-        status.online === true ||
-        status.connected === true ||
-        status.status === "connected",
+      status.ready === true ||
+      status.online === true ||
+      status.connected === true ||
+      status.status === "connected",
     );
     let latencyMs = Math.max(1, Date.now() - start);
     if (sequelize) {
@@ -90,8 +92,8 @@ async function checkRedis() {
       : { connected: false, configured: false, mode: "in_memory_fallback" };
     const isReady = Boolean(
       redisManager &&
-        (redisManager.isReady === true ||
-          (redisManager.client && redisManager.client.isReady === true)),
+      (redisManager.isReady === true ||
+        (redisManager.client && redisManager.client.isReady === true)),
     );
     return {
       name: "redis",
@@ -123,7 +125,11 @@ async function checkMongo() {
       status.connected === true;
     return {
       name: "mongodb",
-      status: ready ? "healthy" : status.readyState === 0 ? "standby" : "degraded",
+      status: ready
+        ? "healthy"
+        : status.readyState === 0
+          ? "standby"
+          : "degraded",
       latencyMs: Math.max(1, Date.now() - start),
       models: Array.isArray(status.models) ? status.models.length : 0,
       readyState: status.readyState,
@@ -156,7 +162,8 @@ async function checkLavalink(client) {
       if (isConnected) connected += 1;
       nodes.push({
         name: n.name || "Lavalink Node",
-        host: n.options && n.options.host ? String(n.options.host) : "localhost",
+        host:
+          n.options && n.options.host ? String(n.options.host) : "localhost",
         port: n.options && n.options.port ? Number(n.options.port) : 2333,
         connected: isConnected,
         players: n.players
@@ -228,7 +235,10 @@ async function checkAiProviders() {
 
   if (env.OLLAMA_ENABLED && env.OLLAMA_BASE_URL) {
     providers.push(
-      await probe("ollama", `${env.OLLAMA_BASE_URL.replace(/\/$/, "")}/api/tags`),
+      await probe(
+        "ollama",
+        `${env.OLLAMA_BASE_URL.replace(/\/$/, "")}/api/tags`,
+      ),
     );
   } else {
     providers.push({ name: "ollama", status: "standby" });
@@ -257,7 +267,8 @@ async function checkShards(client) {
   const total = shard.count || ids.length || 1;
   const ping =
     client.ws && typeof client.ws.ping === "number" ? client.ws.ping : null;
-  const status = ping === null ? "degraded" : ping < 250 ? "healthy" : "degraded";
+  const status =
+    ping === null ? "degraded" : ping < 250 ? "healthy" : "degraded";
   return {
     name: "shards",
     status,
@@ -273,8 +284,10 @@ async function checkMemory() {
   const heapUsedMB = Math.round(mem.heapUsed / 1024 / 1024);
   const heapTotalMB = Math.round(mem.heapTotal / 1024 / 1024);
   const rssMB = Math.round(mem.rss / 1024 / 1024);
-  const usagePct = heapTotalMB > 0 ? Math.round((heapUsedMB / heapTotalMB) * 100) : 0;
-  const status = usagePct > 90 ? "unhealthy" : usagePct > 75 ? "degraded" : "healthy";
+  const usagePct =
+    heapTotalMB > 0 ? Math.round((heapUsedMB / heapTotalMB) * 100) : 0;
+  const status =
+    usagePct > 90 ? "unhealthy" : usagePct > 75 ? "degraded" : "healthy";
   return {
     name: "memory",
     status,
@@ -411,11 +424,14 @@ module.exports = function (client) {
       if (!rateCheck.allowed) {
         return res.status(429).json({
           success: false,
-          error: "Terlalu banyak percobaan verifikasi. Coba lagi dalam 1 menit.",
+          error:
+            "Terlalu banyak percobaan verifikasi. Coba lagi dalam 1 menit.",
         });
       }
 
-      const configuredSecret = String(env.MINECRAFT_WEBHOOK_SECRET || "").trim();
+      const configuredSecret = String(
+        env.MINECRAFT_WEBHOOK_SECRET || "",
+      ).trim();
       if (configuredSecret) {
         const crypto = require("crypto");
         const providedSecret = String(
@@ -450,7 +466,8 @@ module.exports = function (client) {
       if (!verified) {
         return res.status(404).json({
           success: false,
-          error: "Kode verifikasi tidak valid atau telah kadaluarsa (berlaku 15 menit).",
+          error:
+            "Kode verifikasi tidak valid atau telah kadaluarsa (berlaku 15 menit).",
         });
       }
 
@@ -517,4 +534,3 @@ module.exports = function (client) {
 
   return router;
 };
-

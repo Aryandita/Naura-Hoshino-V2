@@ -90,7 +90,10 @@ module.exports = {
         try {
           player.pause(false);
         } catch (e) {
-          logger.debug("[trackStart:execute] Operasi audio/voice gagal: " + (e?.message || e));
+          logger.debug(
+            "[trackStart:execute] Operasi audio/voice gagal: " +
+              (e?.message || e),
+          );
         }
       }
       beginPlaybackTransition(player, activeTrack, player.baseVolume);
@@ -118,7 +121,9 @@ module.exports = {
               }
             }
           } catch (seekErr) {
-            logger.warn(`[Poru] Gagal memulihkan posisi lagu: ${seekErr.message}`);
+            logger.warn(
+              `[Poru] Gagal memulihkan posisi lagu: ${seekErr.message}`,
+            );
           }
         }, 500);
       }
@@ -147,14 +152,21 @@ module.exports = {
       }
 
       try {
-        const ttsMsgId = activeTrack.ttsMessageId || (activeTrack.info && activeTrack.info.ttsMessageId);
-        if (ttsMsgId && !activeTrack.isTTS && activeTrack.deleteTtsMsg === true) {
-           const channel = manager.client.channels.cache.get(player.textChannel);
-           if (channel) {
-              channel.messages.fetch(ttsMsgId)
-                .then(m => m.delete().catch(()=>{}))
-                .catch(()=>{});
-           }
+        const ttsMsgId =
+          activeTrack.ttsMessageId ||
+          (activeTrack.info && activeTrack.info.ttsMessageId);
+        if (
+          ttsMsgId &&
+          !activeTrack.isTTS &&
+          activeTrack.deleteTtsMsg === true
+        ) {
+          const channel = manager.client.channels.cache.get(player.textChannel);
+          if (channel) {
+            channel.messages
+              .fetch(ttsMsgId)
+              .then((m) => m.delete().catch(() => {}))
+              .catch(() => {});
+          }
         }
 
         if (!activeTrack.isTTS) {
@@ -245,9 +257,7 @@ module.exports = {
               return t;
             });
 
-            logger.music(
-              `Pre-fetch lagu rekomendasi: ${best.info.title}`,
-            );
+            logger.music(`Pre-fetch lagu rekomendasi: ${best.info.title}`);
           }
         }
       } catch (e) {
@@ -328,7 +338,10 @@ module.exports = {
         recommendedTracks.forEach((t) => (t.info.originalSource = "youtube"));
       }
     } catch (e) {
-      logger.debug("[trackStart:handleAutoplayPrefetch] Operasi audio/voice gagal: " + (e?.message || e));
+      logger.debug(
+        "[trackStart:handleAutoplayPrefetch] Operasi audio/voice gagal: " +
+          (e?.message || e),
+      );
     }
 
     // Fallback Autoplay jika Gemini Gagal
@@ -381,7 +394,10 @@ module.exports = {
             }
           }
         } catch (e) {
-          logger.debug("[trackStart:handleAutoplayPrefetch] Operasi audio/voice gagal: " + (e?.message || e));
+          logger.debug(
+            "[trackStart:handleAutoplayPrefetch] Operasi audio/voice gagal: " +
+              (e?.message || e),
+          );
         }
       }
     }

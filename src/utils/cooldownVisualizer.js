@@ -62,7 +62,8 @@ class CooldownVisualizer {
       bar: this.renderBar(remainingMs, totalMs, options),
       remaining: this.formatRemaining(remainingMs),
       ready,
-      percentage: totalMs > 0 ? Math.round((1 - remainingMs / totalMs) * 100) : 100,
+      percentage:
+        totalMs > 0 ? Math.round((1 - remainingMs / totalMs) * 100) : 100,
     };
   }
 
@@ -74,7 +75,11 @@ class CooldownVisualizer {
   static buildMultiDisplay(cooldowns) {
     const lines = [];
     for (const cd of cooldowns) {
-      const display = this.buildCooldownDisplay(cd.name, cd.remainingMs, cd.totalMs);
+      const display = this.buildCooldownDisplay(
+        cd.name,
+        cd.remainingMs,
+        cd.totalMs,
+      );
       lines.push(`**${display.label}** ${display.bar} ${display.remaining}`);
     }
     return lines.join("\n");

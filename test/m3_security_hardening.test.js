@@ -17,9 +17,15 @@ describe("Milestone 3 Security Hardening & Real-Time Integrity", () => {
 
     const maliciousName = `"><script>alert(1)</script><meta foo="`;
     const safeName = escapeHtmlAttr(maliciousName);
-    assert.ok(!safeName.includes("<script>"), "Must not contain unescaped script tag");
+    assert.ok(
+      !safeName.includes("<script>"),
+      "Must not contain unescaped script tag",
+    );
     assert.ok(!safeName.includes(`"`), "Must not contain raw double quotes");
-    assert.equal(safeName, "&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;meta foo=&quot;");
+    assert.equal(
+      safeName,
+      "&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;meta foo=&quot;",
+    );
   });
 
   it("Guest Sessions: properly caps max sessions and evicts expired", () => {
@@ -54,12 +60,19 @@ describe("Milestone 3 Security Hardening & Real-Time Integrity", () => {
     }
 
     cleanGuestSessions(baseTime + 550);
-    assert.equal(guestSessions.size, MAX_GUEST_SESSIONS, "Must be capped at 500");
+    assert.equal(
+      guestSessions.size,
+      MAX_GUEST_SESSIONS,
+      "Must be capped at 500",
+    );
 
     // Advance time past TTL for the first 100 remaining
     const futureTime = baseTime + GUEST_SESSION_TTL_MS + 1000;
     cleanGuestSessions(futureTime);
-    assert.ok(guestSessions.size < MAX_GUEST_SESSIONS, "Expired sessions must be evicted");
+    assert.ok(
+      guestSessions.size < MAX_GUEST_SESSIONS,
+      "Expired sessions must be evicted",
+    );
   });
 
   it("NPC Blessing & Kits: prevents infinite loops using timestamp cooldown and one-time flags", () => {
@@ -86,7 +99,11 @@ describe("Milestone 3 Security Hardening & Real-Time Integrity", () => {
     } else {
       blessing2Allowed = false;
     }
-    assert.equal(blessing2Allowed, false, "Second blessing within 1 hour must be rejected");
+    assert.equal(
+      blessing2Allowed,
+      false,
+      "Second blessing within 1 hour must be rejected",
+    );
 
     // 3. Starter Kit attempt 1 & 2
     let kit1Allowed = true;
@@ -103,7 +120,11 @@ describe("Milestone 3 Security Hardening & Real-Time Integrity", () => {
     } else {
       mockRpgState.claimedStarterKit = true;
     }
-    assert.equal(kit2Allowed, false, "Second starter kit claim must be rejected");
+    assert.equal(
+      kit2Allowed,
+      false,
+      "Second starter kit claim must be rejected",
+    );
 
     // 4. Fishing Kit attempt 1 & 2
     let fishing1Allowed = true;
@@ -120,7 +141,11 @@ describe("Milestone 3 Security Hardening & Real-Time Integrity", () => {
     } else {
       mockRpgState.claimedFishingKit = true;
     }
-    assert.equal(fishing2Allowed, false, "Second fishing kit claim must be rejected");
+    assert.equal(
+      fishing2Allowed,
+      false,
+      "Second fishing kit claim must be rejected",
+    );
   });
 
   it("Metrics Endpoint Protection: rejects unauthorized public requests", () => {
@@ -146,12 +171,33 @@ describe("Milestone 3 Security Hardening & Real-Time Integrity", () => {
     const env = { METRICS_TOKEN: "secret_123", OWNER_IDS: ["owner_999"] };
 
     // Public external IP
-    assert.equal(checkMetricsAccess({ ip: "203.0.113.195", headers: {} }, env), false);
+    assert.equal(
+      checkMetricsAccess({ ip: "203.0.113.195", headers: {} }, env),
+      false,
+    );
     // Localhost
-    assert.equal(checkMetricsAccess({ ip: "127.0.0.1", headers: {} }, env), true);
+    assert.equal(
+      checkMetricsAccess({ ip: "127.0.0.1", headers: {} }, env),
+      true,
+    );
     // Bearer token
-    assert.equal(checkMetricsAccess({ ip: "203.0.113.195", headers: { authorization: "Bearer secret_123" } }, env), true);
+    assert.equal(
+      checkMetricsAccess(
+        {
+          ip: "203.0.113.195",
+          headers: { authorization: "Bearer secret_123" },
+        },
+        env,
+      ),
+      true,
+    );
     // Owner user
-    assert.equal(checkMetricsAccess({ ip: "203.0.113.195", user: { id: "owner_999" }, headers: {} }, env), true);
+    assert.equal(
+      checkMetricsAccess(
+        { ip: "203.0.113.195", user: { id: "owner_999" }, headers: {} },
+        env,
+      ),
+      true,
+    );
   });
 });

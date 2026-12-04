@@ -482,9 +482,7 @@ class NauraLounge3D {
       this.model.getObjectByName("Head") ||
       this.model.getObjectByName("head") ||
       null;
-    this.headRestQuat = this.headBone
-      ? this.headBone.quaternion.clone()
-      : null;
+    this.headRestQuat = this.headBone ? this.headBone.quaternion.clone() : null;
 
     // Animation mixer: clip glTF ada di scene (GLB) atau di model (VRM).
     this.mixer = new THREE.AnimationMixer(this.model);
@@ -858,7 +856,9 @@ class NauraLounge3D {
         this._headQuat = this._headQuat || new THREE.Quaternion();
         this._headEuler.set(pitch, yaw, 0, "YXZ");
         this._headQuat.setFromEuler(this._headEuler);
-        this.headBone.quaternion.copy(this.headRestQuat).multiply(this._headQuat);
+        this.headBone.quaternion
+          .copy(this.headRestQuat)
+          .multiply(this._headQuat);
       }
     }
 

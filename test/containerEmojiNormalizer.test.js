@@ -77,7 +77,11 @@ describe("Components V2 Body Emoji Normalizer & Adventure Digest", () => {
 
     const result = replaceContainerUnicodeEmojis(input);
 
-    assert.ok(result.includes(`Sudah custom ${existing} dan ${getCustomEmoji("ui_heart")} ok`));
+    assert.ok(
+      result.includes(
+        `Sudah custom ${existing} dan ${getCustomEmoji("ui_heart")} ok`,
+      ),
+    );
     assert.ok(result.includes("`[██████████] 147/150 ⚡`"));
     assert.ok(result.includes("```txt\n🗺️ ⚡ 📜 🔥 🎁\n```"));
     assert.ok(result.includes("Papan game: 🟢🔴🟡🟣⚪"));
@@ -104,15 +108,27 @@ describe("Components V2 Body Emoji Normalizer & Adventure Digest", () => {
     const footerText = texts[texts.length - 1];
 
     assert.ok(headerText.includes(`## ${getCustomEmoji("edu_map")} Judul Uji`));
-    assert.ok(!customPattern.test(headerText.split("\n")[0]), "authorName harus bebas custom emoji");
-    assert.ok(bodyText.includes(`Energi ${getCustomEmoji("ai_vip_fast")} siap`));
+    assert.ok(
+      !customPattern.test(headerText.split("\n")[0]),
+      "authorName harus bebas custom emoji",
+    );
+    assert.ok(
+      bodyText.includes(`Energi ${getCustomEmoji("ai_vip_fast")} siap`),
+    );
     assert.ok(bodyText.includes("`kode ⚡`"));
     assert.ok(fieldText.includes(`**${getCustomEmoji("ui_fire")} Streak**`));
-    assert.ok(fieldText.includes(`${getCustomEmoji("ui_gift")} Klaim sekarang`));
-    assert.ok(!customPattern.test(footerText), "footerText harus bebas custom emoji");
+    assert.ok(
+      fieldText.includes(`${getCustomEmoji("ui_gift")} Klaim sekarang`),
+    );
+    assert.ok(
+      !customPattern.test(footerText),
+      "footerText harus bebas custom emoji",
+    );
 
     const rows = payload.components[0].components.filter((c) => c.type === 1);
-    const cleanupBtn = rows.flatMap((r) => r.components).find((b) => b.custom_id === "msg_cleanup");
+    const cleanupBtn = rows
+      .flatMap((r) => r.components)
+      .find((b) => b.custom_id === "msg_cleanup");
     assert.ok(cleanupBtn, "Tombol msg_cleanup harus ada");
     assert.strictEqual(cleanupBtn.emoji.id, "1577433253508288543");
 
@@ -170,14 +186,25 @@ describe("Components V2 Body Emoji Normalizer & Adventure Digest", () => {
     const fieldTexts = texts.slice(2, 6);
     const footerText = texts[texts.length - 1];
 
-    assert.ok(headerText.includes(`${getCustomEmoji("edu_map")} Adventure Digest`));
-    assert.ok(!customPattern.test(headerText.split("\n")[0]), "authorName harus bebas custom emoji");
-    assert.ok(!customPattern.test(footerText), "footerText harus bebas custom emoji");
+    assert.ok(
+      headerText.includes(`${getCustomEmoji("edu_map")} Adventure Digest`),
+    );
+    assert.ok(
+      !customPattern.test(headerText.split("\n")[0]),
+      "authorName harus bebas custom emoji",
+    );
+    assert.ok(
+      !customPattern.test(footerText),
+      "footerText harus bebas custom emoji",
+    );
     assert.ok(descText.includes(getCustomEmoji("ai_sparkle")));
     assert.strictEqual(fieldTexts.length, 4);
 
     for (const ft of fieldTexts) {
-      assert.ok(customPattern.test(ft), `Setiap field Adventure Digest harus memakai custom emoji: ${ft}`);
+      assert.ok(
+        customPattern.test(ft),
+        `Setiap field Adventure Digest harus memakai custom emoji: ${ft}`,
+      );
     }
 
     const bodyJoined = [headerText, descText, ...fieldTexts].join("\n");
@@ -190,7 +217,10 @@ describe("Components V2 Body Emoji Normalizer & Adventure Digest", () => {
     const actionRow = containerItems.find((c) => c.type === 1);
     assert.ok(actionRow && actionRow.components.length === 4);
     for (const btn of actionRow.components) {
-      assert.ok(btn.emoji && /^\d+$/.test(String(btn.emoji.id)), `Tombol ${btn.label} harus memakai custom emoji ID`);
+      assert.ok(
+        btn.emoji && /^\d+$/.test(String(btn.emoji.id)),
+        `Tombol ${btn.label} harus memakai custom emoji ID`,
+      );
     }
   });
 });

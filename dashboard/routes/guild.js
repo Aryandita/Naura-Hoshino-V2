@@ -69,7 +69,8 @@ function toBool(value) {
 /** Konfigurasi bawaan untuk Sandbox Demo Server */
 function authorizeGuildSettingsBridge(req, res, next) {
   const id = getGuildScope(req);
-  if (id === "sandbox" || id === "demo") return requireGuildManager(req, res, next);
+  if (id === "sandbox" || id === "demo")
+    return requireGuildManager(req, res, next);
   return requireLiveGuildManager(req, res, next);
 }
 
@@ -92,37 +93,39 @@ module.exports = (client) => {
         botPresent: true,
       };
 
-      const userGuilds = isLoggedIn(req) && Array.isArray(req.user.guilds) ? req.user.guilds : [];
+      const userGuilds =
+        isLoggedIn(req) && Array.isArray(req.user.guilds)
+          ? req.user.guilds
+          : [];
       const botGuilds = client.guilds?.cache || new Map();
 
-      const manageable = guildCandidates({ guilds: userGuilds })
-        .map((g) => {
-          const inBot =
-            typeof botGuilds.get === "function" ? botGuilds.get(g.id) : null;
-          const isGif = typeof g.icon === "string" && g.icon.startsWith("a_");
-          const iconUrl = g.icon
-            ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${isGif ? "gif" : "png"}?size=128`
-            : null;
-          const acronym =
-            String(g.name || "")
-              .replace(/'s/g, "")
-              .replace(/\w+/g, (e) => e[0])
-              .replace(/\s+/g, "")
-              .slice(0, 3)
-              .toUpperCase() || "DC";
+      const manageable = guildCandidates({ guilds: userGuilds }).map((g) => {
+        const inBot =
+          typeof botGuilds.get === "function" ? botGuilds.get(g.id) : null;
+        const isGif = typeof g.icon === "string" && g.icon.startsWith("a_");
+        const iconUrl = g.icon
+          ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${isGif ? "gif" : "png"}?size=128`
+          : null;
+        const acronym =
+          String(g.name || "")
+            .replace(/'s/g, "")
+            .replace(/\w+/g, (e) => e[0])
+            .replace(/\s+/g, "")
+            .slice(0, 3)
+            .toUpperCase() || "DC";
 
-          return {
-            id: String(g.id),
-            name: g.name,
-            icon: iconUrl,
-            acronym,
-            isGif,
-            isSandbox: false,
-            memberCount: inBot?.memberCount || 0,
-            owner: g.owner === true,
-            botPresent: !!inBot,
-          };
-        });
+        return {
+          id: String(g.id),
+          name: g.name,
+          icon: iconUrl,
+          acronym,
+          isGif,
+          isSandbox: false,
+          memberCount: inBot?.memberCount || 0,
+          owner: g.owner === true,
+          botPresent: !!inBot,
+        };
+      });
 
       return res.json({
         success: true,
@@ -165,37 +168,39 @@ module.exports = (client) => {
         botPresent: true,
       };
 
-      const userGuilds = isLoggedIn(req) && Array.isArray(req.user.guilds) ? req.user.guilds : [];
+      const userGuilds =
+        isLoggedIn(req) && Array.isArray(req.user.guilds)
+          ? req.user.guilds
+          : [];
       const botGuilds = client.guilds?.cache || new Map();
 
-      const manageable = guildCandidates({ guilds: userGuilds })
-        .map((g) => {
-          const inBot =
-            typeof botGuilds.get === "function" ? botGuilds.get(g.id) : null;
-          const isGif = typeof g.icon === "string" && g.icon.startsWith("a_");
-          const iconUrl = g.icon
-            ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${isGif ? "gif" : "png"}?size=128`
-            : null;
-          const acronym =
-            String(g.name || "")
-              .replace(/'s/g, "")
-              .replace(/\w+/g, (e) => e[0])
-              .replace(/\s+/g, "")
-              .slice(0, 3)
-              .toUpperCase() || "DC";
+      const manageable = guildCandidates({ guilds: userGuilds }).map((g) => {
+        const inBot =
+          typeof botGuilds.get === "function" ? botGuilds.get(g.id) : null;
+        const isGif = typeof g.icon === "string" && g.icon.startsWith("a_");
+        const iconUrl = g.icon
+          ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${isGif ? "gif" : "png"}?size=128`
+          : null;
+        const acronym =
+          String(g.name || "")
+            .replace(/'s/g, "")
+            .replace(/\w+/g, (e) => e[0])
+            .replace(/\s+/g, "")
+            .slice(0, 3)
+            .toUpperCase() || "DC";
 
-          return {
-            id: String(g.id),
-            name: g.name,
-            icon: iconUrl,
-            acronym,
-            isGif,
-            isSandbox: false,
-            memberCount: inBot?.memberCount || 0,
-            owner: g.owner === true,
-            botPresent: !!inBot,
-          };
-        });
+        return {
+          id: String(g.id),
+          name: g.name,
+          icon: iconUrl,
+          acronym,
+          isGif,
+          isSandbox: false,
+          memberCount: inBot?.memberCount || 0,
+          owner: g.owner === true,
+          botPresent: !!inBot,
+        };
+      });
 
       return res.json([sandboxEntry, ...manageable]);
     } catch (e) {
@@ -495,12 +500,10 @@ module.exports = (client) => {
         });
       } catch (e) {
         logger.error("[API GUILD CONFIG POST] Error:", e);
-        return res
-          .status(500)
-          .json({
-            success: false,
-            error: "Gagal menyimpan konfigurasi server.",
-          });
+        return res.status(500).json({
+          success: false,
+          error: "Gagal menyimpan konfigurasi server.",
+        });
       }
     },
   );
@@ -542,29 +545,35 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Pengaturan umum server
   // ------------------------------------------------------------------
-  router.get("/api/settings/load", requireLiveGuildManager, async (req, res) => {
-    try {
-      const settings =
-        (await guildSettingsService.getGuildSetting(req.guildId)) || {};
-      const ai = settings.ai || {};
+  router.get(
+    "/api/settings/load",
+    requireLiveGuildManager,
+    async (req, res) => {
+      try {
+        const settings =
+          (await guildSettingsService.getGuildSetting(req.guildId)) || {};
+        const ai = settings.ai || {};
 
-      // Kompatibilitas: versi lama menyimpan slug & persona di akar objek,
-      // sedangkan penyimpanan menulisnya ke settings.ai. Akibatnya form
-      // selalu tampil kosong. Sekarang keduanya dibaca.
-      res.json({
-        prefix: settings.prefix || "",
-        verbaSlug1: ai.verbaSlug1 ?? settings.verbaSlug1 ?? "",
-        verbaSlug2: ai.verbaSlug2 ?? settings.verbaSlug2 ?? "",
-        customPersona: ai.customPersona ?? settings.customPersona ?? "",
-        serverKnowledge: ai.serverKnowledge ?? settings.serverKnowledge ?? "",
-        automod: toBool(settings.automod),
-        twentyFourSeven: toBool(settings.twentyFourSeven),
-      });
-    } catch (e) {
-      logger.error("[API SETTINGS LOAD] Error:", e);
-      res.status(500).json({ error: "Naura gagal memuat pengaturan server." });
-    }
-  });
+        // Kompatibilitas: versi lama menyimpan slug & persona di akar objek,
+        // sedangkan penyimpanan menulisnya ke settings.ai. Akibatnya form
+        // selalu tampil kosong. Sekarang keduanya dibaca.
+        res.json({
+          prefix: settings.prefix || "",
+          verbaSlug1: ai.verbaSlug1 ?? settings.verbaSlug1 ?? "",
+          verbaSlug2: ai.verbaSlug2 ?? settings.verbaSlug2 ?? "",
+          customPersona: ai.customPersona ?? settings.customPersona ?? "",
+          serverKnowledge: ai.serverKnowledge ?? settings.serverKnowledge ?? "",
+          automod: toBool(settings.automod),
+          twentyFourSeven: toBool(settings.twentyFourSeven),
+        });
+      } catch (e) {
+        logger.error("[API SETTINGS LOAD] Error:", e);
+        res
+          .status(500)
+          .json({ error: "Naura gagal memuat pengaturan server." });
+      }
+    },
+  );
 
   router.post("/api/settings", requireLiveGuildManager, async (req, res) => {
     try {
@@ -628,12 +637,19 @@ module.exports = (client) => {
     try {
       const body = req.body || {};
       if (body.channelId) {
-        if (typeof body.channelId !== "string" || !/^\d{17,20}$/.test(body.channelId)) {
+        if (
+          typeof body.channelId !== "string" ||
+          !/^\d{17,20}$/.test(body.channelId)
+        ) {
           return res.status(400).json({ error: "ID Channel tidak valid." });
         }
-        const channel = await client.channels?.fetch(body.channelId, { allowUnknownGuild: true, force: true }).catch(() => null);
+        const channel = await client.channels
+          ?.fetch(body.channelId, { allowUnknownGuild: true, force: true })
+          .catch(() => null);
         if (channel?.guildId !== req.guildId || !channel.isTextBased()) {
-          return res.status(400).json({ error: "Pilih channel teks di server yang sedang dikelola." });
+          return res.status(400).json({
+            error: "Pilih channel teks di server yang sedang dikelola.",
+          });
         }
       }
 
@@ -647,7 +663,8 @@ module.exports = (client) => {
 
         welcome.enabled = toBool(body.enabled);
         welcome.channelId = body.channelId || null;
-        if (body.backgroundUrl !== undefined) welcome.background = body.backgroundUrl || null;
+        if (body.backgroundUrl !== undefined)
+          welcome.background = body.backgroundUrl || null;
         welcome.message = body.message || null;
         welcome.titleText = body.titleText || WELCOME_DEFAULTS.titleText;
         welcome.glowColor = body.glowColor || WELCOME_DEFAULTS.glowColor;
@@ -681,56 +698,62 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   // Jembatan chat Minecraft
   // ------------------------------------------------------------------
-  router.post("/api/minecraft/chat", requireLiveGuildManager, async (req, res) => {
-    try {
-      const { username, message } = req.body || {};
-      if (!username || !message) {
-        return res
-          .status(400)
-          .json({ error: "Username dan pesan wajib diisi." });
+  router.post(
+    "/api/minecraft/chat",
+    requireLiveGuildManager,
+    async (req, res) => {
+      try {
+        const { username, message } = req.body || {};
+        if (!username || !message) {
+          return res
+            .status(400)
+            .json({ error: "Username dan pesan wajib diisi." });
+        }
+
+        const settings = await guildSettingsService.getGuildSetting(
+          req.guildId,
+        );
+        const mc = settings?.settings?.minecraft;
+        if (!mc)
+          return res.status(404).json({
+            error: "Pengaturan Minecraft belum ada untuk server ini.",
+          });
+        if (!mc.bridgeEnabled || !mc.bridgeChannelId) {
+          return res.status(400).json({
+            error: "Bridge belum diaktifkan atau kanalnya belum diatur.",
+          });
+        }
+
+        const channel = await client.channels
+          .fetch(mc.bridgeChannelId)
+          .catch(() => null);
+        if (channel?.guildId === req.guildId && channel.isTextBased()) {
+          const safeName = encodeURIComponent(String(username).slice(0, 32));
+          const embed = new EmbedBuilder()
+            .setColor(ui.getColor("success") || "#00FF00")
+            .setAuthor({
+              name: String(username).slice(0, 80),
+              iconURL: `https://crafatar.com/avatars/${safeName}?overlay=true`,
+            })
+            .setDescription(String(message).slice(0, 2000))
+            .setFooter({
+              text: `Naura Minecraft Bridge v${BOT_VERSION}`,
+              iconURL: client.user.displayAvatarURL(),
+            })
+            .setTimestamp();
+
+          await channel.send({ embeds: [embed] });
+        }
+
+        res.json({ success: true });
+      } catch (error) {
+        logger.error("[API MINECRAFT BRIDGE] Error:", error);
+        res
+          .status(500)
+          .json({ error: "Naura gagal meneruskan pesan ke Discord." });
       }
-
-      const settings = await guildSettingsService.getGuildSetting(req.guildId);
-      const mc = settings?.settings?.minecraft;
-      if (!mc)
-        return res
-          .status(404)
-          .json({ error: "Pengaturan Minecraft belum ada untuk server ini." });
-      if (!mc.bridgeEnabled || !mc.bridgeChannelId) {
-        return res.status(400).json({
-          error: "Bridge belum diaktifkan atau kanalnya belum diatur.",
-        });
-      }
-
-      const channel = await client.channels
-        .fetch(mc.bridgeChannelId)
-        .catch(() => null);
-      if (channel?.guildId === req.guildId && channel.isTextBased()) {
-        const safeName = encodeURIComponent(String(username).slice(0, 32));
-        const embed = new EmbedBuilder()
-          .setColor(ui.getColor("success") || "#00FF00")
-          .setAuthor({
-            name: String(username).slice(0, 80),
-            iconURL: `https://crafatar.com/avatars/${safeName}?overlay=true`,
-          })
-          .setDescription(String(message).slice(0, 2000))
-          .setFooter({
-            text: `Naura Minecraft Bridge v${BOT_VERSION}`,
-            iconURL: client.user.displayAvatarURL(),
-          })
-          .setTimestamp();
-
-        await channel.send({ embeds: [embed] });
-      }
-
-      res.json({ success: true });
-    } catch (error) {
-      logger.error("[API MINECRAFT BRIDGE] Error:", error);
-      res
-        .status(500)
-        .json({ error: "Naura gagal meneruskan pesan ke Discord." });
-    }
-  });
+    },
+  );
 
   return router;
 };

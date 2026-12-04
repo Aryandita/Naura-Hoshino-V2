@@ -23,7 +23,10 @@ test("Canvas Modules - renderBattle and renderNowPlayingCard aliases exist", () 
   assert.equal(typeof battleCanvas.renderBattle, "function");
   assert.equal(battleCanvas.renderBattle, battleCanvas.drawBattle);
   assert.equal(typeof nowplayingCanvas.renderNowPlayingCard, "function");
-  assert.equal(nowplayingCanvas.renderNowPlayingCard, nowplayingCanvas.drawNowPlayingCard);
+  assert.equal(
+    nowplayingCanvas.renderNowPlayingCard,
+    nowplayingCanvas.drawNowPlayingCard,
+  );
 });
 
 test("CanvasWorkerPool - getStats() returns comprehensive worker statistics", () => {

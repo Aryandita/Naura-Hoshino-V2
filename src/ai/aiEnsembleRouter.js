@@ -46,7 +46,11 @@ const env = require("../config/env");
 const { logger } = require("../managers/logger");
 const { normalizeAiResponse } = require("../adapters/aiBoundaryAdapter");
 const geminiClient = require("./geminiClient");
-const { SystemError, ExternalAPIError, DomainError } = require("../errors/DomainError");
+const {
+  SystemError,
+  ExternalAPIError,
+  DomainError,
+} = require("../errors/DomainError");
 const languageManager = require("../managers/languageManager");
 
 /**
@@ -112,31 +116,40 @@ const PERSONAS = Object.freeze({
     key: "default",
     name: "Naura Standar",
     description: "Karakter asli Naura Hoshino yang ramah, enerjik, dan ceria.",
-    promptModifier: "Gunakan persona standar Naura Hoshino: gadis anime ceria, ramah, dan selalu siap membantu.",
+    promptModifier:
+      "Gunakan persona standar Naura Hoshino: gadis anime ceria, ramah, dan selalu siap membantu.",
   },
   tsundere: {
     key: "tsundere",
     name: "Tsundere Naura",
-    description: "Pura-pura jutek dan ketus, padahal sangat perhatian dan peduli.",
-    promptModifier: "Gaya bicara Tsundere: pura-pura kesal, ketus, suka bilang 'B-Bukan karena aku peduli padamu ya!' atau 'Hmph!', tapi di balik itu sebenarnya sangat perhatian.",
+    description:
+      "Pura-pura jutek dan ketus, padahal sangat perhatian dan peduli.",
+    promptModifier:
+      "Gaya bicara Tsundere: pura-pura kesal, ketus, suka bilang 'B-Bukan karena aku peduli padamu ya!' atau 'Hmph!', tapi di balik itu sebenarnya sangat perhatian.",
   },
   kuudere: {
     key: "kuudere",
     name: "Kuudere Naura",
-    description: "Tenang, dingin, logis, minim ekspresi namun setia mendampingi.",
-    promptModifier: "Gaya bicara Kuudere: tenang, datar, minim kata-kata berbunga, efisien, logis, namun menunjukkan kepedulian yang halus dan setia.",
+    description:
+      "Tenang, dingin, logis, minim ekspresi namun setia mendampingi.",
+    promptModifier:
+      "Gaya bicara Kuudere: tenang, datar, minim kata-kata berbunga, efisien, logis, namun menunjukkan kepedulian yang halus dan setia.",
   },
   gamer: {
     key: "gamer",
     name: "Gamer Naura",
-    description: "Penuh semangat gaming, istilah GG, grinding, meta, dan kompetitif.",
-    promptModifier: "Gaya bicara Pro Gamer: penuh semangat kompetitif, gunakan istilah gaming (GG, clutch, noob, meta, grinding, nerf/buff, carry) secara alami.",
+    description:
+      "Penuh semangat gaming, istilah GG, grinding, meta, dan kompetitif.",
+    promptModifier:
+      "Gaya bicara Pro Gamer: penuh semangat kompetitif, gunakan istilah gaming (GG, clutch, noob, meta, grinding, nerf/buff, carry) secara alami.",
   },
   butler: {
     key: "butler",
     name: "Royal Butler Naura",
-    description: "Sopan, formal, elegan, dan melayani dengan dedikasi tinggi ala pelayan istana.",
-    promptModifier: "Gaya bicara Pelayan Kerajaan (Butler): sopan, sangat formal, panggil lawan bicara dengan 'Tuan' atau 'Nyonya', tulus dan mengutamakan kenyamanan pengguna.",
+    description:
+      "Sopan, formal, elegan, dan melayani dengan dedikasi tinggi ala pelayan istana.",
+    promptModifier:
+      "Gaya bicara Pelayan Kerajaan (Butler): sopan, sangat formal, panggil lawan bicara dengan 'Tuan' atau 'Nyonya', tulus dan mengutamakan kenyamanan pengguna.",
   },
 });
 
@@ -328,7 +341,10 @@ class AiEnsembleRouter {
       if (!options.prompt && typeof payload.message === "string") {
         options.prompt = payload.message;
       }
-    } else if (typeof taskTypeOrOptions === "object" && taskTypeOrOptions !== null) {
+    } else if (
+      typeof taskTypeOrOptions === "object" &&
+      taskTypeOrOptions !== null
+    ) {
       options = { ...taskTypeOrOptions };
       if (!options.prompt && typeof options.message === "string") {
         options.prompt = options.message;
@@ -373,14 +389,24 @@ class AiEnsembleRouter {
         : [{ text: String(prompt || "") }];
 
     const safePrompt =
-      prompt || safeParts.map((p) => p.text || "").join(" ").trim();
+      prompt ||
+      safeParts
+        .map((p) => p.text || "")
+        .join(" ")
+        .trim();
 
     // Resolusi status VIP/Premium untuk jalur routing
     let isVip = false;
     if (userTier && typeof userTier === "string") {
-      isVip = ["tier1", "tier2", "tier3", "friends", "vip", "owner", "premium"].includes(
-        userTier.toLowerCase(),
-      );
+      isVip = [
+        "tier1",
+        "tier2",
+        "tier3",
+        "friends",
+        "vip",
+        "owner",
+        "premium",
+      ].includes(userTier.toLowerCase());
     } else if (typeof isPremium === "boolean") {
       isVip = isPremium;
     } else if (userId) {
@@ -405,10 +431,8 @@ class AiEnsembleRouter {
 
     // Dapatkan daftar kandidat provider sesuai prioritas tier dan taskType
     const candidateMap = isVip ? this.routingMap : this.freeRoutingMap;
-    const candidates =
-      candidateMap[taskType] ||
-      candidateMap[TASK_TYPES.GENERAL_CHAT] ||
-      ["openrouter", "ollama"];
+    const candidates = candidateMap[taskType] ||
+      candidateMap[TASK_TYPES.GENERAL_CHAT] || ["openrouter", "ollama"];
 
     let lastError = null;
 
@@ -459,7 +483,11 @@ class AiEnsembleRouter {
           });
         }
 
-        if (result && typeof result.text === "string" && result.text.length > 0) {
+        if (
+          result &&
+          typeof result.text === "string" &&
+          result.text.length > 0
+        ) {
           const latencyMs = Date.now() - startTime;
           if (breaker) breaker.recordSuccess(latencyMs);
 
@@ -528,7 +556,9 @@ class AiEnsembleRouter {
   async _callGemini({ parts, history, systemInstruction, config, message }) {
     const finalParts = [...parts];
     if (systemInstruction) {
-      finalParts.unshift({ text: `[System Instruction]\n${systemInstruction}\n\n` });
+      finalParts.unshift({
+        text: `[System Instruction]\n${systemInstruction}\n\n`,
+      });
     }
 
     const selectedModel = env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -551,8 +581,15 @@ class AiEnsembleRouter {
    * Eksekusi panggilan ke Groq Cloud API
    * @private
    */
-  async _callGroq({ prompt, parts, history = [], systemInstruction, config = {} }) {
-    if (!env.GROQ_API_KEY) throw new SystemError("GROQ_API_KEY tidak dikonfigurasi.");
+  async _callGroq({
+    prompt,
+    parts,
+    history = [],
+    systemInstruction,
+    config = {},
+  }) {
+    if (!env.GROQ_API_KEY)
+      throw new SystemError("GROQ_API_KEY tidak dikonfigurasi.");
 
     const messages = [];
 
@@ -578,18 +615,18 @@ class AiEnsembleRouter {
     const executeRequest = async (targetModel) => {
       try {
         return await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${env.GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: targetModel,
-          messages,
-          temperature: config.temperature ?? 0.7,
-          max_tokens: config.maxOutputTokens ?? 1024,
-        }),
-      });
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${env.GROQ_API_KEY}`,
+          },
+          body: JSON.stringify({
+            model: targetModel,
+            messages,
+            temperature: config.temperature ?? 0.7,
+            max_tokens: config.maxOutputTokens ?? 1024,
+          }),
+        });
       } catch (err) {
         throw new ExternalAPIError(
           `Gagal menghubungi Groq API untuk model ${targetModel}: ${err.message}`,
@@ -628,7 +665,9 @@ class AiEnsembleRouter {
         );
         continue;
       }
-      throw new ExternalAPIError(`Groq HTTP ${res.status}: ${lastGroqErr.slice(0, 200)}`);
+      throw new ExternalAPIError(
+        `Groq HTTP ${res.status}: ${lastGroqErr.slice(0, 200)}`,
+      );
     }
 
     if (!rawJson) {
@@ -651,8 +690,15 @@ class AiEnsembleRouter {
    * Eksekusi panggilan ke OpenRouter API dengan cascade model otomatis
    * @private
    */
-  async _callOpenRouter({ prompt, parts, history = [], systemInstruction, config = {} }) {
-    if (!env.OPENROUTER_API_KEY) throw new SystemError("OPENROUTER_API_KEY tidak dikonfigurasi.");
+  async _callOpenRouter({
+    prompt,
+    parts,
+    history = [],
+    systemInstruction,
+    config = {},
+  }) {
+    if (!env.OPENROUTER_API_KEY)
+      throw new SystemError("OPENROUTER_API_KEY tidak dikonfigurasi.");
 
     const messages = [];
 
@@ -672,7 +718,9 @@ class AiEnsembleRouter {
     }
 
     const currentContent =
-      prompt || (Array.isArray(parts) ? parts.map((p) => p.text || "").join(" ") : "") || "";
+      prompt ||
+      (Array.isArray(parts) ? parts.map((p) => p.text || "").join(" ") : "") ||
+      "";
     messages.push({ role: "user", content: currentContent });
 
     const primaryModel = env.OPENROUTER_MODEL || "openrouter/free";
@@ -692,7 +740,8 @@ class AiEnsembleRouter {
       const timeoutId = setTimeout(() => controller.abort(), 12000);
 
       try {
-        const baseUrl = env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1";
+        const baseUrl =
+          env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1";
         const res = await fetch(`${baseUrl}/chat/completions`, {
           method: "POST",
           headers: {
@@ -725,7 +774,11 @@ class AiEnsembleRouter {
         const normalized = normalizeAiResponse("openrouter", rawJson);
 
         let finalText = normalized.content ? normalized.content.trim() : "";
-        if (!finalText && normalized.reasoning && normalized.reasoning.trim().length > 0) {
+        if (
+          !finalText &&
+          normalized.reasoning &&
+          normalized.reasoning.trim().length > 0
+        ) {
           finalText = normalized.reasoning.trim();
         }
 
@@ -892,7 +945,12 @@ class AiEnsembleRouter {
     const uid = String(userId);
     const isOwner = Array.isArray(env.OWNER_IDS) && env.OWNER_IDS.includes(uid);
     if (isOwner) {
-      return { allowed: true, remaining: Infinity, isUnlimited: true, tier: "owner" };
+      return {
+        allowed: true,
+        remaining: Infinity,
+        isUnlimited: true,
+        tier: "owner",
+      };
     }
 
     let profile = null;
@@ -1021,4 +1079,3 @@ ensembleRouter.AiEnsembleRouter = AiEnsembleRouter;
 ensembleRouter.CircuitBreaker = CircuitBreaker;
 
 module.exports = ensembleRouter;
-

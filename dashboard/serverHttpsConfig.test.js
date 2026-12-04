@@ -294,7 +294,10 @@ test("Dashboard HTTPS OAuth login and logout preserve Secure, HttpOnly, and Same
   });
   t.after(restore);
 
-  assert.equal(env.CALLBACK_URL, "https://naura.example.com/auth/discord/callback");
+  assert.equal(
+    env.CALLBACK_URL,
+    "https://naura.example.com/auth/discord/callback",
+  );
 
   const baseEcoListeners = eventBus.listenerCount("economy:transaction");
   const baseSysListeners = eventBus.listenerCount("system:log");
@@ -314,10 +317,14 @@ test("Dashboard HTTPS OAuth login and logout preserve Secure, HttpOnly, and Same
     await waitForListening(webhookServer);
     const port = webServer.address().port;
 
-    const loginRes = await requestHttp(port, "/auth/discord?returnTo=/profile", {
-      Host: "naura.example.com",
-      "X-Forwarded-Proto": "https",
-    });
+    const loginRes = await requestHttp(
+      port,
+      "/auth/discord?returnTo=/profile",
+      {
+        Host: "naura.example.com",
+        "X-Forwarded-Proto": "https",
+      },
+    );
     assert.equal(loginRes.status, 302);
     assert.ok(
       String(loginRes.headers.location || "").startsWith(
@@ -333,7 +340,10 @@ test("Dashboard HTTPS OAuth login and logout preserve Secure, HttpOnly, and Same
     const loginCookies = []
       .concat(loginRes.headers["set-cookie"] || [])
       .join("; ");
-    assert.ok(loginCookies.includes("naura.sid="), "Session cookie naura.sid harus dikirim");
+    assert.ok(
+      loginCookies.includes("naura.sid="),
+      "Session cookie naura.sid harus dikirim",
+    );
     assert.match(loginCookies, /HttpOnly/i);
     assert.match(loginCookies, /SameSite=Lax/i);
     assert.match(loginCookies, /;\s*Secure(?:;|$)/i);
@@ -348,7 +358,10 @@ test("Dashboard HTTPS OAuth login and logout preserve Secure, HttpOnly, and Same
     const logoutCookies = []
       .concat(logoutRes.headers["set-cookie"] || [])
       .join("; ");
-    assert.ok(logoutCookies.includes("naura.sid="), "Logout harus menghapus cookie naura.sid");
+    assert.ok(
+      logoutCookies.includes("naura.sid="),
+      "Logout harus menghapus cookie naura.sid",
+    );
     assert.match(logoutCookies, /HttpOnly/i);
     assert.match(logoutCookies, /SameSite=Lax/i);
     assert.match(logoutCookies, /;\s*Secure(?:;|$)/i);
@@ -358,9 +371,6 @@ test("Dashboard HTTPS OAuth login and logout preserve Secure, HttpOnly, and Same
 
   assert.equal(webServer.listening, false);
   assert.equal(webhookServer.listening, false);
-  assert.equal(
-    eventBus.listenerCount("economy:transaction"),
-    baseEcoListeners,
-  );
+  assert.equal(eventBus.listenerCount("economy:transaction"), baseEcoListeners);
   assert.equal(eventBus.listenerCount("system:log"), baseSysListeners);
 });

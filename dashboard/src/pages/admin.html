@@ -3,9 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Panel administrasi God Mode untuk konfigurasi server dan kendali arsitektur." />
+    <meta
+      name="description"
+      content="Panel administrasi God Mode untuk konfigurasi server dan kendali arsitektur."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Panel administrasi God Mode untuk konfigurasi server dan kendali arsitektur." />
+    <meta
+      property="og:description"
+      content="Panel administrasi God Mode untuk konfigurasi server dan kendali arsitektur."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <title>Admin God Mode Panel | Naura OS</title>
@@ -86,92 +92,266 @@
     <main class="admin-container" data-user-data-page="true">
       <section class="admin-header">
         <div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:28px;">⚡</span>
-            <h1 style="margin:0; font-size:24px; font-family:var(--font-heading); color:#EF4444;">Admin God Mode & Architecture Center</h1>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="font-size: 28px">⚡</span>
+            <h1
+              style="
+                margin: 0;
+                font-size: 24px;
+                font-family: var(--font-heading);
+                color: #ef4444;
+              "
+            >
+              Admin God Mode & Architecture Center
+            </h1>
           </div>
-          <p style="margin:4px 0 0; color:var(--text-secondary); font-size:14px;">
-            Pengawasan telemetri performa, write-behind cache, contention locks, dan audit inspeksi sistem.
+          <p
+            style="
+              margin: 4px 0 0;
+              color: var(--text-secondary);
+              font-size: 14px;
+            "
+          >
+            Pengawasan telemetri performa, write-behind cache, contention locks,
+            dan audit inspeksi sistem.
           </p>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button type="button" class="btn btn-secondary" id="btn-refresh-telemetry"><i class="fa-solid fa-arrows-rotate"></i> Refresh Telemetri</button>
+        <div style="display: flex; gap: 10px">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            id="btn-refresh-telemetry"
+          >
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh Telemetri
+          </button>
         </div>
       </section>
 
       <!-- System Health & Monitoring Grid -->
-      <section class="admin-grid" data-auth-required="true" data-auth-title="Admin God Mode Panel" data-auth-message="Akses pusat kendali arsitektur dan telemetri ini dibatasi khusus pengembang dan administrator. Silakan masuk terlebih dahulu.">
+      <section
+        class="admin-grid"
+        data-auth-required="true"
+        data-auth-title="Admin God Mode Panel"
+        data-auth-message="Akses pusat kendali arsitektur dan telemetri ini dibatasi khusus pengembang dan administrator. Silakan masuk terlebih dahulu."
+      >
         <!-- Feature #32: Write-Behind Cache Metrics -->
         <div class="admin-card">
-          <h3 style="margin-top:0; font-size:16px; color:#38BDF8;"><i class="fa-solid fa-memory"></i> Write-Behind Cache Metrics (#32)</h3>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;">
+          <h3 style="margin-top: 0; font-size: 16px; color: #38bdf8">
+            <i class="fa-solid fa-memory"></i> Write-Behind Cache Metrics (#32)
+          </h3>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 12px;
+              margin-top: 14px;
+            "
+          >
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">ANTREAN TERTUNDA</div>
-              <div id="cache-pending" class="metric-badge" style="color:#38BDF8;">0 item</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                ANTREAN TERTUNDA
+              </div>
+              <div
+                id="cache-pending"
+                class="metric-badge"
+                style="color: #38bdf8"
+              >
+                0 item
+              </div>
             </div>
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">LATENSI FLUSH TERAKHIR</div>
-              <div id="cache-latency" class="metric-badge" style="color:#10B981;">0 ms</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                LATENSI FLUSH TERAKHIR
+              </div>
+              <div
+                id="cache-latency"
+                class="metric-badge"
+                style="color: #10b981"
+              >
+                0 ms
+              </div>
             </div>
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">TOTAL FLUSH</div>
-              <div id="cache-flushed-count" class="metric-badge" style="color:var(--text-primary);">0 kali</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                TOTAL FLUSH
+              </div>
+              <div
+                id="cache-flushed-count"
+                class="metric-badge"
+                style="color: var(--text-primary)"
+              >
+                0 kali
+              </div>
             </div>
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">FLUSH ERRORS</div>
-              <div id="cache-errors" class="metric-badge" style="color:#EF4444;">0</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                FLUSH ERRORS
+              </div>
+              <div
+                id="cache-errors"
+                class="metric-badge"
+                style="color: #ef4444"
+              >
+                0
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Feature #33: Hourly Command Traffic -->
         <div class="admin-card">
-          <h3 style="margin-top:0; font-size:16px; color:#F59E0B;"><i class="fa-solid fa-chart-line"></i> Command Traffic & Spike Monitor (#33)</h3>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;">
+          <h3 style="margin-top: 0; font-size: 16px; color: #f59e0b">
+            <i class="fa-solid fa-chart-line"></i> Command Traffic & Spike
+            Monitor (#33)
+          </h3>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 12px;
+              margin-top: 14px;
+            "
+          >
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">TOTAL COMMAND (24H)</div>
-              <div id="traffic-total" class="metric-badge" style="color:#F59E0B;">--</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                TOTAL COMMAND (24H)
+              </div>
+              <div
+                id="traffic-total"
+                class="metric-badge"
+                style="color: #f59e0b"
+              >
+                --
+              </div>
             </div>
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">RATE LIMIT SPIKES (24H)</div>
-              <div id="traffic-spikes" class="metric-badge" style="color:#EF4444;">--</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                RATE LIMIT SPIKES (24H)
+              </div>
+              <div
+                id="traffic-spikes"
+                class="metric-badge"
+                style="color: #ef4444"
+              >
+                --
+              </div>
             </div>
-            <div style="grid-column:1 / -1;">
-              <div style="font-size:12px; color:var(--text-muted);">JAM BEBAN TERTINGGI (PEAK)</div>
-              <div id="traffic-peak" style="font-family:var(--font-mono); font-size:14px; color:var(--text-primary); margin-top:4px;">--</div>
+            <div style="grid-column: 1 / -1">
+              <div style="font-size: 12px; color: var(--text-muted)">
+                JAM BEBAN TERTINGGI (PEAK)
+              </div>
+              <div
+                id="traffic-peak"
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 14px;
+                  color: var(--text-primary);
+                  margin-top: 4px;
+                "
+              >
+                --
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Feature #35: Distributed Mutex Locks -->
         <div class="admin-card">
-          <h3 style="margin-top:0; font-size:16px; color:#A78BFA;"><i class="fa-solid fa-lock"></i> Mutex Lock Contention (#35)</h3>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;">
+          <h3 style="margin-top: 0; font-size: 16px; color: #a78bfa">
+            <i class="fa-solid fa-lock"></i> Mutex Lock Contention (#35)
+          </h3>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 12px;
+              margin-top: 14px;
+            "
+          >
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">KUNCI AKTIF SAAT INI</div>
-              <div id="locks-active" class="metric-badge" style="color:#A78BFA;">0</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                KUNCI AKTIF SAAT INI
+              </div>
+              <div
+                id="locks-active"
+                class="metric-badge"
+                style="color: #a78bfa"
+              >
+                0
+              </div>
             </div>
             <div>
-              <div style="font-size:12px; color:var(--text-muted);">CONTENTION RESOLVED</div>
-              <div id="locks-resolved" class="metric-badge" style="color:#10B981;">0</div>
+              <div style="font-size: 12px; color: var(--text-muted)">
+                CONTENTION RESOLVED
+              </div>
+              <div
+                id="locks-resolved"
+                class="metric-badge"
+                style="color: #10b981"
+              >
+                0
+              </div>
             </div>
-            <div style="grid-column:1 / -1;">
-              <div style="font-size:12px; color:var(--text-muted);">STATUS DEADLOCK ENGINE</div>
-              <div style="font-family:var(--font-mono); font-size:14px; color:#10B981; margin-top:4px;">● MultiLock Lexicographical Sort Active</div>
+            <div style="grid-column: 1 / -1">
+              <div style="font-size: 12px; color: var(--text-muted)">
+                STATUS DEADLOCK ENGINE
+              </div>
+              <div
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 14px;
+                  color: #10b981;
+                  margin-top: 4px;
+                "
+              >
+                ● MultiLock Lexicographical Sort Active
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Quick Maintenance Actions -->
-      <section class="admin-card" style="margin-bottom:28px;">
-        <h3 style="margin-top:0; font-size:18px; font-family:var(--font-heading);"><i class="fa-solid fa-screwdriver-wrench"></i> Tindakan Darurat & Pemeliharaan</h3>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:12px; margin-top:16px;">
-          <button type="button" class="quick-action-btn" id="btn-backup"><i class="fa-solid fa-cloud-arrow-up"></i> Jalankan Auto-Backup DB (#30)</button>
-          <button type="button" class="quick-action-btn" id="btn-flush"><i class="fa-solid fa-bolt"></i> Paksa Flush Cache (#32)</button>
-          <button type="button" class="quick-action-btn" id="btn-heal"><i class="fa-solid fa-heart-pulse"></i> Pulihkan Vitals Pemain (Heal)</button>
-          <button type="button" class="quick-action-btn" id="btn-grant-premium"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Suntik VIP Premium Member</button>
-          <button type="button" class="quick-action-btn" id="btn-topology"><i class="fa-solid fa-network-wired"></i> Buka Topology Inspector</button>
+      <section class="admin-card" style="margin-bottom: 28px">
+        <h3
+          style="
+            margin-top: 0;
+            font-size: 18px;
+            font-family: var(--font-heading);
+          "
+        >
+          <i class="fa-solid fa-screwdriver-wrench"></i> Tindakan Darurat &
+          Pemeliharaan
+        </h3>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(
+              auto-fit,
+              minmax(min(100%, 240px), 1fr)
+            );
+            gap: 12px;
+            margin-top: 16px;
+          "
+        >
+          <button type="button" class="quick-action-btn" id="btn-backup">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Jalankan Auto-Backup DB
+            (#30)
+          </button>
+          <button type="button" class="quick-action-btn" id="btn-flush">
+            <i class="fa-solid fa-bolt"></i> Paksa Flush Cache (#32)
+          </button>
+          <button type="button" class="quick-action-btn" id="btn-heal">
+            <i class="fa-solid fa-heart-pulse"></i> Pulihkan Vitals Pemain
+            (Heal)
+          </button>
+          <button type="button" class="quick-action-btn" id="btn-grant-premium">
+            <i class="fa-solid fa-crown" style="color: #fbbf24"></i> Suntik VIP
+            Premium Member
+          </button>
+          <button type="button" class="quick-action-btn" id="btn-topology">
+            <i class="fa-solid fa-network-wired"></i> Buka Topology Inspector
+          </button>
         </div>
       </section>
     </main>
@@ -180,147 +360,192 @@
       async function refreshAdminTelemetry() {
         try {
           // Fetch Cache Metrics
-          const cacheRes = await fetch('/api/metrics/cache');
+          const cacheRes = await fetch("/api/metrics/cache");
           if (cacheRes.ok) {
             const data = await cacheRes.json();
             if (data.cache) {
-              document.getElementById('cache-pending').innerText = data.cache.pendingWrites + ' item';
-              document.getElementById('cache-latency').innerText = data.cache.lastFlushDurationMs + ' ms';
-              document.getElementById('cache-flushed-count').innerText = data.cache.flushCount + ' kali';
-              document.getElementById('cache-errors').innerText = data.cache.flushErrors;
+              document.getElementById("cache-pending").innerText =
+                data.cache.pendingWrites + " item";
+              document.getElementById("cache-latency").innerText =
+                data.cache.lastFlushDurationMs + " ms";
+              document.getElementById("cache-flushed-count").innerText =
+                data.cache.flushCount + " kali";
+              document.getElementById("cache-errors").innerText =
+                data.cache.flushErrors;
             }
           }
 
           // Fetch Traffic Metrics
-          const trafficRes = await fetch('/api/metrics/traffic');
+          const trafficRes = await fetch("/api/metrics/traffic");
           if (trafficRes.ok) {
             const data = await trafficRes.json();
             if (data.traffic) {
-              document.getElementById('traffic-total').innerText = data.traffic.totalCommands24h;
-              document.getElementById('traffic-spikes').innerText = data.traffic.totalSpikes24h;
-              document.getElementById('traffic-peak').innerText = data.traffic.peakHour + ' (' + data.traffic.peakCommands + ' cmd)';
+              document.getElementById("traffic-total").innerText =
+                data.traffic.totalCommands24h;
+              document.getElementById("traffic-spikes").innerText =
+                data.traffic.totalSpikes24h;
+              document.getElementById("traffic-peak").innerText =
+                data.traffic.peakHour +
+                " (" +
+                data.traffic.peakCommands +
+                " cmd)";
             }
           }
 
           // Fetch Lock Metrics
-          const lockRes = await fetch('/api/metrics/locks');
+          const lockRes = await fetch("/api/metrics/locks");
           if (lockRes.ok) {
             const data = await lockRes.json();
             if (data.locks) {
-              document.getElementById('locks-active').innerText = data.locks.activeInMemoryLocks;
-              document.getElementById('locks-resolved').innerText = data.locks.contentionsResolved || 0;
+              document.getElementById("locks-active").innerText =
+                data.locks.activeInMemoryLocks;
+              document.getElementById("locks-resolved").innerText =
+                data.locks.contentionsResolved || 0;
             }
           }
         } catch (err) {
-          console.warn('Gagal memuat telemetri admin:', err);
+          console.warn("Gagal memuat telemetri admin:", err);
         }
       }
 
       async function triggerFlushCache() {
-        const btn = document.getElementById('btn-flush');
+        const btn = document.getElementById("btn-flush");
         if (btn) btn.disabled = true;
         try {
-          const res = await fetch('/api/admin/flush-cache', { method: 'POST' });
+          const res = await fetch("/api/admin/flush-cache", { method: "POST" });
           const data = await res.json();
           if (res.ok && data.success) {
-            alert(data.message || 'Write-behind cache berhasil di-flush ke database!');
+            alert(
+              data.message ||
+                "Write-behind cache berhasil di-flush ke database!",
+            );
             await refreshAdminTelemetry();
           } else {
-            alert('Gagal flush cache: ' + (data.error || 'Server error'));
+            alert("Gagal flush cache: " + (data.error || "Server error"));
           }
         } catch (err) {
-          alert('Koneksi gagal saat flush cache: ' + err.message);
+          alert("Koneksi gagal saat flush cache: " + err.message);
         } finally {
           if (btn) btn.disabled = false;
         }
       }
 
       async function triggerManualBackup() {
-        const btn = document.getElementById('btn-backup');
+        const btn = document.getElementById("btn-backup");
         if (btn) btn.disabled = true;
         try {
-          const res = await fetch('/api/admin/backup', { method: 'POST' });
+          const res = await fetch("/api/admin/backup", { method: "POST" });
           const data = await res.json();
           if (res.ok && data.success) {
-            alert(data.message || 'Auto-backup database berhasil dipicu!');
+            alert(data.message || "Auto-backup database berhasil dipicu!");
           } else {
-            alert('Gagal auto-backup: ' + (data.error || 'Server error'));
+            alert("Gagal auto-backup: " + (data.error || "Server error"));
           }
         } catch (err) {
-          alert('Koneksi gagal saat auto-backup: ' + err.message);
+          alert("Koneksi gagal saat auto-backup: " + err.message);
         } finally {
           if (btn) btn.disabled = false;
         }
       }
 
       async function triggerHealPlayer() {
-        const targetId = prompt('Masukkan Discord User ID yang ingin dipulihkan status vitalnya:');
+        const targetId = prompt(
+          "Masukkan Discord User ID yang ingin dipulihkan status vitalnya:",
+        );
         if (!targetId || !targetId.trim()) return;
 
-        const statChoice = prompt('Pilih jenis pemulihan: all, stamina, hp, hunger, thirst, sick (Kosongkan untuk all):', 'all');
-        const selectedType = (statChoice || 'all').trim().toLowerCase();
+        const statChoice = prompt(
+          "Pilih jenis pemulihan: all, stamina, hp, hunger, thirst, sick (Kosongkan untuk all):",
+          "all",
+        );
+        const selectedType = (statChoice || "all").trim().toLowerCase();
 
-        const btn = document.getElementById('btn-heal');
+        const btn = document.getElementById("btn-heal");
         if (btn) btn.disabled = true;
         try {
-          const res = await fetch('/api/owner/heal_user', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ targetId: targetId.trim(), type: selectedType }),
+          const res = await fetch("/api/owner/heal_user", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              targetId: targetId.trim(),
+              type: selectedType,
+            }),
           });
           const data = await res.json();
           if (res.ok && data.success) {
-            alert(data.message || 'Status vital pemain berhasil dipulihkan!');
+            alert(data.message || "Status vital pemain berhasil dipulihkan!");
           } else {
-            alert('Gagal memulihkan pemain: ' + (data.error || 'Server error'));
+            alert("Gagal memulihkan pemain: " + (data.error || "Server error"));
           }
         } catch (err) {
-          alert('Koneksi gagal saat memulihkan pemain: ' + err.message);
+          alert("Koneksi gagal saat memulihkan pemain: " + err.message);
         } finally {
           if (btn) btn.disabled = false;
         }
       }
 
       async function triggerGrantPremium() {
-        const targetId = prompt('Masukkan Discord User ID yang hendak diberi status VIP Premium:');
+        const targetId = prompt(
+          "Masukkan Discord User ID yang hendak diberi status VIP Premium:",
+        );
         if (!targetId || !targetId.trim()) return;
 
-        const daysInput = prompt('Masukkan durasi masa aktif (dalam hari):', '30');
+        const daysInput = prompt(
+          "Masukkan durasi masa aktif (dalam hari):",
+          "30",
+        );
         const daysNum = Math.max(1, parseInt(daysInput, 10) || 30);
 
-        const btn = document.getElementById('btn-grant-premium');
+        const btn = document.getElementById("btn-grant-premium");
         if (btn) btn.disabled = true;
         try {
-          const res = await fetch('/api/owner/premium/grant', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const res = await fetch("/api/owner/premium/grant", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ userId: targetId.trim(), days: daysNum }),
           });
           const data = await res.json();
           if (res.ok && data.success) {
-            alert(data.message || `Berhasil menanamkan status VIP Premium (${daysNum} hari)!`);
+            alert(
+              data.message ||
+                `Berhasil menanamkan status VIP Premium (${daysNum} hari)!`,
+            );
           } else {
-            alert('Gagal memberikan status VIP: ' + (data.error || 'Server error'));
+            alert(
+              "Gagal memberikan status VIP: " + (data.error || "Server error"),
+            );
           }
         } catch (err) {
-          alert('Koneksi gagal saat menanamkan status VIP: ' + err.message);
+          alert("Koneksi gagal saat menanamkan status VIP: " + err.message);
         } finally {
           if (btn) btn.disabled = false;
         }
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('btn-refresh-telemetry')?.addEventListener('click', refreshAdminTelemetry);
-        document.getElementById('btn-backup')?.addEventListener('click', triggerManualBackup);
-        document.getElementById('btn-flush')?.addEventListener('click', triggerFlushCache);
-        document.getElementById('btn-heal')?.addEventListener('click', triggerHealPlayer);
-        document.getElementById('btn-grant-premium')?.addEventListener('click', triggerGrantPremium);
-        document.getElementById('btn-topology')?.addEventListener('click', () => {
-          window.location.href = '/topology';
-        });
+      window.addEventListener("DOMContentLoaded", () => {
+        document
+          .getElementById("btn-refresh-telemetry")
+          ?.addEventListener("click", refreshAdminTelemetry);
+        document
+          .getElementById("btn-backup")
+          ?.addEventListener("click", triggerManualBackup);
+        document
+          .getElementById("btn-flush")
+          ?.addEventListener("click", triggerFlushCache);
+        document
+          .getElementById("btn-heal")
+          ?.addEventListener("click", triggerHealPlayer);
+        document
+          .getElementById("btn-grant-premium")
+          ?.addEventListener("click", triggerGrantPremium);
+        document
+          .getElementById("btn-topology")
+          ?.addEventListener("click", () => {
+            window.location.href = "/topology";
+          });
         refreshAdminTelemetry();
       });
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

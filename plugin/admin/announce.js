@@ -183,7 +183,8 @@ module.exports = {
     const kategori = interaction.options.getString("kategori");
     const attachment = interaction.options.getAttachment("gambar");
     const mentionRole = interaction.options.getRole("mention_role");
-    const mentionEveryone = interaction.options.getBoolean("mention_everyone") || false;
+    const mentionEveryone =
+      interaction.options.getBoolean("mention_everyone") || false;
     const shouldPin = interaction.options.getBoolean("pin") || false;
 
     // Validate bot permissions in target channel
@@ -304,11 +305,31 @@ module.exports = {
 
         // Build success response
         const successFields = [
-          { name: "Saluran Tujuan", value: `<#${targetChannel.id}>`, inline: true },
-          { name: "Kategori", value: `${catConfig.emoji} ${catConfig.label}`, inline: true },
-          { name: "Penyebutan", value: mentions.length > 0 ? mentions.join(", ") : "Tidak Ada", inline: true },
-          { name: "Status Sematan", value: shouldPin ? "Ya (Disematkan)" : "Tidak", inline: true },
-          { name: "Lampiran Gambar", value: attachment ? "Tersedia" : "Tidak Ada", inline: true },
+          {
+            name: "Saluran Tujuan",
+            value: `<#${targetChannel.id}>`,
+            inline: true,
+          },
+          {
+            name: "Kategori",
+            value: `${catConfig.emoji} ${catConfig.label}`,
+            inline: true,
+          },
+          {
+            name: "Penyebutan",
+            value: mentions.length > 0 ? mentions.join(", ") : "Tidak Ada",
+            inline: true,
+          },
+          {
+            name: "Status Sematan",
+            value: shouldPin ? "Ya (Disematkan)" : "Tidak",
+            inline: true,
+          },
+          {
+            name: "Lampiran Gambar",
+            value: attachment ? "Tersedia" : "Tidak Ada",
+            inline: true,
+          },
         ];
 
         const successPayload = buildContainerV2({
@@ -327,7 +348,8 @@ module.exports = {
         await modalSubmit.reply({
           ...buildErrorContainerV2({
             title: "Pengiriman Gagal",
-            description: "Pesan tidak dapat dikirim ke saluran target. Pastikan bot memiliki izin yang cukup.",
+            description:
+              "Pesan tidak dapat dikirim ke saluran target. Pastikan bot memiliki izin yang cukup.",
             footerText: ui.getFooter("core"),
           }),
           flags: MessageFlags.Ephemeral,

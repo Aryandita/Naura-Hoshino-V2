@@ -33,8 +33,7 @@ module.exports = [
               accentColorHex: ui.getColor("primary"),
               authorName: "Naura Helpdesk Services",
               title: `${ui.getEmoji("mod_ticket")} Pusat Bantuan & Pelayanan`,
-              description:
-                `Selamat datang di Pusat Bantuan!\n\nJika kamu memiliki pertanyaan, ingin melaporkan sesuatu, atau membutuhkan bantuan dari Staff/Admin, silakan buat tiket baru dengan menekan tombol di bawah.\n\n${ui.getEmoji("mod_warn")} **Mohon jangan menyalahgunakan sistem tiket!**`,
+              description: `Selamat datang di Pusat Bantuan!\n\nJika kamu memiliki pertanyaan, ingin melaporkan sesuatu, atau membutuhkan bantuan dari Staff/Admin, silakan buat tiket baru dengan menekan tombol di bawah.\n\n${ui.getEmoji("mod_warn")} **Mohon jangan menyalahgunakan sistem tiket!**`,
               buttonsRow: new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                   .setCustomId("btn_ticket_open")

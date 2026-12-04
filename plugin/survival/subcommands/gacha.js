@@ -3,14 +3,13 @@
 /**
  * @module gacha
  * @description Subcommand /survival gacha - Gacha system dengan pity counter dan banner rotation.
- * 
+ *
  * Fitur Utama:
  * - Banner selection dengan rate display
  * - Pity counter tracking
  * - Pull animation delay
  * - Duplicate conversion ke currency
  */
-
 
 const {
   buildContainerV2,
@@ -24,9 +23,7 @@ const cacheManager = require("../../../src/managers/cacheManager");
 const {
   addItemsAtomic,
 } = require("../../../src/survival/engines/inventoryHelper");
-const {
-  getBannerPool,
-} = require("../../../src/survival/data/gachaBanners");
+const { getBannerPool } = require("../../../src/survival/data/gachaBanners");
 
 // ============================================================================
 // HANDLER

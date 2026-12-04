@@ -85,7 +85,10 @@ describe("Donation Webhooks Router & Security Suite", () => {
     it("mengekstrak Discord ID 17 digit dari teks dan objek", () => {
       const id17 = "12345678901234567";
       assert.strictEqual(extractDiscordId(id17), id17);
-      assert.strictEqual(extractDiscordId(`Tolong beri VIP ke ${id17} ya!`), id17);
+      assert.strictEqual(
+        extractDiscordId(`Tolong beri VIP ke ${id17} ya!`),
+        id17,
+      );
       assert.strictEqual(extractDiscordId({ message: `ID: ${id17}` }), id17);
       assert.strictEqual(extractDiscordId({ discord_id: id17 }), id17);
     });
@@ -94,7 +97,10 @@ describe("Donation Webhooks Router & Security Suite", () => {
       const id18 = "123456789012345678";
       assert.strictEqual(extractDiscordId(id18), id18);
       assert.strictEqual(extractDiscordId(`Semangat Naura! ${id18}`), id18);
-      assert.strictEqual(extractDiscordId({ supporter_message: `Pesan ${id18}` }), id18);
+      assert.strictEqual(
+        extractDiscordId({ supporter_message: `Pesan ${id18}` }),
+        id18,
+      );
       assert.strictEqual(extractDiscordId({ user_id: id18 }), id18);
     });
 
@@ -177,7 +183,10 @@ describe("Donation Webhooks Router & Security Suite", () => {
     });
 
     it("lolos verifikasi jika signature adalah HMAC SHA-256 yang sah dari payload", () => {
-      const payload = JSON.stringify({ amount: 50000, message: "123456789012345678" });
+      const payload = JSON.stringify({
+        amount: 50000,
+        message: "123456789012345678",
+      });
       const hmac = crypto
         .createHmac("sha256", TEST_SAWERIA_SECRET)
         .update(payload)
@@ -291,7 +300,10 @@ describe("Donation Webhooks Router & Security Suite", () => {
           "Content-Type": "application/json",
           "saweria-token": TEST_SAWERIA_SECRET,
         },
-        body: JSON.stringify({ amount: 50000, message: "Terima kasih tanpa ID Discord" }),
+        body: JSON.stringify({
+          amount: 50000,
+          message: "Terima kasih tanpa ID Discord",
+        }),
       });
       assert.strictEqual(res.status, 400);
     });
@@ -373,7 +385,9 @@ describe("Donation Webhooks Router & Security Suite", () => {
       const data1 = await res1.json();
       assert.strictEqual(data1.success, true);
 
-      const countAfterFirst = mockExtendedUsers.filter((u) => u.userId === testUserId).length;
+      const countAfterFirst = mockExtendedUsers.filter(
+        (u) => u.userId === testUserId,
+      ).length;
       assert.strictEqual(countAfterFirst, 1);
 
       // Panggilan kedua dengan payload/id identik (replay): harus diabaikan secara idempoten
@@ -391,8 +405,14 @@ describe("Donation Webhooks Router & Security Suite", () => {
       assert.strictEqual(data2.duplicate, true);
 
       // Durasi premium TIDAK boleh bertambah lagi
-      const countAfterSecond = mockExtendedUsers.filter((u) => u.userId === testUserId).length;
-      assert.strictEqual(countAfterSecond, 1, "Replay webhook tidak boleh menduplikasi perpanjangan");
+      const countAfterSecond = mockExtendedUsers.filter(
+        (u) => u.userId === testUserId,
+      ).length;
+      assert.strictEqual(
+        countAfterSecond,
+        1,
+        "Replay webhook tidak boleh menduplikasi perpanjangan",
+      );
     });
 
     it("sukses memproses donasi Trakteer dan mendukung path /trakteer", async () => {
@@ -419,8 +439,13 @@ describe("Donation Webhooks Router & Security Suite", () => {
       assert.strictEqual(data.userId, testUserId);
       assert.strictEqual(data.tier, "Naura Supporter (1 Bulan)");
 
-      const trakteerRecorded = mockExtendedUsers.find((u) => u.userId === testUserId);
-      assert.ok(trakteerRecorded, "User harus tercatat menerima perpanjangan premium dari Trakteer");
+      const trakteerRecorded = mockExtendedUsers.find(
+        (u) => u.userId === testUserId,
+      );
+      assert.ok(
+        trakteerRecorded,
+        "User harus tercatat menerima perpanjangan premium dari Trakteer",
+      );
       assert.strictEqual(trakteerRecorded.tier, "tier1");
     });
 

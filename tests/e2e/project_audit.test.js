@@ -34,7 +34,9 @@ const {
   CommandHandler,
   SLASH_DEPLOY_EXCLUDE,
 } = require("../../src/managers/CommandHandler");
-const { getContextMenuCommands } = require("../../src/interactions/contextMenus");
+const {
+  getContextMenuCommands,
+} = require("../../src/interactions/contextMenus");
 const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 
 // ============================================================================
@@ -43,9 +45,17 @@ const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 
 describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
   it("TC-T1.ENV.1: env.js defines all required keys in REQUIRED_KEYS contract", () => {
-    const envSource = fs.readFileSync(path.join(ROOT_DIR, "src/config/env.js"), "utf8");
-    const requiredKeysMatch = envSource.match(/const REQUIRED_KEYS = \[([\s\S]*?)\];/);
-    assert.ok(requiredKeysMatch, "REQUIRED_KEYS array must be defined in env.js");
+    const envSource = fs.readFileSync(
+      path.join(ROOT_DIR, "src/config/env.js"),
+      "utf8",
+    );
+    const requiredKeysMatch = envSource.match(
+      /const REQUIRED_KEYS = \[([\s\S]*?)\];/,
+    );
+    assert.ok(
+      requiredKeysMatch,
+      "REQUIRED_KEYS array must be defined in env.js",
+    );
 
     const declaredKeys = requiredKeysMatch[1]
       .split(",")
@@ -68,19 +78,42 @@ describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
     }
   });
 
-  it("TC-T1.ENV.2: env.validateEnv({ fatal: false }) returns true with zero missing keys in active environment", {
-    skip: env.ISOLATED_TESTS && "Requires the active deployment environment",
-  }, () => {
-    assert.equal(typeof env.validateEnv, "function", "validateEnv must be a function");
-    assert.equal(typeof env.getMissingEnvKeys, "function", "getMissingEnvKeys must be a function");
+  it(
+    "TC-T1.ENV.2: env.validateEnv({ fatal: false }) returns true with zero missing keys in active environment",
+    {
+      skip: env.ISOLATED_TESTS && "Requires the active deployment environment",
+    },
+    () => {
+      assert.equal(
+        typeof env.validateEnv,
+        "function",
+        "validateEnv must be a function",
+      );
+      assert.equal(
+        typeof env.getMissingEnvKeys,
+        "function",
+        "getMissingEnvKeys must be a function",
+      );
 
-    const isValid = env.validateEnv({ fatal: false });
-    assert.equal(isValid, true, "Active environment configuration must validate successfully");
+      const isValid = env.validateEnv({ fatal: false });
+      assert.equal(
+        isValid,
+        true,
+        "Active environment configuration must validate successfully",
+      );
 
-    const missing = env.getMissingEnvKeys();
-    assert.ok(Array.isArray(missing), "getMissingEnvKeys must return an array");
-    assert.equal(missing.length, 0, `No mandatory keys should be missing, but found: ${missing.join(", ")}`);
-  });
+      const missing = env.getMissingEnvKeys();
+      assert.ok(
+        Array.isArray(missing),
+        "getMissingEnvKeys must return an array",
+      );
+      assert.equal(
+        missing.length,
+        0,
+        `No mandatory keys should be missing, but found: ${missing.join(", ")}`,
+      );
+    },
+  );
 
   it("TC-T1.ENV.3: .env.example defines Supabase transaction pooler port 6543, DB_SSL, and clean template values", () => {
     const envExamplePath = path.join(ROOT_DIR, ".env.example");
@@ -130,10 +163,18 @@ describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
       process.env.LAVALINK_NAME_2 = "Naura Secondary Node";
 
       const nodes = env.getLavalinkNumberedNodes();
-      assert.ok(Array.isArray(nodes), "getLavalinkNumberedNodes must return an array");
+      assert.ok(
+        Array.isArray(nodes),
+        "getLavalinkNumberedNodes must return an array",
+      );
 
-      const parsedNode = nodes.find((n) => n.host === "backup-node.naura.local");
-      assert.ok(parsedNode, "Cluster node 2 must be found in parsed Lavalink nodes");
+      const parsedNode = nodes.find(
+        (n) => n.host === "backup-node.naura.local",
+      );
+      assert.ok(
+        parsedNode,
+        "Cluster node 2 must be found in parsed Lavalink nodes",
+      );
       assert.equal(parsedNode.port, 2334);
       assert.equal(parsedNode.password, "secretpass123");
       assert.equal(parsedNode.name, "Naura Secondary Node");
@@ -185,18 +226,34 @@ describe("Tier 1: Feature Coverage - SSOT Version Governance", () => {
     assert.ok(fs.existsSync(pkgPath), "package.json must exist");
 
     const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-    assert.equal(pkg.version, "2.5.0", "package.json version must strictly be 2.5.0");
+    assert.equal(
+      pkg.version,
+      "2.5.0",
+      "package.json version must strictly be 2.5.0",
+    );
   });
 
   it("TC-T1.VER.2: src/config/version.js derives BOT_VERSION and ENGINE_VERSION matching package.json", () => {
     assert.equal(BOT_VERSION, "2.5.0", "BOT_VERSION must be 2.5.0");
     assert.equal(ENGINE_VERSION, "2.5.0", "ENGINE_VERSION must be 2.5.0");
     assert.equal(getAppVersion(), "2.5.0", "getAppVersion() must return 2.5.0");
-    assert.equal(getEngineVersion(), "2.5.0", "getEngineVersion() must return 2.5.0");
+    assert.equal(
+      getEngineVersion(),
+      "2.5.0",
+      "getEngineVersion() must return 2.5.0",
+    );
   });
 
   it("TC-T1.VER.3: getFormattedFooter provides official footers containing 'v2.5.0' across official categories", () => {
-    const categories = ["core", "utility", "survival", "music", "ai", "admin", "premium"];
+    const categories = [
+      "core",
+      "utility",
+      "survival",
+      "music",
+      "ai",
+      "admin",
+      "premium",
+    ];
 
     for (const cat of categories) {
       const footer = getFormattedFooter(cat);
@@ -251,8 +308,14 @@ describe("Tier 1: Feature Coverage - SSOT Version Governance", () => {
 
 describe("Tier 1: Feature Coverage - Slash Command Quotas & Deployment Payload", () => {
   it("TC-T1.CMD.1: SLASH_DEPLOY_EXCLUDE maps excluded commands to valid hub or subcommand targets", () => {
-    assert.ok(SLASH_DEPLOY_EXCLUDE instanceof Map, "SLASH_DEPLOY_EXCLUDE must be a Map");
-    assert.ok(SLASH_DEPLOY_EXCLUDE.size > 0, "SLASH_DEPLOY_EXCLUDE must contain mappings");
+    assert.ok(
+      SLASH_DEPLOY_EXCLUDE instanceof Map,
+      "SLASH_DEPLOY_EXCLUDE must be a Map",
+    );
+    assert.ok(
+      SLASH_DEPLOY_EXCLUDE.size > 0,
+      "SLASH_DEPLOY_EXCLUDE must contain mappings",
+    );
 
     for (const [cmdName, target] of SLASH_DEPLOY_EXCLUDE.entries()) {
       assert.equal(typeof cmdName, "string", "Command name must be a string");
@@ -310,9 +373,15 @@ describe("Tier 1: Feature Coverage - Slash Command Quotas & Deployment Payload",
       for (const entry of entries) {
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          if (entry.name === "subcommands" || entry.name === "helpers") continue;
+          if (entry.name === "subcommands" || entry.name === "helpers")
+            continue;
           collectCommandFiles(fullPath, list);
-        } else if (entry.isFile() && entry.name.endsWith(".js") && !entry.name.endsWith(".test.js") && !entry.name.endsWith(".spec.js")) {
+        } else if (
+          entry.isFile() &&
+          entry.name.endsWith(".js") &&
+          !entry.name.endsWith(".test.js") &&
+          !entry.name.endsWith(".spec.js")
+        ) {
           list.push(fullPath);
         }
       }
@@ -352,9 +421,15 @@ describe("Tier 1: Feature Coverage - Slash Command Quotas & Deployment Payload",
       for (const entry of entries) {
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          if (entry.name === "subcommands" || entry.name === "helpers") continue;
+          if (entry.name === "subcommands" || entry.name === "helpers")
+            continue;
           collectCommandFiles(fullPath, list);
-        } else if (entry.isFile() && entry.name.endsWith(".js") && !entry.name.endsWith(".test.js") && !entry.name.endsWith(".spec.js")) {
+        } else if (
+          entry.isFile() &&
+          entry.name.endsWith(".js") &&
+          !entry.name.endsWith(".test.js") &&
+          !entry.name.endsWith(".spec.js")
+        ) {
           list.push(fullPath);
         }
       }
@@ -376,7 +451,10 @@ describe("Tier 1: Feature Coverage - Slash Command Quotas & Deployment Payload",
     }
 
     const contextMenus = getContextMenuCommands();
-    assert.ok(Array.isArray(contextMenus), "getContextMenuCommands must return an array");
+    assert.ok(
+      Array.isArray(contextMenus),
+      "getContextMenuCommands must return an array",
+    );
 
     const totalPayload = chatInputCount + contextMenus.length;
     assert.ok(
@@ -389,12 +467,29 @@ describe("Tier 1: Feature Coverage - Slash Command Quotas & Deployment Payload",
 describe("Tier 1: Feature Coverage - Prefix Routing & n! Mock Interaction", () => {
   it("TC-T1.PFX.1: plugin/utility/downloader.js exports required command structure with 'dl' and 'download' aliases", () => {
     const downloader = require("../../plugin/utility/downloader");
-    assert.ok(Array.isArray(downloader.aliases), "downloader must define aliases array");
-    assert.ok(downloader.aliases.includes("dl"), "downloader aliases must include 'dl'");
-    assert.ok(downloader.aliases.includes("download"), "downloader aliases must include 'download'");
+    assert.ok(
+      Array.isArray(downloader.aliases),
+      "downloader must define aliases array",
+    );
+    assert.ok(
+      downloader.aliases.includes("dl"),
+      "downloader aliases must include 'dl'",
+    );
+    assert.ok(
+      downloader.aliases.includes("download"),
+      "downloader aliases must include 'download'",
+    );
 
-    assert.equal(typeof downloader.execute, "function", "downloader must implement execute");
-    assert.equal(typeof downloader.executePrefix, "function", "downloader must implement executePrefix");
+    assert.equal(
+      typeof downloader.execute,
+      "function",
+      "downloader must implement execute",
+    );
+    assert.equal(
+      typeof downloader.executePrefix,
+      "function",
+      "downloader must implement executePrefix",
+    );
 
     const json = downloader.data.toJSON();
     const urlOption = json.options.find((opt) => opt.name === "url");
@@ -407,11 +502,25 @@ describe("Tier 1: Feature Coverage - Prefix Routing & n! Mock Interaction", () =
 
   it("TC-T1.PFX.2: plugin/utility/calculator.js exports required command structure with 'calc' alias", () => {
     const calculator = require("../../plugin/utility/calculator");
-    assert.ok(Array.isArray(calculator.aliases), "calculator must define aliases array");
-    assert.ok(calculator.aliases.includes("calc"), "calculator aliases must include 'calc'");
+    assert.ok(
+      Array.isArray(calculator.aliases),
+      "calculator must define aliases array",
+    );
+    assert.ok(
+      calculator.aliases.includes("calc"),
+      "calculator aliases must include 'calc'",
+    );
 
-    assert.equal(typeof calculator.execute, "function", "calculator must implement execute");
-    assert.equal(typeof calculator.executePrefix, "function", "calculator must implement executePrefix");
+    assert.equal(
+      typeof calculator.execute,
+      "function",
+      "calculator must implement execute",
+    );
+    assert.equal(
+      typeof calculator.executePrefix,
+      "function",
+      "calculator must implement executePrefix",
+    );
 
     const json = calculator.data.toJSON();
     assert.equal(json.name, "calculator");
@@ -439,7 +548,10 @@ describe("Tier 1: Feature Coverage - Prefix Routing & n! Mock Interaction", () =
       };
 
       await calculator.executePrefix(mockMessage, testCase.input, {});
-      assert.ok(capturedPayload, `calculator must reply for input: ${testCase.input.join(" ")}`);
+      assert.ok(
+        capturedPayload,
+        `calculator must reply for input: ${testCase.input.join(" ")}`,
+      );
       assert.ok(
         capturedPayload.description.includes(testCase.expected),
         `Expression ${testCase.input.join(" ")} result should contain "${testCase.expected}", got: ${capturedPayload.description}`,
@@ -470,9 +582,13 @@ describe("Tier 1: Feature Coverage - Prefix Routing & n! Mock Interaction", () =
       };
 
       await calculator.executePrefix(mockMessage, dangerous, {});
-      assert.ok(capturedPayload, `calculator must reply error for input: ${dangerous.join(" ")}`);
       assert.ok(
-        capturedPayload.title.includes("Galat") || capturedPayload.title.includes("Error"),
+        capturedPayload,
+        `calculator must reply error for input: ${dangerous.join(" ")}`,
+      );
+      assert.ok(
+        capturedPayload.title.includes("Galat") ||
+          capturedPayload.title.includes("Error"),
         `Dangerous expression should trigger error container, got title: ${capturedPayload.title}`,
       );
     }
@@ -491,13 +607,20 @@ describe("Tier 1: Feature Coverage - Prefix Routing & n! Mock Interaction", () =
       channel: { id: "11111", send: async () => ({}) },
       options: {
         getString: (name) => optionsMap[name] || null,
-        getInteger: (name) => (optionsMap[name] !== undefined ? parseInt(optionsMap[name], 10) : null),
-        getNumber: (name) => (optionsMap[name] !== undefined ? parseFloat(optionsMap[name]) : null),
+        getInteger: (name) =>
+          optionsMap[name] !== undefined
+            ? parseInt(optionsMap[name], 10)
+            : null,
+        getNumber: (name) =>
+          optionsMap[name] !== undefined ? parseFloat(optionsMap[name]) : null,
         getBoolean: (name) => Boolean(optionsMap[name]),
       },
     });
 
-    const mock = buildMock({ url: "https://example.com/video", quality: "720p" });
+    const mock = buildMock({
+      url: "https://example.com/video",
+      quality: "720p",
+    });
     assert.equal(mock.isChatInputCommand(), true);
     assert.equal(mock.options.getString("url"), "https://example.com/video");
     assert.equal(mock.options.getString("quality"), "720p");
@@ -532,7 +655,10 @@ describe("Tier 2: Boundary & Corner Cases", () => {
     assert.equal(sanitize('" "'), "");
     assert.equal(sanitize(null), null);
     assert.equal(sanitize(undefined), undefined);
-    assert.equal(sanitize('"value with internal spaces"'), "value with internal spaces");
+    assert.equal(
+      sanitize('"value with internal spaces"'),
+      "value with internal spaces",
+    );
   });
 
   it("TC-T2.2: validateEnv isolates and reports missing keys when mandatory configuration is cleared", () => {
@@ -550,7 +676,11 @@ describe("Tier 2: Boundary & Corner Cases", () => {
 
     const emptyConfig = {};
     const missingAll = simulateValidation(emptyConfig);
-    assert.equal(missingAll.length, 5, "Clearing all config should flag all 5 keys as missing");
+    assert.equal(
+      missingAll.length,
+      5,
+      "Clearing all config should flag all 5 keys as missing",
+    );
 
     const partialConfig = { TOKEN: "dummy_token", CLIENT_ID: "12345" };
     const missingPartial = simulateValidation(partialConfig);
@@ -567,9 +697,15 @@ describe("Tier 2: Boundary & Corner Cases", () => {
       for (const entry of entries) {
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          if (entry.name === "subcommands" || entry.name === "helpers") continue;
+          if (entry.name === "subcommands" || entry.name === "helpers")
+            continue;
           collectCommandFiles(fullPath, list);
-        } else if (entry.isFile() && entry.name.endsWith(".js") && !entry.name.endsWith(".test.js") && !entry.name.endsWith(".spec.js")) {
+        } else if (
+          entry.isFile() &&
+          entry.name.endsWith(".js") &&
+          !entry.name.endsWith(".test.js") &&
+          !entry.name.endsWith(".spec.js")
+        ) {
           list.push(fullPath);
         }
       }
@@ -683,10 +819,18 @@ describe("Tier 2: Boundary & Corner Cases", () => {
           return isNaN(parsed) ? null : parsed;
         },
         getBoolean: () => {
-          if (args.some((arg) => ["true", "yes", "1", "on"].includes(arg.toLowerCase()))) {
+          if (
+            args.some((arg) =>
+              ["true", "yes", "1", "on"].includes(arg.toLowerCase()),
+            )
+          ) {
             return true;
           }
-          if (args.some((arg) => ["false", "no", "0", "off"].includes(arg.toLowerCase()))) {
+          if (
+            args.some((arg) =>
+              ["false", "no", "0", "off"].includes(arg.toLowerCase()),
+            )
+          ) {
             return false;
           }
           return null;
@@ -760,9 +904,16 @@ describe("Tier 3: Cross-Feature Combinations", () => {
         reply: async () => ({ id: "loading_reply", edit: async () => ({}) }),
       };
 
-      await downloader.executePrefix(mockMsg, ["https://youtu.be/watch?v=123", "720p"], {});
+      await downloader.executePrefix(
+        mockMsg,
+        ["https://youtu.be/watch?v=123", "720p"],
+        {},
+      );
       assert.ok(receivedMock, "execute must be invoked with mock interaction");
-      assert.equal(receivedMock.options.getString("url"), "https://youtu.be/watch?v=123");
+      assert.equal(
+        receivedMock.options.getString("url"),
+        "https://youtu.be/watch?v=123",
+      );
       assert.equal(receivedMock.options.getString("quality"), "720p");
     } finally {
       downloader.execute = originalExecute;
@@ -815,7 +966,11 @@ describe("Tier 3: Cross-Feature Combinations", () => {
 
     // Attempting to register an alias that matches an existing command name must be rejected
     const registered = handler.registerAlias("ping", "other_command");
-    assert.equal(registered, false, "registerAlias must return false on collision with existing command name");
+    assert.equal(
+      registered,
+      false,
+      "registerAlias must return false on collision with existing command name",
+    );
   });
 });
 
@@ -826,7 +981,10 @@ describe("Tier 3: Cross-Feature Combinations", () => {
 describe("Tier 4: Real-World Workloads & QA Gate Certification", () => {
   it("TC-T4.1: Internal require graph and critical modules resolve cleanly", () => {
     const checkRequiresPath = path.join(ROOT_DIR, "scripts/check-requires.js");
-    assert.ok(fs.existsSync(checkRequiresPath), "scripts/check-requires.js must exist");
+    assert.ok(
+      fs.existsSync(checkRequiresPath),
+      "scripts/check-requires.js must exist",
+    );
 
     // Verify key core modules resolve without error
     const coreModules = [
@@ -906,7 +1064,8 @@ describe("Tier 4: Real-World Workloads & QA Gate Certification", () => {
     const envExample = fs.readFileSync(envExamplePath, "utf8");
 
     // Discord Bot Token regex pattern: [A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,38}
-    const tokenRegex = /[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,38}/;
+    const tokenRegex =
+      /[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,38}/;
     assert.ok(
       !tokenRegex.test(envExample),
       ".env.example must not contain live Discord bot tokens",
@@ -938,7 +1097,11 @@ describe("Tier 4: Real-World Workloads & QA Gate Certification", () => {
       const resolved = require.resolve("../../src/managers/redisManager");
       if (require.cache[resolved]) {
         const redisManager = require.cache[resolved].exports;
-        if (redisManager && redisManager.isReady && typeof redisManager.disconnect === "function") {
+        if (
+          redisManager &&
+          redisManager.isReady &&
+          typeof redisManager.disconnect === "function"
+        ) {
           await redisManager.disconnect().catch(() => {});
         }
       }
@@ -969,4 +1132,3 @@ describe("Tier 4: Real-World Workloads & QA Gate Certification", () => {
     }
   });
 });
-

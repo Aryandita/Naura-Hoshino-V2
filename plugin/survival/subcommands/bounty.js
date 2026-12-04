@@ -3,14 +3,14 @@
 /**
  * @module bounty
  * @description Subcommand /survival bounty - Papan Buronan & Sayembara PvP Wanted Board
- * 
+ *
  * Fitur Utama:
  * - List buronan aktif dengan hadiah kepala (reward)
  * - Place bounty pada pemain lain dengan alasan custom
  * - Hunt/berburu buronan melalui duel otomatis
  * - Klaim hadiah saat berhasil mengalahkan buronan
  * - Integrasi dengan duelEngine untuk pertarungan PvP
- * 
+ *
  * @requires ../../../src/survival/engines/outlawBountyEngine
  * @requires ../../../src/survival/engines/duelEngine
  * @requires ../../../src/utils/NauraContainerBuilder
@@ -56,7 +56,8 @@ const ACCENT_COLORS = {
 module.exports = {
   name: "bounty",
   isSubcommand: true,
-  description: "Papan Buronan & Sayembara Pemburu Kepala (PvP Wanted Board) di Naura Wilds",
+  description:
+    "Papan Buronan & Sayembara Pemburu Kepala (PvP Wanted Board) di Naura Wilds",
 
   /**
    * Eksekusi subcommand bounty
@@ -71,13 +72,13 @@ module.exports = {
       switch (sub) {
         case SUBCOMMANDS.LIST:
           return handleList(interaction, user);
-        
+
         case SUBCOMMANDS.PLACE:
           return handlePlace(interaction, user);
-        
+
         case SUBCOMMANDS.HUNT:
           return handleHunt(interaction, user);
-        
+
         default:
           return handleList(interaction, user);
       }
@@ -141,7 +142,7 @@ async function handleList(interaction, user) {
     buttonsRow: [survivalUI.buildSurvivalActionRow("combat", user.id)],
     footerText: ui.getFooter("survival"),
   });
-  
+
   return interaction.editReply(listPayload);
 }
 
@@ -177,7 +178,7 @@ async function handlePlace(interaction, user) {
     message: result.message,
     footerText: ui.getFooter("survival"),
   });
-  
+
   return interaction.editReply(successPayload);
 }
 
@@ -189,7 +190,7 @@ async function handlePlace(interaction, user) {
  */
 async function handleHunt(interaction, user) {
   const target = interaction.options.getUser("target");
-  
+
   // Guard: cannot hunt self
   if (target.id === user.id) {
     const errPayload = buildErrorContainerV2({
@@ -260,7 +261,7 @@ async function handleHunterVictory(interaction, user, target, duelResult) {
     buttonsRow: [survivalUI.buildSurvivalActionRow("combat", user.id)],
     footerText: ui.getFooter("survival"),
   });
-  
+
   return interaction.editReply(victoryPayload);
 }
 
@@ -282,9 +283,11 @@ async function handleHunterDefeat(interaction, target, duelResult) {
       `> Sisa HP Buronan: **${duelResult.winnerHp} HP**`,
       "Tingkatkan atribut dan perlengkapanmu sebelum menantangnya kembali!",
     ].join("\n"),
-    buttonsRow: [survivalUI.buildSurvivalActionRow("combat", interaction.user.id)],
+    buttonsRow: [
+      survivalUI.buildSurvivalActionRow("combat", interaction.user.id),
+    ],
     footerText: ui.getFooter("survival"),
   });
-  
+
   return interaction.editReply(defeatPayload);
 }

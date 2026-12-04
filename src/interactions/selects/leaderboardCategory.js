@@ -1,6 +1,8 @@
 "use strict";
 
-const { renderLeaderboardPayload } = require("../../services/leaderboardService");
+const {
+  renderLeaderboardPayload,
+} = require("../../services/leaderboardService");
 
 module.exports = [
   {
@@ -9,7 +11,11 @@ module.exports = [
     onError: "Gagal mengganti kategori papan peringkat.",
     async handler(interaction, client) {
       const selectedCategory = interaction.values[0];
-      const payload = await renderLeaderboardPayload(selectedCategory, 1, client);
+      const payload = await renderLeaderboardPayload(
+        selectedCategory,
+        1,
+        client,
+      );
       await interaction.update(payload);
     },
   },

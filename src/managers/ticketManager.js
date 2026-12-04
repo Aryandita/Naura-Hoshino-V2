@@ -142,7 +142,9 @@ async function closeTicket(interaction, client) {
     // 5. Kirim DM ke Pengguna dengan file HTML
     if (ticketData.userId && SNOWFLAKE_REGEX.test(String(ticketData.userId))) {
       try {
-        const owner = await client.users.fetch(ticketData.userId).catch(() => null);
+        const owner = await client.users
+          .fetch(ticketData.userId)
+          .catch(() => null);
         if (owner) {
           const att = new AttachmentBuilder(Buffer.from(htmlStr), {
             name: filename,
@@ -180,7 +182,10 @@ async function closeTicket(interaction, client) {
         });
       }
     } catch (e) {
-      logger.debug("[ticketManager:closeTicket] Galat pada rutinitas aplikasi: " + (e?.message || e));
+      logger.debug(
+        "[ticketManager:closeTicket] Galat pada rutinitas aplikasi: " +
+          (e?.message || e),
+      );
     }
   }
 }

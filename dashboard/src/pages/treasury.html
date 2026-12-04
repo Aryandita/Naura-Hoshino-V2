@@ -3,9 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Kas server Treasury, alokasi finansial dan pool server." />
+    <meta
+      name="description"
+      content="Kas server Treasury, alokasi finansial dan pool server."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Kas server Treasury, alokasi finansial dan pool server." />
+    <meta
+      property="og:description"
+      content="Kas server Treasury, alokasi finansial dan pool server."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <title>Kas Server Treasury | Naura OS</title>
@@ -54,7 +60,9 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease;
       }
       .treasury-card:hover {
         transform: translateY(-2px);
@@ -156,16 +164,32 @@
     <main class="treasury-container">
       <header class="treasury-hero">
         <div>
-          <h1 style="margin: 0 0 6px; font-family: var(--font-heading); font-size: 24px; color: var(--text-primary);">
-            <i class="fa-solid fa-vault" style="color: var(--accent-green); margin-right: 8px;"></i> Kas Server Treasury
+          <h1
+            style="
+              margin: 0 0 6px;
+              font-family: var(--font-heading);
+              font-size: 24px;
+              color: var(--text-primary);
+            "
+          >
+            <i
+              class="fa-solid fa-vault"
+              style="color: var(--accent-green); margin-right: 8px"
+            ></i>
+            Kas Server Treasury
           </h1>
-          <p style="margin: 0; color: var(--text-secondary); font-size: 13.5px;">
-            Transparansi alokasi kas server Naura Hoshino V2 (Sirkulasi Ekonomi Tertutup V2)
+          <p style="margin: 0; color: var(--text-secondary); font-size: 13.5px">
+            Transparansi alokasi kas server Naura Hoshino V2 (Sirkulasi Ekonomi
+            Tertutup V2)
           </p>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <a href="/economy" class="btn btn-secondary btn-sm"><i class="fa-solid fa-coins"></i> Halaman Ekonomi</a>
-          <a href="/marketplace" class="btn btn-ghost btn-sm"><i class="fa-solid fa-shop"></i> Balai Lelang</a>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a href="/economy" class="btn btn-secondary btn-sm"
+            ><i class="fa-solid fa-coins"></i> Halaman Ekonomi</a
+          >
+          <a href="/marketplace" class="btn btn-ghost btn-sm"
+            ><i class="fa-solid fa-shop"></i> Balai Lelang</a
+          >
         </div>
       </header>
 
@@ -174,16 +198,27 @@
         <div class="number">...</div>
       </div>
 
-      <div id="treasuryError" class="error-msg" style="display:none;"></div>
+      <div id="treasuryError" class="error-msg" style="display: none"></div>
 
-      <div id="treasuryContent" style="display:none;">
+      <div id="treasuryContent" style="display: none">
         <div class="pool-stats" id="poolStats"></div>
 
         <div class="treasury-grid" id="allocationGrid"></div>
 
         <div class="chart-wrap">
-          <h3 style="margin: 0 0 16px 0; font-family: var(--font-heading); font-size: 16px; color: var(--text-primary);">
-            <i class="fa-solid fa-chart-pie" style="color: var(--accent-cyan); margin-right: 8px;"></i> Proporsi 4 Saluran Kas Server
+          <h3
+            style="
+              margin: 0 0 16px 0;
+              font-family: var(--font-heading);
+              font-size: 16px;
+              color: var(--text-primary);
+            "
+          >
+            <i
+              class="fa-solid fa-chart-pie"
+              style="color: var(--accent-cyan); margin-right: 8px"
+            ></i>
+            Proporsi 4 Saluran Kas Server
           </h3>
           <div class="chart-canvas-box">
             <canvas id="treasuryChart"></canvas>
@@ -194,80 +229,115 @@
       </div>
     </main>
     <script>
-      const API_BASE = '/api/treasury';
-      const COLORS = { moss: '#047857', amber: '#b45309', emerald: '#047857', danger: '#dc2626' };
-      function fmt(n) { return Number(n || 0).toLocaleString('id-ID'); }
-      function safeText(v) { return typeof window.escapeHtml === 'function' ? window.escapeHtml(v) : String(v ?? ''); }
+      const API_BASE = "/api/treasury";
+      const COLORS = {
+        moss: "#047857",
+        amber: "#b45309",
+        emerald: "#047857",
+        danger: "#dc2626",
+      };
+      function fmt(n) {
+        return Number(n || 0).toLocaleString("id-ID");
+      }
+      function safeText(v) {
+        return typeof window.escapeHtml === "function"
+          ? window.escapeHtml(v)
+          : String(v ?? "");
+      }
       async function fetchTreasury() {
-        const loading = document.getElementById('treasuryLoading');
-        const error = document.getElementById('treasuryError');
-        const content = document.getElementById('treasuryContent');
+        const loading = document.getElementById("treasuryLoading");
+        const error = document.getElementById("treasuryError");
+        const content = document.getElementById("treasuryContent");
         try {
           const res = await fetch(`${API_BASE}/summary`);
           const data = await res.json();
-          if (!data.success) throw new Error(data.error || 'Gagal memuat');
-          loading.style.display = 'none';
-          error.style.display = 'none';
-          content.style.display = 'block';
-          const poolStats = document.getElementById('poolStats');
+          if (!data.success) throw new Error(data.error || "Gagal memuat");
+          loading.style.display = "none";
+          error.style.display = "none";
+          content.style.display = "block";
+          const poolStats = document.getElementById("poolStats");
           poolStats.innerHTML = `
             <div class="pool-stat"><div class="label">Dompet Server (PD)</div><div class="number">${fmt(data.pools_nc.total_wallet)}</div></div>
             <div class="pool-stat"><div class="label">Bank Server (PD)</div><div class="number">${fmt(data.pools_nc.total_bank)}</div></div>
             <div class="pool-stat"><div class="label">Sukamaju Coin (SC)</div><div class="number">${fmt(data.pools_nsf.total_star_fragments)}</div></div>
             <div class="pool-stat"><div class="label">Total Treasury (SC)</div><div class="number" style="color:var(--accent-amber);">${fmt(data.pools_nsf.treasury_total)}</div></div>
           `;
-          const grid = document.getElementById('allocationGrid');
+          const grid = document.getElementById("allocationGrid");
           const alloc = data.allocation;
-          const order = ['infrastructure', 'lottery', 'subsidy', 'merchant'];
-          grid.innerHTML = order.map(key => {
-            const a = alloc[key];
-            const color = a.color || COLORS.moss;
-            return `
+          const order = ["infrastructure", "lottery", "subsidy", "merchant"];
+          grid.innerHTML = order
+            .map((key) => {
+              const a = alloc[key];
+              const color = a.color || COLORS.moss;
+              return `
               <div class="treasury-card">
                 <h3>${safeText(a.label)} <span class="pct">${Number(a.pct || 0)}%</span></h3>
                 <div class="value">${fmt(a.value)} SC</div>
                 <div class="treasury-bar"><div class="treasury-bar-fill" style="width:0%; background:${safeText(color)};" data-pct="${Number(a.pct || 0)}"></div></div>
               </div>
             `;
-          }).join('');
-          setTimeout(() => { document.querySelectorAll('.treasury-bar-fill').forEach(el => { el.style.width = el.dataset.pct + '%'; }); }, 100);
-          if (typeof Chart !== 'undefined') {
-            const ctx = document.getElementById('treasuryChart').getContext('2d');
-            const legendColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#6b6172';
-            const values = order.map(k => Math.max(1, Number(alloc[k].value) || Number(alloc[k].pct) || 1));
+            })
+            .join("");
+          setTimeout(() => {
+            document.querySelectorAll(".treasury-bar-fill").forEach((el) => {
+              el.style.width = el.dataset.pct + "%";
+            });
+          }, 100);
+          if (typeof Chart !== "undefined") {
+            const ctx = document
+              .getElementById("treasuryChart")
+              .getContext("2d");
+            const legendColor =
+              getComputedStyle(document.documentElement)
+                .getPropertyValue("--text-secondary")
+                .trim() || "#6b6172";
+            const values = order.map((k) =>
+              Math.max(1, Number(alloc[k].value) || Number(alloc[k].pct) || 1),
+            );
             new Chart(ctx, {
-              type: 'doughnut',
+              type: "doughnut",
               data: {
-                labels: order.map(k => `${alloc[k].label} (${alloc[k].pct}%)`),
-                datasets: [{
-                  data: values,
-                  backgroundColor: order.map(k => alloc[k].color || COLORS.moss),
-                  borderWidth: 0,
-                  hoverOffset: 6
-                }]
+                labels: order.map(
+                  (k) => `${alloc[k].label} (${alloc[k].pct}%)`,
+                ),
+                datasets: [
+                  {
+                    data: values,
+                    backgroundColor: order.map(
+                      (k) => alloc[k].color || COLORS.moss,
+                    ),
+                    borderWidth: 0,
+                    hoverOffset: 6,
+                  },
+                ],
               },
               options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                  legend: { position: 'bottom', labels: { color: legendColor, font: { size: 12 } } },
-                  title: { display: false }
+                  legend: {
+                    position: "bottom",
+                    labels: { color: legendColor, font: { size: 12 } },
+                  },
+                  title: { display: false },
                 },
-                cutout: '68%'
-              }
+                cutout: "68%",
+              },
             });
           }
-          const badge = document.getElementById('treasuryUpdated');
-          badge.innerHTML = '<i class="fa-solid fa-clock"></i> Terakhir diperbarui: ' + new Date(data.updatedAt || Date.now()).toLocaleString('id-ID');
+          const badge = document.getElementById("treasuryUpdated");
+          badge.innerHTML =
+            '<i class="fa-solid fa-clock"></i> Terakhir diperbarui: ' +
+            new Date(data.updatedAt || Date.now()).toLocaleString("id-ID");
         } catch (err) {
-          loading.style.display = 'none';
-          error.style.display = 'block';
-          error.textContent = 'Gagal memuat data treasury. Coba lagi nanti.';
+          loading.style.display = "none";
+          error.style.display = "block";
+          error.textContent = "Gagal memuat data treasury. Coba lagi nanti.";
           console.error(err);
         }
       }
-      document.addEventListener('DOMContentLoaded', fetchTreasury);
+      document.addEventListener("DOMContentLoaded", fetchTreasury);
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

@@ -63,7 +63,10 @@ describe("R1 Music E2E - Tier 1: Feature Coverage", () => {
     assert.equal(formatDuration(45000), "0:45");
     assert.equal(formatDuration(90000), "1:30");
     assert.equal(formatDuration(3665000), "1:01:05");
-    assert.equal(formatDuration(8640000000), `${ui.getEmoji("tier_red_dot")} LIVE`);
+    assert.equal(
+      formatDuration(8640000000),
+      `${ui.getEmoji("tier_red_dot")} LIVE`,
+    );
   });
 
   it("TC-M1.6: clampSeekPosition restricts seek within [0, trackLength]", () => {
@@ -282,7 +285,12 @@ describe("R1 Music E2E - Tier 3: Cross-Feature Combinations", () => {
       isPaused: true,
       position: 10000,
       currentTrack: {
-        info: { title: "Track", length: 180000, isSeekable: true, isStream: false },
+        info: {
+          title: "Track",
+          length: 180000,
+          isSeekable: true,
+          isStream: false,
+        },
       },
       queue: [],
       async seekTo(pos) {
@@ -296,7 +304,9 @@ describe("R1 Music E2E - Tier 3: Cross-Feature Combinations", () => {
       player: mockPlayer,
       args: { posisi: "2:00" },
       guild: { id: "guild-paused" },
-      sendReply(p) { return p; },
+      sendReply(p) {
+        return p;
+      },
     };
 
     await playbackControls.seek(ctx);
@@ -317,10 +327,17 @@ describe("R1 Music E2E - Tier 3: Cross-Feature Combinations", () => {
       isPaused: false,
       position: 0,
       currentTrack: {
-        info: { title: "Track", length: 300000, isSeekable: true, isStream: false },
+        info: {
+          title: "Track",
+          length: 300000,
+          isSeekable: true,
+          isStream: false,
+        },
       },
       queue: [],
-      async seekTo(pos) { this.position = pos; },
+      async seekTo(pos) {
+        this.position = pos;
+      },
     };
 
     const ctx = {
@@ -328,7 +345,9 @@ describe("R1 Music E2E - Tier 3: Cross-Feature Combinations", () => {
       player: mockPlayer,
       args: { posisi: "1:00" },
       guild: { id: guildId },
-      sendReply(p) { return p; },
+      sendReply(p) {
+        return p;
+      },
     };
 
     await playbackControls.seek(ctx);
@@ -392,7 +411,9 @@ describe("R1 Music E2E - Tier 4: Real-World Scenarios", () => {
       volume: 80,
       currentTrack: { info: mockTrack },
       queue: [],
-      async seekTo(pos) { this.position = pos; },
+      async seekTo(pos) {
+        this.position = pos;
+      },
     };
 
     const ctx = {
@@ -400,7 +421,9 @@ describe("R1 Music E2E - Tier 4: Real-World Scenarios", () => {
       player,
       args: {},
       guild: { id: guildId },
-      sendReply(p) { return p; },
+      sendReply(p) {
+        return p;
+      },
     };
 
     // 1. Jump to Intro climax (0:45)
@@ -429,8 +452,12 @@ describe("R1 Music E2E - Tier 4: Real-World Scenarios", () => {
     const mockPlayer = {
       guildId,
       volume: 100,
-      setVolume(v) { this.volume = v; },
-      destroy() { playerDestroyed = true; },
+      setVolume(v) {
+        this.volume = v;
+      },
+      destroy() {
+        playerDestroyed = true;
+      },
       textChannel: "chan-123",
     };
 
@@ -451,7 +478,8 @@ describe("R1 Music E2E - Tier 4: Real-World Scenarios", () => {
     };
 
     // Trigger timer with mock callbacks
-    musicManager.setSleepTimer(guildId, 0.05, { // 3 seconds total
+    musicManager.setSleepTimer(guildId, 0.05, {
+      // 3 seconds total
       onFadeStart() {
         fadeStarted = true;
       },

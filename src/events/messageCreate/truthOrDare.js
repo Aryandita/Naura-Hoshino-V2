@@ -39,25 +39,25 @@ function choiceRow(playerId) {
       .setStyle(ButtonStyle.Success)
       .setEmoji(
         ui.parseEmoji(
-          ui.getEmoji("ui_notes") || ui.getEmoji("naura_read") || "\uD83D\uDCDD",
+          ui.getEmoji("ui_notes") ||
+            ui.getEmoji("naura_read") ||
+            "\uD83D\uDCDD",
         ),
       ),
     new ButtonBuilder()
       .setCustomId(`tod_chan_dare_${playerId}`)
       .setLabel("Dare")
       .setStyle(ButtonStyle.Danger)
-      .setEmoji(
-        ui.parseEmoji(
-          ui.getEmoji("arcade_dare") || "\uD83D\uDE08",
-        ),
-      ),
+      .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_dare") || "\uD83D\uDE08")),
     new ButtonBuilder()
       .setCustomId(`tod_chan_spin_${playerId}`)
       .setLabel("Spin")
       .setStyle(ButtonStyle.Primary)
       .setEmoji(
         ui.parseEmoji(
-          ui.getEmoji("tod_spin") || ui.getEmoji("ui_refresh") || "\uD83D\uDD04",
+          ui.getEmoji("tod_spin") ||
+            ui.getEmoji("ui_refresh") ||
+            "\uD83D\uDD04",
         ),
       ),
   );

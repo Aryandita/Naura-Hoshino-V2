@@ -38,7 +38,8 @@ const PLUGIN_CATEGORY_META = {
     group: "Modul Utama",
     icon: "coins",
     accent: "pink",
-    description: "Pratama Dollars, bank bunga, crypto, bursa saham, dan lelang.",
+    description:
+      "Pratama Dollars, bank bunga, crypto, bursa saham, dan lelang.",
   },
   survival: {
     view: "survival",
@@ -210,7 +211,9 @@ function listJsFilesRecursive(dirPath, depth = 0) {
         collected.push(entry.name.replace(/\.js$/, ""));
       }
     } else if (entry.isDirectory()) {
-      collected.push(...listJsFilesRecursive(path.join(dirPath, entry.name), depth + 1));
+      collected.push(
+        ...listJsFilesRecursive(path.join(dirPath, entry.name), depth + 1),
+      );
     }
   }
   return collected;
@@ -370,7 +373,9 @@ async function queryTableSnapshot(
   if (isSupabaseAvailable()) {
     const supa = getSupabaseClient();
     try {
-      const cols = Array.isArray(selectCols) ? selectCols.join(",") : selectCols;
+      const cols = Array.isArray(selectCols)
+        ? selectCols.join(",")
+        : selectCols;
       const headMode = Boolean(countOnly) && sumColumns.length === 0;
       let query = supa
         .from(tableName)
@@ -460,7 +465,10 @@ async function queryMongoSnapshot(isAuthenticated) {
       const m = mongoManager.models[name];
       if (!m || typeof m.countDocuments !== "function") return;
       try {
-        const count = await withTimeout(m.countDocuments().maxTimeMS(1500), 1800);
+        const count = await withTimeout(
+          m.countDocuments().maxTimeMS(1500),
+          1800,
+        );
         base.collections[name] = Number(count) || 0;
       } catch {
         base.collections[name] = 0;
@@ -560,7 +568,9 @@ function getAudioSnapshot(client) {
           : [];
     for (const n of raw) {
       nodes.push({
-        name: (n && (n.name || (n.options && n.options.identifier))) || "Lavalink Node",
+        name:
+          (n && (n.name || (n.options && n.options.identifier))) ||
+          "Lavalink Node",
         connected: Boolean(n && n.isConnected),
         players:
           n && n.stats && typeof n.stats.playingPlayers === "number"
@@ -580,7 +590,9 @@ function getAudioSnapshot(client) {
         isPaused: Boolean(p && p.isPaused),
         volume: Number(p && p.volume) || 100,
         queueLength:
-          p && p.queue && typeof p.queue.length === "number" ? p.queue.length : 0,
+          p && p.queue && typeof p.queue.length === "number"
+            ? p.queue.length
+            : 0,
         track: track
           ? {
               title: String(track.title || "Track"),
@@ -605,7 +617,9 @@ function getAudioSnapshot(client) {
 function getStaticDomainCatalogs() {
   let survivalItemsCount = 0;
   try {
-    const { BALANCED_ITEMS_CATALOG } = require("../../../src/survival/data/items_catalog");
+    const {
+      BALANCED_ITEMS_CATALOG,
+    } = require("../../../src/survival/data/items_catalog");
     if (Array.isArray(BALANCED_ITEMS_CATALOG)) {
       survivalItemsCount = BALANCED_ITEMS_CATALOG.length;
     }
@@ -622,12 +636,17 @@ function getStaticDomainCatalogs() {
         label: String(g),
         desc: "",
       }));
-    } else if (ArcadeEngine.ALL_GAMES && typeof ArcadeEngine.ALL_GAMES === "object") {
-      arcadeGames = Object.entries(ArcadeEngine.ALL_GAMES).map(([id, meta]) => ({
-        id,
-        label: (meta && meta.label) || id,
-        desc: (meta && meta.desc) || "",
-      }));
+    } else if (
+      ArcadeEngine.ALL_GAMES &&
+      typeof ArcadeEngine.ALL_GAMES === "object"
+    ) {
+      arcadeGames = Object.entries(ArcadeEngine.ALL_GAMES).map(
+        ([id, meta]) => ({
+          id,
+          label: (meta && meta.label) || id,
+          desc: (meta && meta.desc) || "",
+        }),
+      );
     }
   } catch {
     arcadeGames = [];
@@ -639,11 +658,17 @@ function getStaticDomainCatalogs() {
   };
 }
 
-async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh = false } = {}) {
+async function buildConsoleSnapshot(
+  client,
+  { isAuthenticated = false, refresh = false } = {},
+) {
   const cacheKey = isAuthenticated ? "auth" : "guest";
   const cached = snapshotCache[cacheKey];
   if (!refresh && cached && Date.now() - cached.at < SNAPSHOT_TTL_MS) {
-    return { ...cached.payload, meta: { ...cached.payload.meta, cached: true } };
+    return {
+      ...cached.payload,
+      meta: { ...cached.payload.meta, cached: true },
+    };
   }
 
   const plugins = scanPluginCatalog(refresh);
@@ -651,13 +676,16 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
   const aiProviders = getAiProviderStatus();
   const audio = getAudioSnapshot(client);
   const catalogs = getStaticDomainCatalogs();
-  const redisStatus = redisManager && redisManager.getStatus
-    ? redisManager.getStatus()
-    : { connected: false, configured: false, mode: "in_memory_fallback" };
+  const redisStatus =
+    redisManager && redisManager.getStatus
+      ? redisManager.getStatus()
+      : { connected: false, configured: false, mode: "in_memory_fallback" };
 
   let cacheFlush = null;
   try {
-    cacheFlush = cacheManager.getFlushMetrics ? cacheManager.getFlushMetrics() : null;
+    cacheFlush = cacheManager.getFlushMetrics
+      ? cacheManager.getFlushMetrics()
+      : null;
   } catch {
     cacheFlush = null;
   }
@@ -707,14 +735,27 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
   ] = await Promise.all([
     queryTableSnapshot("UserProfile", "user_profiles", {
       ...dbOpts,
-      selectCols: ["userId", "pratamaDollars", "economy_bank", "medaliPermainan", "leveling_level", "isPremium"],
+      selectCols: [
+        "userId",
+        "pratamaDollars",
+        "economy_bank",
+        "medaliPermainan",
+        "leveling_level",
+        "isPremium",
+      ],
       orderBy: { column: "pratamaDollars", ascending: false },
       limit: 6,
       sumColumns: ["pratamaDollars", "economy_bank", "medaliPermainan"],
     }),
     queryTableSnapshot("ServerTreasury", "server_treasuries", {
       ...dbOpts,
-      selectCols: ["id", "lotteryJackpot", "noviceAidPool", "wanderingMerchantPool", "updatedAt"],
+      selectCols: [
+        "id",
+        "lotteryJackpot",
+        "noviceAidPool",
+        "wanderingMerchantPool",
+        "updatedAt",
+      ],
       orderBy: { column: "updatedAt", ascending: false },
       limit: 1,
     }),
@@ -732,14 +773,31 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
     }),
     queryTableSnapshot("UserSurvival", "UserSurvivals", {
       ...dbOpts,
-      selectCols: ["userId", "sukamajuCoins", "scholarshipVouchers", "adishaDiamonds", "survival_level", "currentLocation"],
+      selectCols: [
+        "userId",
+        "sukamajuCoins",
+        "scholarshipVouchers",
+        "adishaDiamonds",
+        "survival_level",
+        "currentLocation",
+      ],
       orderBy: { column: "sukamajuCoins", ascending: false },
       limit: 6,
       sumColumns: ["sukamajuCoins", "scholarshipVouchers", "adishaDiamonds"],
     }),
     queryTableSnapshot("WorldBoss", "world_bosses", {
       ...dbOpts,
-      selectCols: ["id", "name", "title", "element", "phase", "maxHp", "currentHp", "status", "endTime"],
+      selectCols: [
+        "id",
+        "name",
+        "title",
+        "element",
+        "phase",
+        "maxHp",
+        "currentHp",
+        "status",
+        "endTime",
+      ],
       orderBy: { column: "createdAt", ascending: false },
       limit: 4,
     }),
@@ -761,7 +819,15 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
     }),
     queryTableSnapshot("UserLeveling", "user_leveling", {
       ...dbOpts,
-      selectCols: ["userId", "guildId", "xp", "level", "messageCount", "voiceMinutes", "mannersPoint"],
+      selectCols: [
+        "userId",
+        "guildId",
+        "xp",
+        "level",
+        "messageCount",
+        "voiceMinutes",
+        "mannersPoint",
+      ],
       orderBy: { column: "xp", ascending: false },
       limit: 6,
     }),
@@ -822,7 +888,9 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
     queryMongoSnapshot(isAuthenticated),
   ]);
 
-  const supaUrlMatch = String(env.SUPABASE_URL || "").match(/https?:\/\/([a-z0-9-]+)\.supabase\.co/i);
+  const supaUrlMatch = String(env.SUPABASE_URL || "").match(
+    /https?:\/\/([a-z0-9-]+)\.supabase\.co/i,
+  );
   const supaRef = supaUrlMatch ? supaUrlMatch[1] : null;
   const supaReachable =
     isSupabaseAvailable() &&
@@ -835,11 +903,14 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
       ? client.guilds.cache.size
       : 0;
   const cachedUsersCount =
-    client && client.users && client.users.cache
-      ? client.users.cache.size
-      : 0;
+    client && client.users && client.users.cache ? client.users.cache.size : 0;
   let totalMembersCount = cachedUsersCount;
-  if (client && client.guilds && client.guilds.cache && typeof client.guilds.cache.values === "function") {
+  if (
+    client &&
+    client.guilds &&
+    client.guilds.cache &&
+    typeof client.guilds.cache.values === "function"
+  ) {
     let guildMemberSum = 0;
     for (const g of client.guilds.cache.values()) {
       guildMemberSum += Number(g && g.memberCount) || 0;
@@ -853,11 +924,15 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
       : plugins.totalCommands;
 
   const wsPing =
-    client && client.ws && typeof client.ws.ping === "number" && client.ws.ping >= 0
+    client &&
+    client.ws &&
+    typeof client.ws.ping === "number" &&
+    client.ws.ping >= 0
       ? Math.round(client.ws.ping)
       : null;
 
-  const treasuryRow = treasuryRes.rows && treasuryRes.rows[0] ? treasuryRes.rows[0] : null;
+  const treasuryRow =
+    treasuryRes.rows && treasuryRes.rows[0] ? treasuryRes.rows[0] : null;
 
   const payload = {
     meta: {
@@ -865,11 +940,14 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
       generatedAt: Date.now(),
       cached: false,
       authenticated: Boolean(isAuthenticated),
-      isBotLive: Boolean(client && typeof client.isReady === "function" && client.isReady()),
+      isBotLive: Boolean(
+        client && typeof client.isReady === "function" && client.isReady(),
+      ),
       pingMs: wsPing,
-      uptimeSeconds: client && client.uptime
-        ? Math.floor(client.uptime / 1000)
-        : Math.floor(process.uptime()),
+      uptimeSeconds:
+        client && client.uptime
+          ? Math.floor(client.uptime / 1000)
+          : Math.floor(process.uptime()),
       primaryDataSource: postgresReady
         ? dbStatus.dialect
         : supaReachable
@@ -925,7 +1003,8 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
         totalMedals: profilesRes.sums.medaliPermainan || 0,
         auctionsCount: auctionsRes.count,
         treasury: {
-          lotteryJackpot: Number(treasuryRow && treasuryRow.lotteryJackpot) || 0,
+          lotteryJackpot:
+            Number(treasuryRow && treasuryRow.lotteryJackpot) || 0,
           noviceAidPool: Number(treasuryRow && treasuryRow.noviceAidPool) || 0,
           wanderingMerchantPool:
             Number(treasuryRow && treasuryRow.wanderingMerchantPool) || 0,
@@ -1022,17 +1101,24 @@ async function buildConsoleSnapshot(client, { isAuthenticated = false, refresh =
         guildSettingsCount: guildSettingsRes.count,
         warnsCount: warnsRes.count,
         strikesCount: strikesRes.count,
-        tempbansCount: (strikesRes.rows || []).filter((s) => s.isTempBanned).length,
+        tempbansCount: (strikesRes.rows || []).filter((s) => s.isTempBanned)
+          .length,
         ticketsCount: ticketsRes.count,
-        openTicketsCount: (ticketsRes.rows || []).filter((t) => t.status === "open").length,
+        openTicketsCount: (ticketsRes.rows || []).filter(
+          (t) => t.status === "open",
+        ).length,
         modmailCount: modmailRes.count,
-        activeModmailCount: (modmailRes.rows || []).filter((m) => !m.closed).length,
+        activeModmailCount: (modmailRes.rows || []).filter((m) => !m.closed)
+          .length,
         giveawaysCount: giveawaysRes.count,
-        activeGiveawaysCount: (giveawaysRes.rows || []).filter((g) => !g.ended).length,
+        activeGiveawaysCount: (giveawaysRes.rows || []).filter((g) => !g.ended)
+          .length,
         mongoReportsCount: mongoRes.collections.UserReport || 0,
         ticketTranscriptsCount: mongoRes.collections.TicketTranscript || 0,
         recentGiveaways: (giveawaysRes.rows || []).map((g) => ({
-          prize: isAuthenticated ? String(g.prize || "Hadiah") : "Giveaway Server",
+          prize: isAuthenticated
+            ? String(g.prize || "Hadiah")
+            : "Giveaway Server",
           winnersCount: Number(g.winnersCount) || 1,
           ended: Boolean(g.ended),
           endTime: g.endTime || null,
@@ -1059,8 +1145,10 @@ async function fetchPersonalUserContext(userId, postgresReady) {
   let profile = null;
   let survival = null;
 
-  const UserProfile = sequelize && sequelize.models ? sequelize.models.UserProfile : null;
-  const UserSurvival = sequelize && sequelize.models ? sequelize.models.UserSurvival : null;
+  const UserProfile =
+    sequelize && sequelize.models ? sequelize.models.UserProfile : null;
+  const UserSurvival =
+    sequelize && sequelize.models ? sequelize.models.UserSurvival : null;
 
   if (postgresReady && UserProfile && UserSurvival) {
     try {
@@ -1068,14 +1156,27 @@ async function fetchPersonalUserContext(userId, postgresReady) {
         withTimeout(
           UserProfile.findOne({
             where: { userId: uid },
-            attributes: ["pratamaDollars", "economy_bank", "medaliPermainan", "leveling_level"],
+            attributes: [
+              "pratamaDollars",
+              "economy_bank",
+              "medaliPermainan",
+              "leveling_level",
+            ],
             raw: true,
           }),
         ),
         withTimeout(
           UserSurvival.findOne({
             where: { userId: uid },
-            attributes: ["hp", "thirst", "hunger", "stamina", "survival_level", "currentLocation", "sukamajuCoins"],
+            attributes: [
+              "hp",
+              "thirst",
+              "hunger",
+              "stamina",
+              "survival_level",
+              "currentLocation",
+              "sukamajuCoins",
+            ],
             raw: true,
           }),
         ),
@@ -1095,7 +1196,9 @@ async function fetchPersonalUserContext(userId, postgresReady) {
         withTimeout(
           supa
             .from(resolveTableName("UserProfile", "user_profiles"))
-            .select("pratamaDollars,economy_bank,medaliPermainan,leveling_level")
+            .select(
+              "pratamaDollars,economy_bank,medaliPermainan,leveling_level",
+            )
             .eq("userId", uid)
             .maybeSingle(),
         )
@@ -1110,7 +1213,9 @@ async function fetchPersonalUserContext(userId, postgresReady) {
         withTimeout(
           supa
             .from(resolveTableName("UserSurvival", "UserSurvivals"))
-            .select("hp,thirst,hunger,stamina,survival_level,currentLocation,sukamajuCoins")
+            .select(
+              "hp,thirst,hunger,stamina,survival_level,currentLocation,sukamajuCoins",
+            )
             .eq("userId", uid)
             .maybeSingle(),
         )
@@ -1136,9 +1241,15 @@ async function fetchPersonalUserContext(userId, postgresReady) {
     survival: survival
       ? {
           hp: Number.isFinite(Number(survival.hp)) ? Number(survival.hp) : null,
-          hydration: Number.isFinite(Number(survival.thirst)) ? Number(survival.thirst) : null,
-          satiation: Number.isFinite(Number(survival.hunger)) ? Number(survival.hunger) : null,
-          energy: Number.isFinite(Number(survival.stamina)) ? Number(survival.stamina) : null,
+          hydration: Number.isFinite(Number(survival.thirst))
+            ? Number(survival.thirst)
+            : null,
+          satiation: Number.isFinite(Number(survival.hunger))
+            ? Number(survival.hunger)
+            : null,
+          energy: Number.isFinite(Number(survival.stamina))
+            ? Number(survival.stamina)
+            : null,
           level: Number(survival.survival_level) || 1,
           location: String(survival.currentLocation || "desa_sukamaju"),
           sukamajuCoins: Number(survival.sukamajuCoins) || 0,
@@ -1150,30 +1261,63 @@ async function fetchPersonalUserContext(userId, postgresReady) {
 function publicSnapshot(data, userContext) {
   const { meta, bot, plugins, connections, domains } = data;
   return {
-    meta: { pingMs: meta.pingMs, uptimeSeconds: meta.uptimeSeconds, primaryDataSource: meta.primaryDataSource },
-    bot: { guilds: bot.guilds, totalUsers: bot.totalUsers, cachedUsers: bot.cachedUsers, shards: bot.shards, memoryMB: bot.memoryMB, cpuPercent: bot.cpuPercent },
+    meta: {
+      pingMs: meta.pingMs,
+      uptimeSeconds: meta.uptimeSeconds,
+      primaryDataSource: meta.primaryDataSource,
+    },
+    bot: {
+      guilds: bot.guilds,
+      totalUsers: bot.totalUsers,
+      cachedUsers: bot.cachedUsers,
+      shards: bot.shards,
+      memoryMB: bot.memoryMB,
+      cpuPercent: bot.cpuPercent,
+    },
     connections: {
       postgres: { online: connections.postgres.online },
-      supabase: { reachable: connections.supabase.reachable, httpStatus: connections.supabase.httpStatus },
-      mongodb: { connected: connections.mongodb.connected, state: connections.mongodb.state, modelCount: connections.mongodb.modelCount },
-      redis: { connected: connections.redis.connected, mode: connections.redis.mode },
+      supabase: {
+        reachable: connections.supabase.reachable,
+        httpStatus: connections.supabase.httpStatus,
+      },
+      mongodb: {
+        connected: connections.mongodb.connected,
+        state: connections.mongodb.state,
+        modelCount: connections.mongodb.modelCount,
+      },
+      redis: {
+        connected: connections.redis.connected,
+        mode: connections.redis.mode,
+      },
       lavalink: connections.lavalink,
-      aiProviders: { activeCount: connections.aiProviders.activeCount, totalCount: connections.aiProviders.totalCount },
+      aiProviders: {
+        activeCount: connections.aiProviders.activeCount,
+        totalCount: connections.aiProviders.totalCount,
+      },
     },
     plugins: {
       totalCategories: plugins.totalCategories,
       totalCommands: plugins.totalCommands,
-      categories: plugins.categories.map(({ id, label, commandsCount, subcommandsCount }) =>
-        ({ id, label, commandsCount, subcommandsCount }),
+      categories: plugins.categories.map(
+        ({ id, label, commandsCount, subcommandsCount }) => ({
+          id,
+          label,
+          commandsCount,
+          subcommandsCount,
+        }),
       ),
     },
     domains: {
       economy: {
-        source: domains.economy.source, profilesCount: domains.economy.profilesCount,
-        topHolders: domains.economy.topHolders.map(({ label, pratamaDollars }) => ({ label, pratamaDollars })),
+        source: domains.economy.source,
+        profilesCount: domains.economy.profilesCount,
+        topHolders: domains.economy.topHolders.map(
+          ({ label, pratamaDollars }) => ({ label, pratamaDollars }),
+        ),
       },
       music: {
-        connectedNodes: domains.music.connectedNodes, totalNodes: domains.music.totalNodes,
+        connectedNodes: domains.music.connectedNodes,
+        totalNodes: domains.music.totalNodes,
         activePlayersCount: domains.music.activePlayersCount,
       },
     },
@@ -1182,20 +1326,39 @@ function publicSnapshot(data, userContext) {
 }
 
 function register(router, client) {
-  const snapshot = (detailed, forceRefresh = false) => async (req, res) => {
-    res.set("Cache-Control", "private, no-store");
-    try {
-      const refresh = detailed && (forceRefresh || req.query.refresh === "1" || req.query.refresh === "true");
-      const data = await buildConsoleSnapshot(client, { isAuthenticated: detailed, refresh });
-      const userContext = isLoggedIn(req)
-        ? await fetchPersonalUserContext(req.user.id, Boolean(data.connections.postgres.online))
-        : null;
-      res.json({ success: true, data: detailed ? { ...data, userContext } : publicSnapshot(data, userContext) });
-    } catch (err) {
-      logger.error("[API CONSOLE SNAPSHOT] Error:", err.message);
-      res.status(500).json({ success: false, error: "Gagal memuat snapshot konsol bot." });
-    }
-  };
+  const snapshot =
+    (detailed, forceRefresh = false) =>
+    async (req, res) => {
+      res.set("Cache-Control", "private, no-store");
+      try {
+        const refresh =
+          detailed &&
+          (forceRefresh ||
+            req.query.refresh === "1" ||
+            req.query.refresh === "true");
+        const data = await buildConsoleSnapshot(client, {
+          isAuthenticated: detailed,
+          refresh,
+        });
+        const userContext = isLoggedIn(req)
+          ? await fetchPersonalUserContext(
+              req.user.id,
+              Boolean(data.connections.postgres.online),
+            )
+          : null;
+        res.json({
+          success: true,
+          data: detailed
+            ? { ...data, userContext }
+            : publicSnapshot(data, userContext),
+        });
+      } catch (err) {
+        logger.error("[API CONSOLE SNAPSHOT] Error:", err.message);
+        res
+          .status(500)
+          .json({ success: false, error: "Gagal memuat snapshot konsol bot." });
+      }
+    };
   router.get("/console/snapshot", snapshot(false));
   router.get("/console/owner-snapshot", requireOwner, snapshot(true));
   router.post("/console/sync", requireOwner, snapshot(true, true));

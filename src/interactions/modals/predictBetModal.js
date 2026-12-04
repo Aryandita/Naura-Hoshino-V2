@@ -19,14 +19,17 @@ module.exports = [
       const marketId = parts[0];
       const optionId = parseInt(parts[1] || "1", 10);
 
-      const rawAmount = interaction.fields.getTextInputValue("bet_amount").trim();
+      const rawAmount = interaction.fields
+        .getTextInputValue("bet_amount")
+        .trim();
       const amount = parseInt(rawAmount, 10);
 
       if (isNaN(amount) || amount <= 0) {
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Jumlah Tidak Valid",
-            errorMessage: "Harap masukkan angka nominal taruhan positif yang valid (misal: 100).",
+            errorMessage:
+              "Harap masukkan angka nominal taruhan positif yang valid (misal: 100).",
             expression: "warning",
           }),
         );

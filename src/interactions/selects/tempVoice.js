@@ -52,8 +52,7 @@ module.exports = [
         });
       } catch (error) {
         return interaction.reply({
-          content:
-            `${ui.getEmoji("ui_cross")} Gagal mengubah region. Pastikan bot punya izin yang cukup.`,
+          content: `${ui.getEmoji("ui_cross")} Gagal mengubah region. Pastikan bot punya izin yang cukup.`,
           flags: MessageFlags.Ephemeral,
         });
       }

@@ -16,9 +16,7 @@ function initSupabase() {
 
   const url = env.SUPABASE_URL;
   const key =
-    env.SUPABASE_KEY ||
-    env.SUPABASE_ANON_KEY ||
-    env.SUPABASE_PUBLISHABLE_KEY;
+    env.SUPABASE_KEY || env.SUPABASE_ANON_KEY || env.SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
     logger.warn(

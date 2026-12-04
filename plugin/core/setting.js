@@ -1,5 +1,12 @@
-const { SlashCommandBuilder, PermissionsBitField, MessageFlags } = require("discord.js");
-const { buildContainerV2, buildErrorContainerV2 } = require("../../src/utils/NauraContainerBuilder");
+const {
+  SlashCommandBuilder,
+  PermissionsBitField,
+  MessageFlags,
+} = require("discord.js");
+const {
+  buildContainerV2,
+  buildErrorContainerV2,
+} = require("../../src/utils/NauraContainerBuilder");
 const ui = require("../../src/config/ui");
 const cacheManager = require("../../src/managers/cacheManager");
 const guildSettingsService = require("../../src/managers/guildSettingsService");
@@ -38,11 +45,12 @@ async function getUserSettings(userId) {
   const profile = await cacheManager.getUserProfile(userId);
   const prefs = profile?.notification_prefs || {};
   const lang = await languageManager.getUserLanguage(userId, null);
-  
+
   return {
     aiChatEnabled: prefs.dm_authorized !== false,
     musicAutoJoin: false,
-    survivalNotifications: prefs.stamina_full !== false && prefs.quest_reset !== false,
+    survivalNotifications:
+      prefs.stamina_full !== false && prefs.quest_reset !== false,
     minigameChallenges: true,
     premiumReminders: prefs.event_news !== false,
     language: lang || "id",
@@ -51,7 +59,10 @@ async function getUserSettings(userId) {
 
 async function setUserSetting(userId, key, value) {
   if (key === "language") {
-    await languageManager.setUserLanguage(userId, value === "default" ? null : value);
+    await languageManager.setUserLanguage(
+      userId,
+      value === "default" ? null : value,
+    );
     return;
   }
 
@@ -101,13 +112,15 @@ async function viewUserSettings(interaction) {
     `**AI Chat DM:** ${boolIcon(settings.aiChatEnabled)}`,
   ];
 
-  const title = lang === "id" 
-    ? `${e("read", "⚙️")} Pengaturan Akunmu`
-    : `${e("read", "⚙️")} Your Account Settings`;
+  const title =
+    lang === "id"
+      ? `${e("read", "⚙️")} Pengaturan Akunmu`
+      : `${e("read", "⚙️")} Your Account Settings`;
 
-  const footer = lang === "id"
-    ? "Gunakan /setting toggle untuk mengubah pengaturan."
-    : "Use /setting toggle to change your preferences.";
+  const footer =
+    lang === "id"
+      ? "Gunakan /setting toggle untuk mengubah pengaturan."
+      : "Use /setting toggle to change your preferences.";
 
   return buildContainerV2({
     accentColorHex: ui.getColor("primary") || "#FFB6C1",
@@ -131,12 +144,15 @@ async function viewGuildSettings(interaction) {
   if (!canManageGuild(interaction.member)) {
     return buildErrorContainerV2({
       title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Izin Tidak Cukup`,
-      description: "Hanya Administrator atau Pengelola Server yang bisa melihat pengaturan guild.",
+      description:
+        "Hanya Administrator atau Pengelola Server yang bisa melihat pengaturan guild.",
       footerText: ui.getFooter("core"),
     });
   }
 
-  const guildData = await guildSettingsService.getGuildSetting(interaction.guild.id);
+  const guildData = await guildSettingsService.getGuildSetting(
+    interaction.guild.id,
+  );
   const features = guildData?.settings?.features || {};
   const automod = guildData?.settings?.automod || {};
   const lang = interaction.localeLang || "id";
@@ -153,15 +169,17 @@ async function viewGuildSettings(interaction) {
     `  Anti-Caps: ${boolIcon(automod.antiCaps)}`,
   ];
 
-  const title = lang === "id"
-    ? `${e("read", "⚙️")} Pengaturan Server - ${interaction.guild.name}`
-    : `${e("read", "⚙️")} Server Settings - ${interaction.guild.name}`;
+  const title =
+    lang === "id"
+      ? `${e("read", "⚙️")} Pengaturan Server - ${interaction.guild.name}`
+      : `${e("read", "⚙️")} Server Settings - ${interaction.guild.name}`;
 
   return buildContainerV2({
     accentColorHex: ui.getColor("primary") || "#FFB6C1",
     authorName: lang === "id" ? "Pengaturan Guild" : "Guild Settings",
     title,
-    iconURL: interaction.guild.iconURL() || interaction.client.user.displayAvatarURL(),
+    iconURL:
+      interaction.guild.iconURL() || interaction.client.user.displayAvatarURL(),
     description: lines.join("\n"),
     footerText: ui.getFooter("admin"),
   });
@@ -177,19 +195,32 @@ async function toggleUserSetting(interaction) {
     if (!langValue) {
       return buildErrorContainerV2({
         title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Parameter Hilang`,
-        description: lang === "id" ? "Pilih bahasa: id, en, atau default." : "Choose language: id, en, or default.",
+        description:
+          lang === "id"
+            ? "Pilih bahasa: id, en, atau default."
+            : "Choose language: id, en, or default.",
         footerText: ui.getFooter("core"),
       });
     }
     await setUserSetting(interaction.user.id, "language", langValue);
-    
-    const newLang = langValue === "default" ? "server default" : langValue === "id" ? "Indonesia" : langValue === "ja" ? "日本語" : langValue === "es" ? "Español" : "English";
+
+    const newLang =
+      langValue === "default"
+        ? "server default"
+        : langValue === "id"
+          ? "Indonesia"
+          : langValue === "ja"
+            ? "日本語"
+            : langValue === "es"
+              ? "Español"
+              : "English";
     return buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",
       title: `${e("cheers", `${ui.getEmoji("check") || "✅"}`)} ${lang === "id" ? "Berhasil" : "Done"}`,
-      description: lang === "id" 
-        ? `Bahasa diubah ke **${newLang}**.`
-        : `Language changed to **${newLang}**.`,
+      description:
+        lang === "id"
+          ? `Bahasa diubah ke **${newLang}**.`
+          : `Language changed to **${newLang}**.`,
       footerText: ui.getFooter("core"),
     });
   }
@@ -197,9 +228,10 @@ async function toggleUserSetting(interaction) {
   if (!USER_SETTING_KEYS.includes(key)) {
     return buildErrorContainerV2({
       title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Fitur Tidak Dikenal`,
-      description: lang === "id"
-        ? `Fitur \`${key}\` tidak tersedia untuk pengguna.`
-        : `Feature \`${key}\` is not available for users.`,
+      description:
+        lang === "id"
+          ? `Fitur \`${key}\` tidak tersedia untuk pengguna.`
+          : `Feature \`${key}\` is not available for users.`,
       footerText: ui.getFooter("core"),
     });
   }
@@ -209,15 +241,22 @@ async function toggleUserSetting(interaction) {
   const featureNames = {
     aiChatEnabled: { id: "AI Chat DM", en: "AI Chat DM" },
     musicAutoJoin: { id: "Auto Join Voice", en: "Auto Join Voice" },
-    survivalNotifications: { id: "Notifikasi Survival", en: "Survival Notifications" },
+    survivalNotifications: {
+      id: "Notifikasi Survival",
+      en: "Survival Notifications",
+    },
     minigameChallenges: { id: "Tantangan Minigame", en: "Minigame Challenges" },
     premiumReminders: { id: "Pengingat Premium", en: "Premium Reminders" },
   };
 
   const name = featureNames[key]?.[lang] || key;
-  const statusText = value 
-    ? (lang === "id" ? "diaktifkan" : "enabled")
-    : (lang === "id" ? "dinonaktifkan" : "disabled");
+  const statusText = value
+    ? lang === "id"
+      ? "diaktifkan"
+      : "enabled"
+    : lang === "id"
+      ? "dinonaktifkan"
+      : "disabled";
 
   return buildContainerV2({
     accentColorHex: ui.getColor("success") || "#22c55e",
@@ -239,7 +278,8 @@ async function toggleGuildSetting(interaction) {
   if (!canManageGuild(interaction.member)) {
     return buildErrorContainerV2({
       title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Izin Tidak Cukup`,
-      description: "Hanya Administrator atau Pengelola Server yang bisa mengubah pengaturan guild.",
+      description:
+        "Hanya Administrator atau Pengelola Server yang bisa mengubah pengaturan guild.",
       footerText: ui.getFooter("core"),
     });
   }
@@ -251,23 +291,27 @@ async function toggleGuildSetting(interaction) {
   if (!GUILD_FEATURE_KEYS.includes(key)) {
     return buildErrorContainerV2({
       title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} Fitur Tidak Dikenal`,
-      description: lang === "id"
-        ? `Fitur \`${key}\` tidak tersedia untuk guild.`
-        : `Feature \`${key}\` is not available for guilds.`,
+      description:
+        lang === "id"
+          ? `Fitur \`${key}\` tidak tersedia untuk guild.`
+          : `Feature \`${key}\` is not available for guilds.`,
       footerText: ui.getFooter("core"),
     });
   }
 
-  await guildSettingsService.updateGuildSetting(interaction.guild.id, (settings) => {
-    if (!settings.features) settings.features = {};
-    
-    if (key === "automod") {
-      if (!settings.automod) settings.automod = {};
-      settings.automod.enabled = value;
-    } else {
-      settings.features[key] = value;
-    }
-  });
+  await guildSettingsService.updateGuildSetting(
+    interaction.guild.id,
+    (settings) => {
+      if (!settings.features) settings.features = {};
+
+      if (key === "automod") {
+        if (!settings.automod) settings.automod = {};
+        settings.automod.enabled = value;
+      } else {
+        settings.features[key] = value;
+      }
+    },
+  );
 
   const featureNames = {
     leveling: { id: "Leveling System", en: "Leveling System" },
@@ -283,9 +327,13 @@ async function toggleGuildSetting(interaction) {
   };
 
   const name = featureNames[key]?.[lang] || key;
-  const statusText = value 
-    ? (lang === "id" ? "diaktifkan" : "enabled")
-    : (lang === "id" ? "dinonaktifkan" : "disabled");
+  const statusText = value
+    ? lang === "id"
+      ? "diaktifkan"
+      : "enabled"
+    : lang === "id"
+      ? "dinonaktifkan"
+      : "disabled";
 
   return buildContainerV2({
     accentColorHex: ui.getColor("success") || "#22c55e",
@@ -316,17 +364,28 @@ async function resetSettings(interaction) {
       });
     }
 
-    await guildSettingsService.updateGuildSetting(interaction.guild.id, (settings) => {
-      settings.features = { leveling: false, economy: false, music: true };
-      settings.automod = { enabled: true, antiInvite: false, antiCaps: false, massMention: 5, antiSpam: true, badWords: [] };
-    });
+    await guildSettingsService.updateGuildSetting(
+      interaction.guild.id,
+      (settings) => {
+        settings.features = { leveling: false, economy: false, music: true };
+        settings.automod = {
+          enabled: true,
+          antiInvite: false,
+          antiCaps: false,
+          massMention: 5,
+          antiSpam: true,
+          badWords: [],
+        };
+      },
+    );
 
     return buildContainerV2({
       accentColorHex: ui.getColor("warning") || "#f59e0b",
       title: `${e("impressed", "🔄")} ${lang === "id" ? "Reset Berhasil" : "Reset Complete"}`,
-      description: lang === "id"
-        ? "Pengaturan server dikembalikan ke default."
-        : "Server settings restored to defaults.",
+      description:
+        lang === "id"
+          ? "Pengaturan server dikembalikan ke default."
+          : "Server settings restored to defaults.",
       footerText: ui.getFooter("admin"),
     });
   }
@@ -338,15 +397,18 @@ async function resetSettings(interaction) {
     event_news: true,
   };
 
-  await cacheManager.updateUserProfile(interaction.user.id, { notification_prefs: defaultPrefs });
+  await cacheManager.updateUserProfile(interaction.user.id, {
+    notification_prefs: defaultPrefs,
+  });
   await languageManager.setUserLanguage(interaction.user.id, null);
 
   return buildContainerV2({
     accentColorHex: ui.getColor("warning") || "#f59e0b",
     title: `${e("impressed", "🔄")} ${lang === "id" ? "Reset Berhasil" : "Reset Complete"}`,
-    description: lang === "id"
-      ? "Pengaturan akunmu dikembalikan ke default."
-      : "Your account settings restored to defaults.",
+    description:
+      lang === "id"
+        ? "Pengaturan akunmu dikembalikan ke default."
+        : "Your account settings restored to defaults.",
     footerText: ui.getFooter("core"),
   });
 }
@@ -354,7 +416,9 @@ async function resetSettings(interaction) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("setting")
-    .setDescription("Kelola pengaturan fitur Naura untuk akun atau server kamu.")
+    .setDescription(
+      "Kelola pengaturan fitur Naura untuk akun atau server kamu.",
+    )
     .addSubcommand((sub) =>
       sub
         .setName("view")
@@ -440,13 +504,14 @@ module.exports = {
 
       if (sub === "view") {
         const scope = interaction.options.getString("scope") || "user";
-        payload = scope === "guild" 
-          ? await viewGuildSettings(interaction)
-          : await viewUserSettings(interaction);
+        payload =
+          scope === "guild"
+            ? await viewGuildSettings(interaction)
+            : await viewUserSettings(interaction);
       } else if (sub === "toggle") {
         const fitur = interaction.options.getString("fitur");
         const isGuildFeature = GUILD_FEATURE_KEYS.includes(fitur);
-        
+
         if (isGuildFeature) {
           payload = await toggleGuildSetting(interaction);
         } else {
@@ -461,7 +526,9 @@ module.exports = {
       const lang = interaction.localeLang || "id";
       const payload = buildErrorContainerV2({
         title: `${e("hmph", `${ui.getEmoji("cross") || "❌"}`)} ${lang === "id" ? "Terjadi Kesalahan" : "Something Went Wrong"}`,
-        description: err.message || (lang === "id" ? "Coba lagi nanti." : "Please try again later."),
+        description:
+          err.message ||
+          (lang === "id" ? "Coba lagi nanti." : "Please try again later."),
         footerText: ui.getFooter("core"),
       });
       await interaction.editReply(payload);

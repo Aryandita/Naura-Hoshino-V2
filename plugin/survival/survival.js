@@ -97,19 +97,27 @@ module.exports = {
    * @returns {Promise<void>}
    */
   async autocomplete(interaction, client) {
-    if (isPrologueStagingMode() && !isAllowedPrologueStagingInteraction(interaction)) {
+    if (
+      isPrologueStagingMode() &&
+      !isAllowedPrologueStagingInteraction(interaction)
+    ) {
       return interaction.respond([]).catch(() => {});
     }
     const subCommandName = interaction.options.getSubcommand(false);
     if (!subCommandName) return interaction.respond([]).catch(() => {});
 
     // Special handling for roam autocomplete
-    if (subCommandName === "roam" && typeof data.handleRoamAutocomplete === "function") {
+    if (
+      subCommandName === "roam" &&
+      typeof data.handleRoamAutocomplete === "function"
+    ) {
       try {
         const choices = await data.handleRoamAutocomplete(interaction);
         return interaction.respond(choices).catch(() => {});
       } catch (error) {
-        logger.debug(`[survival:roam-autocomplete] Error: ${error?.message || error}`);
+        logger.debug(
+          `[survival:roam-autocomplete] Error: ${error?.message || error}`,
+        );
       }
     }
 
@@ -119,7 +127,9 @@ module.exports = {
       try {
         return await cmd.autocomplete(interaction, client);
       } catch (error) {
-        logger.debug(`[survival:autocomplete] Error in autocomplete routine: ${error?.message || error}`);
+        logger.debug(
+          `[survival:autocomplete] Error in autocomplete routine: ${error?.message || error}`,
+        );
       }
     }
 
@@ -143,11 +153,10 @@ module.exports = {
    */
   async execute(interaction) {
     const stagingMode = isPrologueStagingMode();
-    const subCommandName = (
-      typeof interaction.options.getSubcommand === "function"
+    const subCommandName =
+      (typeof interaction.options.getSubcommand === "function"
         ? interaction.options.getSubcommand(false)
-        : null
-    ) || "hub";
+        : null) || "hub";
 
     if (stagingMode && !isAllowedPrologueStagingInteraction(interaction)) {
       return ui.sendError(
@@ -182,8 +191,13 @@ module.exports = {
       );
 
       if (!hasStarted) {
-        const { renderOnboardingPrompt } = require("../../src/survival/engines/playerOnboardingEngine");
-        const onboardingPayload = renderOnboardingPrompt(interaction.user, lang);
+        const {
+          renderOnboardingPrompt,
+        } = require("../../src/survival/engines/playerOnboardingEngine");
+        const onboardingPayload = renderOnboardingPrompt(
+          interaction.user,
+          lang,
+        );
         return interaction.editReply(onboardingPayload);
       }
     }

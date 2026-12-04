@@ -1,7 +1,4 @@
-const {
-  ChannelType,
-  PermissionFlagsBits,
-} = require("discord.js");
+const { ChannelType, PermissionFlagsBits } = require("discord.js");
 const { logger } = require("../../managers/logger");
 const cacheManager = require("../../managers/cacheManager");
 const tempVoiceRegistry = require("../../managers/tempVoiceRegistry");
@@ -67,7 +64,9 @@ module.exports = {
 
             if (ownerMember) {
               // Cek apakah owner adalah user premium atau owner bot
-              const ownerProfile = await cacheManager.getUserProfile(ownerMember.id);
+              const ownerProfile = await cacheManager.getUserProfile(
+                ownerMember.id,
+              );
               const isBotOwner =
                 env.OWNER_IDS && env.OWNER_IDS.includes(ownerMember.id);
 
@@ -76,8 +75,7 @@ module.exports = {
                 const dmPayload = buildContainerV2({
                   accentColorHex: ui.getColor("premium-gold") || "#FFD700",
                   title: "🔔 Tamu TempVoice Lounge",
-                  description:
-                    `Halo **${ownerMember.user.username}**! Seseorang bernama **${member.user.username}** sedang menunggu di **Waiting Room** milikmu.\n\nSilakan cek panel kontrol TempVoice untuk mengizinkan mereka masuk.`,
+                  description: `Halo **${ownerMember.user.username}**! Seseorang bernama **${member.user.username}** sedang menunggu di **Waiting Room** milikmu.\n\nSilakan cek panel kontrol TempVoice untuk mengizinkan mereka masuk.`,
                   footerText: ui.getFooter("utility"),
                 });
                 await ownerMember.send(dmPayload).catch(() => {});
@@ -219,7 +217,9 @@ module.exports = {
           new ButtonBuilder()
             .setCustomId("tvc_region")
             .setLabel("Region")
-            .setEmoji(ui.parseEmoji(ui.getEmoji("naura_lang")) || { name: "🌍" })
+            .setEmoji(
+              ui.parseEmoji(ui.getEmoji("naura_lang")) || { name: "🌍" },
+            )
             .setStyle(ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("tvc_stage")

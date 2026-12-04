@@ -329,37 +329,37 @@ function getModuleCategoryColor(category) {
     case "core":
     case "social":
     case "identity":
-return ui.getColor("primary") || designTokens.BRAND.primary.hex;
+      return ui.getColor("primary") || designTokens.BRAND.primary.hex;
 
     case "music":
     case "audio":
     case "voice":
-return ui.getColor("music") || designTokens.SYSTEMS.music.hex;
+      return ui.getColor("music") || designTokens.SYSTEMS.music.hex;
 
     case "economy":
     case "shop":
     case "vip":
     case "gacha":
-return ui.getColor("economy") || designTokens.SYSTEMS.economy.hex;
+      return ui.getColor("economy") || designTokens.SYSTEMS.economy.hex;
 
     case "survival":
     case "quest":
     case "craft":
     case "farm":
-return ui.getColor("crafting") || designTokens.SEMANTIC.crafting.hex;
+      return ui.getColor("crafting") || designTokens.SEMANTIC.crafting.hex;
 
     case "admin":
     case "setup":
     case "moderation":
-return ui.getColor("rank") || designTokens.SYSTEMS.rank.hex;
+      return ui.getColor("rank") || designTokens.SYSTEMS.rank.hex;
 
     case "security":
     case "softban":
     case "emergency":
-return ui.getColor("error") || designTokens.SEMANTIC.error.hex;
+      return ui.getColor("error") || designTokens.SEMANTIC.error.hex;
 
     default:
-return ui.getColor("primary") || designTokens.BRAND.primary.hex;
+      return ui.getColor("primary") || designTokens.BRAND.primary.hex;
   }
 }
 

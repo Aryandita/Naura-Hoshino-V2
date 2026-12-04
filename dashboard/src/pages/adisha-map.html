@@ -3,9 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Peta dunia Adisha, lihat wilayah, POI, dan sumber daya dalam satu radar interaktif." />
+    <meta
+      name="description"
+      content="Peta dunia Adisha, lihat wilayah, POI, dan sumber daya dalam satu radar interaktif."
+    />
     <meta property="og:title" content="Naura OS" />
-    <meta property="og:description" content="Peta dunia Adisha, lihat wilayah, POI, dan sumber daya dalam satu radar interaktif." />
+    <meta
+      property="og:description"
+      content="Peta dunia Adisha, lihat wilayah, POI, dan sumber daya dalam satu radar interaktif."
+    />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="manifest" href="/manifest.json" />
@@ -214,8 +220,13 @@
 
       /* Viewport Peta SVG */
       .adisha-map-card {
-        background: radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.04), transparent 70%),
-                    linear-gradient(180deg, #080c18 0%, #04070e 100%);
+        background:
+          radial-gradient(
+            circle at 50% 30%,
+            rgba(56, 189, 248, 0.04),
+            transparent 70%
+          ),
+          linear-gradient(180deg, #080c18 0%, #04070e 100%);
         border: 1px solid var(--border-medium);
         border-radius: var(--r-xl);
         overflow: hidden;
@@ -268,8 +279,12 @@
         height: 600px;
         position: relative;
         background:
-          linear-gradient(180deg, rgba(4, 10, 22, 0.45) 0%, rgba(4, 10, 22, 0.65) 100%),
-          url('/assets/maps/adisha_satellite_wide.jpg') center / cover no-repeat,
+          linear-gradient(
+            180deg,
+            rgba(4, 10, 22, 0.45) 0%,
+            rgba(4, 10, 22, 0.65) 100%
+          ),
+          url("/assets/maps/adisha_satellite_wide.jpg") center / cover no-repeat,
           #050a16;
         overflow: hidden;
         cursor: grab;
@@ -345,7 +360,9 @@
       .poi-label-pill {
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.18s ease, transform 0.18s ease;
+        transition:
+          opacity 0.18s ease,
+          transform 0.18s ease;
       }
       .poi-group:hover .poi-label-pill,
       .poi-group.active-target .poi-label-pill,
@@ -390,8 +407,14 @@
         transform-origin: center;
       }
       @keyframes beaconRing {
-        0% { r: 12; opacity: 0.9; }
-        100% { r: 36; opacity: 0; }
+        0% {
+          r: 12;
+          opacity: 0.9;
+        }
+        100% {
+          r: 36;
+          opacity: 0;
+        }
       }
 
       /* Intel & Action Panel Kanan */
@@ -406,7 +429,11 @@
       .intel-header-box {
         padding: 20px;
         border-bottom: 1px solid var(--border-subtle);
-        background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 70%);
+        background: radial-gradient(
+          circle at top right,
+          rgba(56, 189, 248, 0.12),
+          transparent 70%
+        );
       }
       .intel-badges-row {
         display: flex;
@@ -723,7 +750,11 @@
 
       /* Vehicle Showroom Box */
       .vehicle-showroom-card {
-        background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+        background: linear-gradient(
+          135deg,
+          rgba(30, 41, 59, 0.8) 0%,
+          rgba(15, 23, 42, 0.9) 100%
+        );
         border: 1px solid rgba(245, 158, 11, 0.3);
         border-radius: var(--r-xl);
         padding: 16px;
@@ -800,7 +831,11 @@
       .roam-flash-screen {
         position: fixed;
         inset: 0;
-        background: radial-gradient(circle, rgba(56, 189, 248, 0.4) 0%, rgba(15, 23, 42, 0.95) 70%);
+        background: radial-gradient(
+          circle,
+          rgba(56, 189, 248, 0.4) 0%,
+          rgba(15, 23, 42, 0.95) 70%
+        );
         opacity: 0;
         pointer-events: none;
         z-index: 9999;
@@ -860,14 +895,21 @@
             <img
               src="/assets/core/avatar.png"
               alt="Naura"
-              onerror="this.style.display='none';this.parentElement.innerHTML='🌸';"
+              onerror="
+                this.style.display = 'none';
+                this.parentElement.innerHTML = '🌸';
+              "
             />
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
             <div class="sidebar-brand-sub">v2.5.0 · Online</div>
           </div>
-          <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu">
+          <button
+            class="sidebar-close-btn"
+            id="sidebarCloseBtn"
+            aria-label="Tutup menu"
+          >
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -876,7 +918,9 @@
           <div class="nav-group">
             <div class="nav-group-label">Overview</div>
             <a href="/" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-gauge-high"></i
+              ></span>
               <span>Dashboard</span>
             </a>
             <a href="/status" class="nav-item">
@@ -900,7 +944,9 @@
               <span>Economy</span>
             </a>
             <a href="/topology" class="nav-item">
-              <span class="nav-icon"><i class="fa-solid fa-network-wired"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-network-wired"></i
+              ></span>
               <span>Guild Topology</span>
             </a>
           </div>
@@ -908,9 +954,13 @@
           <div class="nav-group">
             <div class="nav-group-label">Naura Wilds RPG</div>
             <a href="/world" class="nav-item active">
-              <span class="nav-icon"><i class="fa-solid fa-earth-asia"></i></span>
+              <span class="nav-icon"
+                ><i class="fa-solid fa-earth-asia"></i
+              ></span>
               <span>Peta Dunia Adisha</span>
-              <span class="nav-badge" style="background:#10b981;color:#fff;">Roam</span>
+              <span class="nav-badge" style="background: #10b981; color: #fff"
+                >Roam</span
+              >
             </a>
             <a href="/survival-map" class="nav-item">
               <span class="nav-icon"><i class="fa-solid fa-map"></i></span>
@@ -940,8 +990,12 @@
               id="sidebarUserAvatar"
             />
             <div class="sidebar-user-info">
-              <div class="sidebar-user-name" id="sidebarUserName">Petualang Adisha</div>
-              <div class="sidebar-user-role" id="sidebarUserRole">Tamu / Penjelajah</div>
+              <div class="sidebar-user-name" id="sidebarUserName">
+                Petualang Adisha
+              </div>
+              <div class="sidebar-user-role" id="sidebarUserRole">
+                Tamu / Penjelajah
+              </div>
             </div>
           </div>
         </div>
@@ -952,13 +1006,21 @@
         <!-- Topbar Header -->
         <header class="topbar">
           <div class="topbar-left">
-            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Buka menu navigasi">
+            <button
+              class="hamburger-btn"
+              id="hamburgerBtn"
+              aria-label="Buka menu navigasi"
+            >
               <i class="fa-solid fa-bars"></i>
             </button>
             <div class="breadcrumb">
               <a href="/">Naura Wilds</a>
-              <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
-              <span class="breadcrumb-current">Peta Dunia Adisha & Roam Terpadu</span>
+              <span class="breadcrumb-sep"
+                ><i class="fa-solid fa-chevron-right"></i
+              ></span>
+              <span class="breadcrumb-current"
+                >Peta Dunia Adisha & Roam Terpadu</span
+              >
             </div>
           </div>
           <div class="topbar-right">
@@ -983,14 +1045,35 @@
                     class="player-avatar-img"
                     id="hudAvatar"
                   />
-                  <span class="player-level-pill" id="hudLevelBadge">Lv. 1</span>
+                  <span class="player-level-pill" id="hudLevelBadge"
+                    >Lv. 1</span
+                  >
                 </div>
                 <div>
-                  <div style="font-weight:700;font-size:15px;color:var(--text-primary);" id="hudPlayerName">
+                  <div
+                    style="
+                      font-weight: 700;
+                      font-size: 15px;
+                      color: var(--text-primary);
+                    "
+                    id="hudPlayerName"
+                  >
                     Petualang Adisha
                   </div>
-                  <div style="font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;margin-top:2px;">
-                    <i class="fa-solid fa-location-dot" style="color:#38bdf8;"></i>
+                  <div
+                    style="
+                      font-size: 12px;
+                      color: var(--text-secondary);
+                      display: flex;
+                      align-items: center;
+                      gap: 6px;
+                      margin-top: 2px;
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-location-dot"
+                      style="color: #38bdf8"
+                    ></i>
                     <span id="hudCurrentLoc">Desa Adisha · Balai Desa</span>
                   </div>
                 </div>
@@ -1000,41 +1083,93 @@
               <div class="vitality-bars-grid">
                 <div class="vbar-item">
                   <div class="vbar-label">
-                    <span style="color:#f87171;"><i class="fa-solid fa-heart"></i> HP</span>
-                    <span id="labelHp" style="font-family:var(--font-mono);color:var(--text-secondary);">100/100</span>
+                    <span style="color: #f87171"
+                      ><i class="fa-solid fa-heart"></i> HP</span
+                    >
+                    <span
+                      id="labelHp"
+                      style="
+                        font-family: var(--font-mono);
+                        color: var(--text-secondary);
+                      "
+                      >100/100</span
+                    >
                   </div>
                   <div class="vbar-track">
-                    <div class="vbar-fill hp" id="fillHp" style="width:100%;"></div>
+                    <div
+                      class="vbar-fill hp"
+                      id="fillHp"
+                      style="width: 100%"
+                    ></div>
                   </div>
                 </div>
 
                 <div class="vbar-item">
                   <div class="vbar-label">
-                    <span style="color:#38bdf8;"><i class="fa-solid fa-bolt"></i> Stamina</span>
-                    <span id="labelStamina" style="font-family:var(--font-mono);color:var(--text-secondary);">100/100</span>
+                    <span style="color: #38bdf8"
+                      ><i class="fa-solid fa-bolt"></i> Stamina</span
+                    >
+                    <span
+                      id="labelStamina"
+                      style="
+                        font-family: var(--font-mono);
+                        color: var(--text-secondary);
+                      "
+                      >100/100</span
+                    >
                   </div>
                   <div class="vbar-track">
-                    <div class="vbar-fill stamina" id="fillStamina" style="width:100%;"></div>
+                    <div
+                      class="vbar-fill stamina"
+                      id="fillStamina"
+                      style="width: 100%"
+                    ></div>
                   </div>
                 </div>
 
                 <div class="vbar-item">
                   <div class="vbar-label">
-                    <span style="color:#fbbf24;"><i class="fa-solid fa-drumstick-bite"></i> Kenyang</span>
-                    <span id="labelHunger" style="font-family:var(--font-mono);color:var(--text-secondary);">100/100</span>
+                    <span style="color: #fbbf24"
+                      ><i class="fa-solid fa-drumstick-bite"></i> Kenyang</span
+                    >
+                    <span
+                      id="labelHunger"
+                      style="
+                        font-family: var(--font-mono);
+                        color: var(--text-secondary);
+                      "
+                      >100/100</span
+                    >
                   </div>
                   <div class="vbar-track">
-                    <div class="vbar-fill hunger" id="fillHunger" style="width:100%;"></div>
+                    <div
+                      class="vbar-fill hunger"
+                      id="fillHunger"
+                      style="width: 100%"
+                    ></div>
                   </div>
                 </div>
 
                 <div class="vbar-item">
                   <div class="vbar-label">
-                    <span style="color:#60a5fa;"><i class="fa-solid fa-droplet"></i> Hidrasi</span>
-                    <span id="labelThirst" style="font-family:var(--font-mono);color:var(--text-secondary);">100/100</span>
+                    <span style="color: #60a5fa"
+                      ><i class="fa-solid fa-droplet"></i> Hidrasi</span
+                    >
+                    <span
+                      id="labelThirst"
+                      style="
+                        font-family: var(--font-mono);
+                        color: var(--text-secondary);
+                      "
+                      >100/100</span
+                    >
                   </div>
                   <div class="vbar-track">
-                    <div class="vbar-fill thirst" id="fillThirst" style="width:100%;"></div>
+                    <div
+                      class="vbar-fill thirst"
+                      id="fillThirst"
+                      style="width: 100%"
+                    ></div>
                   </div>
                 </div>
               </div>
@@ -1042,15 +1177,24 @@
               <!-- Saldo Mata Uang V2 & Kendaraan Aktif -->
               <div class="hud-right-cluster">
                 <div class="wallets-cluster">
-                  <div class="wallet-chip sc" title="Adisha Koin (Mata Uang Desa & Pesisir)">
+                  <div
+                    class="wallet-chip sc"
+                    title="Adisha Koin (Mata Uang Desa & Pesisir)"
+                  >
                     <i class="fa-solid fa-coins"></i>
                     <span id="valCoinsSc">0 SC</span>
                   </div>
-                  <div class="wallet-chip pd" title="Pratama Dollar (Mata Uang Kota & Bisnis)">
+                  <div
+                    class="wallet-chip pd"
+                    title="Pratama Dollar (Mata Uang Kota & Bisnis)"
+                  >
                     <i class="fa-solid fa-dollar-sign"></i>
                     <span id="valCoinsPd">0 PD</span>
                   </div>
-                  <div class="wallet-chip vb" title="Voucher Beasiswa (Kampus Draken & Akademik)">
+                  <div
+                    class="wallet-chip vb"
+                    title="Voucher Beasiswa (Kampus Draken & Akademik)"
+                  >
                     <i class="fa-solid fa-ticket"></i>
                     <span id="valCoinsVb">0 VB</span>
                   </div>
@@ -1078,28 +1222,50 @@
                     <i class="fa-solid fa-globe"></i> Semua Kawasan
                   </button>
                   <button class="region-pill-btn" data-filter="desa_sukamaju">
-                    <i class="fa-solid fa-seedling" style="color:#10b981;"></i> Desa Adisha
+                    <i class="fa-solid fa-seedling" style="color: #10b981"></i>
+                    Desa Adisha
                   </button>
                   <button class="region-pill-btn" data-filter="kota_pratama">
-                    <i class="fa-solid fa-city" style="color:#38bdf8;"></i> Kota Pratama
+                    <i class="fa-solid fa-city" style="color: #38bdf8"></i> Kota
+                    Pratama
                   </button>
                   <button class="region-pill-btn" data-filter="desa_khulkhas">
-                    <i class="fa-solid fa-snowflake" style="color:#7dd3fc;"></i> Desa Khul'Khas
+                    <i class="fa-solid fa-snowflake" style="color: #7dd3fc"></i>
+                    Desa Khul'Khas
                   </button>
                   <button class="region-pill-btn" data-filter="hutan_dha_mhai">
-                    <i class="fa-solid fa-tree" style="color:#a855f7;"></i> Hutan Dha Mhai
+                    <i class="fa-solid fa-tree" style="color: #a855f7"></i>
+                    Hutan Dha Mhai
                   </button>
                   <button class="region-pill-btn" data-filter="desa_lauh_than">
-                    <i class="fa-solid fa-water" style="color:#0ea5e9;"></i> Desa Lauh Than
+                    <i class="fa-solid fa-water" style="color: #0ea5e9"></i>
+                    Desa Lauh Than
                   </button>
                   <button class="region-pill-btn" data-filter="kampus_draken">
-                    <i class="fa-solid fa-graduation-cap" style="color:#c084fc;"></i> Kampus Draken
+                    <i
+                      class="fa-solid fa-graduation-cap"
+                      style="color: #c084fc"
+                    ></i>
+                    Kampus Draken
                   </button>
-                  <button class="region-pill-btn" data-filter="tambang_raksasa" style="border-color:rgba(245,158,11,0.5);">
-                    <i class="fa-solid fa-mountain" style="color:#f59e0b;"></i> Tambang Raksasa <span id="filterLockIcon">🔒</span>
+                  <button
+                    class="region-pill-btn"
+                    data-filter="tambang_raksasa"
+                    style="border-color: rgba(245, 158, 11, 0.5)"
+                  >
+                    <i class="fa-solid fa-mountain" style="color: #f59e0b"></i>
+                    Tambang Raksasa <span id="filterLockIcon">🔒</span>
                   </button>
                 </div>
-                <div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
+                <div
+                  style="
+                    font-size: 11px;
+                    color: var(--text-muted);
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                  "
+                >
                   <i class="fa-solid fa-compass"></i>
                   <span>Pilih sub-daerah untuk jelajah / beli motor</span>
                 </div>
@@ -1116,32 +1282,88 @@
                   <defs>
                     <!-- Gradasi Kontur Wilayah -->
                     <radialGradient id="gradSukamaju" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#10b981" stop-opacity="0.25" />
-                      <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+                      <stop
+                        offset="0%"
+                        stop-color="#10b981"
+                        stop-opacity="0.25"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#10b981"
+                        stop-opacity="0.02"
+                      />
                     </radialGradient>
                     <radialGradient id="gradPratama" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
-                      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+                      <stop
+                        offset="0%"
+                        stop-color="#38bdf8"
+                        stop-opacity="0.28"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#38bdf8"
+                        stop-opacity="0.02"
+                      />
                     </radialGradient>
                     <radialGradient id="gradKhulkhas" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.25" />
-                      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.02" />
+                      <stop
+                        offset="0%"
+                        stop-color="#7dd3fc"
+                        stop-opacity="0.25"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#7dd3fc"
+                        stop-opacity="0.02"
+                      />
                     </radialGradient>
                     <radialGradient id="gradDhaMhai" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.26" />
-                      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.02" />
+                      <stop
+                        offset="0%"
+                        stop-color="#8b5cf6"
+                        stop-opacity="0.26"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#8b5cf6"
+                        stop-opacity="0.02"
+                      />
                     </radialGradient>
                     <radialGradient id="gradLauhThan" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.25" />
-                      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02" />
+                      <stop
+                        offset="0%"
+                        stop-color="#0ea5e9"
+                        stop-opacity="0.25"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#0ea5e9"
+                        stop-opacity="0.02"
+                      />
                     </radialGradient>
                     <radialGradient id="gradDraken" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.30" />
-                      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.02" />
+                      <stop
+                        offset="0%"
+                        stop-color="#7c3aed"
+                        stop-opacity="0.30"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#7c3aed"
+                        stop-opacity="0.02"
+                      />
                     </radialGradient>
                     <radialGradient id="gradTambang" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35" />
-                      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02" />
+                      <stop
+                        offset="0%"
+                        stop-color="#f59e0b"
+                        stop-opacity="0.35"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#f59e0b"
+                        stop-opacity="0.02"
+                      />
                     </radialGradient>
                   </defs>
 
@@ -1156,7 +1378,16 @@
                       stroke-dasharray="4 4"
                       opacity="0.75"
                     />
-                    <text x="170" y="160" fill="#a78bfa" font-size="12" font-weight="700" letter-spacing="2">HUTAN DHA MHAI</text>
+                    <text
+                      x="170"
+                      y="160"
+                      fill="#a78bfa"
+                      font-size="12"
+                      font-weight="700"
+                      letter-spacing="2"
+                    >
+                      HUTAN DHA MHAI
+                    </text>
 
                     <!-- Desa Khul'Khas (Timur Laut / Pegunungan Salju) -->
                     <path
@@ -1167,7 +1398,16 @@
                       stroke-dasharray="4 4"
                       opacity="0.75"
                     />
-                    <text x="740" y="130" fill="#bae6fd" font-size="12" font-weight="700" letter-spacing="2">DESA KHUL'KHAS</text>
+                    <text
+                      x="740"
+                      y="130"
+                      fill="#bae6fd"
+                      font-size="12"
+                      font-weight="700"
+                      letter-spacing="2"
+                    >
+                      DESA KHUL'KHAS
+                    </text>
 
                     <!-- Kota Pratama (Pusat Metropolis) -->
                     <circle
@@ -1179,7 +1419,16 @@
                       stroke-width="1.5"
                       opacity="0.85"
                     />
-                    <text x="500" y="270" fill="#7dd3fc" font-size="13" font-weight="700" letter-spacing="2">KOTA PRATAMA</text>
+                    <text
+                      x="500"
+                      y="270"
+                      fill="#7dd3fc"
+                      font-size="13"
+                      font-weight="700"
+                      letter-spacing="2"
+                    >
+                      KOTA PRATAMA
+                    </text>
 
                     <!-- Desa Adisha (Barat Daya) -->
                     <path
@@ -1190,7 +1439,16 @@
                       stroke-dasharray="4 4"
                       opacity="0.75"
                     />
-                    <text x="210" y="440" fill="#6ee7b7" font-size="12" font-weight="700" letter-spacing="2">DESA ADISHA</text>
+                    <text
+                      x="210"
+                      y="440"
+                      fill="#6ee7b7"
+                      font-size="12"
+                      font-weight="700"
+                      letter-spacing="2"
+                    >
+                      DESA ADISHA
+                    </text>
 
                     <!-- Desa Lauh Than (Pesisir Selatan) -->
                     <path
@@ -1201,7 +1459,16 @@
                       stroke-dasharray="4 4"
                       opacity="0.75"
                     />
-                    <text x="470" y="540" fill="#7dd3fc" font-size="12" font-weight="700" letter-spacing="2">DESA LAUH THAN</text>
+                    <text
+                      x="470"
+                      y="540"
+                      fill="#7dd3fc"
+                      font-size="12"
+                      font-weight="700"
+                      letter-spacing="2"
+                    >
+                      DESA LAUH THAN
+                    </text>
 
                     <!-- Kampus Universitas Draken (Tenggara / Pendidikan Tinggi) -->
                     <path
@@ -1212,7 +1479,16 @@
                       stroke-dasharray="4 4"
                       opacity="0.8"
                     />
-                    <text x="700" y="450" fill="#c4b5fd" font-size="12" font-weight="700" letter-spacing="2">KAMPUS DRAKEN</text>
+                    <text
+                      x="700"
+                      y="450"
+                      fill="#c4b5fd"
+                      font-size="12"
+                      font-weight="700"
+                      letter-spacing="2"
+                    >
+                      KAMPUS DRAKEN
+                    </text>
 
                     <!-- Kawasan Tambang Raksasa (Tenggara Bawah / Lembah Galian Emas) -->
                     <path
@@ -1223,29 +1499,103 @@
                       stroke-dasharray="5 3"
                       opacity="0.85"
                     />
-                    <text x="760" y="615" fill="#fcd34d" font-size="11" font-weight="700" letter-spacing="1.5">TAMBANG RAKSASA (WAJIB MOTOR)</text>
+                    <text
+                      x="760"
+                      y="615"
+                      fill="#fcd34d"
+                      font-size="11"
+                      font-weight="700"
+                      letter-spacing="1.5"
+                    >
+                      TAMBANG RAKSASA (WAJIB MOTOR)
+                    </text>
                   </g>
 
                   <!-- 2. Lapisan Jalur Penghubung (Connecting Trails) -->
                   <g id="trailsLayer">
                     <!-- Adisha ke Pratama -->
-                    <line x1="260" y1="520" x2="520" y2="340" class="adisha-trail" stroke-width="2" />
+                    <line
+                      x1="260"
+                      y1="520"
+                      x2="520"
+                      y2="340"
+                      class="adisha-trail"
+                      stroke-width="2"
+                    />
                     <!-- Pratama ke Lauh Than -->
-                    <line x1="530" y1="360" x2="510" y2="520" class="adisha-trail" stroke-width="2" />
+                    <line
+                      x1="530"
+                      y1="360"
+                      x2="510"
+                      y2="520"
+                      class="adisha-trail"
+                      stroke-width="2"
+                    />
                     <!-- Pratama ke Kampus Draken -->
-                    <line x1="580" y1="350" x2="730" y2="470" class="adisha-trail" stroke-width="2" />
+                    <line
+                      x1="580"
+                      y1="350"
+                      x2="730"
+                      y2="470"
+                      class="adisha-trail"
+                      stroke-width="2"
+                    />
                     <!-- Pratama ke Khul'Khas -->
-                    <line x1="580" y1="270" x2="770" y2="180" class="adisha-trail" stroke-width="2" />
+                    <line
+                      x1="580"
+                      y1="270"
+                      x2="770"
+                      y2="180"
+                      class="adisha-trail"
+                      stroke-width="2"
+                    />
                     <!-- Dha Mhai ke Pratama -->
-                    <line x1="240" y1="230" x2="500" y2="280" class="adisha-trail" stroke-width="2" />
+                    <line
+                      x1="240"
+                      y1="230"
+                      x2="500"
+                      y2="280"
+                      class="adisha-trail"
+                      stroke-width="2"
+                    />
                     <!-- Adisha ke Dha Mhai -->
-                    <line x1="240" y1="480" x2="220" y2="260" class="adisha-trail" stroke-width="2" />
+                    <line
+                      x1="240"
+                      y1="480"
+                      x2="220"
+                      y2="260"
+                      class="adisha-trail"
+                      stroke-width="2"
+                    />
                     <!-- Lauh Than ke Kampus Draken -->
-                    <line x1="560" y1="540" x2="700" y2="500" class="adisha-trail" stroke-width="2" />
+                    <line
+                      x1="560"
+                      y1="540"
+                      x2="700"
+                      y2="500"
+                      class="adisha-trail"
+                      stroke-width="2"
+                    />
                     <!-- Kampus Draken ke Tambang Raksasa -->
-                    <line x1="740" y1="560" x2="800" y2="600" class="adisha-trail" stroke-width="2" stroke="#f59e0b" />
+                    <line
+                      x1="740"
+                      y1="560"
+                      x2="800"
+                      y2="600"
+                      class="adisha-trail"
+                      stroke-width="2"
+                      stroke="#f59e0b"
+                    />
                     <!-- Lauh Than ke Tambang Raksasa -->
-                    <line x1="580" y1="560" x2="760" y2="600" class="adisha-trail" stroke-width="2" stroke="#f59e0b" />
+                    <line
+                      x1="580"
+                      y1="560"
+                      x2="760"
+                      y2="600"
+                      class="adisha-trail"
+                      stroke-width="2"
+                      stroke="#f59e0b"
+                    />
                   </g>
 
                   <!-- 3. Lapisan Sub-Daerah POI (Di-render secara dinamis via JS) -->
@@ -1254,18 +1604,40 @@
 
                 <!-- Floating Telemetry & Zoom Controls -->
                 <div class="adisha-sat-telemetry">
-                  <span><i class="fa-solid fa-satellite" style="color:#38bdf8;"></i> SAT-POV: ADISHA ORBITAL</span>
-                  <span id="adishaZoomIndicator" style="color:#38bdf8;font-weight:700;">ZOOM 1.0x</span>
+                  <span
+                    ><i
+                      class="fa-solid fa-satellite"
+                      style="color: #38bdf8"
+                    ></i>
+                    SAT-POV: ADISHA ORBITAL</span
+                  >
+                  <span
+                    id="adishaZoomIndicator"
+                    style="color: #38bdf8; font-weight: 700"
+                    >ZOOM 1.0x</span
+                  >
                   <span>Geser / Scroll untuk Zoom</span>
                 </div>
                 <div class="adisha-zoom-hud">
-                  <button class="adisha-zoom-btn" id="btnAdishaZoomIn" title="Perbesar Peta (Zoom In)">
+                  <button
+                    class="adisha-zoom-btn"
+                    id="btnAdishaZoomIn"
+                    title="Perbesar Peta (Zoom In)"
+                  >
                     <i class="fa-solid fa-plus"></i>
                   </button>
-                  <button class="adisha-zoom-btn" id="btnAdishaZoomOut" title="Perkecil Peta (Zoom Out)">
+                  <button
+                    class="adisha-zoom-btn"
+                    id="btnAdishaZoomOut"
+                    title="Perkecil Peta (Zoom Out)"
+                  >
                     <i class="fa-solid fa-minus"></i>
                   </button>
-                  <button class="adisha-zoom-btn" id="btnAdishaZoomReset" title="Reset Pandangan Satelit">
+                  <button
+                    class="adisha-zoom-btn"
+                    id="btnAdishaZoomReset"
+                    title="Reset Pandangan Satelit"
+                  >
                     <i class="fa-solid fa-expand"></i>
                   </button>
                 </div>
@@ -1277,28 +1649,44 @@
               <!-- Header Lokasi Terpilih -->
               <div class="intel-header-box">
                 <div class="intel-badges-row">
-                  <span class="intel-cat-tag" id="locCatTag" style="background:rgba(56,189,248,0.2);color:#38bdf8;">
+                  <span
+                    class="intel-cat-tag"
+                    id="locCatTag"
+                    style="background: rgba(56, 189, 248, 0.2); color: #38bdf8"
+                  >
                     Kategori Lokasi
                   </span>
-                  <span style="font-size:11px;font-family:var(--font-mono);color:var(--text-muted);" id="locCoordsLabel">
+                  <span
+                    style="
+                      font-size: 11px;
+                      font-family: var(--font-mono);
+                      color: var(--text-muted);
+                    "
+                    id="locCoordsLabel"
+                  >
                     [X: 0, Y: 0]
                   </span>
                 </div>
                 <h3 class="intel-loc-title" id="locTitle">Memuat Lokasi...</h3>
                 <div class="intel-loc-region">
-                  <i class="fa-solid fa-map-location-dot" style="color:var(--primary);"></i>
+                  <i
+                    class="fa-solid fa-map-location-dot"
+                    style="color: var(--primary)"
+                  ></i>
                   <span id="locRegionName">Kawasan Adisha</span>
                   <span>·</span>
-                  <span id="locDangerLevel" style="color:#34d399;">Aman</span>
+                  <span id="locDangerLevel" style="color: #34d399">Aman</span>
                 </div>
               </div>
 
               <!-- Roam Action Banner (Pindah Lokasi / Status Sekarang) -->
               <div class="roam-action-banner" id="roamBanner">
                 <div class="roam-cost-box" id="roamCostBox">
-                  <i class="fa-solid fa-shoe-prints" style="color:#38bdf8;"></i>
+                  <i class="fa-solid fa-shoe-prints" style="color: #38bdf8"></i>
                   <span>Biaya Jelajah:</span>
-                  <span class="roam-cost-badge" id="roamCostValue">5 Stamina</span>
+                  <span class="roam-cost-badge" id="roamCostValue"
+                    >5 Stamina</span
+                  >
                 </div>
                 <button class="btn-roam-go" id="btnRoamAction">
                   <i class="fa-solid fa-person-walking"></i>
@@ -1328,20 +1716,67 @@
 
               <!-- Konten Tab 1: Ikhtisar Suasana -->
               <div class="intel-tab-pane active" id="pane-overview">
-                <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;" id="locDescText">
-                  Pilih lokasi mana pun di peta untuk melihat aktivitas yang dapat kamu lakukan.
+                <p
+                  style="
+                    font-size: 13px;
+                    color: var(--text-secondary);
+                    line-height: 1.6;
+                    margin-bottom: 16px;
+                  "
+                  id="locDescText"
+                >
+                  Pilih lokasi mana pun di peta untuk melihat aktivitas yang
+                  dapat kamu lakukan.
                 </p>
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">
+                <div
+                  style="
+                    font-size: 11px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    color: var(--text-muted);
+                    margin-bottom: 8px;
+                  "
+                >
                   Fasilitas & Fitur Wilayah
                 </div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;" id="locFacilitiesList">
+                <div
+                  style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 6px;
+                    margin-bottom: 18px;
+                  "
+                  id="locFacilitiesList"
+                >
                   <span class="effect-tag">Fasilitas Standar</span>
                 </div>
-                <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:12px;font-size:12px;color:var(--text-secondary);">
-                  <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px;">
-                    <i class="fa-solid fa-motorcycle" style="color:#f59e0b;"></i> Tips Kendaraan & Tambang
+                <div
+                  style="
+                    background: rgba(255, 255, 255, 0.03);
+                    border: 1px solid var(--border-subtle);
+                    border-radius: var(--r-md);
+                    padding: 12px;
+                    font-size: 12px;
+                    color: var(--text-secondary);
+                  "
+                >
+                  <div
+                    style="
+                      font-weight: 600;
+                      color: var(--text-primary);
+                      margin-bottom: 4px;
+                    "
+                  >
+                    <i
+                      class="fa-solid fa-motorcycle"
+                      style="color: #f59e0b"
+                    ></i>
+                    Tips Kendaraan & Tambang
                   </div>
-                  Membeli motor di dealer lokal memberikan diskon stamina saat menjelajah dan membuka akses resmi menuju Kawasan Tambang Raksasa. Jika ingin ganti motor baru, kamu bisa menjual motor lama seharga 70% di dealer.
+                  Membeli motor di dealer lokal memberikan diskon stamina saat
+                  menjelajah dan membuka akses resmi menuju Kawasan Tambang
+                  Raksasa. Jika ingin ganti motor baru, kamu bisa menjual motor
+                  lama seharga 70% di dealer.
                 </div>
               </div>
 
@@ -1350,7 +1785,7 @@
                 <div id="workAvailableContent">
                   <div class="job-card">
                     <div class="job-header-title">
-                      <i class="fa-solid fa-hammer" style="color:#38bdf8;"></i>
+                      <i class="fa-solid fa-hammer" style="color: #38bdf8"></i>
                       <span id="jobTitleText">Petugas Lapangan</span>
                     </div>
                     <div class="job-wage-chip">
@@ -1360,7 +1795,9 @@
 
                     <!-- Syarat Minimum Bekerja -->
                     <div class="req-box">
-                      <div class="req-title">Syarat Fisik & Keahlian Minimum:</div>
+                      <div class="req-title">
+                        Syarat Fisik & Keahlian Minimum:
+                      </div>
                       <div id="jobReqList"></div>
                     </div>
 
@@ -1370,21 +1807,48 @@
                     </button>
                   </div>
                 </div>
-                <div id="noWorkMessage" style="display:none;text-align:center;padding:30px 10px;color:var(--text-muted);font-size:13px;">
-                  <i class="fa-solid fa-couch" style="font-size:28px;margin-bottom:10px;opacity:0.6;"></i>
-                  <div>Tempat ini adalah area santai/wisata. Tidak ada lowongan pekerjaan tetap di sini.</div>
+                <div
+                  id="noWorkMessage"
+                  style="
+                    display: none;
+                    text-align: center;
+                    padding: 30px 10px;
+                    color: var(--text-muted);
+                    font-size: 13px;
+                  "
+                >
+                  <i
+                    class="fa-solid fa-couch"
+                    style="font-size: 28px; margin-bottom: 10px; opacity: 0.6"
+                  ></i>
+                  <div>
+                    Tempat ini adalah area santai/wisata. Tidak ada lowongan
+                    pekerjaan tetap di sini.
+                  </div>
                 </div>
               </div>
 
               <!-- Konten Tab 3: Belanja & Showroom Motor Dealer -->
               <div class="intel-tab-pane" id="pane-shop">
                 <!-- Box Khusus Showroom Kendaraan jika lokasi adalah dealer -->
-                <div id="dealerShowroomBox" style="display:none;"></div>
+                <div id="dealerShowroomBox" style="display: none"></div>
 
                 <!-- Katalog Belanja Makanan / Barang Umum -->
                 <div id="shopItemsContainer"></div>
-                <div id="noShopMessage" style="display:none;text-align:center;padding:30px 10px;color:var(--text-muted);font-size:13px;">
-                  <i class="fa-solid fa-store-slash" style="font-size:28px;margin-bottom:10px;opacity:0.6;"></i>
+                <div
+                  id="noShopMessage"
+                  style="
+                    display: none;
+                    text-align: center;
+                    padding: 30px 10px;
+                    color: var(--text-muted);
+                    font-size: 13px;
+                  "
+                >
+                  <i
+                    class="fa-solid fa-store-slash"
+                    style="font-size: 28px; margin-bottom: 10px; opacity: 0.6"
+                  ></i>
                   <div>Tidak ada pedagang atau dealer di sub-lokasi ini.</div>
                 </div>
               </div>
@@ -1392,9 +1856,24 @@
               <!-- Konten Tab 4: Penduduk & Interaksi Warga -->
               <div class="intel-tab-pane" id="pane-npcs">
                 <div id="npcListContainer"></div>
-                <div id="noNpcMessage" style="display:none;text-align:center;padding:30px 10px;color:var(--text-muted);font-size:13px;">
-                  <i class="fa-solid fa-user-slash" style="font-size:28px;margin-bottom:10px;opacity:0.6;"></i>
-                  <div>Suasana sepi. Tidak ada warga atau penjaga yang sedang berjaga di sini.</div>
+                <div
+                  id="noNpcMessage"
+                  style="
+                    display: none;
+                    text-align: center;
+                    padding: 30px 10px;
+                    color: var(--text-muted);
+                    font-size: 13px;
+                  "
+                >
+                  <i
+                    class="fa-solid fa-user-slash"
+                    style="font-size: 28px; margin-bottom: 10px; opacity: 0.6"
+                  ></i>
+                  <div>
+                    Suasana sepi. Tidak ada warga atau penjaga yang sedang
+                    berjaga di sini.
+                  </div>
                 </div>
               </div>
             </div>
@@ -1451,14 +1930,17 @@
         // Tab Elemen
         const tabBtns = document.querySelectorAll(".intel-tab-btn");
         const tabPanes = document.querySelectorAll(".intel-tab-pane");
-        const workAvailableContent = document.getElementById("workAvailableContent");
+        const workAvailableContent = document.getElementById(
+          "workAvailableContent",
+        );
         const noWorkMessage = document.getElementById("noWorkMessage");
         const jobTitleText = document.getElementById("jobTitleText");
         const jobWageText = document.getElementById("jobWageText");
         const jobReqList = document.getElementById("jobReqList");
         const btnDoWork = document.getElementById("btnDoWork");
         const dealerShowroomBox = document.getElementById("dealerShowroomBox");
-        const shopItemsContainer = document.getElementById("shopItemsContainer");
+        const shopItemsContainer =
+          document.getElementById("shopItemsContainer");
         const noShopMessage = document.getElementById("noShopMessage");
         const npcListContainer = document.getElementById("npcListContainer");
         const noNpcMessage = document.getElementById("noNpcMessage");
@@ -1482,7 +1964,9 @@
             tabBtns.forEach((b) => b.classList.remove("active"));
             tabPanes.forEach((p) => p.classList.remove("active"));
             btn.classList.add("active");
-            const targetPane = document.getElementById(`pane-${btn.dataset.tab}`);
+            const targetPane = document.getElementById(
+              `pane-${btn.dataset.tab}`,
+            );
             if (targetPane) targetPane.classList.add("active");
           });
         });
@@ -1505,7 +1989,8 @@
               kampus_draken: { zoom: 1.55, panX: -220, panY: -20 },
               tambang_raksasa: { zoom: 1.65, panX: -250, panY: -180 },
             };
-            const target = REGION_ZOOM_TARGETS[currentFilter] || REGION_ZOOM_TARGETS.all;
+            const target =
+              REGION_ZOOM_TARGETS[currentFilter] || REGION_ZOOM_TARGETS.all;
             setAdishaMapTransform(target.zoom, target.panX, target.panY);
           });
         });
@@ -1517,7 +2002,9 @@
         const btnZoomOut = document.getElementById("btnAdishaZoomOut");
         const btnZoomReset = document.getElementById("btnAdishaZoomReset");
         const zoomLevelBadge = document.getElementById("adishaZoomLevelBadge");
-        const satCoordsTelemetry = document.getElementById("adishaSatCoordsTelemetry");
+        const satCoordsTelemetry = document.getElementById(
+          "adishaSatCoordsTelemetry",
+        );
 
         let mapZoom = 1.0;
         let mapPanX = 0;
@@ -1544,8 +2031,8 @@
           }
           if (mapSvgContainer) {
             const bgScale = 100 * (1 + (mapZoom - 1) * 0.35);
-            const bgOffX = 50 + (mapPanX / 15);
-            const bgOffY = 50 + (mapPanY / 12);
+            const bgOffX = 50 + mapPanX / 15;
+            const bgOffY = 50 + mapPanY / 12;
             mapSvgContainer.style.backgroundSize = `100% 100%, 40px 40px, ${bgScale}% ${bgScale}%`;
             mapSvgContainer.style.backgroundPosition = `center, center, ${bgOffX}% ${bgOffY}%`;
           }
@@ -1555,24 +2042,38 @@
         }
 
         if (btnZoomIn) {
-          btnZoomIn.addEventListener("click", () => setAdishaMapTransform(mapZoom + 0.25, mapPanX, mapPanY));
+          btnZoomIn.addEventListener("click", () =>
+            setAdishaMapTransform(mapZoom + 0.25, mapPanX, mapPanY),
+          );
         }
         if (btnZoomOut) {
-          btnZoomOut.addEventListener("click", () => setAdishaMapTransform(mapZoom - 0.25, mapPanX * 0.8, mapPanY * 0.8));
+          btnZoomOut.addEventListener("click", () =>
+            setAdishaMapTransform(mapZoom - 0.25, mapPanX * 0.8, mapPanY * 0.8),
+          );
         }
         if (btnZoomReset) {
-          btnZoomReset.addEventListener("click", () => setAdishaMapTransform(1.0, 0, 0));
+          btnZoomReset.addEventListener("click", () =>
+            setAdishaMapTransform(1.0, 0, 0),
+          );
         }
 
         if (mapSvgContainer) {
-          mapSvgContainer.addEventListener("wheel", (e) => {
-            e.preventDefault();
-            const delta = e.deltaY < 0 ? 0.18 : -0.18;
-            setAdishaMapTransform(mapZoom + delta, mapPanX, mapPanY);
-          }, { passive: false });
+          mapSvgContainer.addEventListener(
+            "wheel",
+            (e) => {
+              e.preventDefault();
+              const delta = e.deltaY < 0 ? 0.18 : -0.18;
+              setAdishaMapTransform(mapZoom + delta, mapPanX, mapPanY);
+            },
+            { passive: false },
+          );
 
           mapSvgContainer.addEventListener("pointerdown", (e) => {
-            if (e.target.closest(".poi-group") || e.target.closest(".adisha-zoom-hud")) return;
+            if (
+              e.target.closest(".poi-group") ||
+              e.target.closest(".adisha-zoom-hud")
+            )
+              return;
             isDraggingMap = true;
             dragStartX = e.clientX - mapPanX;
             dragStartY = e.clientY - mapPanY;
@@ -1582,20 +2083,43 @@
           window.addEventListener("pointermove", (e) => {
             if (mapSvgContainer && satCoordsTelemetry) {
               const rect = mapSvgContainer.getBoundingClientRect();
-              if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-                const relX = Math.max(0, Math.min(100, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-                const relY = Math.max(0, Math.min(100, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
-                satCoordsTelemetry.textContent = `SAT-GRID [${relX}, ${relY}] · ZOOM ${(mapZoom).toFixed(1)}x`;
+              if (
+                e.clientX >= rect.left &&
+                e.clientX <= rect.right &&
+                e.clientY >= rect.top &&
+                e.clientY <= rect.bottom
+              ) {
+                const relX = Math.max(
+                  0,
+                  Math.min(
+                    100,
+                    Math.round(((e.clientX - rect.left) / rect.width) * 100),
+                  ),
+                );
+                const relY = Math.max(
+                  0,
+                  Math.min(
+                    100,
+                    Math.round(((e.clientY - rect.top) / rect.height) * 100),
+                  ),
+                );
+                satCoordsTelemetry.textContent = `SAT-GRID [${relX}, ${relY}] · ZOOM ${mapZoom.toFixed(1)}x`;
               }
             }
             if (!isDraggingMap) return;
-            setAdishaMapTransform(mapZoom, e.clientX - dragStartX, e.clientY - dragStartY);
+            setAdishaMapTransform(
+              mapZoom,
+              e.clientX - dragStartX,
+              e.clientY - dragStartY,
+            );
           });
 
           window.addEventListener("pointerup", () => {
             if (!isDraggingMap) return;
             isDraggingMap = false;
-            if (adishaSvgMap) adishaSvgMap.style.transition = "transform 0.16s cubic-bezier(0.22, 1, 0.36, 1)";
+            if (adishaSvgMap)
+              adishaSvgMap.style.transition =
+                "transform 0.16s cubic-bezier(0.22, 1, 0.36, 1)";
           });
         }
 
@@ -1627,14 +2151,18 @@
             renderSelectedLocationDetail();
           } catch (err) {
             console.error("Gagal memuat data Adisha:", err);
-            showToast("Gagal memuat peta dunia Adisha.", "fa-solid fa-triangle-exclamation");
+            showToast(
+              "Gagal memuat peta dunia Adisha.",
+              "fa-solid fa-triangle-exclamation",
+            );
           }
         }
 
         // 2. Perbarui Tampilan HUD Pemain
         function updateHudView() {
           if (!playerData) return;
-          hudPlayerName.textContent = playerData.displayName || playerData.username || "Petualang Adisha";
+          hudPlayerName.textContent =
+            playerData.displayName || playerData.username || "Petualang Adisha";
           hudLevelBadge.textContent = `Lv. ${playerData.level || 1}`;
 
           const curArea = adishaData?.regions?.[playerData.currentAreaId];
@@ -1670,7 +2198,7 @@
             const v = playerData.activeVehicle;
             const resaleVal = Math.floor(v.price * 0.7);
             hudVehicleBox.innerHTML = `
-              <div class="vehicle-hud-badge" title="${v.permanentBuffs?.description || ''}">
+              <div class="vehicle-hud-badge" title="${v.permanentBuffs?.description || ""}">
                 <span>${v.icon || "🛵"}</span>
                 <span>${v.name} (-${v.permanentBuffs?.staminaDiscountPercent || 25}% Stamina)</span>
                 <button class="btn-sell-hud" id="btnSellVehicleHud" title="Jual motor lama untuk refund 70%">
@@ -1681,7 +2209,11 @@
             const btnSell = document.getElementById("btnSellVehicleHud");
             if (btnSell) {
               btnSell.addEventListener("click", () => {
-                if (confirm(`Yakin ingin menjual ${v.name}? Kamu akan menerima pengembalian dana 70% sebesar ${resaleVal} ${v.currency}.`)) {
+                if (
+                  confirm(
+                    `Yakin ingin menjual ${v.name}? Kamu akan menerima pengembalian dana 70% sebesar ${resaleVal} ${v.currency}.`,
+                  )
+                ) {
                   executeSellVehicle();
                 }
               });
@@ -1729,7 +2261,10 @@
                 selectedAreaId === areaKey && selectedLocationId === locKey;
 
               const g = document.createElementNS(SVG_NS, "g");
-              g.setAttribute("class", `poi-group ${isPlayerHere ? "player-here" : ""} ${isSelected ? "active-target" : ""}`);
+              g.setAttribute(
+                "class",
+                `poi-group ${isPlayerHere ? "player-here" : ""} ${isSelected ? "active-target" : ""}`,
+              );
               g.setAttribute("transform", `translate(${svgX}, ${svgY})`);
               g.dataset.area = areaKey;
               g.dataset.loc = locKey;
@@ -1749,15 +2284,30 @@
               const outerCircle = document.createElementNS(SVG_NS, "circle");
               outerCircle.setAttribute("r", isSelected ? "15" : "11");
               outerCircle.setAttribute("fill", "rgba(15, 23, 42, 0.85)");
-              outerCircle.setAttribute("stroke", loc.category === "dealer" ? "#f59e0b" : (area.themeColor || "#38bdf8"));
-              outerCircle.setAttribute("stroke-width", isSelected ? "2.5" : "1.5");
+              outerCircle.setAttribute(
+                "stroke",
+                loc.category === "dealer"
+                  ? "#f59e0b"
+                  : area.themeColor || "#38bdf8",
+              );
+              outerCircle.setAttribute(
+                "stroke-width",
+                isSelected ? "2.5" : "1.5",
+              );
               outerCircle.setAttribute("class", "poi-ring-outer");
               g.appendChild(outerCircle);
 
               // Titik Pusat
               const centerCircle = document.createElementNS(SVG_NS, "circle");
               centerCircle.setAttribute("r", isSelected ? "7" : "5");
-              centerCircle.setAttribute("fill", isPlayerHere ? "#38bdf8" : (loc.category === "dealer" ? "#f59e0b" : (area.themeColor || "#38bdf8")));
+              centerCircle.setAttribute(
+                "fill",
+                isPlayerHere
+                  ? "#38bdf8"
+                  : loc.category === "dealer"
+                    ? "#f59e0b"
+                    : area.themeColor || "#38bdf8",
+              );
               centerCircle.setAttribute("class", "poi-center");
               g.appendChild(centerCircle);
 
@@ -1765,7 +2315,8 @@
               const labelGroup = document.createElementNS(SVG_NS, "g");
               labelGroup.setAttribute("class", "poi-label-pill");
 
-              const shortName = loc.name.length > 26 ? loc.name.slice(0, 24) + "…" : loc.name;
+              const shortName =
+                loc.name.length > 26 ? loc.name.slice(0, 24) + "…" : loc.name;
               const pillWidth = Math.max(66, shortName.length * 5.8 + 16);
               const pillHeight = 18;
 
@@ -1841,7 +2392,8 @@
           }
 
           locCoordsLabel.textContent = `[X: ${loc.coords?.x || 0}, Y: ${loc.coords?.y || 0}]`;
-          locDescText.textContent = loc.description || "Sub-lokasi unik di dunia Adisha.";
+          locDescText.textContent =
+            loc.description || "Sub-lokasi unik di dunia Adisha.";
 
           // Fasilitas List
           locFacilitiesList.innerHTML = "";
@@ -1877,12 +2429,17 @@
             // Hitung Biaya Roam (dengan diskon motor jika ada)
             const isCrossRegion = playerData?.currentAreaId !== selectedAreaId;
             let roamCost = (loc.roamCost || 5) + (isCrossRegion ? 12 : 0);
-            if (playerData?.activeVehicle?.permanentBuffs?.staminaDiscountPercent) {
-              const disc = playerData.activeVehicle.permanentBuffs.staminaDiscountPercent / 100;
+            if (
+              playerData?.activeVehicle?.permanentBuffs?.staminaDiscountPercent
+            ) {
+              const disc =
+                playerData.activeVehicle.permanentBuffs.staminaDiscountPercent /
+                100;
               roamCost = Math.max(2, Math.round(roamCost * (1 - disc)));
             }
 
-            const canRoam = (playerData?.stamina || 0) >= roamCost && !accessBlocked;
+            const canRoam =
+              (playerData?.stamina || 0) >= roamCost && !accessBlocked;
 
             if (accessBlocked) {
               roamBanner.innerHTML = `
@@ -1900,7 +2457,7 @@
                 <div class="roam-cost-box">
                   <i class="fa-solid fa-shoe-prints" style="color:#38bdf8;"></i>
                   <span>Biaya Jelajah:</span>
-                  <span class="roam-cost-badge">${roamCost} Stamina ${playerData?.vehicle ? '(Hemat Motor)' : ''}</span>
+                  <span class="roam-cost-badge">${roamCost} Stamina ${playerData?.vehicle ? "(Hemat Motor)" : ""}</span>
                 </div>
                 <button class="btn-roam-go" id="btnRoamAction" ${!canRoam ? "disabled" : ""}>
                   <i class="fa-solid fa-person-walking"></i>
@@ -1910,7 +2467,9 @@
 
               const btnRoam = document.getElementById("btnRoamAction");
               if (btnRoam && canRoam) {
-                btnRoam.addEventListener("click", () => executeRoam(selectedAreaId, selectedLocationId));
+                btnRoam.addEventListener("click", () =>
+                  executeRoam(selectedAreaId, selectedLocationId),
+                );
               }
             }
           }
@@ -1937,21 +2496,46 @@
           noWorkMessage.style.display = "none";
 
           jobTitleText.textContent = loc.jobTitle || "Pekerja Lapangan";
-          const reward = loc.workReward || { currency: "SC", amount: 30, exp: 5 };
+          const reward = loc.workReward || {
+            currency: "SC",
+            amount: 30,
+            exp: 5,
+          };
           jobWageText.textContent = `Upah: +${reward.amount} ${reward.currency} & +${reward.exp} EXP`;
 
           // Evaluasi Syarat Minimum Statistik
           const reqs = loc.workRequirements || {};
-          const playerStats = playerData?.stats || { strength: 5, intelligence: 5, agility: 5, charisma: 5 };
+          const playerStats = playerData?.stats || {
+            strength: 5,
+            intelligence: 5,
+            agility: 5,
+            charisma: 5,
+          };
 
           jobReqList.innerHTML = "";
           let allPassed = true;
 
           const statKeys = [
-            { key: "strength", label: "Kekuatan Fisik (STR)", icon: "fa-solid fa-dumbbell" },
-            { key: "intelligence", label: "Kecerdasan (INT)", icon: "fa-solid fa-brain" },
-            { key: "agility", label: "Ketangkasan (AGI)", icon: "fa-solid fa-wind" },
-            { key: "charisma", label: "Karisma & Wibawa (CHA)", icon: "fa-solid fa-comments" },
+            {
+              key: "strength",
+              label: "Kekuatan Fisik (STR)",
+              icon: "fa-solid fa-dumbbell",
+            },
+            {
+              key: "intelligence",
+              label: "Kecerdasan (INT)",
+              icon: "fa-solid fa-brain",
+            },
+            {
+              key: "agility",
+              label: "Ketangkasan (AGI)",
+              icon: "fa-solid fa-wind",
+            },
+            {
+              key: "charisma",
+              label: "Karisma & Wibawa (CHA)",
+              icon: "fa-solid fa-comments",
+            },
           ];
 
           statKeys.forEach((s) => {
@@ -1997,21 +2581,31 @@
         function renderShopAndDealerTab(loc, isPlayerHere) {
           const isDealer = loc.category === "dealer";
           const vehicleId = loc.vehicleId;
-          const vehicle = isDealer && adishaData?.vehicles ? adishaData.vehicles[vehicleId] : null;
+          const vehicle =
+            isDealer && adishaData?.vehicles
+              ? adishaData.vehicles[vehicleId]
+              : null;
 
           // Render Box Showroom jika berada di dealer
           if (isDealer && vehicle) {
             dealerShowroomBox.style.display = "block";
             const userOwnsThis = playerData?.vehicle === vehicle.id;
             const userHasOther = playerData?.vehicle && !userOwnsThis;
-            const currentOwnedVehicle = userHasOther && adishaData?.vehicles ? adishaData.vehicles[playerData.vehicle] : null;
-            const resaleRefund = currentOwnedVehicle ? Math.floor(currentOwnedVehicle.price * 0.7) : 0;
+            const currentOwnedVehicle =
+              userHasOther && adishaData?.vehicles
+                ? adishaData.vehicles[playerData.vehicle]
+                : null;
+            const resaleRefund = currentOwnedVehicle
+              ? Math.floor(currentOwnedVehicle.price * 0.7)
+              : 0;
 
             const currency = vehicle.currency || "SC";
             let userBal = 0;
             if (currency === "SC") userBal = playerData?.sukamajuCoins || 0;
-            else if (currency === "PD") userBal = playerData?.pratamaDollars || 0;
-            else if (currency === "VB") userBal = playerData?.scholarshipVouchers || 0;
+            else if (currency === "PD")
+              userBal = playerData?.pratamaDollars || 0;
+            else if (currency === "VB")
+              userBal = playerData?.scholarshipVouchers || 0;
 
             const canAfford = userBal >= vehicle.price;
 
@@ -2023,10 +2617,10 @@
             } else if (userHasOther) {
               actionHtml = `
                 <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:var(--r-md);padding:10px;margin-bottom:8px;font-size:11px;color:#fca5a5;">
-                  <i class="fa-solid fa-circle-exclamation"></i> Kamu memiliki <b>${currentOwnedVehicle?.name || 'motor lain'}</b>. Pemain hanya boleh memiliki 1 kendaraan aktif.
+                  <i class="fa-solid fa-circle-exclamation"></i> Kamu memiliki <b>${currentOwnedVehicle?.name || "motor lain"}</b>. Pemain hanya boleh memiliki 1 kendaraan aktif.
                 </div>
                 <button class="btn-buy-item" id="btnSellThenBuy" style="width:100%;background:#ef4444;color:#fff;">
-                  Jual ${currentOwnedVehicle?.name || 'Motor Lama'} (Refund 70%: +${resaleRefund} ${currentOwnedVehicle?.currency})
+                  Jual ${currentOwnedVehicle?.name || "Motor Lama"} (Refund 70%: +${resaleRefund} ${currentOwnedVehicle?.currency})
                 </button>
               `;
             } else {
@@ -2051,7 +2645,7 @@
                 </p>
                 <div class="v-buff-container">
                   <div style="font-weight:700;color:#34d399;"><i class="fa-solid fa-shield"></i> Efek Permanen:</div>
-                  <div style="color:var(--text-secondary);">${vehicle.permanentBuffs?.description || 'Diskon stamina jelajah'}</div>
+                  <div style="color:var(--text-secondary);">${vehicle.permanentBuffs?.description || "Diskon stamina jelajah"}</div>
                   <div style="font-weight:700;color:#fbbf24;margin-top:4px;"><i class="fa-solid fa-bolt"></i> Efek Temporer (Buff):</div>
                   <div style="color:var(--text-secondary);">${vehicle.temporaryBuff?.name}: ${vehicle.temporaryBuff?.description}</div>
                   <div style="font-weight:700;color:#38bdf8;margin-top:4px;"><i class="fa-solid fa-key"></i> Hak Akses:</div>
@@ -2063,12 +2657,17 @@
 
             const btnBuyMotor = dealerShowroomBox.querySelector("#btnBuyMotor");
             if (btnBuyMotor && canAfford && isPlayerHere) {
-              btnBuyMotor.addEventListener("click", () => executeBuyVehicle(vehicle.id));
+              btnBuyMotor.addEventListener("click", () =>
+                executeBuyVehicle(vehicle.id),
+              );
             }
 
-            const btnSellThenBuy = dealerShowroomBox.querySelector("#btnSellThenBuy");
+            const btnSellThenBuy =
+              dealerShowroomBox.querySelector("#btnSellThenBuy");
             if (btnSellThenBuy && isPlayerHere) {
-              btnSellThenBuy.addEventListener("click", () => executeSellVehicle());
+              btnSellThenBuy.addEventListener("click", () =>
+                executeSellVehicle(),
+              );
             }
           } else {
             dealerShowroomBox.style.display = "none";
@@ -2094,18 +2693,24 @@
               const currency = item.currency || "SC";
               let userBal = 0;
               if (currency === "SC") userBal = playerData?.sukamajuCoins || 0;
-              else if (currency === "PD") userBal = playerData?.pratamaDollars || 0;
-              else if (currency === "VB") userBal = playerData?.scholarshipVouchers || 0;
+              else if (currency === "PD")
+                userBal = playerData?.pratamaDollars || 0;
+              else if (currency === "VB")
+                userBal = playerData?.scholarshipVouchers || 0;
 
               const canAfford = userBal >= item.price;
               const canBuy = isPlayerHere && canAfford;
 
               let effectTagsHtml = "";
               if (item.restores) {
-                if (item.restores.hp) effectTagsHtml += `<span class="effect-tag">+${item.restores.hp} HP</span>`;
-                if (item.restores.stamina) effectTagsHtml += `<span class="effect-tag">+${item.restores.stamina} Stamina</span>`;
-                if (item.restores.hunger) effectTagsHtml += `<span class="effect-tag">+${item.restores.hunger} Kenyang</span>`;
-                if (item.restores.thirst) effectTagsHtml += `<span class="effect-tag">+${item.restores.thirst} Hidrasi</span>`;
+                if (item.restores.hp)
+                  effectTagsHtml += `<span class="effect-tag">+${item.restores.hp} HP</span>`;
+                if (item.restores.stamina)
+                  effectTagsHtml += `<span class="effect-tag">+${item.restores.stamina} Stamina</span>`;
+                if (item.restores.hunger)
+                  effectTagsHtml += `<span class="effect-tag">+${item.restores.hunger} Kenyang</span>`;
+                if (item.restores.thirst)
+                  effectTagsHtml += `<span class="effect-tag">+${item.restores.thirst} Hidrasi</span>`;
               }
 
               card.innerHTML = `
@@ -2124,7 +2729,9 @@
 
               const btnBuy = card.querySelector(".btn-buy-item");
               if (btnBuy && canBuy) {
-                btnBuy.addEventListener("click", () => executeBuy(selectedAreaId, selectedLocationId, item.itemId));
+                btnBuy.addEventListener("click", () =>
+                  executeBuy(selectedAreaId, selectedLocationId, item.itemId),
+                );
               }
 
               shopItemsContainer.appendChild(card);
@@ -2166,7 +2773,10 @@
 
             const btnGreet = card.querySelector("button");
             btnGreet.addEventListener("click", () => {
-              showToast(`"${npc.name}" tersenyum ramah dan menyapamu hangat!`, "fa-solid fa-face-smile");
+              showToast(
+                `"${npc.name}" tersenyum ramah dan menyapamu hangat!`,
+                "fa-solid fa-face-smile",
+              );
             });
 
             npcListContainer.appendChild(card);
@@ -2196,13 +2806,22 @@
               updateHudView();
               renderPoiNodes();
               renderSelectedLocationDetail();
-              showToast(data.message || "Berhasil berpindah tempat!", "fa-solid fa-shoe-prints");
+              showToast(
+                data.message || "Berhasil berpindah tempat!",
+                "fa-solid fa-shoe-prints",
+              );
             } else {
-              showToast(data.error || "Gagal berpindah lokasi.", "fa-solid fa-triangle-exclamation");
+              showToast(
+                data.error || "Gagal berpindah lokasi.",
+                "fa-solid fa-triangle-exclamation",
+              );
             }
           } catch (err) {
             roamFlash.classList.remove("active");
-            showToast("Terjadi kesalahan jaringan.", "fa-solid fa-triangle-exclamation");
+            showToast(
+              "Terjadi kesalahan jaringan.",
+              "fa-solid fa-triangle-exclamation",
+            );
           }
         }
 
@@ -2221,19 +2840,28 @@
 
             if (data.success) {
               playerData.stamina = data.newStamina;
-              if (data.reward?.currency === "SC") playerData.sukamajuCoins = data.newBalance;
-              else if (data.reward?.currency === "PD") playerData.pratamaDollars = data.newBalance;
-              else if (data.reward?.currency === "VB") playerData.scholarshipVouchers = data.newBalance;
+              if (data.reward?.currency === "SC")
+                playerData.sukamajuCoins = data.newBalance;
+              else if (data.reward?.currency === "PD")
+                playerData.pratamaDollars = data.newBalance;
+              else if (data.reward?.currency === "VB")
+                playerData.scholarshipVouchers = data.newBalance;
 
               updateHudView();
               renderSelectedLocationDetail();
               showToast(data.message, "fa-solid fa-sack-dollar");
             } else {
-              showToast(data.error || "Gagal bekerja.", "fa-solid fa-triangle-exclamation");
+              showToast(
+                data.error || "Gagal bekerja.",
+                "fa-solid fa-triangle-exclamation",
+              );
               renderSelectedLocationDetail();
             }
           } catch (err) {
-            showToast("Terjadi kesalahan jaringan saat bekerja.", "fa-solid fa-triangle-exclamation");
+            showToast(
+              "Terjadi kesalahan jaringan saat bekerja.",
+              "fa-solid fa-triangle-exclamation",
+            );
             renderSelectedLocationDetail();
           }
         }
@@ -2250,9 +2878,12 @@
 
             if (data.success) {
               const item = data.item;
-              if (item.currency === "SC") playerData.sukamajuCoins = data.newBalance;
-              else if (item.currency === "PD") playerData.pratamaDollars = data.newBalance;
-              else if (item.currency === "VB") playerData.scholarshipVouchers = data.newBalance;
+              if (item.currency === "SC")
+                playerData.sukamajuCoins = data.newBalance;
+              else if (item.currency === "PD")
+                playerData.pratamaDollars = data.newBalance;
+              else if (item.currency === "VB")
+                playerData.scholarshipVouchers = data.newBalance;
 
               if (data.stats) {
                 playerData.hp = data.stats.hp ?? playerData.hp;
@@ -2263,12 +2894,21 @@
 
               updateHudView();
               renderSelectedLocationDetail();
-              showToast(data.message || `Berhasil membeli ${item.name}!`, "fa-solid fa-bag-shopping");
+              showToast(
+                data.message || `Berhasil membeli ${item.name}!`,
+                "fa-solid fa-bag-shopping",
+              );
             } else {
-              showToast(data.error || "Gagal melakukan pembelian.", "fa-solid fa-triangle-exclamation");
+              showToast(
+                data.error || "Gagal melakukan pembelian.",
+                "fa-solid fa-triangle-exclamation",
+              );
             }
           } catch (err) {
-            showToast("Terjadi kesalahan koneksi belanja.", "fa-solid fa-triangle-exclamation");
+            showToast(
+              "Terjadi kesalahan koneksi belanja.",
+              "fa-solid fa-triangle-exclamation",
+            );
           }
         }
 
@@ -2285,18 +2925,27 @@
             if (data.success) {
               playerData.vehicle = data.vehicle.id;
               playerData.activeVehicle = data.vehicle;
-              if (data.vehicle.currency === "SC") playerData.sukamajuCoins = data.newBalance;
-              else if (data.vehicle.currency === "PD") playerData.pratamaDollars = data.newBalance;
-              else if (data.vehicle.currency === "VB") playerData.scholarshipVouchers = data.newBalance;
+              if (data.vehicle.currency === "SC")
+                playerData.sukamajuCoins = data.newBalance;
+              else if (data.vehicle.currency === "PD")
+                playerData.pratamaDollars = data.newBalance;
+              else if (data.vehicle.currency === "VB")
+                playerData.scholarshipVouchers = data.newBalance;
 
               updateHudView();
               renderSelectedLocationDetail();
               showToast(data.message, "fa-solid fa-motorcycle");
             } else {
-              showToast(data.error || "Gagal membeli motor.", "fa-solid fa-triangle-exclamation");
+              showToast(
+                data.error || "Gagal membeli motor.",
+                "fa-solid fa-triangle-exclamation",
+              );
             }
           } catch (err) {
-            showToast("Terjadi kesalahan koneksi saat membeli motor.", "fa-solid fa-triangle-exclamation");
+            showToast(
+              "Terjadi kesalahan koneksi saat membeli motor.",
+              "fa-solid fa-triangle-exclamation",
+            );
           }
         }
 
@@ -2312,9 +2961,12 @@
 
             if (data.success) {
               const resale = data.resale;
-              if (resale.currency === "SC") playerData.sukamajuCoins = data.newBalance;
-              else if (resale.currency === "PD") playerData.pratamaDollars = data.newBalance;
-              else if (resale.currency === "VB") playerData.scholarshipVouchers = data.newBalance;
+              if (resale.currency === "SC")
+                playerData.sukamajuCoins = data.newBalance;
+              else if (resale.currency === "PD")
+                playerData.pratamaDollars = data.newBalance;
+              else if (resale.currency === "VB")
+                playerData.scholarshipVouchers = data.newBalance;
 
               playerData.vehicle = null;
               playerData.activeVehicle = null;
@@ -2323,10 +2975,16 @@
               renderSelectedLocationDetail();
               showToast(data.message, "fa-solid fa-hand-holding-dollar");
             } else {
-              showToast(data.error || "Gagal menjual kendaraan.", "fa-solid fa-triangle-exclamation");
+              showToast(
+                data.error || "Gagal menjual kendaraan.",
+                "fa-solid fa-triangle-exclamation",
+              );
             }
           } catch (err) {
-            showToast("Terjadi kesalahan saat menjual kendaraan.", "fa-solid fa-triangle-exclamation");
+            showToast(
+              "Terjadi kesalahan saat menjual kendaraan.",
+              "fa-solid fa-triangle-exclamation",
+            );
           }
         }
 
@@ -2334,6 +2992,6 @@
         fetchInitialData();
       })();
     </script>
-      <script src="/src/js/naura-os.js"></script>
+    <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

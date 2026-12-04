@@ -16,7 +16,10 @@ class LyricsService {
     try {
       // Bersihkan karakter query (hapus tanda kurung remix/official audio dll)
       const cleanQuery = query
-        .replace(/\b(official\s+video|official\s+audio|music\s+video|lyrics|lyric\s+video|audio|mv|remix)\b/gi, "")
+        .replace(
+          /\b(official\s+video|official\s+audio|music\s+video|lyrics|lyric\s+video|audio|mv|remix)\b/gi,
+          "",
+        )
         .replace(/[()[\]{}]/g, " ")
         .trim();
 
@@ -24,12 +27,18 @@ class LyricsService {
       if (env.MUSIXMATCH_API_KEY) {
         try {
           const mmUrl = `https://api.musixmatch.com/ws/1.1/matcher.lyrics.get?apikey=${encodeURIComponent(env.MUSIXMATCH_API_KEY)}&q_track=${encodeURIComponent(cleanQuery)}&q_artist=${encodeURIComponent(artist)}`;
-          const mmRes = await globalThis.fetch(mmUrl, { signal: AbortSignal.timeout(4000) });
+          const mmRes = await globalThis.fetch(mmUrl, {
+            signal: AbortSignal.timeout(4000),
+          });
           if (mmRes.ok) {
             const mmJson = await mmRes.json();
             const mmBody = mmJson.message?.body?.lyrics?.lyrics_body;
             if (mmBody && typeof mmBody === "string") {
-              const cleanedMm = mmBody.split("******* This Lyrics is NOT for Commercial use *******")[0].trim();
+              const cleanedMm = mmBody
+                .split(
+                  "******* This Lyrics is NOT for Commercial use *******",
+                )[0]
+                .trim();
               if (cleanedMm) {
                 return {
                   title: cleanQuery,
@@ -42,7 +51,10 @@ class LyricsService {
             }
           }
         } catch (mmErr) {
-          logger.debug("[LyricsService] Musixmatch lookup failed, falling back to LRCLIB: " + mmErr.message);
+          logger.debug(
+            "[LyricsService] Musixmatch lookup failed, falling back to LRCLIB: " +
+              mmErr.message,
+          );
         }
       }
 
@@ -53,7 +65,9 @@ class LyricsService {
       });
 
       if (!res.ok) {
-        logger.warn(`[LyricsService] HTTP ${res.status} saat mencari lirik: ${cleanQuery}`);
+        logger.warn(
+          `[LyricsService] HTTP ${res.status} saat mencari lirik: ${cleanQuery}`,
+        );
         return null;
       }
 
@@ -63,7 +77,8 @@ class LyricsService {
       }
 
       // Ambil hasil pertama yang memiliki lirik (plainLyrics atau syncedLyrics)
-      const target = results.find((r) => r.plainLyrics || r.syncedLyrics) || results[0];
+      const target =
+        results.find((r) => r.plainLyrics || r.syncedLyrics) || results[0];
       let rawLyrics = target.plainLyrics || target.syncedLyrics;
 
       if (!rawLyrics) return null;
@@ -82,7 +97,10 @@ class LyricsService {
         pages,
       };
     } catch (error) {
-      logger.error(`[LyricsService] Gagal mengambil lirik untuk "${query}":`, error.message);
+      logger.error(
+        `[LyricsService] Gagal mengambil lirik untuk "${query}":`,
+        error.message,
+      );
       return null;
     }
   }

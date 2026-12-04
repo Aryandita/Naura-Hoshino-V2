@@ -11,9 +11,12 @@ const EMOTES = {
   Dizzy: "[sighing] Aduh, kepala Naura agak muter-muter nih...",
   Cheers: "[excited] Yey! Semangat terus ya hari ini!",
   Shy: "[embarrassed] Hehe... [soft tone] Naura jadi agak malu nih.",
-  Sleepy: "[yawning] Hoaamm... [soft tone] udah mulai ngantuk nih, istirahat bentar yuk.",
-  BlowKiss: "[cheerful] Makasih banyak ya! [soft tone] Sehat dan bahagia selalu buat kamu!",
-  AstralCast: "[excited] Kilau bintang buat harimu! Semoga semua rencanamu lancar ya!",
+  Sleepy:
+    "[yawning] Hoaamm... [soft tone] udah mulai ngantuk nih, istirahat bentar yuk.",
+  BlowKiss:
+    "[cheerful] Makasih banyak ya! [soft tone] Sehat dan bahagia selalu buat kamu!",
+  AstralCast:
+    "[excited] Kilau bintang buat harimu! Semoga semua rencanamu lancar ya!",
   StarPose: "[delighted] Tadaaa! Siap bersinar bareng Naura hari ini?",
 };
 
@@ -28,17 +31,24 @@ const GREETINGS = {
     "[soft tone] Selamat malam... [break] Terima kasih sudah bertahan hari ini. Yuk santai bareng Naura.",
   welcome_owner:
     "[cheerful] Selamat datang kembali di ruang kendali! Semua sistem siap kamu cek kapan saja.",
-  click_react:
-    "[laughing] Eh, hai! Ada yang bisa Naura bantu sekarang?",
+  click_react: "[laughing] Eh, hai! Ada yang bisa Naura bantu sekarang?",
 };
 
 const emotesDir = path.join(__dirname, "../dashboard/public/sounds/emotes");
-const greetingsDir = path.join(__dirname, "../dashboard/public/sounds/greetings");
+const greetingsDir = path.join(
+  __dirname,
+  "../dashboard/public/sounds/greetings",
+);
 
 function parseArgs() {
   const args = process.argv.slice(2);
   const onlyIdx = args.indexOf("--only");
-  const only = onlyIdx >= 0 ? String(args[onlyIdx + 1] || "").trim().toLowerCase() : null;
+  const only =
+    onlyIdx >= 0
+      ? String(args[onlyIdx + 1] || "")
+          .trim()
+          .toLowerCase()
+      : null;
   return {
     force: args.includes("--force"),
     dryRun: args.includes("--dry-run"),

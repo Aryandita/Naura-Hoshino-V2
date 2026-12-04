@@ -50,7 +50,9 @@ async function handleShop(interaction, userId) {
   try {
     assets = await CanvasAsset.findAll();
   } catch (err) {
-    return interaction.editReply(`${ui.getEmoji("ui_cross")} Terjadi kesalahan saat memuat data toko.`);
+    return interaction.editReply(
+      `${ui.getEmoji("ui_cross")} Terjadi kesalahan saat memuat data toko.`,
+    );
   }
 
   if (!assets || assets.length === 0) {
@@ -180,7 +182,9 @@ async function handleEquip(interaction, userId) {
     .map((uc) => {
       return {
         label: `[${uc.asset.type.toUpperCase()}] ${uc.asset.name}`,
-        description: uc.isActive ? `${ui.getEmoji("ui_check")} Sedang dipakai` : "Klik untuk memakai",
+        description: uc.isActive
+          ? `${ui.getEmoji("ui_check")} Sedang dipakai`
+          : "Klik untuk memakai",
         value: uc.id.toString(),
         emoji: ui.parseEmoji(
           uc.isActive ? ui.getEmoji("ui_glow_star") || "🌟" : "⬜",
@@ -225,8 +229,7 @@ async function handleEquip(interaction, userId) {
     if (i.customId === "cosmetic_unequip_all") {
       await UserCosmetic.update({ isActive: false }, { where: { userId } });
       return i.reply({
-        content:
-          `${ui.getEmoji("ui_check")} Semua kosmetik telah dilepas. Profilmu kembali ke desain default.`,
+        content: `${ui.getEmoji("ui_check")} Semua kosmetik telah dilepas. Profilmu kembali ke desain default.`,
         flags: MessageFlags.Ephemeral,
       });
     }

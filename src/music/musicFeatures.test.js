@@ -324,25 +324,21 @@ describe("R1 Advanced Music System - Sleep Timer Lifecycle & Fade-Out", () => {
 
     // Jalankan timer singkat (0.005 menit = 300 ms) untuk menguji kalkulasi fade-out
     let fadeStarted = false;
-    manager.setSleepTimer(
-      "guild_fade_test",
-      0.005,
-      {
-        onFadeStart: () => {
-          fadeStarted = true;
-        },
-        onExpire: () => {
-          assert.strictEqual(fadeStarted, true);
-          assert.strictEqual(destroyed, true);
-          // Volume harus menurun bertahap menuju 0
-          assert.ok(volumeHistory.length > 0);
-          assert.strictEqual(mockPlayer.volume, 0);
-          // Map harus bersih dari guildId
-          assert.strictEqual(manager.getSleepTimer("guild_fade_test"), null);
-          done();
-        },
+    manager.setSleepTimer("guild_fade_test", 0.005, {
+      onFadeStart: () => {
+        fadeStarted = true;
       },
-    );
+      onExpire: () => {
+        assert.strictEqual(fadeStarted, true);
+        assert.strictEqual(destroyed, true);
+        // Volume harus menurun bertahap menuju 0
+        assert.ok(volumeHistory.length > 0);
+        assert.strictEqual(mockPlayer.volume, 0);
+        // Map harus bersih dari guildId
+        assert.strictEqual(manager.getSleepTimer("guild_fade_test"), null);
+        done();
+      },
+    });
   });
 
   it("membersihkan sleep timer saat cancelSleepTimer dipanggil", () => {

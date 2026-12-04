@@ -88,8 +88,13 @@ class AiDjManager {
       const cacheManager = require("./cacheManager");
       if (typeof cacheManager.getUserProfile === "function") {
         const profile = await cacheManager.getUserProfile(uid);
-        const prefs = { ...(profile?.notification_prefs || {}), ai_dj_greeting: val };
-        await cacheManager.updateUserProfile(uid, { notification_prefs: prefs });
+        const prefs = {
+          ...(profile?.notification_prefs || {}),
+          ai_dj_greeting: val,
+        };
+        await cacheManager.updateUserProfile(uid, {
+          notification_prefs: prefs,
+        });
       }
     } catch (_) {}
     return val;
@@ -104,13 +109,22 @@ class AiDjManager {
    * @param {string} [params.lang='id']
    * @returns {Promise<{ script: string, audioBuffer: Buffer | null, isSignature: boolean }>}
    */
-  async generateSignatureGreeting({ userId, displayName, trackTitle, lang = "id" }) {
+  async generateSignatureGreeting({
+    userId,
+    displayName,
+    trackTitle,
+    lang = "id",
+  }) {
     const isEnabled = await this.isGreetingEnabled(userId);
     if (!isEnabled) {
       return { script: "", audioBuffer: null, isSignature: false };
     }
 
-    const res = await fishAudioService.generateSignatureGreeting(displayName, trackTitle, { lang });
+    const res = await fishAudioService.generateSignatureGreeting(
+      displayName,
+      trackTitle,
+      { lang },
+    );
     return {
       script: res.text,
       audioBuffer: res.audioBuffer,
@@ -132,9 +146,13 @@ class AiDjManager {
       const langCounts = { id: 0, en: 0 };
 
       if (voiceChannel && voiceChannel.members) {
-        const members = Array.from(voiceChannel.members.values()).filter(m => !m.user.bot);
+        const members = Array.from(voiceChannel.members.values()).filter(
+          (m) => !m.user.bot,
+        );
         const profiles = await Promise.all(
-          members.map(m => cacheManager.getUserProfile(m.id).catch(() => null))
+          members.map((m) =>
+            cacheManager.getUserProfile(m.id).catch(() => null),
+          ),
         );
 
         for (const p of profiles) {
@@ -151,7 +169,9 @@ class AiDjManager {
         lang = "id";
       }
     } catch (e) {
-      logger.warn(`[AiDjManager] Gagal mendeteksi preferensi bahasa: ${e.message}`);
+      logger.warn(
+        `[AiDjManager] Gagal mendeteksi preferensi bahasa: ${e.message}`,
+      );
     }
     return lang;
   }
@@ -216,7 +236,9 @@ class AiDjManager {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    const safeId = String(identifier || "track").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 32);
+    const safeId = String(identifier || "track")
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 32);
     const filename = `intro_${Date.now()}_${safeId}.mp3`;
     const filePath = path.join(dir, filename);
     fs.writeFileSync(filePath, audioBuffer);
@@ -250,15 +272,34 @@ class AiDjManager {
    * @param {Object} [options={}]
    * @returns {{ script: string, classification: { genre: string, mood: string, emoji: string } }}
    */
-  generateDjScript(trackInfo, requesterName, listenerNames = [], lang = "id", options = {}) {
-    const title = trackInfo.title || (lang === "en" ? "your favorite song" : "lagu favorit kalian");
-    const author = trackInfo.author || (lang === "en" ? "an awesome musician" : "musisi hebat");
+  generateDjScript(
+    trackInfo,
+    requesterName,
+    listenerNames = [],
+    lang = "id",
+    options = {},
+  ) {
+    const title =
+      trackInfo.title ||
+      (lang === "en" ? "your favorite song" : "lagu favorit kalian");
+    const author =
+      trackInfo.author ||
+      (lang === "en" ? "an awesome musician" : "musisi hebat");
     const rawName =
       typeof requesterName === "string"
         ? requesterName.replace(/_+/g, " ").replace(/\s+/g, " ").trim()
         : "";
-    const PRONOUNS = new Set(["kamu", "dia", "anda", "you", "sobat mabar", "sobat naura", "teammate"]);
-    const isPronoun = PRONOUNS.has(rawName.toLowerCase()) || Boolean(options.isPronoun);
+    const PRONOUNS = new Set([
+      "kamu",
+      "dia",
+      "anda",
+      "you",
+      "sobat mabar",
+      "sobat naura",
+      "teammate",
+    ]);
+    const isPronoun =
+      PRONOUNS.has(rawName.toLowerCase()) || Boolean(options.isPronoun);
 
     let name;
     if (!rawName) {
@@ -266,21 +307,26 @@ class AiDjManager {
     } else if (isPronoun) {
       name = rawName;
     } else {
-      name = lang === "id"
-        ? (rawName.startsWith("Kak ") ? rawName : `Kak ${rawName}`)
-        : rawName;
+      name =
+        lang === "id"
+          ? rawName.startsWith("Kak ")
+            ? rawName
+            : `Kak ${rawName}`
+          : rawName;
     }
     const classification = classifyTrack(trackInfo);
 
     // Sapa pendengar aktif di voice jika ada selain requester
-    let listenerGreeting = '';
-    const otherListeners = listenerNames.filter((n) => n && n !== name && n !== rawName);
+    let listenerGreeting = "";
+    const otherListeners = listenerNames.filter(
+      (n) => n && n !== name && n !== rawName,
+    );
     if (otherListeners.length > 0) {
-      listenerGreeting = lang === 'en'
-        ? ' Warm greetings to everyone in the voice channel!'
-        : ' Sapaan hangat juga buat teman-teman di voice channel!';
+      listenerGreeting =
+        lang === "en"
+          ? " Warm greetings to everyone in the voice channel!"
+          : " Sapaan hangat juga buat teman-teman di voice channel!";
     }
-
 
     // Koleksi template tematik per-genre
     const templatesByGenre = {
@@ -361,8 +407,11 @@ class AiDjManager {
       ],
     };
 
-    const targetTemplates = lang === "en" ? templatesByGenreEn : templatesByGenre;
-    const genrePool = targetTemplates[classification.genre] || targetTemplates[GENRES.POP_DEFAULT];
+    const targetTemplates =
+      lang === "en" ? templatesByGenreEn : templatesByGenre;
+    const genrePool =
+      targetTemplates[classification.genre] ||
+      targetTemplates[GENRES.POP_DEFAULT];
     const requestedVariant = Number(options.variant);
     const variant = Number.isInteger(requestedVariant)
       ? Math.abs(requestedVariant) % genrePool.length
@@ -409,15 +458,24 @@ class AiDjManager {
     let listenerNames = [];
     let lang = "id";
     try {
-      const voiceChannel = manager.client.channels.cache.get(player.voiceChannel);
+      const voiceChannel = manager.client.channels.cache.get(
+        player.voiceChannel,
+      );
       if (voiceChannel && voiceChannel.members) {
         listenerNames = Array.from(voiceChannel.members.values())
           .filter((m) => !m.user.bot)
           .map((m) => m.displayName || m.user.username);
       }
-      lang = await this.detectVoiceLanguage(manager, guildId, player.voiceChannel);
+      lang = await this.detectVoiceLanguage(
+        manager,
+        guildId,
+        player.voiceChannel,
+      );
     } catch (err) {
-      logger.debug("[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " + (err?.message || err));
+      logger.debug(
+        "[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " +
+          (err?.message || err),
+      );
     }
 
     let isVipRequester = false;
@@ -436,7 +494,10 @@ class AiDjManager {
           ["tier2", "friends", "tier3", "vip"].includes(profile.premium_tier)
         ) {
           isVipRequester = true;
-        } else if (env.OWNER_IDS && env.OWNER_IDS.includes(String(requesterId))) {
+        } else if (
+          env.OWNER_IDS &&
+          env.OWNER_IDS.includes(String(requesterId))
+        ) {
           isVipRequester = true;
         }
         if (profile?.aiPersona?.name) {
@@ -451,7 +512,7 @@ class AiDjManager {
     }
 
     const addressedName = isVipRequester
-      ? (customName || requesterName)
+      ? customName || requesterName
       : this.getPersonaPronoun(personaKey, lang);
 
     let signatureGreeting = null;
@@ -464,7 +525,10 @@ class AiDjManager {
           lang,
         });
       } catch (err) {
-        logger.debug("[aiDjManager:handleTrackStart] Signature greeting gagal: " + (err?.message || err));
+        logger.debug(
+          "[aiDjManager:handleTrackStart] Signature greeting gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -473,7 +537,12 @@ class AiDjManager {
       addressedName,
       listenerNames,
       lang,
-      { isPronoun: !isVipRequester, isVip: isVipRequester, customName, persona: personaKey },
+      {
+        isPronoun: !isVipRequester,
+        isVip: isVipRequester,
+        customName,
+        persona: personaKey,
+      },
     );
 
     let script = djScript;
@@ -499,7 +568,10 @@ class AiDjManager {
 
         if (audioBuffer) {
           try {
-            this.saveLocalIntroAudio(audioBuffer, track.info.identifier || track.info.title);
+            this.saveLocalIntroAudio(
+              audioBuffer,
+              track.info.identifier || track.info.title,
+            );
           } catch (_) {}
           const { AttachmentBuilder } = require("discord.js");
           audioAttachment = new AttachmentBuilder(audioBuffer, {
@@ -516,11 +588,17 @@ class AiDjManager {
             try {
               Promise.resolve(player.setVolume(15)).catch(() => {});
             } catch (err) {
-              logger.debug("[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " + (err?.message || err));
+              logger.debug(
+                "[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " +
+                  (err?.message || err),
+              );
             }
           }
 
-          const duckDuration = Math.max(3500, Math.min(12000, script.length * 85));
+          const duckDuration = Math.max(
+            3500,
+            Math.min(12000, script.length * 85),
+          );
           const duckTimer = setTimeout(() => {
             try {
               if (
@@ -533,7 +611,10 @@ class AiDjManager {
                 Promise.resolve(player.setVolume(originalVol)).catch(() => {});
               }
             } catch (err) {
-              logger.debug("[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " + (err?.message || err));
+              logger.debug(
+                "[aiDjManager:handleTrackStart] Operasi audio/voice gagal: " +
+                  (err?.message || err),
+              );
             }
           }, duckDuration);
           if (duckTimer.unref) duckTimer.unref();
@@ -577,7 +658,9 @@ class AiDjManager {
           }
         }
       } catch (sendErr) {
-        logger.warn(`[AiDjManager] Gagal mengirim kartu siaran radio: ${sendErr.message}`);
+        logger.warn(
+          `[AiDjManager] Gagal mengirim kartu siaran radio: ${sendErr.message}`,
+        );
       }
     }
   }
@@ -598,10 +681,16 @@ class AiDjManager {
    * @returns {string|null} Absolute path to .mp3 file or null
    */
   getLocalDjAudioPath(genre, lang = "id", variant = 0, persona = "default") {
-    const fs = require('fs');
-    const path = require('path');
-    const cleanGenre = String(genre || "pop_default").toLowerCase().replace(/[^a-z0-9_]/g, "_");
-    const cleanLang = String(lang || "id").toLowerCase().startsWith("en") ? "en" : "id";
+    const fs = require("fs");
+    const path = require("path");
+    const cleanGenre = String(genre || "pop_default")
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, "_");
+    const cleanLang = String(lang || "id")
+      .toLowerCase()
+      .startsWith("en")
+      ? "en"
+      : "id";
     const cleanPersona = String(persona || "default")
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, "_");
@@ -628,7 +717,14 @@ class AiDjManager {
       `${cleanGenre}.mp3`,
     );
     for (const fileName of candidates) {
-      const filePath = path.join(process.cwd(), 'assets', 'audio', 'dj', cleanLang, fileName);
+      const filePath = path.join(
+        process.cwd(),
+        "assets",
+        "audio",
+        "dj",
+        cleanLang,
+        fileName,
+      );
       if (fs.existsSync(filePath)) return filePath;
     }
     return null;

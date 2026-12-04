@@ -17,7 +17,14 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 
 const SCAN_DIRS = ["src", "plugin"];
-const SKIP_DIRS = new Set(["node_modules", ".git", "dashboard", "backups", "scratch", "dist"]);
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".git",
+  "dashboard",
+  "backups",
+  "scratch",
+  "dist",
+]);
 
 const C = {
   reset: "\x1b[0m",
@@ -127,14 +134,19 @@ function traverse(dir) {
 
     if (entry.isDirectory()) {
       traverse(full);
-    } else if (entry.isFile() && (entry.name.endsWith(".js") || entry.name.endsWith(".mjs"))) {
+    } else if (
+      entry.isFile() &&
+      (entry.name.endsWith(".js") || entry.name.endsWith(".mjs"))
+    ) {
       scanFile(full);
     }
   }
 }
 
 function main() {
-  console.log(`\n${C.bold}${C.cyan}=== PEMINDAI DRIFT & KESESUAIAN KONVENSI (BUILDOMATOR VIBEDRIFT) ===${C.reset}`);
+  console.log(
+    `\n${C.bold}${C.cyan}=== PEMINDAI DRIFT & KESESUAIAN KONVENSI (BUILDOMATOR VIBEDRIFT) ===${C.reset}`,
+  );
   console.log(`Memindai direktori: ${SCAN_DIRS.join(", ")}...\n`);
 
   for (const dir of SCAN_DIRS) {
@@ -149,23 +161,33 @@ function main() {
 
   if (VIOLATIONS.length === 0) {
     console.log(`${C.green}${C.bold}✔ REPOSITORI BERSIH DARI DRIFT!${C.reset}`);
-    console.log(`Tidak ada pelanggaran konvensi RULES.md, akses env liar, atau phantom code.\n`);
+    console.log(
+      `Tidak ada pelanggaran konvensi RULES.md, akses env liar, atau phantom code.\n`,
+    );
     process.exit(0);
   }
 
-  console.log(`${C.bold}Hasil Analisis:${C.reset} ${errors.length} Error, ${warnings.length} Warning\n`);
+  console.log(
+    `${C.bold}Hasil Analisis:${C.reset} ${errors.length} Error, ${warnings.length} Warning\n`,
+  );
 
   for (const v of VIOLATIONS) {
     const color = v.severity === "ERROR" ? C.red : C.yellow;
-    console.log(`  ${color}[${v.severity}] [${v.type}]${C.reset} ${C.bold}${v.file}:${v.line}${C.reset}`);
+    console.log(
+      `  ${color}[${v.severity}] [${v.type}]${C.reset} ${C.bold}${v.file}:${v.line}${C.reset}`,
+    );
     console.log(`    ${C.gray}L ${v.message}${C.reset}\n`);
   }
 
   if (errors.length > 0) {
-    console.log(`${C.red}${C.bold}✖ Ditemukan pelanggaran konvensi tingkat kritis.${C.reset}`);
+    console.log(
+      `${C.red}${C.bold}✖ Ditemukan pelanggaran konvensi tingkat kritis.${C.reset}`,
+    );
     process.exit(1);
   } else {
-    console.log(`${C.yellow}${C.bold}⚠ Hanya ditemukan peringatan (non-fatal).${C.reset}\n`);
+    console.log(
+      `${C.yellow}${C.bold}⚠ Hanya ditemukan peringatan (non-fatal).${C.reset}\n`,
+    );
     process.exit(0);
   }
 }

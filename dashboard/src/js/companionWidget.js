@@ -651,10 +651,7 @@
     } else {
       tierSlot.innerHTML =
         '<span class="ai-tier-badge ai-tier-badge--free" style="font-size:9px;padding:2px 7px;">🟢 Naura AI Standard (Free Tier)</span>';
-      tierSlot.setAttribute(
-        "title",
-        "Jalur standar: Naura AI Core",
-      );
+      tierSlot.setAttribute("title", "Jalur standar: Naura AI Core");
     }
   }
 

@@ -89,8 +89,7 @@ module.exports = [
           );
           if (!rawSession) {
             return interaction.reply({
-              content:
-                `${ui.getEmoji("ui_cross")} Waktu menjawab telah habis atau sesi sudah kedaluwarsa.`,
+              content: `${ui.getEmoji("ui_cross")} Waktu menjawab telah habis atau sesi sudah kedaluwarsa.`,
               flags: MessageFlags.Ephemeral,
             });
           }
@@ -122,7 +121,9 @@ module.exports = [
 
           const resultPayload = buildContainerV2({
             accentColorHex: isCorrect ? "#86EFAC" : "#E74C3C",
-            title: isCorrect ? `${ui.getEmoji("ui_party")} Jawaban Benar!` : `${ui.getEmoji("ui_cross")} Jawaban Salah!`,
+            title: isCorrect
+              ? `${ui.getEmoji("ui_party")} Jawaban Benar!`
+              : `${ui.getEmoji("ui_cross")} Jawaban Salah!`,
             description: isCorrect
               ? `Luar biasa! Jawaban Anda tepat.\n🏅 Hadiah: **+${rewardFrags} MP**`
               : `Sayang sekali jawabanmu kurang tepat.\n${session.bet > 0 ? `Kehilangan **-${session.bet} MP**.` : "Coba lagi di pertanyaan lain!"}`,
@@ -152,8 +153,7 @@ module.exports = [
           );
           if (!rawSession) {
             return interaction.reply({
-              content:
-                `${ui.getEmoji("ui_cross")} Waktu bermain telah habis atau sesi sudah kedaluwarsa.`,
+              content: `${ui.getEmoji("ui_cross")} Waktu bermain telah habis atau sesi sudah kedaluwarsa.`,
               flags: MessageFlags.Ephemeral,
             });
           }

@@ -21,16 +21,16 @@ const { logWithBanner } = require("../../utils/loggerBanner");
 
 /** Circuit breaker configuration */
 const CB_CONFIG = {
-  ERROR_THRESHOLD: 3,        // Max consecutive errors before opening
-  WINDOW_MS: 30000,          // Time window for error counting (30 seconds)
-  QUARANTINE_MS: 300000,     // Quarantine duration (5 minutes)
+  ERROR_THRESHOLD: 3, // Max consecutive errors before opening
+  WINDOW_MS: 30000, // Time window for error counting (30 seconds)
+  QUARANTINE_MS: 300000, // Quarantine duration (5 minutes)
 };
 
 /** Circuit breaker states */
 const CB_STATE = {
-  CLOSED: "CLOSED",          // Normal operation
-  OPEN: "OPEN",              // Node quarantined
-  HALF_OPEN: "HALF_OPEN",    // Testing if node recovered
+  CLOSED: "CLOSED", // Normal operation
+  OPEN: "OPEN", // Node quarantined
+  HALF_OPEN: "HALF_OPEN", // Testing if node recovered
 };
 
 const UPSTREAM_GATEWAY_STATUS_CODES = new Set([
@@ -134,7 +134,10 @@ class CircuitBreakerManager {
     }
 
     // Threshold exceeded → enter quarantine
-    if (cb.failures >= CB_CONFIG.ERROR_THRESHOLD && cb.state !== CB_STATE.OPEN) {
+    if (
+      cb.failures >= CB_CONFIG.ERROR_THRESHOLD &&
+      cb.state !== CB_STATE.OPEN
+    ) {
       cb.state = CB_STATE.OPEN;
       cb.quarantineUntil = now + CB_CONFIG.QUARANTINE_MS;
       logWithBanner(

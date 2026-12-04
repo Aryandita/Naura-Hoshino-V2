@@ -20,7 +20,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { AttachmentBuilder } = require("discord.js");
 const ui = require("../../../src/config/ui");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const { e, face, createNavButtons } = require("../helpers/coreShared");
 
 // ============================================================================
@@ -43,7 +45,9 @@ const AUDIO_FILES = {
  * @returns {boolean} True if English
  */
 function isEnglishLanguage(lang) {
-  return Boolean(lang && (lang.LANG_CODE === "en" || lang.ABOUT_TITLE?.includes("Meet")));
+  return Boolean(
+    lang && (lang.LANG_CODE === "en" || lang.ABOUT_TITLE?.includes("Meet")),
+  );
 }
 
 /**
@@ -88,7 +92,8 @@ async function handleAbout(interaction, client, lang) {
 
   // Clean title (remove leading ribbon emoji if present)
   const cleanTitle =
-    (lang.ABOUT_TITLE || "Meet Naura Hoshino!").replace(/^\🎀\s*/, "") || "Meet Naura Hoshino!";
+    (lang.ABOUT_TITLE || "Meet Naura Hoshino!").replace(/^\🎀\s*/, "") ||
+    "Meet Naura Hoshino!";
 
   // Get banner
   const aboutBanner = ui.getBanner("about");

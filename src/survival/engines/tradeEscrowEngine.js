@@ -30,7 +30,10 @@ class TradeEscrowEngine {
     const sellerEscrows = this._countUserEscrows(sellerId);
     const buyerEscrows = this._countUserEscrows(buyerId);
 
-    if (sellerEscrows >= MAX_ACTIVE_ESCROWS_PER_USER || buyerEscrows >= MAX_ACTIVE_ESCROWS_PER_USER) {
+    if (
+      sellerEscrows >= MAX_ACTIVE_ESCROWS_PER_USER ||
+      buyerEscrows >= MAX_ACTIVE_ESCROWS_PER_USER
+    ) {
       return { ok: false, reason: "MAX_ESCROWS_REACHED" };
     }
 
@@ -50,7 +53,9 @@ class TradeEscrowEngine {
       buyerConfirmed: false,
     });
 
-    logger.info(`[TradeEscrow] Created ${escrowId}: ${sellerId} -> ${buyerId}, item ${itemId}, price ${price}`);
+    logger.info(
+      `[TradeEscrow] Created ${escrowId}: ${sellerId} -> ${buyerId}, item ${itemId}, price ${price}`,
+    );
 
     return { ok: true, escrowId };
   }
@@ -64,7 +69,8 @@ class TradeEscrowEngine {
   async confirmTrade(escrowId, userId) {
     const escrow = this.activeEscrows.get(escrowId);
     if (!escrow) return { ok: false, reason: "ESCROW_NOT_FOUND" };
-    if (escrow.status !== "pending") return { ok: false, reason: "ESCROW_NOT_PENDING" };
+    if (escrow.status !== "pending")
+      return { ok: false, reason: "ESCROW_NOT_PENDING" };
 
     if (Date.now() > escrow.expiresAt) {
       escrow.status = "expired";
@@ -114,7 +120,8 @@ class TradeEscrowEngine {
         cleaned++;
       }
     }
-    if (cleaned > 0) logger.info(`[TradeEscrow] Cleaned ${cleaned} expired escrows`);
+    if (cleaned > 0)
+      logger.info(`[TradeEscrow] Cleaned ${cleaned} expired escrows`);
     return cleaned;
   }
 
@@ -129,13 +136,19 @@ class TradeEscrowEngine {
         return { ok: false, reason: "BUYER_INSUFFICIENT_FUNDS" };
       }
 
-      await cacheManager.incrementUserSurvival(escrow.buyerId, { [currencyField]: -escrow.price });
-      await cacheManager.incrementUserSurvival(escrow.sellerId, { [currencyField]: escrow.price });
+      await cacheManager.incrementUserSurvival(escrow.buyerId, {
+        [currencyField]: -escrow.price,
+      });
+      await cacheManager.incrementUserSurvival(escrow.sellerId, {
+        [currencyField]: escrow.price,
+      });
 
       escrow.status = "completed";
       this.activeEscrows.delete(escrow.id);
 
-      logger.info(`[TradeEscrow] Completed ${escrow.id}: ${escrow.price} ${escrow.currency} transferred`);
+      logger.info(
+        `[TradeEscrow] Completed ${escrow.id}: ${escrow.price} ${escrow.currency} transferred`,
+      );
       return { ok: true, completed: true, escrowId: escrow.id };
     } catch (error) {
       logger.error(`[TradeEscrow] Execution error for ${escrow.id}:`, error);
@@ -147,7 +160,10 @@ class TradeEscrowEngine {
   _countUserEscrows(userId) {
     let count = 0;
     for (const escrow of this.activeEscrows.values()) {
-      if ((escrow.sellerId === userId || escrow.buyerId === userId) && escrow.status === "pending") {
+      if (
+        (escrow.sellerId === userId || escrow.buyerId === userId) &&
+        escrow.status === "pending"
+      ) {
         count++;
       }
     }
@@ -155,4 +171,8 @@ class TradeEscrowEngine {
   }
 }
 
-module.exports = { TradeEscrowEngine, ESCROW_TIMEOUT_MS, MAX_ACTIVE_ESCROWS_PER_USER };
+module.exports = {
+  TradeEscrowEngine,
+  ESCROW_TIMEOUT_MS,
+  MAX_ACTIVE_ESCROWS_PER_USER,
+};

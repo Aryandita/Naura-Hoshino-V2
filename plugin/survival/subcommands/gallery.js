@@ -3,13 +3,12 @@
 /**
  * @module gallery
  * @description Subcommand /survival gallery - Koleksi gambar dan screenshot momen petualangan.
- * 
+ *
  * Fitur Utama:
  * - Image gallery pagination
  * - Canvas-generated artwork
  * - Collection completion tracking
  */
-
 
 // ============================================================================
 // CONSTANTS
@@ -93,12 +92,16 @@ module.exports = {
     const bonds = await UserNPC.findAll({ where: { userId: user.id } });
     // ATURAN KETAT: Hanya tampilkan NPC yang sudah pernah ditemui (afeksi > 0 atau lastInteraction != null)
     const met = (bonds || [])
-      .filter((b) => npcs[b.npcId] && ((b.affection || 0) > 0 || b.lastInteraction))
+      .filter(
+        (b) => npcs[b.npcId] && ((b.affection || 0) > 0 || b.lastInteraction),
+      )
       .sort((a, b) => (b.affection || 0) - (a.affection || 0));
 
     const state = survival.rpg_state || {};
     const album = Array.isArray(state.gallery_album) ? state.gallery_album : [];
-    const unlockedCgs = Array.isArray(state.unlocked_cgs) ? state.unlocked_cgs : [];
+    const unlockedCgs = Array.isArray(state.unlocked_cgs)
+      ? state.unlocked_cgs
+      : [];
 
     if (met.length === 0 && unlockedCgs.length === 0) {
       const emptyPayload = buildContainerV2({
@@ -139,7 +142,9 @@ module.exports = {
     const selectRow = () => {
       const options = met.slice(0, MAX_OPTIONS).map((bond) => {
         const npc = npcs[bond.npcId];
-        const mark = album.includes(bond.npcId) ? `${ui.getEmoji("ui_star")} ` : "";
+        const mark = album.includes(bond.npcId)
+          ? `${ui.getEmoji("ui_star")} `
+          : "";
         return {
           label: `${mark}${npc.name}`.substring(0, 100),
           value: bond.npcId,
@@ -211,7 +216,10 @@ module.exports = {
       const hasFamilyCg = unlockedCgs.includes(`family_${bond.npcId}`);
 
       const extraCgStatus = [];
-      if (hasWeddingCg) extraCgStatus.push(`${ui.getEmoji("life_ring")} Foto Pernikahan: Terbuka`);
+      if (hasWeddingCg)
+        extraCgStatus.push(
+          `${ui.getEmoji("life_ring")} Foto Pernikahan: Terbuka`,
+        );
       if (hasFamilyCg) extraCgStatus.push("👶 Potret Keluarga: Terbuka");
 
       return buildContainerV2({
@@ -226,7 +234,9 @@ module.exports = {
           `**Afeksi:** ${bond.affection || 0} RP`,
           `**Terakhir bertemu:** ${formatDate(bond.lastInteraction)}`,
           npc.location ? `**Wilayah:** ${npc.location}` : "",
-          extraCgStatus.length > 0 ? `\n**Momen Spesial:**\n${extraCgStatus.join("\n")}` : "",
+          extraCgStatus.length > 0
+            ? `\n**Momen Spesial:**\n${extraCgStatus.join("\n")}`
+            : "",
         ]
           .filter(Boolean)
           .join("\n"),
@@ -262,13 +272,17 @@ module.exports = {
         if (index >= 0) album.splice(index, 1);
         else album.push(opened.npcId);
 
-        await cacheManager.mutateUserSurvivalJson(user.id, "rpg_state", (state) => {
-          const current = state && typeof state === "object" ? state : {};
-          return {
-            ...current,
-            gallery_album: album,
-          };
-        });
+        await cacheManager.mutateUserSurvivalJson(
+          user.id,
+          "rpg_state",
+          (state) => {
+            const current = state && typeof state === "object" ? state : {};
+            return {
+              ...current,
+              gallery_album: album,
+            };
+          },
+        );
 
         currentPayload = photoPayload(opened);
         return i.editReply(currentPayload);
@@ -298,7 +312,9 @@ module.exports = {
     collector.on("end", async (collected, reason) => {
       if (reason === "navigated") return;
       if (currentPayload) {
-        await interaction.editReply(disableContainerV2(currentPayload)).catch(() => {});
+        await interaction
+          .editReply(disableContainerV2(currentPayload))
+          .catch(() => {});
       }
     });
   },

@@ -146,11 +146,17 @@ test("AiEnsembleRouter - Personas Catalog & Format Prompt", () => {
   assert.ok(personas.gamer, "Persona gamer harus ada");
   assert.ok(personas.butler, "Persona butler harus ada");
 
-  const promptTsundere = ensembleRouter.formatPersonaPrompt("tsundere", "Halo Naura!");
+  const promptTsundere = ensembleRouter.formatPersonaPrompt(
+    "tsundere",
+    "Halo Naura!",
+  );
   assert.ok(promptTsundere.includes("[Instruksi Persona: Tsundere Naura]"));
   assert.ok(promptTsundere.includes("Halo Naura!"));
 
-  const promptFallback = ensembleRouter.formatPersonaPrompt("nonexistent", "Tes prompt");
+  const promptFallback = ensembleRouter.formatPersonaPrompt(
+    "nonexistent",
+    "Tes prompt",
+  );
   assert.ok(promptFallback.includes("[Instruksi Persona: Naura Standar]"));
   assert.ok(promptFallback.includes("Tes prompt"));
 });
@@ -204,4 +210,3 @@ test("AiEnsembleRouter - User Chat Quota & VIP Unlimited Access", async () => {
   assert.equal(afterConsume.used, 1);
   assert.equal(afterConsume.remaining, 24);
 });
-

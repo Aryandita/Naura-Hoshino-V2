@@ -65,7 +65,10 @@ function createReqRes(options = {}) {
 }
 
 test("POST /api/profile/daily menolak permintaan tamu dengan HTTP 401", async () => {
-  const router = createUserRouter({ users: { cache: new Map(), fetch: async () => null }, user: { displayAvatarURL: () => "" } });
+  const router = createUserRouter({
+    users: { cache: new Map(), fetch: async () => null },
+    user: { displayAvatarURL: () => "" },
+  });
   const handlers = findRouteHandler(router, "post", "/api/profile/daily");
   assert.ok(handlers, "Route POST /api/profile/daily harus terdaftar");
 
@@ -142,7 +145,10 @@ test("POST /api/profile/daily mengklaim reward harian SC+XP dan menolak klik ula
     Object.assign(cacheManager, originals);
   });
 
-  const router = createUserRouter({ users: { cache: new Map(), fetch: async () => null }, user: { displayAvatarURL: () => "" } });
+  const router = createUserRouter({
+    users: { cache: new Map(), fetch: async () => null },
+    user: { displayAvatarURL: () => "" },
+  });
   const handlers = findRouteHandler(router, "post", "/api/profile/daily");
 
   // Klaim pertama berhasil sesuai Day 1 REWARD_TABLE
@@ -155,7 +161,10 @@ test("POST /api/profile/daily mengklaim reward harian SC+XP dan menolak klik ula
   assert.equal(firstBody.currency, "SC");
   assert.equal(firstBody.xp, REWARD_TABLE[0].xp);
   assert.equal(firstBody.streak, 1);
-  assert.equal(state.survival.sukamajuCoins, 500 + REWARD_TABLE[0].sukamajuCoins);
+  assert.equal(
+    state.survival.sukamajuCoins,
+    500 + REWARD_TABLE[0].sukamajuCoins,
+  );
 
   // Klik ulang langsung ditolak cooldown (HTTP 400) tanpa menggandakan hadiah
   const second = createReqRes({ user: { id: userId, username: "Tester" } });
@@ -164,8 +173,13 @@ test("POST /api/profile/daily mengklaim reward harian SC+XP dan menolak klik ula
   const secondBody = second.getJson();
   assert.equal(secondBody.success, false);
   assert.equal(secondBody.code, "DAILY_COOLDOWN");
-  assert.ok(secondBody.remainingMs > 0 && secondBody.remainingMs <= COOLDOWN_MS);
-  assert.equal(state.survival.sukamajuCoins, 500 + REWARD_TABLE[0].sukamajuCoins);
+  assert.ok(
+    secondBody.remainingMs > 0 && secondBody.remainingMs <= COOLDOWN_MS,
+  );
+  assert.equal(
+    state.survival.sukamajuCoins,
+    500 + REWARD_TABLE[0].sukamajuCoins,
+  );
 });
 
 test("claimGlobalDaily memproses klaim paralel secara berurutan lewat lock", async (t) => {

@@ -23,35 +23,75 @@ test("Git stores a clean origin and uses scoped credentials only for fetch", (t)
   const expectedUrl = "https://git.example.invalid/naura/project.git";
   assert.equal(remoteUrl, expectedUrl);
   const git = (args, env = gitEnv) =>
-    execFileSync("git", args, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+    execFileSync("git", args, {
+      cwd,
+      env,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
 
   git(["init", "-q"]);
-  setGitOrigin("https://git.example.invalid/naura/old.git", { cwd, env: gitEnv });
+  setGitOrigin("https://git.example.invalid/naura/old.git", {
+    cwd,
+    env: gitEnv,
+  });
   setGitOrigin(remoteUrl, { cwd, env: gitEnv });
-  assert.equal(git(["config", "--local", "--get", "remote.origin.url"]), expectedUrl);
-  assert.throws(() => git(["config", "--local", "--get-urlmatch", "http.extraHeader", expectedUrl], fetchEnv));
   assert.equal(
-    git(["config", "--get-urlmatch", "http.extraHeader", expectedUrl], fetchEnv),
-    "Authorization: Basic " + Buffer.from("legacy-user:fixture-password").toString("base64"),
+    git(["config", "--local", "--get", "remote.origin.url"]),
+    expectedUrl,
   );
   assert.throws(() =>
-    git(["config", "--get-urlmatch", "http.extraHeader", "https://git.example.invalid/other.git"], fetchEnv),
+    git(
+      ["config", "--local", "--get-urlmatch", "http.extraHeader", expectedUrl],
+      fetchEnv,
+    ),
+  );
+  assert.equal(
+    git(
+      ["config", "--get-urlmatch", "http.extraHeader", expectedUrl],
+      fetchEnv,
+    ),
+    "Authorization: Basic " +
+      Buffer.from("legacy-user:fixture-password").toString("base64"),
+  );
+  assert.throws(() =>
+    git(
+      [
+        "config",
+        "--get-urlmatch",
+        "http.extraHeader",
+        "https://git.example.invalid/other.git",
+      ],
+      fetchEnv,
+    ),
   );
 });
 
 test("hosting token aliases use HTTPS and public origins work without credentials", () => {
-  const publicGit = createGitAccess("git.example.invalid/naura/project.git", {});
+  const publicGit = createGitAccess(
+    "git.example.invalid/naura/project.git",
+    {},
+  );
   assert.equal(publicGit.fetchEnv, publicGit.gitEnv);
-  assert.equal(publicGit.remoteUrl, "https://git.example.invalid/naura/project.git");
+  assert.equal(
+    publicGit.remoteUrl,
+    "https://git.example.invalid/naura/project.git",
+  );
 
-  const privateGit = createGitAccess(publicGit.remoteUrl, { GIT_TOKEN: "fixture-pat" });
+  const privateGit = createGitAccess(publicGit.remoteUrl, {
+    GIT_TOKEN: "fixture-pat",
+  });
   const configIndex = Number(privateGit.fetchEnv.GIT_CONFIG_COUNT) - 1;
   assert.equal(
     privateGit.fetchEnv[`GIT_CONFIG_VALUE_${configIndex}`],
-    "Authorization: Basic " + Buffer.from("x-access-token:fixture-pat").toString("base64"),
+    "Authorization: Basic " +
+      Buffer.from("x-access-token:fixture-pat").toString("base64"),
   );
   assert.throws(
-    () => createGitAccess("http://git.example.invalid/project.git", { GIT_TOKEN: "fixture-pat" }),
+    () =>
+      createGitAccess("http://git.example.invalid/project.git", {
+        GIT_TOKEN: "fixture-pat",
+      }),
     /HTTPS/,
   );
 });

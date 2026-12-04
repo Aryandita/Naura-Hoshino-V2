@@ -104,7 +104,10 @@ function autoUpdate() {
     `🔄 [AUTO-UPDATE] Menarik pembaruan terbaru dari origin/${branch}...`,
   );
   const fetched = runGit(["fetch", "--", "origin", branch], fetchEnv);
-  if (fetched && runGit(["checkout", "-f", "-B", branch, `origin/${branch}`], gitEnv)) {
+  if (
+    fetched &&
+    runGit(["checkout", "-f", "-B", branch, `origin/${branch}`], gitEnv)
+  ) {
     console.log(
       "✅ [AUTO-UPDATE] Berhasil menyinkronkan kode ke commit terbaru!",
     );

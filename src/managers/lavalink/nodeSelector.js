@@ -22,17 +22,17 @@ const { logWithBanner } = require("../../utils/loggerBanner");
 
 /** Node tier definitions */
 const NODE_TIERS = {
-  PRIMARY: 1,       // Private main node (lowest latency)
-  SECONDARY: 2,     // Private backup node
-  FALLBACK: 3,      // Public fallback pool
+  PRIMARY: 1, // Private main node (lowest latency)
+  SECONDARY: 2, // Private backup node
+  FALLBACK: 3, // Public fallback pool
 };
 
 /** Latency thresholds for node quality assessment */
 const LATENCY_THRESHOLDS = {
-  EXCELLENT: 100,   // < 100ms - optimal
-  GOOD: 200,        // < 200ms - acceptable
-  FAIR: 450,        // < 450ms - usable (threshold for warnings)
-  POOR: Infinity,   // > 450ms - degraded
+  EXCELLENT: 100, // < 100ms - optimal
+  GOOD: 200, // < 200ms - acceptable
+  FAIR: 450, // < 450ms - usable (threshold for warnings)
+  POOR: Infinity, // > 450ms - degraded
 };
 
 /** Maximum guilds per node before load balancing kicks in */
@@ -76,7 +76,10 @@ class NodeSelector {
    * @returns {Array<NodeConfig>} Array of public node configurations
    */
   loadPublicFallbackNodes() {
-    const configPath = path.join(__dirname, "../../config/lavalink-fallbacks.json");
+    const configPath = path.join(
+      __dirname,
+      "../../config/lavalink-fallbacks.json",
+    );
 
     if (fs.existsSync(configPath)) {
       try {
@@ -86,7 +89,9 @@ class NodeSelector {
           return parsed;
         }
       } catch (e) {
-        logger.warn(`[NodeSelector] Failed to read lavalink-fallbacks.json: ${e.message}`);
+        logger.warn(
+          `[NodeSelector] Failed to read lavalink-fallbacks.json: ${e.message}`,
+        );
       }
     }
 
@@ -176,7 +181,8 @@ class NodeSelector {
         const isSecure = Boolean(node.secure ?? node.options?.secure);
         const protocol = isSecure ? https : http;
         const port = node.port || node.options?.port || (isSecure ? 443 : 2333);
-        const password = node.password || node.options?.password || "youshallnotpass";
+        const password =
+          node.password || node.options?.password || "youshallnotpass";
         const options = {
           hostname: host,
           port,
@@ -196,21 +202,28 @@ class NodeSelector {
             try {
               if (res.statusCode >= 200 && res.statusCode < 300) {
                 const info = JSON.parse(body);
-                const rawPlugins = Array.isArray(info.plugins) ? info.plugins : [];
-                const plugins = rawPlugins.map((p) => (p.name || "").toLowerCase());
+                const rawPlugins = Array.isArray(info.plugins)
+                  ? info.plugins
+                  : [];
+                const plugins = rawPlugins.map((p) =>
+                  (p.name || "").toLowerCase(),
+                );
                 const sourceManagers = Array.isArray(info.sourceManagers)
                   ? info.sourceManagers.map((s) => String(s).toLowerCase())
                   : [];
                 const ytPluginObj = rawPlugins.find((p) =>
-                  String(p.name || "").toLowerCase().includes("youtube"),
+                  String(p.name || "")
+                    .toLowerCase()
+                    .includes("youtube"),
                 );
                 const ytPluginVersion = ytPluginObj?.version || null;
                 const hasBrokenYoutube = ytPluginVersion === "1.18.1";
                 const hasYtSosor = plugins.some((p) => p.includes("yt-sosor"));
                 const hasLavaSrc = plugins.some((p) => p.includes("lavasrc"));
                 const hasYoutube =
-                  plugins.some((p) => p.includes("youtube") || p.includes("yt-sosor")) ||
-                  sourceManagers.includes("youtube");
+                  plugins.some(
+                    (p) => p.includes("youtube") || p.includes("yt-sosor"),
+                  ) || sourceManagers.includes("youtube");
                 const hasHttp = sourceManagers.includes("http");
                 const hasSoundCloud = sourceManagers.includes("soundcloud");
 
@@ -236,7 +249,9 @@ class NodeSelector {
                 return resolve(caps);
               }
             } catch (err) {
-              logger.debug(`[NodeSelector:probeNodeCapabilities] Parse failed: ${err?.message || err}`);
+              logger.debug(
+                `[NodeSelector:probeNodeCapabilities] Parse failed: ${err?.message || err}`,
+              );
             }
             resolve(null);
           });
@@ -279,7 +294,11 @@ class NodeSelector {
   getPreferredNode(poru, options = {}) {
     if (!poru || !poru.nodes) return undefined;
 
-    const { excludeNode = null, requireLavaSrc = false, region = null } = options;
+    const {
+      excludeNode = null,
+      requireLavaSrc = false,
+      region = null,
+    } = options;
 
     // Collect connected, non-quarantined nodes (support both Poru n.isConnected and mock n.connected)
     const connected = [...poru.nodes.values()].filter(
@@ -333,8 +352,14 @@ class NodeSelector {
         // Region match bonus for Hi-Fi nodes
         const hiFiA = this.hiFiNodes.get(a.name);
         const hiFiB = this.hiFiNodes.get(b.name);
-        const regionMatchA = region && hiFiA?.region === String(region).toLowerCase() ? REGION_MATCH_BONUS : 0;
-        const regionMatchB = region && hiFiB?.region === String(region).toLowerCase() ? REGION_MATCH_BONUS : 0;
+        const regionMatchA =
+          region && hiFiA?.region === String(region).toLowerCase()
+            ? REGION_MATCH_BONUS
+            : 0;
+        const regionMatchB =
+          region && hiFiB?.region === String(region).toLowerCase()
+            ? REGION_MATCH_BONUS
+            : 0;
 
         const scoreA = (a.penalties || 0) + latA + regionMatchA;
         const scoreB = (b.penalties || 0) + latB + regionMatchB;
@@ -349,7 +374,9 @@ class NodeSelector {
     if (tier2.length > 0) return sortByLatencyAndPenalty(tier2);
 
     if (tier3.length > 0) {
-      logger.warn("[NodeSelector] All private nodes offline! Falling back to Public Fallback Pool.");
+      logger.warn(
+        "[NodeSelector] All private nodes offline! Falling back to Public Fallback Pool.",
+      );
       return sortByLatencyAndPenalty(tier3);
     }
 
@@ -454,8 +481,12 @@ class NodeSelector {
     });
 
     if (anyLossless.length > 0) {
-      logger.info(`[NodeSelector] No Hi-Fi node in "${region}", using nearest lossless node.`);
-      anyLossless.sort((a, b) => this.getNodeLatency(a.name) - this.getNodeLatency(b.name));
+      logger.info(
+        `[NodeSelector] No Hi-Fi node in "${region}", using nearest lossless node.`,
+      );
+      anyLossless.sort(
+        (a, b) => this.getNodeLatency(a.name) - this.getNodeLatency(b.name),
+      );
       return anyLossless[0].name;
     }
 

@@ -4,14 +4,13 @@
 /**
  * @module craft
  * @description Subcommand /survival craft - Crafting system dengan recipe book dan material consumption.
- * 
+ *
  * Fitur Utama:
  * - Recipe lookup dengan category filter
  * - Material validation dan consumption
  * - Crafting animation delay
  * - Result item atomic write
  */
-
 
 const {
   ActionRowBuilder,
@@ -320,7 +319,10 @@ module.exports = {
         title: e("craft_table", "\ud83d\udd28") + " Meja Perakitan Naura",
         description:
           "Selamat datang di sudut kerja Naura! Di sini kamu bisa merakit barang dasar, menitipkan bahan mentah ke tungku Bagas biar jadi lebih bernilai, atau menempa alat lamamu supaya naik level.\n\nPilih dulu mau yang mana, ya.",
-        buttonsRow: [modeRow(currentMode), pickRow(currentMode, currentOptions)],
+        buttonsRow: [
+          modeRow(currentMode),
+          pickRow(currentMode, currentOptions),
+        ],
         footerText: ui.getFooter("survival"),
       });
 
@@ -457,7 +459,9 @@ module.exports = {
             title: "Sampai nanti, ya!",
             description:
               "Naura bereskan dulu mejanya. Kalau butuh menempa lagi, panggil Naura kapan pun.",
-            buttonsRow: [survivalUI.buildSurvivalActionRow("crafting", user.id)],
+            buttonsRow: [
+              survivalUI.buildSurvivalActionRow("crafting", user.id),
+            ],
             footerText: ui.getFooter("survival"),
           });
           await i.editReply({ ...bye, files: [] });

@@ -72,8 +72,12 @@ class TradeEngine {
       const shock = macroModifiers[k];
       const macroMultiplier = shock ? shock.multiplier : 1.0;
 
-      const currentPrice = Math.round(v.basePrice * (1 + baseFluctuation / 100) * macroMultiplier);
-      const netPct = Math.round(((currentPrice - v.basePrice) / v.basePrice) * 100);
+      const currentPrice = Math.round(
+        v.basePrice * (1 + baseFluctuation / 100) * macroMultiplier,
+      );
+      const netPct = Math.round(
+        ((currentPrice - v.basePrice) / v.basePrice) * 100,
+      );
 
       result[k] = {
         ...v,
@@ -168,7 +172,10 @@ class TradeEngine {
             route.durationMinutes * 60 + 3600,
           );
         } catch (err) {
-          logger.warn("[tradeEngine:dispatchCaravan] Operasi cache Redis gagal: " + (err?.message || err));
+          logger.warn(
+            "[tradeEngine:dispatchCaravan] Operasi cache Redis gagal: " +
+              (err?.message || err),
+          );
         }
       }
 
@@ -213,7 +220,10 @@ class TradeEngine {
         const raw = await redisManager.get(key);
         if (raw) return JSON.parse(raw);
       } catch (err) {
-        logger.warn("[tradeEngine:getActiveCaravan] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[tradeEngine:getActiveCaravan] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
     return null;
@@ -249,7 +259,11 @@ class TradeEngine {
         }));
       }
     } catch (err) {
-      logger.error("[tradeEngine:getActiveCaravans] Operasi database gagal: " + (err?.message || err), err);
+      logger.error(
+        "[tradeEngine:getActiveCaravans] Operasi database gagal: " +
+          (err?.message || err),
+        err,
+      );
     }
 
     // Fallback radar simulated data jika belum ada karavan yang meluncur
@@ -321,7 +335,10 @@ class TradeEngine {
       try {
         await redisManager.del(key);
       } catch (err) {
-        logger.warn("[tradeEngine:claimCaravanProfits] Operasi cache Redis gagal: " + (err?.message || err));
+        logger.warn(
+          "[tradeEngine:claimCaravanProfits] Operasi cache Redis gagal: " +
+            (err?.message || err),
+        );
       }
     }
 
@@ -333,7 +350,11 @@ class TradeEngine {
         { where: { caravanId: caravan.id } },
       );
     } catch (err) {
-      logger.error("[tradeEngine:claimCaravanProfits] Operasi database gagal: " + (err?.message || err), err);
+      logger.error(
+        "[tradeEngine:claimCaravanProfits] Operasi database gagal: " +
+          (err?.message || err),
+        err,
+      );
     }
 
     logger.info(
@@ -425,7 +446,10 @@ class TradeEngine {
                   await redisManager.set(key, JSON.stringify(c), 3600);
                 }
               } catch (err) {
-                logger.warn("[tradeEngine:ambushCaravan] Operasi cache Redis gagal: " + (err?.message || err));
+                logger.warn(
+                  "[tradeEngine:ambushCaravan] Operasi cache Redis gagal: " +
+                    (err?.message || err),
+                );
               }
             }
 
@@ -483,7 +507,10 @@ class TradeEngine {
         })
         .catch(() => {});
     } catch (err) {
-      logger.debug("[tradeEngine:broadcastAmbushAlert] Galat pada rutinitas aplikasi: " + (err?.message || err));
+      logger.debug(
+        "[tradeEngine:broadcastAmbushAlert] Galat pada rutinitas aplikasi: " +
+          (err?.message || err),
+      );
     }
   }
 
@@ -542,7 +569,10 @@ class TradeEngine {
         general: { name: "Pedagang Umum", style: "ramah dan santai" },
         weapon: { name: "Pandai Besi", style: "tegas dan profesional" },
         food: { name: "Koki Desa", style: "ceria dan penuh semangat" },
-        rare: { name: "Pedagang Misterius", style: "tenang dan penuh teka-teki" },
+        rare: {
+          name: "Pedagang Misterius",
+          style: "tenang dan penuh teka-teki",
+        },
       };
 
       const merchant = personalities[merchantType] || personalities.general;
@@ -579,12 +609,18 @@ class TradeEngine {
           .generateTradeInteraction(
             contextData.userId || "guest",
             tradeAction,
-            { name: contextData.itemName || "barang", basePrice: contextData.basePrice || 100 },
-            { reputation, tier: contextData.tier }
+            {
+              name: contextData.itemName || "barang",
+              basePrice: contextData.basePrice || 100,
+            },
+            { reputation, tier: contextData.tier },
           )
           .then((aiRes) => {
             resolve({
-              dialogue: aiRes.dialogue || aiRes.simulatedDialogue || baseResult.dialogue,
+              dialogue:
+                aiRes.dialogue ||
+                aiRes.simulatedDialogue ||
+                baseResult.dialogue,
               merchantName: merchant.name,
               promptPrepared: aiRes.promptPrepared || baseResult.promptPrepared,
               readyForAiActivation: true,
@@ -614,10 +650,15 @@ class TradeEngine {
    * @param {object} contextData
    * @returns {Promise<{ dialogue: string, merchantName: string, promptPrepared: string, readyForAiActivation: boolean, adjustedPrice?: number, isAiGenerated?: boolean }>}
    */
-  async generateMerchantDialogueAsync(merchantType, tradeAction, contextData = {}) {
-    return Promise.resolve(this.generateMerchantDialogue(merchantType, tradeAction, contextData));
+  async generateMerchantDialogueAsync(
+    merchantType,
+    tradeAction,
+    contextData = {},
+  ) {
+    return Promise.resolve(
+      this.generateMerchantDialogue(merchantType, tradeAction, contextData),
+    );
   }
 }
 
 module.exports = new TradeEngine();
-

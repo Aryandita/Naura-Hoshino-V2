@@ -71,7 +71,10 @@ test("celestialRaidEngine: distribusi hadiah secara merata ke seluruh anggota ti
     awarded.push({ userId, data });
   };
 
-  const dist = await celestialRaidEngine.distributeRewards(session.instanceId, mockIncrement);
+  const dist = await celestialRaidEngine.distributeRewards(
+    session.instanceId,
+    mockIncrement,
+  );
   assert.equal(dist.distributed, true);
   assert.equal(dist.rewardPerMember.nsf, 800);
   assert.equal(awarded.length, 2);

@@ -12,7 +12,10 @@ function hasHealthyPeerNode(manager, failingNodeName) {
   for (const candidate of nodes.values()) {
     if (!candidate || candidate.name === failingNodeName) continue;
     const connected = Boolean(candidate.isConnected ?? candidate.connected);
-    if (connected && !lavalinkClusterManager.isNodeQuarantined(candidate.name)) {
+    if (
+      connected &&
+      !lavalinkClusterManager.isNodeQuarantined(candidate.name)
+    ) {
       return true;
     }
   }
@@ -28,7 +31,8 @@ module.exports = {
       (typeof reason === "string" ? reason : "Unknown");
 
     const gatewayError = isUpstreamGatewayError(reasonText);
-    const alreadyQuarantined = lavalinkClusterManager.isNodeQuarantined(nodeName);
+    const alreadyQuarantined =
+      lavalinkClusterManager.isNodeQuarantined(nodeName);
 
     if (gatewayError || alreadyQuarantined) {
       logger.warn(

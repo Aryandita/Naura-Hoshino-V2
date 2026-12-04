@@ -68,7 +68,13 @@ describe("Cyber-Agronomy Farming Drone Engine", () => {
         seed: {
           id: "astral_strawberry",
           name: "Astral Strawberry",
-          harvestYield: { itemId: "berry", itemName: "Astral Strawberry", amountMin: 4, amountMax: 4, xp: 25 },
+          harvestYield: {
+            itemId: "berry",
+            itemName: "Astral Strawberry",
+            amountMin: 4,
+            amountMax: 4,
+            xp: 25,
+          },
         },
         isEmpty: false,
         isMature: true,
@@ -81,7 +87,13 @@ describe("Cyber-Agronomy Farming Drone Engine", () => {
         seed: {
           id: "cyber_mint",
           name: "Cyber Mint",
-          harvestYield: { itemId: "herb", itemName: "Cyber Mint Leaf", amountMin: 3, amountMax: 3, xp: 45 },
+          harvestYield: {
+            itemId: "herb",
+            itemName: "Cyber Mint Leaf",
+            amountMin: 3,
+            amountMax: 3,
+            xp: 45,
+          },
         },
         isEmpty: false,
         isMature: false,
@@ -116,7 +128,10 @@ describe("Cyber-Agronomy Farming Drone Engine", () => {
       return { ok: true, value: mockRpgState };
     };
 
-    cacheManager.debitUserSurvival = async (userId, field, amount) => ({ ok: true, amount });
+    cacheManager.debitUserSurvival = async (userId, field, amount) => ({
+      ok: true,
+      amount,
+    });
 
     cacheManager.addItemsAtomic = async (userId, items) => {
       inventoryDeposits.push(...items);
@@ -184,13 +199,23 @@ describe("Cyber-Agronomy Farming Drone Engine", () => {
     };
 
     // Tanpa pupuk: base 10 * 1.0 * 1.18 = 11.8 -> round = 12
-    const yieldUnfert = farmingDroneEngine.calculateDroneHarvestYield(seed, false, 0.18, 0);
+    const yieldUnfert = farmingDroneEngine.calculateDroneHarvestYield(
+      seed,
+      false,
+      0.18,
+      0,
+    );
     assert.equal(yieldUnfert.baseAmount, 10);
     assert.equal(yieldUnfert.amount, 12);
     assert.equal(yieldUnfert.bonusApplied, 2);
 
     // Dengan pupuk: base 10 * 1.5 * 1.18 = 17.7 -> round = 18
-    const yieldFert = farmingDroneEngine.calculateDroneHarvestYield(seed, true, 0.18, 0);
+    const yieldFert = farmingDroneEngine.calculateDroneHarvestYield(
+      seed,
+      true,
+      0.18,
+      0,
+    );
     assert.equal(yieldFert.amount, 18);
     assert.equal(yieldFert.isFertilized, true);
   });
@@ -261,7 +286,10 @@ describe("Cyber-Agronomy Farming Drone Engine", () => {
   it("rechargeDrone via NSF harus memotong dana dan menyalurkan ke ServerTreasury", async () => {
     mockRpgState.farming_drone.battery = 30;
 
-    const res = await farmingDroneEngine.rechargeDrone("test_drone_user", "nsf");
+    const res = await farmingDroneEngine.rechargeDrone(
+      "test_drone_user",
+      "nsf",
+    );
     assert.equal(res.ok, true);
     assert.equal(res.newBattery, 100);
     assert.equal(res.cost, 50);
@@ -272,7 +300,10 @@ describe("Cyber-Agronomy Farming Drone Engine", () => {
   it("rechargeDrone via fuel (arang) harus mengisi 40% baterai", async () => {
     mockRpgState.farming_drone.battery = 30;
 
-    const res = await farmingDroneEngine.rechargeDrone("test_drone_user", "fuel");
+    const res = await farmingDroneEngine.rechargeDrone(
+      "test_drone_user",
+      "fuel",
+    );
     assert.equal(res.ok, true);
     assert.equal(res.newBattery, 70); // 30 + 40
     assert.equal(mockRpgState.farming_drone.battery, 70);

@@ -110,22 +110,42 @@ describe("R2 Minigames E2E - Tier 1: Feature Coverage", () => {
     const bet = 200;
 
     // 1. Natural Blackjack pays 3:2 (profit 300, payout 500)
-    const pBJ = { cards: [{ rank: "A", value: 11 }, { rank: "10", value: 10 }] };
-    const dNormal = { cards: [{ rank: "10", value: 10 }, { rank: "8", value: 8 }] };
+    const pBJ = {
+      cards: [
+        { rank: "A", value: 11 },
+        { rank: "10", value: 10 },
+      ],
+    };
+    const dNormal = {
+      cards: [
+        { rank: "10", value: 10 },
+        { rank: "8", value: 8 },
+      ],
+    };
     const resBJ = blackjackEngine.calculatePayout(pBJ, dNormal, bet);
     assert.equal(resBJ.outcome, "BLACKJACK");
     assert.equal(resBJ.payout, 500);
     assert.equal(resBJ.profit, 300);
 
     // 2. Both Blackjack -> Push
-    const dBJ = { cards: [{ rank: "A", value: 11 }, { rank: "J", value: 10 }] };
+    const dBJ = {
+      cards: [
+        { rank: "A", value: 11 },
+        { rank: "J", value: 10 },
+      ],
+    };
     const resPushBJ = blackjackEngine.calculatePayout(pBJ, dBJ, bet);
     assert.equal(resPushBJ.outcome, "PUSH");
     assert.equal(resPushBJ.payout, 200);
     assert.equal(resPushBJ.profit, 0);
 
     // 3. Regular 1:1 Win
-    const p20 = { cards: [{ rank: "10", value: 10 }, { rank: "10", value: 10 }] };
+    const p20 = {
+      cards: [
+        { rank: "10", value: 10 },
+        { rank: "10", value: 10 },
+      ],
+    };
     const resWin = blackjackEngine.calculatePayout(p20, dNormal, bet);
     assert.equal(resWin.outcome, "WIN");
     assert.equal(resWin.payout, 400);
@@ -172,7 +192,11 @@ describe("R2 Minigames E2E - Tier 1: Feature Coverage", () => {
     for (const lang of Object.keys(typeRaceEngine.QUOTES_BANK)) {
       for (const diff of Object.keys(typeRaceEngine.QUOTES_BANK[lang])) {
         for (const str of typeRaceEngine.QUOTES_BANK[lang][diff]) {
-          assert.equal(str.includes("\u2014"), false, "Em-dash forbidden in quotes");
+          assert.equal(
+            str.includes("\u2014"),
+            false,
+            "Em-dash forbidden in quotes",
+          );
         }
       }
     }
@@ -186,10 +210,16 @@ describe("R2 Minigames E2E - Tier 1: Feature Coverage", () => {
     assert.equal(typeRaceEngine.calculateWPM(150, 30), 60);
 
     // Exact accuracy
-    assert.equal(typeRaceEngine.calculateAccuracy("Naura Hoshino V2", "Naura Hoshino V2"), 100);
+    assert.equal(
+      typeRaceEngine.calculateAccuracy("Naura Hoshino V2", "Naura Hoshino V2"),
+      100,
+    );
 
     // Minor typo
-    const acc = typeRaceEngine.calculateAccuracy("Naura Hoshino V2", "Naura Hoshino V1");
+    const acc = typeRaceEngine.calculateAccuracy(
+      "Naura Hoshino V2",
+      "Naura Hoshino V1",
+    );
     assert.ok(acc >= 90 && acc < 100);
 
     // Net WPM
@@ -216,7 +246,10 @@ describe("R2 Minigames E2E - Tier 2: Boundary & Corner Cases", () => {
     // Eligible: exactly 2 cards, not already doubled
     assert.equal(
       blackjackEngine.canDoubleDown({
-        cards: [{ rank: "5", value: 5 }, { rank: "6", value: 6 }],
+        cards: [
+          { rank: "5", value: 5 },
+          { rank: "6", value: 6 },
+        ],
       }),
       true,
     );
@@ -236,7 +269,10 @@ describe("R2 Minigames E2E - Tier 2: Boundary & Corner Cases", () => {
     // Ineligible: already doubled
     assert.equal(
       blackjackEngine.canDoubleDown({
-        cards: [{ rank: "5", value: 5 }, { rank: "6", value: 6 }],
+        cards: [
+          { rank: "5", value: 5 },
+          { rank: "6", value: 6 },
+        ],
         isDoubled: true,
       }),
       false,
@@ -246,33 +282,57 @@ describe("R2 Minigames E2E - Tier 2: Boundary & Corner Cases", () => {
   it("TC-M2.9: Split eligibility constraints", () => {
     // Eligible: pair of 8s
     assert.equal(
-      blackjackEngine.canSplit({
-        cards: [{ rank: "8", value: 8 }, { rank: "8", value: 8 }],
-      }, 1),
+      blackjackEngine.canSplit(
+        {
+          cards: [
+            { rank: "8", value: 8 },
+            { rank: "8", value: 8 },
+          ],
+        },
+        1,
+      ),
       true,
     );
 
     // Eligible: pair of 10-value cards (e.g. 10 and King)
     assert.equal(
-      blackjackEngine.canSplit({
-        cards: [{ rank: "10", value: 10 }, { rank: "K", value: 10 }],
-      }, 1),
+      blackjackEngine.canSplit(
+        {
+          cards: [
+            { rank: "10", value: 10 },
+            { rank: "K", value: 10 },
+          ],
+        },
+        1,
+      ),
       true,
     );
 
     // Ineligible: mismatched ranks (8 and 9)
     assert.equal(
-      blackjackEngine.canSplit({
-        cards: [{ rank: "8", value: 8 }, { rank: "9", value: 9 }],
-      }, 1),
+      blackjackEngine.canSplit(
+        {
+          cards: [
+            { rank: "8", value: 8 },
+            { rank: "9", value: 9 },
+          ],
+        },
+        1,
+      ),
       false,
     );
 
     // Ineligible: already split (max 2 hands)
     assert.equal(
-      blackjackEngine.canSplit({
-        cards: [{ rank: "8", value: 8 }, { rank: "8", value: 8 }],
-      }, 2),
+      blackjackEngine.canSplit(
+        {
+          cards: [
+            { rank: "8", value: 8 },
+            { rank: "8", value: 8 },
+          ],
+        },
+        2,
+      ),
       false,
     );
   });
@@ -326,20 +386,38 @@ describe("R2 Minigames E2E - Tier 3: Cross-Feature Combinations", () => {
       const bet = 250;
 
       // 1. Upfront debit before deal
-      const debitRes = await cacheManager.debitUserSurvival(testUserId, "starFragments", bet);
+      const debitRes = await cacheManager.debitUserSurvival(
+        testUserId,
+        "starFragments",
+        bet,
+      );
       assert.equal(debitRes.ok, true);
       assert.equal(balance, 750);
 
       // 2. Player wins round (1:1 payout)
-      const pHand = { cards: [{ rank: "10", value: 10 }, { rank: "9", value: 9 }] };
-      const dHand = { cards: [{ rank: "10", value: 10 }, { rank: "7", value: 7 }] };
+      const pHand = {
+        cards: [
+          { rank: "10", value: 10 },
+          { rank: "9", value: 9 },
+        ],
+      };
+      const dHand = {
+        cards: [
+          { rank: "10", value: 10 },
+          { rank: "7", value: 7 },
+        ],
+      };
       const outcome = blackjackEngine.calculatePayout(pHand, dHand, bet);
 
       assert.equal(outcome.outcome, "WIN");
       assert.equal(outcome.payout, 500);
 
       // 3. Atomic credit
-      await cacheManager.incrementUserSurvival(testUserId, "starFragments", outcome.payout);
+      await cacheManager.incrementUserSurvival(
+        testUserId,
+        "starFragments",
+        outcome.payout,
+      );
       assert.equal(balance, 1250);
     } finally {
       cacheManager.debitUserSurvival = originalDebit;
@@ -369,25 +447,48 @@ describe("R2 Minigames E2E - Tier 3: Cross-Feature Combinations", () => {
       const initialBet = 200;
 
       // Initial debit
-      const d1 = await cacheManager.debitUserSurvival(testUserId, "starFragments", initialBet);
+      const d1 = await cacheManager.debitUserSurvival(
+        testUserId,
+        "starFragments",
+        initialBet,
+      );
       assert.equal(d1.ok, true);
       assert.equal(balance, 200);
 
       // Double Down requested -> debit additional 200
-      const d2 = await cacheManager.debitUserSurvival(testUserId, "starFragments", initialBet);
+      const d2 = await cacheManager.debitUserSurvival(
+        testUserId,
+        "starFragments",
+        initialBet,
+      );
       assert.equal(d2.ok, true);
       assert.equal(balance, 0);
 
       // Total bet is now 400. Win pays 800.
       const totalBet = initialBet * 2;
-      const pHand = { cards: [{ rank: "5", value: 5 }, { rank: "6", value: 6 }, { rank: "10", value: 10 }] }; // 21
-      const dHand = { cards: [{ rank: "10", value: 10 }, { rank: "8", value: 8 }] }; // 18
+      const pHand = {
+        cards: [
+          { rank: "5", value: 5 },
+          { rank: "6", value: 6 },
+          { rank: "10", value: 10 },
+        ],
+      }; // 21
+      const dHand = {
+        cards: [
+          { rank: "10", value: 10 },
+          { rank: "8", value: 8 },
+        ],
+      }; // 18
       const payout = blackjackEngine.calculatePayout(pHand, dHand, totalBet);
 
       assert.equal(payout.outcome, "WIN");
       assert.equal(payout.payout, 800);
 
-      await cacheManager.incrementUserSurvival(testUserId, "starFragments", payout.payout);
+      await cacheManager.incrementUserSurvival(
+        testUserId,
+        "starFragments",
+        payout.payout,
+      );
       assert.equal(balance, 800);
     } finally {
       cacheManager.debitUserSurvival = originalDebit;
@@ -407,12 +508,20 @@ describe("R2 Minigames E2E - Tier 3: Cross-Feature Combinations", () => {
 
     try {
       // Player bets 200 (balance becomes 50)
-      const d1 = await cacheManager.debitUserSurvival("user-broke", "starFragments", 200);
+      const d1 = await cacheManager.debitUserSurvival(
+        "user-broke",
+        "starFragments",
+        200,
+      );
       assert.equal(d1.ok, true);
       assert.equal(balance, 50);
 
       // Double Down requires another 200 -> must fail
-      const d2 = await cacheManager.debitUserSurvival("user-broke", "starFragments", 200);
+      const d2 = await cacheManager.debitUserSurvival(
+        "user-broke",
+        "starFragments",
+        200,
+      );
       assert.equal(d2.ok, false);
       assert.equal(d2.reason, "insufficient");
       assert.equal(balance, 50); // Balance untouched
@@ -452,7 +561,9 @@ describe("R2 Minigames E2E - Tier 4: Real-World Scenarios", () => {
       100,
     );
 
-    assert.ok(["BLACKJACK", "WIN", "BUST", "LOSE", "PUSH"].includes(outcome.outcome));
+    assert.ok(
+      ["BLACKJACK", "WIN", "BUST", "LOSE", "PUSH"].includes(outcome.outcome),
+    );
     assert.ok(outcome.payout >= 0);
   });
 

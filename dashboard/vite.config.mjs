@@ -83,10 +83,11 @@ export default defineConfig({
     // DILARANG proxy /assets agar bundler internal Vite (JS, CSS, chunk)
     // dan asset statis di public/assets tidak terblokir dengan ECONNREFUSED.
     proxy: {
-      "^/(?:admin|owner|overview|topology|settings|automod|welcomer|automations|tickets|moderation/tickets)(?:[/?]|$)": {
-        target: apiTarget,
-        changeOrigin: true,
-      },
+      "^/(?:admin|owner|overview|topology|settings|automod|welcomer|automations|tickets|moderation/tickets)(?:[/?]|$)":
+        {
+          target: apiTarget,
+          changeOrigin: true,
+        },
       "/api": {
         target: apiTarget,
         changeOrigin: true,
@@ -121,12 +122,19 @@ export default defineConfig({
         server.middlewares.use((req, res, next) => {
           let pathname;
           try {
-            pathname = decodeURIComponent(req.url.split("?")[0]).replaceAll("\\", "/");
+            pathname = decodeURIComponent(req.url.split("?")[0]).replaceAll(
+              "\\",
+              "/",
+            );
           } catch {
             res.statusCode = 400;
             return res.end();
           }
-          if (/\/(?:admin|overview|topology|settings|automod|welcomer|automations|tickets)\.html$/i.test(pathname)) {
+          if (
+            /\/(?:admin|overview|topology|settings|automod|welcomer|automations|tickets)\.html$/i.test(
+              pathname,
+            )
+          ) {
             res.statusCode = 404;
             return res.end();
           }

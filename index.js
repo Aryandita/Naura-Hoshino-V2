@@ -33,7 +33,6 @@ const RssManager = require("./src/managers/rssManager");
 const { connectToDatabase } = require("./src/managers/dbManager");
 const { seedInitialData } = require("./src/managers/dbSeeder");
 
-
 let Cluster;
 try {
   Cluster = require("discord-hybrid-sharding");
@@ -94,9 +93,15 @@ container.value("musicManager", client.musicManager);
 container.value("rssManager", client.rssManager);
 const lifecycleManager = require("./src/managers/lifecycleManager");
 container.value("lifecycleManager", lifecycleManager);
-container.singleton("economyContract", () => require("./src/domain/contracts/economyContract"));
-container.singleton("survivalContract", () => require("./src/domain/contracts/survivalContract"));
-container.singleton("musicContract", () => require("./src/domain/contracts/musicContract"));
+container.singleton("economyContract", () =>
+  require("./src/domain/contracts/economyContract"),
+);
+container.singleton("survivalContract", () =>
+  require("./src/domain/contracts/survivalContract"),
+);
+container.singleton("musicContract", () =>
+  require("./src/domain/contracts/musicContract"),
+);
 
 const { setupErrorHandlers } = require("./src/managers/errorHandler");
 setupErrorHandlers(client);
@@ -260,7 +265,9 @@ async function startBot() {
       try {
         const apiHealthService = require("./src/services/apiHealthService");
         apiHealthService.startPeriodicCheck(300000); // Check setiap 5 menit
-        logger.info("[BOOT] API Health Check service started (interval: 5 minutes)");
+        logger.info(
+          "[BOOT] API Health Check service started (interval: 5 minutes)",
+        );
       } catch (err) {
         logger.warn("[BOOT] Failed to start API Health Check:", err.message);
       }

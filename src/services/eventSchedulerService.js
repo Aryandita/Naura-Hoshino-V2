@@ -6,9 +6,27 @@ const redisManager = require("../managers/redisManager");
 const REMINDER_BEFORE_MS = 3600000;
 
 const DEFAULT_EVENTS = [
-  { id: "daily_reset", name: "Daily Quest Reset", cronExpression: "0 0 * * *", recurring: true, reminderBefore: REMINDER_BEFORE_MS },
-  { id: "weekly_boss", name: "World Boss Spawn", cronExpression: "0 20 * * 6", recurring: true, reminderBefore: REMINDER_BEFORE_MS },
-  { id: "monthly_festival", name: "Festival Bulanan", cronExpression: "0 12 1 * *", recurring: true, reminderBefore: REMINDER_BEFORE_MS * 24 },
+  {
+    id: "daily_reset",
+    name: "Daily Quest Reset",
+    cronExpression: "0 0 * * *",
+    recurring: true,
+    reminderBefore: REMINDER_BEFORE_MS,
+  },
+  {
+    id: "weekly_boss",
+    name: "World Boss Spawn",
+    cronExpression: "0 20 * * 6",
+    recurring: true,
+    reminderBefore: REMINDER_BEFORE_MS,
+  },
+  {
+    id: "monthly_festival",
+    name: "Festival Bulanan",
+    cronExpression: "0 12 1 * *",
+    recurring: true,
+    reminderBefore: REMINDER_BEFORE_MS * 24,
+  },
 ];
 
 class EventSchedulerService {
@@ -51,7 +69,8 @@ class EventSchedulerService {
         nextOccurrence: event.nextOccurrence,
         timeUntilMs: timeUntil,
         timeUntilFormatted: this._formatDuration(timeUntil),
-        reminderAt: event.nextOccurrence - (event.reminderBefore || REMINDER_BEFORE_MS),
+        reminderAt:
+          event.nextOccurrence - (event.reminderBefore || REMINDER_BEFORE_MS),
         recurring: event.recurring,
       });
     }
@@ -69,7 +88,8 @@ class EventSchedulerService {
     const dueReminders = [];
 
     for (const [id, event] of this.scheduledEvents) {
-      const reminderTime = event.nextOccurrence - (event.reminderBefore || REMINDER_BEFORE_MS);
+      const reminderTime =
+        event.nextOccurrence - (event.reminderBefore || REMINDER_BEFORE_MS);
       if (now >= reminderTime && now < event.nextOccurrence) {
         const reminderKey = `event_reminder_sent:${id}:${Math.floor(event.nextOccurrence / 86400000)}`;
         dueReminders.push({ ...event, reminderKey });
@@ -100,8 +120,12 @@ class EventSchedulerService {
     if (!event) return;
 
     if (event.recurring) {
-      event.nextOccurrence = this._calculateNextOccurrence(event.cronExpression);
-      logger.info(`[EventScheduler] Advanced ${eventId} to ${new Date(event.nextOccurrence).toISOString()}`);
+      event.nextOccurrence = this._calculateNextOccurrence(
+        event.cronExpression,
+      );
+      logger.info(
+        `[EventScheduler] Advanced ${eventId} to ${new Date(event.nextOccurrence).toISOString()}`,
+      );
     } else {
       this.scheduledEvents.delete(eventId);
       logger.info(`[EventScheduler] Removed non-recurring event ${eventId}`);

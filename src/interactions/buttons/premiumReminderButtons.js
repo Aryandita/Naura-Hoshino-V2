@@ -1,6 +1,11 @@
 "use strict";
 
-const { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const {
+  MessageFlags,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+} = require("discord.js");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const ui = require("../../config/ui");
 
@@ -10,7 +15,8 @@ module.exports = [
     label: "premium-renew-click",
     onError: "Gagal memproses tombol perpanjangan VIP.",
     async handler(interaction, client) {
-      const displayName = interaction.user.displayName || interaction.user.username;
+      const displayName =
+        interaction.user.displayName || interaction.user.username;
 
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()

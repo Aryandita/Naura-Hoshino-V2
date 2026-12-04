@@ -27,7 +27,12 @@ const outputDir = path.join(__dirname, "..", "assets", "audio", "voice");
 function parseArgs() {
   const args = process.argv.slice(2);
   const onlyIdx = args.indexOf("--only");
-  const only = onlyIdx >= 0 ? String(args[onlyIdx + 1] || "").trim().toLowerCase() : null;
+  const only =
+    onlyIdx >= 0
+      ? String(args[onlyIdx + 1] || "")
+          .trim()
+          .toLowerCase()
+      : null;
   return {
     force: args.includes("--force"),
     dryRun: args.includes("--dry-run"),

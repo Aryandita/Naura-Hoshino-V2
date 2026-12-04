@@ -126,15 +126,19 @@ test("interactionPipeline - createPaginationCollector handles page changes", asy
   };
 
   let currentPageObserved = 0;
-  createPaginationCollector(mockMessage, { id: "user-1" }, {
-    totalPages: 3,
-    initialPage: 0,
-    prevPrefix: "prev_",
-    nextPrefix: "next_",
-    onPageChange: async (page) => {
-      currentPageObserved = page;
+  createPaginationCollector(
+    mockMessage,
+    { id: "user-1" },
+    {
+      totalPages: 3,
+      initialPage: 0,
+      prevPrefix: "prev_",
+      nextPrefix: "next_",
+      onPageChange: async (page) => {
+        currentPageObserved = page;
+      },
     },
-  });
+  );
 
   // Next page click
   await collectHandler({
@@ -175,10 +179,14 @@ test("interactionPipeline - createManagedCollector supports componentType: null"
     },
   };
 
-  createManagedCollector(mockMessage, { id: "user-123" }, {
-    componentType: null,
-    time: 45000,
-  });
+  createManagedCollector(
+    mockMessage,
+    { id: "user-123" },
+    {
+      componentType: null,
+      time: 45000,
+    },
+  );
 
   assert.equal(capturedOptions.time, 45000);
   assert.equal("componentType" in capturedOptions, false);
@@ -188,12 +196,17 @@ test("interactionPipeline - createManagedCollector supports componentType: null"
 test("kolektor lama yang berakhir terlambat tidak menghapus kolektor baru", async () => {
   const { EventEmitter } = require("node:events");
   const instances = [];
-  const message = { id: "collector-race", createMessageComponentCollector() {
-    const collector = new EventEmitter();
-    collector.stop = (reason) => { collector.stopReason = reason; };
-    instances.push(collector);
-    return collector;
-  } };
+  const message = {
+    id: "collector-race",
+    createMessageComponentCollector() {
+      const collector = new EventEmitter();
+      collector.stop = (reason) => {
+        collector.stopReason = reason;
+      };
+      instances.push(collector);
+      return collector;
+    },
+  };
   const first = createManagedCollector(message, null, {});
   const second = createManagedCollector(message, null, {});
   assert.equal(first.stopReason, "navigated");

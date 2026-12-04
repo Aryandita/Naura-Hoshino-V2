@@ -67,7 +67,9 @@ class WorldEventNarrator {
 
     const typeNarratives = narratives[type] || narratives.generic;
     const styleNarrative =
-      typeNarratives[style] || typeNarratives.epic || Object.values(typeNarratives)[0];
+      typeNarratives[style] ||
+      typeNarratives.epic ||
+      Object.values(typeNarratives)[0];
 
     return (
       styleNarrative || {
@@ -154,7 +156,14 @@ test("chronicle command - limits participants to 3 in narration", () => {
   const result = narrator.narrateWorldEvent(
     {
       type: "boss_defeat",
-      participants: ["PlayerA", "PlayerB", "PlayerC", "PlayerD", "PlayerE", "PlayerF"],
+      participants: [
+        "PlayerA",
+        "PlayerB",
+        "PlayerC",
+        "PlayerD",
+        "PlayerE",
+        "PlayerF",
+      ],
       outcome: "success",
       location: "Dungeon Gelap",
     },

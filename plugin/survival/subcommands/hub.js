@@ -1,17 +1,19 @@
 "use strict";
 
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} = require("discord.js");
-const { buildContainerV2 } = require("../../../src/utils/NauraContainerBuilder");
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const ui = require("../../../src/config/ui");
 const cacheManager = require("../../../src/managers/cacheManager");
 const currencyHelper = require("../../../src/survival/engines/currency");
-const { safeParseInventory } = require("../../../src/survival/engines/inventoryHelper");
-const { renderOnboardingPrompt } = require("../../../src/survival/engines/playerOnboardingEngine");
+const {
+  safeParseInventory,
+} = require("../../../src/survival/engines/inventoryHelper");
+const {
+  renderOnboardingPrompt,
+} = require("../../../src/survival/engines/playerOnboardingEngine");
 const {
   inspectPlayerProgression,
 } = require("../../../src/survival/helpers/playerProgression");
@@ -30,12 +32,15 @@ module.exports = {
       // 1. Verifikasi registrasi pemain
       const profile = await cacheManager.getUserProfile(userId);
       const inv = safeParseInventory(profile?.inventory);
-      const hasStarted = inv.some((item) => item && item.id === "survival_started");
+      const hasStarted = inv.some(
+        (item) => item && item.id === "survival_started",
+      );
 
       if (!hasStarted) {
-        const lang = typeof interaction.fetchLang === "function"
-          ? await interaction.fetchLang()
-          : interaction.localeLang || "id";
+        const lang =
+          typeof interaction.fetchLang === "function"
+            ? await interaction.fetchLang()
+            : interaction.localeLang || "id";
         const onboardingPayload = renderOnboardingPrompt(user, lang);
         return interaction.editReply(onboardingPayload);
       }
@@ -43,8 +48,14 @@ module.exports = {
       // 2. Ambil data survival, progres, & vitals
       const survival = (await cacheManager.getUserSurvival(userId)) || {};
       const prog = inspectPlayerProgression(survival, profile);
-      const hp = Math.max(0, Math.min(100, survival.hp ?? survival.health ?? 100));
-      const stamina = Math.max(0, Math.min(100, survival.stamina ?? survival.energy ?? 100));
+      const hp = Math.max(
+        0,
+        Math.min(100, survival.hp ?? survival.health ?? 100),
+      );
+      const stamina = Math.max(
+        0,
+        Math.min(100, survival.stamina ?? survival.energy ?? 100),
+      );
       const hunger = Math.max(0, Math.min(100, survival.hunger ?? 100));
       const thirst = Math.max(0, Math.min(100, survival.thirst ?? 100));
       const holders = { profile, survival };
@@ -88,7 +99,9 @@ module.exports = {
           .setStyle(ButtonStyle.Danger)
           .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel") || "⚔️")),
         new ButtonBuilder()
-          .setCustomId(`survival_act_${prog.isVillage ? "market" : "shop"}:${userId}`)
+          .setCustomId(
+            `survival_act_${prog.isVillage ? "market" : "shop"}:${userId}`,
+          )
           .setLabel("Toko")
           .setStyle(ButtonStyle.Secondary)
           .setEmoji(ui.parseEmoji(ui.getEmoji("eco_shop") || "🏪")),

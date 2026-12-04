@@ -3,7 +3,7 @@
 /**
  * @module OwnerOpsCommand
  * @description Operasi darurat & panel manajemen teknis khusus Owner bot.
- * 
+ *
  * Fitur Utama:
  * - Maintenance Mode: Aktifkan/nonaktifkan pemeliharaan global bot
  * - Kill Switch: Matikan modul/command spesifik tanpa shutdown bot
@@ -14,12 +14,12 @@
  * - Player Heal: Pemulihan vital parsial/penuh (HP, stamina, hunger, thirst, sick)
  * - Premium Management: Grant/revoke status VIP Booster Premium
  * - Owner Panel: Ringkasan seluruh operasi khusus Owner
- * 
+ *
  * Keamanan Ketat:
  * - Hanya dapat diakses oleh user dalam OWNER_IDS
  * - Command diagnostik & key management WAJIB via DM (bukan guild channel)
  * - Audit trail mencatat callerTag untuk setiap operasi
- * 
+ *
  * Subcommands yang boleh dijalankan di Guild: heal, repair, panel, premium
  * Subcommands yang WAJIB di DM: maintenance, killswitch, doctor, logs, keygen, keylist, keyrevoke
  */
@@ -72,7 +72,7 @@ const KEYLIST_DISPLAY_LIMIT = 15;
 
 /**
  * Cek apakah userId adalah Owner bot berdasarkan konfigurasi env.
- * 
+ *
  * @param {string} userId - Discord User ID
  * @returns {boolean} true jika user ada di daftar OWNER_IDS
  */
@@ -87,11 +87,15 @@ function isOwner(userId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("owner")
-    .setDescription("🔒 Operasi darurat & panel manajemen teknis (Khusus DM Owner)")
+    .setDescription(
+      "🔒 Operasi darurat & panel manajemen teknis (Khusus DM Owner)",
+    )
     .addSubcommand((sub) =>
       sub
         .setName("maintenance")
-        .setDescription("Aktifkan atau nonaktifkan pemeliharaan darurat global bot")
+        .setDescription(
+          "Aktifkan atau nonaktifkan pemeliharaan darurat global bot",
+        )
         .addStringOption((opt) =>
           opt
             .setName("mode")
@@ -112,11 +116,15 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("killswitch")
-        .setDescription("Matikan atau hidupkan modul perintah spesifik tanpa mematikan bot")
+        .setDescription(
+          "Matikan atau hidupkan modul perintah spesifik tanpa mematikan bot",
+        )
         .addStringOption((opt) =>
           opt
             .setName("modul")
-            .setDescription("Nama modul / slash command (misal: music, auction, farm)")
+            .setDescription(
+              "Nama modul / slash command (misal: music, auction, farm)",
+            )
             .setRequired(true),
         )
         .addStringOption((opt) =>
@@ -133,7 +141,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("doctor")
-        .setDescription("Jalankan diagnostik mandiri kesehatan 6 pilar infrastruktur"),
+        .setDescription(
+          "Jalankan diagnostik mandiri kesehatan 6 pilar infrastruktur",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -151,7 +161,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("keygen")
-        .setDescription("Terbitkan Kunci Akses (Dev Key) baru untuk Code Runner")
+        .setDescription(
+          "Terbitkan Kunci Akses (Dev Key) baru untuk Code Runner",
+        )
         .addUserOption((opt) =>
           opt
             .setName("target_user")
@@ -169,7 +181,9 @@ module.exports = {
         .addIntegerOption((opt) =>
           opt
             .setName("durasi_jam")
-            .setDescription("Masa aktif kunci dalam hitungan jam (default: 24 jam)")
+            .setDescription(
+              "Masa aktif kunci dalam hitungan jam (default: 24 jam)",
+            )
             .setRequired(false)
             .setMinValue(1)
             .setMaxValue(720),
@@ -187,14 +201,18 @@ module.exports = {
         .addStringOption((opt) =>
           opt
             .setName("key")
-            .setDescription("Kode kunci yang ingin dicabut (contoh: NAURA-DEV-XXXX-XXXX)")
+            .setDescription(
+              "Kode kunci yang ingin dicabut (contoh: NAURA-DEV-XXXX-XXXX)",
+            )
             .setRequired(true),
         ),
     )
     .addSubcommand((sub) =>
       sub
         .setName("repair")
-        .setDescription("Pulihkan status pemain yang mengalami freeze / lock deadlock")
+        .setDescription(
+          "Pulihkan status pemain yang mengalami freeze / lock deadlock",
+        )
         .addUserOption((opt) =>
           opt
             .setName("user")
@@ -209,7 +227,9 @@ module.exports = {
         .addUserOption((opt) =>
           opt
             .setName("user")
-            .setDescription("Pemain yang hendak dipulihkan (kosongkan untuk diri sendiri)")
+            .setDescription(
+              "Pemain yang hendak dipulihkan (kosongkan untuk diri sendiri)",
+            )
             .setRequired(false),
         )
         .addStringOption((opt) =>
@@ -244,7 +264,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("premium")
-        .setDescription("Suntik atau cabut status VIP Booster Premium untuk member")
+        .setDescription(
+          "Suntik atau cabut status VIP Booster Premium untuk member",
+        )
         .addStringOption((opt) =>
           opt
             .setName("aksi")
@@ -270,7 +292,9 @@ module.exports = {
         .addIntegerOption((opt) =>
           opt
             .setName("durasi_hari")
-            .setDescription("Masa aktif status premium dalam hari (default: 30 hari)")
+            .setDescription(
+              "Masa aktif status premium dalam hari (default: 30 hari)",
+            )
             .setRequired(false)
             .setMinValue(1)
             .setMaxValue(3650),
@@ -279,14 +303,17 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("panel")
-        .setDescription("Tampilkan ringkasan seluruh operasi khusus Owner & pemisahannya dengan moderasi guild"),
+        .setDescription(
+          "Tampilkan ringkasan seluruh operasi khusus Owner & pemisahannya dengan moderasi guild",
+        ),
     ),
 
   async execute(interaction) {
     // Validasi keamanan: hanya Owner bot yang boleh mengakses
     if (!isOwner(interaction.user.id)) {
       return interaction.reply({
-        content: "\u26d4 Perintah ini sangat rahasia dan hanya dapat diakses oleh Owner bot.",
+        content:
+          "\u26d4 Perintah ini sangat rahasia dan hanya dapat diakses oleh Owner bot.",
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -297,7 +324,8 @@ module.exports = {
     // Perintah operasional berisiko kebocoran log/token wajib dieksekusi di DM
     if (interaction.guildId && !SUBCOMMANDS_ALLOWED_IN_GUILD.includes(sub)) {
       return interaction.reply({
-        content: "\u26d4 Perintah diagnostik dan manajemen kunci hanya dapat diakses melalui Direct Message (DM) bersama Owner bot demi keamanan.",
+        content:
+          "\u26d4 Perintah diagnostik dan manajemen kunci hanya dapat diakses melalui Direct Message (DM) bersama Owner bot demi keamanan.",
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -306,7 +334,9 @@ module.exports = {
     // SECTION 3: PANEL DIREKTORI OWNER
     // =========================================================================
     if (sub === "panel") {
-      const { buildOwnerPanelPayload } = require("../../src/utils/ownerPanelHelper");
+      const {
+        buildOwnerPanelPayload,
+      } = require("../../src/utils/ownerPanelHelper");
       const payload = buildOwnerPanelPayload();
       return interaction.reply({
         ...payload,
@@ -320,10 +350,15 @@ module.exports = {
     if (sub === "maintenance") {
       const mode = interaction.options.getString("mode");
       const reason =
-        interaction.options.getString("alasan") || "Pemeliharaan rutin terjadwal";
+        interaction.options.getString("alasan") ||
+        "Pemeliharaan rutin terjadwal";
       const isActivating = mode === "on";
 
-      await incidentService.setGlobalMaintenance(isActivating, reason, callerTag);
+      await incidentService.setGlobalMaintenance(
+        isActivating,
+        reason,
+        callerTag,
+      );
 
       return interaction.reply({
         ...buildContainerV2({
@@ -383,7 +418,9 @@ module.exports = {
     // =========================================================================
     if (sub === "doctor") {
       await interaction.deferReply();
-      const report = await incidentService.runDoctorDiagnostic(interaction.client);
+      const report = await incidentService.runDoctorDiagnostic(
+        interaction.client,
+      );
 
       const statusIcons = {
         UP: ui.getEmoji("tier_uncommon"),
@@ -444,7 +481,8 @@ module.exports = {
     // SECTION 7: LOGS VIEWER
     // =========================================================================
     if (sub === "logs") {
-      const limit = interaction.options.getInteger("limit") || DEFAULT_LOG_LIMIT;
+      const limit =
+        interaction.options.getInteger("limit") || DEFAULT_LOG_LIMIT;
       const lines = incidentService.getRecentLogs(limit);
 
       return interaction.reply({
@@ -468,8 +506,11 @@ module.exports = {
     // =========================================================================
     if (sub === "keygen") {
       const targetUser = interaction.options.getUser("target_user");
-      const maxUses = interaction.options.getInteger("max_uses") || DEFAULT_KEY_MAX_USES;
-      const durationHours = interaction.options.getInteger("durasi_jam") || DEFAULT_KEY_DURATION_HOURS;
+      const maxUses =
+        interaction.options.getInteger("max_uses") || DEFAULT_KEY_MAX_USES;
+      const durationHours =
+        interaction.options.getInteger("durasi_jam") ||
+        DEFAULT_KEY_DURATION_HOURS;
 
       const key = await accessKeyService.createKey({
         createdBy: callerTag,
@@ -588,8 +629,13 @@ module.exports = {
     // =========================================================================
     if (sub === "heal") {
       const targetUser = interaction.options.getUser("user");
-      const targetId = interaction.options.getString("user_id") || targetUser?.id || interaction.user.id;
-      const statType = (interaction.options.getString("tipe") || "all").toLowerCase().trim();
+      const targetId =
+        interaction.options.getString("user_id") ||
+        targetUser?.id ||
+        interaction.user.id;
+      const statType = (interaction.options.getString("tipe") || "all")
+        .toLowerCase()
+        .trim();
       const rawAmount = interaction.options.getInteger("jumlah");
 
       const cacheManager = require("../../src/managers/cacheManager");
@@ -614,22 +660,30 @@ module.exports = {
       let detailDesc = "";
 
       if (statType === "stamina") {
-        const val = Number.isFinite(rawAmount) ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount)) : 100;
+        const val = Number.isFinite(rawAmount)
+          ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount))
+          : 100;
         patch.stamina = val;
         title = `${ui.getEmoji("ai_vip_fast")} Pemulihan Stamina: <@${targetId}>`;
         detailDesc = `${ui.getEmoji("ai_vip_fast")} **Stamina:** \`${val}/100\``;
       } else if (statType === "hp") {
-        const val = Number.isFinite(rawAmount) ? Math.max(MIN_HP_VALUE, Math.min(maxHp, rawAmount)) : maxHp;
+        const val = Number.isFinite(rawAmount)
+          ? Math.max(MIN_HP_VALUE, Math.min(maxHp, rawAmount))
+          : maxHp;
         patch.hp = val;
         title = `❤️ Pemulihan Kesehatan (HP): <@${targetId}>`;
         detailDesc = `❤️ **HP:** \`${val}/${maxHp}\``;
       } else if (statType === "hunger" || statType === "lapar") {
-        const val = Number.isFinite(rawAmount) ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount)) : 100;
+        const val = Number.isFinite(rawAmount)
+          ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount))
+          : 100;
         patch.hunger = val;
         title = `🍖 Pemulihan Nutrisi: <@${targetId}>`;
         detailDesc = `🍖 **Lapar:** \`${val}/100\``;
       } else if (statType === "thirst" || statType === "haus") {
-        const val = Number.isFinite(rawAmount) ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount)) : 100;
+        const val = Number.isFinite(rawAmount)
+          ? Math.max(0, Math.min(MAX_VITAL_VALUE, rawAmount))
+          : 100;
         patch.thirst = val;
         title = `${ui.getEmoji("rpg_droplet")} Pemulihan Hidrasi: <@${targetId}>`;
         detailDesc = `${ui.getEmoji("rpg_droplet")} **Haus:** \`${val}/100\``;
@@ -667,7 +721,10 @@ module.exports = {
         try {
           await redisManager.client.del(`user:survival:${targetId}`);
         } catch (err) {
-          logger.warn("[ownerOps:execute] Operasi cache Redis gagal: " + (err?.message || err));
+          logger.warn(
+            "[ownerOps:execute] Operasi cache Redis gagal: " +
+              (err?.message || err),
+          );
         }
       }
 
@@ -697,8 +754,12 @@ module.exports = {
     if (sub === "premium") {
       const action = interaction.options.getString("aksi") || "grant";
       const targetUser = interaction.options.getUser("user");
-      const targetId = interaction.options.getString("user_id") || targetUser?.id || interaction.user.id;
-      const days = interaction.options.getInteger("durasi_hari") || DEFAULT_PREMIUM_DAYS;
+      const targetId =
+        interaction.options.getString("user_id") ||
+        targetUser?.id ||
+        interaction.user.id;
+      const days =
+        interaction.options.getInteger("durasi_hari") || DEFAULT_PREMIUM_DAYS;
 
       const store = require("../../src/premium/premiumStore");
       const { tierDisplayName } = require("../../src/premium/premiumTiers");
@@ -714,7 +775,10 @@ module.exports = {
           try {
             await redisManager.client.del(`user:profile:${targetId}`);
           } catch (err) {
-            logger.warn("[ownerOps:execute] Operasi cache Redis gagal: " + (err?.message || err));
+            logger.warn(
+              "[ownerOps:execute] Operasi cache Redis gagal: " +
+                (err?.message || err),
+            );
           }
         }
 
@@ -744,7 +808,10 @@ module.exports = {
         try {
           await redisManager.client.del(`user:profile:${targetId}`);
         } catch (err) {
-          logger.warn("[ownerOps:execute] Operasi cache Redis gagal: " + (err?.message || err));
+          logger.warn(
+            "[ownerOps:execute] Operasi cache Redis gagal: " +
+              (err?.message || err),
+          );
         }
       }
 
@@ -767,6 +834,5 @@ module.exports = {
         flags: interaction.guildId ? MessageFlags.Ephemeral : undefined,
       });
     }
-
   },
 };

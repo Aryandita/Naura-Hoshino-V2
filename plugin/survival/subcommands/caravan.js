@@ -3,7 +3,7 @@
 /**
  * @module caravan
  * @description Subcommand /survival caravan - Ekspedisi Karavan Dagang Antariksa & Bursa Komoditas
- * 
+ *
  * Fitur Utama:
  * - Market prices dan routes information
  * - Mercenary roster dan expedition modes
@@ -13,7 +13,7 @@
  * - Ambush PvP untuk menyergap karavan musuh
  * - Board listing untuk kontrak pengawalan
  * - Status tracking karavan aktif
- * 
+ *
  * @requires discord.js
  * @requires ../../../src/services/tradeEngine
  * @requires ../../../src/survival/engines/caravanEngine
@@ -105,7 +105,10 @@ function toUnixTimestamp(date) {
  */
 function formatMarketPrices(market) {
   return Object.values(market)
-    .map((m) => `• **${m.name}**: \`${m.currentPrice.toLocaleString("id-ID")}\` Koin / ${m.unit} (${m.trend})`)
+    .map(
+      (m) =>
+        `• **${m.name}**: \`${m.currentPrice.toLocaleString("id-ID")}\` Koin / ${m.unit} (${m.trend})`,
+    )
     .join("\n");
 }
 
@@ -116,7 +119,10 @@ function formatMarketPrices(market) {
  */
 function formatRoutes(routes) {
   return Object.values(routes)
-    .map((r) => `• **${r.name}**\n  ${ui.getEmoji("ui_stopwatch")} Durasi: \`${r.durationMinutes}m\` | ${ui.getEmoji("ui_chart_up")} Margin: \`+${r.profitMarginPercent}%\` | ${ui.getEmoji("mod_warn") || "⚠️"} Risiko: \`${r.riskPercent}%\``)
+    .map(
+      (r) =>
+        `• **${r.name}**\n  ${ui.getEmoji("ui_stopwatch")} Durasi: \`${r.durationMinutes}m\` | ${ui.getEmoji("ui_chart_up")} Margin: \`+${r.profitMarginPercent}%\` | ${ui.getEmoji("mod_warn") || "⚠️"} Risiko: \`${r.riskPercent}%\``,
+    )
     .join("\n");
 }
 
@@ -127,7 +133,10 @@ function formatRoutes(routes) {
  */
 function formatMercenaryRoster(roster) {
   return Object.values(roster)
-    .map((m) => `• **${m.name}**\n  ${ui.getEmoji("rpg_moneybag")} Biaya: \`${m.cost} SC\` | ${ui.getEmoji("mod_shield") || "🛡️"} Def: \`+${m.defenseBonus}\` | ${ui.getEmoji("arcade_target") || "🎯"} Mitigasi Risiko: \`-${m.ambushMitigation}%\``)
+    .map(
+      (m) =>
+        `• **${m.name}**\n  ${ui.getEmoji("rpg_moneybag")} Biaya: \`${m.cost} SC\` | ${ui.getEmoji("mod_shield") || "🛡️"} Def: \`+${m.defenseBonus}\` | ${ui.getEmoji("arcade_target") || "🎯"} Mitigasi Risiko: \`-${m.ambushMitigation}%\``,
+    )
     .join("\n");
 }
 
@@ -138,7 +147,10 @@ function formatMercenaryRoster(roster) {
  */
 function formatExpeditionModes(modes) {
   return Object.values(modes)
-    .map((m) => `• **${m.name}**\n  ${ui.getEmoji("mod_warn") || "⚠️"} Risiko Ambush: \`${m.riskPercent}%\` | ${ui.getEmoji("ui_chart_up")} Pengganda Hasil: \`${m.profitMultiplier}x\``)
+    .map(
+      (m) =>
+        `• **${m.name}**\n  ${ui.getEmoji("mod_warn") || "⚠️"} Risiko Ambush: \`${m.riskPercent}%\` | ${ui.getEmoji("ui_chart_up")} Pengganda Hasil: \`${m.profitMultiplier}x\``,
+    )
     .join("\n");
 }
 
@@ -148,15 +160,17 @@ function formatExpeditionModes(modes) {
  * @returns {string} Formatted board lines
  */
 function formatEscortBoard(board) {
-  return board.map((c) => {
-    const finishTs = toUnixTimestamp(c.finishTime);
-    return [
-      `🐫 **ID:** \`${c.caravanId}\` (Pemilik: **${c.ownerName}**)`,
-      `   ${ui.getEmoji("ui_box")} Muatan: \`${c.commodityId}\` | ${ui.getEmoji("arcade_target") || "🎯"} Estimasi Tiba: <t:${finishTs}:R>`,
-      `   ${ui.getEmoji("mod_shield") || "🛡️"} Pengawal: \`${c.escortCount}/${c.maxEscorts}\` | ${ui.getEmoji("rpg_moneybag")} Hadiah: \`+${c.escortReward.toLocaleString("id-ID")}\` Koin`,
-      `   👉 *Kawal dengan \`/survival caravan aksi:escort caravan_id:${c.caravanId}\`*`,
-    ].join("\n");
-  }).join("\n\n");
+  return board
+    .map((c) => {
+      const finishTs = toUnixTimestamp(c.finishTime);
+      return [
+        `🐫 **ID:** \`${c.caravanId}\` (Pemilik: **${c.ownerName}**)`,
+        `   ${ui.getEmoji("ui_box")} Muatan: \`${c.commodityId}\` | ${ui.getEmoji("arcade_target") || "🎯"} Estimasi Tiba: <t:${finishTs}:R>`,
+        `   ${ui.getEmoji("mod_shield") || "🛡️"} Pengawal: \`${c.escortCount}/${c.maxEscorts}\` | ${ui.getEmoji("rpg_moneybag")} Hadiah: \`+${c.escortReward.toLocaleString("id-ID")}\` Koin`,
+        `   👉 *Kawal dengan \`/survival caravan aksi:escort caravan_id:${c.caravanId}\`*`,
+      ].join("\n");
+    })
+    .join("\n\n");
 }
 
 // ============================================================================
@@ -176,30 +190,31 @@ module.exports = {
   async execute(interaction, context) {
     const action = interaction.options.getString("aksi") || ACTIONS.STATUS;
     const user = interaction.user;
-    const displayName = interaction.member?.displayName || user.displayName || user.username;
+    const displayName =
+      interaction.member?.displayName || user.displayName || user.username;
 
     switch (action) {
       case ACTIONS.MARKET:
         return handleMarket(interaction, displayName);
-      
+
       case ACTIONS.MERCENARY:
         return handleMercenary(interaction, displayName);
-      
+
       case ACTIONS.DISPATCH:
         return handleDispatch(interaction, user, displayName);
-      
+
       case ACTIONS.CLAIM:
         return handleClaim(interaction, user, displayName);
-      
+
       case ACTIONS.ESCORT:
         return handleEscort(interaction, user, displayName);
-      
+
       case ACTIONS.BOARD:
         return handleBoard(interaction, displayName);
-      
+
       case ACTIONS.AMBUSH:
         return handleAmbush(interaction, user, displayName);
-      
+
       case ACTIONS.STATUS:
       default:
         return handleStatus(interaction, user, displayName);
@@ -283,8 +298,10 @@ async function handleMercenary(interaction, displayName) {
  */
 async function handleDispatch(interaction, user, displayName) {
   const routeId = interaction.options.getString("rute") || DEFAULT_ROUTE;
-  const commodity = interaction.options.getString("komoditas") || DEFAULT_COMMODITY;
-  const amount = interaction.options.getInteger("jumlah") || DEFAULT_COMMODITY_AMOUNT;
+  const commodity =
+    interaction.options.getString("komoditas") || DEFAULT_COMMODITY;
+  const amount =
+    interaction.options.getInteger("jumlah") || DEFAULT_COMMODITY_AMOUNT;
   const modeKey = interaction.options.getString("mode") || DEFAULT_MODE;
   const mercenaryKey = interaction.options.getString("pengawal");
 
@@ -292,24 +309,25 @@ async function handleDispatch(interaction, user, displayName) {
   let hiredMerc = null;
   if (mercenaryKey) {
     const hireRes = await caravanEngine.hireMercenary(user.id, mercenaryKey);
-    
+
     if (!hireRes.success) {
-      const description = hireRes.reason === FAIL_REASONS.INSUFFICIENT_FUNDS
-        ? `Saldo SC kamu tidak mencukupi untuk menyewa pengawal ini (Dibutuhkan: \`${hireRes.required} SC\`, Saldo: \`${hireRes.currentNsf} SC\`).`
-        : "Pilihan pengawal bayaran tidak valid.";
-      
+      const description =
+        hireRes.reason === FAIL_REASONS.INSUFFICIENT_FUNDS
+          ? `Saldo SC kamu tidak mencukupi untuk menyewa pengawal ini (Dibutuhkan: \`${hireRes.required} SC\`, Saldo: \`${hireRes.currentNsf} SC\`).`
+          : "Pilihan pengawal bayaran tidak valid.";
+
       const payload = buildErrorContainerV2({
         title: "Gagal Menyewa Pengawal",
         description,
         footerText: ui.getFooter("survival"),
       });
-      
+
       return interaction.reply({
         ...payload,
         flags: MessageFlags.IsComponentsV2,
       });
     }
-    
+
     hiredMerc = hireRes.mercenary;
   }
 
@@ -324,7 +342,7 @@ async function handleDispatch(interaction, user, displayName) {
 
   if (!res.success) {
     let msg = "Gagal memberangkatkan karavan.";
-    
+
     if (res.reason === FAIL_REASONS.INSUFFICIENT_FUNDS) {
       msg = `Saldo koinmu tidak cukup untuk membeli muatan modal karavan (\`${res.requiredCost.toLocaleString("id-ID")}\` Koin)!`;
     } else if (res.reason === FAIL_REASONS.CARAVAN_ALREADY_ACTIVE) {
@@ -338,7 +356,7 @@ async function handleDispatch(interaction, user, displayName) {
       description: msg,
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
@@ -348,8 +366,13 @@ async function handleDispatch(interaction, user, displayName) {
   // Build success response
   const crv = res.caravan;
   const finishTs = toUnixTimestamp(crv.finishTime);
-  const expeditionMode = caravanEngine.getExpeditionModes()[modeKey] || caravanEngine.getExpeditionModes().standard;
-  const finalRiskData = caravanEngine.calculateCaravanRisk(modeKey, mercenaryKey);
+  const expeditionMode =
+    caravanEngine.getExpeditionModes()[modeKey] ||
+    caravanEngine.getExpeditionModes().standard;
+  const finalRiskData = caravanEngine.calculateCaravanRisk(
+    modeKey,
+    mercenaryKey,
+  );
 
   const descriptionLines = [
     `Selamat jalan, **${displayName}**! Karavanmu telah memulai perjalanan ekspedisi melintasi rute kosmik.`,
@@ -398,9 +421,10 @@ async function handleClaim(interaction, user, displayName) {
 
   if (!res.success) {
     let msg = "Tidak ada laba yang dapat diklaim.";
-    
+
     if (res.reason === FAIL_REASONS.NO_ACTIVE_CARAVAN) {
-      msg = "Kamu tidak memiliki karavan yang sedang aktif atau menunggu klaim!";
+      msg =
+        "Kamu tidak memiliki karavan yang sedang aktif atau menunggu klaim!";
     } else if (res.reason === FAIL_REASONS.STILL_TRAVELING) {
       msg = `Karavanmu masih dalam perjalanan! Sisa waktu tempuh sekitar \`${res.remainingMinutes} menit\` lagi.`;
     }
@@ -410,7 +434,7 @@ async function handleClaim(interaction, user, displayName) {
       description: msg,
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
@@ -451,36 +475,41 @@ async function handleClaim(interaction, user, displayName) {
  */
 async function handleEscort(interaction, user, displayName) {
   const caravanId = interaction.options.getString("caravan_id");
-  
+
   // Guard: caravan ID required
   if (!caravanId) {
     const payload = buildErrorContainerV2({
       title: "ID Karavan Diperlukan",
-      description: "Silakan masukkan `caravan_id` target yang ingin kamu kawal!",
+      description:
+        "Silakan masukkan `caravan_id` target yang ingin kamu kawal!",
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
     });
   }
 
-  const res = await tradeEngine.joinEscort(caravanId, user.id, ESCORT_COMBAT_POWER);
-  
+  const res = await tradeEngine.joinEscort(
+    caravanId,
+    user.id,
+    ESCORT_COMBAT_POWER,
+  );
+
   if (!res.success) {
     let msg = "Gagal bergabung sebagai pengawal.";
-    
+
     if (res.reason === FAIL_REASONS.ALREADY_ESCORTING) {
       msg = "Kamu sudah terdaftar sebagai pengawal pada karavan ini!";
     }
-    
+
     const payload = buildErrorContainerV2({
       title: "Pendaftaran Pengawal Gagal",
       description: msg,
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
@@ -527,7 +556,7 @@ async function handleBoard(interaction, displayName) {
       ].join("\n"),
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
@@ -546,7 +575,7 @@ async function handleBoard(interaction, displayName) {
     ].join("\n"),
     footerText: ui.getFooter("survival"),
   });
-  
+
   return interaction.reply({
     ...payload,
     flags: MessageFlags.IsComponentsV2,
@@ -562,38 +591,43 @@ async function handleBoard(interaction, displayName) {
  */
 async function handleAmbush(interaction, user, displayName) {
   const caravanId = interaction.options.getString("caravan_id");
-  
+
   // Guard: caravan ID required
   if (!caravanId) {
     const payload = buildErrorContainerV2({
       title: "ID Karavan Diperlukan",
-      description: "Silakan masukkan `caravan_id` target yang ingin kamu sergap!",
+      description:
+        "Silakan masukkan `caravan_id` target yang ingin kamu sergap!",
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
     });
   }
 
-  const res = await tradeEngine.ambushCaravan(caravanId, user.id, AMBUSH_ATTACK_POWER);
-  
+  const res = await tradeEngine.ambushCaravan(
+    caravanId,
+    user.id,
+    AMBUSH_ATTACK_POWER,
+  );
+
   if (!res.success) {
     let msg = "Penyergapan gagal dilakukan.";
-    
+
     if (res.reason === FAIL_REASONS.CARAVAN_NOT_AVAILABLE) {
       msg = "Karavan tidak ditemukan atau sudah selesai melintas rute.";
     } else if (res.reason === FAIL_REASONS.CANNOT_AMBUSH_OWN_CARAVAN) {
       msg = "Kamu tidak dapat menyergap karavan dagang milikmu sendiri!";
     }
-    
+
     const payload = buildErrorContainerV2({
       title: "Operasi Sergapan Gagal",
       description: msg,
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
@@ -613,7 +647,7 @@ async function handleAmbush(interaction, user, displayName) {
       ].join("\n"),
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
@@ -625,7 +659,7 @@ async function handleAmbush(interaction, user, displayName) {
       description: `Pengawal karavan terlalu tangguh! Seranganmu dipukul mundur (Peluang Menang: \`${res.winChance}%\`) dan kamu terkena serangan balik.`,
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,
@@ -642,7 +676,7 @@ async function handleAmbush(interaction, user, displayName) {
  */
 async function handleStatus(interaction, user, displayName) {
   const active = await tradeEngine.getActiveCaravan(user.id);
-  
+
   // Guard: no active caravan
   if (!active) {
     const payload = buildContainerV2({
@@ -651,7 +685,7 @@ async function handleStatus(interaction, user, displayName) {
       description: `Halo, **${displayName}**! Saat ini kamu belum memberangkatkan karavan dagang.\n\n${ui.getEmoji("ui_idea")} *Gunakan \`/survival caravan market\` untuk mengecek bursa harga dan berangkatkan karavanmu!*`,
       footerText: ui.getFooter("survival"),
     });
-    
+
     return interaction.reply({
       ...payload,
       flags: MessageFlags.IsComponentsV2,

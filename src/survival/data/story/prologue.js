@@ -66,12 +66,12 @@ module.exports = {
       ],
       choices: [
         {
-          label: "\"Aku baik-baik saja. Terima kasih.\"",
+          label: '"Aku baik-baik saja. Terima kasih."',
           nextScene: "ningsih_intro_polite",
           effects: { affection_ningsih: +2 },
         },
         {
-          label: "\"Tidak apa-apa. Kamu siapa?\"",
+          label: '"Tidak apa-apa. Kamu siapa?"',
           nextScene: "ningsih_intro_curious",
           effects: { affection_ningsih: +1 },
         },
@@ -103,12 +103,12 @@ module.exports = {
       ],
       choices: [
         {
-          label: "\"Ya, aku baru tiba. Namaku [Player].\"",
+          label: '"Ya, aku baru tiba. Namaku [Player]."',
           nextScene: "ningsih_intro_friendly",
           effects: { affection_ningsih: +3 },
         },
         {
-          label: "\"Benar. Ada rekomendasi tempat tinggal?\"",
+          label: '"Benar. Ada rekomendasi tempat tinggal?"',
           nextScene: "ningsih_intro_practical",
           effects: { affection_ningsih: +1, flag: "asked_housing" },
         },
@@ -228,12 +228,12 @@ module.exports = {
       ],
       choices: [
         {
-          label: "\"Benar, Pak. Saya ingin mendaftar jadi warga.\"",
+          label: '"Benar, Pak. Saya ingin mendaftar jadi warga."',
           nextScene: "registration_formal",
           effects: { respect_kades: +2 },
         },
         {
-          label: "\"Iya Pak. Ningsih bilang Bapak bisa bantu.\"",
+          label: '"Iya Pak. Ningsih bilang Bapak bisa bantu."',
           nextScene: "registration_mention_ningsih",
           effects: { respect_kades: +1, flag: "mentioned_ningsih_to_kades" },
         },
@@ -312,7 +312,11 @@ module.exports = {
         },
       ],
       onComplete: {
-        markCompleted: ["prologue_start", "prologue_meet_ningsih", "prologue_registration"],
+        markCompleted: [
+          "prologue_start",
+          "prologue_meet_ningsih",
+          "prologue_registration",
+        ],
         setFlag: { completed_prologue: true },
         unlockNext: "chapter1",
       },

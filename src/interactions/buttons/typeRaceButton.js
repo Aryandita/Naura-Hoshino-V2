@@ -23,7 +23,8 @@ module.exports = [
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Sesi Tidak Ditemukan",
-            errorMessage: "Sesi balapan ketik ini telah kedaluwarsa atau sudah selesai.",
+            errorMessage:
+              "Sesi balapan ketik ini telah kedaluwarsa atau sudah selesai.",
             expression: "warning",
           }),
           flags: MessageFlags.Ephemeral,
@@ -34,7 +35,8 @@ module.exports = [
         return interaction.reply({
           ...buildErrorContainerV2({
             title: "Akses Ditolak",
-            errorMessage: "Hanya pemain yang memulai sesi yang dapat mengikuti balapan ini.",
+            errorMessage:
+              "Hanya pemain yang memulai sesi yang dapat mengikuti balapan ini.",
             expression: "sad",
           }),
           flags: MessageFlags.Ephemeral,

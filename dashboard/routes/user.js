@@ -101,12 +101,17 @@ module.exports = (client) => {
   // Mobile Auth Bridge: /api/user/me
   // ------------------------------------------------------------------
   router.get("/api/user/me", (req, res) => {
-    if (typeof req.isAuthenticated !== "function" || !req.isAuthenticated() || !req.user) {
+    if (
+      typeof req.isAuthenticated !== "function" ||
+      !req.isAuthenticated() ||
+      !req.user
+    ) {
       return res.status(401).json({ error: "Unauthorized" });
     }
     const user = {
       ...req.user,
-      displayName: req.user.displayName || req.user.global_name || req.user.username,
+      displayName:
+        req.user.displayName || req.user.global_name || req.user.username,
     };
     return res.json(user);
   });
@@ -115,7 +120,11 @@ module.exports = (client) => {
   // Mobile Economy Bridge: /api/user/economy
   // ------------------------------------------------------------------
   router.get("/api/user/economy", async (req, res) => {
-    if (typeof req.isAuthenticated !== "function" || !req.isAuthenticated() || !req.user) {
+    if (
+      typeof req.isAuthenticated !== "function" ||
+      !req.isAuthenticated() ||
+      !req.user
+    ) {
       return res.status(401).json({ error: "Unauthorized" });
     }
     try {
@@ -123,7 +132,9 @@ module.exports = (client) => {
       const ServerTreasury = require("../../src/models/ServerTreasury");
       const [profile, treasury] = await Promise.all([
         cacheManager.getUserProfile(req.user.id),
-        ServerTreasury.findOne({ order: [["updatedAt", "DESC"]] }).catch(() => null),
+        ServerTreasury.findOne({ order: [["updatedAt", "DESC"]] }).catch(
+          () => null,
+        ),
       ]);
       return res.json({
         success: true,
@@ -205,11 +216,14 @@ module.exports = (client) => {
         });
       }
 
-      let cleanName = typeof name === "string" ? name.trim().slice(0, 32) : null;
+      let cleanName =
+        typeof name === "string" ? name.trim().slice(0, 32) : null;
       if (!cleanName) cleanName = null;
 
       let cleanPrompt =
-        typeof systemPrompt === "string" ? systemPrompt.trim().slice(0, 500) : null;
+        typeof systemPrompt === "string"
+          ? systemPrompt.trim().slice(0, 500)
+          : null;
       if (!cleanPrompt) cleanPrompt = null;
 
       let cleanAvatar = null;
@@ -512,7 +526,9 @@ module.exports = (client) => {
       const { claimGlobalDaily } = require("../../src/domain/dailyClaim");
       const profile = await cacheManager.getUserProfile(req.user.id);
       const langCode = profile?.language === "en" ? "en" : "id";
-      const { profileActions } = require(`../../assets/language/${langCode}.json`);
+      const { profileActions } = require(
+        `../../assets/language/${langCode}.json`,
+      );
       const messages = profileActions || {};
 
       const result = await claimGlobalDaily(req.user.id);
@@ -585,9 +601,14 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   router.get("/api/inventory", async (req, res) => {
     try {
-      const isAuth = typeof req.isAuthenticated === "function" && req.isAuthenticated() && req.user;
+      const isAuth =
+        typeof req.isAuthenticated === "function" &&
+        req.isAuthenticated() &&
+        req.user;
       const targetUserId = isAuth
-        ? (isOwner(req.user.id) && req.query?.userId ? String(req.query.userId) : req.user.id)
+        ? isOwner(req.user.id) && req.query?.userId
+          ? String(req.query.userId)
+          : req.user.id
         : null;
 
       if (!targetUserId) {
@@ -601,7 +622,8 @@ module.exports = (client) => {
             rod: { level: 1, durability: 100, maxDurability: 100 },
           },
           capacity: { used: 0, max: 30 },
-          message: "Mode pratinjau tamu. Masuk lewat Discord untuk memuat isi ranselmu.",
+          message:
+            "Mode pratinjau tamu. Masuk lewat Discord untuk memuat isi ranselmu.",
         });
       }
 
@@ -628,23 +650,50 @@ module.exports = (client) => {
         rawInv.map(async (entry, idx) => {
           const id = itemIdOf(entry);
           const dbItem = await GameItem.findByPk(id).catch(() => null);
-          const name = (typeof entry === "object" && entry.name) || (dbItem && dbItem.name) || id;
-          const count = (typeof entry === "object" && entry.amount) || (typeof entry === "object" && entry.count) || 1;
-          const rarity = (dbItem && dbItem.rarity) || (typeof entry === "object" && entry.rarity) || "Common";
-          const type = (dbItem && dbItem.category) || (typeof entry === "object" && entry.type) || "Material";
-          const desc = (dbItem && dbItem.description) || (typeof entry === "object" && entry.desc) || "Barang petualangan Naura Wilds.";
+          const name =
+            (typeof entry === "object" && entry.name) ||
+            (dbItem && dbItem.name) ||
+            id;
+          const count =
+            (typeof entry === "object" && entry.amount) ||
+            (typeof entry === "object" && entry.count) ||
+            1;
+          const rarity =
+            (dbItem && dbItem.rarity) ||
+            (typeof entry === "object" && entry.rarity) ||
+            "Common";
+          const type =
+            (dbItem && dbItem.category) ||
+            (typeof entry === "object" && entry.type) ||
+            "Material";
+          const desc =
+            (dbItem && dbItem.description) ||
+            (typeof entry === "object" && entry.desc) ||
+            "Barang petualangan Naura Wilds.";
           const val = (dbItem && dbItem.sellPrice) || 50;
 
           let icon = (typeof entry === "object" && entry.icon) || "📦";
           if (icon === "📦") {
             const low = String(id).toLowerCase();
             if (low.includes("sword") || low.includes("pedang")) icon = "🗡️";
-            else if (low.includes("pickaxe") || low.includes("beliung")) icon = "⛏️";
+            else if (low.includes("pickaxe") || low.includes("beliung"))
+              icon = "⛏️";
             else if (low.includes("axe") || low.includes("kapak")) icon = "🪓";
             else if (low.includes("fish") || low.includes("ikan")) icon = "🐟";
-            else if (low.includes("berry") || low.includes("buah") || low.includes("crop")) icon = "🍓";
-            else if (low.includes("ore") || low.includes("mineral") || low.includes("shard")) icon = "💎";
-            else if (low.includes("potion") || low.includes("jamu")) icon = "🧪";
+            else if (
+              low.includes("berry") ||
+              low.includes("buah") ||
+              low.includes("crop")
+            )
+              icon = "🍓";
+            else if (
+              low.includes("ore") ||
+              low.includes("mineral") ||
+              low.includes("shard")
+            )
+              icon = "💎";
+            else if (low.includes("potion") || low.includes("jamu"))
+              icon = "🧪";
           }
 
           return {
@@ -654,7 +703,10 @@ module.exports = (client) => {
             icon,
             type,
             rarity,
-            durability: (typeof entry === "object" && entry.durability) ? entry.durability : "100/100",
+            durability:
+              typeof entry === "object" && entry.durability
+                ? entry.durability
+                : "100/100",
             value: `${val.toLocaleString("id-ID")} NSF`,
             count,
             desc,
@@ -695,7 +747,9 @@ module.exports = (client) => {
       });
     } catch (err) {
       logger.error("[API INVENTORY GET] Error:", err);
-      return res.status(500).json({ success: false, error: "Gagal memuat isi tas ransel." });
+      return res
+        .status(500)
+        .json({ success: false, error: "Gagal memuat isi tas ransel." });
     }
   });
 
@@ -902,7 +956,9 @@ module.exports = (client) => {
               if (existingIdx !== -1) {
                 const existing = inv[existingIdx];
                 inv[existingIdx] = {
-                  ...(typeof existing === "object" ? existing : { id: newId, name }),
+                  ...(typeof existing === "object"
+                    ? existing
+                    : { id: newId, name }),
                   amount: (existing.amount || 1) + 1,
                 };
               } else {
@@ -974,28 +1030,33 @@ module.exports = (client) => {
     try {
       const profile = await cacheManager.getUserProfile(req.user.id);
       const prefs = profile?.notification_prefs || {};
-      
+
       res.json({
         success: true,
         settings: {
           aiChatEnabled: prefs.dm_authorized !== false,
-          survivalNotifications: prefs.stamina_full !== false && prefs.quest_reset !== false,
+          survivalNotifications:
+            prefs.stamina_full !== false && prefs.quest_reset !== false,
           premiumReminders: prefs.event_news !== false,
           language: profile?.language || null,
         },
       });
     } catch (e) {
       logger.error("[API USER SETTINGS GET] Error:", e);
-      res.status(500).json({ success: false, error: "Failed to load settings." });
+      res
+        .status(500)
+        .json({ success: false, error: "Failed to load settings." });
     }
   });
 
   router.post("/api/user/settings", requireApiLogin, async (req, res) => {
     try {
       const { key, value } = req.body;
-      
+
       if (!key) {
-        return res.status(400).json({ success: false, error: "Missing key parameter." });
+        return res
+          .status(400)
+          .json({ success: false, error: "Missing key parameter." });
       }
 
       const profile = await cacheManager.getUserProfile(req.user.id);
@@ -1018,19 +1079,25 @@ module.exports = (client) => {
           prefs.event_news = Boolean(value);
           break;
         case "language":
-          await cacheManager.updateUserProfile(req.user.id, { 
-            language: value === "default" ? null : value 
+          await cacheManager.updateUserProfile(req.user.id, {
+            language: value === "default" ? null : value,
           });
           return res.json({ success: true, message: "Language updated." });
         default:
-          return res.status(400).json({ success: false, error: "Unknown setting key." });
+          return res
+            .status(400)
+            .json({ success: false, error: "Unknown setting key." });
       }
 
-      await cacheManager.updateUserProfile(req.user.id, { notification_prefs: prefs });
+      await cacheManager.updateUserProfile(req.user.id, {
+        notification_prefs: prefs,
+      });
       res.json({ success: true, message: "Settings updated." });
     } catch (e) {
       logger.error("[API USER SETTINGS POST] Error:", e);
-      res.status(500).json({ success: false, error: "Failed to update settings." });
+      res
+        .status(500)
+        .json({ success: false, error: "Failed to update settings." });
     }
   });
 
@@ -1043,7 +1110,7 @@ module.exports = (client) => {
         event_news: true,
       };
 
-      await cacheManager.updateUserProfile(req.user.id, { 
+      await cacheManager.updateUserProfile(req.user.id, {
         notification_prefs: defaultPrefs,
         language: null,
       });
@@ -1051,7 +1118,9 @@ module.exports = (client) => {
       res.json({ success: true, message: "Settings reset to defaults." });
     } catch (e) {
       logger.error("[API USER SETTINGS RESET] Error:", e);
-      res.status(500).json({ success: false, error: "Failed to reset settings." });
+      res
+        .status(500)
+        .json({ success: false, error: "Failed to reset settings." });
     }
   });
 

@@ -46,11 +46,13 @@ module.exports = {
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`pvp_accept_${interaction.user.id}_${targetUser.id}`)
-        .setLabel("Terima Tantangan").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
+        .setLabel("Terima Tantangan")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
         .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(`pvp_decline_${interaction.user.id}_${targetUser.id}`)
-        .setLabel("Tolak").setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
+        .setLabel("Tolak")
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_flag_white")))
         .setStyle(ButtonStyle.Secondary),
     );
 

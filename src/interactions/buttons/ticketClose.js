@@ -32,7 +32,9 @@ module.exports = [
         }
 
         if (ticket.status === "closed") {
-          return interaction.editReply(`${ui.getEmoji("ui_cross")} Tiket ini sudah ditutup.`);
+          return interaction.editReply(
+            `${ui.getEmoji("ui_cross")} Tiket ini sudah ditutup.`,
+          );
         }
 
         const isTicketOwner = ticket.userId === interaction.user.id;

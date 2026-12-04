@@ -81,11 +81,16 @@ module.exports = {
           company: data.company,
         });
         if (cardBuf) {
-          files.push(new AttachmentBuilder(cardBuf, { name: "github_profile.png" }));
+          files.push(
+            new AttachmentBuilder(cardBuf, { name: "github_profile.png" }),
+          );
           payload.image = { url: "attachment://github_profile.png" };
         }
       } catch (err) {
-        logger.warn("[github:execute] Render visual canvas gagal: " + (err?.message || err));
+        logger.warn(
+          "[github:execute] Render visual canvas gagal: " +
+            (err?.message || err),
+        );
       }
 
       await interaction.editReply({ ...payload, files });

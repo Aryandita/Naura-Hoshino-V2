@@ -90,8 +90,7 @@ module.exports = {
     ) {
       const errPayload = buildErrorContainerV2({
         title: "Role Lebih Tinggi",
-        description:
-          `${ui.getEmoji("ui_cross")} Aku tidak bisa mengubah nama user ini karena rolenya lebih tinggi atau sama dengan role-ku.`,
+        description: `${ui.getEmoji("ui_cross")} Aku tidak bisa mengubah nama user ini karena rolenya lebih tinggi atau sama dengan role-ku.`,
         footerText: ui.getFooter("core"),
       });
       return interaction.reply({
@@ -119,8 +118,7 @@ module.exports = {
       logger.error("[Nickname Error]", error);
       const errPayload = buildErrorContainerV2({
         title: "Gagal Ganti Nama",
-        description:
-          `${ui.getEmoji("ui_cross")} Gagal mengubah nama. Mungkin ada masalah dengan permission.`,
+        description: `${ui.getEmoji("ui_cross")} Gagal mengubah nama. Mungkin ada masalah dengan permission.`,
         footerText: ui.getFooter("core"),
       });
       await interaction.reply({ ...errPayload, flags: MessageFlags.Ephemeral });

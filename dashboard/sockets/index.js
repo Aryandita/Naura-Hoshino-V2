@@ -157,7 +157,6 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
     io.engine.use(sessionMiddleware);
   }
 
-
   // --- Siaran statistik berkala (Lintas Shard via Redis) ---
   const shardStats = new Map();
 

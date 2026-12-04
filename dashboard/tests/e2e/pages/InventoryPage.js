@@ -24,11 +24,15 @@ class InventoryPage {
   }
 
   async getSellButton() {
-    return this.page.locator("button:has-text(\"Jual\"), button:has-text(\"Sell\"), .sell-btn");
+    return this.page.locator(
+      'button:has-text("Jual"), button:has-text("Sell"), .sell-btn',
+    );
   }
 
   async getTrashButton() {
-    return this.page.locator("button:has-text(\"Buang\"), button:has-text(\"Trash\"), .trash-btn");
+    return this.page.locator(
+      'button:has-text("Buang"), button:has-text("Trash"), .trash-btn',
+    );
   }
 
   async mockInventoryAPI(items) {
@@ -40,8 +44,30 @@ class InventoryPage {
           success: true,
           isGuest: false,
           items: items || [
-            { id: "wood", slotIndex: 0, name: "Kayu", icon: "??", type: "Material", rarity: "Common", durability: "100/100", value: "50 NSF", count: 5, desc: "Bahan dasar crafting." },
-            { id: "stone", slotIndex: 1, name: "Batu", icon: "??", type: "Material", rarity: "Common", durability: "100/100", value: "75 NSF", count: 3, desc: "Bahan bangunan." },
+            {
+              id: "wood",
+              slotIndex: 0,
+              name: "Kayu",
+              icon: "??",
+              type: "Material",
+              rarity: "Common",
+              durability: "100/100",
+              value: "50 NSF",
+              count: 5,
+              desc: "Bahan dasar crafting.",
+            },
+            {
+              id: "stone",
+              slotIndex: 1,
+              name: "Batu",
+              icon: "??",
+              type: "Material",
+              rarity: "Common",
+              durability: "100/100",
+              value: "75 NSF",
+              count: 3,
+              desc: "Bahan bangunan.",
+            },
           ],
           tools: {
             pickaxe: { level: 1, durability: 100, maxDurability: 100 },
@@ -61,7 +87,9 @@ class InventoryPage {
         contentType: "application/json",
         body: JSON.stringify({
           success: success,
-          message: message || (success ? "Item berhasil dijual!" : "Gagal memproses item."),
+          message:
+            message ||
+            (success ? "Item berhasil dijual!" : "Gagal memproses item."),
         }),
       });
     });
@@ -75,7 +103,10 @@ class InventoryPage {
         body: JSON.stringify({
           loggedIn: true,
           user: { id: "123456789", username: "TestUser" },
-          db: { economy_wallet: balance !== undefined ? balance : 1000, economy_bank: 5000 },
+          db: {
+            economy_wallet: balance !== undefined ? balance : 1000,
+            economy_bank: 5000,
+          },
           survival: { starFragments: 500, hp: 100, stamina: 100 },
           isOwner: false,
         }),

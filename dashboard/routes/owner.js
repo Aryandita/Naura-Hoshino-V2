@@ -128,19 +128,27 @@ module.exports = (client) => {
       let msg = "";
 
       if (statType === "stamina") {
-        const val = Number.isFinite(numAmount) ? Math.max(0, Math.min(100, numAmount)) : 100;
+        const val = Number.isFinite(numAmount)
+          ? Math.max(0, Math.min(100, numAmount))
+          : 100;
         patch.stamina = val;
         msg = `Stamina untuk user ${userId} berhasil dipulihkan menjadi ${val}/100.`;
       } else if (statType === "hp") {
-        const val = Number.isFinite(numAmount) ? Math.max(1, Math.min(maxHp, numAmount)) : maxHp;
+        const val = Number.isFinite(numAmount)
+          ? Math.max(1, Math.min(maxHp, numAmount))
+          : maxHp;
         patch.hp = val;
         msg = `Kesehatan (HP) untuk user ${userId} berhasil dipulihkan menjadi ${val}/${maxHp}.`;
       } else if (statType === "hunger" || statType === "lapar") {
-        const val = Number.isFinite(numAmount) ? Math.max(0, Math.min(100, numAmount)) : 100;
+        const val = Number.isFinite(numAmount)
+          ? Math.max(0, Math.min(100, numAmount))
+          : 100;
         patch.hunger = val;
         msg = `Tingkat kenyang (Lapar) untuk user ${userId} berhasil dipulihkan menjadi ${val}/100.`;
       } else if (statType === "thirst" || statType === "haus") {
-        const val = Number.isFinite(numAmount) ? Math.max(0, Math.min(100, numAmount)) : 100;
+        const val = Number.isFinite(numAmount)
+          ? Math.max(0, Math.min(100, numAmount))
+          : 100;
         patch.thirst = val;
         msg = `Hidrasi (Haus) untuk user ${userId} berhasil dipulihkan menjadi ${val}/100.`;
       } else if (statType === "sick" || statType === "sembuh") {
@@ -409,7 +417,9 @@ module.exports = (client) => {
 
     try {
       const UserBirthday = require("../../src/models/UserBirthday");
-      const deleted = await UserBirthday.destroy({ where: { userId: targetId } });
+      const deleted = await UserBirthday.destroy({
+        where: { userId: targetId },
+      });
       if (!deleted)
         return res
           .status(404)

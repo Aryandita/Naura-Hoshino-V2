@@ -210,11 +210,18 @@ describe("adaptSurvivalInteraction Adapter Lifecycle & Collector Suppression", (
     };
 
     const adapted = adaptSurvivalInteraction(btnInteraction, "info");
-    await adapted.reply({ content: "hanya untukmu", flags: MessageFlags.Ephemeral });
+    await adapted.reply({
+      content: "hanya untukmu",
+      flags: MessageFlags.Ephemeral,
+    });
 
     assert.ok(followUpPayload, "followUp harus dipanggil untuk ephemeral");
     assert.strictEqual(followUpPayload.content, "hanya untukmu");
-    assert.strictEqual(deleteReplyCalled, false, "deleteReply dilarang dipanggil pada ButtonInteraction");
+    assert.strictEqual(
+      deleteReplyCalled,
+      false,
+      "deleteReply dilarang dipanggil pada ButtonInteraction",
+    );
   });
 
   it("menyediakan mock options lengkap dengan getter aman untuk subcommand", () => {
@@ -266,6 +273,10 @@ describe("adaptSurvivalInteraction Adapter Lifecycle & Collector Suppression", (
     stopMessageCollector("msg-test-col", "navigated");
 
     assert.strictEqual(collectorStopped, true);
-    assert.strictEqual(endListenerCalled, false, "end listener tidak boleh dipanggil jika reason adalah 'navigated'");
+    assert.strictEqual(
+      endListenerCalled,
+      false,
+      "end listener tidak boleh dipanggil jika reason adalah 'navigated'",
+    );
   });
 });

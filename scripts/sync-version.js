@@ -19,7 +19,11 @@ function readPkgVersion() {
   return pkg.version;
 }
 
-function walk(dir, exts = [".js", ".mjs", ".json", ".html"], skipDirs = ["node_modules", ".git", "dist", ".kilo"]) {
+function walk(
+  dir,
+  exts = [".js", ".mjs", ".json", ".html"],
+  skipDirs = ["node_modules", ".git", "dist", ".kilo"],
+) {
   const files = [];
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const e of entries) {
@@ -27,7 +31,7 @@ function walk(dir, exts = [".js", ".mjs", ".json", ".html"], skipDirs = ["node_m
       if (!skipDirs.includes(e.name)) {
         files.push(...walk(path.join(dir, e.name), exts, skipDirs));
       }
-    } else if (exts.some(ext => e.name.endsWith(ext))) {
+    } else if (exts.some((ext) => e.name.endsWith(ext))) {
       files.push(path.join(dir, e.name));
     }
   }
@@ -52,21 +56,63 @@ function replaceVersionInFile(filePath, oldVer, newVer, dryRun = false) {
   // 2. Replace bare version in known contexts
   const patterns = [
     // User-Agent headers: NauraBot/2.4.0 or NauraHoshinoBot/2.4.0
-    { re: new RegExp(`Naura(Bot|HoshinoBot)/${oldNoV.replace(/\./g, "\\.")}`, "g"), rep: `Naura$1/${newNoV}` },
+    {
+      re: new RegExp(
+        `Naura(Bot|HoshinoBot)/${oldNoV.replace(/\./g, "\\.")}`,
+        "g",
+      ),
+      rep: `Naura$1/${newNoV}`,
+    },
     // Manifest version field: "version": "2.4.0"
-    { re: new RegExp(`"version"\\s*:\\s*"${oldNoV.replace(/\./g, "\\.")}"`, "g"), rep: `"version": "${newNoV}"` },
+    {
+      re: new RegExp(
+        `"version"\\s*:\\s*"${oldNoV.replace(/\./g, "\\.")}"`,
+        "g",
+      ),
+      rep: `"version": "${newNoV}"`,
+    },
     // JSDoc @version 2.4.0
-    { re: new RegExp(`@version\\s+${oldNoV.replace(/\./g, "\\.")}`, "g"), rep: `@version ${newNoV}` },
+    {
+      re: new RegExp(`@version\\s+${oldNoV.replace(/\./g, "\\.")}`, "g"),
+      rep: `@version ${newNoV}`,
+    },
     // query cache busting ?v=2.4.0 or &v=2.4.0
-    { re: new RegExp(`[?&]v=${oldNoV.replace(/\./g, "\\.")}`, "g"), rep: `?v=${newNoV}` },
+    {
+      re: new RegExp(`[?&]v=${oldNoV.replace(/\./g, "\\.")}`, "g"),
+      rep: `?v=${newNoV}`,
+    },
     // fallback: env.BOT_VERSION || "2.4.0"  -> env.BOT_VERSION
-    { re: new RegExp(`env\\.(BOT_VERSION|ENGINE_VERSION|BASE_VERSION)\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`, "g"), rep: `env.$1` },
+    {
+      re: new RegExp(
+        `env\\.(BOT_VERSION|ENGINE_VERSION|BASE_VERSION)\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`,
+        "g",
+      ),
+      rep: `env.$1`,
+    },
     // fallback: BOT_VERSION || "2.4.0"
-    { re: new RegExp(`(BOT_VERSION|ENGINE_VERSION|BASE_VERSION)\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`, "g"), rep: `$1` },
+    {
+      re: new RegExp(
+        `(BOT_VERSION|ENGINE_VERSION|BASE_VERSION)\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`,
+        "g",
+      ),
+      rep: `$1`,
+    },
     // fallback: packageJson.version || "2.4.0"
-    { re: new RegExp(`packageJson\\.version\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`, "g"), rep: `packageJson.version` },
+    {
+      re: new RegExp(
+        `packageJson\\.version\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`,
+        "g",
+      ),
+      rep: `packageJson.version`,
+    },
     // fallback: "2.4.0" in version.js try/catch
-    { re: new RegExp(`packageJson = \\{ version: ["']${oldNoV.replace(/\./g, "\\.")}["'] \\}`, "g"), rep: `packageJson = { version: "${newNoV}" }` },
+    {
+      re: new RegExp(
+        `packageJson = \\{ version: ["']${oldNoV.replace(/\./g, "\\.")}["'] \\}`,
+        "g",
+      ),
+      rep: `packageJson = { version: "${newNoV}" }`,
+    },
   ];
 
   for (const p of patterns) {
@@ -94,21 +140,30 @@ function syncAll(newVer, dryRun = false) {
     ...walk(path.join(ROOT, "src"), [".js", ".mjs", ".json"]),
     ...walk(path.join(ROOT, "plugin"), [".js"]),
     ...walk(DASHBOARD_SRC, [".html", ".js"]),
-  ].filter(f => !f.includes("node_modules") && !f.includes(".kilo") && !f.includes("dist"));
+  ].filter(
+    (f) =>
+      !f.includes("node_modules") &&
+      !f.includes(".kilo") &&
+      !f.includes("dist"),
+  );
 
   let changedCount = 0;
   for (const f of sourceFiles) {
     try {
       if (replaceVersionInFile(f, oldVer, newVer, dryRun)) {
         changedCount++;
-        console.log(`${dryRun ? "[CHECK] " : "[SYNC] "} ${path.relative(ROOT, f)}`);
+        console.log(
+          `${dryRun ? "[CHECK] " : "[SYNC] "} ${path.relative(ROOT, f)}`,
+        );
       }
     } catch (e) {
       console.error(`Error processing ${f}:`, e.message);
     }
   }
 
-  console.log(`\n${dryRun ? "Files needing sync" : "Files synced"}: ${changedCount}`);
+  console.log(
+    `\n${dryRun ? "Files needing sync" : "Files synced"}: ${changedCount}`,
+  );
   return changedCount;
 }
 

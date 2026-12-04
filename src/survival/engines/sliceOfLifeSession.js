@@ -4,7 +4,10 @@ const { randomBytes } = require("node:crypto");
 const { MessageFlags } = require("discord.js");
 const { disableComponents } = require("../../utils/NauraContainerBuilder");
 const chapter = require("../data/storyDrafts/prologueSliceOfLife");
-const { resolveStoryDisplayName, replaceStoryPlayer } = require("../helpers/storyDisplayName");
+const {
+  resolveStoryDisplayName,
+  replaceStoryPlayer,
+} = require("../helpers/storyDisplayName");
 const {
   isPrologueStagingMode,
   isAllowedPrologueStagingInteraction,
@@ -65,13 +68,31 @@ function toEphemeralPayload(payload) {
 }
 
 /** Adapter siap diuji. Menghubungkan sesi VN slice of life ke store, renderer, dan collector. */
-function createSliceOfLifeSession({ store, renderer, createCollector, buildError, buildComplete = buildError }) {
-  if (!store?.read || !store?.transition || !renderer?.renderScene || typeof createCollector !== "function" || typeof buildError !== "function") throw new Error("Dependensi sesi tidak lengkap");
+function createSliceOfLifeSession({
+  store,
+  renderer,
+  createCollector,
+  buildError,
+  buildComplete = buildError,
+}) {
+  if (
+    !store?.read ||
+    !store?.transition ||
+    !renderer?.renderScene ||
+    typeof createCollector !== "function" ||
+    typeof buildError !== "function"
+  )
+    throw new Error("Dependensi sesi tidak lengkap");
 
   async function start(interaction) {
-    if (isPrologueStagingMode() && !isAllowedPrologueStagingInteraction(interaction)) {
+    if (
+      isPrologueStagingMode() &&
+      !isAllowedPrologueStagingInteraction(interaction)
+    ) {
       const payload = finalizePayload(
-        buildError("Sesi cerita prolog pada mode staging hanya dapat dijalankan di server Discord uji yang dikonfigurasi."),
+        buildError(
+          "Sesi cerita prolog pada mode staging hanya dapat dijalankan di server Discord uji yang dikonfigurasi.",
+        ),
       );
       if (interaction.deferred || interaction.replied) {
         return interaction.editReply(payload);
@@ -80,28 +101,51 @@ function createSliceOfLifeSession({ store, renderer, createCollector, buildError
     }
     const ownerId = interaction.user.id;
     const initial = await store.read(ownerId);
-    if (!initial.ok) return interaction.editReply(finalizePayload(buildError("Progres belum dapat dibaca. Coba lagi nanti.")));
-    if (initial.progress.completed) return interaction.editReply(finalizePayload(buildComplete("Prolog sudah selesai.")));
+    if (!initial.ok)
+      return interaction.editReply(
+        finalizePayload(
+          buildError("Progres belum dapat dibaca. Coba lagi nanti."),
+        ),
+      );
+    if (initial.progress.completed)
+      return interaction.editReply(
+        finalizePayload(buildComplete("Prolog sudah selesai.")),
+      );
     return show(interaction, ownerId, initial.progress);
   }
 
   async function show(interaction, ownerId, progress) {
     const scene = chapter.scenes[progress.scene];
-    if (!scene || progress.completed) return interaction.editReply(finalizePayload(buildError("Adegan tidak tersedia. Coba buka cerita kembali.")));
+    if (!scene || progress.completed)
+      return interaction.editReply(
+        finalizePayload(
+          buildError("Adegan tidak tersedia. Coba buka cerita kembali."),
+        ),
+      );
     const nonce = randomBytes(8).toString("hex");
     const prefix = `sol_${nonce}`;
-    const choices = scene.choices || [{ label: scene.end ? "Selesai" : "Lanjut" }];
+    const choices = scene.choices || [
+      { label: scene.end ? "Selesai" : "Lanjut" },
+    ];
     const playerName = resolveStoryDisplayName(interaction);
-    const payload = finalizePayload(await renderer.renderScene({
-      title: "Prolog · Hari Pertama",
-      speakerName: scene.speaker === "Aku" ? replaceStoryPlayer("[Player]", playerName) : scene.speaker,
-      showNameBox: true,
-      dialogText: scene.text,
-      characterId: scene.character,
-      characterEmotion: scene.emotion,
-      backgroundId: scene.background,
-      choices,
-    }, { customIdPrefix: prefix }));
+    const payload = finalizePayload(
+      await renderer.renderScene(
+        {
+          title: "Prolog · Hari Pertama",
+          speakerName:
+            scene.speaker === "Aku"
+              ? replaceStoryPlayer("[Player]", playerName)
+              : scene.speaker,
+          showNameBox: true,
+          dialogText: scene.text,
+          characterId: scene.character,
+          characterEmotion: scene.emotion,
+          backgroundId: scene.background,
+          choices,
+        },
+        { customIdPrefix: prefix },
+      ),
+    );
     const message = await interaction.editReply(payload);
     let busy = false;
     createCollector(message, interaction.user, {
@@ -110,51 +154,104 @@ function createSliceOfLifeSession({ store, renderer, createCollector, buildError
       autoDisableOnEnd: false,
       onCollect: async (button, collector) => {
         if (
-          (isPrologueStagingMode() && !isAllowedPrologueStagingInteraction(button)) ||
-          (interaction.guildId && button?.guildId && button.guildId !== interaction.guildId)
+          (isPrologueStagingMode() &&
+            !isAllowedPrologueStagingInteraction(button)) ||
+          (interaction.guildId &&
+            button?.guildId &&
+            button.guildId !== interaction.guildId)
         ) {
           if (!button.deferred && !button.replied) {
             await button.reply(
               toEphemeralPayload(
-                finalizePayload(buildError("Interaksi cerita ini hanya valid pada server Discord uji asal sesi.")),
+                finalizePayload(
+                  buildError(
+                    "Interaksi cerita ini hanya valid pada server Discord uji asal sesi.",
+                  ),
+                ),
               ),
             );
           }
           return;
         }
-        const match = new RegExp(`^${prefix}_(\\d+)$`).exec(button.customId || "");
+        const match = new RegExp(`^${prefix}_(\\d+)$`).exec(
+          button.customId || "",
+        );
         if (button.user?.id !== ownerId || !match || busy) {
-          if (!button.deferred && !button.replied) await button.reply({ content: "Tombol ini tidak lagi aktif.", flags: MessageFlags.Ephemeral });
+          if (!button.deferred && !button.replied)
+            await button.reply({
+              content: "Tombol ini tidak lagi aktif.",
+              flags: MessageFlags.Ephemeral,
+            });
           return;
         }
         const selection = Number(match[1]);
-        if (!Number.isSafeInteger(selection) || selection < 0 || selection >= choices.length) {
-          if (!button.deferred && !button.replied) await button.reply({ content: "Pilihan tidak tersedia.", flags: MessageFlags.Ephemeral });
+        if (
+          !Number.isSafeInteger(selection) ||
+          selection < 0 ||
+          selection >= choices.length
+        ) {
+          if (!button.deferred && !button.replied)
+            await button.reply({
+              content: "Pilihan tidak tersedia.",
+              flags: MessageFlags.Ephemeral,
+            });
           return;
         }
         busy = true;
-        try { await button.deferUpdate(); } catch { busy = false; return; }
         try {
-          const result = await store.transition(ownerId, progress.scene, selection);
+          await button.deferUpdate();
+        } catch {
+          busy = false;
+          return;
+        }
+        try {
+          const result = await store.transition(
+            ownerId,
+            progress.scene,
+            selection,
+          );
           if (!result.ok) {
             collector.stop("navigated");
-            return await button.editReply(finalizePayload(buildError("Progres belum dapat dipastikan. Buka kembali cerita untuk memeriksa posisi terakhir.")));
+            return await button.editReply(
+              finalizePayload(
+                buildError(
+                  "Progres belum dapat dipastikan. Buka kembali cerita untuk memeriksa posisi terakhir.",
+                ),
+              ),
+            );
           }
           collector.stop("navigated");
-          if (result.progress.completed) return await button.editReply(finalizePayload(buildComplete("Prolog selesai. Terima kasih sudah bermain.")));
+          if (result.progress.completed)
+            return await button.editReply(
+              finalizePayload(
+                buildComplete("Prolog selesai. Terima kasih sudah bermain."),
+              ),
+            );
           return await show(button, ownerId, result.progress);
         } catch (_) {
           busy = false;
-          try { collector.stop("navigated"); } catch (_) {}
           try {
-            return await button.editReply(finalizePayload(buildError("Progres belum dapat dipastikan. Buka kembali cerita untuk memeriksa posisi terakhir.")));
+            collector.stop("navigated");
+          } catch (_) {}
+          try {
+            return await button.editReply(
+              finalizePayload(
+                buildError(
+                  "Progres belum dapat dipastikan. Buka kembali cerita untuk memeriksa posisi terakhir.",
+                ),
+              ),
+            );
           } catch (_) {
             return null;
           }
         }
       },
       onEnd: async (_collected, reason) => {
-        if (reason === "time" && message?.edit && Array.isArray(message.components)) {
+        if (
+          reason === "time" &&
+          message?.edit &&
+          Array.isArray(message.components)
+        ) {
           try {
             await message.edit(buildTimedOutEditPayload(message));
           } catch (_) {}

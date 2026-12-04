@@ -142,7 +142,8 @@ const items = [
   {
     id: "apple",
     name: "Apel Malang Segar",
-    description: "Buah manis renyah dari kebun dataran tinggi. Mengisi +15 Lapar.",
+    description:
+      "Buah manis renyah dari kebun dataran tinggi. Mengisi +15 Lapar.",
     price: 12,
     sellPrice: 6,
     category: "consumable",
@@ -769,7 +770,8 @@ const items = [
   {
     id: "trial_voucher_1d",
     name: "Voucher VIP 1 Hari (Astral Surge)",
-    description: "Voucher khusus hadiah Weekend Astral Surge untuk mengaktifkan status VIP selama 24 jam.",
+    description:
+      "Voucher khusus hadiah Weekend Astral Surge untuk mengaktifkan status VIP selama 24 jam.",
     price: 1500,
     category: "consumable",
     rarity: "Mistis",

@@ -3,7 +3,7 @@ const { logger } = require("../managers/logger");
 // Implementasi Law 3: Keep external systems behind a boundary & Law 2: Name things by meaning
 // Mengisolasi struktur raw Discord Interaction ke dalam domain model yang bersih.
 
-"use strict";
+("use strict");
 
 const { ValidationError } = require("../errors/DomainError");
 
@@ -63,10 +63,16 @@ function extractModalFields(interaction) {
       try {
         fieldsData[customId] = interaction.fields.getTextInputValue(customId);
       } catch (err) {
-        if (err?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)) {
+        if (
+          err?.code &&
+          [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)
+        ) {
           // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
         } else {
-          logger.debug("[interactionBoundaryAdapter:extractModalFields] Interaksi Discord lifecycle gagal: " + (err?.message || err));
+          logger.debug(
+            "[interactionBoundaryAdapter:extractModalFields] Interaksi Discord lifecycle gagal: " +
+              (err?.message || err),
+          );
         }
       }
     });

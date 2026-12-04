@@ -56,11 +56,17 @@ test("cleanup default dry-run tidak menghapus dan apply mempertahankan log bukti
     const geminiLogFile = path.join(rootDir, "story-gemini-result-731f723.log");
     const guardLogFile = path.join(rootDir, "story-guard-retest-2856.log");
     const vnLogFile = path.join(rootDir, "story-vn-result-4a4aeb0.log");
-    const pgStagingLogFile = path.join(rootDir, "story-pg-staging-result-4a4aeb0-v2.log");
+    const pgStagingLogFile = path.join(
+      rootDir,
+      "story-pg-staging-result-4a4aeb0-v2.log",
+    );
     const marker = path.join(rootDir, ".story-tls-attempt-2b9055bf-1");
     const markerOld = path.join(rootDir, ".story-test-attempt-ac584238-v3");
     const geminiMarker = path.join(rootDir, ".story-gemini-attempt-731f723");
-    const pgStagingMarker = path.join(rootDir, ".story-pg-staging-attempt-4a4aeb0");
+    const pgStagingMarker = path.join(
+      rootDir,
+      ".story-pg-staging-attempt-4a4aeb0",
+    );
     fs.writeFileSync(runner, "console.log('test');");
     fs.writeFileSync(logFile, "PASS");
     fs.writeFileSync(geminiLogFile, "PASS");
@@ -86,8 +92,12 @@ test("cleanup default dry-run tidak menghapus dan apply mempertahankan log bukti
     const audit = auditLoaderHooks(rootDir);
     assert.equal(audit.clean, false);
     assert.ok(audit.findings.some((f) => f.signature === "tls_runner_ref"));
-    assert.ok(audit.findings.some((f) => f.signature === "pg_staging_attempt_marker"));
-    assert.ok(audit.findings.some((f) => f.signature === "pg_staging_result_log"));
+    assert.ok(
+      audit.findings.some((f) => f.signature === "pg_staging_attempt_marker"),
+    );
+    assert.ok(
+      audit.findings.some((f) => f.signature === "pg_staging_result_log"),
+    );
     assert.ok(audit.findings.some((f) => f.signature === "hosted_test_branch"));
 
     // Default dry-run tidak memasukkan log bukti dalam candidateCount
@@ -125,7 +135,12 @@ test("cleanup default dry-run tidak menghapus dan apply mempertahankan log bukti
     assert.equal(fs.existsSync(pgStagingLogFile), true);
 
     // Opsi includeLogs: true baru membersihkan log bukti yang diarsipkan
-    const appliedWithLogs = applyStoryHostedCleanup({ apply: true, includeLogs: true, rootDir, tmpDir });
+    const appliedWithLogs = applyStoryHostedCleanup({
+      apply: true,
+      includeLogs: true,
+      rootDir,
+      tmpDir,
+    });
     assert.equal(appliedWithLogs.deleted.length, 5);
     assert.equal(fs.existsSync(pgStagingLogFile), false);
 

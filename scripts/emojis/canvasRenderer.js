@@ -49,7 +49,10 @@ async function renderEmojiToGif(emojiName, options = {}) {
   });
 
   for (let f = 0; f < frameCount; f++) {
-    const frameSvg = getEmojiSvg(emojiName, { frame: f, totalFrames: frameCount });
+    const frameSvg = getEmojiSvg(emojiName, {
+      frame: f,
+      totalFrames: frameCount,
+    });
     const img = await loadImage(Buffer.from(frameSvg));
 
     const canvas = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -61,7 +64,7 @@ async function renderEmojiToGif(emojiName, options = {}) {
     const uint8 = new Uint8Array(
       frameData.data.buffer,
       frameData.data.byteOffset,
-      frameData.data.byteLength
+      frameData.data.byteLength,
     );
 
     encoder.addFrame(uint8, CANVAS_WIDTH, CANVAS_HEIGHT, {

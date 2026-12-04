@@ -3,7 +3,7 @@
 /**
  * @module mine
  * @description Subcommand /survival mine - Mini-game menambang dengan QTE dan reward bijih mineral.
- * 
+ *
  * Fitur Utama:
  * - Pickaxe tier detection dari inventory
  * - Quick-time event button clicking
@@ -11,7 +11,6 @@
  * - Seasonal event boost multiplier
  * - Achievement tracking untuk mining milestones
  */
-
 
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 // ============================================================================
@@ -273,7 +272,10 @@ module.exports = {
       }
 
       const worldPulseEngine = require("../../../src/survival/engines/worldPulseEngine");
-      const pulse = worldPulseEngine.getWorldPulse({ regionId: "desa_khulkhas", action: "mine" });
+      const pulse = worldPulseEngine.getWorldPulse({
+        regionId: "desa_khulkhas",
+        action: "mine",
+      });
 
       const descLines = [
         "Tebasan beliungmu membelah batu dengan telak!",

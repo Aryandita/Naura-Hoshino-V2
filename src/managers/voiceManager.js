@@ -14,7 +14,7 @@ const MPEG_BITRATES_V2_L3 = [
 const MPEG_SAMPLE_RATES = {
   3: [44100, 48000, 32000], // MPEG 1
   2: [22050, 24000, 16000], // MPEG 2
-  0: [11025, 12050, 8000],  // MPEG 2.5
+  0: [11025, 12050, 8000], // MPEG 2.5
 };
 
 /**
@@ -57,7 +57,13 @@ function parseMp3DurationMs(buffer) {
     const padding = (buffer[offset + 2] >> 1) & 0x01;
 
     const sampleRates = MPEG_SAMPLE_RATES[versionBits];
-    if (!sampleRates || layerBits !== 1 || sampleIdx === 3 || bitrateIdx === 0 || bitrateIdx === 15) {
+    if (
+      !sampleRates ||
+      layerBits !== 1 ||
+      sampleIdx === 3 ||
+      bitrateIdx === 0 ||
+      bitrateIdx === 15
+    ) {
       offset++;
       continue;
     }

@@ -11,7 +11,7 @@ const { logger } = require("../managers/logger");
 
 const isSupabaseTarget = Boolean(
   isSupabasePostgresHost(env.DATABASE_URL) ||
-    isSupabasePostgresHost(env.DB_HOST),
+  isSupabasePostgresHost(env.DB_HOST),
 );
 
 const isSupabaseConfig = Boolean(
@@ -168,7 +168,10 @@ const createSequelizeInstance = () => {
   }
 
   try {
-    if (instance.connectionManager?.pool && typeof instance.connectionManager.pool.on === "function") {
+    if (
+      instance.connectionManager?.pool &&
+      typeof instance.connectionManager.pool.on === "function"
+    ) {
       instance.connectionManager.pool.on("acquire", () => {
         poolMetrics.totalAcquired++;
         poolMetrics.currentUsed++;
@@ -189,7 +192,10 @@ const createSequelizeInstance = () => {
       });
     }
   } catch (err) {
-    logger.debug("[Database] Gagal memasang pool metrics listener: " + (err?.message || err));
+    logger.debug(
+      "[Database] Gagal memasang pool metrics listener: " +
+        (err?.message || err),
+    );
   }
 
   return instance;

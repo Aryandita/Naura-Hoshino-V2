@@ -21,7 +21,8 @@ class ResourceRespawnEngine {
    */
   static async depleteNode(guildId, nodeId, nodeType) {
     try {
-      const respawnTime = DEFAULT_RESPAWN_TIMES[nodeType] || DEFAULT_RESPAWN_TIMES.mining_node;
+      const respawnTime =
+        DEFAULT_RESPAWN_TIMES[nodeType] || DEFAULT_RESPAWN_TIMES.mining_node;
       const respawnAt = Date.now() + respawnTime;
 
       const key = `resource_node:${guildId}:${nodeId}`;
@@ -33,12 +34,22 @@ class ResourceRespawnEngine {
         status: "depleted",
       };
 
-      await redisManager.set(key, JSON.stringify(data), "EX", Math.ceil(respawnTime / 1000) + 300);
+      await redisManager.set(
+        key,
+        JSON.stringify(data),
+        "EX",
+        Math.ceil(respawnTime / 1000) + 300,
+      );
 
-      logger.info(`[ResourceRespawn] Node ${nodeId} (${nodeType}) depleted, respawns at ${new Date(respawnAt).toISOString()}`);
+      logger.info(
+        `[ResourceRespawn] Node ${nodeId} (${nodeType}) depleted, respawns at ${new Date(respawnAt).toISOString()}`,
+      );
       return { ok: true, respawnAt };
     } catch (error) {
-      logger.error(`[ResourceRespawn] Deplete error for node ${nodeId}:`, error);
+      logger.error(
+        `[ResourceRespawn] Deplete error for node ${nodeId}:`,
+        error,
+      );
       return { ok: false, respawnAt: 0 };
     }
   }
@@ -101,7 +112,11 @@ class ResourceRespawnEngine {
         const data = JSON.parse(raw);
         if (now >= data.respawnAt) {
           await redisManager.del(key);
-          readyNodes.push({ nodeId, status: "just_respawned", nodeType: data.nodeType });
+          readyNodes.push({
+            nodeId,
+            status: "just_respawned",
+            nodeType: data.nodeType,
+          });
         } else {
           readyNodes.push({
             nodeId,
@@ -114,7 +129,10 @@ class ResourceRespawnEngine {
 
       return readyNodes;
     } catch (error) {
-      logger.error(`[ResourceRespawn] GetReady error for guild ${guildId}:`, error);
+      logger.error(
+        `[ResourceRespawn] GetReady error for guild ${guildId}:`,
+        error,
+      );
       return [];
     }
   }

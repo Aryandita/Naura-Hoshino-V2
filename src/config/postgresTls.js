@@ -17,7 +17,12 @@ const FORBIDDEN_PG_OVERRIDE_PARAMS = new Set([
   "options",
 ]);
 
-const INSECURE_PGSSLMODES = new Set(["disable", "allow", "prefer", "no-verify"]);
+const INSECURE_PGSSLMODES = new Set([
+  "disable",
+  "allow",
+  "prefer",
+  "no-verify",
+]);
 
 function isSupabasePostgresHost(target) {
   if (!target || typeof target !== "string") return false;

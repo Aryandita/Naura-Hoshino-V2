@@ -175,19 +175,25 @@ class MusicUIManager {
                 label: "Original Audio",
                 description: "Frekuensi murni",
                 value: "clear",
-                emoji: ui.parseEmoji(ui.getEmoji("music_disc")) || { name: "🎵" },
+                emoji: ui.parseEmoji(ui.getEmoji("music_disc")) || {
+                  name: "🎵",
+                },
               },
               {
                 label: "Sub-Bassboost",
                 description: "Peningkatan nada rendah",
                 value: "bassboost",
-                emoji: ui.parseEmoji(ui.getEmoji("music_bass")) || { name: "🔊" },
+                emoji: ui.parseEmoji(ui.getEmoji("music_bass")) || {
+                  name: "🔊",
+                },
               },
               {
                 label: "Nightcore Shift",
                 description: "Peningkatan tempo",
                 value: "nightcore",
-                emoji: ui.parseEmoji(ui.getEmoji("ai_vip_fast")) || { name: "⚡" },
+                emoji: ui.parseEmoji(ui.getEmoji("ai_vip_fast")) || {
+                  name: "⚡",
+                },
               },
               {
                 label: "Vaporwave Reverb",
@@ -199,19 +205,25 @@ class MusicUIManager {
                 label: "8D Surround",
                 description: "Audio 360",
                 value: "8d",
-                emoji: ui.parseEmoji(ui.getEmoji("music_headphones")) || { name: "🎧" },
+                emoji: ui.parseEmoji(ui.getEmoji("music_headphones")) || {
+                  name: "🎧",
+                },
               },
               {
                 label: "Pop / Tremolo",
                 description: "Efek getaran suara",
                 value: "pop",
-                emoji: ui.parseEmoji(ui.getEmoji("music_filter")) || { name: "🎛️" },
+                emoji: ui.parseEmoji(ui.getEmoji("music_filter")) || {
+                  name: "🎛️",
+                },
               },
               {
                 label: "Karaoke Mode",
                 description: "Kurangi vokal",
                 value: "karaoke",
-                emoji: ui.parseEmoji(ui.getEmoji("musicLyrics")) || { name: "🎤" },
+                emoji: ui.parseEmoji(ui.getEmoji("musicLyrics")) || {
+                  name: "🎤",
+                },
               },
             ]),
         );
@@ -477,7 +489,10 @@ class MusicUIManager {
           const updatePayload = await generatePayload(player.position, true);
           await currentMsg.edit(updatePayload).catch(() => {});
         } catch (e) {
-          logger.debug("[MusicUIManager:renderPanel] Operasi audio/voice gagal: " + (e?.message || e));
+          logger.debug(
+            "[MusicUIManager:renderPanel] Operasi audio/voice gagal: " +
+              (e?.message || e),
+          );
         }
       }, updateIntervalMs);
       // Rule 1.9: interval per-player sudah dibersihkan via clearInterval di

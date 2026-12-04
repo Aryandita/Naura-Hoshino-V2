@@ -255,7 +255,9 @@ class CacheManager {
 
   _enqueue(queue, rawUserId, { set = null, inc = null } = {}) {
     if (isPrologueStagingMode()) {
-      logger.debug("[CacheManager] PROLOGUE_STAGING_MODE aktif; antrean write-behind produksi diblokir.");
+      logger.debug(
+        "[CacheManager] PROLOGUE_STAGING_MODE aktif; antrean write-behind produksi diblokir.",
+      );
       return;
     }
     const userId = cleanUserId(rawUserId);
@@ -305,7 +307,9 @@ class CacheManager {
    */
   async flushAll() {
     if (isPrologueStagingMode()) {
-      logger.debug("[CacheManager] PROLOGUE_STAGING_MODE aktif; flushAll ke tabel produksi dilewati.");
+      logger.debug(
+        "[CacheManager] PROLOGUE_STAGING_MODE aktif; flushAll ke tabel produksi dilewati.",
+      );
       return;
     }
     if (this._currentFlush) {

@@ -268,11 +268,13 @@ module.exports = {
       const row1 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`info_cta_inventory:${user.id}`)
-          .setLabel("Ransel").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_backpack")))
+          .setLabel("Ransel")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_backpack")))
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId(`info_cta_shop:${user.id}`)
-          .setLabel("Toko").setEmoji(ui.parseEmoji(ui.getEmoji("ui_cart")))
+          .setLabel("Toko")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cart")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`info_cta_gather:${user.id}`)
@@ -287,11 +289,13 @@ module.exports = {
       const row2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId(`info_cta_dungeon:${user.id}`)
-          .setLabel("Dungeon").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_dagger")))
+          .setLabel("Dungeon")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_dagger")))
           .setStyle(ButtonStyle.Danger),
         new ButtonBuilder()
           .setCustomId(`info_cta_skill:${user.id}`)
-          .setLabel("Skill Tree").setEmoji(ui.parseEmoji(ui.getEmoji("ai_vip_fast")))
+          .setLabel("Skill Tree")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ai_vip_fast")))
           .setStyle(ButtonStyle.Secondary),
       );
 

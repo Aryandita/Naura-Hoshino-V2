@@ -8,7 +8,10 @@ function createMockInteraction(interaction, optionsMap = {}) {
     get(target, prop) {
       if (prop === "options") {
         return {
-          getString: (name) => (typeof optionsMap[name] !== "undefined" ? optionsMap[name] : optionsMap._default ?? null),
+          getString: (name) =>
+            typeof optionsMap[name] !== "undefined"
+              ? optionsMap[name]
+              : (optionsMap._default ?? null),
           getAttachment: () => null,
           getInteger: (name) => optionsMap[name] ?? null,
           getNumber: (name) => optionsMap[name] ?? null,
@@ -67,9 +70,12 @@ module.exports = [
       const percentage = Math.floor(Math.random() * 101);
 
       let comment = "Hmm... butuh perjuangan ekstra nih!";
-      if (percentage >= 80) comment = `Wah! Pasangan serasi yang ditakdirkan bersama! ${ui.getEmoji("ui_heart")}`;
-      else if (percentage >= 50) comment = `Cocok kok! Ada chemistry manis di antara kalian~ ${ui.getEmoji("ai_sparkle")}`;
-      else if (percentage >= 30) comment = `Bisa berteman baik dulu, siapa tahu jodoh! ${ui.getEmoji("naura_happy")}`;
+      if (percentage >= 80)
+        comment = `Wah! Pasangan serasi yang ditakdirkan bersama! ${ui.getEmoji("ui_heart")}`;
+      else if (percentage >= 50)
+        comment = `Cocok kok! Ada chemistry manis di antara kalian~ ${ui.getEmoji("ai_sparkle")}`;
+      else if (percentage >= 30)
+        comment = `Bisa berteman baik dulu, siapa tahu jodoh! ${ui.getEmoji("naura_happy")}`;
 
       const payload = buildContainerV2({
         authorName: "Naura Love Calculator",
@@ -95,7 +101,10 @@ module.exports = [
     async handler(interaction, client) {
       const text = interaction.fields.getTextInputValue("qr_text");
       const qrCmd = require("../../../plugin/utility/qr");
-      const mockInteraction = createMockInteraction(interaction, { teks: text, _default: text });
+      const mockInteraction = createMockInteraction(interaction, {
+        teks: text,
+        _default: text,
+      });
       return qrCmd.execute(mockInteraction, client);
     },
   },
@@ -105,7 +114,10 @@ module.exports = [
     async handler(interaction, client) {
       const hex = interaction.fields.getTextInputValue("color_code");
       const colorCmd = require("../../../plugin/utility/color");
-      const mockInteraction = createMockInteraction(interaction, { hex, _default: hex });
+      const mockInteraction = createMockInteraction(interaction, {
+        hex,
+        _default: hex,
+      });
       return colorCmd.execute(mockInteraction, client);
     },
   },
@@ -115,7 +127,10 @@ module.exports = [
     async handler(interaction, client) {
       const url = interaction.fields.getTextInputValue("shorten_url");
       const shortenCmd = require("../../../plugin/utility/shorten");
-      const mockInteraction = createMockInteraction(interaction, { url, _default: url });
+      const mockInteraction = createMockInteraction(interaction, {
+        url,
+        _default: url,
+      });
       return shortenCmd.execute(mockInteraction, client);
     },
   },
@@ -125,7 +140,11 @@ module.exports = [
     async handler(interaction, client) {
       const url = interaction.fields.getTextInputValue("download_url");
       const dlCmd = require("../../../plugin/utility/downloader");
-      const mockInteraction = createMockInteraction(interaction, { url, quality: "auto", _default: url });
+      const mockInteraction = createMockInteraction(interaction, {
+        url,
+        quality: "auto",
+        _default: url,
+      });
       return dlCmd.execute(mockInteraction, client);
     },
   },
@@ -143,7 +162,11 @@ module.exports = [
         new Date(profile.premiumUntil) > new Date(),
       );
       const chatFn = require("../../../plugin/ai/subcommands/chat");
-      const mockInteraction = createMockInteraction(interaction, { pesan: prompt, prompt, _default: prompt });
+      const mockInteraction = createMockInteraction(interaction, {
+        pesan: prompt,
+        prompt,
+        _default: prompt,
+      });
       return chatFn(mockInteraction, { profile, isPremiumUser });
     },
   },

@@ -13,23 +13,115 @@ const PET_ARENA_STATE = "petArena";
 const XP_PER_LEVEL = 100;
 
 const SPECIES_BASE_STATS = {
-  wolf: { hp: 130, atk: 28, def: 10, spd: 14, crit: 14, dodge: 8, emoji: "🐺", name: "Serigala Rimba" },
-  cat: { hp: 110, atk: 25, def: 8, spd: 19, crit: 20, dodge: 16, emoji: "🐱", name: "Kucing Bayangan" },
-  dragon: { hp: 170, atk: 35, def: 16, spd: 10, crit: 12, dodge: 5, emoji: "🐉", name: "Naga Langit" },
-  fox: { hp: 120, atk: 26, def: 9, spd: 17, crit: 15, dodge: 14, emoji: "🦊", name: "Rubah Roh" },
-  owl: { hp: 115, atk: 29, def: 10, spd: 15, crit: 18, dodge: 11, emoji: "🦉", name: "Burung Hantu Bijak" },
-  kirin: { hp: 160, atk: 32, def: 14, spd: 13, crit: 14, dodge: 9, emoji: "🦄", name: "Kirin Suci" },
-  leviathan: { hp: 190, atk: 26, def: 18, spd: 8, crit: 8, dodge: 4, emoji: "🌊", name: "Leviathan Samudra" },
-  bahamut: { hp: 140, atk: 40, def: 11, spd: 12, crit: 22, dodge: 6, emoji: "🔥", name: "Bahamut Kehancuran" },
-  garuda: { hp: 125, atk: 30, def: 9, spd: 21, crit: 16, dodge: 18, emoji: "🦅", name: "Garuda Angkasa" },
-  default: { hp: 125, atk: 26, def: 10, spd: 13, crit: 12, dodge: 8, emoji: "🐾", name: "Peliharaan Sahabat" },
+  wolf: {
+    hp: 130,
+    atk: 28,
+    def: 10,
+    spd: 14,
+    crit: 14,
+    dodge: 8,
+    emoji: "🐺",
+    name: "Serigala Rimba",
+  },
+  cat: {
+    hp: 110,
+    atk: 25,
+    def: 8,
+    spd: 19,
+    crit: 20,
+    dodge: 16,
+    emoji: "🐱",
+    name: "Kucing Bayangan",
+  },
+  dragon: {
+    hp: 170,
+    atk: 35,
+    def: 16,
+    spd: 10,
+    crit: 12,
+    dodge: 5,
+    emoji: "🐉",
+    name: "Naga Langit",
+  },
+  fox: {
+    hp: 120,
+    atk: 26,
+    def: 9,
+    spd: 17,
+    crit: 15,
+    dodge: 14,
+    emoji: "🦊",
+    name: "Rubah Roh",
+  },
+  owl: {
+    hp: 115,
+    atk: 29,
+    def: 10,
+    spd: 15,
+    crit: 18,
+    dodge: 11,
+    emoji: "🦉",
+    name: "Burung Hantu Bijak",
+  },
+  kirin: {
+    hp: 160,
+    atk: 32,
+    def: 14,
+    spd: 13,
+    crit: 14,
+    dodge: 9,
+    emoji: "🦄",
+    name: "Kirin Suci",
+  },
+  leviathan: {
+    hp: 190,
+    atk: 26,
+    def: 18,
+    spd: 8,
+    crit: 8,
+    dodge: 4,
+    emoji: "🌊",
+    name: "Leviathan Samudra",
+  },
+  bahamut: {
+    hp: 140,
+    atk: 40,
+    def: 11,
+    spd: 12,
+    crit: 22,
+    dodge: 6,
+    emoji: "🔥",
+    name: "Bahamut Kehancuran",
+  },
+  garuda: {
+    hp: 125,
+    atk: 30,
+    def: 9,
+    spd: 21,
+    crit: 16,
+    dodge: 18,
+    emoji: "🦅",
+    name: "Garuda Angkasa",
+  },
+  default: {
+    hp: 125,
+    atk: 26,
+    def: 10,
+    spd: 13,
+    crit: 12,
+    dodge: 8,
+    emoji: "🐾",
+    name: "Peliharaan Sahabat",
+  },
 };
 
 function getDivisionTier(mmr) {
   const rating = parseInt(mmr, 10) || 1000;
-  if (rating >= 2200) return { name: "Master Rimba", badge: "👑", color: "#F59E0B" };
+  if (rating >= 2200)
+    return { name: "Master Rimba", badge: "👑", color: "#F59E0B" };
   if (rating >= 1900) return { name: "Diamond", badge: "💠", color: "#06B6D4" };
-  if (rating >= 1600) return { name: "Platinum", badge: "💎", color: "#38BDF8" };
+  if (rating >= 1600)
+    return { name: "Platinum", badge: "💎", color: "#38BDF8" };
   if (rating >= 1300) return { name: "Gold", badge: "🥇", color: "#EAB308" };
   if (rating >= 1100) return { name: "Silver", badge: "🥈", color: "#94A3B8" };
   return { name: "Bronze", badge: "🥉", color: "#B45309" };
@@ -133,12 +225,17 @@ async function updatePetArenaProfile(userId, arenaData) {
  * Menghasilkan penantang liar AI dengan MMR yang seimbang dengan pemain.
  */
 function generateWildChallenger(playerMmr = 1000) {
-  const speciesKeys = Object.keys(SPECIES_BASE_STATS).filter((k) => k !== "default");
+  const speciesKeys = Object.keys(SPECIES_BASE_STATS).filter(
+    (k) => k !== "default",
+  );
   const randomKey = speciesKeys[Math.floor(Math.random() * speciesKeys.length)];
   const base = SPECIES_BASE_STATS[randomKey];
 
   // Hitung level bot seimbang dengan MMR (1000 MMR = Lv 5)
-  const botLevel = Math.max(1, Math.round((playerMmr - 800) / 40) + Math.floor(Math.random() * 3));
+  const botLevel = Math.max(
+    1,
+    Math.round((playerMmr - 800) / 40) + Math.floor(Math.random() * 3),
+  );
   const botMmr = Math.max(500, playerMmr + Math.floor(Math.random() * 80) - 40);
 
   const mockPet = {
@@ -164,7 +261,12 @@ function generateWildChallenger(playerMmr = 1000) {
 /**
  * Simulasi pertarungan giliran otomatis antar dua pet.
  */
-function simulatePetBattle(fighterA, fighterB, nameA = "Pet A", nameB = "Pet B") {
+function simulatePetBattle(
+  fighterA,
+  fighterB,
+  nameA = "Pet A",
+  nameB = "Pet B",
+) {
   const pA = { ...fighterA, curHp: fighterA.hp };
   const pB = { ...fighterB, curHp: fighterB.hp };
 
@@ -182,7 +284,9 @@ function simulatePetBattle(fighterA, fighterB, nameA = "Pet A", nameB = "Pet B")
     // --- Turn 1: Pet tercepat menyerang ---
     const isDodge1 = Math.random() * 100 < second.dodge;
     if (isDodge1) {
-      roundLogs.push(`Ronde ${round}: ${second.emoji} **${second.name}** dengan gesit menghindari serangan ${first.name}! 💨`);
+      roundLogs.push(
+        `Ronde ${round}: ${second.emoji} **${second.name}** dengan gesit menghindari serangan ${first.name}! 💨`,
+      );
     } else {
       const isCrit = Math.random() * 100 < first.crit;
       const rawDmg = first.atk * (isCrit ? 1.5 : 1.0);
@@ -204,7 +308,9 @@ function simulatePetBattle(fighterA, fighterB, nameA = "Pet A", nameB = "Pet B")
     // --- Turn 2: Pet kedua membalas ---
     const isDodge2 = Math.random() * 100 < first.dodge;
     if (isDodge2) {
-      roundLogs.push(`Ronde ${round}: ${first.emoji} **${first.name}** berkelit dari serangan balasan ${second.name}! 💨`);
+      roundLogs.push(
+        `Ronde ${round}: ${first.emoji} **${first.name}** berkelit dari serangan balasan ${second.name}! 💨`,
+      );
     } else {
       const isCrit = Math.random() * 100 < second.crit;
       const rawDmg = second.atk * (isCrit ? 1.5 : 1.0);
@@ -233,11 +339,15 @@ function simulatePetBattle(fighterA, fighterB, nameA = "Pet A", nameB = "Pet B")
     if (pctA >= pctB) {
       winner = "A";
       loser = "B";
-      roundLogs.push(`⏱️ Waktu habis! ${pA.emoji} **${pA.name}** menang berdasarkan sisa vitalitas yang lebih tinggi.`);
+      roundLogs.push(
+        `⏱️ Waktu habis! ${pA.emoji} **${pA.name}** menang berdasarkan sisa vitalitas yang lebih tinggi.`,
+      );
     } else {
       winner = "B";
       loser = "A";
-      roundLogs.push(`⏱️ Waktu habis! ${pB.emoji} **${pB.name}** menang berdasarkan sisa vitalitas yang lebih tinggi.`);
+      roundLogs.push(
+        `⏱️ Waktu habis! ${pB.emoji} **${pB.name}** menang berdasarkan sisa vitalitas yang lebih tinggi.`,
+      );
     }
   }
 
@@ -282,8 +392,12 @@ async function processPetBattle(userId, userPetRecord, opponentData) {
   if (!isUserVictory && mmrDelta > -8) mmrDelta = -8;
 
   const newMmr = Math.max(500, playerMmr + mmrDelta);
-  const newWins = isUserVictory ? (userArena.wins || 0) + 1 : userArena.wins || 0;
-  const newLosses = !isUserVictory ? (userArena.losses || 0) + 1 : userArena.losses || 0;
+  const newWins = isUserVictory
+    ? (userArena.wins || 0) + 1
+    : userArena.wins || 0;
+  const newLosses = !isUserVictory
+    ? (userArena.losses || 0) + 1
+    : userArena.losses || 0;
   const newStreak = isUserVictory ? (userArena.streak || 0) + 1 : 0;
   const bestMmr = Math.max(newMmr, userArena.bestMmr || 1000);
 
@@ -304,7 +418,11 @@ async function processPetBattle(userId, userPetRecord, opponentData) {
   const rewardPlayerXp = isUserVictory ? 60 : 20;
 
   if (rewardNsf > 0) {
-    await cacheManager.incrementUserSurvival(userId, "starFragments", rewardNsf);
+    await cacheManager.incrementUserSurvival(
+      userId,
+      "starFragments",
+      rewardNsf,
+    );
     await addItemsAtomic(userId, [
       {
         id: "star_fragment",
@@ -366,12 +484,27 @@ async function processPetBattle(userId, userPetRecord, opponentData) {
  */
 function renderPetBattleCard(battleResult, user, lang = "id") {
   const isEn = lang === "en";
-  const { isVictory, battleRes, mmrDelta, newMmr, division, rewards, petLeveledUp, userStats, oppStats, opponentName } = battleResult;
+  const {
+    isVictory,
+    battleRes,
+    mmrDelta,
+    newMmr,
+    division,
+    rewards,
+    petLeveledUp,
+    userStats,
+    oppStats,
+    opponentName,
+  } = battleResult;
 
   const titleEmoji = isVictory ? "🏆" : "☠️";
   const titleText = isEn
-    ? (isVictory ? "Pet Battle Arena Victory!" : "Pet Battle Arena Defeat")
-    : (isVictory ? "Kemenangan Pet Battle Arena!" : "Kekalahan di Pet Battle Arena");
+    ? isVictory
+      ? "Pet Battle Arena Victory!"
+      : "Pet Battle Arena Defeat"
+    : isVictory
+      ? "Kemenangan Pet Battle Arena!"
+      : "Kekalahan di Pet Battle Arena";
 
   const deltaText = mmrDelta > 0 ? `+${mmrDelta}` : `${mmrDelta}`;
   const logSnippet = battleRes.roundLogs.slice(-4).join("\n");
@@ -402,7 +535,10 @@ function renderPetBattleCard(battleResult, user, lang = "id") {
   ];
 
   if (petLeveledUp) {
-    descLines.push("", `🎉 **LEVEL UP!** Peliharaanmu naik ke **Level ${battleResult.newPetLevel}**! Atribut bertambah kuat.`);
+    descLines.push(
+      "",
+      `🎉 **LEVEL UP!** Peliharaanmu naik ke **Level ${battleResult.newPetLevel}**! Atribut bertambah kuat.`,
+    );
   }
 
   const buttonsRow = new ActionRowBuilder().addComponents(
@@ -419,7 +555,9 @@ function renderPetBattleCard(battleResult, user, lang = "id") {
   );
 
   return buildContainerV2({
-    accentColorHex: isVictory ? survivalUI.survivalColors.moss : survivalUI.survivalColors.danger,
+    accentColorHex: isVictory
+      ? survivalUI.survivalColors.moss
+      : survivalUI.survivalColors.danger,
     authorName: `NAURA WILDS • Pet Battle Arena (${division.name})`,
     title: `${titleEmoji} ${titleText}`,
     iconURL: user.displayAvatarURL?.() || null,

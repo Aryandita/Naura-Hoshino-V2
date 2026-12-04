@@ -84,28 +84,32 @@ function probeLavalinkNode(nodeConfig, timeoutMs = 7000) {
 }
 
 describe("Lavalink & YouTube Cookies E2E Suite - Tier 1: Feature Coverage", () => {
-  it("TC-LAVA-1.1: Live REST /v4/info probe on all configured Lavalink nodes in .env", {
-    skip: env.ISOLATED_TESTS && "Requires configured live Lavalink nodes",
-  }, async () => {
-    const nodes = env.getLavalinkNumberedNodes();
-    assert.ok(
-      nodes.length >= 1,
-      "At least one Lavalink node must be configured",
-    );
-
-    for (const node of nodes) {
-      const probe = await probeLavalinkNode(node);
-      assert.equal(
-        probe.statusCode,
-        200,
-        `Node "${node.name}" (${node.host}:${node.port}) must respond with HTTP 200, got: ${probe.statusCode} (error: ${probe.error})`,
-      );
+  it(
+    "TC-LAVA-1.1: Live REST /v4/info probe on all configured Lavalink nodes in .env",
+    {
+      skip: env.ISOLATED_TESTS && "Requires configured live Lavalink nodes",
+    },
+    async () => {
+      const nodes = env.getLavalinkNumberedNodes();
       assert.ok(
-        probe.version !== null && typeof probe.version === "string",
-        `Node "${node.name}" must return a valid version string`,
+        nodes.length >= 1,
+        "At least one Lavalink node must be configured",
       );
-    }
-  });
+
+      for (const node of nodes) {
+        const probe = await probeLavalinkNode(node);
+        assert.equal(
+          probe.statusCode,
+          200,
+          `Node "${node.name}" (${node.host}:${node.port}) must respond with HTTP 200, got: ${probe.statusCode} (error: ${probe.error})`,
+        );
+        assert.ok(
+          probe.version !== null && typeof probe.version === "string",
+          `Node "${node.name}" must return a valid version string`,
+        );
+      }
+    },
+  );
 
   it("TC-LAVA-1.2: configured nodes have valid connection fields", () => {
     const nodes = env.getLavalinkNumberedNodes();
@@ -124,34 +128,38 @@ describe("Lavalink & YouTube Cookies E2E Suite - Tier 1: Feature Coverage", () =
     assert.ok(env.YOUTUBE_COOKIE_PATH.length > 0);
   });
 
-  it("TC-LAVA-1.4: Cookie source file presence, Netscape format, and YouTube target", {
-    skip: env.ISOLATED_TESTS && "Requires a deployed YouTube cookie file",
-  }, () => {
-    const cookiePath = path.resolve(process.cwd(), "cookies.txt");
-    assert.ok(
-      fs.existsSync(cookiePath),
-      "cookies.txt must exist at project root",
-    );
+  it(
+    "TC-LAVA-1.4: Cookie source file presence, Netscape format, and YouTube target",
+    {
+      skip: env.ISOLATED_TESTS && "Requires a deployed YouTube cookie file",
+    },
+    () => {
+      const cookiePath = path.resolve(process.cwd(), "cookies.txt");
+      assert.ok(
+        fs.existsSync(cookiePath),
+        "cookies.txt must exist at project root",
+      );
 
-    const content = fs.readFileSync(cookiePath, "utf8");
-    assert.ok(
-      content.startsWith("# Netscape HTTP Cookie File"),
-      "cookies.txt must start with standard Netscape HTTP Cookie File header",
-    );
-    assert.ok(
-      content.includes(".youtube.com"),
-      "cookies.txt must contain cookies targeting .youtube.com domain",
-    );
+      const content = fs.readFileSync(cookiePath, "utf8");
+      assert.ok(
+        content.startsWith("# Netscape HTTP Cookie File"),
+        "cookies.txt must start with standard Netscape HTTP Cookie File header",
+      );
+      assert.ok(
+        content.includes(".youtube.com"),
+        "cookies.txt must contain cookies targeting .youtube.com domain",
+      );
 
-    const hasAuthCookie =
-      content.includes("LOGIN_INFO") ||
-      content.includes("SID") ||
-      content.includes("HSID");
-    assert.ok(
-      hasAuthCookie,
-      "cookies.txt must contain essential YouTube authentication cookies",
-    );
-  });
+      const hasAuthCookie =
+        content.includes("LOGIN_INFO") ||
+        content.includes("SID") ||
+        content.includes("HSID");
+      assert.ok(
+        hasAuthCookie,
+        "cookies.txt must contain essential YouTube authentication cookies",
+      );
+    },
+  );
 
   it("TC-LAVA-1.5: downloader includes a configured fixture cookie path", () => {
     const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "naura_cookie_e2e_"));

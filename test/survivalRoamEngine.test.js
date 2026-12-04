@@ -4,7 +4,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const roamEngine = require("../src/survival/engines/roamEngine");
-const { ROAM_LOCATIONS, DATE_TICKETS, canWorkAt } = require("../src/survival/data/roamLocations");
+const {
+  ROAM_LOCATIONS,
+  DATE_TICKETS,
+  canWorkAt,
+} = require("../src/survival/data/roamLocations");
 
 test("RoamEngine - getAreaData() retrieves valid areas and locations", () => {
   const desa = roamEngine.getAreaData("desa_sukamaju");
@@ -20,7 +24,10 @@ test("RoamEngine - getLocationData() retrieves individual location correctly", (
   assert.equal(warung.id, "warung");
   assert.equal(warung.type, "shop");
 
-  const invalid = roamEngine.getLocationData("desa_sukamaju", "non_existent_loc");
+  const invalid = roamEngine.getLocationData(
+    "desa_sukamaju",
+    "non_existent_loc",
+  );
   assert.equal(invalid, null);
 });
 

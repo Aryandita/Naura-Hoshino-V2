@@ -60,7 +60,6 @@ const PROFILE_PALETTES = {
   },
 };
 
-
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("profile")
@@ -81,7 +80,9 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("theme")
-        .setDescription("🎨 Kustomisasi palet warna tema kartu profil Canvas kamu.")
+        .setDescription(
+          "🎨 Kustomisasi palet warna tema kartu profil Canvas kamu.",
+        )
         .addStringOption((opt) =>
           opt
             .setName("palette")
@@ -105,11 +106,18 @@ module.exports = {
     if (subcommand === "theme") {
       const paletteChoice = interaction.options.getString("palette");
       if (paletteChoice && PROFILE_PALETTES[paletteChoice]) {
-        await cacheManager.mutateUserProfileJson(interaction.user.id, "activeBanners", (raw) => {
-          const banners = typeof raw === "string" ? JSON.parse(raw || "{}") : { ...(raw || {}) };
-          banners.profile_theme = paletteChoice;
-          return banners;
-        });
+        await cacheManager.mutateUserProfileJson(
+          interaction.user.id,
+          "activeBanners",
+          (raw) => {
+            const banners =
+              typeof raw === "string"
+                ? JSON.parse(raw || "{}")
+                : { ...(raw || {}) };
+            banners.profile_theme = paletteChoice;
+            return banners;
+          },
+        );
         cacheManager.smartInvalidateUserCanvas(interaction.user.id);
         const themeInfo = PROFILE_PALETTES[paletteChoice];
         const payload = buildContainerV2({
@@ -141,7 +149,8 @@ module.exports = {
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Profile Studio",
         title: `${ui.getEmoji("ui_palette")} Pilih Tema Palet Kartu Profil`,
-        description: "Pilih salah satu palet tema warna di bawah untuk mengubah visual kartu Canvas profilmu secara instan.",
+        description:
+          "Pilih salah satu palet tema warna di bawah untuk mengubah visual kartu Canvas profilmu secara instan.",
         selectMenu: row,
         footerText: ui.getFooter("utility"),
       });
@@ -212,10 +221,16 @@ module.exports = {
           flags: MessageFlags.Ephemeral,
         });
       } catch (e) {
-        if (e?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)) {
+        if (
+          e?.code &&
+          [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)
+        ) {
           // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
         } else {
-          logger.debug("[profile:execute] Interaksi Discord lifecycle gagal: " + (e?.message || e));
+          logger.debug(
+            "[profile:execute] Interaksi Discord lifecycle gagal: " +
+              (e?.message || e),
+          );
         }
       }
     } else if (subcommand === "view") {
@@ -258,24 +273,35 @@ module.exports = {
 
       // --- CANVAS UNTUK VIP / OWNER ---
       if (isVIP) {
-        const banners = typeof profile?.activeBanners === "string"
-          ? JSON.parse(profile.activeBanners || "{}")
-          : (profile?.activeBanners || {});
+        const banners =
+          typeof profile?.activeBanners === "string"
+            ? JSON.parse(profile.activeBanners || "{}")
+            : profile?.activeBanners || {};
         const themeKey = banners.profile_theme || "neon_pink";
-        const palette = PROFILE_PALETTES[themeKey] || PROFILE_PALETTES.neon_pink;
+        const palette =
+          PROFILE_PALETTES[themeKey] || PROFILE_PALETTES.neon_pink;
 
         const canvasPayload = {
           user: {
             username: targetUser.username,
-            avatarUrl: targetUser.displayAvatarURL({ extension: "png", size: 256, forceStatic: true })
+            avatarUrl: targetUser.displayAvatarURL({
+              extension: "png",
+              size: 256,
+              forceStatic: true,
+            }),
           },
           profile,
-          topFriend: topFriendData ? { username: topFriendData.username } : null,
+          topFriend: topFriendData
+            ? { username: topFriendData.username }
+            : null,
           streak: topStreak,
           palette,
-          currencySymbol: ui.currencySymbol || "NC"
+          currencySymbol: ui.currencySymbol || "NC",
         };
-        const buffer = await canvasWorkerPool.execute("renderBusinessCard", canvasPayload);
+        const buffer = await canvasWorkerPool.execute(
+          "renderBusinessCard",
+          canvasPayload,
+        );
         const attachment = new AttachmentBuilder(buffer, { name: "card.png" });
 
         const row = new ActionRowBuilder();
@@ -285,7 +311,9 @@ module.exports = {
               .setLabel("YouTube")
               .setEmoji(ui.parseEmoji(ui.getEmoji("youtube") || "▶️"))
               .setStyle(ButtonStyle.Link)
-              .setURL(`https://youtube.com/@${profile.social_youtube.replace("@", "")}`),
+              .setURL(
+                `https://youtube.com/@${profile.social_youtube.replace("@", "")}`,
+              ),
           );
         }
         if (profile.social_instagram) {
@@ -311,7 +339,11 @@ module.exports = {
         if (row.components.length > 0) {
           rows.push(row);
         }
-        if (isBotOwner && env.OWNER_IDS && env.OWNER_IDS.includes(interaction.user.id)) {
+        if (
+          isBotOwner &&
+          env.OWNER_IDS &&
+          env.OWNER_IDS.includes(interaction.user.id)
+        ) {
           rows.push(
             new ActionRowBuilder().addComponents(
               new ButtonBuilder()
@@ -397,7 +429,11 @@ module.exports = {
       if (hasSocial) {
         rows.push(row);
       }
-      if (isBotOwner && env.OWNER_IDS && env.OWNER_IDS.includes(interaction.user.id)) {
+      if (
+        isBotOwner &&
+        env.OWNER_IDS &&
+        env.OWNER_IDS.includes(interaction.user.id)
+      ) {
         rows.push(
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()

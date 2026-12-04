@@ -36,8 +36,11 @@ function getOwnerIds() {
  */
 function isOwner(userId) {
   if (!userId) return false;
-  return typeof userId === "string" &&
-    SNOWFLAKE_REGEX.test(userId) && getOwnerIds().includes(userId);
+  return (
+    typeof userId === "string" &&
+    SNOWFLAKE_REGEX.test(userId) &&
+    getOwnerIds().includes(userId)
+  );
 }
 
 /** Apakah request punya sesi login Discord yang sah? */
@@ -124,8 +127,11 @@ function canManageGuild(user, guildId) {
 }
 
 function getGuildScope(req) {
-  const candidates = [req.params?.guildId ?? req.params?.id, req.body?.guildId, req.query?.guildId]
-    .filter((id) => id !== undefined);
+  const candidates = [
+    req.params?.guildId ?? req.params?.id,
+    req.body?.guildId,
+    req.query?.guildId,
+  ].filter((id) => id !== undefined);
   const guildId = candidates[0];
   return candidates.every((id) => id === guildId) ? guildId : null;
 }
@@ -133,18 +139,33 @@ function getGuildScope(req) {
 /** Verifikasi keanggotaan dan izin terbaru untuk pasangan guild dan pengguna. */
 async function guildManagerStatus(client, user, guildId) {
   const userId = user?.id;
-  if (typeof guildId !== "string" || !SNOWFLAKE_REGEX.test(guildId) ||
-      typeof userId !== "string" || !SNOWFLAKE_REGEX.test(userId)) return 403;
-  if (!Array.isArray(user.guilds) || !user.guilds.some((guild) => guild?.id === guildId)) return 403;
+  if (
+    typeof guildId !== "string" ||
+    !SNOWFLAKE_REGEX.test(guildId) ||
+    typeof userId !== "string" ||
+    !SNOWFLAKE_REGEX.test(userId)
+  )
+    return 403;
+  if (
+    !Array.isArray(user.guilds) ||
+    !user.guilds.some((guild) => guild?.id === guildId)
+  )
+    return 403;
 
   // Fungsi ini juga dijalankan pada cluster Discord yang memiliki guild target.
   async function verify(remoteClient, context) {
     const guild = remoteClient?.guilds?.cache?.get(context.guildId);
     if (!guild?.members?.fetch) return 503;
     try {
-      const member = await guild.members.fetch({ user: context.userId, force: true });
-      return member?.id === context.userId && member.guild?.id === context.guildId &&
-        member.permissions?.has(32n) ? 200 : 403;
+      const member = await guild.members.fetch({
+        user: context.userId,
+        force: true,
+      });
+      return member?.id === context.userId &&
+        member.guild?.id === context.guildId &&
+        member.permissions?.has(32n)
+        ? 200
+        : 403;
     } catch (error) {
       return error?.code === 10007 ? 403 : 503;
     }
@@ -152,10 +173,16 @@ async function guildManagerStatus(client, user, guildId) {
 
   const context = { guildId, userId };
   try {
-    if (client?.guilds?.cache?.has(guildId)) return await verify(client, context);
-    const sharding = client?.cluster?.broadcastEval ? client.cluster : client?.shard;
+    if (client?.guilds?.cache?.has(guildId))
+      return await verify(client, context);
+    const sharding = client?.cluster?.broadcastEval
+      ? client.cluster
+      : client?.shard;
     if (!sharding?.broadcastEval) return 503;
-    const values = await sharding.broadcastEval(verify, { context, timeout: 5000 });
+    const values = await sharding.broadcastEval(verify, {
+      context,
+      timeout: 5000,
+    });
     const results = Array.isArray(values) ? values : [values];
     if (results.includes(403)) return 403;
     return results.includes(200) ? 200 : 503;
@@ -184,14 +211,22 @@ async function authorizeGuild(req, res, next, allowLegacy = false) {
     return next();
   }
   if (!isLoggedIn(req)) return guildAccessError(res, 401);
-  if (guildId == null || guildId === "current") return guildAccessError(res, 400);
+  if (guildId == null || guildId === "current")
+    return guildAccessError(res, 400);
   if (typeof guildId !== "string" || !SNOWFLAKE_REGEX.test(guildId)) {
-    return res.status(400).json({ success: false, error: messages.invalidGuildId });
+    return res
+      .status(400)
+      .json({ success: false, error: messages.invalidGuildId });
   }
-  if (allowLegacy && !canManageGuild(req.user, guildId)) return guildAccessError(res, 403);
+  if (allowLegacy && !canManageGuild(req.user, guildId))
+    return guildAccessError(res, 403);
 
   if (!(allowLegacy && isOwner(req.user.id))) {
-    const status = await guildManagerStatus(req.app?.locals?.discordClient, req.user, guildId);
+    const status = await guildManagerStatus(
+      req.app?.locals?.discordClient,
+      req.user,
+      guildId,
+    );
     if (status !== 200) return guildAccessError(res, status);
   }
   req.guildId = guildId;

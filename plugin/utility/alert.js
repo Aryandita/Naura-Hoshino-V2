@@ -86,7 +86,10 @@ module.exports = {
         footerText: "Naura Auto-Alert System",
       });
 
-      return { ...payload, flags: (payload.flags || 0) | MessageFlags.Ephemeral };
+      return {
+        ...payload,
+        flags: (payload.flags || 0) | MessageFlags.Ephemeral,
+      };
     };
 
     const response = await interaction.reply(generateDashboard());
@@ -182,10 +185,16 @@ module.exports = {
           });
           await channelInteraction.update(generateDashboard());
         } catch (e) {
-          if (e?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)) {
+          if (
+            e?.code &&
+            [10008, 40060, 50027, 50013, 50007, 10062].includes(e.code)
+          ) {
             // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
           } else {
-            logger.debug("[alert:execute] Interaksi Discord lifecycle gagal: " + (e?.message || e));
+            logger.debug(
+              "[alert:execute] Interaksi Discord lifecycle gagal: " +
+                (e?.message || e),
+            );
           }
         }
       }

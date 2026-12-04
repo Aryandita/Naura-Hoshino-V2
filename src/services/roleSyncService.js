@@ -60,13 +60,16 @@ async function getRoleRewards(guildId) {
  * @returns {Promise<boolean>}
  */
 async function addRoleReward(guildId, rule) {
-  if (!guildId || !rule?.roleId || typeof rule.threshold !== "number") return false;
+  if (!guildId || !rule?.roleId || typeof rule.threshold !== "number")
+    return false;
 
   const guildSettings = await cacheManager.getGuildSettings(guildId);
   if (!guildSettings) return false;
 
   const currentSettings = guildSettings.settings || {};
-  const currentRoles = Array.isArray(currentSettings.levelRoles) ? [...currentSettings.levelRoles] : [];
+  const currentRoles = Array.isArray(currentSettings.levelRoles)
+    ? [...currentSettings.levelRoles]
+    : [];
 
   const existingIdx = currentRoles.findIndex(
     (r) => r.type === rule.type && r.threshold === rule.threshold,
@@ -98,7 +101,9 @@ async function removeRoleReward(guildId, roleId) {
   if (!guildSettings) return false;
 
   const currentSettings = guildSettings.settings || {};
-  const currentRoles = Array.isArray(currentSettings.levelRoles) ? currentSettings.levelRoles : [];
+  const currentRoles = Array.isArray(currentSettings.levelRoles)
+    ? currentSettings.levelRoles
+    : [];
   const filtered = currentRoles.filter((r) => r.roleId !== roleId);
 
   if (filtered.length === currentRoles.length) return false;
@@ -123,7 +128,10 @@ async function syncMemberRoles(member, customStats = null) {
 
   // Guard Clause 1: Bot membutuhkan izin ManageRoles
   const botMember = member.guild.members.me;
-  if (!botMember || !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
+  if (
+    !botMember ||
+    !botMember.permissions.has(PermissionFlagsBits.ManageRoles)
+  ) {
     return { added: [], totalEligible: 0 };
   }
 
@@ -135,7 +143,8 @@ async function syncMemberRoles(member, customStats = null) {
     stats = {
       level: userProfile?.leveling_level || 1,
       survival_level: userSurvival?.survival_level || 1,
-      wealth: (userProfile?.economy_wallet || 0) + (userProfile?.economy_bank || 0),
+      wealth:
+        (userProfile?.economy_wallet || 0) + (userProfile?.economy_bank || 0),
       fragments: userSurvival?.starFragments || 0,
     };
   }
@@ -164,7 +173,10 @@ async function syncMemberRoles(member, customStats = null) {
       await member.roles.add(role, "Naura Achievement Milestone Role Sync");
       added.push(role.name);
     } catch (err) {
-      logger.error(`[RoleSync] Gagal memberikan role @${role.name}:`, err.message);
+      logger.error(
+        `[RoleSync] Gagal memberikan role @${role.name}:`,
+        err.message,
+      );
     }
   }
 

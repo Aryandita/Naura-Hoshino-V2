@@ -2120,7 +2120,7 @@
               el.style.top = `${yPct}%`;
             }
 
-            socket.on('town:avatar_appear', renderAvatarBlip);
+            socket.on("town:avatar_appear", renderAvatarBlip);
             socket.on("town:avatar_move", renderAvatarBlip);
             socket.on("town:avatar_leave", (data) => {
               const el = activeAvatars.get(data.userId);

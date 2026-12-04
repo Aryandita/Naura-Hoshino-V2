@@ -268,123 +268,127 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
   // SECTION 3: Live Simulated Cluster Init & Zero Reconnect Spam
   // ==========================================================================
   describe("3. Simulated Cluster Init & Reconnection Spam Elimination", () => {
-    it("ADV-SPAM-01: Poru cluster initialization produces zero reconnection error spam", {
-      skip: env.ISOLATED_TESTS && "Requires the live Lavalink cluster",
-    }, async () => {
-      assert.ok(PoruClass, "Poru class must be available");
+    it(
+      "ADV-SPAM-01: Poru cluster initialization produces zero reconnection error spam",
+      {
+        skip: env.ISOLATED_TESTS && "Requires the live Lavalink cluster",
+      },
+      async () => {
+        assert.ok(PoruClass, "Poru class must be available");
 
-      const clusterManager = new LavalinkClusterManager();
-      const nodes = clusterManager.buildTieredNodeList(
-        env.getLavalinkNumberedNodes(),
-      );
+        const clusterManager = new LavalinkClusterManager();
+        const nodes = clusterManager.buildTieredNodeList(
+          env.getLavalinkNumberedNodes(),
+        );
 
-      const mockClient = new EventEmitter();
-      mockClient.user = { id: "123456789012345678" };
-      mockClient.guilds = { cache: new Map() };
-      mockClient.isReady = () => true;
+        const mockClient = new EventEmitter();
+        mockClient.user = { id: "123456789012345678" };
+        mockClient.guilds = { cache: new Map() };
+        mockClient.isReady = () => true;
 
-      const capturedLogs = [];
-      const origLog = console.log;
-      const origWarn = console.warn;
-      const origError = console.error;
+        const capturedLogs = [];
+        const origLog = console.log;
+        const origWarn = console.warn;
+        const origError = console.error;
 
-      console.log = (...args) => {
-        capturedLogs.push({ level: "log", text: args.join(" ") });
-        origLog(...args);
-      };
-      console.warn = (...args) => {
-        capturedLogs.push({ level: "warn", text: args.join(" ") });
-        origWarn(...args);
-      };
-      console.error = (...args) => {
-        capturedLogs.push({ level: "error", text: args.join(" ") });
-        origError(...args);
-      };
+        console.log = (...args) => {
+          capturedLogs.push({ level: "log", text: args.join(" ") });
+          origLog(...args);
+        };
+        console.warn = (...args) => {
+          capturedLogs.push({ level: "warn", text: args.join(" ") });
+          origWarn(...args);
+        };
+        console.error = (...args) => {
+          capturedLogs.push({ level: "error", text: args.join(" ") });
+          origError(...args);
+        };
 
-      const poru = new PoruClass(mockClient, nodes, {
-        library: "discord.js",
-        defaultPlatform: "scsearch",
-        clientName: "Naura-Hoshino-Music-System/3.1",
-      });
-      const createdNodes = new Set();
-      const origSet = poru.nodes.set.bind(poru.nodes);
-      poru.nodes.set = (name, node) => {
-        createdNodes.add(node);
-        return origSet(name, node);
-      };
+        const poru = new PoruClass(mockClient, nodes, {
+          library: "discord.js",
+          defaultPlatform: "scsearch",
+          clientName: "Naura-Hoshino-Music-System/3.1",
+        });
+        const createdNodes = new Set();
+        const origSet = poru.nodes.set.bind(poru.nodes);
+        poru.nodes.set = (name, node) => {
+          createdNodes.add(node);
+          return origSet(name, node);
+        };
 
-      const connectedNodes = new Set();
-      poru.on("nodeConnect", (node) => {
-        connectedNodes.add(node?.options?.name || node?.name);
-        clusterManager.recordNodeSuccess(node?.options?.name || node?.name);
-      });
+        const connectedNodes = new Set();
+        poru.on("nodeConnect", (node) => {
+          connectedNodes.add(node?.options?.name || node?.name);
+          clusterManager.recordNodeSuccess(node?.options?.name || node?.name);
+        });
 
-      const mockManager = { poru, client: mockClient };
-      poru.on("nodeError", (...args) =>
-        nodeError.execute(mockManager, ...args),
-      );
-      poru.on("nodeDisconnect", (...args) =>
-        nodeDisconnect.execute(mockManager, ...args),
-      );
+        const mockManager = { poru, client: mockClient };
+        poru.on("nodeError", (...args) =>
+          nodeError.execute(mockManager, ...args),
+        );
+        poru.on("nodeDisconnect", (...args) =>
+          nodeDisconnect.execute(mockManager, ...args),
+        );
 
-      try {
-        await poru.init();
-        // Wait 8 seconds for node handshakes to settle
-        await new Promise((r) => setTimeout(r, 8000));
-      } finally {
-        console.log = origLog;
-        console.warn = origWarn;
-        console.error = origError;
+        try {
+          await poru.init();
+          // Wait 8 seconds for node handshakes to settle
+          await new Promise((r) => setTimeout(r, 8000));
+        } finally {
+          console.log = origLog;
+          console.warn = origWarn;
+          console.error = origError;
 
-        poru.removeAllListeners();
-        mockClient.removeAllListeners();
+          poru.removeAllListeners();
+          mockClient.removeAllListeners();
 
-        for (const node of createdNodes) {
-          try {
-            node.reconnectTries = -1;
-            node.reconnect = async () => {};
-            if (node.reconnectAttempt) {
-              clearTimeout(node.reconnectAttempt);
-              node.reconnectAttempt = null;
-            }
-            if (node.ws) {
-              node.ws.on("error", () => {});
-              if (
-                node.ws._socket &&
-                typeof node.ws._socket.destroy === "function"
-              ) {
-                node.ws._socket.destroy();
+          for (const node of createdNodes) {
+            try {
+              node.reconnectTries = -1;
+              node.reconnect = async () => {};
+              if (node.reconnectAttempt) {
+                clearTimeout(node.reconnectAttempt);
+                node.reconnectAttempt = null;
               }
-              node.ws.terminate();
-              node.ws = null;
-            }
-            node.isConnected = false;
-          } catch (_) {}
+              if (node.ws) {
+                node.ws.on("error", () => {});
+                if (
+                  node.ws._socket &&
+                  typeof node.ws._socket.destroy === "function"
+                ) {
+                  node.ws._socket.destroy();
+                }
+                node.ws.terminate();
+                node.ws = null;
+              }
+              node.isConnected = false;
+            } catch (_) {}
+          }
+          poru.nodes.clear();
         }
-        poru.nodes.clear();
-      }
 
-      // Assert that multiple nodes successfully connected
-      assert.ok(
-        connectedNodes.size >= 3,
-        `Expected at least 3 nodes connected, got ${connectedNodes.size}`,
-      );
+        // Assert that multiple nodes successfully connected
+        assert.ok(
+          connectedNodes.size >= 3,
+          `Expected at least 3 nodes connected, got ${connectedNodes.size}`,
+        );
 
-      // Filter captured logs for reconnection error spam
-      const spamErrors = capturedLogs.filter(
-        (l) =>
-          l.text.includes("ECONNREFUSED") ||
-          l.text.includes("ENOTFOUND") ||
-          l.text.includes("ETIMEDOUT") ||
-          l.text.includes("⚠️ NODE ERROR"),
-      );
+        // Filter captured logs for reconnection error spam
+        const spamErrors = capturedLogs.filter(
+          (l) =>
+            l.text.includes("ECONNREFUSED") ||
+            l.text.includes("ENOTFOUND") ||
+            l.text.includes("ETIMEDOUT") ||
+            l.text.includes("⚠️ NODE ERROR"),
+        );
 
-      assert.equal(
-        spamErrors.length,
-        0,
-        `Reconnection spam detected! Encountered: ${JSON.stringify(spamErrors)}`,
-      );
-    });
+        assert.equal(
+          spamErrors.length,
+          0,
+          `Reconnection spam detected! Encountered: ${JSON.stringify(spamErrors)}`,
+        );
+      },
+    );
 
     it("ADV-SPAM-02: Adversarial oracle test verifies that dead node error triggers detection", async () => {
       assert.ok(PoruClass, "Poru class must be available");

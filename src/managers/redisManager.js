@@ -105,7 +105,9 @@ async function retryWithBackoff(fn, options = {}) {
 class RedisManager {
   constructor() {
     const env = require("../config/env");
-    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    const {
+      isPrologueStagingMode,
+    } = require("../config/prologueStagingIsolation");
     const redisUrl = isPrologueStagingMode(env) ? "" : env.REDIS_URL;
     if (!redisUrl) {
       this.client = null;
@@ -301,7 +303,9 @@ class RedisManager {
   }
 
   async connect() {
-    const { isPrologueStagingMode } = require("../config/prologueStagingIsolation");
+    const {
+      isPrologueStagingMode,
+    } = require("../config/prologueStagingIsolation");
     if (isPrologueStagingMode() || !this.client) return;
     try {
       await retryWithBackoff(() => this.client.connect(), {

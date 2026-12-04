@@ -15,7 +15,9 @@ module.exports = [
     label: "global-chat-add-friend",
     defer: "reply",
     async handler(interaction, client) {
-      const targetUserId = interaction.customId.replace("gchat_add_", "").trim();
+      const targetUserId = interaction.customId
+        .replace("gchat_add_", "")
+        .trim();
       const currentUserId = interaction.user.id;
 
       if (targetUserId === currentUserId) {
@@ -71,7 +73,9 @@ module.exports = [
             existing.status = "accepted";
             existing.streak = Math.max(1, existing.streak || 1);
             existing.lastInteraction = new Date();
-            await existing.save({ fields: ["status", "streak", "lastInteraction"] });
+            await existing.save({
+              fields: ["status", "streak", "lastInteraction"],
+            });
 
             const payload = buildContainerV2({
               accentColorHex: ui.getColor("success") || "#10B981",
@@ -107,7 +111,9 @@ module.exports = [
 
         return interaction.editReply(payload);
       } catch (err) {
-        logger.error("[GlobalChatFriend] Gagal menambahkan teman: " + err.message);
+        logger.error(
+          "[GlobalChatFriend] Gagal menambahkan teman: " + err.message,
+        );
         return interaction.editReply(
           buildErrorContainerV2({
             title: "Gagal Menambahkan Teman",

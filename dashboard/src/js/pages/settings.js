@@ -17,14 +17,15 @@
   });
 
   fetch("/api/guilds/manageable")
-    .then((res) => res.ok ? res.json() : {})
+    .then((res) => (res.ok ? res.json() : {}))
     .then(({ guilds = [] }) => {
       for (const guild of guilds) {
         if (guild.id !== guildId && /^\d{17,20}$/.test(guild.id)) {
           selector.add(new Option(guild.name, guild.id));
         }
       }
-    }).catch(() => {});
+    })
+    .catch(() => {});
 
   async function readSettings() {
     try {
@@ -34,7 +35,8 @@
       const { config } = data;
       selector.options[0].textContent = config.guildName;
       form.elements.prefix.value = config.prefix;
-      for (const field of toggles) field.checked = Boolean(config.features[field.name]);
+      for (const field of toggles)
+        field.checked = Boolean(config.features[field.name]);
       features.disabled = false;
       saveButton.disabled = false;
       status.textContent = "";
@@ -49,17 +51,21 @@
     try {
       const updates = {
         prefix: form.elements.prefix.value.trim(),
-        features: Object.fromEntries(toggles.map((field) => [field.name, field.checked])),
+        features: Object.fromEntries(
+          toggles.map((field) => [field.name, field.checked]),
+        ),
       };
       const response = await fetch(endpoint, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ updates }),
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error);
       status.textContent = "Pengaturan server disimpan.";
     } catch (error) {
-      status.textContent = error.message || "Gagal menyimpan konfigurasi server.";
+      status.textContent =
+        error.message || "Gagal menyimpan konfigurasi server.";
     } finally {
       saveButton.disabled = false;
     }

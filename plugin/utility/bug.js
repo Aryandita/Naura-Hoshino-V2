@@ -11,7 +11,9 @@ const {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("bug")
-    .setDescription("🐛 Laporkan kendala, galat, atau bug teknis kepada pengembang Naura Hoshino"),
+    .setDescription(
+      "🐛 Laporkan kendala, galat, atau bug teknis kepada pengembang Naura Hoshino",
+    ),
 
   async execute(interaction) {
     const modal = new ModalBuilder()
@@ -29,7 +31,9 @@ module.exports = {
     const descInput = new TextInputBuilder()
       .setCustomId("bug_desc")
       .setLabel("Detail Masalah & Langkah Reproduksi")
-      .setPlaceholder("1. Buka menu lelang\n2. Klik tombol beli\n3. Muncul pesan error...")
+      .setPlaceholder(
+        "1. Buka menu lelang\n2. Klik tombol beli\n3. Muncul pesan error...",
+      )
       .setStyle(TextInputStyle.Paragraph)
       .setRequired(true)
       .setMaxLength(1000);

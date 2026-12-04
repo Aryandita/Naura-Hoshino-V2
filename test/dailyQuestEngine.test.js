@@ -38,15 +38,22 @@ test("DailyQuestEngine - getTierByLevel() scales difficulty properly", () => {
 
 test("DailyQuestEngine - calculateNewStreak() handles dates and gaps", () => {
   const today = new Date().toISOString().split("T")[0];
-  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split("T")[0];
-  const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString().split("T")[0];
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
+  const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
 
   // First claim
   const first = calculateNewStreak({ currentStreak: 0, maxStreak: 0 }, null);
   assert.equal(first.currentStreak, 1);
 
   // Consecutive day
-  const next = calculateNewStreak({ currentStreak: 5, maxStreak: 5 }, yesterday);
+  const next = calculateNewStreak(
+    { currentStreak: 5, maxStreak: 5 },
+    yesterday,
+  );
   assert.equal(next.currentStreak, 6);
   assert.equal(next.maxStreak, 6);
 
@@ -55,7 +62,10 @@ test("DailyQuestEngine - calculateNewStreak() handles dates and gaps", () => {
   assert.equal(same.currentStreak, 6);
 
   // Missed day
-  const reset = calculateNewStreak({ currentStreak: 10, maxStreak: 10 }, twoDaysAgo);
+  const reset = calculateNewStreak(
+    { currentStreak: 10, maxStreak: 10 },
+    twoDaysAgo,
+  );
   assert.equal(reset.currentStreak, 1);
   assert.equal(reset.maxStreak, 10);
 });

@@ -52,7 +52,10 @@ module.exports = {
 
       await logChannel.send({ embeds: [embed] }).catch(() => {});
     } catch (error) {
-      logger.warn("[roleCreate:execute] Operasi database gagal: " + (error?.message || error));
+      logger.warn(
+        "[roleCreate:execute] Operasi database gagal: " +
+          (error?.message || error),
+      );
     }
   },
 };

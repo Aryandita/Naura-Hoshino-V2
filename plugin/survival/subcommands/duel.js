@@ -3,14 +3,13 @@
 /**
  * @module duel
  * @description Subcommand /survival duel - PvP duel system dengan taruhan dan ranking.
- * 
+ *
  * Fitur Utama:
  * - Challenge request system
  * - Turn-based combat mechanics
  * - Bet/wager system
  * - Ranking point adjustment
  */
-
 
 // Battle Arena antar pemain. Perhitungan tempur ada di plugin/survival/duelEngine.js.
 //
@@ -172,7 +171,14 @@ module.exports = {
         .setStyle(ButtonStyle.Secondary),
     );
 
-    const card = ({ title, description, expression, colorKey, banner, buttonsRow }) =>
+    const card = ({
+      title,
+      description,
+      expression,
+      colorKey,
+      banner,
+      buttonsRow,
+    }) =>
       buildContainerV2({
         accentColorHex: ui.getColor(colorKey || "primary"),
         authorName: "Naura Battle Arena",

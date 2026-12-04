@@ -205,19 +205,23 @@ module.exports = {
       const hubButtons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("clan_hub_hall")
-          .setLabel("2.5D Guild Hall").setEmoji(ui.parseEmoji(ui.getEmoji("life_habitat")))
+          .setLabel("2.5D Guild Hall")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("life_habitat")))
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("clan_hub_bounty")
-          .setLabel("Papan Sayembara").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")))
+          .setLabel("Papan Sayembara")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_scroll")))
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("clan_hub_coffee")
-          .setLabel("Seduh Kopi (+25 Energy)").setEmoji(ui.parseEmoji(ui.getEmoji("life_cafe")))
+          .setLabel("Seduh Kopi (+25 Energy)")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("life_cafe")))
           .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
           .setCustomId("clan_hub_raid")
-          .setLabel("Serang Bos").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
+          .setLabel("Serang Bos")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(ButtonStyle.Danger),
       );
 
@@ -319,15 +323,18 @@ module.exports = {
       const actionRow = new BountyRowBuilder().addComponents(
         new BountyBtnBuilder()
           .setCustomId("clan_hub_info")
-          .setLabel("Info Klan").setEmoji(ui.parseEmoji(ui.getEmoji("rpg_castle")))
+          .setLabel("Info Klan")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_castle")))
           .setStyle(BountyBtnStyle.Primary),
         new BountyBtnBuilder()
           .setCustomId("clan_hub_hall")
-          .setLabel("2.5D Guild Hall").setEmoji(ui.parseEmoji(ui.getEmoji("life_habitat")))
+          .setLabel("2.5D Guild Hall")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("life_habitat")))
           .setStyle(BountyBtnStyle.Secondary),
         new BountyBtnBuilder()
           .setCustomId("clan_hub_raid")
-          .setLabel("Serang Bos").setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
+          .setLabel("Serang Bos")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade_duel")))
           .setStyle(BountyBtnStyle.Danger),
       );
 

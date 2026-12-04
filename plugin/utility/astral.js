@@ -59,16 +59,26 @@ module.exports = {
       let sampleTexts = [];
       try {
         if (interaction.channel && interaction.channel.messages) {
-          const fetched = await interaction.channel.messages.fetch({ limit: 25 });
+          const fetched = await interaction.channel.messages.fetch({
+            limit: 25,
+          });
           sampleTexts = fetched
-            .filter((m) => !m.author.bot && m.content && m.content.trim().length > 5)
+            .filter(
+              (m) => !m.author.bot && m.content && m.content.trim().length > 5,
+            )
             .map((m) => m.content.trim());
         }
       } catch (err) {
-        if (err?.code && [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)) {
+        if (
+          err?.code &&
+          [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)
+        ) {
           // Intentional: Abaikan error siklus interaksi / izin Discord yang sudah diketahui
         } else {
-          logger.debug("[astral:execute] Pemanggilan Discord API gagal: " + (err?.message || err));
+          logger.debug(
+            "[astral:execute] Pemanggilan Discord API gagal: " +
+              (err?.message || err),
+          );
         }
       }
 
@@ -155,7 +165,11 @@ module.exports = {
           );
         }
       } catch (err) {
-        logger.error("[astral:execute] Mutasi saldo ekonomi/survival gagal: " + (err?.message || err), err);
+        logger.error(
+          "[astral:execute] Mutasi saldo ekonomi/survival gagal: " +
+            (err?.message || err),
+          err,
+        );
       }
 
       const payload = buildContainerV2({
@@ -184,34 +198,79 @@ module.exports = {
       const CD_MS = 5 * 60 * 1000;
       let last = 0;
       try {
-        if (require("../../src/managers/redisManager").client && require("../../src/managers/redisManager").client.isReady) {
-          last = Number(await require("../../src/managers/redisManager").client.get(cdKey)) || 0;
+        if (
+          require("../../src/managers/redisManager").client &&
+          require("../../src/managers/redisManager").client.isReady
+        ) {
+          last =
+            Number(
+              await require("../../src/managers/redisManager").client.get(
+                cdKey,
+              ),
+            ) || 0;
         }
       } catch (e) {}
       if (Date.now() - last < CD_MS) {
         const remainingSec = Math.ceil((CD_MS - (Date.now() - last)) / 1000);
-        return interaction.editReply({ ...buildContainerV2({ authorName: "HOSHINO ASTRAL SANCTUARY", title: "Teropong Beristirahat", description: "Teropong masih mendinginkan. Tunggu " + remainingSec + " detik lagi (maks 1x per 5 menit).", footerText: ui.getFooter("utility") }), flags: MessageFlags.IsComponentsV2 });
+        return interaction.editReply({
+          ...buildContainerV2({
+            authorName: "HOSHINO ASTRAL SANCTUARY",
+            title: "Teropong Beristirahat",
+            description:
+              "Teropong masih mendinginkan. Tunggu " +
+              remainingSec +
+              " detik lagi (maks 1x per 5 menit).",
+            footerText: ui.getFooter("utility"),
+          }),
+          flags: MessageFlags.IsComponentsV2,
+        });
       }
       try {
-        if (require("../../src/managers/redisManager").client && require("../../src/managers/redisManager").client.isReady) {
-          await require("../../src/managers/redisManager").client.setEx(cdKey, 300, String(Date.now()));
+        if (
+          require("../../src/managers/redisManager").client &&
+          require("../../src/managers/redisManager").client.isReady
+        ) {
+          await require("../../src/managers/redisManager").client.setEx(
+            cdKey,
+            300,
+            String(Date.now()),
+          );
         }
       } catch (e) {}
       const obs = astralService.observeConstellation(user.id, displayName);
       const stardustGain = 50;
       try {
-        await cacheManager.incrementUserSurvival(user.id, "starFragments", stardustGain);
+        await cacheManager.incrementUserSurvival(
+          user.id,
+          "starFragments",
+          stardustGain,
+        );
       } catch (err) {
-        logger.error("[astral:execute] Mutasi saldo ekonomi/survival gagal: " + (err?.message || err), err);
+        logger.error(
+          "[astral:execute] Mutasi saldo ekonomi/survival gagal: " +
+            (err?.message || err),
+          err,
+        );
       }
       const payload = buildContainerV2({
         authorName: "HOSHINO ASTRAL SANCTUARY",
         title: "Teropong Bintang: Rasi " + obs.constellation.name,
-        description: "Melalui lensa teropong kristal, **" + displayName + "** mengamati langit malam dan menemukan rasi bintang **" + obs.constellation.name + "** yang berpusat pada bintang utama **" + obs.constellation.star + "**!\n\nPengamatan Berhasil:\n- Stardust Kosmik: `+" + stardustGain + "` Star Fragments (maks 1x per 5 menit)\n- Energi Teropong: Stabil",
+        description:
+          "Melalui lensa teropong kristal, **" +
+          displayName +
+          "** mengamati langit malam dan menemukan rasi bintang **" +
+          obs.constellation.name +
+          "** yang berpusat pada bintang utama **" +
+          obs.constellation.star +
+          "**!\n\nPengamatan Berhasil:\n- Stardust Kosmik: `+" +
+          stardustGain +
+          "` Star Fragments (maks 1x per 5 menit)\n- Energi Teropong: Stabil",
         footerText: ui.getFooter("utility"),
       });
-      return interaction.editReply({ ...payload, flags: MessageFlags.IsComponentsV2 });
+      return interaction.editReply({
+        ...payload,
+        flags: MessageFlags.IsComponentsV2,
+      });
     }
   },
 };
-

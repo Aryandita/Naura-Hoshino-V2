@@ -2,7 +2,13 @@
 // Generator SVG untuk Kategori 6: Special Naura Signatures (10 Emojis)
 "use strict";
 
-const { wrapSvg, drawSparkle, drawBaseHead, drawAnimeEyes, BRAND_PALETTE } = require("./common");
+const {
+  wrapSvg,
+  drawSparkle,
+  drawBaseHead,
+  drawAnimeEyes,
+  BRAND_PALETTE,
+} = require("./common");
 
 function renderSmile(t) {
   const rot = t * 360;
@@ -187,8 +193,8 @@ function renderHug(t) {
 }
 
 function renderKiss(t) {
-  const heartFlyX = 78 + (t * 26);
-  const heartFlyY = 64 - (t * 24);
+  const heartFlyX = 78 + t * 26;
+  const heartFlyY = 64 - t * 24;
   return wrapSvg(`
     ${drawBaseHead(0)}
     <!-- Left Winking Eye -->

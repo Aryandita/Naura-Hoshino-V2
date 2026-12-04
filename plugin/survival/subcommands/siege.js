@@ -3,14 +3,13 @@
 /**
  * @module siege
  * @description Subcommand /survival siege - Siege warfare event dengan defensive dan offensive phases.
- * 
+ *
  * Fitur Utama:
  * - Siege timer tracking
  * - Defense structure placement
  * - Wave-based enemy spawning
  * - Contribution scoring
  */
-
 
 /**
  * plugin/survival/subcommands/siege.js
@@ -194,7 +193,8 @@ module.exports = {
 
     const payload = buildErrorContainerV2({
       title: "Aksi Tidak Dikenal",
-      description: "Pilihlah aksi yang valid: `status`, `attack`, atau `dividends`.",
+      description:
+        "Pilihlah aksi yang valid: `status`, `attack`, atau `dividends`.",
       buttonsRow: [survivalUI.buildSurvivalActionRow("combat", user.id)],
       footerText: ui.getFooter("survival"),
     });
