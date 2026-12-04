@@ -153,7 +153,11 @@
       try {
         localStorage.removeItem(STORAGE_KEY);
         const storedRaw = sessionStorage.getItem(STORAGE_KEY);
-        if (storedRaw) return JSON.parse(storedRaw);
+        if (storedRaw) {
+          const stored = JSON.parse(storedRaw);
+          if (stored?.isServerAuth || this.isSandboxPreview()) return stored;
+          sessionStorage.removeItem(STORAGE_KEY);
+        }
       } catch (_) {}
       return null;
     }
@@ -167,6 +171,7 @@
     }
 
     loginAs(profileIdentifier) {
+      if (!this.isSandboxPreview() || this.session?.isServerAuth) return;
       const presenter = getPresenter();
       const profiles = presenter?.PROFILES || {};
       const targetProfile = profiles[profileIdentifier] || profiles.owner;
@@ -178,6 +183,10 @@
           `Selamat datang kembali, ${targetProfile.username}! (${targetProfile.role})`,
           "success",
         );
+    }
+
+    isSandboxPreview() {
+      return new URLSearchParams(window.location.search).get("sandbox") === "1";
     }
 
     async initServerSync() {
@@ -210,10 +219,13 @@
             : db.isPremium
               ? "VIP Member Booster"
               : "Member Terverifikasi";
-          const totalNc =
-            (Number(db.economy_wallet) || 0) + (Number(db.economy_bank) || 0);
-          const totalNsf = Number(survival.starFragments) || 0;
-          const totalCoupons = Number(survival.coupons) || 0;
+          const totalNc = data.db
+            ? (Number(db.economy_wallet) || 0) + (Number(db.economy_bank) || 0)
+            : null;
+          const totalNsf =
+            survival.sukamajuCoins ?? survival.starFragments ?? null;
+          const totalCoupons =
+            survival.scholarshipVouchers ?? survival.coupons ?? null;
 
           this.saveSession({
             id: u.id,

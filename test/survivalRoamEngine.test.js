@@ -68,3 +68,30 @@ test("RoamLocations Data - canWorkAt() evaluates user stats capability", () => {
   const insufficient = canWorkAt(kebun, { strength: 1 });
   assert.equal(insufficient, false);
 });
+
+test("Roam work uses stored stats and grants the configured diamond and XP rewards", async (t) => {
+  const cache = require("../src/managers/cacheManager");
+  const leveling = require("../src/survival/engines/survivalLeveling");
+  const uid = "123456789012345678";
+  t.mock.method(cache, "withLock", async (_key, _ttl, work) => work());
+  t.mock.method(cache, "getUserSurvival", async () => ({ intelligence: 25 }));
+  const credit = t.mock.method(
+    cache,
+    "incrementUserSurvival",
+    async () => true,
+  );
+  const xp = t.mock.method(leveling, "addPlayerXP", async () => {});
+  const work = () =>
+    roamEngine.executeWork(uid, "istana_draken", "perpustakaan_kuno");
+  const result = await work();
+  assert.deepEqual(result, {
+    success: true,
+    reward: { currency: "diamond", amount: 5, exp: 50 },
+  });
+  assert.deepEqual(credit.mock.calls[0].arguments, [uid, "adishaDiamonds", 5]);
+  assert.deepEqual(xp.mock.calls[0].arguments, [uid, 50]);
+
+  credit.mock.mockImplementation(async () => false);
+  assert.equal((await work()).success, false);
+  assert.equal(xp.mock.callCount(), 1);
+});

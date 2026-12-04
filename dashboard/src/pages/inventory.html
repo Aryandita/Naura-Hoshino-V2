@@ -366,9 +366,8 @@
         document.getElementById("detail-type").innerText =
           item.type || "Material";
         document.getElementById("detail-durability").innerText =
-          item.durability || "100 / 100";
-        document.getElementById("detail-value").innerText =
-          item.value || "50 SC";
+          item.durability ?? "-";
+        document.getElementById("detail-value").innerText = item.value ?? "-";
         document.getElementById("detail-desc").innerText =
           item.desc || "Barang hasil petualangan di Naura Wilds.";
       }

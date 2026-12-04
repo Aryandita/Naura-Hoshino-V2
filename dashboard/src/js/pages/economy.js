@@ -98,9 +98,9 @@ class EconomyPage {
                 `<option value="${this.escapeHtml(g.id)}">${this.escapeHtml(g.name)}</option>`,
             )
             .join("");
-        if (data?.current) {
-          select.value = data.current;
-          this.currentGuild = data.current;
+        if (data?.activeGuildId) {
+          select.value = data.activeGuildId;
+          this.currentGuild = data.activeGuildId;
           this.loadBalance();
         }
       })

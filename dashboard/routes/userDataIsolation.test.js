@@ -88,6 +88,105 @@ test("Security: requireSelfOrOwner menolak request yang belum login dengan HTTP 
   assert.equal(getJson()?.success, false);
 });
 
+test("profile reads require Discord authentication even with legacy preview parameters", () => {
+  for (const query of [{}, { preview: "1" }, { demo: "1" }]) {
+    const guest = createMockReqRes({ query, reqOverrides: { method: "GET" } });
+    requireSelfOrOwner(guest.req, guest.res, () =>
+      assert.fail("Guest is unauthorized"),
+    );
+    assert.equal(guest.getStatus(), 401);
+  }
+  const user = { id: "123456789012345678" };
+  const live = createMockReqRes({
+    user,
+    query: { preview: "1" },
+    reqOverrides: { method: "GET" },
+  });
+  requireSelfOrOwner(live.req, live.res, () => {
+    assert.equal(live.req.targetUserId, user.id);
+  });
+  assert.equal(live.getStatus(), 200);
+});
+
+test("dashboard guild lists only show guilds from the Discord session", () => {
+  const id = "123456789012345678";
+  const router = require("./guild")({
+    guilds: { cache: new Map([[id, { memberCount: 0 }]]) },
+  });
+  const route = (path) =>
+    router.stack.find((layer) => layer.route?.path === path).route.stack[0]
+      .handle;
+  const guest = createMockReqRes();
+  route("/api/guilds/manageable")(guest.req, guest.res);
+  assert.deepEqual(guest.getJson(), {
+    success: true,
+    guilds: [],
+    activeGuildId: null,
+  });
+
+  const live = createMockReqRes({
+    user: { guilds: [{ id, name: "Test", owner: true }] },
+    query: { selected: "sandbox" },
+  });
+  route("/api/guilds/manageable")(live.req, live.res);
+  assert.equal(live.getJson().activeGuildId, id);
+  assert.equal(live.getJson().guilds[0].memberCount, 0);
+  assert.equal(live.getJson().guilds.length, 1);
+
+  route("/api/guilds/managed")(live.req, live.res);
+  assert.deepEqual(
+    live.getJson().map((guild) => guild.id),
+    [id],
+  );
+});
+
+test("dashboard profile renders zero vitals and legacy inventory from its authenticated account", async (t) => {
+  const id = "123456789012345678";
+  const cache = require("../../src/managers/cacheManager");
+  const achievements = require("../../src/models/UserAchievement");
+  const npc = require("../../src/models/UserNPC");
+  const profile = t.mock.method(cache, "getUserProfile", async () => ({
+    economy_wallet: 41,
+    economy_bank: 3,
+    inventory: '[{"id":"apple","amount":2}]',
+  }));
+  t.mock.method(cache, "getUserSurvival", async () => ({
+    hp: 0,
+    stamina: 0,
+    inGameHour: 0,
+  }));
+  t.mock.method(achievements, "findByPk", async () => null);
+  t.mock.method(npc, "findAll", async () => []);
+  const router = require("./user")({
+    users: { cache: new Map(), fetch: async () => null },
+  });
+  const route = router.stack.find(
+    (layer) => layer.route?.path === "/api/profile",
+  );
+  const run = async () => {
+    const req = createMockReqRes({
+      user: { id },
+      reqOverrides: { method: "GET" },
+    });
+    await route.route.stack[0].handle(req.req, req.res, () =>
+      route.route.stack[1].handle(req.req, req.res),
+    );
+    return req;
+  };
+  const live = (await run()).getJson();
+  assert.equal(live.identity.userId, id);
+  assert.equal(live.economy.wallet, 41);
+  assert.equal(live.vitals.hp, 0);
+  assert.equal(live.vitals.stamina, 0);
+  assert.equal(live.survival.inGameHour, 0);
+  assert.deepEqual(live.inventory, [{ id: "apple", amount: 2 }]);
+
+  profile.mock.mockImplementation(async () => null);
+  const unavailable = await run();
+  assert.equal(unavailable.getStatus(), 503);
+  assert.equal(unavailable.getJson().identity, undefined);
+});
+
 test("Security: requireSelfOrOwner menolak Pengguna A yang mencoba melihat/mengubah data Pengguna B via URL (?userId=...) dengan HTTP 403", () => {
   const userA = { id: "111111111111111111", username: "UserA" };
   const userBId = "222222222222222222";

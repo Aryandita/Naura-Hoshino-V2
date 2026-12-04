@@ -82,17 +82,6 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   router.get("/api/guilds/manageable", (req, res) => {
     try {
-      const sandboxEntry = {
-        id: "sandbox",
-        name: "🏰 Aethelgard High Citadel (Sandbox Demo)",
-        icon: "/assets/core/avatar.png",
-        acronym: "AHC",
-        isSandbox: true,
-        memberCount: 1420,
-        owner: true,
-        botPresent: true,
-      };
-
       const userGuilds =
         isLoggedIn(req) && Array.isArray(req.user.guilds)
           ? req.user.guilds
@@ -121,7 +110,7 @@ module.exports = (client) => {
           acronym,
           isGif,
           isSandbox: false,
-          memberCount: inBot?.memberCount || 0,
+          memberCount: inBot?.memberCount ?? null,
           owner: g.owner === true,
           botPresent: !!inBot,
         };
@@ -129,26 +118,18 @@ module.exports = (client) => {
 
       return res.json({
         success: true,
-        guilds: [sandboxEntry, ...manageable],
-        activeGuildId: req.query?.selected || "sandbox",
+        guilds: manageable,
+        activeGuildId:
+          manageable.find((guild) => guild.id === req.query?.selected)?.id ??
+          manageable.find((guild) => guild.botPresent)?.id ??
+          manageable[0]?.id ??
+          null,
       });
     } catch (e) {
       logger.error("[API GUILDS MANAGEABLE] Error:", e);
-      return res.json({
-        success: true,
-        guilds: [
-          {
-            id: "sandbox",
-            name: "🏰 Aethelgard High Citadel (Sandbox Demo)",
-            icon: "/assets/core/avatar.png",
-            acronym: "AHC",
-            isSandbox: true,
-            memberCount: 1420,
-            owner: true,
-            botPresent: true,
-          },
-        ],
-      });
+      return res
+        .status(503)
+        .json({ success: false, error: "Daftar server belum bisa dimuat." });
     }
   });
 
@@ -157,17 +138,6 @@ module.exports = (client) => {
   // ------------------------------------------------------------------
   router.get("/api/guilds/managed", (req, res) => {
     try {
-      const sandboxEntry = {
-        id: "sandbox",
-        name: "Aethelgard High Citadel (Demo)",
-        icon: "/assets/core/avatar.png",
-        acronym: "AHC",
-        isSandbox: true,
-        memberCount: 1420,
-        owner: true,
-        botPresent: true,
-      };
-
       const userGuilds =
         isLoggedIn(req) && Array.isArray(req.user.guilds)
           ? req.user.guilds
@@ -196,23 +166,18 @@ module.exports = (client) => {
           acronym,
           isGif,
           isSandbox: false,
-          memberCount: inBot?.memberCount || 0,
+          memberCount: inBot?.memberCount ?? null,
           owner: g.owner === true,
           botPresent: !!inBot,
         };
       });
 
-      return res.json([sandboxEntry, ...manageable]);
+      return res.json(manageable);
     } catch (e) {
-      return res.json([
-        {
-          id: "sandbox",
-          name: "Aethelgard High Citadel (Demo)",
-          icon: "/assets/core/avatar.png",
-          acronym: "AHC",
-          isSandbox: true,
-        },
-      ]);
+      logger.error("[API GUILDS MANAGED] Error:", e);
+      return res
+        .status(503)
+        .json({ error: "Daftar server belum bisa dimuat." });
     }
   });
 

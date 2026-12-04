@@ -16,12 +16,12 @@ test.describe("Dashboard Home Page", () => {
   });
 
   test("should display sidebar navigation", async ({ page }) => {
-    const sidebar = page.locator(".sidebar");
+    const sidebar = page.getByRole("complementary", { name: "Navigasi utama" });
     await expect(sidebar).toBeVisible();
 
     // Check nav groups exist
-    const navGroups = page.locator(".nav-group");
-    await expect(navGroups.first()).toBeVisible();
+    await expect(sidebar.getByText("Studio", { exact: true })).toBeVisible();
+    await expect(sidebar.getByText("Ekonomi", { exact: true })).toBeVisible();
   });
 
   test("should have working hamburger menu on mobile", async ({ page }) => {
@@ -37,9 +37,9 @@ test.describe("Dashboard Home Page", () => {
     const sidebar = page.locator(".sidebar");
     await expect(sidebar).toHaveAttribute("data-open", "true");
 
-    // Close via scrim overlay
+    // Tap the scrim next to the drawer at this viewport width.
     const overlay = page.locator(".sidebar-overlay");
-    await overlay.click();
+    await overlay.click({ position: { x: 360, y: 300 } });
 
     await expect(sidebar).toHaveAttribute("data-open", "false");
   });
@@ -112,9 +112,33 @@ test.describe("Navigation", () => {
   test("should navigate to economy page", async ({ page }) => {
     await page.goto("/");
 
-    const economyLink = page.locator('a[href="/economy"]').first();
+    const navigation = page.getByRole("navigation", {
+      name: "Menu utama dashboard",
+    });
+    await navigation.getByText("Ekonomi", { exact: true }).click();
+    const economyLink = navigation.getByRole("link", {
+      name: "Ringkasan Ekonomi",
+    });
     await economyLink.click();
 
     await expect(page).toHaveURL(/\/economy/);
   });
+});
+
+test("guest profile and Adisha do not display fabricated account data", async ({
+  page,
+}) => {
+  await page.goto("/profile");
+  await expect(page.locator("#profileTag")).toContainText(
+    "Masuk dengan Discord",
+  );
+  await expect(page.locator("#profileNC")).toHaveText("-");
+  await expect(page.locator("#profileVitalHpVal")).toHaveText("-");
+
+  await page.goto("/adisha-map");
+  await expect(page.locator("#hudPlayerName")).toContainText(
+    "Masuk lewat Discord",
+  );
+  await expect(page.locator("#valCoinsSc")).toHaveText("- SC");
+  await expect(page.locator("#labelHp")).toHaveText("-");
 });

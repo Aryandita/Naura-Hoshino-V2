@@ -38,22 +38,28 @@ class ProfilePage {
   fetchProfileData() {
     fetch("/api/profile", { credentials: "same-origin" })
       .then((r) => {
-        if (r.status === 401) {
+        if (!r.ok) {
+          const message =
+            r.status === 401
+              ? "Masuk dengan Discord untuk melihat profil dan inventaris pribadimu."
+              : "Data profil belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.";
+          document.getElementById("profileTag").textContent = message;
           const tbody = document.getElementById("inventoryTable");
           if (tbody) {
-            tbody.innerHTML =
-              '<tr><td colspan="8" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Masuk dengan Discord untuk melihat profil dan inventaris pribadimu.</td></tr>';
+            const cell = tbody.insertRow().insertCell();
+            cell.colSpan = 8;
+            cell.textContent = message;
           }
           const summary = document.getElementById("invSummary");
-          if (summary) summary.textContent = "Login diperlukan";
+          if (summary)
+            summary.textContent =
+              r.status === 401 ? "Login diperlukan" : "Data belum tersedia";
           return null;
         }
-        return r.ok ? r.json() : null;
+        return r.json();
       })
       .then((data) => {
         if (!data) return;
-        const isPreviewDemo =
-          data.identity?.userId === "889912345678901234" || data.isGuest;
         if (data.identity && data.leveling) {
           const level = data.leveling.rpgLevel || 1;
           this.updateProfileHeader({
@@ -64,8 +70,8 @@ class ProfilePage {
             daysActive: data.survival?.inGameDay ?? 0,
             badges: [
               {
-                type: isPreviewDemo ? "warning" : "primary",
-                label: isPreviewDemo ? "Pratinjau Tamu" : "Petualang Aktif",
+                type: "primary",
+                label: "Petualang Aktif",
               },
               { type: "info", label: `Level ${level}` },
             ],
@@ -118,17 +124,18 @@ class ProfilePage {
       hp: ["profileVitalHp", "profileVitalHpVal"],
       hydration: ["profileVitalHydration", "profileVitalHydrationVal"],
       satiation: ["profileVitalSatiation", "profileVitalSatiationVal"],
-      energy: ["profileVitalEnergy", "profileVitalEnergyVal"],
+      stamina: ["profileVitalEnergy", "profileVitalEnergyVal"],
     };
 
     Object.entries(vitals).forEach(([key, value]) => {
       const ids = map[key];
       if (ids) {
-        const pct = Math.min(100, Math.max(0, value));
+        const hasValue = value != null && Number.isFinite(Number(value));
+        const pct = hasValue ? Math.min(100, Math.max(0, Number(value))) : 0;
         const bar = document.getElementById(ids[0]);
         const val = document.getElementById(ids[1]);
         if (bar) bar.style.width = `${pct}%`;
-        if (val) val.textContent = `${pct}%`;
+        if (val) val.textContent = hasValue ? `${pct}%` : "-";
       }
     });
   }

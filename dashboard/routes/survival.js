@@ -81,6 +81,13 @@ module.exports = () => {
   } = require("../../src/survival/data/adishaWorldData");
   const cacheManager = require("../../src/managers/cacheManager");
   const { getTimeState } = require("../../src/survival/helpers/survivalTime");
+  const {
+    calculateMaxHp,
+  } = require("../../src/survival/engines/survivalLeveling");
+  const {
+    getMaxEnergy,
+    getUserPremiumTier,
+  } = require("../../src/premium/premiumHelper");
 
   const CURRENCY_FIELDS = Object.freeze({
     SC: { owner: "survival", field: "sukamajuCoins" },
@@ -119,7 +126,19 @@ module.exports = () => {
     return cacheManager.withLock(
       `lock:dashboard:survival:${req.user.id}`,
       10000,
-      async () => workFn(await resolvePlayerSurvivalState(req)),
+      async () => {
+        const player = await resolvePlayerSurvivalState(req);
+        if (!player.isLoggedIn) {
+          return {
+            status: 503,
+            body: {
+              success: false,
+              error: "Data petualang belum bisa dimuat.",
+            },
+          };
+        }
+        return workFn(player);
+      },
     );
   }
 
@@ -174,6 +193,7 @@ module.exports = () => {
           cacheManager.getUserSurvival(req.user.id),
           cacheManager.getUserProfile(req.user.id),
         ]);
+        if (!survival || !profile) return { isLoggedIn: false };
         const currentAreaId = survival.currentLocation || "desa_sukamaju";
         const currentLocId = survival.currentSubLocation || "warung";
         const vehicleId = survival.vehicle || null;
@@ -188,18 +208,21 @@ module.exports = () => {
           currentLocationId: currentLocId,
           vehicle: vehicleId,
           activeVehicle: getVehicleInfo(vehicleId),
-          hp: Number(survival.hp ?? 100),
-          stamina: Number(survival.stamina ?? 85),
-          hunger: Number(survival.hunger ?? 80),
-          thirst: Number(survival.thirst ?? 80),
+          level: survival.survival_level ?? null,
+          hp: survival.hp ?? null,
+          maxHp: calculateMaxHp(survival),
+          stamina: survival.stamina ?? null,
+          maxStamina: getMaxEnergy(getUserPremiumTier(profile)),
+          hunger: survival.hunger ?? null,
+          thirst: survival.thirst ?? null,
           sukamajuCoins: Number(
-            survival.sukamajuCoins || survival.starFragments || 0,
+            survival.sukamajuCoins ?? survival.starFragments ?? 0,
           ),
           pratamaDollars: Number(
-            profile?.pratamaDollars || profile?.coins || profile?.balance || 0,
+            profile?.pratamaDollars ?? profile?.coins ?? profile?.balance ?? 0,
           ),
           scholarshipVouchers: Number(
-            survival.scholarshipVouchers || survival.coupons || 0,
+            survival.scholarshipVouchers ?? survival.coupons ?? 0,
           ),
           stats: {
             strength: Number(survival.strength || 5),
@@ -216,37 +239,7 @@ module.exports = () => {
       }
     }
 
-    // Fallback Guest Session
-    if (!req.session.guestSurvival) {
-      req.session.guestSurvival = {
-        isLoggedIn: false,
-        userId: "guest_adventurer",
-        displayName: "Guest Adventurer",
-        avatar: "/assets/core/avatar.png",
-        currentAreaId: "desa_sukamaju",
-        currentLocationId: "warung",
-        vehicle: null,
-        hp: 100,
-        stamina: 85,
-        hunger: 80,
-        thirst: 80,
-        sukamajuCoins: 350,
-        pratamaDollars: 120,
-        scholarshipVouchers: 2,
-        stats: {
-          strength: 7,
-          intelligence: 8,
-          agility: 6,
-          charisma: 7,
-          luck: 5,
-        },
-      };
-    }
-    const guestState = req.session.guestSurvival;
-    return {
-      ...guestState,
-      activeVehicle: getVehicleInfo(guestState.vehicle),
-    };
+    return { isLoggedIn: false };
   }
 
   // 6.1 Data Peta Dunia Adisha Lengkap
@@ -275,10 +268,29 @@ module.exports = () => {
   // 6.2 Status & Vitalitas Pemain
   router.get("/world/player-status", async (req, res) => {
     try {
+      if (!req.isAuthenticated?.() || !req.user) {
+        return res.json({
+          success: true,
+          player: {
+            isLoggedIn: false,
+            currentAreaId: "desa_sukamaju",
+            currentLocationId: "balai_desa",
+          },
+        });
+      }
       const player = await resolvePlayerSurvivalState(req);
+      if (!player.isLoggedIn) {
+        return res.status(503).json({
+          success: false,
+          error: "Data petualang belum bisa dimuat.",
+        });
+      }
       return res.json({ success: true, player });
     } catch (err) {
-      return res.status(500).json({ success: false, error: err.message });
+      logger.warn("[AdishaMap] Gagal memuat status pemain:", err);
+      return res
+        .status(503)
+        .json({ success: false, error: "Data petualang belum bisa dimuat." });
     }
   });
 

@@ -250,22 +250,7 @@ function requireLiveGuildManager(req, res, next) {
  * sehingga siapa pun bisa menjual isi tas orang lain.
  */
 function requireSelfOrOwner(req, res, next) {
-  const isGet = req.method === "GET";
-  const isPreview =
-    (req.query?.preview === "1" || req.query?.demo === "1") && isGet;
-
-  if (isPreview) {
-    req.targetUserId = "demo_user";
-    req.isPreview = true;
-    return next();
-  }
-
   if (!isLoggedIn(req)) {
-    if (isGet) {
-      req.targetUserId = "demo_user";
-      req.isPreview = true;
-      return next();
-    }
     return res.status(401).json({
       success: false,
       error: "Kamu belum login ya. Masuk dulu lewat Discord.",
@@ -320,10 +305,7 @@ function requireSelfOrOwner(req, res, next) {
   }
 
   const targetUserIdStr = String(targetId);
-  if (
-    targetUserIdStr !== "demo_user" &&
-    !SNOWFLAKE_REGEX.test(targetUserIdStr)
-  ) {
+  if (!SNOWFLAKE_REGEX.test(targetUserIdStr)) {
     return res.status(400).json({
       success: false,
       error: "User ID tidak valid. Format Snowflake Discord diperlukan.",

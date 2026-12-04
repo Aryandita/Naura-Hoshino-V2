@@ -9,6 +9,8 @@ const {
 const storyIntegration = require("../helpers/storyIntegration");
 const { advanceTime } = require("../helpers/survivalTime");
 const currency = require("../engines/currency");
+const leveling = require("./survivalLeveling");
+const { logger } = require("../../managers/logger");
 
 class RoamEngine {
   constructor() {
@@ -1012,14 +1014,17 @@ class RoamEngine {
     }
 
     const survival = await cacheManager.getUserSurvival(userId);
+    if (!survival) {
+      return { success: false, error: "survival_sys_error" };
+    }
 
     // Check requirements
     const userStats = {
-      strength: survival.stats?.strength || 1,
-      intelligence: survival.stats?.intelligence || 1,
-      agility: survival.stats?.agility || 1,
-      charisma: survival.stats?.charisma || 1,
-      skills: survival.skills || [],
+      strength: survival.strength ?? survival.stats?.strength ?? 1,
+      intelligence: survival.intelligence ?? survival.stats?.intelligence ?? 1,
+      agility: survival.agility ?? survival.stats?.agility ?? 1,
+      charisma: survival.stats?.charisma ?? 1,
+      skills: Array.isArray(survival.skills) ? survival.skills : [],
     };
 
     if (!canWorkAt(location, userStats)) {
@@ -1032,32 +1037,41 @@ class RoamEngine {
 
     // Execute work
     const reward = location.workReward;
-    const currencyType = reward.currency;
-
-    // Add currency
-    if (currencyType === "fragment") {
-      await cacheManager.incrementUserSurvival(userId, {
-        sukamajuCoins: reward.amount,
-      });
-    } else if (currencyType === "coin") {
-      await cacheManager.incrementUserProfile(userId, {
-        pratamaDollars: reward.amount,
-      });
-    }
-
-    // Add EXP
-    if (reward.exp) {
-      // TODO: Integrate with leveling system
-    }
-
-    return {
-      success: true,
-      reward: {
-        currency: currencyType,
-        amount: reward.amount,
-        exp: reward.exp,
+    const { field, owner } = currency.resolve(reward.currency);
+    return cacheManager.withLock(
+      `survival:roam-work:${userId}`,
+      10000,
+      async () => {
+        const credit =
+          owner === "profile"
+            ? await cacheManager.incrementUserProfile(
+                userId,
+                field,
+                reward.amount,
+              )
+            : await cacheManager.incrementUserSurvival(
+                userId,
+                field,
+                reward.amount,
+              );
+        if (!credit) {
+          return { success: false, error: "survival_sys_error" };
+        }
+        let exp = reward.exp || 0;
+        if (exp) {
+          try {
+            await leveling.addPlayerXP(userId, exp);
+          } catch (error) {
+            logger.warn(
+              "[Roam Work] Gagal memberi EXP setelah upah dikreditkan:",
+              error,
+            );
+            exp = 0;
+          }
+        }
+        return { success: true, reward: { ...reward, exp } };
       },
-    };
+    );
   }
 
   async purchaseItem(userId, areaId, locationId, itemId) {

@@ -13,6 +13,9 @@ const express = require("express");
 const { logger } = require("../../src/managers/logger");
 const cacheManager = require("../../src/managers/cacheManager");
 const {
+  safeParseInventory,
+} = require("../../src/survival/engines/inventoryHelper");
+const {
   requireApiLogin,
   requireSelfOrOwner,
   isOwner,
@@ -282,114 +285,22 @@ module.exports = (client) => {
         "gambler",
       ]);
 
-      if (req.isPreview || userId === "demo_user") {
-        const demoUnlockedIds = [
-          "first_step",
-          "scavenger",
-          "adventurer",
-          "weapon_manifest",
-          "blacksmith_master",
-          "chef",
-          "gambler",
-          "billionaire",
-          "veteran_survivor",
-          "fisherman",
-          "tree_feller",
-          "miner",
-        ];
-
-        const achievementList = achievementsPool.map((ach) => {
-          let rarity = "Common";
-          if (MYTHIC_IDS.has(ach.id)) rarity = "Mythic";
-          else if (RARE_IDS.has(ach.id)) rarity = "Rare";
-
-          return {
-            id: ach.id,
-            title: ach.title,
-            description: ach.description,
-            emoji: ach.emoji,
-            color: ach.color,
-            rarity,
-            unlocked: demoUnlockedIds.includes(ach.id),
-          };
-        });
-
-        const unlockedCount = demoUnlockedIds.length;
-        const totalCount = achievementsPool.length;
-        const percentage = Math.round((unlockedCount / totalCount) * 100);
-
-        return res.json({
-          success: true,
-          identity: {
-            userId: "889912345678901234",
-            username: "NauraAdventurer",
-            discriminator: "2026",
-            avatar: "https://cdn.discordapp.com/embed/avatars/0.png",
-            banner: null,
-            createdAt: "2024-03-15T08:00:00.000Z",
-          },
-          economy: {
-            wallet: 154500,
-            bank: 850000,
-            netWorth: 1004500,
-            starFragments: 18450,
-            coupons: 14,
-            lotteryTickets: 5,
-          },
-          vitals: {
-            hp: 95,
-            stamina: 88,
-            hydration: 90,
-            satiation: 85,
-          },
-          stats: {
-            strength: 45,
-            agility: 38,
-            intelligence: 52,
-            luck: 25,
-          },
-          survival: {
-            inGameDay: 48,
-            inGameHour: 14,
-            propertyId: "villa_bintang",
-            currentLocation: "kota_pratama",
-            vehicle: "Cyber Skiff",
-          },
-          leveling: {
-            chatLevel: 38,
-            chatXp: 38400,
-            rpgLevel: 29,
-            rpgXp: 29150,
-          },
-          status: {
-            isPremium: true,
-            premiumUntil: "2026-12-31T23:59:59.000Z",
-            isOwner: true,
-            language: "id",
-            reputation: 350,
-          },
-          achievements: {
-            unlockedCount,
-            totalCount,
-            percentage,
-            activeTitle: "Sang Penakluk Bintang",
-            list: achievementList,
-          },
-          inventory: [],
-          npcBonds: [],
-        });
-      }
-
       const UserNPC = require("../../src/models/UserNPC");
       const UserAchievement = require("../../src/models/UserAchievement");
 
-      const profile = (await cacheManager.getUserProfile(userId)) || {};
-      const survival = (await cacheManager.getUserSurvival(userId)) || {};
-      const userAch =
-        (await UserAchievement.findByPk(userId).catch(() => null)) || {};
-      const bonds = await UserNPC.findAll({ where: { userId } }).catch(
-        () => [],
-      );
+      const [profile, survival] = await Promise.all([
+        cacheManager.getUserProfile(userId),
+        cacheManager.getUserSurvival(userId),
+      ]);
+      if (!profile || !survival) {
+        return res
+          .status(503)
+          .json({ success: false, error: "Data profil belum bisa dimuat." });
+      }
+      const [userAch, bonds] = await Promise.all([
+        UserAchievement.findByPk(userId),
+        UserNPC.findAll({ where: { userId } }),
+      ]);
 
       const cachedUser = client.users.cache.get(userId);
       const dUser =
@@ -403,10 +314,10 @@ module.exports = (client) => {
         "Menikah",
       ];
 
-      const unlockedIds = Array.isArray(userAch.unlockedAchievements)
+      const unlockedIds = Array.isArray(userAch?.unlockedAchievements)
         ? userAch.unlockedAchievements
         : [];
-      const activeTitle = userAch.activeTitle || null;
+      const activeTitle = userAch?.activeTitle ?? null;
 
       const achievementList = achievementsPool.map((ach) => {
         let rarity = "Common";
@@ -444,7 +355,7 @@ module.exports = (client) => {
           discriminator: dUser ? dUser.discriminator || "0" : "0",
           avatar: dUser
             ? dUser.displayAvatarURL({ extension: "png", size: 256 })
-            : client.user.displayAvatarURL({ extension: "png", size: 256 }),
+            : "/assets/core/avatar.png",
           banner: bannerUrl,
           createdAt: dUser?.createdAt || null,
         },
@@ -460,10 +371,10 @@ module.exports = (client) => {
           lotteryTickets: survival.lotteryTickets || 0,
         },
         vitals: {
-          hp: survival.hp ?? 100,
-          stamina: survival.stamina ?? 100,
-          hydration: survival.thirst ?? 100,
-          satiation: survival.hunger ?? 100,
+          hp: survival.hp ?? null,
+          stamina: survival.stamina ?? null,
+          hydration: survival.thirst ?? null,
+          satiation: survival.hunger ?? null,
         },
         stats: {
           strength: survival.strength || 1,
@@ -473,7 +384,7 @@ module.exports = (client) => {
         },
         survival: {
           inGameDay: survival.inGameDay || 1,
-          inGameHour: survival.inGameHour || 6,
+          inGameHour: survival.inGameHour ?? 6,
           propertyId: survival.propertyId || "jalanan",
           currentLocation: survival.currentLocation || "jalanan",
           vehicle: survival.vehicle || null,
@@ -498,7 +409,7 @@ module.exports = (client) => {
           activeTitle,
           list: achievementList,
         },
-        inventory: profile.inventory || [],
+        inventory: safeParseInventory(profile.inventory),
         npcBonds: bonds
           .map((b) => ({
             npcId: b.npcId,
@@ -616,12 +527,6 @@ module.exports = (client) => {
           success: true,
           isGuest: true,
           items: [],
-          tools: {
-            pickaxe: { level: 1, durability: 100, maxDurability: 100 },
-            axe: { level: 1, durability: 100, maxDurability: 100 },
-            rod: { level: 1, durability: 100, maxDurability: 100 },
-          },
-          capacity: { used: 0, max: 30 },
           message:
             "Mode pratinjau tamu. Masuk lewat Discord untuk memuat isi ranselmu.",
         });
@@ -632,27 +537,19 @@ module.exports = (client) => {
       const profile = await cacheManager.getUserProfile(targetUserId);
 
       if (!profile) {
-        return res.json({
-          success: true,
-          isGuest: !isAuth,
-          items: [],
-          tools: {
-            pickaxe: { level: 1, durability: 100, maxDurability: 100 },
-            axe: { level: 1, durability: 100, maxDurability: 100 },
-            rod: { level: 1, durability: 100, maxDurability: 100 },
-          },
-          capacity: { used: 0, max: 30 },
-        });
+        return res
+          .status(503)
+          .json({ success: false, error: "Inventaris belum bisa dimuat." });
       }
 
-      const rawInv = Array.isArray(profile.inventory) ? profile.inventory : [];
+      const rawInv = safeParseInventory(profile.inventory);
       const items = await Promise.all(
         rawInv.map(async (entry, idx) => {
           const id = itemIdOf(entry);
           const dbItem = await GameItem.findByPk(id).catch(() => null);
           const name =
-            (typeof entry === "object" && entry.name) ||
             (dbItem && dbItem.name) ||
+            (typeof entry === "object" && entry.name) ||
             id;
           const count =
             (typeof entry === "object" && entry.amount) ||
@@ -670,7 +567,8 @@ module.exports = (client) => {
             (dbItem && dbItem.description) ||
             (typeof entry === "object" && entry.desc) ||
             "Barang petualangan Naura Wilds.";
-          const val = (dbItem && dbItem.sellPrice) || 50;
+          const value =
+            dbItem?.sellPrice == null ? null : Number(dbItem.sellPrice);
 
           let icon = (typeof entry === "object" && entry.icon) || "📦";
           if (icon === "📦") {
@@ -703,11 +601,10 @@ module.exports = (client) => {
             icon,
             type,
             rarity,
-            durability:
-              typeof entry === "object" && entry.durability
-                ? entry.durability
-                : "100/100",
-            value: `${val.toLocaleString("id-ID")} NSF`,
+            durability: entry?.durability ?? null,
+            value: Number.isFinite(value)
+              ? `${value.toLocaleString("id-ID")} NSF`
+              : null,
             count,
             desc,
           };
@@ -717,19 +614,19 @@ module.exports = (client) => {
       const tools = {
         pickaxe: {
           level: profile.tool_pickaxeLevel || 1,
-          durability: profile.tool_pickaxeDurability || 100,
+          durability: profile.tool_pickaxeDurability ?? 100,
           maxDurability: 100,
         },
         axe: {
           level: profile.tool_axeLevel || 1,
-          durability: profile.tool_axeDurability || 100,
+          durability: profile.tool_axeDurability ?? 100,
           maxDurability: 100,
         },
         rod: {
           level: profile.tool_fishingRodLevel || profile.tool_rodLevel || 1,
           durability:
-            profile.tool_fishingRodDurability ||
-            profile.tool_rodDurability ||
+            profile.tool_fishingRodDurability ??
+            profile.tool_rodDurability ??
             100,
           maxDurability: 100,
         },

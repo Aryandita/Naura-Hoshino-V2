@@ -1045,9 +1045,7 @@
                     class="player-avatar-img"
                     id="hudAvatar"
                   />
-                  <span class="player-level-pill" id="hudLevelBadge"
-                    >Lv. 1</span
-                  >
+                  <span class="player-level-pill" id="hudLevelBadge">-</span>
                 </div>
                 <div>
                   <div
@@ -1092,14 +1090,14 @@
                         font-family: var(--font-mono);
                         color: var(--text-secondary);
                       "
-                      >100/100</span
+                      >-</span
                     >
                   </div>
                   <div class="vbar-track">
                     <div
                       class="vbar-fill hp"
                       id="fillHp"
-                      style="width: 100%"
+                      style="width: 0%"
                     ></div>
                   </div>
                 </div>
@@ -1115,14 +1113,14 @@
                         font-family: var(--font-mono);
                         color: var(--text-secondary);
                       "
-                      >100/100</span
+                      >-</span
                     >
                   </div>
                   <div class="vbar-track">
                     <div
                       class="vbar-fill stamina"
                       id="fillStamina"
-                      style="width: 100%"
+                      style="width: 0%"
                     ></div>
                   </div>
                 </div>
@@ -1138,14 +1136,14 @@
                         font-family: var(--font-mono);
                         color: var(--text-secondary);
                       "
-                      >100/100</span
+                      >-</span
                     >
                   </div>
                   <div class="vbar-track">
                     <div
                       class="vbar-fill hunger"
                       id="fillHunger"
-                      style="width: 100%"
+                      style="width: 0%"
                     ></div>
                   </div>
                 </div>
@@ -1161,14 +1159,14 @@
                         font-family: var(--font-mono);
                         color: var(--text-secondary);
                       "
-                      >100/100</span
+                      >-</span
                     >
                   </div>
                   <div class="vbar-track">
                     <div
                       class="vbar-fill thirst"
                       id="fillThirst"
-                      style="width: 100%"
+                      style="width: 0%"
                     ></div>
                   </div>
                 </div>
@@ -1182,21 +1180,21 @@
                     title="Adisha Koin (Mata Uang Desa & Pesisir)"
                   >
                     <i class="fa-solid fa-coins"></i>
-                    <span id="valCoinsSc">0 SC</span>
+                    <span id="valCoinsSc">- SC</span>
                   </div>
                   <div
                     class="wallet-chip pd"
                     title="Pratama Dollar (Mata Uang Kota & Bisnis)"
                   >
                     <i class="fa-solid fa-dollar-sign"></i>
-                    <span id="valCoinsPd">0 PD</span>
+                    <span id="valCoinsPd">- PD</span>
                   </div>
                   <div
                     class="wallet-chip vb"
                     title="Voucher Beasiswa (Kampus Draken & Akademik)"
                   >
                     <i class="fa-solid fa-ticket"></i>
-                    <span id="valCoinsVb">0 VB</span>
+                    <span id="valCoinsVb">- VB</span>
                   </div>
                 </div>
 
@@ -2145,6 +2143,8 @@
               selectedAreaId = playerData.currentAreaId || "desa_sukamaju";
               selectedLocationId = playerData.currentLocationId || "balai_desa";
               updateHudView();
+            } else if (playerJson.error) {
+              showToast(playerJson.error, "fa-solid fa-triangle-exclamation");
             }
 
             renderPoiNodes();
@@ -2162,36 +2162,35 @@
         function updateHudView() {
           if (!playerData) return;
           hudPlayerName.textContent =
-            playerData.displayName || playerData.username || "Petualang Adisha";
-          hudLevelBadge.textContent = `Lv. ${playerData.level || 1}`;
+            playerData.displayName ||
+            "Masuk lewat Discord untuk melihat status";
+          hudLevelBadge.textContent =
+            playerData.level == null ? "-" : `Lv. ${playerData.level}`;
 
           const curArea = adishaData?.regions?.[playerData.currentAreaId];
           const curLoc = curArea?.locations?.[playerData.currentLocationId];
-          hudCurrentLoc.textContent = `${curArea?.name || "Desa Adisha"} · ${curLoc?.name || "Balai Desa"}`;
+          hudCurrentLoc.textContent = playerData.isLoggedIn
+            ? [curArea?.name, curLoc?.name].filter(Boolean).join(" · ") || "-"
+            : "Jelajahi peta";
 
-          // Vitalitas
-          const hp = playerData.hp || 100;
-          const maxHp = playerData.maxHp || 100;
-          labelHp.textContent = `${hp}/${maxHp}`;
-          fillHp.style.width = `${Math.min(100, Math.max(0, (hp / maxHp) * 100))}%`;
+          function showVital(label, bar, value, max = 100) {
+            label.textContent = value == null ? "-" : `${value}/${max}`;
+            const fill = value == null ? 0 : (value / max) * 100;
+            bar.style.width = `${Math.min(100, Math.max(0, fill))}%`;
+          }
+          showVital(labelHp, fillHp, playerData.hp, playerData.maxHp);
+          showVital(
+            labelStamina,
+            fillStamina,
+            playerData.stamina,
+            playerData.maxStamina,
+          );
+          showVital(labelHunger, fillHunger, playerData.hunger);
+          showVital(labelThirst, fillThirst, playerData.thirst);
 
-          const stamina = playerData.stamina || 100;
-          const maxStamina = playerData.maxStamina || 100;
-          labelStamina.textContent = `${stamina}/${maxStamina}`;
-          fillStamina.style.width = `${Math.min(100, Math.max(0, (stamina / maxStamina) * 100))}%`;
-
-          const hunger = playerData.hunger || 100;
-          labelHunger.textContent = `${hunger}/100`;
-          fillHunger.style.width = `${Math.min(100, Math.max(0, hunger))}%`;
-
-          const thirst = playerData.thirst || 100;
-          labelThirst.textContent = `${thirst}/100`;
-          fillThirst.style.width = `${Math.min(100, Math.max(0, thirst))}%`;
-
-          // Saldo Mata Uang V2
-          valCoinsSc.textContent = `${(playerData.sukamajuCoins || 0).toLocaleString()} SC`;
-          valCoinsPd.textContent = `${(playerData.pratamaDollars || 0).toLocaleString()} PD`;
-          valCoinsVb.textContent = `${(playerData.scholarshipVouchers || 0).toLocaleString()} VB`;
+          valCoinsSc.textContent = `${playerData.sukamajuCoins?.toLocaleString() ?? "-"} SC`;
+          valCoinsPd.textContent = `${playerData.pratamaDollars?.toLocaleString() ?? "-"} PD`;
+          valCoinsVb.textContent = `${playerData.scholarshipVouchers?.toLocaleString() ?? "-"} VB`;
 
           // Tampilan Kendaraan Aktif di HUD
           if (playerData.activeVehicle) {
@@ -2218,13 +2217,15 @@
                 }
               });
             }
-          } else {
+          } else if (playerData.isLoggedIn) {
             hudVehicleBox.innerHTML = `
               <div class="vehicle-hud-badge" style="background:rgba(255,255,255,0.06);border-color:var(--border-subtle);color:var(--text-muted);" title="Beli motor di dealer wilayah mana pun untuk membuka akses Tambang Raksasa">
                 <i class="fa-solid fa-person-walking"></i>
                 <span>Pejalan Kaki (Tanpa Motor)</span>
               </div>
             `;
+          } else {
+            hudVehicleBox.replaceChildren();
           }
         }
 

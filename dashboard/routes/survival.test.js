@@ -58,6 +58,63 @@ async function invokeRoute(route, req, res) {
   await next();
 }
 
+test("Adisha map omits guest vitals and reports a data failure without substituting guest state", async (t) => {
+  const load = t.mock.method(cacheManager, "getUserSurvival", async () => null);
+  t.mock.method(cacheManager, "getUserProfile", async () => ({
+    pratamaDollars: 0,
+  }));
+  const route = findRoute(
+    createSurvivalRouter(),
+    "GET",
+    "/world/player-status",
+  );
+  const guest = createReqRes();
+  guest.req.isAuthenticated = () => false;
+  await invokeRoute(route, guest.req, guest.res);
+  assert.equal(guest.getJson().player.isLoggedIn, false);
+  assert.equal(guest.getJson().player.sukamajuCoins, undefined);
+  assert.equal(guest.getJson().player.hp, undefined);
+  assert.equal(load.mock.callCount(), 0);
+
+  const unavailable = createReqRes();
+  await invokeRoute(route, unavailable.req, unavailable.res);
+  assert.equal(unavailable.getStatus(), 503);
+  assert.equal(unavailable.getJson().player, undefined);
+
+  t.mock.method(cacheManager, "withLock", async (_key, _ttl, work) => work());
+  const write = t.mock.method(
+    cacheManager,
+    "updateUserSurvival",
+    async () => true,
+  );
+  const work = findRoute(createSurvivalRouter(), "POST", "/world/work");
+  const lostConnection = createReqRes({
+    areaId: "desa_sukamaju",
+    locationId: "kebun",
+  });
+  await invokeRoute(work, lostConnection.req, lostConnection.res);
+  assert.equal(lostConnection.getStatus(), 503);
+  assert.equal(write.mock.callCount(), 0);
+
+  const online = createReqRes();
+  load.mock.mockImplementation(async () => ({
+    survival_level: 7,
+    hp: 0,
+    stamina: 0,
+    thirst: 0,
+    hunger: 0,
+    sukamajuCoins: 0,
+    starFragments: 99,
+    scholarshipVouchers: 0,
+    coupons: 9,
+  }));
+  await invokeRoute(route, online.req, online.res);
+  assert.equal(online.getJson().player.level, 7);
+  assert.equal(online.getJson().player.hp, 0);
+  assert.equal(online.getJson().player.sukamajuCoins, 0);
+  assert.equal(online.getJson().player.scholarshipVouchers, 0);
+});
+
 function installCacheFakes(t, initialState) {
   const originals = {
     getUserSurvival: cacheManager.getUserSurvival,
