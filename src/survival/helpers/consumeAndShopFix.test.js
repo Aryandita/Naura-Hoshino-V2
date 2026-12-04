@@ -106,7 +106,7 @@ describe("Survival Consumables, DB Attributes & Shop Overhaul", () => {
     const draken = shopkeeperPortraitFiles.find(
       (x) => x.shop === "kampus_draken",
     );
-    assert.equal(draken.file, "koperasi_draken.jpeg");
+    assert.equal(draken.file, "koperasi_draken.png");
   });
 
   it("memetakan seluruh item toko & pasar ke emoji objek non-generik (tidak jatuh ke kotak polos)", () => {

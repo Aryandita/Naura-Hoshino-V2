@@ -12,7 +12,7 @@ const ROAM_ASSET_MANIFEST = {
       name: "Ningsih",
       role: "Gadis Desa Petani",
       targetDir: "assets/survival/roam/npcs/ningsih",
-      referenceImage: "assets/survival/characters/ningsih.jpeg",
+      referenceImage: "assets/survival/characters/ningsih.png",
       aspectRatio: "1:1",
       emotions: {
         neutral: {
@@ -58,7 +58,7 @@ const ROAM_ASSET_MANIFEST = {
       name: "Tari",
       role: "Anak Nelayan Tomboy",
       targetDir: "assets/survival/roam/npcs/tari",
-      referenceImage: "assets/survival/characters/tari.jpeg",
+      referenceImage: "assets/survival/characters/tari.png",
       aspectRatio: "1:1",
       emotions: {
         neutral: {
@@ -104,7 +104,7 @@ const ROAM_ASSET_MANIFEST = {
       name: "Bidan Sari",
       role: "Perawat Keibuan",
       targetDir: "assets/survival/roam/npcs/bidan_sari",
-      referenceImage: "assets/survival/characters/bidan_sari.jpeg",
+      referenceImage: "assets/survival/characters/bidan_sari.png",
       aspectRatio: "1:1",
       emotions: {
         neutral: {
@@ -150,7 +150,7 @@ const ROAM_ASSET_MANIFEST = {
       name: "Bu Ratna",
       role: "Guru Cerdas",
       targetDir: "assets/survival/roam/npcs/bu_ratna",
-      referenceImage: "assets/survival/characters/bu_ratna.jpeg",
+      referenceImage: "assets/survival/characters/bu_ratna.png",
       aspectRatio: "1:1",
       emotions: {
         neutral: {

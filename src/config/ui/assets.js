@@ -44,7 +44,7 @@ const banners = {
 };
 
 const characters = {
-  luna_gacha: "./assets/survival/characters/luna_gacha.jpeg",
+  luna_gacha: "./assets/survival/characters/luna_gacha.png",
 };
 
 const backgrounds = {

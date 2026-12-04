@@ -206,20 +206,14 @@ module.exports = {
         Mythic: "#E74C3C",
       };
 
-      const path = require("path");
       const { AttachmentBuilder } = require("discord.js");
-      const lunaPath = path.join(
-        __dirname,
-        "../../assets/survival/characters/luna_gacha.jpeg",
-      );
-      const lunaAttachment = new AttachmentBuilder(lunaPath, {
-        name: "luna_gacha.jpeg",
-      });
+      const lunaFile = "luna_gacha.png";
+      const lunaPath = ui.getCharacterImagePath(lunaFile);
 
       const payload = buildContainerV2({
         accentColorHex: colorMap[pullResult.item.rarity] || "#FFFFFF",
         authorName: "Luna - Penjaga Gacha",
-        iconURL: "attachment://luna_gacha.jpeg",
+        iconURL: lunaPath ? `attachment://${lunaFile}` : undefined,
         title: `${ui.getEmoji("gacha_store") || "🎰"} Hasil Gacha: ${bannerData.banner.name}`,
         description: `Selamat! Kamu mendapatkan **${pullResult.item.name}** [${pullResult.item.rarity}]\n\n${pullResult.item.description}`,
         footerText: pullResult.isPity
@@ -227,7 +221,14 @@ module.exports = {
           : `Pity Counter: ${pityCounter}/${bannerData.banner.pityMax}`,
       });
 
-      return interaction.editReply({ ...payload, files: [lunaAttachment] });
+      if (!lunaPath) return interaction.editReply(payload);
+      return interaction.editReply({
+        ...payload,
+        files: [
+          ...(payload.files || []),
+          new AttachmentBuilder(lunaPath, { name: lunaFile }),
+        ],
+      });
     } else if (subcommand === "equip") {
       const itemId = interaction.options.getString("item_id");
       const itemsArray = require("../data/items");

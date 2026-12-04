@@ -8,7 +8,7 @@ module.exports = {
     type: "teman",
     personality:
       "Ceria, sangat antusias dengan pernak-pernik kosmetik, selalu mempromosikan banner terbarunya.",
-    image: "luna_gacha.jpeg",
+    image: "luna_gacha.png",
   },
   kades_tirto: {
     id: "kades_tirto",
@@ -18,7 +18,7 @@ module.exports = {
     type: "teman", // 💙 Teman
     personality:
       "Bijaksana, kebapakan, suka memberi wejangan panjang lebar, ramah kepada pendatang baru.",
-    image: "kades_tirto.jpeg",
+    image: "kades_tirto.png",
   },
   ningsih: {
     id: "ningsih",
@@ -38,7 +38,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Keibuan, lembut, sangat peduli pada kesehatan warga, suka ngomel halus kalau melihat orang terluka.",
-    image: "bidan_sari.jpeg",
+    image: "bidan_sari.png",
   },
   bu_ratna: {
     id: "bu_ratna",
@@ -48,7 +48,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Cerdas, sabar, anggun, sangat menghargai ilmu pengetahuan, kadang tegas saat mengajar.",
-    image: "bu_ratna.jpeg",
+    image: "bu_ratna.png",
   },
   tari: {
     id: "tari",
@@ -58,7 +58,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Tomboy, energik, ceplas-ceplos, sangat menyukai laut dan kebebasan.",
-    image: "tari.jpeg",
+    image: "tari.png",
   },
   bagas: {
     id: "bagas",
@@ -68,7 +68,7 @@ module.exports = {
     type: "teman",
     personality:
       "Berotot, suaranya lantang, kasar di luar tapi sebenarnya berhati emas, bangga dengan hasil tempanya.",
-    image: "bagas.jpeg",
+    image: "bagas.png",
   },
   mang_ujang: {
     id: "mang_ujang",
@@ -78,7 +78,7 @@ module.exports = {
     type: "teman",
     personality:
       "Santai, suka bercanda, sering memberikan filosofi hidup yang didapat dari memancing.",
-    image: "mang_ujang.jpeg",
+    image: "mang_ujang.png",
   },
   kang_jajang: {
     id: "kang_jajang",
@@ -88,7 +88,7 @@ module.exports = {
     type: "teman",
     personality:
       "Pekerja keras, badannya kotor oleh debu batu bara, berani mengambil risiko, mata duitan sedikit.",
-    image: "kang_jajang.jpeg",
+    image: "kang_jajang.png",
   },
   ki_prawiro: {
     id: "ki_prawiro",
@@ -98,7 +98,7 @@ module.exports = {
     type: "teman",
     personality:
       "Misterius, sepuh, lebih suka berbicara dengan hewan peliharaannya daripada dengan manusia.",
-    image: "ki_prawiro.jpeg",
+    image: "ki_prawiro.png",
   },
   gatot: {
     id: "gatot",
@@ -118,7 +118,7 @@ module.exports = {
     type: "teman",
     personality:
       "Lincah, nakal, suka tahu rahasia orang dewasa, gampang disogok pakai permen.",
-    image: "budi.jpeg",
+    image: "budi.png",
   },
   siti: {
     id: "siti",
@@ -128,7 +128,7 @@ module.exports = {
     type: "teman",
     personality:
       "Manis, penurut tapi sering ikut-ikutan Budi, suka bermain boneka kayu.",
-    image: "siti.jpeg",
+    image: "siti.png",
   },
 
   // === KOTA (City) ===
@@ -152,7 +152,7 @@ module.exports = {
     type: "teman",
     personality:
       "Misterius, agak licik tapi ramah, mata duitan. Dia tahu barang-barang langka dan resep rahasia.",
-    image: "pak_damar.jpeg",
+    image: "pak_damar.png",
   },
   prof_habibie: {
     id: "prof_habibie",
@@ -162,7 +162,7 @@ module.exports = {
     type: "teman",
     personality:
       "Jenius, sangat tegas, perfeksionis. Tidak mentolerir kemalasan murid-muridnya.",
-    image: "prof_habibie.jpeg",
+    image: "prof_habibie.png",
   },
   pak_anif: {
     id: "pak_anif",
@@ -172,7 +172,7 @@ module.exports = {
     type: "teman",
     personality:
       "Ketus, taat aturan, tidak kenal ampun kepada penunggak pajak. Uang adalah segalanya.",
-    image: "pak_anif.jpeg",
+    image: "pak_anif.png",
   },
   mbak_rini: {
     id: "mbak_rini",
@@ -182,7 +182,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Elegan, manipulatif, tajir melintir, suka menggoda pelanggannya, selalu menghitung untung rugi.",
-    image: "mbak_rini.jpeg",
+    image: "mbak_rini.png",
   },
   suster_maya: {
     id: "suster_maya",
@@ -192,7 +192,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Tegas, sangat disiplin soal jam malam, tsundere (terlihat galak tapi diam-diam peduli dan khawatir).",
-    image: "suster_maya.jpeg",
+    image: "suster_maya.png",
   },
   laras: {
     id: "laras",
@@ -202,7 +202,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Santai, aura menenangkan, pendengar yang baik untuk setiap curhatan pelanggan kafenya.",
-    image: "laras.jpeg",
+    image: "laras.png",
   },
   wulan: {
     id: "wulan",
@@ -212,7 +212,7 @@ module.exports = {
     type: "romansa",
     personality:
       "Pemalu, kutu buku, misterius, sering tersipu jika diajak ngobrol soal novel kesukaannya.",
-    image: "wulan.jpeg",
+    image: "wulan.png",
   },
   dokter_wira: {
     id: "dokter_wira",
@@ -222,7 +222,7 @@ module.exports = {
     type: "teman",
     personality:
       "Cerdas, sibuk, selalu terlihat kurang tidur, menjunjung tinggi sumpah dokter.",
-    image: "dokter_wira.jpeg",
+    image: "dokter_wira.png",
   },
   bupati_rahmat: {
     id: "bupati_rahmat",
@@ -232,7 +232,7 @@ module.exports = {
     type: "teman",
     personality:
       "Karismatik, ambisius namun peduli rakyat, sering menjanjikan proyek besar untuk Naura City.",
-    image: "bupati_rahmat.jpeg",
+    image: "bupati_rahmat.png",
   },
   bripka_agus: {
     id: "bripka_agus",
@@ -242,7 +242,7 @@ module.exports = {
     type: "teman",
     personality:
       "Tegas soal aturan, suka minum kopi di warung, selalu curiga pada gerak-gerik aneh.",
-    image: "bripka_agus.jpeg",
+    image: "bripka_agus.png",
   },
   pak_yanto: {
     id: "pak_yanto",
@@ -252,7 +252,7 @@ module.exports = {
     type: "teman",
     personality:
       "Patuh aturan tapi mudah luluh kalau dikasih rokok atau diajak ngobrol soal bola.",
-    image: "pak_yanto.jpeg",
+    image: "pak_yanto.png",
   },
   asep: {
     id: "asep",
@@ -262,7 +262,7 @@ module.exports = {
     type: "teman",
     personality:
       "Selo, kerjanya sering nyanyi-nyanyi sendiri, tahu banyak tentang kendaraan dan otomotif.",
-    image: "asep.jpeg",
+    image: "asep.png",
   },
   shino_hoshino: {
     id: "shino_hoshino",
@@ -334,7 +334,7 @@ module.exports = {
     type: "teman",
     personality:
       "Berpengalaman, bijak soal batuan mineral, selalu membawa palu godam andalannya.",
-    image: "penambang2.jpeg",
+    image: "penambang2.png",
   },
   syeikh_malik: {
     id: "syeikh_malik",
@@ -526,6 +526,6 @@ module.exports = {
     type: "teman",
     personality:
       "Ramah, teliti, dan siap melayani penukaran Voucher Beasiswa untuk perlengkapan riset akademi.",
-    image: "koperasi_draken.jpeg",
+    image: "koperasi_draken.png",
   },
 };

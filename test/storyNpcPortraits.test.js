@@ -5,10 +5,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { createCanvas, loadImage } = require("../src/canvas/canvasRuntime");
 const visualNovelRenderer = require("../src/survival/engines/visualNovelRenderer");
 
 describe("Story Bible NPC Portrait Coverage", () => {
-  it("memastikan seluruh 53/53 NPC di docs/alur-naratif-naura-draft.md memiliki potret lokal yang valid", () => {
+  it("memastikan seluruh 53 NPC Story Bible memiliki potret dengan latar transparan", async () => {
     const biblePath = path.join(
       process.cwd(),
       "docs",
@@ -25,27 +26,31 @@ describe("Story Bible NPC Portrait Coverage", () => {
       "Story Bible harus memuat tepat 53 ID NPC",
     );
 
-    const missing = [];
-    let resolvedCount = 0;
+    const context = createCanvas(64, 64).getContext("2d");
+    const invalid = [];
 
     for (const id of ids) {
       const portraitPath = visualNovelRenderer.getCharacterPortrait(id);
-      if (portraitPath && fs.existsSync(portraitPath)) {
-        resolvedCount += 1;
-      } else {
-        missing.push(id);
+      if (!portraitPath || !fs.existsSync(portraitPath)) {
+        invalid.push(`${id} (berkas tidak ada)`);
+        continue;
+      }
+
+      const portrait = await loadImage(fs.readFileSync(portraitPath));
+      context.clearRect(0, 0, 64, 64);
+      context.drawImage(portrait, 0, 0, 64, 64);
+      const { data } = context.getImageData(0, 0, 64, 64);
+      const hasBackground = data.some(
+        (alpha, index) => index % 4 === 3 && alpha === 0,
+      );
+      const hasCharacter = data.some(
+        (alpha, index) => index % 4 === 3 && alpha >= 128,
+      );
+      if (!hasBackground || !hasCharacter) {
+        invalid.push(`${id} (alpha tidak valid)`);
       }
     }
 
-    assert.deepStrictEqual(
-      missing,
-      [],
-      `Seluruh 53 NPC Story Bible harus memiliki potret lokal, kurang: ${missing.join(", ")}`,
-    );
-    assert.strictEqual(
-      resolvedCount,
-      53,
-      `Harus 53/53 NPC teresolusi (ditemukan ${resolvedCount})`,
-    );
+    assert.deepStrictEqual(invalid, []);
   });
 });

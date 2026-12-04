@@ -185,7 +185,7 @@ module.exports = {
       id: shop.npcId,
       name: "Penjaga Toko",
       title: shop.shopName,
-      image: "pak_damar.jpeg",
+      image: "pak_damar.png",
     };
     const gaston = npcs[gastonShop.npcId] || {
       id: "gaston",
