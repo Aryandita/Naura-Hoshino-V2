@@ -89,6 +89,33 @@ function requestHttp(port, path, headers = {}) {
   });
 }
 
+test("dashboard and webhook serve HTTP on one hosting allocation", async (t) => {
+  const probe = http.createServer();
+  probe.listen(0, "127.0.0.1");
+  await waitForListening(probe);
+  const port = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  const { createDashboard, restore } = loadDashboardWithEnv({
+    NODE_ENV: "test",
+    SERVER_PORT: String(port),
+    DASHBOARD_PORT: "3000",
+    DASHBOARD_HOST: "127.0.0.1",
+    WEBHOOK_PORT: String(port),
+  });
+  t.after(restore);
+  const instance = createDashboard({
+    guilds: { cache: new Map() },
+    ws: { ping: 0 },
+  });
+  try {
+    await waitForListening(instance.webServer);
+    assert.equal(instance.webhookServer, null);
+    assert.equal((await requestHttp(port, "/api/webhook/health")).status, 200);
+  } finally {
+    await instance.close();
+  }
+});
+
 test("Dashboard HTTPS reverse-proxy toggle preserves HTTP default, ephemeral port 0, and cleans up handles", async (t) => {
   // 1. Default direct HTTP mode (TRUST_PROXY=false, HTTPS_REDIRECT=false)
   {
