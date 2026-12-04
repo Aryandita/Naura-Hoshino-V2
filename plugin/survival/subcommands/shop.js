@@ -2,13 +2,14 @@
 
 /**
  * @module shop
- * @description Subcommand /survival shop - Toko desa dengan item catalog dan purchase system.
+ * @description Subcommand /survival shop - Toko regional berhalaman dengan ketik angka & konfirmasi.
  *
  * Fitur Utama:
- * - Item catalog pagination
- * - Price display dengan currency type
- * - Purchase validation (saldo, level req)
- * - Atomic inventory write
+ * - Katalog berhalaman ala /help (deskripsi utuh + statistik + emoji objek kustom)
+ * - Pilihan kategori wilayah + kios kupon keliling Gaston
+ * - Pembelian cepat via ketik angka di chat atau tombol Pilih Nomor (Modal)
+ * - Kontainer Konfirmasi Pembelian sebelum transaksi atomik dijalankan
+ * - Potret NPC penjaga toko selalu terpasang segar (tidak pernah avatar pemain)
  */
 
 const { logger } = require("../../../src/managers/logger");
@@ -17,7 +18,6 @@ const { logger } = require("../../../src/managers/logger");
 // CONSTANTS
 // ============================================================================
 
-const path = require("path");
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -32,7 +32,6 @@ const ui = require("../../../src/config/ui");
 const items = require("../../../src/survival/data/items");
 const npcs = require("../../../src/survival/data/npcs");
 const market = require("../../../src/survival/helpers/marketStock");
-const { findPortrait } = require("../../../src/survival/helpers/npcHelpers");
 const { resolveShop, say } = require("../../../src/survival/data/shopkeepers");
 const stock = require("../../../src/survival/data/shopStock");
 const coupons = require("../../../src/survival/helpers/shopCoupon");
@@ -57,13 +56,26 @@ const { CATALOG_BY_ID } = require("../../../src/survival/data/items_catalog");
 const {
   inspectPlayerProgression,
 } = require("../../../src/survival/helpers/playerProgression");
+const {
+  createFreshPortraitAttachment,
+  paginateCatalog,
+  resolveTypedSelection,
+  formatCatalogPageBody,
+  buildCatalogPaginationRow,
+  buildPickNumberModal,
+  buildPurchaseConfirmPayload,
+} = require("../../../src/survival/helpers/shopCatalogView");
 
 const COLLECTOR_MS = 120000;
-const PORTRAIT_NAME = "shopkeeper.png";
 const MAX_OPTIONS = 25;
+const ITEMS_PER_PAGE = 6;
 
 function e(name, fallback) {
   return ui.getEmoji(name) || fallback;
+}
+
+function safeParseButtonEmoji(name, fallback) {
+  return ui.parseEmoji(ui.getEmoji(name) || fallback) || { name: fallback };
 }
 
 function shopPrice(item, weather, season, shopPurchases, diffConfig) {
@@ -83,16 +95,6 @@ function ephemeral(payload) {
     ...payload,
     flags:
       (payload.flags || MessageFlags.IsComponentsV2) | MessageFlags.Ephemeral,
-  };
-}
-
-function portraitOf(npc) {
-  const file = findPortrait(npc);
-  if (!file) return { files: [], iconURL: null };
-  const name = `shopkeeper${path.extname(file) || path.extname(PORTRAIT_NAME)}`;
-  return {
-    files: [new AttachmentBuilder(file, { name })],
-    iconURL: `attachment://${name}`,
   };
 }
 
@@ -169,34 +171,27 @@ module.exports = {
    * @param {import("discord.js").ChatInputCommandInteraction} interaction
    */
   async execute(interaction) {
-    if (!interaction.deferred && !interaction.replied) {
-      if (typeof interaction.deferUpdate === "function") {
-        await interaction.deferUpdate().catch(() => {});
-      } else if (typeof interaction.deferReply === "function") {
-        await interaction.deferReply().catch(() => {});
-      }
-    }
-
     const user = interaction.user;
     const profile = await cacheManager.getUserProfile(user.id);
     const survival = await cacheManager.getUserSurvival(user.id);
 
-    if (survival.currentLocation === "prison")
-      return ui.sendError(interaction, "err_sys_58", true);
-
     const shop = resolveShop(survival.currentLocation);
-    if (!shop)
-      return ui.sendError(
-        interaction,
-        "Di sini nggak ada penjual, lho. Coba ke desa atau kota dulu yaa!",
-        true,
-      );
+    if (!shop) {
+      return ui.sendError(interaction, "err_sys_15", true);
+    }
 
     const gastonShop = coupons.COUPON_SHOP;
-    const npc = npcs[shop.npcId] || { id: shop.npcId, name: shop.shopName };
+    const npc = npcs[shop.npcId] || {
+      id: shop.npcId,
+      name: "Penjaga Toko",
+      title: shop.shopName,
+      image: "pak_damar.jpeg",
+    };
     const gaston = npcs[gastonShop.npcId] || {
-      id: gastonShop.npcId,
-      name: gastonShop.shopName,
+      id: "gaston",
+      name: "Gaston",
+      title: gastonShop.shopName,
+      image: "gaston.png",
     };
 
     const holders = { survival, profile };
@@ -206,9 +201,6 @@ module.exports = {
       ...stock.extraCategories(shop.key),
     };
 
-    const shopArt = portraitOf(npc);
-    const gastonArt = portraitOf(gaston);
-
     const currentDay = survival.inGameDay || 1;
     const currentHour = survival.inGameHour || 6;
     const season = getSeason(currentDay);
@@ -217,7 +209,6 @@ module.exports = {
       survival.rpg_state?.difficulty || "Normal",
     );
 
-    // Gaston berpindah setiap hari dan hanya buka pada jendela jam tertentu.
     const gastonOpen = coupons.isOpen(
       survival.currentLocation,
       currentDay,
@@ -243,15 +234,28 @@ module.exports = {
 
     function contextOf(isCoupon) {
       const active = isCoupon ? gastonShop : shop;
+      const person = isCoupon ? gaston : npc;
       return {
         active,
-        person: isCoupon ? gaston : npc,
-        art: isCoupon ? gastonArt : shopArt,
+        person,
+        art: createFreshPortraitAttachment(person),
         currency: currencyHelper.byKind(active.currency),
       };
     }
 
-    async function processBuy(responder, valueToBuy, isCoupon) {
+    async function refreshHolders() {
+      const [freshProfile, freshSurvival] = await Promise.all([
+        cacheManager.getUserProfile(user.id),
+        cacheManager.getUserSurvival(user.id),
+      ]);
+      if (freshProfile) holders.profile = freshProfile;
+      if (freshSurvival) {
+        holders.survival = freshSurvival;
+        shopPurchases = freshSurvival.shop_purchases || shopPurchases;
+      }
+    }
+
+    async function executePurchase(responder, valueToBuy, isCoupon) {
       const ctx = contextOf(isCoupon);
       const verified = purchase.verifyChoice({
         value: valueToBuy,
@@ -277,7 +281,7 @@ module.exports = {
         userId: user.id,
         value: verified.value,
         currency: ctx.currency,
-        requestId: responder.id,
+        requestId: responder.id || `${user.id}_${Date.now()}`,
       });
 
       if (!result.ok) {
@@ -302,7 +306,7 @@ module.exports = {
         return responder.followUp(
           ephemeral(
             buildErrorContainerV2({
-              title: `${e("sad", "\uD83D\uDE22")} ${ctx.person.name} menggeleng`,
+              title: `${e("akward", "😅")} ${ctx.person.name} menggeleng`,
               description: `> *"${line}"*`,
               footerText: ui.getFooter("survival"),
             }),
@@ -310,62 +314,64 @@ module.exports = {
         );
       }
 
-      if (!result.isCoupon) {
+      if (
+        !isCoupon &&
+        !result.itemId.startsWith("prop_") &&
+        !result.itemId.startsWith("veh_")
+      ) {
         shopPurchases[result.itemId] = (shopPurchases[result.itemId] || 0) + 1;
         await cacheManager.mutateUserSurvivalJson(
           user.id,
           "shop_purchases",
-          (current) => {
-            const map = current && typeof current === "object" ? current : {};
-            map[result.itemId] = (map[result.itemId] || 0) + 1;
-            return map;
+          (cur) => {
+            const next = cur && typeof cur === "object" ? { ...cur } : {};
+            next[result.itemId] = (next[result.itemId] || 0) + 1;
+            return next;
           },
         );
       }
 
-      const freshProfile =
-        (await cacheManager.getUserProfile(user.id)) || holders.profile;
-      const freshSurvival =
-        (await cacheManager.getUserSurvival(user.id)) || holders.survival;
-      holders.profile = freshProfile;
-      holders.survival = freshSurvival;
-      const prog = inspectPlayerProgression(freshSurvival, freshProfile);
+      await refreshHolders();
 
-      const boughtLine = isCoupon
+      const freshBalance = currencyHelper.balanceOf(ctx.currency, holders);
+      const line = isCoupon
         ? coupons.say("bought", { ...vars, barang: result.itemName })
         : say(shop.dialog.bought, { ...vars, barang: result.itemName });
 
-      const buyArt = portraitOf(ctx.person);
-      const successPayload = buildContainerV2({
-        accentColorHex: ui.getColor("success") || "#22c55e",
-        authorName: `${ctx.person.name} - ${ctx.person.title || "Penjual"}`,
-        title: `${e("cheers", "\uD83E\uDD42")} Transaksi berhasil!`,
-        iconURL: buyArt.iconURL || user.displayAvatarURL(),
-        files: buyArt.files,
-        description: [
-          `> *"${boughtLine}"*`,
-          "",
-          `Kamu membayar ${currencyHelper.format(ctx.currency, result.price)} untuk **${result.itemName}**.`,
-          result.effectNote
-            ? `\n${e("sparkle", "\u2728")} ${result.effectNote}`
-            : "",
-          "",
-          prog.statusBannerLine,
-          `${e("info", "ℹ️")} *${prog.nextMilestoneHint}*`,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-        buttonsRow: [
-          survivalUI.buildSurvivalActionRow("economy", user.id, {
-            exclude: ["shop"],
-            survival: freshSurvival,
-            profile: freshProfile,
-          }),
-        ],
-        footerText: ui.getFooter("survival"),
-      });
+      const prog = inspectPlayerProgression(holders.survival, holders.profile);
+      const art = createFreshPortraitAttachment(ctx.person);
 
-      return responder.followUp(successPayload);
+      return responder.followUp(
+        ephemeral(
+          buildContainerV2({
+            accentColorHex: ui.getColor("success") || "#22c55e",
+            authorName: `${ctx.person.name} - ${ctx.person.title || "Penjual"}`,
+            title: `${e("ui_check", "✅")} Pembelian selesai`,
+            iconURL: art.iconURL,
+            description: [
+              `> *"${line}"*`,
+              "",
+              `Kamu membeli **${result.itemName}** seharga **${result.price.toLocaleString("id-ID")} ${ctx.currency.name}**.`,
+              `${currencyHelper.emojiOf(ctx.currency)} Sisa saldo: **${freshBalance.toLocaleString("id-ID")} ${ctx.currency.name}**`,
+              result.effectNote ? `\n${result.effectNote}` : "",
+              "",
+              prog.statusBannerLine,
+              `${e("info", "ℹ️")} *${prog.nextMilestoneHint}*`,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+            files: art.files,
+            buttonsRow: [
+              survivalUI.buildSurvivalActionRow("economy", user.id, {
+                exclude: ["shop"],
+                survival: holders.survival,
+                profile: holders.profile,
+              }),
+            ],
+            footerText: ui.getFooter("survival"),
+          }),
+        ),
+      );
     }
 
     const modeRow = (activeMode = "buy") =>
@@ -373,23 +379,31 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId("shop_mode_buy")
           .setLabel("Katalog Beli")
-          .setEmoji(e("shop_cart", "🛒"))
+          .setEmoji(safeParseButtonEmoji("ui_cart", "🛒"))
           .setStyle(
             activeMode === "buy" ? ButtonStyle.Primary : ButtonStyle.Secondary,
           ),
         new ButtonBuilder()
           .setCustomId("shop_mode_sell")
           .setLabel("Jual dari Ransel")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_moneybag")))
+          .setEmoji(safeParseButtonEmoji("rpg_moneybag", "💰"))
           .setStyle(
             activeMode === "sell" ? ButtonStyle.Success : ButtonStyle.Secondary,
           ),
       );
 
+    const categoryKeys = Object.keys(categories);
+    let activeCategoryKey = categoryKeys[0] || "consumable";
+    let activeIsCoupon = false;
+    let activePage = 0;
+    let viewMode = "buy"; // "buy" | "sell" | "confirm"
+    let pendingConfirm = null;
+
     const categoryRow = () => {
       const options = Object.entries(categories).map(([value, label]) => ({
-        label,
+        label: String(label).substring(0, 100),
         value,
+        default: !activeIsCoupon && value === activeCategoryKey,
       }));
       if (gastonOpen) {
         Object.entries(coupons.availableCategories()).forEach(
@@ -398,6 +412,7 @@ module.exports = {
               label: `Kios Gaston: ${label}`.substring(0, 100),
               description: "Dibayar dengan Voucher Beasiswa (VB)",
               value: purchase.COUPON_PREFIX + key,
+              default: activeIsCoupon && key === activeCategoryKey,
             });
           },
         );
@@ -405,7 +420,7 @@ module.exports = {
       return new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId("shop_category")
-          .setPlaceholder("Mau lihat dagangan yang mana?")
+          .setPlaceholder("Pilih kategori dagangan...")
           .addOptions(options.slice(0, MAX_OPTIONS)),
       );
     };
@@ -431,7 +446,7 @@ module.exports = {
         accentColorHex: ctx.active.accentColorHex,
         authorName: `${ctx.person.name} - ${ctx.person.title || "Penjual"}`,
         title,
-        iconURL: ctx.art.iconURL || user.displayAvatarURL(),
+        iconURL: ctx.art.iconURL,
         description: [
           `> *"${dialogue}"*`,
           "",
@@ -448,6 +463,108 @@ module.exports = {
       });
     }
 
+    function currentPoolState() {
+      const pool = activeIsCoupon
+        ? coupons.stockByCategory(activeCategoryKey)
+        : stock.stockForShop(shop.key, activeCategoryKey);
+      const paged = paginateCatalog(pool, activePage, ITEMS_PER_PAGE);
+      activePage = paged.page;
+      return { pool, paged };
+    }
+
+    const gastonNote = gastonOpen
+      ? `${e("mod_ticket", "🎟️")} *Gaston sedang membuka lapak! Pilih kategori Kios Gaston di dropdown bawah.*`
+      : `${e("npc_talk", "💬")} *${coupons.rumor(currentDay)}*`;
+
+    function renderCatalogView() {
+      viewMode = "buy";
+      pendingConfirm = null;
+      const ctx = contextOf(activeIsCoupon);
+      const { paged } = currentPoolState();
+      const catLabel = activeIsCoupon
+        ? coupons.CATEGORIES[activeCategoryKey]
+        : categories[activeCategoryKey];
+      const dialogue = activeIsCoupon
+        ? coupons.say("browse", vars)
+        : say(shop.dialog.browse, vars);
+
+      const listBody = formatCatalogPageBody({
+        pageItems: paged.items,
+        currencyShort: ctx.currency.short,
+        getPrice: (it) =>
+          activeIsCoupon ? Number(it.couponPrice) : priceOf(it),
+        getBadgeNote: (it) => {
+          if (activeIsCoupon) return it.rarity || "Langka";
+          const inf = (shopPurchases[it.id] || 0) * 10;
+          return inf > 0 ? `inflasi +${inf}%` : "";
+        },
+        page: paged.page,
+        totalPages: paged.totalPages,
+      });
+
+      const bodyExtra = [
+        "",
+        `**${e("ui_cart", "🛒")} ${catLabel}** (${paged.totalItems} barang)`,
+        listBody,
+        gastonNote,
+      ].join("\n");
+
+      const pageRow = buildCatalogPaginationRow({
+        prefix: "shop",
+        page: paged.page,
+        totalPages: paged.totalPages,
+        itemCount: paged.items.length,
+      });
+
+      return shopPayload(
+        `${e(activeIsCoupon ? "mod_ticket" : "shop_cart", "🛒")} ${ctx.active.shopName}`,
+        dialogue,
+        bodyExtra,
+        activeIsCoupon,
+        [modeRow("buy"), categoryRow(), pageRow, navActionRow()],
+      );
+    }
+
+    function renderConfirmView(entry) {
+      viewMode = "confirm";
+      const ctx = contextOf(activeIsCoupon);
+      const finalPrice = activeIsCoupon
+        ? Number(entry.couponPrice)
+        : priceOf(entry);
+      const balance = currencyHelper.balanceOf(ctx.currency, holders);
+      const inflationPct = activeIsCoupon
+        ? 0
+        : (shopPurchases[entry.id] || 0) * 10;
+
+      pendingConfirm = {
+        item: entry,
+        price: finalPrice,
+        isCoupon: activeIsCoupon,
+        encodedValue: purchase.encodeChoice(
+          entry.id,
+          finalPrice,
+          activeIsCoupon,
+        ),
+      };
+
+      return buildPurchaseConfirmPayload({
+        accentColorHex: ctx.active.accentColorHex,
+        npc: ctx.person,
+        authorLabel: `${ctx.person.name} - ${ctx.person.title || "Penjual"}`,
+        shopName: ctx.active.shopName,
+        item: entry,
+        price: finalPrice,
+        currency: ctx.currency,
+        balance,
+        inflationPct,
+        confirmCustomId: "shop_confirm_buy",
+        backCustomId: "shop_confirm_back",
+        closeCustomId: "shop_close",
+        footerText: ui.getFooter("survival"),
+      });
+    }
+
+    // Jalur slash dengan opsi item langsung (beli atau inspeksi hologram)
     const targetItem = interaction.options?.getString?.("item") || null;
     const targetAksi = interaction.options?.getString?.("aksi") || "buy";
 
@@ -477,10 +594,12 @@ module.exports = {
             const file = new AttachmentBuilder(cardBuffer, {
               name: "item_card.png",
             });
+            const portrait = createFreshPortraitAttachment(npc);
             const inspectPayload = buildContainerV2({
               accentColorHex: itemData.tierColor || "#38BDF8",
               authorName: `${npc.name} - Inspeksi Item`,
               title: `${ui.getEmoji("ui_search")} Hologram: ${itemData.name}`,
+              iconURL: portrait.iconURL,
               bannerAttachmentName: "item_card.png",
               description: [
                 `> *"${itemData.description || "Tidak ada deskripsi."}"*`,
@@ -490,7 +609,7 @@ module.exports = {
                 `• **Harga Beli (${shop.shopName}):** ${displayPrice.toLocaleString("id-ID")} ${shopCur.short}`,
                 `• **Estimasi Harga Jual:** ${sellVal.toLocaleString("id-ID")} SC`,
               ].join("\n"),
-              files: [file],
+              files: [...portrait.files, file],
               buttonsRow: [modeRow("buy"), categoryRow(), navActionRow()],
               footerText: ui.getFooter("survival"),
             });
@@ -505,27 +624,18 @@ module.exports = {
       }
 
       const { isCoupon } = purchase.decodeChoice(targetItem);
-      await processBuy(interaction, targetItem, isCoupon);
-
-      const openPayload = shopPayload(
-        `${e("shop_cart", "🛒")} ${shop.shopName}`,
-        say(shop.dialog.greet, vars),
-        `\n*Buka menu di bawah untuk melihat barang lainnya.*`,
-        false,
-        [modeRow("buy"), categoryRow(), navActionRow()],
-      );
-      return interaction.editReply(openPayload);
+      await executePurchase(interaction, targetItem, isCoupon);
+      return interaction.editReply(renderCatalogView());
     }
 
     const renderSellView = async () => {
-      const freshProfile = await cacheManager.getUserProfile(user.id);
-      const freshSurvival = await cacheManager.getUserSurvival(user.id);
-      holders.profile = freshProfile;
-      holders.survival = freshSurvival;
+      viewMode = "sell";
+      pendingConfirm = null;
+      await refreshHolders();
 
       const sellable = market.sellableFrom(
-        freshProfile?.inventory,
-        freshSurvival,
+        holders.profile?.inventory,
+        holders.survival,
       );
 
       if (sellable.length === 0) {
@@ -569,19 +679,7 @@ module.exports = {
       );
     };
 
-    const gastonNote = gastonOpen
-      ? `\n${e("coupon", "🎟️")} *Psst, Gaston sedang menggelar tikar di sini! Kios kuponnya ada di daftar paling bawah.*`
-      : `\n${e("npc_talk", "💬")} *${coupons.rumor(currentDay)}*`;
-
-    const openPayload = shopPayload(
-      `${e("shop_cart", "🛒")} ${shop.shopName}`,
-      say(shop.dialog.greet, vars),
-      `\n*Harga bergerak mengikuti cuaca, musim, dan seberapa sering kamu membeli barang yang sama bulan ini.*${gastonNote}`,
-      false,
-      [modeRow("buy"), categoryRow(), navActionRow()],
-    );
-
-    let activePayload = openPayload;
+    let activePayload = renderCatalogView();
     const response = await interaction.editReply(activePayload);
 
     const collector = response.createMessageComponentCollector({
@@ -589,30 +687,163 @@ module.exports = {
       time: COLLECTOR_MS,
     });
 
-    let activeIsCoupon = false;
+    let chatCollector = null;
+    const stopChatCollector = (reason = "stopped") => {
+      if (chatCollector && !chatCollector.ended) {
+        try {
+          chatCollector.stop(reason);
+        } catch (_) {
+          // Abaikan bila collector sudah berakhir
+        }
+      }
+      chatCollector = null;
+    };
+
+    if (
+      interaction.channel &&
+      typeof interaction.channel.createMessageCollector === "function"
+    ) {
+      chatCollector = interaction.channel.createMessageCollector({
+        filter: (msg) =>
+          msg.author &&
+          msg.author.id === user.id &&
+          !msg.author.bot &&
+          /^\d{1,3}$/.test(String(msg.content || "").trim()),
+        time: COLLECTOR_MS,
+      });
+
+      chatCollector.on("collect", async (msg) => {
+        if (viewMode !== "buy") return;
+        const { paged } = currentPoolState();
+        const picked = resolveTypedSelection(msg.content, paged.items);
+        msg.delete().catch(() => {});
+
+        if (!picked.ok) {
+          const warn = await interaction.channel
+            .send({
+              content: `<@${user.id}> Angka harus antara **1** sampai **${Math.max(1, paged.items.length)}** sesuai daftar di halaman ini.`,
+            })
+            .catch(() => null);
+          if (warn) {
+            setTimeout(() => warn.delete().catch(() => {}), 4000);
+          }
+          return;
+        }
+
+        await refreshHolders();
+        activePayload = renderConfirmView(picked.item);
+        await interaction.editReply(activePayload).catch(() => {});
+      });
+    }
 
     collector.on("collect", async (i) => {
+      if (i.customId === "shop_pick_modal") {
+        const { paged } = currentPoolState();
+        if (paged.items.length === 0) {
+          return i.deferUpdate().catch(() => {});
+        }
+        const modal = buildPickNumberModal({
+          customId: `shop_modal_${i.id}`,
+          maxNumber: paged.items.length,
+        });
+        await i.showModal(modal);
+        const submitted = await i
+          .awaitModalSubmit({
+            filter: (m) =>
+              m.customId === `shop_modal_${i.id}` && m.user.id === user.id,
+            time: 45000,
+          })
+          .catch(() => null);
+        if (!submitted) return;
+
+        await submitted.deferUpdate().catch(() => {});
+        const rawNumber = submitted.fields.getTextInputValue("item_number");
+        const { paged: freshPaged } = currentPoolState();
+        const picked = resolveTypedSelection(rawNumber, freshPaged.items);
+        if (!picked.ok) {
+          return submitted.followUp(
+            ephemeral(
+              buildErrorContainerV2({
+                title: "Nomor Tidak Valid",
+                description: `Masukkan angka antara **1** sampai **${Math.max(1, freshPaged.items.length)}** sesuai daftar barang di halaman aktif.`,
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
+        await refreshHolders();
+        activePayload = renderConfirmView(picked.item);
+        return submitted.editReply(activePayload).catch(() => {});
+      }
+
       await i.deferUpdate();
 
-      if (i.customId === "shop_mode_buy") {
-        const freshProfile = await cacheManager.getUserProfile(user.id);
-        const freshSurvival = await cacheManager.getUserSurvival(user.id);
-        holders.profile = freshProfile;
-        holders.survival = freshSurvival;
+      if (i.customId === "shop_close") {
+        stopChatCollector("closed");
+        collector.stop("closed");
+        const closedPayload = disableContainerV2(activePayload);
+        return i.editReply(closedPayload).catch(() => {});
+      }
 
-        const mainPayload = shopPayload(
-          `${e("shop_cart", "🛒")} ${shop.shopName}`,
-          say(shop.dialog.greet, vars),
-          `\n*Harga bergerak mengikuti cuaca, musim, dan seberapa sering kamu membeli barang yang sama bulan ini.*${gastonNote}`,
-          false,
-          [modeRow("buy"), categoryRow(), navActionRow()],
-        );
-        activePayload = mainPayload;
+      if (
+        i.customId === "shop_mode_buy" ||
+        i.customId === "shop_confirm_back"
+      ) {
+        await refreshHolders();
+        activePayload = renderCatalogView();
         return i.editReply(activePayload);
       }
 
       if (i.customId === "shop_mode_sell") {
         activePayload = await renderSellView();
+        return i.editReply(activePayload);
+      }
+
+      if (i.customId === "shop_page_prev") {
+        activePage = Math.max(0, activePage - 1);
+        activePayload = renderCatalogView();
+        return i.editReply(activePayload);
+      }
+
+      if (i.customId === "shop_page_next") {
+        activePage += 1;
+        activePayload = renderCatalogView();
+        return i.editReply(activePayload);
+      }
+
+      if (i.customId === "shop_category") {
+        const raw = i.values[0];
+        const nextIsCoupon = purchase.isCouponCategory(raw);
+
+        if (nextIsCoupon && !gastonOpen) {
+          return i.followUp(
+            ephemeral(
+              buildErrorContainerV2({
+                title: `${e("npc_talk", "💬")} Gaston sudah pergi`,
+                description: coupons.rumor(currentDay),
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
+
+        activeIsCoupon = nextIsCoupon;
+        activeCategoryKey = nextIsCoupon ? purchase.couponCategoryOf(raw) : raw;
+        activePage = 0;
+        activePayload = renderCatalogView();
+        return i.editReply(activePayload);
+      }
+
+      if (i.customId === "shop_confirm_buy") {
+        if (!pendingConfirm) {
+          activePayload = renderCatalogView();
+          return i.editReply(activePayload);
+        }
+        const chosen = pendingConfirm;
+        pendingConfirm = null;
+        await executePurchase(i, chosen.encodedValue, chosen.isCoupon);
+        await refreshHolders();
+        activePayload = renderCatalogView();
         return i.editReply(activePayload);
       }
 
@@ -657,7 +888,7 @@ module.exports = {
           return i.followUp(
             ephemeral(
               buildErrorContainerV2({
-                title: `${e("sad", "😢")} Belum bisa dijual`,
+                title: `${e("akward", "😅")} Belum bisa dijual`,
                 description:
                   result.reason === "inventory_unconfirmed"
                     ? "Status penjualan belum dapat dipastikan. Jangan ulangi transaksi; hubungi pengelola untuk pemeriksaan."
@@ -668,10 +899,7 @@ module.exports = {
           );
         }
 
-        const freshProfile = await cacheManager.getUserProfile(user.id);
-        const freshSurvival = await cacheManager.getUserSurvival(user.id);
-        holders.profile = freshProfile;
-        holders.survival = freshSurvival;
+        await refreshHolders();
 
         await i.followUp(
           ephemeral(
@@ -690,96 +918,11 @@ module.exports = {
         activePayload = await renderSellView();
         return i.editReply(activePayload);
       }
-
-      if (i.customId === "shop_category") {
-        const raw = i.values[0];
-        activeIsCoupon = purchase.isCouponCategory(raw);
-
-        if (activeIsCoupon && !gastonOpen) {
-          return i.followUp(
-            ephemeral(
-              buildErrorContainerV2({
-                title: `${e("npc_talk", "💬")} Gaston sudah pergi`,
-                description: coupons.rumor(currentDay),
-                footerText: ui.getFooter("survival"),
-              }),
-            ),
-          );
-        }
-
-        const ctx = contextOf(activeIsCoupon);
-        const category = activeIsCoupon ? purchase.couponCategoryOf(raw) : raw;
-        const label = activeIsCoupon
-          ? coupons.CATEGORIES[category]
-          : categories[category];
-
-        const pool = activeIsCoupon
-          ? coupons.stockByCategory(category)
-          : stock.stockForShop(shop.key, category);
-
-        if (pool.length === 0) {
-          const emptyPayload = shopPayload(
-            `${e("shop_cart", "🛒")} ${label}`,
-            "Aduh, yang itu sedang kosong. Stoknya belum datang dari pemasok.",
-            "",
-            activeIsCoupon,
-            [modeRow("buy"), categoryRow(), navActionRow()],
-          );
-          activePayload = emptyPayload;
-          return i.editReply(activePayload);
-        }
-
-        const buyRow = new ActionRowBuilder().addComponents(
-          new StringSelectMenuBuilder()
-            .setCustomId("shop_buy")
-            .setPlaceholder(`Beli dari ${label}...`)
-            .addOptions(
-              pool.slice(0, MAX_OPTIONS).map((it) => {
-                const finalPrice = activeIsCoupon
-                  ? Number(it.couponPrice)
-                  : priceOf(it);
-                const note = activeIsCoupon
-                  ? `${finalPrice} ${ctx.currency.short} • ${it.rarity || "Langka"}`
-                  : `${finalPrice.toLocaleString("id-ID")} ${ctx.currency.short} • inflasi ${(shopPurchases[it.id] || 0) * 10}%`;
-                return {
-                  label: it.name.substring(0, 100),
-                  description: note.substring(0, 100),
-                  value: purchase.encodeChoice(
-                    it.id,
-                    finalPrice,
-                    activeIsCoupon,
-                  ),
-                };
-              }),
-            ),
-        );
-
-        const dialogue = activeIsCoupon
-          ? coupons.say("browse", vars)
-          : say(shop.dialog.browse, vars);
-
-        const listPayload = shopPayload(
-          `${e(activeIsCoupon ? "coupon" : "shop_cart", "🛒")} ${label}`,
-          dialogue,
-          "",
-          activeIsCoupon,
-          [modeRow("buy"), categoryRow(), buyRow, navActionRow()],
-        );
-        activePayload = listPayload;
-        return i.editReply(activePayload);
-      }
-
-      if (i.customId === "shop_buy") {
-        await processBuy(i, i.values[0], activeIsCoupon);
-        const freshProfile = await cacheManager.getUserProfile(user.id);
-        const freshSurvival = await cacheManager.getUserSurvival(user.id);
-        holders.profile = freshProfile;
-        holders.survival = freshSurvival;
-      }
     });
 
-    collector.on("end", async (collected, reason) => {
-      if (reason === "navigated") return;
+    collector.on("end", async (_collected, reason) => {
+      stopChatCollector(reason || "ended");
+      if (reason === "navigated" || reason === "closed") return;
       if (activePayload) {
         await interaction
           .editReply(disableContainerV2(activePayload))

@@ -96,16 +96,28 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
         )) {
           const resolvedTag = String(ui.getEmoji(m[1]) || "");
           const resolvedId = resolvedTag.match(/(\d{17,20})>/)?.[1];
-          if (FACE_EXPRESSION_KEYS.has(m[1]) || (resolvedId && faceIds.has(resolvedId))) {
-            violations.push(`${path.relative(ROOT_DIR, filePath)}:${idx + 1} (${m[1]})`);
+          if (
+            FACE_EXPRESSION_KEYS.has(m[1]) ||
+            (resolvedId && faceIds.has(resolvedId))
+          ) {
+            violations.push(
+              `${path.relative(ROOT_DIR, filePath)}:${idx + 1} (${m[1]})`,
+            );
           }
         }
         const directProps = line.match(/ui\.emojis\.([a-zA-Z0-9_]+)/g) || [];
         for (const ref of directProps) {
           const key = ref.replace("ui.emojis.", "");
-          const resolvedId = String(ui.emojis[key] || "").match(/(\d{17,20})>/)?.[1];
-          if (FACE_EXPRESSION_KEYS.has(key) || (resolvedId && faceIds.has(resolvedId))) {
-            violations.push(`${path.relative(ROOT_DIR, filePath)}:${idx + 1} (${key})`);
+          const resolvedId = String(ui.emojis[key] || "").match(
+            /(\d{17,20})>/,
+          )?.[1];
+          if (
+            FACE_EXPRESSION_KEYS.has(key) ||
+            (resolvedId && faceIds.has(resolvedId))
+          ) {
+            violations.push(
+              `${path.relative(ROOT_DIR, filePath)}:${idx + 1} (${key})`,
+            );
           }
         }
       });
@@ -118,7 +130,9 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     );
 
     for (const aliasKey of ["setup_welcome", "beg"]) {
-      const resolvedId = String(emojisBase[aliasKey] || "").match(/(\d{17,20})>/)?.[1];
+      const resolvedId = String(emojisBase[aliasKey] || "").match(
+        /(\d{17,20})>/,
+      )?.[1];
       assert.equal(
         faceIds.has(resolvedId),
         false,
@@ -139,7 +153,11 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
       const m = String(tag).match(/(\d{17,20})>/);
       if (m) activeIds.add(m[1]);
     }
-    assert.equal(activeIds.size, 280, `Harus terdapat tepat 280 ID aktif, bukan ${activeIds.size}`);
+    assert.equal(
+      activeIds.size,
+      312,
+      `Harus terdapat tepat 312 ID aktif, bukan ${activeIds.size}`,
+    );
 
     const files = [
       ...collectJsFiles(path.join(ROOT_DIR, "src")),
@@ -154,7 +172,11 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
         }
       }
     }
-    assert.deepEqual(foreignTags, [], `Masih ada tag emoji usang:\n${foreignTags.join("\n")}`);
+    assert.deepEqual(
+      foreignTags,
+      [],
+      `Masih ada tag emoji usang:\n${foreignTags.join("\n")}`,
+    );
 
     const brandKeys = [
       "brand_youtube",
@@ -172,7 +194,11 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     ];
     for (const key of brandKeys) {
       const tag = ui.getEmoji(key);
-      assert.match(tag, /^<:[a-zA-Z0-9_]+:\d{17,20}>$/, `Brand emoji ${key} belum terkonfigurasi`);
+      assert.match(
+        tag,
+        /^<:[a-zA-Z0-9_]+:\d{17,20}>$/,
+        `Brand emoji ${key} belum terkonfigurasi`,
+      );
     }
   });
 });

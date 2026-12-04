@@ -517,4 +517,15 @@ module.exports = {
       "Tegas, menggelegar, hanya menghormati petualang berjiwa baja yang berani menantang kegelapan.",
     image: null,
   },
+  koperasi_draken: {
+    id: "koperasi_draken",
+    name: "Kak Ardi",
+    title: "Pengelola Koperasi Mahasiswa & Beasiswa Draken",
+    getLocation: () => "draken",
+    location: "draken",
+    type: "teman",
+    personality:
+      "Ramah, teliti, dan siap melayani penukaran Voucher Beasiswa untuk perlengkapan riset akademi.",
+    image: "koperasi_draken.jpeg",
+  },
 };

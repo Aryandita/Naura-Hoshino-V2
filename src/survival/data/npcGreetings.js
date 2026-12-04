@@ -72,6 +72,8 @@ const greetings = {
     "Patroli sedang berjalan. Laporkan jika melihat bahaya di laut.",
   gargoyle_malakor:
     "Siapa yang berani mendekati gerbang Draken? Tunjukkan tekadmu.",
+  koperasi_draken:
+    "Stok logistik koperasi di tepi jurang selalu siap untuk penjelajah Neo-Abyss. Cek daftar sebelum turun.",
 };
 
 function getGreeting(npcId, relationshipLevel = 0, hour = null) {
