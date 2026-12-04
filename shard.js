@@ -1,6 +1,4 @@
-try {
-  process.loadEnvFile();
-} catch (e) {}
+const env = require("./src/config/env");
 
 let ClusterManager;
 try {
@@ -11,7 +9,6 @@ const { ShardingManager } = require("discord.js");
 const { logger } = require("./src/managers/logger");
 const { displayClusterBootScreen } = require("./src/utils/bootScreen");
 const path = require("path");
-const env = require("./src/config/env");
 const { hasChildExited } = require("./src/utils/childLifecycle");
 
 // Kode keluar yang dipakai index.js saat konfigurasi wajib belum lengkap.

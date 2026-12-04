@@ -115,8 +115,6 @@ module.exports = (containerOrClient, opts = {}) => {
   // ==================================================================
   const webApp = express();
   webApp.locals.discordClient = client;
-  // Baca port dari env.DASHBOARD_PORT (didahulukan) → PORT (Pterodactyl) → fallback 3000
-  // Ini menghormati konfigurasi panel Pterodactyl tanpa override manual.
   const webPort = env.DASHBOARD_PORT;
 
   webApp.set("trust proxy", env.TRUST_PROXY);
@@ -337,7 +335,13 @@ module.exports = (containerOrClient, opts = {}) => {
   // --- Webhook Routes Mounting ---
   // Pasang rute webhook ke webApp utama sebelum sesi agar tidak memicu pembuatan cookie sesi untuk external webhooks
   const donationWebhooksApp = require("./routes/donationWebhooks")(client);
-  const webhookApp = require("./routes/webhooks")(client, opts);
+  const webhookPort = opts.port ?? env.WEBHOOK_PORT;
+  const webhookApp = require("./routes/webhooks")(client, {
+    ...opts,
+    listenWebhook:
+      opts.listenWebhook !== false &&
+      (webPort === 0 || webhookPort !== webPort),
+  });
   const webhookServer = webhookApp?.webhookServer || null;
   webApp.use(donationWebhooksApp);
   if (webhookApp) {

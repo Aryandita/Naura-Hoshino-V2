@@ -25,8 +25,8 @@ const cacheManager = require("../../../src/managers/cacheManager");
 const itemsConfig = require("../../../src/survival/data/items");
 const {
   safeParseInventory,
-  takeItemsAtomic,
 } = require("../../../src/survival/engines/inventoryHelper");
+const consumeItem = require("../../../src/survival/helpers/consumeItem");
 const ui = require("../../../src/config/ui");
 const { logger } = require("../../../src/managers/logger");
 const leveling = require("../../../src/survival/engines/survivalLeveling");
@@ -110,7 +110,6 @@ module.exports = {
     try {
       const user = interaction.user;
       const profile = await cacheManager.getUserProfile(user.id);
-      const survival = await cacheManager.getUserSurvival(user.id);
 
       const inventory = safeParseInventory(profile.inventory);
       const usable = {};
@@ -188,28 +187,39 @@ module.exports = {
         max: 1,
       });
 
-      collector.on("collect", async (i) => {
-        await i.deferUpdate();
-
+      async function onSelect(i) {
         const selectedId = i.values[0];
         const conf = itemsConfig.find((it) => it.id === selectedId);
-        if (!conf) return;
+        if (!conf || !keys.includes(selectedId)) return;
 
         // Baca ulang data survival & profil terbaru saat user memilih item agar
         // nilai vital tidak memakai snapshot basi sebelum klik.
-        const latestSurvival =
-          (await cacheManager.getUserSurvival(user.id)) || survival;
-        const latestProfile =
-          (await cacheManager.getUserProfile(user.id)) || profile;
+        const latestSurvival = await cacheManager.getUserSurvival(user.id);
+        const latestProfile = await cacheManager.getUserProfile(user.id);
+        if (!latestSurvival || !latestProfile)
+          throw new Error("Missing survival profile");
+        const unit = safeParseInventory(latestProfile.inventory).find(
+          (entry) => entry?.id === selectedId,
+        ) || { id: selectedId, name: conf.name };
+        const unavailable = () =>
+          i.editReply(
+            buildErrorContainerV2({
+              interaction,
+              errorMessage: "survival_item_unavailable",
+            }),
+          );
 
         // Jalur barang berkhasiat: tidak menyentuh statistik lapar/haus.
         if (conf.effect) {
-          const result = await applyItemEffect(conf.effect, {
-            survival: latestSurvival,
-            userId: user.id,
-          });
+          const result = await consumeItem(user.id, unit, () =>
+            applyItemEffect(conf.effect, {
+              survival: latestSurvival,
+              userId: user.id,
+            }),
+          );
 
           if (!result.ok) {
+            if (result.reason === "not_enough") return unavailable();
             const reject = buildErrorContainerV2({
               title: `${e("akward", "\uD83D\uDE05")} Belum bisa dipakai`,
               description:
@@ -222,8 +232,6 @@ module.exports = {
               components: reject.components,
             });
           }
-
-          await takeItemsAtomic(user.id, [{ id: selectedId, amount: 1 }]);
 
           const lines = [
             `Kamu memakai **${conf.name}**, dan khasiatnya menempel permanen!`,
@@ -442,19 +450,18 @@ module.exports = {
           Math.max(0, currentStamina + staminaGain),
         );
 
-        // Simpan hanya kolom yang berubah secara atomik lalu flush ke DB agar
-        // pembacaan langsung oleh perintah lain selalu melihat nilai vital terbaru.
-        const survivalPatch = {};
-        if (hungerGain !== 0) survivalPatch.hunger = newHunger;
-        if (thirstGain !== 0) survivalPatch.thirst = newThirst;
-        if (staminaGain !== 0) survivalPatch.stamina = newStamina;
-        if (hpGain !== 0) survivalPatch.hp = newHP;
-
-        if (Object.keys(survivalPatch).length > 0) {
-          await cacheManager.updateUserSurvival(user.id, survivalPatch);
-        }
-
-        await takeItemsAtomic(user.id, [{ id: selectedId, amount: 1 }]);
+        const deltas = {};
+        if (hungerGain !== 0) deltas.hunger = newHunger - currentHunger;
+        if (thirstGain !== 0) deltas.thirst = newThirst - currentThirst;
+        if (staminaGain !== 0) deltas.stamina = newStamina - currentStamina;
+        if (hpGain !== 0) deltas.hp = newHP - (Number(rawHp) || 0);
+        const result = await consumeItem(user.id, unit, async () => ({
+          ok:
+            !Object.keys(deltas).length ||
+            (await cacheManager.incrementUserSurvival(user.id, deltas)),
+        }));
+        if (result.reason === "not_enough") return unavailable();
+        if (!result.ok) throw new Error("Survival vitals update rejected");
         await leveling.addPlayerXP(user.id, 1);
         if (typeof cacheManager.flushUser === "function") {
           await cacheManager.flushUser(user.id).catch(() => {});
@@ -550,6 +557,28 @@ module.exports = {
         });
 
         await i.editReply({ ...success, embeds: [] });
+      }
+
+      collector.on("collect", async (i) => {
+        try {
+          await i.deferUpdate();
+          await cacheManager.withLock(
+            `survival:consume:${user.id}`,
+            30000,
+            () => onSelect(i),
+          );
+        } catch (err) {
+          logger.error(
+            `[SURVIVAL CONSUME] user=${user.id} item=${i.values?.[0]} interaction=${i.id}`,
+            err,
+          );
+          const failure = buildErrorContainerV2({
+            interaction,
+            errorMessage: "survival_sys_error",
+          });
+          if (i.deferred || i.replied)
+            await i.editReply(failure).catch(() => {});
+        }
       });
 
       collector.on("end", (collected) => {

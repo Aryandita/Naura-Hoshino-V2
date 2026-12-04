@@ -1,8 +1,12 @@
+const { SERVER_PORT: allocatedServerPort, PORT: allocatedPort } = process.env;
 const isolatedTests =
   process.env.NODE_ENV === "test" && process.env.NAURA_ISOLATED_TESTS === "1";
 if (!isolatedTests) {
   try {
     process.loadEnvFile();
+    // Shards inherit process.env. Keep dotenv port values separate from host allocations.
+    if (allocatedServerPort === undefined) delete process.env.SERVER_PORT;
+    if (allocatedPort === undefined) delete process.env.PORT;
   } catch {
     // .env is optional when the host supplies configuration.
   }
@@ -78,8 +82,9 @@ const parsePort = (rawVal, fallback) => {
 };
 
 const dashboardPort =
-  parsePort(process.env.DASHBOARD_PORT, null) ??
-  parsePort(process.env.SERVER_PORT, 3000);
+  parsePort(allocatedServerPort, null) ??
+  parsePort(allocatedPort, null) ??
+  parsePort(process.env.DASHBOARD_PORT, 3000);
 
 const env = {
   // RUNTIME & DEBUG

@@ -181,6 +181,7 @@
   "survival_not_started": "Petualanganmu belum dimulai nih. Gunakan `/survival start` untuk mulai bertualang ya!",
   "survival_not_implemented": "Fitur ini masih dalam tahap pengembangan. Ditunggu ya!",
   "survival_sys_error": "Ada kendala pada sistem petualangan. Silakan coba lagi ya!",
+  "survival_item_unavailable": "Barang ini sudah habis. Buka kembali tasmu untuk melihat stok terbaru.",
   "err_sys_1": "Error: ",
   "err_sys_2": "Harap masukkan nama minigame! Contoh: `n!minigame math pemula`",
   "err_sys_3": "Kamu bukan peserta duel ini!",

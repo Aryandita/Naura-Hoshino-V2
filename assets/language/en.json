@@ -181,6 +181,7 @@
   "survival_not_started": "You haven't started your adventure yet. Use `/survival start` to begin!",
   "survival_not_implemented": "This feature is still in development. Stay tuned!",
   "survival_sys_error": "An adventure system error occurred. Please try again shortly!",
+  "survival_item_unavailable": "This item is out of stock. Reopen your inventory to see what is available.",
   "err_sys_1": "Error: ",
   "err_sys_2": "Please enter a minigame name! Example: `n!minigame math beginner`",
   "err_sys_3": "You're not part of this duel!",

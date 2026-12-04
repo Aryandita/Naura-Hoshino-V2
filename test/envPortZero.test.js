@@ -13,6 +13,7 @@ require("../src/config/ui");
 require("../dashboard/routes/donationWebhooks");
 
 function loadEnvWithOverrides(t, overrides) {
+  overrides = { PORT: undefined, SERVER_PORT: undefined, ...overrides };
   const saved = {};
   for (const [k, v] of Object.entries(overrides)) {
     saved[k] = process.env[k];
@@ -106,14 +107,14 @@ function requestJson(port, path) {
   });
 }
 
-test("env preserves ephemeral port 0 and honors DASHBOARD_PORT / SERVER_PORT / WEBHOOK_PORT precedence", (t) => {
+test("dashboard uses the host allocation before local settings and keeps webhook port independent", (t) => {
   {
     const env = loadEnvWithOverrides(t, {
       DASHBOARD_PORT: "0",
       SERVER_PORT: "4000",
       WEBHOOK_PORT: "0",
     });
-    assert.equal(env.DASHBOARD_PORT, 0);
+    assert.equal(env.DASHBOARD_PORT, 4000);
     assert.equal(env.WEBHOOK_PORT, 0);
   }
 
@@ -179,7 +180,12 @@ test("Trivia prefers the platform PORT and respects the configured bind address"
   });
   assert.equal(env.TRIVIA_PORT, 10000);
   assert.equal(env.DASHBOARD_HOST, "127.0.0.1");
-  assert.equal(env.DASHBOARD_PORT, 3000);
+  assert.equal(env.DASHBOARD_PORT, 3772);
+});
+
+test("dashboard uses PORT on hosts without SERVER_PORT", (t) => {
+  const env = loadEnvWithOverrides(t, { PORT: "4567", DASHBOARD_PORT: "3000" });
+  assert.equal(env.DASHBOARD_PORT, 4567);
 });
 
 test("Trivia uses the allocation port when PORT and DASHBOARD_PORT are absent or invalid", (t) => {
