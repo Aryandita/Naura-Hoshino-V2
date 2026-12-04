@@ -1,4 +1,17 @@
 {
+  "dashboardMusicStage": {
+    "noServer": "Belum ada server musik terhubung.",
+    "noTrack": "Belum ada lagu aktif.",
+    "unavailable": "Status musik belum tersedia.",
+    "playing": "Sedang diputar",
+    "paused": "Dijeda",
+    "emptyQueue": "Antrean kosong.",
+    "server": "Server Discord",
+    "loading": "Memuat status musik…",
+    "karaokeIntro": "Lihat lagu yang sedang diputar di Discord dan mainkan efek sorak di browser.",
+    "jamIntro": "Ikuti lagu aktif dan antrean server Discord. Efek suara diputar di browser kamu.",
+    "lyricsLink": "Buka /music lyrics di Discord untuk melihat lirik."
+  },
   "dashboardWarRoom": {
     "invalidGuild": "ID server tidak valid.",
     "gridUnavailable": "Data kapling belum tersedia.",

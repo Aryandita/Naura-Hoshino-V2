@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Studio karaoke, sinkronisasi lirik realtime dan vokal."
+      content="Panggung karaoke dengan status lagu Discord dan efek sorak lokal."
     />
     <meta property="og:title" content="Naura OS" />
     <meta
       property="og:description"
-      content="Studio karaoke, sinkronisasi lirik realtime dan vokal."
+      content="Panggung karaoke dengan status lagu Discord dan efek sorak lokal."
     />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="manifest" href="/manifest.json" />
-    <title>Karaoke Stage & Live Lyrics | Naura OS</title>
+    <title>Panggung Karaoke | Naura OS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -48,52 +48,6 @@
         padding: 28px;
         position: relative;
         overflow: hidden;
-      }
-
-      .lyrics-viewport {
-        height: 260px;
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--r-xl);
-        padding: 24px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        margin-bottom: 24px;
-        position: relative;
-      }
-
-      .lyric-line-prev {
-        font-size: 15px;
-        color: var(--text-muted);
-        margin-bottom: 8px;
-      }
-      .lyric-line-active {
-        font-family: var(--font-heading);
-        font-size: 24px;
-        font-weight: 700;
-        color: var(--primary);
-        text-shadow: 0 0 16px var(--primary-glow);
-        margin-bottom: 8px;
-        line-height: 1.4;
-      }
-      .lyric-line-next {
-        font-size: 15px;
-        color: var(--text-muted);
-      }
-
-      /* Pitch Curve Bar */
-      .pitch-monitor {
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--r-lg);
-        padding: 14px 18px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 24px;
       }
 
       /* Audience soundboard buttons */
@@ -296,16 +250,11 @@
               <i class="fa-solid fa-bars"></i>
             </button>
             <div>
-              <div class="page-title">Karaoke Stage & Live Lyrics</div>
+              <div class="page-title">Panggung Karaoke</div>
               <div class="breadcrumb">
                 <span>Media & Audio</span><span class="breadcrumb-sep">/</span
-                ><span>Synchronized Vocal Stage</span>
+                ><span>Karaoke</span>
               </div>
-            </div>
-          </div>
-          <div class="header-right">
-            <div class="badge badge-primary">
-              <i class="fa-solid fa-microphone-lines"></i> MIC ON
             </div>
           </div>
         </header>
@@ -326,13 +275,25 @@
                     style="color: var(--primary)"
                   ></i>
                 </span>
-                Panggung Karaoke & Visualizer Lirik
+                Panggung Karaoke
               </h1>
-              <p class="page-sub">
-                Bernyanyi bersama dengan teks lirik berjalan tersinkronisasi,
-                evaluasi kecocokan nada pitch, dan sorakan penonton.
+              <p class="page-sub" data-music-stage-copy="karaokeIntro">
+                Lihat lagu yang sedang diputar di Discord dan mainkan efek sorak
+                di browser.
               </p>
             </div>
+          </div>
+
+          <div class="form-group" style="max-width: 20rem">
+            <label
+              class="form-label"
+              for="musicStageGuild"
+              data-music-stage-copy="server"
+              >Server Discord</label
+            >
+            <select id="musicStageGuild" class="form-select" disabled>
+              <option value="">...</option>
+            </select>
           </div>
 
           <div class="karaoke-layout animate-in delay-1">
@@ -349,8 +310,12 @@
                 "
               >
                 <div>
-                  <span class="badge badge-success" style="font-size: 10px"
-                    >SEDANG BERLANGSUNG</span
+                  <span
+                    id="musicStageStatus"
+                    class="badge badge-primary"
+                    role="status"
+                    data-unavailable="Status musik belum tersedia."
+                    >Memuat status musik…</span
                   >
                   <div
                     style="
@@ -361,9 +326,8 @@
                       margin-top: 4px;
                     "
                     id="currentSongTitle"
-                  >
-                    Sparkle (スパークル) - RADWIMPS
-                  </div>
+                    data-music-stage-title
+                  ></div>
                 </div>
                 <div
                   style="
@@ -373,60 +337,7 @@
                     font-weight: 700;
                   "
                   id="timerDisplay"
-                >
-                  01:42 / 04:18
-                </div>
-              </div>
-
-              <!-- Scrolling Lyrics Box -->
-              <div class="lyrics-viewport">
-                <div class="lyric-line-prev" id="lyricPrev">
-                  Mada kono sekai wa boku wo kainarashitetai mitai da
-                </div>
-                <div class="lyric-line-active" id="lyricActive">
-                  Nozomi toori darou? Utsukushiku mogaku yo
-                </div>
-                <div class="lyric-line-next" id="lyricNext">
-                  Tagai no sunadokei nagamenagara kisu wo shiyou yo
-                </div>
-              </div>
-
-              <!-- Pitch Monitor -->
-              <div class="pitch-monitor">
-                <div style="display: flex; align-items: center; gap: 10px">
-                  <span style="font-size: 20px">🎤</span>
-                  <div>
-                    <div
-                      style="
-                        font-size: 12px;
-                        font-weight: 700;
-                        color: var(--text-primary);
-                      "
-                    >
-                      Akurasi Nada (Pitch Match)
-                    </div>
-                    <div
-                      style="font-size: 11px; color: var(--accent-green)"
-                      id="pitchAccuracyText"
-                    >
-                      Sempurna! Combo x14
-                    </div>
-                  </div>
-                </div>
-                <div
-                  style="
-                    font-family: var(--font-heading);
-                    font-size: 22px;
-                    font-weight: 700;
-                    color: var(--accent-amber);
-                  "
-                  id="scoreDisplay"
-                >
-                  96
-                  <small style="font-size: 12px; color: var(--text-muted)"
-                    >/ 100</small
-                  >
-                </div>
+                ></div>
               </div>
 
               <!-- Audience Cheer Action -->
@@ -459,87 +370,11 @@
               </div>
             </div>
 
-            <!-- Right: Song Selection List -->
             <div class="card card-p animate-in delay-2">
-              <div
-                style="
-                  font-family: var(--font-heading);
-                  font-size: 16px;
-                  font-weight: 700;
-                  color: var(--text-primary);
-                  margin-bottom: 14px;
-                "
-              >
-                Pilihan Lagu Karaoke
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 8px">
-                <div
-                  style="
-                    background: var(--primary-dim);
-                    border: 1px solid var(--border-primary);
-                    padding: 12px;
-                    border-radius: 10px;
-                    cursor: pointer;
-                  "
-                >
-                  <div
-                    style="
-                      font-size: 13px;
-                      font-weight: 600;
-                      color: var(--text-primary);
-                    "
-                  >
-                    Sparkle - RADWIMPS
-                  </div>
-                  <div style="font-size: 11px; color: var(--primary)">
-                    Kimi no Na wa OST · Sedang Diputar
-                  </div>
-                </div>
-                <div
-                  style="
-                    background: var(--bg-elevated);
-                    border: 1px solid var(--border-subtle);
-                    padding: 12px;
-                    border-radius: 10px;
-                    cursor: pointer;
-                  "
-                >
-                  <div
-                    style="
-                      font-size: 13px;
-                      font-weight: 600;
-                      color: var(--text-primary);
-                    "
-                  >
-                    Idol (アイドル) - YOASOBI
-                  </div>
-                  <div style="font-size: 11px; color: var(--text-muted)">
-                    Oshi no Ko OST · BPM: 166
-                  </div>
-                </div>
-                <div
-                  style="
-                    background: var(--bg-elevated);
-                    border: 1px solid var(--border-subtle);
-                    padding: 12px;
-                    border-radius: 10px;
-                    cursor: pointer;
-                  "
-                >
-                  <div
-                    style="
-                      font-size: 13px;
-                      font-weight: 600;
-                      color: var(--text-primary);
-                    "
-                  >
-                    Lemon - Kenshi Yonezu
-                  </div>
-                  <div style="font-size: 11px; color: var(--text-muted)">
-                    Unnatural OST · BPM: 87
-                  </div>
-                </div>
-              </div>
+              <h2>Lirik</h2>
+              <p data-music-stage-copy="lyricsLink">
+                Buka /music lyrics di Discord untuk melihat lirik.
+              </p>
             </div>
           </div>
         </main>
@@ -612,51 +447,8 @@
           setTimeout(() => playSynthTone(f, 0.1), i * 100),
         );
       });
-
-      // Synchronized Lyrics simulation
-      const LYRICS = [
-        {
-          prev: "Mada kono sekai wa boku wo kainarashitetai mitai da",
-          active: "Nozomi toori darou? Utsukushiku mogaku yo",
-          next: "Tagai no sunadokei nagamenagara kisu wo shiyou yo",
-        },
-        {
-          prev: "Nozomi toori darou? Utsukushiku mogaku yo",
-          active: "Tagai no sunadokei nagamenagara kisu wo shiyou yo",
-          next: "Sayonara kara ichiban tooi basho de machiawaseyou",
-        },
-        {
-          prev: "Tagai no sunadokei nagamenagara kisu wo shiyou yo",
-          active: "Sayonara kara ichiban tooi basho de machiawaseyou",
-          next: "Tsui ni toki wa kita kinou made wa joshou no joshou de",
-        },
-      ];
-      let lIdx = 0;
-      setInterval(() => {
-        lIdx = (lIdx + 1) % LYRICS.length;
-        const l = LYRICS[lIdx];
-        document.getElementById("lyricPrev").textContent = l.prev;
-        document.getElementById("lyricActive").textContent = l.active;
-        document.getElementById("lyricNext").textContent = l.next;
-      }, 5000);
-
-      // Live Music Sync from /api/music/state
-      async function syncKaraokeState() {
-        try {
-          const res = await fetch("/api/music/state");
-          if (!res.ok) return;
-          const json = await res.json();
-          if (json.success && json.currentTrack) {
-            const titleEl = document.getElementById("currentSongTitle");
-            if (titleEl) {
-              titleEl.textContent = `${json.currentTrack.title} - ${json.currentTrack.author}`;
-            }
-          }
-        } catch (_) {}
-      }
-      syncKaraokeState();
-      setInterval(syncKaraokeState, 6000);
     </script>
+    <script type="module" src="/src/js/pages/music-stage.js"></script>
     <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

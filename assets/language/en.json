@@ -1,4 +1,17 @@
 {
+  "dashboardMusicStage": {
+    "noServer": "No music server connected.",
+    "noTrack": "No active track.",
+    "unavailable": "Music status is unavailable.",
+    "playing": "Playing",
+    "paused": "Paused",
+    "emptyQueue": "The queue is empty.",
+    "server": "Discord server",
+    "loading": "Loading music status…",
+    "karaokeIntro": "See what's playing in Discord and play cheer effects in your browser.",
+    "jamIntro": "Follow the Discord server's active track and queue. Sound effects play in your browser.",
+    "lyricsLink": "Open /music lyrics in Discord to view lyrics."
+  },
   "dashboardWarRoom": {
     "invalidGuild": "Invalid server ID.",
     "gridUnavailable": "Plot data is unavailable.",
