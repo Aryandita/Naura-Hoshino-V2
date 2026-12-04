@@ -1,7 +1,6 @@
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
+const resolveSubcommand = require("../../survival/helpers/resolveSubcommand");
 const { MessageFlags } = require("discord.js");
 const { buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
 const { logger } = require("../../managers/logger");
@@ -14,17 +13,6 @@ const {
   adaptSurvivalInteraction,
   stopMessageCollector,
 } = require("../../survival/helpers/survivalContext");
-
-const SUBCOMMANDS_DIR = path.join(
-  __dirname,
-  "../../../plugin/survival/subcommands",
-);
-const SUBCOMMAND_FILES = new Set(
-  fs
-    .readdirSync(SUBCOMMANDS_DIR)
-    .filter((f) => f.endsWith(".js"))
-    .map((f) => f.replace(".js", "").toLowerCase()),
-);
 
 const ALIAS_MAP = {
   gather: "collect",
@@ -42,16 +30,6 @@ const ALIAS_MAP = {
   custom_dungeon: "customdungeon",
 };
 
-function resolveSubcommand(action) {
-  const resolved = (ALIAS_MAP[action] || action).toLowerCase();
-  for (const name of SUBCOMMAND_FILES) {
-    if (name === resolved) {
-      return require(path.join(SUBCOMMANDS_DIR, name));
-    }
-  }
-  return null;
-}
-
 /**
  * Handler bersama untuk tombol aksi petualangan dan profil Naura Wilds.
  */
@@ -59,7 +37,9 @@ async function handleSurvivalAction(interaction, prefix) {
   const rawId = interaction.customId;
   const [actionPart, ownerId] = rawId.split(":");
   const actionRaw = actionPart.replace(prefix, "").trim().toLowerCase();
-  const action = ALIAS_MAP[actionRaw] || actionRaw;
+  const action = Object.hasOwn(ALIAS_MAP, actionRaw)
+    ? ALIAS_MAP[actionRaw]
+    : actionRaw;
 
   // 1. Guard kepemilikan sesi (Anti-Hijack) dengan nada khas Naura
   if (ownerId && ownerId !== interaction.user.id) {
