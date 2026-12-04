@@ -142,3 +142,12 @@ test("guest profile and Adisha do not display fabricated account data", async ({
   await expect(page.locator("#valCoinsSc")).toHaveText("- SC");
   await expect(page.locator("#labelHp")).toHaveText("-");
 });
+
+test("guest music player has no simulated Discord server", async ({ page }) => {
+  await page.goto("/player");
+  const picker = page.getByTitle("Pilih Server Discord");
+  await expect(picker.locator("option")).toHaveText(
+    "Tidak ada server tersedia",
+  );
+  await expect(picker).toHaveValue("");
+});

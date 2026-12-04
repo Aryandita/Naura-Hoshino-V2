@@ -734,11 +734,11 @@
             class="guild-select"
             title="Pilih Server Discord"
           >
-            <option value="sandbox">Sandbox / Demo Player</option>
+            <option value="">Pilih server Discord</option>
           </select>
           <div id="connPill" class="connection-pill">
             <span class="conn-dot"></span>
-            <span id="connLabel">Terhubung</span>
+            <span id="connLabel">Menghubungkan</span>
           </div>
         </div>
       </header>
@@ -937,7 +937,7 @@
     <!-- Client Script -->
     <script>
       let socket = null;
-      let activeGuildId = "sandbox";
+      let activeGuildId = null;
       let isPlaying = false;
       let currentTrackDuration = 0;
       let currentTrackPosition = 0;
@@ -1061,7 +1061,7 @@
             <span class="queue-idx">${i + 1}</span>
             <div class="queue-info">
               <div class="queue-name">${escapeHtml(track.title || "Untitled")}</div>
-              <div class="queue-dur">${track.requester ? track.requester + " • " : ""}${formatTime(track.duration)}</div>
+              <div class="queue-dur">${track.requester ? escapeHtml(track.requester) + " • " : ""}${formatTime(track.duration)}</div>
             </div>
           </div>
         `,
@@ -1076,6 +1076,7 @@
       }
 
       function sendMusicControl(action, value) {
+        if (!activeGuildId) return;
         const payload = { guildId: activeGuildId, action, value };
         if (socket && socket.connected) {
           socket.emit("music_control", payload);
@@ -1163,39 +1164,50 @@
         });
 
         socket.on("music_state", (data) => {
-          updateUI(data);
+          if (String(data?.guildId || "") === activeGuildId) updateUI(data);
         });
       }
 
       // Load Guilds for selector
       async function loadGuilds() {
+        const select = document.getElementById("guildSelect");
         try {
           const res = await fetch("/api/guilds/manageable");
-          if (!res.ok) return;
+          if (!res.ok) throw new Error("Guild list unavailable");
           const data = await res.json();
-          const guilds = data.guilds || data;
-          if (Array.isArray(guilds) && guilds.length > 0) {
-            const select = document.getElementById("guildSelect");
-            select.innerHTML = guilds
-              .map(
-                (g) => `<option value="${g.id}">${escapeHtml(g.name)}</option>`,
-              )
-              .join("");
-            activeGuildId = guilds[0].id;
-            if (socket && socket.connected) {
-              socket.emit("join_guild_music", activeGuildId);
-            }
+          const guilds = (data.guilds || []).filter(
+            (guild) => guild.botPresent,
+          );
+          if (!guilds.length) {
+            select.replaceChildren(new Option("Tidak ada server tersedia", ""));
+            return;
           }
-        } catch (_) {}
+          select.replaceChildren(
+            ...guilds.map((guild) => new Option(guild.name, guild.id)),
+          );
+          select.value = guilds.some((guild) => guild.id === data.activeGuildId)
+            ? data.activeGuildId
+            : guilds[0].id;
+          selectGuild(select.value);
+        } catch (_) {
+          select.replaceChildren(
+            new Option("Daftar server belum bisa dimuat", ""),
+          );
+        }
+      }
+
+      function selectGuild(guildId) {
+        activeGuildId = guildId || null;
+        updateUI({ queue: [] });
+        if (activeGuildId && socket?.connected) {
+          socket.emit("join_guild_music", activeGuildId);
+        }
       }
 
       document
         .getElementById("guildSelect")
         ?.addEventListener("change", function () {
-          activeGuildId = this.value;
-          if (socket && socket.connected) {
-            socket.emit("join_guild_music", activeGuildId);
-          }
+          selectGuild(this.value);
         });
 
       // Local ticker for progress bar when playing
