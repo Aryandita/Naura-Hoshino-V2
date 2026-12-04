@@ -231,30 +231,6 @@ class GuildFederationEngine {
       }
     }
 
-    // Default mock data jika belum ada federasi yang terdaftar
-    if (list.length === 0) {
-      list.push(
-        {
-          id: "fed_celestial",
-          name: "Celestial Dominion",
-          tag: "DOM",
-          level: 5,
-          prestige: 1850,
-          bossVictories: 14,
-          memberClans: [{}, {}, {}],
-        },
-        {
-          id: "fed_astral",
-          name: "Astral Vanguard",
-          tag: "ASTRA",
-          level: 4,
-          prestige: 1420,
-          bossVictories: 9,
-          memberClans: [{}, {}],
-        },
-      );
-    }
-
     // Urutkan berdasarkan prestise dan kemenangan boss
     list.sort(
       (a, b) =>

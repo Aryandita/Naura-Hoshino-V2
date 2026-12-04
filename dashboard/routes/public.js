@@ -14,6 +14,7 @@ const { formatUptime, formatMemory } = require("../utils/format");
 const { isOwner } = require("../middleware/auth");
 
 const LEADERBOARD_CACHE_TTL = 60; // detik
+const ECONOMY_STATS_CACHE_KEY = "economy_stats_global:v2";
 
 function safeRedis() {
   try {
@@ -80,28 +81,24 @@ module.exports = (client) => {
     try {
       const redis = safeRedis();
       if (redis) {
-        const cached = await redis.getCache("economy_stats_global");
+        const cached = await redis.getCache(ECONOMY_STATS_CACHE_KEY);
         if (cached) return res.json(cached);
       }
 
       const UserSurvival = require("../../src/models/UserSurvival");
       const [totalCoins, totalVouchers, totalUsers] = await Promise.all([
-        UserSurvival.sum("sukamajuCoins")
-          .catch(() => UserSurvival.sum("starFragments"))
-          .catch(() => 0),
-        UserSurvival.sum("scholarshipVouchers")
-          .catch(() => UserSurvival.sum("coupons"))
-          .catch(() => 0),
-        UserSurvival.count().catch(() => 0),
+        UserSurvival.sum("sukamajuCoins"),
+        UserSurvival.sum("scholarshipVouchers"),
+        UserSurvival.count(),
       ]);
 
       const stats = {
-        total_star_fragments: totalCoins || 0,
-        total_coupons: totalVouchers || 0,
-        total_users: totalUsers || 0,
+        total_star_fragments: totalCoins ?? 0,
+        total_coupons: totalVouchers ?? 0,
+        total_users: totalUsers,
       };
 
-      if (redis) await redis.setCache("economy_stats_global", stats, 300);
+      if (redis) await redis.setCache(ECONOMY_STATS_CACHE_KEY, stats, 300);
       return res.json(stats);
     } catch (error) {
       logger.error("[API ECONOMY STATS] Error:", error);

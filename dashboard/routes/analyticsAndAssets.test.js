@@ -89,12 +89,22 @@ test("Analytics dan Public routes memquery kolom mata uang nyata tanpa error kol
   assert.equal(resDist.body.topHolders[0].totalWealth, 6500);
 
   const publicRouter = createPublicRouter({});
+  const economyHandler = findRoute(publicRouter, "get", "/api/economy_stats");
   const lbHandler = findRoute(publicRouter, "get", "/api/leaderboard");
   const treasuryHandler = findRoute(
     publicRouter,
     "get",
     "/api/treasury/summary",
   );
+
+  const resEconomy = createMockRes();
+  await economyHandler({}, resEconomy);
+  assert.equal(resEconomy.statusCode, 200);
+  assert.deepEqual(resEconomy.body, {
+    total_star_fragments: 2000,
+    total_coupons: 10,
+    total_users: 2,
+  });
 
   const resLb = createMockRes();
   await lbHandler({ query: { type: "nsf", limit: "5" } }, resLb);
@@ -111,6 +121,22 @@ test("Analytics dan Public routes memquery kolom mata uang nyata tanpa error kol
   assert.equal(resTreasury.body.pools_nc.total_bank, 3000);
   assert.equal(resTreasury.body.pools_nsf.total_star_fragments, 2000);
   assert.equal(resTreasury.body.pools_nsf.treasury_total, 175);
+});
+
+test("statistik ekonomi melaporkan kueri yang gagal tanpa mengganti total dengan nol", async (t) => {
+  t.mock.method(UserSurvival, "count", async () => {
+    throw new Error("database unavailable");
+  });
+
+  const handler = findRoute(
+    createPublicRouter({}),
+    "get",
+    "/api/economy_stats",
+  );
+  const response = createMockRes();
+  await handler({}, response);
+  assert.equal(response.statusCode, 500);
+  assert.equal(response.body.total_users, undefined);
 });
 
 test("Semua referensi aset statis di socialFeed dan activity API ada di disk", () => {

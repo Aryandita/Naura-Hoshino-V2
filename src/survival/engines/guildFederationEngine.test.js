@@ -4,6 +4,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const guildFederationEngine = require("./guildFederationEngine");
 
+test("GuildFederationEngine - Hall of Fame kosong jika belum ada federasi", async () => {
+  assert.deepEqual(await guildFederationEngine.getHallOfFame(), []);
+});
+
 test("GuildFederationEngine - harus dapat membuat aliansi federasi klan baru", async () => {
   const res = await guildFederationEngine.createFederation({
     name: "Starfall Alliance",
