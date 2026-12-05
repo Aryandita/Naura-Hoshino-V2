@@ -342,6 +342,12 @@ const connectToDatabase = async () => {
     //
     // Di development, migrasi tetap dijalankan otomatis oleh proses utama
     // supaya alur kerja sehari-hari tidak bertambah panjang.
+    //
+    // Boot harus fail closed: kegagalan memeriksa atau menjalankan migrasi
+    // tidak boleh menghasilkan proses yang tampak sehat. Pemanggil
+    // connectToDatabase mengabaikan hasil false dan menelan error yang
+    // dilempar di luar mode staging, jadi satu-satunya jalur fatal yang
+    // benar-benar menghentikan boot dari sini adalah process.exit(1).
     // ==========================================
     const {
       runMigrations,
@@ -349,32 +355,48 @@ const connectToDatabase = async () => {
       syncFallbackToMySQL,
     } = require("./dbMigrator");
 
-    if (env.NODE_ENV === "production") {
-      try {
-        const pending = await getPendingMigrations(sequelize);
-        if (pending.length > 0) {
-          logger.warn(
-            `[DB] ${pending.length} migrasi belum dijalankan (${pending.join(", ")}). ` +
-              "Jalankan `npm run db:migrate` sebelum menyalakan bot.",
+    const isSqlDialect = sequelize.options.dialect === "sqlite";
+    const skipMigrations =
+      env.NODE_ENV === "test" ||
+      Boolean(env.ISOLATED_TESTS) ||
+      isSqlDialect ||
+      ["1", "true", "yes"].includes(
+        String(env.SKIP_DB_MIGRATE || "").toLowerCase(),
+      );
+
+    if (!skipMigrations) {
+      if (env.NODE_ENV === "production") {
+        try {
+          const pending = await getPendingMigrations(sequelize);
+          if (pending.length > 0) {
+            logger.error(
+              `[DB] ${pending.length} migrasi wajib belum dijalankan (${pending.join(", ")}). ` +
+                "Jalankan `npm run db:migrate` sebelum menyalakan bot.",
+            );
+            process.exit(1);
+          }
+        } catch (pendingError) {
+          logger.error(
+            "[DB] Gagal memeriksa status migrasi production. Boot dihentikan:",
+            pendingError.message,
           );
+          process.exit(1);
         }
-      } catch (pendingError) {
-        logger.warn(
-          "[DB] Gagal memeriksa status migrasi:",
-          pendingError.message,
+      } else if (isPrimaryProcess) {
+        try {
+          await runMigrations(sequelize);
+        } catch (migrationError) {
+          logger.error(
+            "[DB] Migrasi development gagal. Boot dihentikan:",
+            migrationError.message,
+          );
+          process.exit(1);
+        }
+      } else {
+        logger.info(
+          `[DB] Shard #${env.SHARD_ID} melewati migrasi (ditangani proses utama).`,
         );
       }
-    } else if (isPrimaryProcess) {
-      try {
-        await runMigrations(sequelize);
-      } catch (migrationError) {
-        // Di development, migrasi gagal cukup dilaporkan dengan jelas.
-        logger.error("[DB] Migrasi development gagal:", migrationError.message);
-      }
-    } else {
-      logger.info(
-        `[DB] Shard #${env.SHARD_ID} melewati migrasi (ditangani proses utama).`,
-      );
     }
 
     if (!hasDatabaseConfig) {
