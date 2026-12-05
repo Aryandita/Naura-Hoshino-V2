@@ -39,15 +39,15 @@ function daysLeft(profile) {
 // Menyimpan perubahan lewat instance model bila tersedia, dan jatuh ke
 // cacheManager bila cache mengembalikan objek biasa.
 async function persist(userId, profile, changes) {
+  const fields =
+    changes && typeof changes === "object" ? Object.keys(changes) : [];
+  if (fields.length === 0) return false;
+
   if (profile) Object.assign(profile, changes);
 
   if (profile && typeof profile.save === "function") {
     try {
-      const fields =
-        changes && typeof changes === "object"
-          ? Object.keys(changes)
-          : undefined;
-      await profile.save(fields ? { fields } : undefined);
+      await profile.save({ fields });
       return true;
     } catch (error) {
       logger.error(
@@ -58,7 +58,13 @@ async function persist(userId, profile, changes) {
   }
 
   try {
-    await cacheManager.updateUserProfile(userId, changes);
+    const saved = await cacheManager.updateUserProfile(userId, changes);
+    if (saved !== true) {
+      logger.error(
+        "[Premium Store] Gagal menyimpan lewat cache: hasil tidak valid",
+      );
+      return false;
+    }
     return true;
   } catch (error) {
     logger.error("[Premium Store] Gagal menyimpan lewat cache:", error.message);
@@ -77,14 +83,47 @@ async function expireIfNeeded(userId, profile) {
 }
 
 // Menambah durasi. Bila premium masih aktif, sisa waktunya ditumpuk.
+// Baca ulang profil segar di dalam lock per user agar perpanjangan tidak
+// menimpa perubahan dari proses lain, lalu simpan hanya kolom premium.
+// Melempar error bila penyimpanan gagal agar pemanggil bisa membatalkan
+// klaim yang belum terkonfirmasi; mengembalikan tanggal kedaluwarsa baru
+// hanya setelah penyimpanan pasti berhasil.
 async function grantPremium(userId, profile, days) {
-  const current = isActive(profile) ? expiryOf(profile) : null;
-  const newExpiry = current
-    ? new Date(current.getTime() + days * DAY_MS)
-    : new Date(Date.now() + days * DAY_MS);
+  if (!Number.isInteger(days) || days <= 0) {
+    throw new Error("Durasi premium tidak valid: " + days);
+  }
 
-  await persist(userId, profile, { isPremium: true, premiumUntil: newExpiry });
-  return newExpiry;
+  return cacheManager.withLock(
+    `lock:premium:grant:${userId}`,
+    10_000,
+    async () => {
+      if (typeof cacheManager.flushUser === "function") {
+        await cacheManager.flushUser(userId);
+      }
+      const fresh = await cacheManager.getUserProfile(userId);
+      const lockedProfile = fresh || profile;
+
+      const current = isActive(lockedProfile) ? expiryOf(lockedProfile) : null;
+      const newExpiry = current
+        ? new Date(current.getTime() + days * DAY_MS)
+        : new Date(Date.now() + days * DAY_MS);
+
+      const saved = await persist(userId, lockedProfile, {
+        isPremium: true,
+        premiumUntil: newExpiry,
+      });
+      if (saved !== true) {
+        throw new Error("Gagal menyimpan status premium untuk user " + userId);
+      }
+      if (profile && lockedProfile !== profile) {
+        Object.assign(profile, {
+          isPremium: true,
+          premiumUntil: newExpiry,
+        });
+      }
+      return newExpiry;
+    },
+  );
 }
 
 async function revokePremium(userId, profile) {
