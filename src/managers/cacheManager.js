@@ -87,6 +87,49 @@ function resolveCanonicalColumn(field) {
   return CURRENCY_COLUMN_ALIASES[field] || field;
 }
 
+// Field saldo yang dilarang ditulis absolut lewat updateUser*(). Penulisan
+// absolut dari snapshot cache menimpa perubahan atomik dari shard lain, jadi
+// saldo hanya boleh bergerak lewat increment*() atau debit*(). Alias lama
+// ikut terjangkau karena pemeriksaan memakai kolom kanonikal hasil
+// resolveCanonicalColumn().
+const PROFILE_ABSOLUTE_SALDO_FIELDS = new Set([
+  "pratamaDollars",
+  "economy_bank",
+  "medaliPermainan",
+]);
+const SURVIVAL_ABSOLUTE_SALDO_FIELDS = new Set([
+  "sukamajuCoins",
+  "scholarshipVouchers",
+  "adishaDiamonds",
+  "lotteryTickets",
+]);
+
+// Opsi eksplisit allowAbsoluteSaldo hanya untuk jalur reset/admin-set yang
+// disengaja (misalnya dashboard owner). Bentuk patch objek:
+// updateUserProfile(userId, patch, { allowAbsoluteSaldo: true }).
+// Bentuk string tetap memakai parameter keempat:
+// updateUserProfile(userId, "field", value, { allowAbsoluteSaldo: true }).
+function resolveAbsoluteSaldoOption(fieldOrData, maybeValue, optionsArg) {
+  if (
+    optionsArg &&
+    typeof optionsArg === "object" &&
+    optionsArg.allowAbsoluteSaldo === true
+  ) {
+    return true;
+  }
+  if (
+    typeof fieldOrData !== "string" &&
+    maybeValue &&
+    typeof maybeValue === "object" &&
+    !Array.isArray(maybeValue) &&
+    Object.prototype.hasOwnProperty.call(maybeValue, "allowAbsoluteSaldo") &&
+    maybeValue.allowAbsoluteSaldo === true
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function quoteColumn(field) {
   try {
     return sequelize.getQueryInterface().quoteIdentifier(field);
@@ -110,8 +153,14 @@ function cloneJson(value) {
   }
   try {
     return JSON.parse(JSON.stringify(value));
-  } catch {
-    return value;
+  } catch (fallbackError) {
+    // Jangan pernah mengembalikan referensi asli: mutator akan mengubah
+    // objek milik instance model dan pembatalan tidak lagi bersih. Error
+    // dilempar supaya _mutateJson menangkapnya sebagai kegagalan aman.
+    throw new Error(
+      "[cacheManager:cloneJson] Gagal menyalin nilai JSON: " +
+        (fallbackError?.message || fallbackError),
+    );
   }
 }
 
@@ -837,7 +886,13 @@ class CacheManager {
         `[CacheManager] Gagal mengubah ${label}.${field} untuk ${userId}:`,
         error.message,
       );
-      return { ok: false, reason: "error" };
+      const corrupt =
+        error &&
+        (error.corruptJson === true ||
+          error.reason === "corrupt_json" ||
+          (typeof error.message === "string" &&
+            error.message.includes("corrupt_json")));
+      return { ok: false, reason: corrupt ? "corrupt_json" : "error" };
     }
   }
 
@@ -1552,10 +1607,13 @@ class CacheManager {
    * @param {string} userId - ID Discord User
    * @param {Object|string} fieldOrData - Key/Value pasang untuk diupdate atau nama kolom
    * @param {any} [maybeValue] - Nilai jika parameter kedua adalah nama kolom
+   * @param {Object} [options] - Opsi tambahan. { allowAbsoluteSaldo: true }
+   *   hanya untuk jalur reset/admin-set yang disengaja; patch berisi saldo
+   *   absolut ditolak seluruhnya tanpa enqueue.
    * @returns {Promise<boolean>} Status keberhasilan cache
    */
   // === SECTION: WRITE OPERATIONS (UPDATE) ===
-  async updateUserProfile(rawUserId, fieldOrData, maybeValue) {
+  async updateUserProfile(rawUserId, fieldOrData, maybeValue, optionsArg) {
     const userId = cleanUserId(rawUserId);
     if (!userId || fieldOrData === undefined || fieldOrData === null)
       return false;
@@ -1574,6 +1632,18 @@ class CacheManager {
       resolvedCachePatch[canonical] = v;
       if (canonical !== k) {
         resolvedCachePatch[k] = v;
+      }
+    }
+
+    if (!resolveAbsoluteSaldoOption(fieldOrData, maybeValue, optionsArg)) {
+      const rejected = Object.keys(canonicalSet).filter((field) =>
+        PROFILE_ABSOLUTE_SALDO_FIELDS.has(field),
+      );
+      if (rejected.length > 0) {
+        logger.error(
+          `[CacheManager] updateUserProfile menolak penulisan absolut saldo (${rejected.join(", ")}) untuk ${userId}; gunakan incrementUserProfile/debitUserProfile.`,
+        );
+        return false;
       }
     }
 
@@ -1603,7 +1673,8 @@ class CacheManager {
       return true;
     } catch (error) {
       logger.error("[CacheManager] Error updateUserProfile:", error.message);
-      this._enqueue(this.writeQueue, userId, { set: canonicalSet });
+      // Patch yang gagal tidak di-enqueue ulang; antrean hanya menerima
+      // patch yang lolos validasi penuh di atas.
       return false;
     }
   }
@@ -1883,9 +1954,13 @@ class CacheManager {
    *
    * @param {string} userId - ID Discord User
    * @param {Object|string} fieldOrData - Data yang diupdate atau nama kolom
-   * @param {any} [maybeValue] - Nilai jika parameter kedua adalah nama kolom
+   * @param {any} [maybeValue] - Nilai jika parameter kedua adalah nama kolom,
+   *   atau objek opsi { allowAbsoluteSaldo: true } pada bentuk patch objek
+   * @param {Object} [options] - Opsi untuk bentuk string:
+   *   { allowAbsoluteSaldo: true } hanya untuk jalur reset/admin-set yang
+   *   disengaja; patch berisi saldo absolut ditolak seluruhnya tanpa enqueue
    */
-  async updateUserSurvival(rawUserId, fieldOrData, maybeValue) {
+  async updateUserSurvival(rawUserId, fieldOrData, maybeValue, optionsArg) {
     const userId = cleanUserId(rawUserId);
     if (!userId || fieldOrData === undefined || fieldOrData === null)
       return false;
@@ -1907,6 +1982,18 @@ class CacheManager {
       }
     }
 
+    if (!resolveAbsoluteSaldoOption(fieldOrData, maybeValue, optionsArg)) {
+      const rejected = Object.keys(canonicalSet).filter((field) =>
+        SURVIVAL_ABSOLUTE_SALDO_FIELDS.has(field),
+      );
+      if (rejected.length > 0) {
+        logger.error(
+          `[CacheManager] updateUserSurvival menolak penulisan absolut saldo (${rejected.join(", ")}) untuk ${userId}; gunakan incrementUserSurvival/debitUserSurvival.`,
+        );
+        return false;
+      }
+    }
+
     try {
       const survival = await this.getUserSurvival(userId);
       if (!survival) return false;
@@ -1918,7 +2005,8 @@ class CacheManager {
       return true;
     } catch (error) {
       logger.error("[CacheManager] Error updateUserSurvival:", error.message);
-      this._enqueue(this.survivalQueue, userId, { set: canonicalSet });
+      // Patch yang gagal tidak di-enqueue ulang; antrean hanya menerima
+      // patch yang lolos validasi penuh di atas.
       return false;
     }
   }
@@ -2015,8 +2103,8 @@ class CacheManager {
   /**
    * Alias untuk updateUserProfile.
    */
-  async updateProfile(userId, fieldOrData, maybeValue) {
-    return this.updateUserProfile(userId, fieldOrData, maybeValue);
+  async updateProfile(userId, fieldOrData, maybeValue, optionsArg) {
+    return this.updateUserProfile(userId, fieldOrData, maybeValue, optionsArg);
   }
 
   /**
@@ -2087,4 +2175,7 @@ class CacheManager {
   }
 }
 
-module.exports = new CacheManager();
+const cacheManagerInstance = new CacheManager();
+// Diekspor hanya untuk pengujian unit karantina cloneJson.
+cacheManagerInstance.cloneJson = cloneJson;
+module.exports = cacheManagerInstance;

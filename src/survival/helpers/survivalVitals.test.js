@@ -371,3 +371,51 @@ test("survivalVitals - consumeEnergyOrVitals with 1.5x hunger and thirst fallbac
   assert.strictEqual(spendExhausted.ok, false);
   assert.strictEqual(spendExhausted.reason, "completely_exhausted");
 });
+
+// DO_NOT_DUPLICATE_WAVE_1D_TESTS
+test("survivalVitals - fallback menulis lewat debit bersyarat bukan absolut", async (t) => {
+  const originalGetUserSurvival = cacheManager.getUserSurvival;
+  const originalUpdateUserSurvival = cacheManager.updateUserSurvival;
+  const originalDebitUserSurvival = cacheManager.debitUserSurvival;
+  const originalGetUserProfile = cacheManager.getUserProfile;
+  t.after(() => {
+    cacheManager.getUserSurvival = originalGetUserSurvival;
+    cacheManager.updateUserSurvival = originalUpdateUserSurvival;
+    cacheManager.debitUserSurvival = originalDebitUserSurvival;
+    cacheManager.getUserProfile = originalGetUserProfile;
+  });
+  cacheManager.getUserProfile = async () => ({ isPremium: false });
+  const state = {
+    userId: "vitDebitUser",
+    stamina: 0,
+    hunger: 80,
+    thirst: 80,
+    hp: 100,
+    rpg_state: { last_energy_reset: new Date().toISOString() },
+  };
+  cacheManager.getUserSurvival = async () => state;
+  let updateCalls = 0;
+  cacheManager.updateUserSurvival = async () => {
+    updateCalls += 1;
+    return true;
+  };
+  const debits = [];
+  cacheManager.debitUserSurvival = async (uid, field, amt) => {
+    debits.push({ field, amt });
+    if (state[field] >= amt) {
+      state[field] -= amt;
+      return { ok: true, amount: amt };
+    }
+    return { ok: false, reason: "insufficient" };
+  };
+  const res = await survivalVitals.consumeEnergyOrVitals("vitDebitUser", 20);
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.usedVitalsFallback, true);
+  assert.strictEqual(res.hungerSpent, 30);
+  assert.strictEqual(res.thirstSpent, 30);
+  assert.equal(updateCalls, 0, "fallback tidak boleh memakai update absolut");
+  assert.ok(debits.some((d) => d.field === "hunger" && d.amt === 30));
+  assert.ok(debits.some((d) => d.field === "thirst" && d.amt === 30));
+  assert.strictEqual(state.hunger, 50);
+  assert.strictEqual(state.thirst, 50);
+});

@@ -232,3 +232,135 @@ test("CacheManager - Signature Normalization & Write-Behind Safety", async (t) =
     },
   );
 });
+
+// DO_NOT_DUPLICATE_WAVE_1D_TESTS
+test("CacheManager - guard saldo absolut menolak tanpa enqueue", async (t) => {
+  const userId = "test_user_saldo_guard_1";
+  const origGetUserSurvival = cacheManager.getUserSurvival;
+  const origGetUserProfile = cacheManager.getUserProfile;
+  const origSetCache = redisManager.setCache;
+  const origGetCache = redisManager.getCache;
+  t.after(() => {
+    cacheManager.getUserSurvival = origGetUserSurvival;
+    cacheManager.getUserProfile = origGetUserProfile;
+    redisManager.setCache = origSetCache;
+    redisManager.getCache = origGetCache;
+    cacheManager.survivalQueue.delete(userId);
+    cacheManager.writeQueue.delete(userId);
+  });
+  cacheManager.getUserSurvival = async () => ({
+    userId,
+    stamina: 100,
+    sukamajuCoins: 500,
+    scholarshipVouchers: 5,
+    adishaDiamonds: 3,
+    lotteryTickets: 2,
+  });
+  cacheManager.getUserProfile = async () => ({
+    userId,
+    pratamaDollars: 1000,
+    economy_bank: 5000,
+    medaliPermainan: 100,
+    dailyNotify: true,
+  });
+  redisManager.setCache = async () => true;
+  redisManager.getCache = async () => null;
+
+  const profileFields = [
+    "pratamaDollars",
+    "economy_bank",
+    "medaliPermainan",
+    "economy_wallet",
+  ];
+  for (const field of profileFields) {
+    cacheManager.writeQueue.delete(userId);
+    const ok = await cacheManager.updateUserProfile(userId, { [field]: 999 });
+    assert.equal(ok, false, field + " harus ditolak");
+    assert.equal(
+      cacheManager.writeQueue.has(userId),
+      false,
+      field + " tidak boleh enqueue",
+    );
+  }
+  cacheManager.writeQueue.delete(userId);
+  assert.equal(
+    await cacheManager.updateUserProfile(userId, "economy_bank", 999),
+    false,
+    "bentuk string economy_bank harus ditolak",
+  );
+  assert.equal(cacheManager.writeQueue.has(userId), false);
+
+  const survivalFields = [
+    "sukamajuCoins",
+    "scholarshipVouchers",
+    "adishaDiamonds",
+    "lotteryTickets",
+    "starFragments",
+    "coupons",
+  ];
+  for (const field of survivalFields) {
+    cacheManager.survivalQueue.delete(userId);
+    const ok = await cacheManager.updateUserSurvival(userId, { [field]: 999 });
+    assert.equal(ok, false, field + " harus ditolak");
+    assert.equal(
+      cacheManager.survivalQueue.has(userId),
+      false,
+      field + " tidak boleh enqueue",
+    );
+  }
+  cacheManager.survivalQueue.delete(userId);
+  assert.equal(
+    await cacheManager.updateUserSurvival(userId, "starFragments", 999),
+    false,
+    "alias starFragments bentuk string harus ditolak",
+  );
+  assert.equal(cacheManager.survivalQueue.has(userId), false);
+
+  cacheManager.writeQueue.delete(userId);
+  assert.equal(
+    await cacheManager.updateUserProfile(userId, { dailyNotify: false }),
+    true,
+    "field non-saldo tetap bekerja",
+  );
+  assert.equal(cacheManager.writeQueue.get(userId).set.dailyNotify, false);
+  cacheManager.writeQueue.delete(userId);
+  cacheManager.survivalQueue.delete(userId);
+  assert.equal(
+    await cacheManager.updateUserSurvival(userId, { stamina: 85 }),
+    true,
+  );
+  assert.equal(cacheManager.survivalQueue.get(userId).set.stamina, 85);
+
+  cacheManager.writeQueue.delete(userId);
+  const adminSetOk = await cacheManager.updateUserProfile(
+    userId,
+    // eslint-disable-next-line no-restricted-syntax -- jalur admin eksplisit, bukan mutasi pemain
+    { economy_bank: 123 },
+    { allowAbsoluteSaldo: true },
+  );
+  assert.equal(adminSetOk, true, "opsi admin eksplisit tetap bekerja");
+  assert.equal(cacheManager.writeQueue.get(userId).set.economy_bank, 123);
+});
+
+test("CacheManager - resetProfileForRebirth tetap bekerja via Model.update", async (t) => {
+  const userId = "test_user_rebirth_guard";
+  const origUpdate = UserProfile.update;
+  const origDeleteCache = redisManager.deleteCache;
+  const origFlushUser = cacheManager.flushUser;
+  let captured = null;
+  UserProfile.update = async (data, opts) => {
+    captured = { data, opts };
+    return [1];
+  };
+  redisManager.deleteCache = async () => true;
+  cacheManager.flushUser = async () => undefined;
+  t.after(() => {
+    UserProfile.update = origUpdate;
+    redisManager.deleteCache = origDeleteCache;
+    cacheManager.flushUser = origFlushUser;
+  });
+  assert.equal(await cacheManager.resetProfileForRebirth(userId), true);
+  assert.ok(captured, "Model.update harus dipanggil");
+  assert.equal(captured.data.economy_bank, 0);
+  assert.equal(captured.data.economy_wallet, 0);
+});

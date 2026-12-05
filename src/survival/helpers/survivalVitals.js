@@ -459,11 +459,93 @@ async function consumeEnergyOrVitals(userId, staminaCost) {
     }
   }
 
-  const staminaSpent = currentStamina;
-  const deficit = cost - staminaSpent;
-  const vitalsPenaltyCost = Math.ceil(deficit * 1.5);
+  // Fallback vital memakai debit bersyarat, bukan nilai absolut dari snapshot.
+  // Setiap komponen hanya didebit sekali. Bila debit gagal karena kondisi
+  // berubah bersamaan, survival dibaca ulang sekali lalu drain dihitung ulang.
+  const debited = { stamina: false, hunger: false, thirst: false };
+  let staminaSpent = 0;
+  let hungerSpent = 0;
+  let thirstSpent = 0;
+  let finalStamina = currentStamina;
+  let finalHunger = currentHunger;
+  let finalThirst = currentThirst;
 
-  if (currentHunger <= 0 && currentThirst <= 0) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let base = survival;
+    if (attempt > 0) {
+      base = (await cacheManager.getUserSurvival(userId)) || survival;
+      finalStamina = Math.max(0, Number(base.stamina ?? 0));
+      finalHunger = Math.max(0, Number(base.hunger ?? 0));
+      finalThirst = Math.max(0, Number(base.thirst ?? 0));
+    }
+
+    const staminaNow = Math.max(0, Number(base.stamina ?? 0));
+    const hungerNow = Math.max(0, Number(base.hunger ?? 0));
+    const thirstNow = Math.max(0, Number(base.thirst ?? 0));
+    const usableStamina = debited.stamina ? 0 : staminaNow;
+    const deficit = Math.max(0, cost - staminaSpent - usableStamina);
+    const penalty = Math.ceil(deficit * 1.5);
+    const hungerDue = debited.hunger
+      ? 0
+      : Math.min(hungerNow, Math.max(0, penalty - hungerSpent));
+    const thirstDue = debited.thirst
+      ? 0
+      : Math.min(thirstNow, Math.max(0, penalty - thirstSpent));
+
+    if (!debited.stamina && staminaNow > 0) {
+      const staminaDebit = await cacheManager.debitUserSurvival(
+        userId,
+        "stamina",
+        staminaNow,
+      );
+      if (staminaDebit.ok) {
+        debited.stamina = true;
+        staminaSpent += staminaNow;
+        finalStamina = 0;
+      }
+    }
+    if (!debited.hunger && hungerDue > 0) {
+      const hungerDebit = await cacheManager.debitUserSurvival(
+        userId,
+        "hunger",
+        hungerDue,
+      );
+      if (hungerDebit.ok) {
+        debited.hunger = true;
+        hungerSpent += hungerDue;
+        finalHunger = Math.max(0, hungerNow - hungerDue);
+      }
+    }
+    if (!debited.thirst && thirstDue > 0) {
+      const thirstDebit = await cacheManager.debitUserSurvival(
+        userId,
+        "thirst",
+        thirstDue,
+      );
+      if (thirstDebit.ok) {
+        debited.thirst = true;
+        thirstSpent += thirstDue;
+        finalThirst = Math.max(0, thirstNow - thirstDue);
+      }
+    }
+
+    const stillNeedsStamina =
+      !debited.stamina && Math.max(0, Number(base.stamina ?? 0)) > 0;
+    const stillNeedsHunger =
+      !debited.hunger && hungerDue > 0 && finalHunger >= hungerDue;
+    const stillNeedsThirst =
+      !debited.thirst && thirstDue > 0 && finalThirst >= thirstDue;
+    if (!stillNeedsStamina && !stillNeedsHunger && !stillNeedsThirst) break;
+    if (attempt === 1) break;
+  }
+
+  if (
+    staminaSpent === 0 &&
+    hungerSpent === 0 &&
+    thirstSpent === 0 &&
+    currentHunger <= 0 &&
+    currentThirst <= 0
+  ) {
     return {
       ok: false,
       reason: "completely_exhausted",
@@ -472,20 +554,9 @@ async function consumeEnergyOrVitals(userId, staminaCost) {
     };
   }
 
-  const hungerDrain = Math.min(currentHunger, vitalsPenaltyCost);
-  const thirstDrain = Math.min(currentThirst, vitalsPenaltyCost);
-
-  const finalStamina = 0;
-  const finalHunger = Math.max(0, currentHunger - hungerDrain);
-  const finalThirst = Math.max(0, currentThirst - thirstDrain);
-
-  const patch = {
-    stamina: finalStamina,
-    hunger: finalHunger,
-    thirst: finalThirst,
-  };
-
-  await cacheManager.updateUserSurvival(userId, patch);
+  const deficit = Math.max(0, cost - staminaSpent);
+  const hungerDrain = hungerSpent;
+  const thirstDrain = thirstSpent;
 
   survival.stamina = finalStamina;
   survival.hunger = finalHunger;

@@ -54,6 +54,8 @@ const UserProfile = sequelize.define(
     medaliPermainan: { type: DataTypes.INTEGER, defaultValue: 100 },
 
     // --- DATA FLEKSIBEL ---
+    // Fallback baca [] di getter hanya untuk tampilan UI. Jalur tulis wajib
+    // lewat parseInventoryStrict agar JSON korup tidak tertimpa diam-diam.
     inventory: {
       type: DataTypes.JSON,
       defaultValue: [],

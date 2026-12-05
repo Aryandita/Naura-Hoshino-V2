@@ -33,6 +33,37 @@ function safeParseInventory(rawValue) {
 }
 
 /**
+ * Parse inventory untuk jalur TULIS. Nilai kosong tetap sah ([]), tetapi
+ * string yang gagal di-parse atau hasil parse bukan array dianggap korup
+ * supaya mutasi tidak pernah diam-diam menimpa data asli dengan [].
+ * Jalur baca UI tetap memakai safeParseInventory yang toleran.
+ * @returns {{ ok: true, inventory: Array } | { ok: false, reason: string }}
+ */
+function parseInventoryStrict(rawValue) {
+  if (Array.isArray(rawValue)) return { ok: true, inventory: rawValue };
+  if (rawValue === null || rawValue === undefined || rawValue === "") {
+    return { ok: true, inventory: [] };
+  }
+  if (typeof rawValue === "string") {
+    try {
+      const parsed = JSON.parse(rawValue);
+      if (!Array.isArray(parsed)) return { ok: false, reason: "corrupt_json" };
+      return { ok: true, inventory: parsed };
+    } catch (e) {
+      return { ok: false, reason: "corrupt_json" };
+    }
+  }
+  return { ok: false, reason: "corrupt_json" };
+}
+
+function corruptInventoryError() {
+  const error = new Error("corrupt_json: inventory tersimpan korup");
+  error.corruptJson = true;
+  error.reason = "corrupt_json";
+  return error;
+}
+
+/**
  * Normalisasi sekaligus menerjemahkan ID legacy ke ID katalog 5-tier baru.
  * @param {any} rawValue - Nilai mentah inventory
  * @returns {Array} Array inventory yang telah dimigrasi
@@ -170,7 +201,9 @@ async function addItemsAtomic(userId, newItems) {
     userId,
     "inventory",
     (raw) => {
-      let inv = safeParseInventory(raw);
+      const parsed = parseInventoryStrict(raw);
+      if (!parsed.ok) throw corruptInventoryError();
+      let inv = parsed.inventory;
       for (const item of list) {
         inv = addOrStackItem(inv, {
           ...item,
@@ -205,7 +238,9 @@ async function takeItemsAtomic(userId, requests) {
     userId,
     "inventory",
     (raw) => {
-      let inv = safeParseInventory(raw);
+      const parsed = parseInventoryStrict(raw);
+      if (!parsed.ok) throw corruptInventoryError();
+      let inv = parsed.inventory;
       for (const req of list) {
         const next = takeStack(inv, req.id, req.amount || 1);
         if (next === null) return null; // Batalkan seluruh transaksi.
@@ -217,11 +252,14 @@ async function takeItemsAtomic(userId, requests) {
 
   if (result.ok) return { ok: true, inventory: result.value };
   if (result.reason === "aborted") return { ok: false, reason: "not_enough" };
+  if (result.reason === "corrupt_json")
+    return { ok: false, reason: "corrupt_json" };
   return { ok: false, reason: result.reason };
 }
 
 module.exports = {
   safeParseInventory,
+  parseInventoryStrict,
   safeParseAndRemapInventory,
   findItem,
   hasItem,

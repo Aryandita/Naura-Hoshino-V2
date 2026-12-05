@@ -77,14 +77,23 @@ module.exports = (client) => {
       }
 
       if (Object.keys(userPatch).length > 0) {
-        await cacheManager.updateUserProfile(targetId, userPatch);
+        // Jalur admin-set owner yang disengaja, bukan mutasi saldo pemain.
+        await cacheManager.updateUserProfile(targetId, userPatch, {
+          allowAbsoluteSaldo: true,
+        });
       }
 
       if (starFragments !== undefined) {
-        await cacheManager.updateUserSurvival(targetId, {
-          // eslint-disable-next-line no-restricted-syntax
-          starFragments: Number(starFragments) || 0,
-        });
+        // Jalur admin-set owner yang disengaja, bukan increment saldo.
+        await cacheManager.updateUserSurvival(
+          targetId,
+          {
+            // eslint-disable-next-line no-restricted-syntax
+            starFragments: Number(starFragments) || 0,
+          },
+          undefined,
+          { allowAbsoluteSaldo: true },
+        );
       }
 
       res.json({

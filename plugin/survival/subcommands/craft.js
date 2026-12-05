@@ -270,6 +270,10 @@ function failText(result) {
       currency.format(result.kind, result.balance) +
       "."
     );
+  if (result.reason === "stamina")
+    return "Staminamu habis untuk menempa. Istirahat atau makan dulu, ya?";
+  if (result.reason === "corrupt_json")
+    return "Data tasmu korup dan tidak bisa diubah sekarang. Barang dan biaya tempa sudah Naura kembalikan, coba lagi nanti ya.";
   if (result.reason === "no_tool")
     return "Alat yang mau ditempa sudah tidak ada di tasmu, ya?";
   return "Naura bingung dengan resep itu. Coba pilih yang lain, ya.";
