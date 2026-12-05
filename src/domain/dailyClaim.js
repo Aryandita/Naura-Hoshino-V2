@@ -4,10 +4,15 @@ const cacheManager = require("../managers/cacheManager");
 const {
   safeParseInventory,
   takeItemsAtomic,
+  addItemsAtomic,
 } = require("../survival/engines/inventoryHelper");
 
 const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const GRACE_PERIOD_MS = 48 * 60 * 60 * 1000;
+
+function isOk(result) {
+  return result === true || result?.ok === true;
+}
 
 const REWARD_TABLE = [
   { day: 1, sukamajuCoins: 1000, xp: 50, scholarshipVouchers: 0, bonus: null },
@@ -61,11 +66,25 @@ async function claimGlobalDaily(userId, now = Date.now()) {
       return { ok: false, reason: "STORAGE_UNAVAILABLE" };
     }
 
-    const cooldowns =
-      profile.cooldowns && typeof profile.cooldowns === "object"
-        ? profile.cooldowns
-        : {};
-    const lastDaily = cooldowns.daily ? new Date(cooldowns.daily).getTime() : 0;
+    let cooldowns = profile.cooldowns;
+    if (typeof cooldowns === "string") {
+      try {
+        cooldowns = JSON.parse(cooldowns);
+      } catch {
+        cooldowns = {};
+      }
+    }
+    if (
+      !cooldowns ||
+      typeof cooldowns !== "object" ||
+      Array.isArray(cooldowns)
+    ) {
+      cooldowns = {};
+    }
+    const parsedLastDaily = cooldowns.daily
+      ? new Date(cooldowns.daily).getTime()
+      : 0;
+    const lastDaily = Number.isFinite(parsedLastDaily) ? parsedLastDaily : 0;
     const currentStreak = Number(cooldowns.daily_streak) || 0;
     const timeDiff = now - lastDaily;
 
@@ -93,10 +112,15 @@ async function claimGlobalDaily(userId, now = Date.now()) {
       newStreak = currentStreak + 1;
       streakStatus = "continued";
     } else if (initialShieldCount > 0 && currentStreak > 1) {
-      const taken = await takeItemsAtomic(userId, [
-        { id: "streak_shield", amount: 1 },
-      ]);
-      if (taken?.ok !== false) {
+      let taken = null;
+      try {
+        taken = await takeItemsAtomic(userId, [
+          { id: "streak_shield", amount: 1 },
+        ]);
+      } catch {
+        taken = null;
+      }
+      if (isOk(taken)) {
         newStreak = currentStreak + 1;
         streakStatus = "shielded";
         shieldUsed = true;
@@ -111,33 +135,68 @@ async function claimGlobalDaily(userId, now = Date.now()) {
 
     const { dayInCycle, reward } = getRewardForStreak(newStreak);
 
-    const updates = [
-      cacheManager.incrementUserSurvival(
-        userId,
-        "sukamajuCoins",
-        reward.sukamajuCoins,
-      ),
-      cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
-      reward.scholarshipVouchers > 0
-        ? cacheManager.incrementUserSurvival(
-            userId,
-            "scholarshipVouchers",
-            reward.scholarshipVouchers,
-          )
-        : Promise.resolve({ ok: true }),
-      cacheManager.mutateUserProfileJson(userId, "cooldowns", (cd) => {
-        const nextCd = cd && typeof cd === "object" ? { ...cd } : {};
-        nextCd.daily = new Date(now).toISOString();
-        nextCd.daily_streak = newStreak;
-        return nextCd;
-      }),
-      cacheManager.updateUserProfile(userId, { dailyReminded: false }),
-    ];
+    const refundShield = async () => {
+      if (!shieldUsed) return;
+      await addItemsAtomic(userId, [{ id: "streak_shield", amount: 1 }]).catch(
+        () => null,
+      );
+    };
 
-    const results = await Promise.all(updates);
-    if (results.some((r) => r && r.ok === false)) {
+    let claimResult = null;
+    try {
+      claimResult = await cacheManager.mutateUserProfileJson(
+        userId,
+        "cooldowns",
+        (cd) => {
+          const nextCd =
+            cd && typeof cd === "object" && !Array.isArray(cd) ? { ...cd } : {};
+          nextCd.daily = new Date(now).toISOString();
+          nextCd.daily_streak = newStreak;
+          return nextCd;
+        },
+      );
+    } catch {
+      claimResult = null;
+    }
+    if (!isOk(claimResult)) {
+      await refundShield();
       return { ok: false, reason: "STORAGE_UNAVAILABLE" };
     }
+
+    const rewardSteps = [
+      () =>
+        cacheManager.incrementUserSurvival(
+          userId,
+          "sukamajuCoins",
+          reward.sukamajuCoins,
+        ),
+      () => cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
+    ];
+    if (reward.scholarshipVouchers > 0) {
+      rewardSteps.push(() =>
+        cacheManager.incrementUserSurvival(
+          userId,
+          "scholarshipVouchers",
+          reward.scholarshipVouchers,
+        ),
+      );
+    }
+    for (const step of rewardSteps) {
+      let stepResult = false;
+      try {
+        stepResult = await step();
+      } catch {
+        stepResult = false;
+      }
+      if (stepResult === false || stepResult?.ok === false) {
+        await refundShield();
+        return { ok: false, reason: "STORAGE_UNAVAILABLE" };
+      }
+    }
+
+    await cacheManager
+      .updateUserProfile(userId, { dailyReminded: false })
+      .catch(() => null);
 
     cacheManager.smartInvalidateUserCanvas(userId);
 

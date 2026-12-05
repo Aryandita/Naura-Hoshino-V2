@@ -14,6 +14,7 @@ const {
   safeParseInventory,
   findItem,
   takeItemsAtomic,
+  addItemsAtomic,
 } = require("../../survival/engines/inventoryHelper");
 const UserQuest = require("../../models/UserQuest");
 const canvasWorkerPool = require("../../canvas/canvasWorkerPool");
@@ -268,6 +269,7 @@ async function handleDailyClaim(interaction) {
 
     let newStreak = 1;
     let streakMessage = "";
+    let shieldUsed = false;
 
     if (lastDaily === 0) {
       newStreak = 1;
@@ -279,9 +281,23 @@ async function handleDailyClaim(interaction) {
     } else {
       const shieldIdx = inv.findIndex((i) => i && i.id === "streak_shield");
       if (shieldIdx !== -1 && currentStreak > 1) {
-        await takeItemsAtomic(userId, [{ id: "streak_shield", amount: 1 }]);
-        newStreak = currentStreak + 1;
-        streakMessage = `${ui.getEmoji("mod_shield")} **Jimat Pelindung Streak Digunakan.** Streak kamu berhasil diselamatkan dan bertambah ke **${newStreak} hari**.`;
+        let shieldResult = null;
+        try {
+          shieldResult = await takeItemsAtomic(userId, [
+            { id: "streak_shield", amount: 1 },
+          ]);
+        } catch {
+          shieldResult = null;
+        }
+        if (shieldResult === true || shieldResult?.ok === true) {
+          shieldUsed = true;
+          newStreak = currentStreak + 1;
+          streakMessage = `${ui.getEmoji("mod_shield")} **Jimat Pelindung Streak Digunakan.** Streak kamu berhasil diselamatkan dan bertambah ke **${newStreak} hari**.`;
+        } else {
+          newStreak = 1;
+          streakMessage =
+            "Streak sebelumnya terhenti karena melewati batas waktu 48 jam. Memulai kembali streak baru.";
+        }
       } else {
         newStreak = 1;
         streakMessage =
@@ -292,27 +308,79 @@ async function handleDailyClaim(interaction) {
     const dayInCycle = ((newStreak - 1) % 7) + 1;
     const reward = REWARD_TABLE[dayInCycle - 1];
 
-    await Promise.all([
-      cacheManager.incrementUserSurvival(
+    const failureContainer = () =>
+      buildContainerV2({
+        accentColorHex: "#FBBF24",
+        authorName: "Daily Rewards & Streak Hub",
+        title: "Klaim Harian Gagal",
+        description:
+          "Hadiah harianmu belum bisa diproses saat ini. Silakan coba lagi nanti.",
+        buttonsRow: buildDailyHubRow(false, shieldCount),
+        footerText: ui.getFooter("core"),
+      });
+
+    const refundShield = async () => {
+      if (!shieldUsed) return;
+      await addItemsAtomic(userId, [{ id: "streak_shield", amount: 1 }]).catch(
+        () => null,
+      );
+    };
+
+    let claimResult = null;
+    try {
+      claimResult = await cacheManager.mutateUserProfileJson(
         userId,
-        "sukamajuCoins",
-        reward.sukamajuCoins,
-      ),
-      cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
-      reward.scholarshipVouchers > 0
-        ? cacheManager.incrementUserSurvival(
-            userId,
-            "scholarshipVouchers",
-            reward.scholarshipVouchers,
-          )
-        : Promise.resolve(),
-      cacheManager.mutateUserProfileJson(userId, "cooldowns", (cd) => {
-        cd.daily = new Date(now).toISOString();
-        cd.daily_streak = newStreak;
-        return cd;
-      }),
-      cacheManager.updateUserProfile(userId, { dailyReminded: false }),
-    ]);
+        "cooldowns",
+        (cd) => {
+          const nextCd =
+            cd && typeof cd === "object" && !Array.isArray(cd) ? { ...cd } : {};
+          nextCd.daily = new Date(now).toISOString();
+          nextCd.daily_streak = newStreak;
+          return nextCd;
+        },
+      );
+    } catch {
+      claimResult = null;
+    }
+    if (claimResult !== true && claimResult?.ok !== true) {
+      await refundShield();
+      return interaction.editReply(failureContainer());
+    }
+
+    const rewardSteps = [
+      () =>
+        cacheManager.incrementUserSurvival(
+          userId,
+          "sukamajuCoins",
+          reward.sukamajuCoins,
+        ),
+      () => cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
+    ];
+    if (reward.scholarshipVouchers > 0) {
+      rewardSteps.push(() =>
+        cacheManager.incrementUserSurvival(
+          userId,
+          "scholarshipVouchers",
+          reward.scholarshipVouchers,
+        ),
+      );
+    }
+    for (const step of rewardSteps) {
+      let stepResult = false;
+      try {
+        stepResult = await step();
+      } catch {
+        stepResult = false;
+      }
+      if (stepResult === false || stepResult?.ok === false) {
+        await refundShield();
+        return interaction.editReply(failureContainer());
+      }
+    }
+
+    await cacheManager
+      .updateUserProfile(userId, { dailyReminded: false })
+      .catch(() => null);
 
     cacheManager.smartInvalidateUserCanvas(userId);
 
@@ -323,11 +391,7 @@ async function handleDailyClaim(interaction) {
     const accentColor = isMilestone ? "#FBBF24" : "#34D399";
 
     const updatedShieldCount = shieldItem
-      ? Math.max(
-          0,
-          (shieldItem.count || 1) -
-            (streakMessage.includes("Jimat Pelindung") ? 1 : 0),
-        )
+      ? Math.max(0, (shieldItem.count || 1) - (shieldUsed ? 1 : 0))
       : 0;
 
     const checklistText = buildChecklistSection({

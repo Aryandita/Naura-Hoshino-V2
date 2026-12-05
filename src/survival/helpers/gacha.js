@@ -94,109 +94,289 @@ module.exports = {
         });
       }
 
-      const survival = await cacheManager.getUserSurvival(userId);
-      if (!survival) {
-        return interaction.reply({
-          ...buildErrorContainerV2({
-            title: "Profil Tidak Ditemukan",
-            description: "Kamu belum memulai perjalanan survival.",
-          }),
-          flags: MessageFlags.Ephemeral,
-        });
+      if (!interaction.deferred && !interaction.replied) {
+        await interaction.deferReply();
       }
 
-      // Check balance
       const cost = bannerData.banner.cost;
       const currencyType = bannerData.banner.currency;
-      let balance = 0;
-      let profile = null;
-
-      if (currencyType === "coin") {
-        profile = await cacheManager.getUserProfile(userId);
-        balance = profile ? profile.pratamaDollars : 0;
-      } else if (currencyType === "sukamajuCoins") {
-        balance = survival.sukamajuCoins;
-      } else if (currencyType === "coupon") {
-        balance = survival.scholarshipVouchers;
-      }
-
-      if (balance < cost) {
-        const currName =
-          currencyType === "coin"
-            ? "Pratama Dollar"
-            : currencyType === "sukamajuCoins"
-              ? "SC"
-              : "Voucher Beasiswa";
-        return interaction.reply({
-          ...buildErrorContainerV2({
-            title: "Saldo Tidak Cukup",
-            description: `Kamu membutuhkan ${cost} ${currName} untuk roll banner ini.`,
-          }),
-          flags: MessageFlags.Ephemeral,
-        });
-      }
-
-      await interaction.deferReply();
-
-      // Deduct balance
-      if (currencyType === "coin") {
-        await cacheManager.debitUserProfile(userId, "pratamaDollars", cost);
-      } else if (currencyType === "sukamajuCoins") {
-        await cacheManager.debitUserSurvival(userId, "sukamajuCoins", cost);
-      } else if (currencyType === "coupon") {
-        await cacheManager.debitUserSurvival(
-          userId,
-          "scholarshipVouchers",
-          cost,
-        );
-      }
-
-      // Fetch and Update Pity
-      const rpgState =
-        typeof survival.rpg_state === "string"
-          ? JSON.parse(survival.rpg_state)
-          : survival.rpg_state || {};
       const pityKey = `pity_${bannerId}`;
-      let pityCounter = rpgState[pityKey] || 0;
-      pityCounter += 1;
+      const currName =
+        currencyType === "coin"
+          ? "Pratama Dollar"
+          : currencyType === "sukamajuCoins"
+            ? "SC"
+            : "Voucher Beasiswa";
+      const topRarity =
+        bannerData.banner.rates[bannerData.banner.rates.length - 1].rarity;
 
-      // Roll
-      const pullResult = pullGachaItem(
-        bannerData.pool,
-        bannerData.banner,
-        pityCounter,
-      );
+      const insufficientPayload = () =>
+        buildErrorContainerV2({
+          title: "Saldo Tidak Cukup",
+          description: `Kamu membutuhkan ${cost} ${currName} untuk roll banner ini.`,
+        });
+      const genericPayload = (description) =>
+        buildErrorContainerV2({
+          title: "Gagal Roll",
+          description,
+        });
 
-      if (!pullResult || !pullResult.item) {
+      const refundDebit = async () => {
+        try {
+          if (currencyType === "coin") {
+            await cacheManager.incrementUserProfile(
+              userId,
+              "pratamaDollars",
+              cost,
+            );
+          } else if (currencyType === "sukamajuCoins") {
+            await cacheManager.incrementUserSurvival(
+              userId,
+              "sukamajuCoins",
+              cost,
+            );
+          } else if (currencyType === "coupon") {
+            await cacheManager.incrementUserSurvival(
+              userId,
+              "scholarshipVouchers",
+              cost,
+            );
+          }
+        } catch (refundError) {
+          logger.error(
+            "[gacha:execute] Refund gagal: " +
+              (refundError?.message || refundError),
+          );
+        }
+      };
+
+      let outcome;
+      try {
+        outcome = await cacheManager.withLock(
+          `gacha:${userId}`,
+          10_000,
+          async () => {
+            if (!["coin", "sukamajuCoins", "coupon"].includes(currencyType)) {
+              return { payload: genericPayload("Banner gacha tidak valid.") };
+            }
+
+            const survival = await cacheManager.getUserSurvival(userId);
+            if (!survival) {
+              return {
+                payload: buildErrorContainerV2({
+                  title: "Profil Tidak Ditemukan",
+                  description: "Kamu belum memulai perjalanan survival.",
+                }),
+              };
+            }
+
+            let rpgState;
+            try {
+              rpgState =
+                typeof survival.rpg_state === "string"
+                  ? JSON.parse(survival.rpg_state)
+                  : survival.rpg_state || {};
+            } catch {
+              return {
+                payload: genericPayload(
+                  "Data pity gacha rusak dan tidak bisa diproses.",
+                ),
+              };
+            }
+            if (
+              !rpgState ||
+              typeof rpgState !== "object" ||
+              Array.isArray(rpgState)
+            ) {
+              return {
+                payload: genericPayload(
+                  "Data pity gacha rusak dan tidak bisa diproses.",
+                ),
+              };
+            }
+
+            let balance = 0;
+            if (currencyType === "coin") {
+              const profile = await cacheManager.getUserProfile(userId);
+              balance = profile ? Number(profile.pratamaDollars) || 0 : 0;
+            } else if (currencyType === "sukamajuCoins") {
+              balance = Number(survival.sukamajuCoins) || 0;
+            } else {
+              balance = Number(survival.scholarshipVouchers) || 0;
+            }
+            if (balance < cost) {
+              return { payload: insufficientPayload() };
+            }
+
+            const previousPity = Number(rpgState[pityKey]) || 0;
+            const pityCounter = previousPity + 1;
+            const pullResult = pullGachaItem(
+              bannerData.pool,
+              bannerData.banner,
+              pityCounter,
+            );
+            if (!pullResult || !pullResult.item) {
+              return {
+                payload: genericPayload(
+                  "Terjadi kesalahan internal saat menarik item.",
+                ),
+              };
+            }
+            const isTopRarity = pullResult.item.rarity === topRarity;
+
+            let debitResult;
+            if (currencyType === "coin") {
+              debitResult = await cacheManager.debitUserProfile(
+                userId,
+                "pratamaDollars",
+                cost,
+              );
+            } else if (currencyType === "sukamajuCoins") {
+              debitResult = await cacheManager.debitUserSurvival(
+                userId,
+                "sukamajuCoins",
+                cost,
+              );
+            } else {
+              debitResult = await cacheManager.debitUserSurvival(
+                userId,
+                "scholarshipVouchers",
+                cost,
+              );
+            }
+            const debitOk = debitResult === true || debitResult?.ok === true;
+            if (!debitOk) {
+              if (debitResult?.reason === "insufficient") {
+                return { payload: insufficientPayload() };
+              }
+              return {
+                payload: genericPayload(
+                  "Saldo tidak bisa dipotong saat ini. Silakan coba lagi.",
+                ),
+              };
+            }
+
+            let computedPity = null;
+            let draftCorrupt = false;
+            let pityResult = null;
+            try {
+              pityResult = await cacheManager.mutateUserSurvivalJson(
+                userId,
+                "rpg_state",
+                (draft) => {
+                  let state = draft;
+                  if (typeof draft === "string") {
+                    try {
+                      state = JSON.parse(draft);
+                    } catch {
+                      draftCorrupt = true;
+                      return null;
+                    }
+                  }
+                  if (state == null) state = {};
+                  if (
+                    !state ||
+                    typeof state !== "object" ||
+                    Array.isArray(state)
+                  ) {
+                    draftCorrupt = true;
+                    return null;
+                  }
+                  const nextDraft = { ...state };
+                  const draftPity = Number(nextDraft[pityKey]) || 0;
+                  computedPity = isTopRarity ? 0 : draftPity + 1;
+                  nextDraft[pityKey] = computedPity;
+                  return nextDraft;
+                },
+              );
+            } catch {
+              pityResult = null;
+            }
+            const pityOk = pityResult === true || pityResult?.ok === true;
+            if (draftCorrupt || !pityOk) {
+              await refundDebit();
+              return {
+                payload: genericPayload(
+                  "Pity gacha tidak bisa disimpan. Saldo dikembalikan, silakan coba lagi.",
+                ),
+              };
+            }
+
+            let grantResult = null;
+            try {
+              grantResult = await addItemsAtomic(userId, [
+                { id: pullResult.item.id, amount: 1 },
+              ]);
+            } catch {
+              grantResult = null;
+            }
+            const grantOk = grantResult === true || grantResult?.ok === true;
+            if (!grantOk) {
+              await refundDebit();
+              try {
+                await cacheManager.mutateUserSurvivalJson(
+                  userId,
+                  "rpg_state",
+                  (draft) => {
+                    const state =
+                      draft &&
+                      typeof draft === "object" &&
+                      !Array.isArray(draft)
+                        ? { ...draft }
+                        : {};
+                    state[pityKey] = previousPity;
+                    return state;
+                  },
+                );
+              } catch (rollbackError) {
+                logger.error(
+                  "[gacha:execute] Rollback pity gagal: " +
+                    (rollbackError?.message || rollbackError),
+                );
+              }
+              return {
+                payload: genericPayload(
+                  "Item gacha tidak bisa ditambahkan. Saldo dikembalikan, silakan coba lagi.",
+                ),
+              };
+            }
+
+            return {
+              pullResult,
+              pityCounter: computedPity ?? (isTopRarity ? 0 : pityCounter),
+            };
+          },
+        );
+      } catch (lockError) {
+        if (lockError?.code === "RESOURCE_LOCKED") {
+          return interaction.editReply(
+            buildErrorContainerV2({
+              title: "Gacha Sedang Diproses",
+              description:
+                "Roll gacha sebelumnya masih diproses. Tunggu beberapa detik lalu coba lagi.",
+            }),
+          );
+        }
+        logger.error(
+          "[gacha:execute] Roll gagal: " + (lockError?.message || lockError),
+        );
         return interaction.editReply(
-          buildErrorContainerV2({
-            title: "Gagal Roll",
-            description: "Terjadi kesalahan internal saat menarik item.",
-          }),
+          genericPayload("Terjadi kesalahan internal saat menarik item."),
         );
       }
 
-      // Reset Pity if we got the highest rarity
-      const isTopRarity =
-        pullResult.item.rarity ===
-        bannerData.banner.rates[bannerData.banner.rates.length - 1].rarity;
-      if (isTopRarity) {
-        pityCounter = 0;
+      if (outcome?.payload) {
+        return interaction.editReply(outcome.payload);
       }
 
-      // Save Pity
-      await cacheManager.mutateUserSurvivalJson(
-        userId,
-        "rpg_state",
-        (draft) => {
-          const nextDraft = draft && typeof draft === "object" ? draft : {};
-          nextDraft[pityKey] = pityCounter;
-          return nextDraft;
-        },
-      );
+      if (!outcome?.pullResult?.item) {
+        return interaction.editReply(
+          genericPayload("Terjadi kesalahan internal saat menarik item."),
+        );
+      }
 
-      // Add item to inventory
-      await addItemsAtomic(userId, [{ id: pullResult.item.id, amount: 1 }]);
+      const pullResult = outcome.pullResult;
+      const pityCounter = outcome.pityCounter;
 
       const colorMap = {
         Biasa: "#B2BABB",
