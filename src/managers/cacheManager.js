@@ -447,39 +447,117 @@ class CacheManager {
       );
     const entry = queue.get(userId);
     if (!entry) return;
-    queue.delete(userId);
 
-    let phase = "set";
-    try {
-      const validAttributes =
-        Model && Model.rawAttributes ? Model.rawAttributes : null;
-      const setKeys = Object.keys(entry.set).filter(
-        (k) => SAFE_COLUMN.test(k) && (!validAttributes || validAttributes[k]),
-      );
-      const incKeys = Object.keys(entry.inc).filter(
-        (k) => SAFE_COLUMN.test(k) && (!validAttributes || validAttributes[k]),
-      );
+    const validAttributes =
+      Model && Model.rawAttributes ? Model.rawAttributes : null;
+    const setKeys = Object.keys(entry.set || {}).filter(
+      (k) => SAFE_COLUMN.test(k) && (!validAttributes || validAttributes[k]),
+    );
+    const incKeys = Object.keys(entry.inc || {}).filter(
+      (k) => SAFE_COLUMN.test(k) && (!validAttributes || validAttributes[k]),
+    );
+    if (setKeys.length === 0 && incKeys.length === 0) {
+      if (queue.get(userId) === entry) queue.delete(userId);
+      return;
+    }
 
-      if (setKeys.length > 0) {
-        const safeSet = {};
-        for (const k of setKeys) safeSet[k] = entry.set[k];
-        await Model.update(safeSet, { where: { userId } });
+    const snapshotSet = {};
+    for (const k of setKeys) snapshotSet[k] = entry.set[k];
+    const snapshotInc = {};
+    for (const k of incKeys) snapshotInc[k] = entry.inc[k];
+    const snapshotEntry = {
+      set: { ...snapshotSet },
+      inc: { ...snapshotInc },
+    };
+
+    const kurangiDariLive = () => {
+      const live = queue.get(userId);
+      if (!live || live !== entry) return;
+      for (const k of setKeys) {
+        if (
+          Object.prototype.hasOwnProperty.call(live.set, k) &&
+          live.set[k] === snapshotSet[k]
+        )
+          delete live.set[k];
       }
-      if (incKeys.length > 0) {
-        phase = "increment";
-        const safeInc = {};
-        for (const k of incKeys) safeInc[k] = entry.inc[k];
-        await Model.increment(safeInc, { where: { userId } });
+      for (const k of incKeys) {
+        if (!Object.prototype.hasOwnProperty.call(live.inc, k)) continue;
+        const sisa = live.inc[k] - snapshotInc[k];
+        if (sisa === 0) delete live.inc[k];
+        else live.inc[k] = sisa;
+      }
+      if (
+        Object.keys(live.set).length === 0 &&
+        Object.keys(live.inc).length === 0 &&
+        queue.get(userId) === entry
+      )
+        queue.delete(userId);
+    };
+
+    const canTransact = Boolean(
+      sequelize &&
+      typeof sequelize.transaction === "function" &&
+      typeof sequelize.getDialect === "function",
+    );
+
+    // Error yang sama persis dengan error di dalam callback berarti
+    // kegagalan pra-commit: Sequelize menjamin rollback. Error lain yang
+    // dilempar promise transaksi adalah kegagalan fase commit yang ambigu.
+    let phase = "set";
+    let callbackError = null;
+    try {
+      if (canTransact) {
+        const isSqlite = sequelize.getDialect() === "sqlite";
+        await sequelize.transaction(
+          isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {},
+          async (transaction) => {
+            try {
+              if (setKeys.length > 0)
+                await Model.update(snapshotSet, {
+                  where: { userId },
+                  transaction,
+                });
+              if (incKeys.length > 0) {
+                phase = "increment";
+                await Model.increment(snapshotInc, {
+                  where: { userId },
+                  transaction,
+                });
+              }
+            } catch (callbackErr) {
+              callbackError = callbackErr;
+              throw callbackErr;
+            }
+          },
+        );
+      } else {
+        if (setKeys.length > 0)
+          await Model.update(snapshotSet, { where: { userId } });
+        if (incKeys.length > 0) {
+          phase = "increment";
+          await Model.increment(snapshotInc, { where: { userId } });
+        }
       }
     } catch (error) {
-      uncertain?.set(userId, { entry, phase, error: error.message });
       this.flushMetrics.flushErrors++;
       logger.error(
         `[CacheManager] Gagal menulis ${label} untuk ${userId}:`,
         error.message,
       );
+      const praCommit =
+        canTransact && callbackError !== null && callbackError === error;
+      if (!praCommit) {
+        uncertain?.set(userId, {
+          entry: snapshotEntry,
+          phase,
+          error: error.message,
+        });
+        kurangiDariLive();
+      }
       throw error;
     }
+
+    kurangiDariLive();
   }
 
   async _flushQueue(queue, Model, label) {

@@ -111,8 +111,11 @@ test("penulis yang tetap aktif menyebabkan drain berhenti tanpa menyatakan bersi
     onUpdate = null;
     if (manager.flushTimer) clearTimeout(manager.flushTimer);
   });
+  let sequence = 0;
   onUpdate = async () =>
-    manager._enqueue(manager.writeQueue, "u", { set: { name: "again" } });
+    manager._enqueue(manager.writeQueue, "u", {
+      set: { name: "again-" + ++sequence },
+    });
   manager._enqueue(manager.writeQueue, "u", { set: { name: "initial" } });
   await assert.rejects(
     manager.drainLocalLegacyQueues({ maxRounds: 2 }),
