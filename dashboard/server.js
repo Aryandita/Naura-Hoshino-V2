@@ -52,7 +52,34 @@ const { csrfProtection } = require("./middleware/csrf");
 function parseOrigins() {
   return String(env.DASHBOARD_ORIGIN || "")
     .split(/[\s,]+/)
-    .filter(Boolean);
+    .filter((origin) => origin && origin !== "*");
+}
+
+/** Tandai respons sesi login sebagai privat. Dipasang setelah sesi. */
+function setPrivateNoStoreWhenAuthenticated(req, res, next) {
+  const authenticated =
+    typeof req.isAuthenticated === "function"
+      ? req.isAuthenticated() && !!req.user
+      : !!req.user;
+  if (authenticated) res.setHeader("Cache-Control", "private, no-store");
+  return next();
+}
+
+/**
+ * Suntikkan nonce CSP ke tag script/style inline halaman.
+ * Tag eksternal (punya src) dan tag yang sudah bernonce tidak diubah.
+ */
+function injectCspNonce(html, nonce) {
+  if (!nonce) return html;
+  return html
+    .replace(/<script(?![^>]*\bsrc\s*=)([^>]*)>/gi, (match, attrs) => {
+      if (/\bnonce\s*=/.test(attrs)) return match;
+      return `<script${attrs} nonce="${nonce}">`;
+    })
+    .replace(/<style(?![^>]*\bnonce\s*=)([^>]*)>/gi, (match, attrs) => {
+      if (/\bnonce\s*=/.test(attrs)) return match;
+      return `<style${attrs} nonce="${nonce}">`;
+    });
 }
 
 module.exports = (containerOrClient, opts = {}) => {
@@ -121,8 +148,16 @@ module.exports = (containerOrClient, opts = {}) => {
   webApp.set("trust proxy", env.TRUST_PROXY);
 
   // --- Header keamanan dasar ---
-  // Halaman MPA masih memiliki skrip/style inline, jadi CSP memakai unsafe-inline
-  // sebagai tahap transisi. Sumber pihak ketiga tetap dibatasi secara eksplisit.
+  // Nonce per-request untuk script/style inline yang memang diperlukan
+  // halaman MPA. Handler inline di atribut (script-src-attr) masih memakai
+  // unsafe-inline sebagai transisi karena atribut handler tidak bisa
+  // memakai nonce; penghapusannya mengikuti pekerjaan frontend terpisah.
+  webApp.use((req, res, next) => {
+    const nonce = crypto.randomBytes(16).toString("base64");
+    res.locals.cspNonce = nonce;
+    req.cspNonce = nonce;
+    next();
+  });
   webApp.use(
     helmet({
       contentSecurityPolicy: {
@@ -131,10 +166,17 @@ module.exports = (containerOrClient, opts = {}) => {
           baseUri: ["'self'"],
           objectSrc: ["'none'"],
           frameAncestors: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+          formAction: ["'self'"],
+          scriptSrc: [
+            "'self'",
+            (req, res) => `'nonce-${res.locals.cspNonce}'`,
+            "'unsafe-inline'",
+            "https://cdn.jsdelivr.net",
+          ],
           scriptSrcAttr: ["'unsafe-inline'"],
           styleSrc: [
             "'self'",
+            (req, res) => `'nonce-${res.locals.cspNonce}'`,
             "'unsafe-inline'",
             "https://fonts.googleapis.com",
             "https://cdnjs.cloudflare.com",
@@ -148,15 +190,7 @@ module.exports = (containerOrClient, opts = {}) => {
           imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
           mediaSrc: ["'self'", "data:", "blob:", "https:", "http:"],
           workerSrc: ["'self'", "blob:"],
-          connectSrc: [
-            "'self'",
-            "blob:",
-            "data:",
-            "https:",
-            "http:",
-            "ws:",
-            "wss:",
-          ],
+          connectSrc: ["'self'", "blob:", "data:", "ws:", "wss:"],
           frameSrc: ["'self'"],
           upgradeInsecureRequests: null,
         },
@@ -170,14 +204,14 @@ module.exports = (containerOrClient, opts = {}) => {
   );
 
   // Kelola HSTS & pengalihan HTTPS opsional bila berjalan di belakang reverse proxy TLS
+  // HSTS penuh hanya untuk respons yang memang HTTPS. Respons HTTP selalu
+  // membawa penghapus max-age=0 agar localhost dev tidak terikat HSTS.
   webApp.use((req, res, next) => {
     if (req.secure) {
-      if (env.HTTPS_REDIRECT) {
-        res.setHeader(
-          "Strict-Transport-Security",
-          "max-age=31536000; includeSubDomains",
-        );
-      }
+      res.setHeader(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains",
+      );
       return next();
     }
     if (
@@ -194,22 +228,20 @@ module.exports = (containerOrClient, opts = {}) => {
   });
 
   // --- CORS ---
-  // `cors()` tanpa argumen memantulkan origin mana pun. Sekarang hanya domain
-  // yang kamu daftarkan di DASHBOARD_ORIGIN yang diizinkan. Permintaan tanpa
-  // header Origin (akses langsung dari browser, curl, health check) tetap
-  // jalan, jadi dashboard yang dilayani dari domainnya sendiri tidak terganggu.
+  // Hanya domain yang didaftarkan di DASHBOARD_ORIGIN yang diizinkan.
+  // Bila belum terdaftar, origin asing tidak dipantulkan bersama
+  // credentials (fail-closed), di produksi maupun pengembangan.
+  // Permintaan tanpa header Origin (curl, health check) tetap jalan.
   const allowedOrigins = parseOrigins();
-  if (isProduction && allowedOrigins.length === 0) {
+  if (allowedOrigins.length === 0) {
     logger.warn(
-      "[DASHBOARD] DASHBOARD_ORIGIN kosong. Semua akses lintas domain ditolak.",
+      "[DASHBOARD] DASHBOARD_ORIGIN kosong. Semua akses lintas domain ditolak (fail-closed).",
     );
   }
 
   const originChecker = (origin, callback) => {
     if (!origin) return callback(null, true);
     if (allowedOrigins.includes(origin)) return callback(null, true);
-    if (!isProduction && allowedOrigins.length === 0)
-      return callback(null, true);
     return callback(null, false);
   };
 
@@ -268,7 +300,54 @@ module.exports = (containerOrClient, opts = {}) => {
       ),
     ),
   );
-  webApp.use("/src", express.static(path.join(__dirname, "src")));
+  // Aset frontend yang memang disajikan ke browser.
+  // Dev memakai sumber langsung, produksi memakai salinan dist bila ada.
+  const frontendAssetRoots = [
+    path.join(__dirname, "src/js"),
+    path.join(__dirname, "src/css"),
+    path.join(__dirname, "src/components"),
+    path.join(__dirname, "src/lib"),
+  ].filter((dir) => fs.existsSync(dir));
+  const distFrontendAssetRoots = ["js", "css", "components", "lib"]
+    .map((name) => path.join(__dirname, "dist/src", name))
+    .filter((dir) => fs.existsSync(dir));
+  const frontendAssetMounts =
+    isProduction && distFrontendAssetRoots.length > 0
+      ? distFrontendAssetRoots
+      : frontendAssetRoots;
+  const frontendAssetHandlers = frontendAssetMounts.map((dir) =>
+    express.static(dir, { index: false, dotfiles: "deny" }),
+  );
+  function serveFrontendAsset(handlers, index, req, res, next) {
+    if (index >= handlers.length) return res.sendStatus(404);
+    const prefix = ["js", "css", "components", "lib"][index] || "";
+    const originalUrl = req.url;
+    if (prefix) {
+      req.url = originalUrl.replace(new RegExp("^/" + prefix + "(?=/|$)"), "");
+      if (!req.url) req.url = "/";
+    }
+    return handlers[index](req, res, (err) => {
+      req.url = originalUrl;
+      if (err) return next(err);
+      return serveFrontendAsset(handlers, index + 1, req, res, next);
+    });
+  }
+  // Hanya js/css/components/lib yang disajikan. Semua URL /src lain
+  // (pages HTML mentah, dotfile) ditolak 404.
+  webApp.use("/src", (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    let pathname = "";
+    try {
+      pathname = decodeURIComponent(req.path || "").replaceAll("\\", "/");
+    } catch {
+      return res.sendStatus(404);
+    }
+    const allowed =
+      /^\/(?:js|css|components|lib)\/[^/]/i.test(pathname) &&
+      !pathname.split("/").some((segment) => segment.startsWith("."));
+    if (!allowed) return res.sendStatus(404);
+    return serveFrontendAsset(frontendAssetHandlers, 0, req, res, next);
+  });
   const serveDist = express.static(path.join(__dirname, "dist"), {
     index: false,
   });
@@ -285,12 +364,14 @@ module.exports = (containerOrClient, opts = {}) => {
   });
   webApp.use("/assets", express.static(path.join(__dirname, "public/assets")));
   webApp.use("/assets", express.static(path.join(__dirname, "../assets")));
-  // Helper logika murni dari bot yang juga dipakai halaman dashboard.
-  // Dipetakan eksplisit karena /src di atas menunjuk ke dashboard/src,
-  // sedangkan berkas ini lives di src/utils/ milik root repo.
+  // Helper logika murni dari bot yang dipakai halaman dashboard.
+  // Hanya satu berkas yang disajikan; seluruh src/utils tidak dibuka.
   webApp.use(
-    "/shared",
-    express.static(path.join(__dirname, "../src/utils"), { index: false }),
+    "/shared/vitalPercent.js",
+    express.static(path.join(__dirname, "../src/utils/vitalPercent.js"), {
+      index: false,
+      dotfiles: "deny",
+    }),
   );
   webApp.use("/vendor", express.static(path.join(__dirname, "public/vendor")));
   // Hanya expose dependency files yang dipakai import map Three.js. Jangan
@@ -367,6 +448,7 @@ module.exports = (containerOrClient, opts = {}) => {
   webApp.use(sessionMiddleware);
   webApp.use(passport.initialize());
   webApp.use(passport.session());
+  webApp.use(setPrivateNoStoreWhenAuthenticated);
   // Mutasi bercookie wajib lolos verifikasi Origin / Fetch Metadata.
   // Webhook signature di-mount sebelum sesi dan tidak membawa cookie sesi.
   webApp.use(csrfProtection);
@@ -661,6 +743,24 @@ module.exports = (containerOrClient, opts = {}) => {
   const view = (name) => (req, res) => {
     const file = pickPage(name);
     if (!file) return res.status(404).send("Page not found");
+    const isProtected =
+      name === "tickets.html" ||
+      name === "music.html" ||
+      name === "inventory.html" ||
+      name === "profile.html" ||
+      name === "portfolio.html";
+    if (isProtected) res.setHeader("Cache-Control", "private, no-store");
+    const deliver = (content) => {
+      const body = injectCspNonce(content, res.locals.cspNonce);
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(body);
+    };
+    if (String(file).endsWith(".html")) {
+      return fs.readFile(file, "utf8", (err, content) => {
+        if (err) return res.status(500).send("Page not found");
+        return deliver(content);
+      });
+    }
     return res.sendFile(file);
   };
 
@@ -714,6 +814,7 @@ module.exports = (containerOrClient, opts = {}) => {
 
   // --- API Survival Realtime Map Data (Sprint 23) ---
   webApp.get("/api/survival/map-data", async (req, res) => {
+    setPrivateNoStoreWhenAuthenticated(req, res, () => {});
     try {
       const UserSurvival = require("../src/models/UserSurvival");
       const {

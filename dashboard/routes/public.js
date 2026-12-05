@@ -248,11 +248,12 @@ module.exports = (client) => {
         50,
       );
 
-      const cacheKey = `leaderboard_${type}_${limitNum}`;
+      const cacheKey = `leaderboard_public:v2_${type}_${limitNum}`;
       const redis = safeRedis();
       if (redis) {
         const cached = await redis.getCache(cacheKey);
-        if (cached) return res.json(cached);
+        if (cached && cached.publicPayload)
+          return res.json(cached.publicPayload);
       }
 
       const UserSurvival = require("../../src/models/UserSurvival");
@@ -468,7 +469,13 @@ module.exports = (client) => {
       };
 
       if (redis)
-        await redis.setCache(cacheKey, responseData, LEADERBOARD_CACHE_TTL);
+        await redis.setCache(
+          cacheKey,
+          {
+            publicPayload: { ...responseData, selfRank: null, selfEntry: null },
+          },
+          LEADERBOARD_CACHE_TTL,
+        );
       return res.json(responseData);
     } catch (error) {
       logger.error("[API LEADERBOARD] Error:", error);
