@@ -30,7 +30,7 @@ const redisManager = require("./src/managers/redisManager");
 const mongoManager = require("./src/managers/mongoManager");
 const { logger } = require("./src/managers/logger");
 const RssManager = require("./src/managers/rssManager");
-const { connectToDatabase } = require("./src/managers/dbManager");
+const { connectToDatabase, getDbStatus } = require("./src/managers/dbManager");
 const { seedInitialData } = require("./src/managers/dbSeeder");
 
 let Cluster;
@@ -153,8 +153,20 @@ async function startBot() {
       );
     }
 
-    await commandHandler.load(shouldDeploy);
-    sysStatus.cmds = "\x1b[32m\ud83d\udfe2 LOADED    \x1b[0m";
+    const commandsDeployed = await commandHandler.load(shouldDeploy);
+    if (!client.commands || client.commands.size === 0) {
+      throw new Error(
+        "[BOOT] Tidak ada slash command lokal yang termuat. Boot dihentikan (fatal).",
+      );
+    }
+    if (commandsDeployed) {
+      sysStatus.cmds = "\x1b[32m\ud83d\udfe2 LOADED    \x1b[0m";
+    } else {
+      sysStatus.cmds = "\x1b[33m\ud83d\udfe1 NO-DEPLOY \x1b[0m";
+      logger.error(
+        "[BOOT] Deploy slash command gagal, tetapi command lokal tetap tersedia lewat prefix/hub. Boot dilanjutkan tanpa status LOADED penuh.",
+      );
+    }
 
     try {
       const dbConnected = await connectToDatabase();
@@ -176,6 +188,15 @@ async function startBot() {
       logger.error("[BOOT] Koneksi database gagal:", error.message);
       if (stagingMode) {
         throw error;
+      }
+    }
+
+    if (env.NODE_ENV === "production" && !stagingMode) {
+      const dbStatus = getDbStatus();
+      if (!dbStatus.sqliteFallback && !dbStatus.online) {
+        throw new Error(
+          "[BOOT] Database production terkonfigurasi tetapi tidak terhubung. Boot dihentikan (fatal).",
+        );
       }
     }
 
@@ -213,8 +234,16 @@ async function startBot() {
 
     client.once("clientReady", () => {
       if (!stagingMode) {
-        if (client.musicManager.initialize) client.musicManager.initialize();
-        if (client.rssManager.init) client.rssManager.init();
+        try {
+          if (client.musicManager.initialize) client.musicManager.initialize();
+        } catch (musicErr) {
+          logger.error("[BOOT] Inisialisasi music opsional gagal:", musicErr);
+        }
+        try {
+          if (client.rssManager.init) client.rssManager.init();
+        } catch (rssErr) {
+          logger.error("[BOOT] Inisialisasi RSS opsional gagal:", rssErr);
+        }
       }
 
       // Boot screen dicetak di sini, bukan setelah setTimeout, agar status yang
@@ -226,8 +255,15 @@ async function startBot() {
       // hanya shard utama, karena setiap shard memegang peta state di memorinya
       // sendiri (misalnya client.globalChatChannels).
       if (!stagingMode) {
-        const cacheInvalidator = require("./src/managers/cacheInvalidator");
-        cacheInvalidator.initSubscriber(client);
+        try {
+          const cacheInvalidator = require("./src/managers/cacheInvalidator");
+          cacheInvalidator.initSubscriber(client);
+        } catch (cacheErr) {
+          logger.error(
+            "[BOOT] Inisialisasi cacheInvalidator opsional gagal:",
+            cacheErr,
+          );
+        }
       }
 
       // Web Dashboard dijalankan pada shard utama
@@ -274,14 +310,7 @@ async function startBot() {
     }
 
     if (env.TOKEN) {
-      try {
-        await client.login(env.TOKEN);
-      } catch (loginErr) {
-        logger.error(
-          "[BOOT] Gagal login ke Discord Gateway:",
-          loginErr.message,
-        );
-      }
+      await client.login(env.TOKEN);
     } else {
       logger.info(
         "[BOOT] DISCORD_TOKEN tidak disetel. Web Dashboard aktif pada port 3000.",
@@ -293,6 +322,9 @@ async function startBot() {
       error,
     );
     process.exitCode = 1;
+    setTimeout(() => {
+      process.exit(1);
+    }, 500);
   }
 }
 
@@ -307,6 +339,7 @@ async function shutdown() {
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+process.on("SIGHUP", shutdown);
 
 // Listener sinyal IPC dari manager (ShardingManager / ClusterManager)
 function handleIpcMessage(msg) {

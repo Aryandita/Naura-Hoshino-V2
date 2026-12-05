@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @namespace: plugin/leveling/xpBuffer.js
  * @type: Module
  * @copyright 2026 Aryandita Praftian
@@ -297,6 +297,8 @@ async function renameIfExists(from, to) {
  * Menyetorkan seluruh XP tertunda ke database.
  *
  * @returns {Promise<number>} Jumlah pengguna yang berhasil disetor.
+ * @throws {AggregateError} Bila satu user gagal disetor (sudah di-requeue) atau
+ *   kegagalan outer di luar loop per-user. Cleanup batch tetap dijalankan.
  */
 async function flush() {
   if (!isEnabled() || flushing) return 0;
@@ -306,22 +308,26 @@ async function flush() {
   const xpKey = `${PENDING_XP_KEY}:flush:${suffix}`;
   const msgKey = `${PENDING_MSG_KEY}:flush:${suffix}`;
 
+  const errors = [];
+  let renamed = false;
+  let pendingXp = {};
+  let pendingMsg = {};
+  let written = 0;
+
   try {
     // RENAME bersifat atomik. Pesan yang masuk setelah titik ini menulis ke
     // hash baru, jadi tidak ada XP yang hilang karena terhapus bersama batch.
-    const renamed = await renameIfExists(PENDING_XP_KEY, xpKey);
+    renamed = await renameIfExists(PENDING_XP_KEY, xpKey);
     if (!renamed) return 0;
     await renameIfExists(PENDING_MSG_KEY, msgKey);
 
-    const pendingXp = (await redisManager.client.hGetAll(xpKey)) || {};
-    let pendingMsg = {};
+    pendingXp = (await redisManager.client.hGetAll(xpKey)) || {};
     try {
       pendingMsg = (await redisManager.client.hGetAll(msgKey)) || {};
     } catch (error) {
       pendingMsg = {};
+      errors.push(error);
     }
-
-    let written = 0;
 
     for (const [field, value] of Object.entries(pendingXp)) {
       const parsed = parseField(field);
@@ -338,6 +344,7 @@ async function flush() {
         written += 1;
       } catch (error) {
         logger.error("[XP BUFFER] Gagal menulis XP batch:", error.message);
+        errors.push(error);
         // Gunakan requeueXp untuk rollback tanpa memicu circular dependency
         await requeueXp(
           parsed.guildId,
@@ -347,26 +354,33 @@ async function flush() {
         );
       }
     }
-
-    try {
-      await redisManager.client.del([xpKey, msgKey]);
-    } catch (error) {
-      logger.error("[XP BUFFER] Gagal membersihkan key batch:", error.message);
-    }
-
-    if (written > 0) {
-      logger.info(
-        `[XP BUFFER] Menyetorkan XP ${written} pengguna ke database.`,
-      );
-    }
-
-    return written;
   } catch (error) {
     logger.error("[XP BUFFER] Flush gagal:", error.message);
-    return 0;
+    errors.push(error);
   } finally {
+    if (renamed) {
+      try {
+        await redisManager.client.del([xpKey, msgKey]);
+      } catch (error) {
+        logger.error(
+          "[XP BUFFER] Gagal membersihkan key batch:",
+          error.message,
+        );
+        errors.push(error);
+      }
+    }
     flushing = false;
   }
+
+  if (errors.length > 0) {
+    throw new AggregateError(errors, "Flush XP belum selesai");
+  }
+
+  if (written > 0) {
+    logger.info(`[XP BUFFER] Menyetorkan XP ${written} pengguna ke database.`);
+  }
+
+  return written;
 }
 
 module.exports = {

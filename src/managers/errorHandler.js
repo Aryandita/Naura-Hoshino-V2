@@ -29,6 +29,12 @@ const cleanupTimer = setInterval(() => {
 }, ERROR_DM_TTL_MS);
 if (cleanupTimer.unref) cleanupTimer.unref();
 
+const CRASH_EXIT_DELAY_MS = 500;
+
+let processHandlersAttached = false;
+let crashExitPending = false;
+let crashExitTimer = null;
+
 /**
  * Normalizes dynamic parameters (Snowflake IDs, timestamps, memory addresses, UUIDs, IPs)
  * so repeating errors produce stable signatures.
@@ -583,25 +589,89 @@ const sendErrorLog = async (err, type, client, options = {}) => {
   };
 };
 
+function isLifecycleShuttingDown() {
+  try {
+    const lifecycleManager = require("./lifecycleManager");
+    return (
+      typeof lifecycleManager.isShuttingDown === "function" &&
+      lifecycleManager.isShuttingDown() === true
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+function logSendFailure(context, logErr) {
+  try {
+    logger.error(
+      "[Anti-Crash] " + context + " gagal mengirim log error:",
+      logErr,
+    );
+  } catch (_) {}
+}
+
+function scheduleCrashExit() {
+  if (crashExitPending) return false;
+  crashExitPending = true;
+  crashExitTimer = setTimeout(() => {
+    crashExitTimer = null;
+    crashExitPending = false;
+    process.exit(1);
+  }, CRASH_EXIT_DELAY_MS);
+  return true;
+}
+
+function isCrashExitPending() {
+  return crashExitPending;
+}
+
+function resetCrashExitForTest() {
+  crashExitPending = false;
+  if (crashExitTimer) {
+    clearTimeout(crashExitTimer);
+    crashExitTimer = null;
+  }
+}
+
 /**
  * Attach crash and client error handlers.
  * @param {import('discord.js').Client} client - The Discord client
  */
 const setupErrorHandlers = (client) => {
-  // Process-level unhandled rejection listener
-  process.on("unhandledRejection", (reason) => {
-    // Ignore Discord 10062 (Unknown Interaction token expiration)
-    if (reason && reason.code === 10062) return;
+  if (!processHandlersAttached) {
+    processHandlersAttached = true;
 
-    metricsManager.logError("unhandledRejection");
-    sendErrorLog(reason, "Unhandled Rejection", client);
-  });
+    // Process-level unhandled rejection listener
+    process.on("unhandledRejection", (reason) => {
+      // Ignore Discord 10062 (Unknown Interaction token expiration)
+      if (reason && reason.code === 10062) return;
 
-  // Process-level uncaught exception listener
-  process.on("uncaughtException", (err) => {
-    metricsManager.logError("uncaughtException");
-    sendErrorLog(err, "Uncaught Exception", client);
-  });
+      metricsManager.logError("unhandledRejection");
+      const classification = classifyError(reason, "Unhandled Rejection");
+      sendErrorLog(reason, "Unhandled Rejection", client).catch((logErr) =>
+        logSendFailure("Unhandled Rejection", logErr),
+      );
+      if (
+        classification.category === "FATAL_CRASH" &&
+        !isLifecycleShuttingDown()
+      ) {
+        scheduleCrashExit();
+      }
+    });
+
+    // Process-level uncaught exception listener
+    process.on("uncaughtException", (err) => {
+      if (crashExitPending) return;
+      metricsManager.logError("uncaughtException");
+      sendErrorLog(err, "Uncaught Exception", client).catch((logErr) =>
+        logSendFailure("Uncaught Exception", logErr),
+      );
+      if (!isLifecycleShuttingDown()) {
+        process.exitCode = 1;
+        scheduleCrashExit();
+      }
+    });
+  }
 
   // Attach Discord client listeners (avoid duplicate attachment)
   if (
@@ -614,13 +684,17 @@ const setupErrorHandlers = (client) => {
     client.on("error", (error) => {
       logger.error("[Client Error]", error);
       metricsManager.logError("clientError");
-      sendErrorLog(error, "Client Error", client);
+      sendErrorLog(error, "Client Error", client).catch((logErr) =>
+        logSendFailure("Client Error", logErr),
+      );
     });
 
     client.on("shardError", (error, shardId) => {
       logger.error(`[Shard Error] Shard #${shardId}`, error);
       metricsManager.logError("shardError");
-      sendErrorLog(error, `Shard Error (#${shardId})`, client);
+      sendErrorLog(error, `Shard Error (#${shardId})`, client).catch((logErr) =>
+        logSendFailure("Shard Error", logErr),
+      );
     });
 
     client.on("shardDisconnect", (event, shardId) => {
@@ -631,7 +705,9 @@ const setupErrorHandlers = (client) => {
       const err = new Error(
         `Shard #${shardId} terputus dari Gateway (Kode: ${event?.code || "N/A"}, Alasan: ${event?.reason || "Koneksi tertutup"})`,
       );
-      sendErrorLog(err, `Shard Disconnect (#${shardId})`, client);
+      sendErrorLog(err, `Shard Disconnect (#${shardId})`, client).catch(
+        (logErr) => logSendFailure("Shard Disconnect", logErr),
+      );
     });
   }
 };
@@ -648,6 +724,9 @@ function clearIncidents() {
 
 module.exports = {
   setupErrorHandlers,
+  isCrashExitPending,
+  resetCrashExitForTest,
+  CRASH_EXIT_DELAY_MS,
   sendErrorLog,
   classifyError,
   getErrorFingerprint,

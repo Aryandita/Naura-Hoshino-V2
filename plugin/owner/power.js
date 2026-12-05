@@ -188,7 +188,9 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
       if (customId === "pwr_flush") {
         await interaction.deferUpdate();
         const res = await lifecycleManager.flushAllData();
-        const notice = `${ui.getEmoji("ui_check")} **Emergency Flush Berhasil:** ${res.flushedWrites} antrean cache tersimpan ke database.`;
+        const notice = res.success
+          ? `${ui.getEmoji("ui_check")} **Emergency Flush Berhasil:** ${res.flushedWrites} antrean cache tersimpan ke database.`
+          : `${ui.getEmoji("mod_warn")} **Emergency Flush Gagal:** data belum tersimpan penuh, coba lagi atau periksa log sistem.`;
         const mainPayload = buildMainPanelPayload(client, notice);
         await interaction.editReply(mainPayload);
         return;
@@ -334,6 +336,17 @@ module.exports = {
     if (sub === "flush") {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const res = await lifecycleManager.flushAllData();
+      if (!res.success) {
+        return interaction.editReply({
+          ...buildContainerV2({
+            accentColorHex: ui.getColor("error") || "#EF4444",
+            title: `${ui.getEmoji("mod_warn")} Emergency Flush Gagal`,
+            description:
+              "Penyetoran gagal dan data belum tersimpan penuh. Periksa log sistem lalu coba lagi.",
+            footerText: ui.getFooter("core"),
+          }),
+        });
+      }
       return interaction.editReply({
         ...buildContainerV2({
           accentColorHex: ui.getColor("success") || "#22C55E",
@@ -387,6 +400,17 @@ module.exports = {
     // Jika dipanggil via shortcut langsung: n!power flush
     if (args[0] === "flush") {
       const res = await lifecycleManager.flushAllData();
+      if (!res.success) {
+        return message.reply(
+          buildContainerV2({
+            accentColorHex: ui.getColor("error") || "#EF4444",
+            title: `${ui.getEmoji("mod_warn")} Emergency Flush Gagal`,
+            description:
+              "Penyetoran gagal dan data belum tersimpan penuh. Periksa log sistem lalu coba lagi.",
+            footerText: ui.getFooter("core"),
+          }),
+        );
+      }
       return message.reply(
         buildContainerV2({
           accentColorHex: ui.getColor("success") || "#22C55E",

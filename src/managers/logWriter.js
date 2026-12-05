@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const fs = require("fs");
 const path = require("path");
@@ -19,6 +19,21 @@ let sessionHeaderWritten = false;
 function stripAnsi(str) {
   if (typeof str !== "string") return String(str ?? "");
   return str.replace(/\x1b\[[0-9;]*m/g, "");
+}
+
+const SECRET_ASSIGNMENT_PATTERN =
+  /(["']?)\b(api[_-]?key|apikey|access[_-]?key|secret|token|password|passwd|pwd|authorization|cookie|private[_-]?key)\b(["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;}\]]+)/gi;
+
+function redactSecrets(value) {
+  const text = typeof value === "string" ? value : String(value ?? "");
+  return text.replace(
+    SECRET_ASSIGNMENT_PATTERN,
+    (match, keyQuote, key, separator, rawValue) => {
+      const quote =
+        rawValue.startsWith('"') || rawValue.startsWith("'") ? rawValue[0] : "";
+      return `${keyQuote}${key}${separator}${quote}[REDACTED]${quote}`;
+    },
+  );
 }
 
 /**
@@ -121,17 +136,19 @@ function writeToCentralLog({
     }
 
     const timestamp = formatLogTimestamp();
-    const cleanMsg = stripAnsi(message);
-    const cleanOrigin = origin ? ` [Origin: ${origin}]` : "";
+    const cleanMsg = redactSecrets(stripAnsi(message));
+    const cleanOrigin = origin
+      ? ` [Origin: ${redactSecrets(stripAnsi(String(origin)))}]`
+      : "";
 
     let entry = `[${timestamp}] [${level.padEnd(8)}]${cleanOrigin} ${cleanMsg}\n`;
     if (err) {
       const errMsg = err.message || String(err);
-      entry += `  ERROR  : ${stripAnsi(errMsg)}\n`;
+      entry += `  ERROR  : ${redactSecrets(stripAnsi(errMsg))}\n`;
       const stack =
         err instanceof Error && err.stack ? err.stack : new Error().stack;
       if (stack) {
-        const indented = stack
+        const indented = redactSecrets(stripAnsi(stack))
           .split("\n")
           .slice(0, 8)
           .map((l) => `    ${l.trim()}`)
@@ -140,12 +157,14 @@ function writeToCentralLog({
       }
     }
     if (context) {
-      entry += `  CONTEXT: ${typeof context === "object" ? JSON.stringify(context) : context}\n`;
+      const contextText =
+        typeof context === "object" ? JSON.stringify(context) : String(context);
+      entry += `  CONTEXT: ${redactSecrets(contextText)}\n`;
     }
 
     fs.appendFileSync(centralLogFile, entry, "utf8");
   } catch (fileErr) {
-    // Non-fatal file logging failure
+    console.error("[Logger] Gagal menulis ke file log:", fileErr.message);
   }
 }
 
@@ -166,16 +185,22 @@ function writeErrorToFile({ message, err, context, origin }) {
     const stack =
       (err instanceof Error ? err.stack : err) || "No stack trace provided";
 
+    const contextText =
+      context == null
+        ? null
+        : typeof context === "object"
+          ? JSON.stringify(context)
+          : String(context);
     let entry = `================================================================================\n`;
     entry += `TIMESTAMP : ${timeIso} [${localTime}]\n`;
-    entry += `ORIGIN    : ${origin}\n`;
-    entry += `MESSAGE   : ${message}\n`;
+    entry += `ORIGIN    : ${redactSecrets(String(origin ?? ""))}\n`;
+    entry += `MESSAGE   : ${redactSecrets(String(message ?? ""))}\n`;
     if (err) {
-      entry += `ERROR     : ${err.message || String(err)}\n`;
+      entry += `ERROR     : ${redactSecrets(String(err.message || err))}\n`;
     }
-    entry += `STACK     :\n${stack}\n`;
+    entry += `STACK     :\n${redactSecrets(String(stack))}\n`;
     if (context) {
-      entry += `CONTEXT   : ${typeof context === "object" ? JSON.stringify(context) : context}\n`;
+      entry += `CONTEXT   : ${redactSecrets(contextText)}\n`;
     }
     entry += `================================================================================\n\n`;
 
@@ -186,6 +211,7 @@ function writeErrorToFile({ message, err, context, origin }) {
 }
 
 module.exports = {
+  redactSecrets,
   stripAnsi,
   formatLogTimestamp,
   ensureLogsDir,

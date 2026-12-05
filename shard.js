@@ -15,7 +15,7 @@ const { hasChildExited } = require("./src/utils/childLifecycle");
 const EXIT_CODE_BAD_CONFIG = 78;
 
 // Validasi konfigurasi SEBELUM cluster/shard di-spawn.
-env.validateEnv({ fatal: false });
+const envConfigValid = env.validateEnv({ fatal: false });
 
 if (!env.TOKEN) {
   logger.warn(
@@ -23,6 +23,13 @@ if (!env.TOKEN) {
   );
   require("./index.js");
   return;
+}
+
+if (!envConfigValid) {
+  logger.error(
+    "[CLUSTER] Konfigurasi environment wajib belum lengkap setelah token terdeteksi. Manager keluar dengan kode 78.",
+  );
+  process.exit(EXIT_CODE_BAD_CONFIG);
 }
 
 let manager;
@@ -308,3 +315,4 @@ function shutdownManager() {
 
 process.on("SIGINT", shutdownManager);
 process.on("SIGTERM", shutdownManager);
+process.on("SIGHUP", shutdownManager);

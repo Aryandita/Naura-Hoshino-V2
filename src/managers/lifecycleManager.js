@@ -223,13 +223,25 @@ function getSystemHealth(client) {
   };
 }
 
+function summarizeFlushError(err) {
+  const fallback = err?.message || String(err);
+  if (err instanceof AggregateError && Array.isArray(err.errors)) {
+    const joined = err.errors
+      .map((sub) => sub?.message || String(sub))
+      .join("; ");
+    return (joined || fallback).slice(0, 200);
+  }
+  return String(fallback).slice(0, 200);
+}
+
 /**
  * Menyimpan seluruh antrean tulis cache dan penyangga XP ke database tanpa mematikan bot.
- * @returns {Promise<{ flushedWrites: number, success: boolean }>}
+ * @returns {Promise<{ flushedWrites: number, success: boolean, errors: Array<{ target: string, message: string }> }>}
  */
 async function flushAllData() {
   logger.system("[Lifecycle] Menjalankan Emergency State Flush...");
   let flushedWrites = 0;
+  const errors = [];
 
   try {
     const xpBuffer = require("../leveling/xpBuffer");
@@ -238,26 +250,44 @@ async function flushAllData() {
       await xpBuffer.flush();
     }
   } catch (err) {
-    logger.warn(`[Lifecycle] Gagal flush xpBuffer: ${err.message}`);
+    logger.warn(
+      `[Lifecycle] Gagal flush xpBuffer: ${err?.message || String(err)}`,
+    );
+    errors.push({ target: "xpBuffer", message: summarizeFlushError(err) });
   }
 
   try {
     const cacheManager = require("./cacheManager");
     if (cacheManager) {
-      flushedWrites = cacheManager.pendingWrites || 0;
+      const pendingWrites = cacheManager.pendingWrites || 0;
       if (typeof cacheManager.flushAll === "function") {
         logger.info(
-          `[Lifecycle] Menyimpan ${flushedWrites} antrean cache ke PostgreSQL...`,
+          `[Lifecycle] Menyimpan ${pendingWrites} antrean cache ke PostgreSQL...`,
         );
         await cacheManager.flushAll();
+        flushedWrites = pendingWrites;
       }
     }
   } catch (err) {
-    logger.warn(`[Lifecycle] Gagal flush cacheManager: ${err.message}`);
+    logger.warn(
+      `[Lifecycle] Gagal flush cacheManager: ${err?.message || String(err)}`,
+    );
+    errors.push({
+      target: "cacheManager",
+      message: summarizeFlushError(err),
+    });
+    flushedWrites = 0;
   }
 
-  logger.success("[Lifecycle] Emergency State Flush selesai diproses.");
-  return { flushedWrites, success: true };
+  const success = errors.length === 0;
+  if (success) {
+    logger.success("[Lifecycle] Emergency State Flush selesai diproses.");
+  } else {
+    logger.error(
+      `[Lifecycle] Emergency State Flush selesai dengan ${errors.length} kegagalan.`,
+    );
+  }
+  return { flushedWrites, success, errors };
 }
 
 /**
@@ -411,6 +441,8 @@ function gracefulTeardown(
     }, TIMEOUT_MS);
     if (watchdog.unref) watchdog.unref();
 
+    let flushFailed = false;
+
     // 1. Amankan penyangga XP
     try {
       const xpBuffer = require("../leveling/xpBuffer");
@@ -420,7 +452,8 @@ function gracefulTeardown(
         await xpBuffer.flush();
       }
     } catch (err) {
-      logger.warn(`[1/7] Gagal flush xpBuffer: ${err.message}`);
+      flushFailed = true;
+      logger.warn(`[1/7] Gagal flush xpBuffer: ${err?.message || String(err)}`);
     }
 
     // 2. Kosongkan antrean tulis cache ke database
@@ -436,7 +469,10 @@ function gracefulTeardown(
         }
       }
     } catch (err) {
-      logger.warn(`[2/7] Gagal flush cacheManager: ${err.message}`);
+      flushFailed = true;
+      logger.warn(
+        `[2/7] Gagal flush cacheManager: ${err?.message || String(err)}`,
+      );
     }
 
     // 3. Putus audio cluster Lavalink & bebaskan voice channel
@@ -487,14 +523,18 @@ function gracefulTeardown(
       const dashboard = container.resolve("dashboardServer", true);
       if (dashboard) {
         logger.info("[5/7] Menutup listener Web Dashboard dan WebSocket...");
-        if (dashboard.io && typeof dashboard.io.close === "function") {
-          dashboard.io.close();
-        }
-        if (
-          dashboard.webServer &&
-          typeof dashboard.webServer.close === "function"
-        ) {
-          dashboard.webServer.close();
+        if (typeof dashboard.close === "function") {
+          await dashboard.close();
+        } else {
+          if (dashboard.io && typeof dashboard.io.close === "function") {
+            dashboard.io.close();
+          }
+          if (
+            dashboard.webServer &&
+            typeof dashboard.webServer.close === "function"
+          ) {
+            dashboard.webServer.close();
+          }
         }
       }
     } catch (err) {
@@ -518,6 +558,29 @@ function gracefulTeardown(
         client.destroy();
       }
 
+      try {
+        const cacheManager = require("./cacheManager");
+        if (cacheManager && typeof cacheManager.flushAll === "function") {
+          await cacheManager.flushAll();
+        }
+      } catch (err) {
+        flushFailed = true;
+        logger.warn(
+          `[7/7] Gagal flush cacheManager tahap akhir: ${err?.message || String(err)}`,
+        );
+      }
+
+      try {
+        const { stopDatabaseHealthCheck } = require("./dbManager");
+        if (typeof stopDatabaseHealthCheck === "function") {
+          stopDatabaseHealthCheck();
+        }
+      } catch (err) {
+        logger.warn(
+          `[7/7] Gagal menghentikan database health check: ${err?.message || String(err)}`,
+        );
+      }
+
       const { sequelize } = require("./dbManager");
       if (sequelize) {
         await sequelize.close().catch(() => {});
@@ -533,13 +596,22 @@ function gracefulTeardown(
         await mongoManager.disconnect().catch(() => {});
       }
     } catch (err) {
-      logger.warn(`[7/7] Gagal menutup koneksi eksternal: ${err.message}`);
+      logger.warn(
+        `[7/7] Gagal menutup koneksi eksternal: ${err?.message || String(err)}`,
+      );
     }
 
     clearTimeout(watchdog);
-    logger.success(
-      `[Lifecycle] Seluruh komponen telah dinonaktifkan dengan aman. Mode: ${mode.toUpperCase()}.`,
-    );
+    if (flushFailed) {
+      logger.warn(
+        "[Lifecycle] Teardown selesai dengan kegagalan flush; data mungkin belum tersimpan penuh.",
+      );
+    } else {
+      logger.success(
+        `[Lifecycle] Seluruh komponen telah dinonaktifkan dengan aman. Mode: ${mode.toUpperCase()}.`,
+      );
+    }
+    return { flushFailed };
   })();
 
   return teardownPromise;
@@ -557,13 +629,29 @@ function executeShutdown(
   if (shutdownPromise) return shutdownPromise;
 
   shutdownPromise = (async () => {
-    await gracefulTeardown(client, { mode: "shutdown", reason, user });
+    const teardownResult = await gracefulTeardown(client, {
+      mode: "shutdown",
+      reason,
+      user,
+    });
+    const flushFailed = Boolean(teardownResult?.flushFailed);
 
     // Jika proses anak ShardingManager / ClusterManager, beri tahu parent agar tidak me-respawn
-    sendToParent({ type: "MANAGER_SHUTDOWN" });
+    const sent = sendToParent({ type: "MANAGER_SHUTDOWN" }, client);
+    const isManaged = Boolean(
+      client?.cluster ||
+      client?.shard ||
+      typeof process.send === "function" ||
+      !isMainThread,
+    );
+    if (!sent && isManaged) {
+      logger.warn(
+        "[Lifecycle] Gagal mengirim sinyal shutdown ke cluster/shard manager.",
+      );
+    }
 
     setTimeout(() => {
-      process.exit(0);
+      process.exit(flushFailed ? 1 : 0);
     }, 500);
   })();
 
