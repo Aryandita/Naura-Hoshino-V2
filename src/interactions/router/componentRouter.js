@@ -22,29 +22,29 @@ async function handleComponent(interaction, client) {
   );
   if (!registeredComponentHandler) {
     setTimeout(async () => {
-      if (!interaction.deferred && !interaction.replied) {
-        logger.warn(
-          `[INTERAKSI EXPIRED] Komponen tidak ditanggapi penangan aktif: ${componentKind}:${interaction.customId}`,
-        );
-        await interaction
-          .reply(
-            withEphemeralFlags(
-              buildErrorContainerV2({
-                lang: interaction.localeLang,
-                title: translateText(
-                  interaction.localeLang,
-                  "interaction.stale_component.title",
-                ),
-                errorMessage: translateText(
-                  interaction.localeLang,
-                  "interaction.stale_component.body",
-                ),
-                expressionImage: false,
-              }),
-            ),
-          )
-          .catch(() => {});
-      }
+      // Selalu panggil reply(); wrapInteractionSafe mengalihkan deferred ke
+      // editReply dan replied ke followUp sesuai keadaan interaksi.
+      logger.warn(
+        `[INTERAKSI EXPIRED] Komponen tidak ditanggapi penangan aktif: ${componentKind}:${interaction.customId}`,
+      );
+      await interaction
+        .reply(
+          withEphemeralFlags(
+            buildErrorContainerV2({
+              lang: interaction.localeLang,
+              title: translateText(
+                interaction.localeLang,
+                "interaction.stale_component.title",
+              ),
+              errorMessage: translateText(
+                interaction.localeLang,
+                "interaction.stale_component.body",
+              ),
+              expressionImage: false,
+            }),
+          ),
+        )
+        .catch(() => {});
     }, 2650);
     return undefined;
   }

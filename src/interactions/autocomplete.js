@@ -19,6 +19,10 @@ const { isIgnorable } = require("./safeExecute");
 // Discord menolak lebih dari 25 pilihan.
 const MAX_CHOICES = 25;
 
+// Batas waktunya 3 detik; beri ruang selesai sebelum Discord menyerah.
+const AUTOCOMPLETE_TIMEOUT_MS = 2500;
+const AUTOCOMPLETE_TIMEOUT = Symbol("autocomplete-timeout");
+
 async function handleAutocomplete(interaction, client) {
   const command = client.commands?.get(interaction.commandName);
 
@@ -29,7 +33,32 @@ async function handleAutocomplete(interaction, client) {
   }
 
   try {
-    const result = await command.autocomplete(interaction, client);
+    let timeoutId = null;
+    const timeoutPromise = new Promise((resolve) => {
+      timeoutId = setTimeout(
+        () => resolve(AUTOCOMPLETE_TIMEOUT),
+        AUTOCOMPLETE_TIMEOUT_MS,
+      );
+      timeoutId.unref?.();
+    });
+    let result;
+    try {
+      result = await Promise.race([
+        Promise.resolve().then(() => command.autocomplete(interaction, client)),
+        timeoutPromise,
+      ]);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    if (result === AUTOCOMPLETE_TIMEOUT) {
+      logger.warn(
+        `[AUTOCOMPLETE] Penanganan /${interaction.commandName} melebihi ${AUTOCOMPLETE_TIMEOUT_MS}ms, menjawab dengan pilihan kosong.`,
+      );
+      return interaction.responded
+        ? undefined
+        : interaction.respond([]).catch(() => {});
+    }
 
     // Perintah boleh menjawab sendiri lewat interaction.respond(). Bila sudah,
     // jangan menjawab dua kali.
@@ -44,7 +73,9 @@ async function handleAutocomplete(interaction, client) {
         error,
       );
     }
-    return interaction.respond([]).catch(() => {});
+    return interaction.responded
+      ? undefined
+      : interaction.respond([]).catch(() => {});
   }
 }
 

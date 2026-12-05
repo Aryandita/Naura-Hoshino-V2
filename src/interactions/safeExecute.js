@@ -48,11 +48,9 @@ async function respondError(interaction, message) {
       flags: finalFlags,
     };
 
-    if (interaction.deferred || interaction.replied) {
-      await interaction.followUp(payload);
-    } else {
-      await interaction.reply(payload);
-    }
+    // Selalu lewat reply(); wrapInteractionSafe mengalihkan deferred ke
+    // editReply dan replied ke followUp sesuai keadaan interaksi.
+    await interaction.reply(payload);
   } catch (error) {
     if (!isIgnorable(error)) {
       logger.warn(

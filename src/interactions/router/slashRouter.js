@@ -132,7 +132,8 @@ async function handleSlashCommand(interaction, client) {
         err?.code &&
         [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)
       ) {
-        // Intentional: abaikan error lifecycle Discord tanpa balasan } else {
+        // Intentional: abaikan error lifecycle Discord yang sudah diketahui
+      } else {
         logger.debug(
           "[interactionCreate:handleSlashCommand] Interaksi Discord lifecycle gagal: " +
             (err?.message || err),

@@ -68,7 +68,7 @@ function wrapInteractionSafe(interaction) {
         );
         const nauraExpression = require("../../utils/nauraExpression");
         const auditItem = (node) => {
-          if (!node || typeof node !== "object") return;
+          if (!node || typeof node !== "object") return true;
           const url =
             node.accessory?.media?.url ||
             node.accessory?.data?.media?.url ||
@@ -88,13 +88,53 @@ function wrapInteractionSafe(interaction) {
               }
             }
           }
-          if (Array.isArray(node.components)) {
-            for (const child of node.components) auditItem(child);
+          if (Array.isArray(node.items)) {
+            node.items = node.items.filter((item) => {
+              const itemUrl = item?.media?.url || item?.data?.media?.url;
+              if (
+                typeof itemUrl !== "string" ||
+                !itemUrl.startsWith("attachment://")
+              ) {
+                return true;
+              }
+              const fileName = itemUrl.slice("attachment://".length);
+              if (attachedNames.has(fileName)) return true;
+              const mood = fileName
+                .replace(/^naura_/i, "")
+                .replace(/\.[^.]+$/, "");
+              const expObj = nauraExpression.getAttachment(mood);
+              const attachedName =
+                expObj?.attachment?.name || expObj?.fileName || null;
+              if (expObj && expObj.attachment && attachedName === fileName) {
+                options.files.push(expObj.attachment);
+                attachedNames.add(fileName);
+                return true;
+              }
+              logger.debug(
+                "[interactionGuards:auditItem] Referensi attachment gallery hilang dihapus: " +
+                  fileName,
+              );
+              return false;
+            });
+            if (node.items.length === 0) return false;
           }
+          if (Array.isArray(node.components)) {
+            node.components = node.components.filter(
+              (child) => auditItem(child) !== false,
+            );
+          }
+          return true;
         };
+        const auditedComps = [];
         for (const comp of comps) {
-          auditItem(comp);
-          if (comp.data) auditItem(comp.data);
+          if (auditItem(comp) === false) continue;
+          if (comp.data && auditItem(comp.data) === false) {
+            delete comp.data;
+          }
+          auditedComps.push(comp);
+        }
+        if (auditedComps.length !== comps.length) {
+          options.components = auditedComps;
         }
       } catch (_) {}
     }
@@ -211,7 +251,8 @@ function attachAutoAcknowledgeGuard(interaction, timeoutMs = 2200) {
         err?.code &&
         [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)
       ) {
-        // Intentional: abaikan error lifecycle Discord tanpa balasan } else {
+        // Intentional: abaikan error lifecycle Discord yang sudah diketahui
+      } else {
         logger.debug(
           "[interactionCreate:attachAutoAcknowledgeGuard] Interaksi Discord lifecycle gagal: " +
             (err?.message || err),
