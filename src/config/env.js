@@ -49,11 +49,23 @@ const readShardId = () => {
   return manual ? manual : undefined;
 };
 
-let packageJson = {};
+let packageJson;
 try {
   packageJson = require("../../package.json");
-} catch {
-  packageJson = { version: "2.4.0" };
+} catch (error) {
+  throw new Error(
+    "Gagal memuat package.json sebagai SSOT versi. Pastikan file tersedia di root repository.",
+    { cause: error },
+  );
+}
+if (
+  !packageJson ||
+  typeof packageJson.version !== "string" ||
+  !packageJson.version
+) {
+  throw new Error(
+    "package.json tidak memuat properti version yang valid sebagai SSOT versi.",
+  );
 }
 const BASE_VERSION = packageJson.version;
 
