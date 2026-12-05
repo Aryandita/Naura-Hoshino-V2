@@ -121,49 +121,153 @@ function register(router, client) {
 
       const amount = Math.min(1000, Math.max(10, Number(energyAmount) || 100));
       const userId = req.user.id;
+      const controlDelta = Math.floor(amount / 2);
+      const contributionFee = 50;
 
       const cacheManager = require("../../../src/managers/cacheManager");
-      const debited = await cacheManager.debitUserSurvival(
+      const {
+        executeAtomicPayment,
+      } = require("../../../src/utils/transactionHelper");
+      const { logger } = require("../../../src/managers/logger");
+      const ClanTerritory = require("../../../src/models/ClanTerritory");
+
+      let territoryApplied = false;
+
+      const paymentResult = await executeAtomicPayment({
         userId,
-        "starFragments",
-        50,
-      );
-      if (!debited?.ok) {
-        return res.status(400).json({
+        amount: contributionFee,
+        currency: "starFragments",
+        reason: "territory_contribution",
+        action: async () => {
+          const applied = await ClanTerritory.increment(
+            {
+              controlPoints: controlDelta,
+              infrastructurePoints: amount,
+            },
+            { where: { territoryId } },
+          );
+          function affectedCount(result) {
+            if (Array.isArray(result?.[0])) {
+              return Number(result[0][1]) || 0;
+            }
+            if (Array.isArray(result)) {
+              return Number(result[0]) || 0;
+            }
+            return Number(result) || 0;
+          }
+          if (affectedCount(applied) !== 1) {
+            throw new Error(
+              "Sektor teritori tidak ditemukan atau kontribusi tidak diterapkan.",
+            );
+          }
+          territoryApplied = true;
+          return { territoryId, amount };
+        },
+      });
+
+      if (!paymentResult.ok) {
+        let compensationFailed = false;
+
+        if (territoryApplied) {
+          try {
+            await ClanTerritory.decrement(
+              {
+                controlPoints: controlDelta,
+                infrastructurePoints: amount,
+              },
+              { where: { territoryId } },
+            );
+          } catch (compErr) {
+            compensationFailed = true;
+            logger.error(
+              `[TerritoryContribute] Kompensasi teritori gagal territory=${territoryId} user=${userId}:`,
+              compErr instanceof Error ? compErr.message : String(compErr),
+            );
+          }
+        }
+
+        if (
+          paymentResult.reason === "insufficient" ||
+          paymentResult.reason === "INSUFFICIENT_FUNDS"
+        ) {
+          return res.status(400).json({
+            success: false,
+            error:
+              "Saldo Star Fragments kamu tidak mencukupi untuk melakukan kontribusi (butuh 50 NSF).",
+          });
+        }
+
+        if (
+          paymentResult.reason === "ACTION_UNCONFIRMED" &&
+          !territoryApplied
+        ) {
+          let refunded = false;
+          try {
+            const refundResult = await cacheManager.incrementUserSurvival(
+              userId,
+              "starFragments",
+              contributionFee,
+            );
+            refunded = refundResult === true || refundResult?.ok === true;
+          } catch (refundErr) {
+            logger.error(
+              `[TerritoryContribute] Refund kontribusi gagal territory=${territoryId} user=${userId} ref=${paymentResult.reference || "unknown"}:`,
+              refundErr instanceof Error
+                ? refundErr.message
+                : String(refundErr),
+            );
+          }
+          if (!refunded) compensationFailed = true;
+        }
+
+        if (compensationFailed) {
+          logger.error(
+            `[TerritoryContribute] Kompensasi kontribusi tidak tuntas territory=${territoryId} user=${userId} reason=${paymentResult.reason || "unknown"} ref=${paymentResult.reference || "unknown"}`,
+          );
+          return res.status(409).json({
+            success: false,
+            code: "TRANSACTION_UNCONFIRMED",
+            error:
+              "Transaksi tidak terkonfirmasi dan memerlukan pemeriksaan pengelola. Jangan ulangi transaksi." +
+              (paymentResult.reference
+                ? ` Referensi: ${paymentResult.reference}`
+                : ""),
+            ...(paymentResult.reference
+              ? { reference: paymentResult.reference }
+              : {}),
+          });
+        }
+
+        return res.status(409).json({
           success: false,
+          code: "TRANSACTION_UNCONFIRMED",
           error:
-            "Saldo Star Fragments kamu tidak mencukupi untuk melakukan kontribusi (butuh 50 NSF).",
+            "Status transaksi dan saldo belum dapat dipastikan; refund otomatis tidak dijalankan. Jangan ulangi transaksi dan hubungi pengelola." +
+            (paymentResult.reference
+              ? ` Referensi: ${paymentResult.reference}`
+              : ""),
+          ...(paymentResult.reference
+            ? { reference: paymentResult.reference }
+            : {}),
         });
       }
 
-      let updatedPoints = 500 + amount;
+      let currentPoints = 500 + controlDelta;
       try {
-        const ClanTerritory = require("../../../src/models/ClanTerritory");
         const territory = await ClanTerritory.findOne({
           where: { territoryId },
         });
-        if (territory) {
-          territory.infrastructurePoints =
-            (territory.infrastructurePoints || 0) + amount;
-          territory.controlPoints = Math.min(
-            territory.maxControlPoints || 1000,
-            (territory.controlPoints || 0) + Math.floor(amount / 2),
-          );
-          await territory.save({
-            fields: ["infrastructurePoints", "controlPoints"],
-          });
-          updatedPoints = territory.controlPoints;
-        }
+        if (territory) currentPoints = territory.controlPoints;
       } catch (_) {}
 
-      res.json({
+      return res.json({
         success: true,
         message: `Kontribusi energi berhasil ditambahkan ke sektor ${territoryId}!`,
         contributed: amount,
-        currentPoints: updatedPoints,
+        currentPoints,
       });
     } catch (err) {
-      res.status(500).json({ success: false, error: err.message });
+      return res.status(500).json({ success: false, error: err.message });
     }
   });
 
