@@ -53,6 +53,96 @@ const {
 } = require("../errors/DomainError");
 const languageManager = require("../managers/languageManager");
 
+const PROVIDER_TIMEOUT_MS = Object.freeze({
+  gemini: 15000,
+  groq: 12000,
+  openrouter: 12000,
+  ollama: 4000,
+});
+
+const DEFAULT_CASCADE_DEADLINE_MS = 30000;
+
+function resolveProviderTimeout(provider, config) {
+  const override = config ? Number(config.providerTimeoutMs) : NaN;
+  if (Number.isFinite(override) && override > 0) return override;
+  return PROVIDER_TIMEOUT_MS[provider] || 12000;
+}
+
+function createTimeoutSignal(timeoutMs, parentSignal) {
+  const controller = new AbortController();
+  let timedOut = false;
+  const onParentAbort = () => controller.abort(parentSignal.reason);
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      controller.abort(parentSignal.reason);
+    } else if (typeof parentSignal.addEventListener === "function") {
+      parentSignal.addEventListener("abort", onParentAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new Error("provider timeout after " + timeoutMs + "ms"));
+  }, timeoutMs);
+  if (typeof timer.unref === "function") timer.unref();
+  return {
+    signal: controller.signal,
+    get timedOut() {
+      return timedOut;
+    },
+    cleanup() {
+      clearTimeout(timer);
+      if (
+        parentSignal &&
+        typeof parentSignal.removeEventListener === "function"
+      ) {
+        parentSignal.removeEventListener("abort", onParentAbort);
+      }
+    },
+  };
+}
+
+function createDeadlineSignal(deadlineAt) {
+  if (!deadlineAt) return null;
+  const remaining = deadlineAt - Date.now();
+  if (remaining <= 0) {
+    const controller = new AbortController();
+    controller.abort(new Error("cascade deadline exceeded"));
+    return controller.signal;
+  }
+  return AbortSignal.timeout(remaining);
+}
+
+function isTimeoutError(err, timeoutState) {
+  if (timeoutState && timeoutState.timedOut) return true;
+  const name = err && err.name;
+  const message = String((err && err.message) || "").toLowerCase();
+  return (
+    name === "TimeoutError" ||
+    name === "AbortError" ||
+    message.includes("provider timeout") ||
+    message.includes("timed out") ||
+    message.includes("timeout")
+  );
+}
+
+async function callWithTimeout(fn, timeoutMs, parentSignal, label) {
+  const timeout = createTimeoutSignal(timeoutMs, parentSignal);
+  try {
+    return await fn(timeout.signal);
+  } catch (err) {
+    if (isTimeoutError(err, timeout)) {
+      throw new ExternalAPIError(
+        "Provider " + label + " timeout setelah " + timeoutMs + "ms.",
+        { provider: label, timeoutMs: timeoutMs },
+        err,
+      );
+    }
+    throw err;
+  } finally {
+    timeout.cleanup();
+  }
+}
+
 /**
  * Enum kategori tugas AI yang menentukan prioritas routing provider.
  * Setiap task type dipetakan ke urutan provider preferensi di DEFAULT_ROUTING_MAP.
@@ -186,6 +276,7 @@ class CircuitBreaker {
     this.rollingLatencies = [];
     this.totalRequests = 0;
     this.successCount = 0;
+    this.probeInFlight = false;
   }
 
   /**
@@ -199,11 +290,26 @@ class CircuitBreaker {
       const now = Date.now();
       if (now - this.lastFailureTime > this.cooldownMs) {
         this.state = "HALF_OPEN";
+        this.probeInFlight = false;
         return true;
       }
       return false;
     }
-    return true; // HALF_OPEN
+    return !this.probeInFlight;
+  }
+
+  tryAcquireProbe() {
+    if (this.state === "CLOSED") return true;
+    if (!this.isAvailable()) return false;
+    if (this.state === "HALF_OPEN") {
+      if (this.probeInFlight) return false;
+      this.probeInFlight = true;
+    }
+    return true;
+  }
+
+  releaseProbe() {
+    this.probeInFlight = false;
   }
 
   /**
@@ -214,6 +320,7 @@ class CircuitBreaker {
   recordSuccess(latencyMs) {
     this.failureCount = 0;
     this.state = "CLOSED";
+    this.probeInFlight = false;
     this.successCount++;
     this.totalRequests++;
     if (typeof latencyMs === "number" && latencyMs >= 0) {
@@ -227,6 +334,7 @@ class CircuitBreaker {
    * @param {Error} error - Error yang terjadi
    */
   recordFailure(error) {
+    this.probeInFlight = false;
     this.failureCount++;
     this.totalRequests++;
     this.lastFailureTime = Date.now();
@@ -265,6 +373,7 @@ class CircuitBreaker {
       name: this.name,
       state: this.state,
       failureCount: this.failureCount,
+      probeInFlight: this.probeInFlight,
       totalRequests: this.totalRequests,
       successCount: this.successCount,
       avgLatencyMs: avgLatency,
@@ -275,6 +384,7 @@ class CircuitBreaker {
   reset() {
     this.state = "CLOSED";
     this.failureCount = 0;
+    this.probeInFlight = false;
     this.lastFailureTime = 0;
     this.rollingLatencies = [];
   }
@@ -367,6 +477,9 @@ class AiEnsembleRouter {
    * @param {Array<Object>} [options.history] - Riwayat dialog percakapan
    * @param {string} [options.systemInstruction] - Instruksi sistem/persona
    * @param {Object} [options.config] - Konfigurasi tambahan (temperature, maxOutputTokens, dsb)
+   * @param {number} [options.deadlineMs] - Batas total cascade dalam ms; setelah lewat, provider berikutnya tidak dimulai
+   * @param {number} [options.deadlineAt] - Batas absolut cascade (epoch ms)
+   * @param {AbortSignal} [options.signal] - Sinyal abort dari pemanggil
    * @param {Object} [options.message] - Pesan discord opsional untuk function calling
    * @returns {Promise<{ text: string, provider: string, latencyMs: number, model: string, usage?: Object }>}
    */
@@ -381,6 +494,9 @@ class AiEnsembleRouter {
     userId = null,
     userTier = null,
     isPremium = null,
+    deadlineMs,
+    deadlineAt,
+    signal,
   } = {}) {
     // Normalisasi input prompt & parts
     const safeParts =
@@ -436,7 +552,34 @@ class AiEnsembleRouter {
 
     let lastError = null;
 
+    let resolvedDeadlineAt = null;
+    if (typeof deadlineAt === "number" && Number.isFinite(deadlineAt)) {
+      resolvedDeadlineAt = deadlineAt;
+    } else if (typeof deadlineMs === "number" && Number.isFinite(deadlineMs)) {
+      resolvedDeadlineAt = Date.now() + deadlineMs;
+    } else if (
+      config &&
+      typeof config.deadlineMs === "number" &&
+      Number.isFinite(config.deadlineMs)
+    ) {
+      resolvedDeadlineAt = Date.now() + config.deadlineMs;
+    } else if (
+      config &&
+      typeof config.cascadeDeadlineMs === "number" &&
+      Number.isFinite(config.cascadeDeadlineMs)
+    ) {
+      resolvedDeadlineAt = Date.now() + config.cascadeDeadlineMs;
+    } else {
+      resolvedDeadlineAt = Date.now() + DEFAULT_CASCADE_DEADLINE_MS;
+    }
+
     for (const provider of candidates) {
+      if (Date.now() >= resolvedDeadlineAt) {
+        break;
+      }
+      if (signal && signal.aborted) {
+        break;
+      }
       if (!this.isProviderConfigured(provider)) {
         continue;
       }
@@ -445,44 +588,72 @@ class AiEnsembleRouter {
       if (breaker && !breaker.isAvailable()) {
         continue;
       }
+      if (breaker && typeof breaker.tryAcquireProbe === "function") {
+        if (!breaker.tryAcquireProbe()) {
+          continue;
+        }
+      }
 
       const startTime = Date.now();
       try {
         let result = null;
 
-        if (provider === "gemini") {
-          result = await this._callGemini({
-            parts: safeParts,
-            history,
-            systemInstruction,
-            config,
-            message,
-          });
-        } else if (provider === "groq") {
-          result = await this._callGroq({
-            prompt: safePrompt,
-            parts: safeParts,
-            history,
-            systemInstruction,
-            config,
-          });
-        } else if (provider === "openrouter") {
-          result = await this._callOpenRouter({
-            prompt: safePrompt,
-            parts: safeParts,
-            history,
-            systemInstruction,
-            config,
-          });
-        } else if (provider === "ollama") {
-          result = await this._callOllama({
-            prompt: safePrompt,
-            history,
-            systemInstruction,
-            config,
-          });
-        }
+        const providerTimeoutMs = resolveProviderTimeout(provider, config);
+        const deadlineSignal = createDeadlineSignal(resolvedDeadlineAt);
+        result = await callWithTimeout(
+          async (providerSignal) => {
+            const attemptParams = {
+              parts: safeParts,
+              history,
+              systemInstruction,
+              config,
+              message,
+              signal: providerSignal,
+              deadlineAt: resolvedDeadlineAt,
+            };
+            if (provider === "gemini") {
+              return await this._callGemini(attemptParams);
+            } else if (provider === "groq") {
+              return await this._callGroq({
+                ...attemptParams,
+                prompt: safePrompt,
+              });
+            } else if (provider === "openrouter") {
+              return await this._callOpenRouter({
+                ...attemptParams,
+                prompt: safePrompt,
+              });
+            } else if (provider === "ollama") {
+              return await this._callOllama({
+                prompt: safePrompt,
+                history,
+                systemInstruction,
+                config,
+                signal: providerSignal,
+                deadlineAt: resolvedDeadlineAt,
+              });
+            }
+            return null;
+          },
+          providerTimeoutMs,
+          deadlineSignal || signal || null,
+          provider,
+        );
 
+        const hasText =
+          result && typeof result.text === "string" && result.text.length > 0;
+        if (!hasText) {
+          if (breaker && typeof breaker.releaseProbe === "function") {
+            breaker.releaseProbe();
+          } else if (breaker) {
+            breaker.probeInFlight = false;
+          }
+          lastError = new ExternalAPIError(
+            "Provider " + provider + " mengembalikan hasil kosong.",
+            { provider: provider },
+          );
+          continue;
+        }
         if (
           result &&
           typeof result.text === "string" &&
@@ -553,20 +724,27 @@ class AiEnsembleRouter {
    * @param {Object} [params.message] - Discord message untuk function calling
    * @returns {Promise<{text: string, provider: string, model: string}>}
    */
-  async _callGemini({ parts, history, systemInstruction, config, message }) {
-    const finalParts = [...parts];
-    if (systemInstruction) {
-      finalParts.unshift({
-        text: `[System Instruction]\n${systemInstruction}\n\n`,
-      });
-    }
-
+  async _callGemini({
+    parts,
+    history,
+    systemInstruction,
+    config,
+    message,
+    signal,
+  }) {
     const selectedModel = env.GEMINI_MODEL || "gemini-2.5-flash";
+    const geminiConfig = { ...(config || {}) };
+    if (systemInstruction && geminiConfig.systemInstruction === undefined) {
+      geminiConfig.systemInstruction = systemInstruction;
+    }
+    if (signal && geminiConfig.abortSignal === undefined) {
+      geminiConfig.abortSignal = signal;
+    }
     const text = await geminiClient.generate({
-      parts: finalParts,
+      parts,
       history,
       model: selectedModel,
-      config,
+      config: geminiConfig,
       message,
     });
 
@@ -587,6 +765,8 @@ class AiEnsembleRouter {
     history = [],
     systemInstruction,
     config = {},
+    signal,
+    deadlineAt,
   }) {
     if (!env.GROQ_API_KEY)
       throw new SystemError("GROQ_API_KEY tidak dikonfigurasi.");
@@ -612,7 +792,7 @@ class AiEnsembleRouter {
       prompt || parts.map((p) => p.text || "").join(" ") || "";
     messages.push({ role: "user", content: currentContent });
 
-    const executeRequest = async (targetModel) => {
+    const executeRequest = async (targetModel, requestSignal) => {
       try {
         return await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -620,6 +800,7 @@ class AiEnsembleRouter {
             "Content-Type": "application/json",
             Authorization: `Bearer ${env.GROQ_API_KEY}`,
           },
+          signal: requestSignal,
           body: JSON.stringify({
             model: targetModel,
             messages,
@@ -628,6 +809,16 @@ class AiEnsembleRouter {
           }),
         });
       } catch (err) {
+        if (
+          isTimeoutError(err, null) ||
+          (requestSignal && requestSignal.aborted)
+        ) {
+          throw new ExternalAPIError(
+            `Groq timeout untuk model ${targetModel}.`,
+            { provider: "groq", model: targetModel },
+            err,
+          );
+        }
         throw new ExternalAPIError(
           `Gagal menghubungi Groq API untuk model ${targetModel}: ${err.message}`,
           { provider: "groq", model: targetModel },
@@ -648,7 +839,35 @@ class AiEnsembleRouter {
     let successfulModel = null;
 
     for (const targetModel of candidateModels) {
-      const res = await executeRequest(targetModel);
+      if (deadlineAt && Date.now() >= deadlineAt) {
+        break;
+      }
+      if (signal && signal.aborted) {
+        throw new ExternalAPIError("Groq timeout: sinyal percobaan terabort.", {
+          provider: "groq",
+          model: targetModel,
+        });
+      }
+      const modelTimeout = createTimeoutSignal(
+        resolveProviderTimeout("groq", config),
+        signal || null,
+      );
+      let res;
+      try {
+        res = await executeRequest(targetModel, modelTimeout.signal);
+      } catch (err) {
+        const timedOut = modelTimeout.timedOut || isTimeoutError(err, null);
+        modelTimeout.cleanup();
+        if (timedOut) {
+          throw new ExternalAPIError(
+            `Groq timeout untuk model ${targetModel}.`,
+            { provider: "groq", model: targetModel },
+            err,
+          );
+        }
+        throw err;
+      }
+      modelTimeout.cleanup();
       if (res.ok) {
         rawJson = await res.json();
         successfulModel = targetModel;
@@ -696,6 +915,8 @@ class AiEnsembleRouter {
     history = [],
     systemInstruction,
     config = {},
+    signal,
+    deadlineAt,
   }) {
     if (!env.OPENROUTER_API_KEY)
       throw new SystemError("OPENROUTER_API_KEY tidak dikonfigurasi.");
@@ -736,8 +957,14 @@ class AiEnsembleRouter {
     let lastStatus = 0;
 
     for (const targetModel of candidateModels) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      if (deadlineAt && Date.now() >= deadlineAt) {
+        break;
+      }
+      const timeout = createTimeoutSignal(
+        resolveProviderTimeout("openrouter", config),
+        signal || null,
+      );
+      const timeoutId = timeout.signal;
 
       try {
         const baseUrl =
@@ -750,7 +977,7 @@ class AiEnsembleRouter {
             "HTTP-Referer": "https://github.com/Aryandita/Naura-Hoshino-V2",
             "X-Title": "Naura Hoshino V2",
           },
-          signal: controller.signal,
+          signal: timeoutId,
           body: JSON.stringify({
             model: targetModel,
             messages,
@@ -759,7 +986,7 @@ class AiEnsembleRouter {
           }),
         });
 
-        clearTimeout(timeoutId);
+        timeout.cleanup();
 
         if (!res.ok) {
           lastStatus = res.status;
@@ -797,7 +1024,7 @@ class AiEnsembleRouter {
           reasoning: normalized.reasoning,
         };
       } catch (err) {
-        clearTimeout(timeoutId);
+        timeout.cleanup();
         lastErr = err;
         logger.warn(
           `[AiEnsembleRouter] Error jaringan model OpenRouter ${targetModel}: ${err.message}. Mencoba model berikutnya...`,
@@ -816,7 +1043,13 @@ class AiEnsembleRouter {
    * Eksekusi panggilan ke Ollama Lokal (Fallback Offline)
    * @private
    */
-  async _callOllama({ prompt, history = [], systemInstruction, config = {} }) {
+  async _callOllama({
+    prompt,
+    history = [],
+    systemInstruction,
+    config = {},
+    signal,
+  }) {
     const baseUrl = env.OLLAMA_BASE_URL || "http://localhost:11434";
     const model = env.OLLAMA_MODEL || "llama3.1";
 
@@ -838,14 +1071,16 @@ class AiEnsembleRouter {
 
     messages.push({ role: "user", content: prompt });
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000); // 4 detik batas timeout lokal
+    const timeout = createTimeoutSignal(
+      resolveProviderTimeout("ollama", config),
+      signal || null,
+    );
 
     try {
       const res = await fetch(`${baseUrl}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
+        signal: timeout.signal,
         body: JSON.stringify({
           model,
           messages,
@@ -856,7 +1091,7 @@ class AiEnsembleRouter {
         }),
       });
 
-      clearTimeout(timeoutId);
+      timeout.cleanup();
 
       if (!res.ok) {
         throw new ExternalAPIError(`Ollama HTTP ${res.status}`);
@@ -872,7 +1107,7 @@ class AiEnsembleRouter {
         usage: normalized.tokenUsage,
       };
     } catch (err) {
-      clearTimeout(timeoutId);
+      timeout.cleanup();
       if (err instanceof DomainError) throw err;
       throw new ExternalAPIError(
         `Gagal menghubungi Ollama: ${err.message}`,
@@ -1019,35 +1254,54 @@ class AiEnsembleRouter {
    */
   async consumeUserQuota(userId) {
     const quotaStatus = await this.checkUserQuota(userId);
-    if (!quotaStatus.allowed) {
-      return { allowed: false, remaining: 0, isUnlimited: false };
-    }
     if (quotaStatus.isUnlimited) {
       return { allowed: true, remaining: Infinity, isUnlimited: true };
+    }
+    if (!userId) {
+      return { allowed: false, remaining: 0, isUnlimited: false };
     }
 
     const uid = String(userId);
     const dateKey = new Date().toISOString().slice(0, 10);
     const quotaKey = `ai_chat_quota:${uid}:${dateKey}`;
-    const newUsed = (quotaStatus.used || 0) + 1;
+    const limit = quotaStatus.limit || 25;
 
+    let newUsed = null;
     try {
       const redisManager = require("../managers/redisManager");
-      if (redisManager && redisManager.isReady) {
-        await redisManager.setCache(quotaKey, newUsed, 86400);
-      } else {
-        if (!this._inMemoryQuota) this._inMemoryQuota = new Map();
-        this._inMemoryQuota.set(quotaKey, newUsed);
+      if (
+        redisManager &&
+        redisManager.isReady &&
+        typeof redisManager.increment === "function"
+      ) {
+        newUsed = await redisManager.increment(quotaKey, 86400);
       }
     } catch (_) {}
+    if (newUsed === null || newUsed === undefined || Number.isNaN(newUsed)) {
+      if (!this._inMemoryQuota) this._inMemoryQuota = new Map();
+      newUsed = (this._inMemoryQuota.get(quotaKey) || 0) + 1;
+      this._inMemoryQuota.set(quotaKey, newUsed);
+    }
+    newUsed = Number(newUsed);
 
-    const newRemaining = Math.max(0, (quotaStatus.limit || 25) - newUsed);
+    if (newUsed > limit) {
+      return {
+        allowed: false,
+        remaining: Math.max(0, limit - newUsed),
+        isUnlimited: false,
+        used: newUsed,
+        limit,
+        tier: quotaStatus.tier,
+      };
+    }
+
+    const newRemaining = Math.max(0, limit - newUsed);
     return {
       allowed: true,
       remaining: newRemaining,
       isUnlimited: false,
       used: newUsed,
-      limit: quotaStatus.limit,
+      limit,
     };
   }
 
@@ -1073,6 +1327,8 @@ class AiEnsembleRouter {
  * @type {AiEnsembleRouter & {TASK_TYPES: typeof TASK_TYPES, PERSONAS: typeof PERSONAS, AiEnsembleRouter: typeof AiEnsembleRouter, CircuitBreaker: typeof CircuitBreaker}}
  */
 const ensembleRouter = new AiEnsembleRouter();
+ensembleRouter.PROVIDER_TIMEOUT_MS = PROVIDER_TIMEOUT_MS;
+ensembleRouter.DEFAULT_CASCADE_DEADLINE_MS = DEFAULT_CASCADE_DEADLINE_MS;
 ensembleRouter.TASK_TYPES = TASK_TYPES;
 ensembleRouter.PERSONAS = PERSONAS;
 ensembleRouter.AiEnsembleRouter = AiEnsembleRouter;

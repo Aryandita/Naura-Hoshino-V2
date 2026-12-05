@@ -23,6 +23,64 @@ const {
 
 const DEFAULT_MODEL = env.GEMINI_MODEL || "gemini-2.5-flash";
 
+const GEMINI_TIMEOUT_MS = 15000;
+const GROQ_FALLBACK_TIMEOUT_MS = 12000;
+
+function resolveAttemptTimeoutMs(config, timeoutMs, defaultMs) {
+  const candidates = [timeoutMs, config?.providerTimeoutMs, config?.timeoutMs];
+  for (const value of candidates) {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return defaultMs;
+}
+
+function createGeminiTimeoutSignal(timeoutMs, parentSignal) {
+  const controller = new AbortController();
+  let timedOut = false;
+  const onParentAbort = () => controller.abort(parentSignal.reason);
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      controller.abort(parentSignal.reason);
+    } else if (typeof parentSignal.addEventListener === "function") {
+      parentSignal.addEventListener("abort", onParentAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new Error("provider timeout after " + timeoutMs + "ms"));
+  }, timeoutMs);
+  if (typeof timer.unref === "function") timer.unref();
+  return {
+    signal: controller.signal,
+    get timedOut() {
+      return timedOut;
+    },
+    cleanup() {
+      clearTimeout(timer);
+      if (
+        parentSignal &&
+        typeof parentSignal.removeEventListener === "function"
+      ) {
+        parentSignal.removeEventListener("abort", onParentAbort);
+      }
+    },
+  };
+}
+
+function isGeminiTimeoutError(err, timeoutState) {
+  if (timeoutState && timeoutState.timedOut) return true;
+  const name = err && err.name;
+  const message = String((err && err.message) || "").toLowerCase();
+  return (
+    name === "TimeoutError" ||
+    name === "AbortError" ||
+    message.includes("provider timeout") ||
+    message.includes("timed out") ||
+    message.includes("timeout")
+  );
+}
+
 let cachedClient = null;
 let clientResolved = false;
 
@@ -113,6 +171,9 @@ function extractText(response) {
  * @param {string} [opts.model]
  * @param {object} [opts.config] - Diteruskan apa adanya ke SDK (maxOutputTokens, temperature, dsb).
  * @param {object} [opts.message] - Objek message discord untuk dispatcher.
+ * @param {AbortSignal} [opts.signal] - Sinyal abort dari pemanggil (router/provider attempt).
+ * @param {string} [opts.systemInstruction] - Instruksi sistem; diteruskan ke config.systemInstruction SDK, bukan user parts.
+ * @param {number} [opts.timeoutMs] - Timeout percobaan ini dalam ms (default 15000).
  * @returns {Promise<string>} Teks jawaban yang sudah di-trim.
  * @throws {Error} Bila GEMINI_API kosong atau jawaban Gemini kosong.
  */
@@ -122,6 +183,9 @@ async function generate({
   model = DEFAULT_MODEL,
   config,
   message,
+  signal,
+  systemInstruction,
+  timeoutMs,
 } = {}) {
   const client = getClient();
   if (!client) throw new SystemError("GEMINI_API tidak dikonfigurasi.");
@@ -135,72 +199,141 @@ async function generate({
     : [];
   const contents = [...safeHistory, { role: "user", parts }];
 
-  let response;
+  const attemptTimeoutMs = resolveAttemptTimeoutMs(
+    config,
+    timeoutMs,
+    GEMINI_TIMEOUT_MS,
+  );
+  const parentSignal = signal || config?.abortSignal || null;
+  const timeout = createGeminiTimeoutSignal(attemptTimeoutMs, parentSignal);
+  const effectiveConfig = { ...(config || {}) };
+  const effectiveSystemInstruction =
+    systemInstruction || effectiveConfig.systemInstruction;
+  delete effectiveConfig.timeoutMs;
+  delete effectiveConfig.providerTimeoutMs;
+  delete effectiveConfig.deadlineMs;
+  delete effectiveConfig.cascadeDeadlineMs;
+  if (effectiveSystemInstruction) {
+    effectiveConfig.systemInstruction = effectiveSystemInstruction;
+  }
+  effectiveConfig.abortSignal = timeout.signal;
+
   try {
-    response = await client.models.generateContent({
-      model,
-      contents,
-      ...(config ? { config } : {}),
-    });
-  } catch (err) {
-    if (env.GROQ_API_KEY) {
-      logger.warn(
-        `[Gemini -> Groq Failover] Gemini error (${err.message}), switching to Groq API...`,
-      );
-      return await generateGroqFallback({ parts, history, config });
-    }
-    throw err;
-  }
-
-  // Handle function calls loop if present (max 3 rounds)
-  let loopCount = 0;
-  while (
-    response.functionCalls &&
-    response.functionCalls.length > 0 &&
-    message &&
-    loopCount < 3
-  ) {
-    loopCount++;
-    const { dispatchFunction } = require("./functionDispatcher");
-    for (const call of response.functionCalls) {
-      const fnResult = await dispatchFunction(call.name, call.args, message);
-      contents.push({ role: "model", parts: [{ functionCall: call }] });
-      contents.push({
-        role: "user",
-        parts: [{ functionResponse: { name: call.name, response: fnResult } }],
+    let response;
+    try {
+      response = await client.models.generateContent({
+        model,
+        contents,
+        config: effectiveConfig,
       });
+    } catch (err) {
+      if (isGeminiTimeoutError(err, timeout)) {
+        throw new ExternalAPIError(
+          "Gemini timeout setelah " + attemptTimeoutMs + "ms.",
+          { provider: "gemini", timeoutMs: attemptTimeoutMs },
+          err,
+        );
+      }
+      if (env.GROQ_API_KEY) {
+        logger.warn(
+          "[Gemini -> Groq Failover] Gemini error (" +
+            err.message +
+            "), switching to Groq API...",
+        );
+        return await generateGroqFallback({
+          parts,
+          history,
+          config: effectiveConfig,
+          signal: timeout.signal,
+          systemInstruction: effectiveSystemInstruction,
+          timeoutMs: attemptTimeoutMs,
+        });
+      }
+      throw err;
     }
 
-    response = await client.models.generateContent({
-      model,
-      contents,
-      ...(config ? { config } : {}),
-    });
-  }
+    let loopCount = 0;
+    while (
+      response.functionCalls &&
+      response.functionCalls.length > 0 &&
+      message &&
+      loopCount < 3
+    ) {
+      loopCount++;
+      const { dispatchFunction } = require("./functionDispatcher");
+      for (const call of response.functionCalls) {
+        const fnResult = await dispatchFunction(call.name, call.args, message);
+        contents.push({ role: "model", parts: [{ functionCall: call }] });
+        contents.push({
+          role: "user",
+          parts: [
+            { functionResponse: { name: call.name, response: fnResult } },
+          ],
+        });
+      }
 
-  const text = extractText(response).trim();
-  if (!text) {
-    if (env.GROQ_API_KEY) {
-      return await generateGroqFallback({ parts, history, config });
+      try {
+        response = await client.models.generateContent({
+          model,
+          contents,
+          config: effectiveConfig,
+        });
+      } catch (err) {
+        if (isGeminiTimeoutError(err, timeout)) {
+          throw new ExternalAPIError(
+            "Gemini timeout setelah " + attemptTimeoutMs + "ms.",
+            { provider: "gemini", timeoutMs: attemptTimeoutMs },
+            err,
+          );
+        }
+        throw err;
+      }
     }
-    throw new ExternalAPIError(
-      "Respons Gemini kosong atau formatnya tidak dikenali.",
-    );
-  }
 
-  return text;
+    const text = extractText(response).trim();
+    if (!text) {
+      if (env.GROQ_API_KEY) {
+        return await generateGroqFallback({
+          parts,
+          history,
+          config: effectiveConfig,
+          signal: timeout.signal,
+          systemInstruction: effectiveSystemInstruction,
+          timeoutMs: attemptTimeoutMs,
+        });
+      }
+      throw new ExternalAPIError(
+        "Respons Gemini kosong atau formatnya tidak dikenali.",
+      );
+    }
+
+    return text;
+  } finally {
+    timeout.cleanup();
+  }
 }
 
 /**
  * Fallback generator menggunakan Groq Cloud OpenAI-compatible endpoint.
  */
-async function generateGroqFallback({ parts, history = [], config }) {
+async function generateGroqFallback({
+  parts,
+  history = [],
+  config,
+  signal,
+  systemInstruction,
+  timeoutMs,
+}) {
   if (!env.GROQ_API_KEY)
     throw new SystemError("GROQ_API_KEY tidak dikonfigurasi.");
 
   const messages = [];
+  const effectiveSystemInstruction =
+    systemInstruction || config?.systemInstruction;
+  if (effectiveSystemInstruction) {
+    messages.push({ role: "system", content: effectiveSystemInstruction });
+  }
 
-  // Konversi history
   for (const h of history) {
     const role = h.role === "model" ? "assistant" : "user";
     const content = h.parts?.map((p) => p.text || "").join(" ") || "";
@@ -210,29 +343,56 @@ async function generateGroqFallback({ parts, history = [], config }) {
   const currentContent = parts.map((p) => p.text || "").join(" ") || "";
   messages.push({ role: "user", content: currentContent });
 
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.GROQ_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
-      messages,
-      temperature: config?.temperature ?? 0.7,
-      max_tokens: config?.maxOutputTokens ?? 1024,
-    }),
-  });
+  const fallbackTimeoutMs = resolveAttemptTimeoutMs(
+    config,
+    timeoutMs,
+    GROQ_FALLBACK_TIMEOUT_MS,
+  );
+  const parentSignal = signal || config?.abortSignal || null;
+  const timeout = createGeminiTimeoutSignal(fallbackTimeoutMs, parentSignal);
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new ExternalAPIError(`Groq API Error (${res.status}): ${errText}`);
+  try {
+    let res;
+    try {
+      res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + env.GROQ_API_KEY,
+        },
+        signal: timeout.signal,
+        body: JSON.stringify({
+          model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+          messages,
+          temperature: config?.temperature ?? 0.7,
+          max_tokens: config?.maxOutputTokens ?? 1024,
+        }),
+      });
+    } catch (err) {
+      if (isGeminiTimeoutError(err, timeout)) {
+        throw new ExternalAPIError(
+          "Groq fallback timeout setelah " + fallbackTimeoutMs + "ms.",
+          { provider: "groq", timeoutMs: fallbackTimeoutMs },
+          err,
+        );
+      }
+      throw err;
+    }
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new ExternalAPIError(
+        "Groq API Error (" + res.status + "): " + errText,
+      );
+    }
+
+    const data = await res.json();
+    const text = data.choices?.[0]?.message?.content?.trim() || "";
+    if (!text) throw new ExternalAPIError("Respons Groq kosong.");
+    return text;
+  } finally {
+    timeout.cleanup();
   }
-
-  const data = await res.json();
-  const text = data.choices?.[0]?.message?.content?.trim() || "";
-  if (!text) throw new ExternalAPIError("Respons Groq kosong.");
-  return text;
 }
 
 /**
@@ -241,10 +401,18 @@ async function generateGroqFallback({ parts, history = [], config }) {
  * @param {string} prompt
  * @returns {Promise<{ text: string }>}
  */
-async function generateText(systemInstruction, prompt) {
+async function generateText(systemInstruction, prompt, options = {}) {
   const parts = [{ text: prompt }];
-  const config = systemInstruction ? { systemInstruction } : undefined;
-  const text = await generate({ parts, config });
+  const text = await generate({
+    parts,
+    history: options.history || [],
+    model: options.model || DEFAULT_MODEL,
+    config: options.config,
+    message: options.message,
+    signal: options.signal,
+    systemInstruction,
+    timeoutMs: options.timeoutMs,
+  });
   return { text };
 }
 
@@ -256,4 +424,6 @@ module.exports = {
   generateText,
   generateGroqFallback,
   DEFAULT_MODEL,
+  GEMINI_TIMEOUT_MS,
+  GROQ_FALLBACK_TIMEOUT_MS,
 };
