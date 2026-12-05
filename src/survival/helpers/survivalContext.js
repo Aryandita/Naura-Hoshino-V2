@@ -102,6 +102,9 @@ function wrapMessageWithCollectorRegistry(msg) {
     collector.on = function (event, listener) {
       if (event === "end" && typeof listener === "function") {
         const wrappedListener = function (collected, reason) {
+          if (activeCollectors.get(msg.id) === collector) {
+            activeCollectors.delete(msg.id);
+          }
           if (reason === "navigated") return;
           return listener(collected, reason);
         };
@@ -109,6 +112,14 @@ function wrapMessageWithCollectorRegistry(msg) {
       }
       return origOn(event, listener);
     };
+
+    if (typeof collector.once === "function") {
+      collector.once("end", () => {
+        if (activeCollectors.get(msg.id) === collector) {
+          activeCollectors.delete(msg.id);
+        }
+      });
+    }
 
     return collector;
   };

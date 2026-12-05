@@ -168,7 +168,10 @@ function createManagedCollector(message, user, options = {}) {
     if (activeCollectors.get(message.id) === collector)
       activeCollectors.delete(message.id);
 
-    if (deleteOnEnd || (reason === "time" && deleteOnTimeout)) {
+    if (
+      reason !== "navigated" &&
+      (deleteOnEnd || (reason === "time" && deleteOnTimeout))
+    ) {
       try {
         await safeDeleteMessage(message);
       } catch (err) {

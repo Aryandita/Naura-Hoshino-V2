@@ -20,12 +20,41 @@ const fs = require("node:fs");
 const VoiceManager = require("../../src/managers/voiceManager");
 const cacheManager = require("../../src/managers/cacheManager");
 const ui = require("../../src/config/ui");
+const { logger } = require("../../src/managers/logger");
 const {
   buildContainerV2,
   buildErrorContainerV2,
+  disableContainerV2,
 } = require("../../src/utils/NauraContainerBuilder");
 
 const activePomodoros = new Map();
+
+const IGNORED_CODES = new Set([10062, 40060, 10008, 50027]);
+
+function isIgnorableError(err) {
+  return Boolean(err && err.code && IGNORED_CODES.has(Number(err.code)));
+}
+
+function logCollectorError(err, context) {
+  if (isIgnorableError(err)) return;
+  try {
+    logger.debug(`[pomodoro:${context}] ${err?.message || err}`);
+  } catch (_) {}
+}
+
+function stopExistingCollector(existing) {
+  if (
+    existing &&
+    existing.collector &&
+    typeof existing.collector.stop === "function"
+  ) {
+    try {
+      existing.collector.stop("pomodoro-stopped");
+    } catch (err) {
+      logCollectorError(err, "stop-collector");
+    }
+  }
+}
 
 function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
@@ -163,10 +192,19 @@ module.exports = {
       }
 
       clearInterval(existing.interval);
-      activePomodoros.delete(userId);
+      stopExistingCollector(existing);
+      if (activePomodoros.get(userId) === existing)
+        activePomodoros.delete(userId);
       const totalMins = Math.max(1, Math.round(existing.totalFocusTime / 60));
       const xpEarned = totalMins * 5;
-      await cacheManager.incrementUserSurvival(userId, "survival_xp", xpEarned);
+      if (!existing.xpAwarded) {
+        existing.xpAwarded = true;
+        await cacheManager.incrementUserSurvival(
+          userId,
+          "survival_xp",
+          xpEarned,
+        );
+      }
 
       return interaction.reply(
         buildContainerV2({
@@ -212,14 +250,24 @@ module.exports = {
         voiceChannelId: enableVoice ? voiceChannel.id : null,
         interaction,
         interval: null,
+        collector: null,
+        xpAwarded: false,
       };
 
       const container = buildPomodoroContainer(session);
+      activePomodoros.set(userId, session);
 
-      const replyMsg = await interaction.reply({
-        ...container,
-        fetchReply: true,
-      });
+      let replyMsg;
+      try {
+        replyMsg = await interaction.reply({
+          ...container,
+          fetchReply: true,
+        });
+      } catch (err) {
+        if (activePomodoros.get(userId) === session)
+          activePomodoros.delete(userId);
+        throw err;
+      }
 
       const audioChimePath = path.resolve(
         __dirname,
@@ -279,61 +327,101 @@ module.exports = {
 
         await replyMsg.edit(updated).catch(() => {});
       }, 5000);
-
-      activePomodoros.set(userId, session);
+      if (session.interval && typeof session.interval.unref === "function")
+        session.interval.unref();
 
       const collector = replyMsg.createMessageComponentCollector({
         componentType: ComponentType.Button,
         time: 14400000, // 4 jam
       });
 
+      session.collector = collector;
+
       collector.on("collect", async (i) => {
-        if (i.user.id !== userId) {
-          return i.reply({
-            content: `${ui.getEmoji("ui_cross")} Ini bukan sesi Pomodoro milikmu.`,
-            flags: MessageFlags.Ephemeral,
-          });
+        try {
+          if (i.user.id !== userId) {
+            const deniedPayload = buildErrorContainerV2({
+              title: "Akses Ditolak",
+              description: "Ini bukan sesi Pomodoro milikmu.",
+              footerText: ui.getFooter("utility"),
+            });
+            return await i.reply({
+              ...deniedPayload,
+              flags: MessageFlags.Ephemeral,
+            });
+          }
+
+          if (i.customId === "pomodoro_pause") {
+            session.isPaused = !session.isPaused;
+            const updated = buildPomodoroContainer(session);
+            return await i.update(updated);
+          }
+
+          if (i.customId === "pomodoro_skip") {
+            session.timeLeft = 0;
+            return await i.reply({
+              content: `${ui.getEmoji("music_skip") || "⏭️"} Fase saat ini dilewati!`,
+              flags: MessageFlags.Ephemeral,
+            });
+          }
+          if (i.customId === "pomodoro_stop") {
+            if (!activePomodoros.has(userId)) {
+              await i
+                .deferUpdate()
+                .catch((err) => logCollectorError(err, "stop-defer"));
+              return;
+            }
+            clearInterval(session.interval);
+            if (activePomodoros.get(userId) === session)
+              activePomodoros.delete(userId);
+            try {
+              collector.stop("pomodoro-stopped");
+            } catch (err) {
+              logCollectorError(err, "stop-collector");
+            }
+
+            const totalMins = Math.max(
+              1,
+              Math.round(session.totalFocusTime / 60),
+            );
+            const xpEarned = totalMins * 5;
+            if (!session.xpAwarded) {
+              session.xpAwarded = true;
+              await cacheManager.incrementUserSurvival(
+                userId,
+                "survival_xp",
+                xpEarned,
+              );
+            }
+
+            const finalContainer = buildContainerV2({
+              accentColorHex: ui.getColor("success") || "#22c55e",
+              authorName: "Pomodoro Selesai",
+              title: `${ui.getEmoji("celebrate") || `${ui.getEmoji("party") || "🎉"}`} Sesi Belajar Berakhir!`,
+              description: `Hebat! Kamu telah fokus belajar selama **${totalMins} Menit**.\n${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Reward Fokus:** +${xpEarned} Survival XP!`,
+              footerText: ui.getFooter("utility"),
+            });
+
+            return await i.update(finalContainer);
+          }
+        } catch (err) {
+          logCollectorError(err, "collect");
         }
+      });
 
-        if (i.customId === "pomodoro_pause") {
-          session.isPaused = !session.isPaused;
-          const updated = buildPomodoroContainer(session);
-          return i.update(updated);
-        }
-
-        if (i.customId === "pomodoro_skip") {
-          session.timeLeft = 0;
-          return i.reply({
-            content: `${ui.getEmoji("music_skip") || "⏭️"} Fase saat ini dilewati!`,
-            flags: MessageFlags.Ephemeral,
-          });
-        }
-
-        if (i.customId === "pomodoro_stop") {
-          clearInterval(session.interval);
-          activePomodoros.delete(userId);
-          collector.stop();
-
-          const totalMins = Math.max(
-            1,
-            Math.round(session.totalFocusTime / 60),
-          );
-          const xpEarned = totalMins * 5;
-          await cacheManager.incrementUserSurvival(
-            userId,
-            "survival_xp",
-            xpEarned,
-          );
-
-          const finalContainer = buildContainerV2({
-            accentColorHex: ui.getColor("success") || "#22c55e",
-            authorName: "Pomodoro Selesai",
-            title: `${ui.getEmoji("celebrate") || `${ui.getEmoji("party") || "🎉"}`} Sesi Belajar Berakhir!`,
-            description: `Hebat! Kamu telah fokus belajar selama **${totalMins} Menit**.\n${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} **Reward Fokus:** +${xpEarned} Survival XP!`,
-            footerText: ui.getFooter("utility"),
-          });
-
-          return i.update(finalContainer);
+      collector.on("end", async (_collected, reason) => {
+        try {
+          if (reason === "time") {
+            if (session.interval) clearInterval(session.interval);
+            if (activePomodoros.get(userId) === session)
+              activePomodoros.delete(userId);
+            const disabledPayload = disableContainerV2(
+              buildPomodoroContainer(session),
+            );
+            await replyMsg.edit(disabledPayload);
+          }
+        } catch (err) {
+          logCollectorError(err, "end");
         }
       });
     }

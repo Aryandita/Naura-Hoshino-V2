@@ -68,6 +68,19 @@ function weatherLocaleFor(interaction) {
   return weatherLocale[langFor(interaction)] || weatherLocale.id;
 }
 const weatherCache = new ApiResponseCache({ ttl: 600000, maxSize: 100 });
+
+const IGNORED_CODES = new Set([10062, 40060, 10008, 50027]);
+
+function isIgnorableError(err) {
+  return Boolean(err && err.code && IGNORED_CODES.has(Number(err.code)));
+}
+
+function logCollectorError(err, context) {
+  if (isIgnorableError(err)) return;
+  try {
+    logger.debug(`[weather:${context}] ${err?.message || err}`);
+  } catch (_) {}
+}
 const geoCache = new ApiResponseCache({ ttl: 86400000, maxSize: 200 });
 
 const weatherCodes = {
@@ -654,30 +667,43 @@ module.exports = {
         time: 120000,
       });
 
+      let activeDay = -1;
+
       collector.on("collect", async (i) => {
-        if (i.user.id !== interaction.user.id) {
-          const errPayload = buildErrorContainerV2({
-            interaction: i,
-            title: "Akses Ditolak",
-            description:
-              "Gunakan perintah `/weather` untuk mencari cuaca kota Anda sendiri!",
-            footerText: ui.getFooter("utility"),
-          });
-          return i.reply({ ...errPayload, flags: MessageFlags.Ephemeral });
+        try {
+          if (i.user.id !== interaction.user.id) {
+            const errPayload = buildErrorContainerV2({
+              interaction: i,
+              title: "Akses Ditolak",
+              description:
+                "Gunakan perintah `/weather` untuk mencari cuaca kota Anda sendiri!",
+              footerText: ui.getFooter("utility"),
+            });
+            return await i.reply({
+              ...errPayload,
+              flags: MessageFlags.Ephemeral,
+            });
+          }
+
+          if (i.customId === "weather_day_1") activeDay = 1;
+          else if (i.customId === "weather_day_2") activeDay = 2;
+          else if (i.customId === "weather_day_3") activeDay = 3;
+          else if (i.customId === "weather_current") activeDay = -1;
+
+          await i.update(buildPayload(activeDay));
+        } catch (err) {
+          logCollectorError(err, "collect");
         }
-
-        let activeDay = -1;
-        if (i.customId === "weather_day_1") activeDay = 1;
-        else if (i.customId === "weather_day_2") activeDay = 2;
-        else if (i.customId === "weather_day_3") activeDay = 3;
-
-        await i.update(buildPayload(activeDay));
       });
 
-      collector.on("end", (_collected, reason) => {
-        if (reason === "time") {
-          const disabledPayload = disableContainerV2(buildPayload(-1));
-          interaction.editReply(disabledPayload).catch(() => {});
+      collector.on("end", async (_collected, reason) => {
+        try {
+          if (reason === "time") {
+            const disabledPayload = disableContainerV2(buildPayload(activeDay));
+            await interaction.editReply(disabledPayload);
+          }
+        } catch (err) {
+          logCollectorError(err, "end");
         }
       });
     } catch (error) {
