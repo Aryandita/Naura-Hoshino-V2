@@ -6,12 +6,15 @@ const UserProfile = require("../../src/models/UserProfile");
 const UserSurvival = require("../../src/models/UserSurvival");
 const UserPet = require("../../src/models/UserPet");
 const redisManager = require("../../src/managers/redisManager");
+const { requireApiLogin } = require("../middleware/auth");
+const { csrfProtection } = require("../middleware/csrf");
 
 module.exports = (client) => {
   const router = express.Router();
 
   // GET /api/analytics/overview (Ringkasan Cepat)
-  router.get("/overview", async (req, res) => {
+  router.use(csrfProtection);
+  router.get("/overview", requireApiLogin, async (req, res) => {
     req.timeoutMs = 30000;
     try {
       const cacheKey = "analytics:cache:overview";
@@ -63,7 +66,7 @@ module.exports = (client) => {
   });
 
   // GET /api/analytics/economy-distribution (Distribusi Kekayaan & Inflasi)
-  router.get("/economy-distribution", async (req, res) => {
+  router.get("/economy-distribution", requireApiLogin, async (req, res) => {
     try {
       const topProfiles = await UserProfile.findAll({
         attributes: ["userId", "pratamaDollars", "economy_bank"],
@@ -99,7 +102,7 @@ module.exports = (client) => {
   });
 
   // GET /api/analytics/command-usage (Statistik Perintah)
-  router.get("/command-usage", async (req, res) => {
+  router.get("/command-usage", requireApiLogin, async (req, res) => {
     try {
       const redisKey = "analytics:commands:daily";
       let usageData = {};

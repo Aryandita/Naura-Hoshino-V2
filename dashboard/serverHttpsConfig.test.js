@@ -73,10 +73,10 @@ function waitForListening(server) {
   });
 }
 
-function requestHttp(port, path, headers = {}) {
+function requestHttp(port, path, headers = {}, method = "GET") {
   return new Promise((resolve, reject) => {
     const req = http.request(
-      { host: "127.0.0.1", port, path, method: "GET", headers },
+      { host: "127.0.0.1", port, path, method, headers },
       (res) => {
         res.resume();
         res.on("end", () =>
@@ -375,10 +375,16 @@ test("Dashboard HTTPS OAuth login and logout preserve Secure, HttpOnly, and Same
     assert.match(loginCookies, /SameSite=Lax/i);
     assert.match(loginCookies, /;\s*Secure(?:;|$)/i);
 
-    const logoutRes = await requestHttp(port, "/auth/logout", {
-      Host: "naura.example.com",
-      "X-Forwarded-Proto": "https",
-    });
+    const logoutRes = await requestHttp(
+      port,
+      "/auth/logout",
+      {
+        Host: "naura.example.com",
+        "X-Forwarded-Proto": "https",
+        Origin: "https://naura.example.com",
+      },
+      "POST",
+    );
     assert.equal(logoutRes.status, 302);
     assert.equal(logoutRes.headers.location, "/");
 

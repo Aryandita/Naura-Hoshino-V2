@@ -388,11 +388,25 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       );
       if (!message) return;
 
+      const sessionUser = socket.request?.session?.passport?.user;
+      if (!sessionUser?.id) {
+        return socket.emit("chat_response", {
+          reply:
+            "Masuk dulu lewat Discord ya supaya bisa mengobrol dengan Naura.",
+          source: "auth_required",
+          username: "Naura",
+        });
+      }
+
       const history = Array.isArray(data?.history) ? data.history : [];
       const userId = socketUserId(socket);
-      const sessionUser = socket.request?.session?.passport?.user;
-      const username = sessionUser?.username || data?.username || "Teman Baik";
-      const isOwner = userId && env.OWNER_IDS && env.OWNER_IDS.includes(userId);
+      // Identitas hanya dari sesi server; field username dari client
+      // tidak pernah dipercaya karena bisa mengaku sebagai owner.
+      const username =
+        sessionUser.globalName || sessionUser.username || "Teman Baik";
+      const isOwner = Boolean(
+        userId && env.OWNER_IDS && env.OWNER_IDS.includes(userId),
+      );
 
       const aiManager = require("../../src/managers/aiManager");
 

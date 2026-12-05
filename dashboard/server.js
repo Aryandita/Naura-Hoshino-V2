@@ -46,6 +46,7 @@ const {
   registerPrivilegedPages,
 } = require("./middleware/dashboardAccess");
 const { RedisSessionStore } = require("./middleware/redisSessionStore");
+const { csrfProtection } = require("./middleware/csrf");
 
 /** Daftar origin yang boleh memanggil dashboard dari domain lain. */
 function parseOrigins() {
@@ -366,6 +367,9 @@ module.exports = (containerOrClient, opts = {}) => {
   webApp.use(sessionMiddleware);
   webApp.use(passport.initialize());
   webApp.use(passport.session());
+  // Mutasi bercookie wajib lolos verifikasi Origin / Fetch Metadata.
+  // Webhook signature di-mount sebelum sesi dan tidak membawa cookie sesi.
+  webApp.use(csrfProtection);
   passport.serializeUser((user, done) =>
     done(null, DiscordStrategy.sanitizeProfile(user)),
   );
@@ -446,7 +450,7 @@ module.exports = (containerOrClient, opts = {}) => {
     );
   }
 
-  webApp.get("/auth/logout", (req, res) => {
+  const destroySession = (req, res) => {
     // Sesi ikut dihancurkan, bukan hanya dilepas dari passport. Tanpa ini,
     // cookie lama masih menunjuk ke sesi yang hidup di penyimpanan.
     req.logout(() => {
@@ -459,6 +463,15 @@ module.exports = (containerOrClient, opts = {}) => {
         });
         res.redirect("/");
       });
+    });
+  };
+  webApp.post("/auth/logout", destroySession);
+  webApp.all("/auth/logout", (req, res) => {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({
+      success: false,
+      error: "Logout hanya menerima POST.",
+      code: "METHOD_NOT_ALLOWED",
     });
   });
 

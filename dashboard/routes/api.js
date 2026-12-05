@@ -25,6 +25,8 @@ const redisManager = require("../../src/managers/redisManager");
 const mongoManager = require("../../src/managers/mongoManager");
 const metricsManager = require("../../src/managers/metricsManager");
 const { logger } = require("../../src/managers/logger");
+const { requireOwner } = require("../middleware/auth");
+const { csrfProtection } = require("../middleware/csrf");
 
 const HEALTH_CHECK_TIMEOUT_MS = 5000;
 
@@ -312,7 +314,8 @@ module.exports = function (client) {
   // dibungkus try/catch dengan timeout agar satu dependensi down tidak menunda
   // seluruh respons. Data bersumber dari Gateway WebSocket, memori Node.js, dan
   // status DB aktual, bukan metrik buatan.
-  router.get("/health/detailed", async (req, res) => {
+  router.use(csrfProtection);
+  router.get("/health/detailed", requireOwner, async (req, res) => {
     const startedAt = Date.now();
 
     const results = await Promise.allSettled([
@@ -386,7 +389,7 @@ module.exports = function (client) {
   // ------------------------------------------------------------------
   // External API Health Check
   // ------------------------------------------------------------------
-  router.get("/api/health/external", async (req, res) => {
+  router.get("/api/health/external", requireOwner, async (req, res) => {
     try {
       const apiHealthService = require("../../src/services/apiHealthService");
       const report = await apiHealthService.runHealthCheck();
@@ -397,7 +400,7 @@ module.exports = function (client) {
     }
   });
 
-  router.get("/api/health/circuit-breakers", async (req, res) => {
+  router.get("/api/health/circuit-breakers", requireOwner, async (req, res) => {
     try {
       const { getAllBreakers } = require("../../src/utils/circuitBreaker");
       const breakers = getAllBreakers();

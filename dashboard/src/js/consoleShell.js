@@ -633,7 +633,21 @@ async function hydrateShellState() {
         );
       }
       if (authBtn && authBtn.dataset.authenticated !== "true") {
-        authBtn.setAttribute("href", "/auth/logout");
+        authBtn.setAttribute("href", "#");
+        authBtn.onclick = () => {
+          if (window.NauraAuth) {
+            void window.NauraAuth.logout();
+            return;
+          }
+          fetch("/auth/logout", {
+            method: "POST",
+            credentials: "include",
+          })
+            .catch(() => {})
+            .finally(() => {
+              window.location.href = "/";
+            });
+        };
         authBtn.setAttribute("data-authenticated", "true");
         authBtn.setAttribute("title", `Keluar dari ${name}`);
         if (authIcon) authIcon.innerHTML = iconSvg("log-out", 15);

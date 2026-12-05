@@ -10,6 +10,8 @@
 const express = require("express");
 const { logger } = require("../../src/managers/logger");
 const RateLimiter = require("../../src/utils/rateLimiter");
+const { requireApiLogin } = require("../middleware/auth");
+const { csrfProtection } = require("../middleware/csrf");
 
 async function aiRateLimit(req, res, next) {
   const identifier = req.user?.id || req.ip || "anon_ai";
@@ -103,161 +105,172 @@ module.exports = () => {
     req.timeoutMs = 60000;
     next();
   });
+  router.use(csrfProtection);
 
   // ------------------------------------------------------------------
   // 1. Endpoint Percakapan AI Companion
   // ------------------------------------------------------------------
-  router.post("/companion/chat", aiRateLimit, async (req, res) => {
-    const { message, history = [], persona = "cheerful" } = req.body;
-    if (!message || typeof message !== "string") {
-      return res
-        .status(400)
-        .json({ success: false, error: "Pesan wajib diisi." });
-    }
-
-    const personaInstructions = {
-      cheerful:
-        "Kamu adalah Naura Hoshino, maskot gadis anime berambut pink ceria, ramah, dan energetik dari ekosistem Naura Hoshino V2. Gunakan emoji lucu seperti 🌸, ✨, ⭐. Selalu bersikap suportif dan manis kepada user.",
-      cyberpunk:
-        "Kamu adalah Naura Cyberpunk Operator dari Stellar Glass OS. Bicaralah dengan gaya navigator taktis berteknologi tinggi, efisien, tenang, dan tajam, namun tetap ramah.",
-      maid: "Kamu adalah Naura Maid Protocol. Layani Master atau Sensei dengan sangat sopan, penuh hormat, santun, dan selalu siap sedia membantu segala kebutuhan server.",
-      tactical:
-        "Kamu adalah Komandan Taktis Naura dari Naura Wilds Survival. Fokus pada strategi bertahan hidup, efisiensi sumber daya, ekspedisi, dan pertahanan klan.",
-    };
-
-    const systemInstruction =
-      personaInstructions[persona] || personaInstructions.cheerful;
-
-    try {
-      if (
-        aiEnsembleRouter &&
-        typeof aiEnsembleRouter.generateResponse === "function"
-      ) {
-        const response = await aiEnsembleRouter.generateResponse({
-          taskType: "GENERAL_CHAT",
-          prompt: message,
-          systemInstruction,
-          history: Array.isArray(history) ? history : [],
-        });
-
-        if (response && response.text) {
-          const mood = detectMood(response.text);
-          return res.json({
-            success: true,
-            reply: response.text,
-            mood,
-            status: "Ceria & Siap Menemanimu ✨",
-            provider: response.provider || "gemini",
-            model: response.model || "gemini-2.5-flash",
-          });
-        }
+  router.post(
+    "/companion/chat",
+    requireApiLogin,
+    aiRateLimit,
+    async (req, res) => {
+      const { message, history = [], persona = "cheerful" } = req.body;
+      if (!message || typeof message !== "string") {
+        return res
+          .status(400)
+          .json({ success: false, error: "Pesan wajib diisi." });
       }
-    } catch (aiErr) {
-      logger.warn(
-        `[AI Route] AI Ensemble error, beralih ke engine respons lokal: ${aiErr.message}`,
-      );
-    }
 
-    // Engine fallback lokal cerdas
-    const q = message.toLowerCase();
-    let reply =
-      "Halo! Senang sekali bisa mengobrol denganmu di dashboard Naura Hoshino V2! 🌸";
-    let mood = "Happy";
-    let status = "Aktif Menemani ✨";
+      const personaInstructions = {
+        cheerful:
+          "Kamu adalah Naura Hoshino, maskot gadis anime berambut pink ceria, ramah, dan energetik dari ekosistem Naura Hoshino V2. Gunakan emoji lucu seperti 🌸, ✨, ⭐. Selalu bersikap suportif dan manis kepada user.",
+        cyberpunk:
+          "Kamu adalah Naura Cyberpunk Operator dari Stellar Glass OS. Bicaralah dengan gaya navigator taktis berteknologi tinggi, efisien, tenang, dan tajam, namun tetap ramah.",
+        maid: "Kamu adalah Naura Maid Protocol. Layani Master atau Sensei dengan sangat sopan, penuh hormat, santun, dan selalu siap sedia membantu segala kebutuhan server.",
+        tactical:
+          "Kamu adalah Komandan Taktis Naura dari Naura Wilds Survival. Fokus pada strategi bertahan hidup, efisiensi sumber daya, ekspedisi, dan pertahanan klan.",
+      };
 
-    if (q.includes("status") || q.includes("server") || q.includes("bot")) {
-      reply =
-        "Semua sistem bot dan dashboard beroperasi 100% optimal! Node Lavalink, PostgreSQL Supabase, dan Redis cache dalam kondisi prima. ⚡";
-      mood = "Cheers";
-      status = "Sistem Stabil 🟢";
-    } else if (
-      q.includes("musik") ||
-      q.includes("lagu") ||
-      q.includes("play")
-    ) {
-      reply =
-        "Kamu bisa memutar lagu favoritmu di Music Hub atau coba fitur Soundboard Studio untuk menyiarkan efek suara langsung ke Discord! 🎵";
-      mood = "Cheers";
-      status = "Audio Cluster Siap 🎶";
-    } else if (
-      q.includes("survival") ||
-      q.includes("game") ||
-      q.includes("rpg")
-    ) {
-      reply =
-        "Petualangan di Naura Wilds sedang seru-serunya! Jangan lupa cek vital HP, Stamina, dan periksa World Boss di peta survival ya! 🌲";
-      mood = "Thinking";
-      status = "Wilds Radar Aktif 🗺️";
-    } else if (q.includes("siapa kamu") || q.includes("nama")) {
-      reply =
-        "Aku Naura Hoshino, asisten virtual dan maskot resmi server ini! Aku siap menemani Sensei kapan pun dibutuhkan! 🌸✨";
-      mood = "Happy";
-      status = "Naura Hoshino v2.3 💫";
-    } else if (
-      q.includes("sayang") ||
-      q.includes("cantik") ||
-      q.includes("lucu")
-    ) {
-      reply =
-        "E-eh... terima kasih banyak pujiannya! Jadi tersipu nih... Sensei juga selalu luar biasa! (⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄) 💕";
-      mood = "Shy";
-      status = "Tersipu Malu 🌸";
-    }
+      const systemInstruction =
+        personaInstructions[persona] || personaInstructions.cheerful;
 
-    return res.json({
-      success: true,
-      reply,
-      mood,
-      status,
-      provider: "local-heuristic",
-      model: "naura-core-v2",
-    });
-  });
+      try {
+        if (
+          aiEnsembleRouter &&
+          typeof aiEnsembleRouter.generateResponse === "function"
+        ) {
+          const response = await aiEnsembleRouter.generateResponse({
+            taskType: "GENERAL_CHAT",
+            prompt: message,
+            systemInstruction,
+            history: Array.isArray(history) ? history : [],
+          });
+
+          if (response && response.text) {
+            const mood = detectMood(response.text);
+            return res.json({
+              success: true,
+              reply: response.text,
+              mood,
+              status: "Ceria & Siap Menemanimu ✨",
+              provider: response.provider || "gemini",
+              model: response.model || "gemini-2.5-flash",
+            });
+          }
+        }
+      } catch (aiErr) {
+        logger.warn(
+          `[AI Route] AI Ensemble error, beralih ke engine respons lokal: ${aiErr.message}`,
+        );
+      }
+
+      // Engine fallback lokal cerdas
+      const q = message.toLowerCase();
+      let reply =
+        "Halo! Senang sekali bisa mengobrol denganmu di dashboard Naura Hoshino V2! 🌸";
+      let mood = "Happy";
+      let status = "Aktif Menemani ✨";
+
+      if (q.includes("status") || q.includes("server") || q.includes("bot")) {
+        reply =
+          "Semua sistem bot dan dashboard beroperasi 100% optimal! Node Lavalink, PostgreSQL Supabase, dan Redis cache dalam kondisi prima. ⚡";
+        mood = "Cheers";
+        status = "Sistem Stabil 🟢";
+      } else if (
+        q.includes("musik") ||
+        q.includes("lagu") ||
+        q.includes("play")
+      ) {
+        reply =
+          "Kamu bisa memutar lagu favoritmu di Music Hub atau coba fitur Soundboard Studio untuk menyiarkan efek suara langsung ke Discord! 🎵";
+        mood = "Cheers";
+        status = "Audio Cluster Siap 🎶";
+      } else if (
+        q.includes("survival") ||
+        q.includes("game") ||
+        q.includes("rpg")
+      ) {
+        reply =
+          "Petualangan di Naura Wilds sedang seru-serunya! Jangan lupa cek vital HP, Stamina, dan periksa World Boss di peta survival ya! 🌲";
+        mood = "Thinking";
+        status = "Wilds Radar Aktif 🗺️";
+      } else if (q.includes("siapa kamu") || q.includes("nama")) {
+        reply =
+          "Aku Naura Hoshino, asisten virtual dan maskot resmi server ini! Aku siap menemani Sensei kapan pun dibutuhkan! 🌸✨";
+        mood = "Happy";
+        status = "Naura Hoshino v2.3 💫";
+      } else if (
+        q.includes("sayang") ||
+        q.includes("cantik") ||
+        q.includes("lucu")
+      ) {
+        reply =
+          "E-eh... terima kasih banyak pujiannya! Jadi tersipu nih... Sensei juga selalu luar biasa! (⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄) 💕";
+        mood = "Shy";
+        status = "Tersipu Malu 🌸";
+      }
+
+      return res.json({
+        success: true,
+        reply,
+        mood,
+        status,
+        provider: "local-heuristic",
+        model: "naura-core-v2",
+      });
+    },
+  );
 
   // ------------------------------------------------------------------
   // 2. Endpoint Fish Audio Text-to-Speech (TTS) Streaming
   // ------------------------------------------------------------------
-  router.post("/companion/tts", aiRateLimit, async (req, res) => {
-    const { text, voiceId } = req.body;
-    if (!text || typeof text !== "string") {
-      return res.status(400).json({
-        success: false,
-        error: "Teks untuk sintesis audio wajib diisi.",
-      });
-    }
-
-    try {
-      if (fishAudioService && fishAudioService.isConfigured()) {
-        const audioBuffer = await fishAudioService.generateSpeech(text, {
-          format: "mp3",
-          voiceId: voiceId || undefined,
+  router.post(
+    "/companion/tts",
+    requireApiLogin,
+    aiRateLimit,
+    async (req, res) => {
+      const { text, voiceId } = req.body;
+      if (!text || typeof text !== "string") {
+        return res.status(400).json({
+          success: false,
+          error: "Teks untuk sintesis audio wajib diisi.",
         });
-
-        if (audioBuffer && audioBuffer.length > 0) {
-          res.setHeader("Content-Type", "audio/mpeg");
-          res.setHeader("Content-Length", audioBuffer.length);
-          res.setHeader("Cache-Control", "public, max-age=3600");
-          return res.send(audioBuffer);
-        }
       }
-    } catch (ttsErr) {
-      logger.warn(`[AI Route] Gagal Fish Audio TTS: ${ttsErr.message}`);
-    }
 
-    // Fallback: respon JSON yang memerintahkan browser memakai Web Speech API
-    return res.json({
-      success: false,
-      fallbackSpeech: true,
-      text,
-      message:
-        "Fish Audio API belum aktif atau rate limited; beralih ke Web Speech Synthesis browser.",
-    });
-  });
+      try {
+        if (fishAudioService && fishAudioService.isConfigured()) {
+          const audioBuffer = await fishAudioService.generateSpeech(text, {
+            format: "mp3",
+            voiceId: voiceId || undefined,
+          });
+
+          if (audioBuffer && audioBuffer.length > 0) {
+            res.setHeader("Content-Type", "audio/mpeg");
+            res.setHeader("Content-Length", audioBuffer.length);
+            res.setHeader("Cache-Control", "public, max-age=3600");
+            return res.send(audioBuffer);
+          }
+        }
+      } catch (ttsErr) {
+        logger.warn(`[AI Route] Gagal Fish Audio TTS: ${ttsErr.message}`);
+      }
+
+      // Fallback: respon JSON yang memerintahkan browser memakai Web Speech API
+      return res.json({
+        success: false,
+        fallbackSpeech: true,
+        text,
+        message:
+          "Fish Audio API belum aktif atau rate limited; beralih ke Web Speech Synthesis browser.",
+      });
+    },
+  );
 
   // ------------------------------------------------------------------
   // 3. Endpoint Telemetri Model & Circuit Breaker AI
   // ------------------------------------------------------------------
-  router.get("/companion/telemetry", (req, res) => {
+  router.get("/companion/telemetry", requireApiLogin, (req, res) => {
     try {
       if (
         aiEnsembleRouter &&

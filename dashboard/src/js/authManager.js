@@ -278,9 +278,12 @@
       this.saveSession(null);
       if (isServer) {
         try {
-          await fetch("/auth/logout", { credentials: "include" });
+          await fetch("/auth/logout", {
+            method: "POST",
+            credentials: "include",
+          });
         } catch (_) {}
-        window.location.href = "/auth/logout";
+        window.location.href = "/";
         return;
       }
       if (typeof window.showToast === "function")

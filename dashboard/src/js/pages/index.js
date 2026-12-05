@@ -463,7 +463,21 @@ export class IndexPage {
       if (sidebarUser) sidebarUser.setAttribute("href", "/profile");
 
       if (authBtn) {
-        authBtn.setAttribute("href", "/auth/logout");
+        authBtn.setAttribute("href", "#");
+        authBtn.onclick = () => {
+          if (window.NauraAuth) {
+            void window.NauraAuth.logout();
+            return;
+          }
+          fetch("/auth/logout", {
+            method: "POST",
+            credentials: "include",
+          })
+            .catch(() => {})
+            .finally(() => {
+              window.location.href = "/";
+            });
+        };
         authBtn.setAttribute("data-authenticated", "true");
         authBtn.setAttribute("title", "Keluar sesi Discord");
       }
