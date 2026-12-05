@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 const { Worker } = require("node:worker_threads");
 const path = require("path");
@@ -10,7 +10,7 @@ class CanvasWorkerPool {
     this.size = Math.max(1, size);
     this.workers = [];
     this.freeWorkers = [];
-    this.pendingTasks = new Map(); // id -> { resolve, reject, timer }
+    this.pendingTasks = new Map(); // id -> { resolve, reject, timer, cleanupUser, worker, scriptPath, index }
     this.taskQueue = [];
     this.taskIdCounter = 0;
     this.isInitialized = false;
@@ -20,10 +20,11 @@ class CanvasWorkerPool {
     this.workerTaskCounts = new Map(); // worker -> count
     this.maxWorkerTasks = 500;
     this.isShuttingDown = false;
+    this._workerMeta = new Map(); // worker -> { scriptPath, index }
   }
 
   init() {
-    if (this.isInitialized) return;
+    if (this.isInitialized || this.isShuttingDown) return;
     this.isInitialized = true;
     const workerScript = path.join(__dirname, "canvasWorker.js");
 
@@ -35,28 +36,25 @@ class CanvasWorkerPool {
   _createWorker(scriptPath, index) {
     try {
       const worker = new Worker(scriptPath);
+      this._workerMeta.set(worker, { scriptPath, index });
 
       worker.on("message", ({ id, success, result, error }) => {
         const pending = this.pendingTasks.get(id);
-        if (pending) {
-          clearTimeout(pending.timer);
-          if (typeof pending.cleanupUser === "function") {
-            pending.cleanupUser();
-          }
-          this.pendingTasks.delete(id);
-          if (success) {
-            const finalResult =
-              result instanceof Uint8Array && !Buffer.isBuffer(result)
-                ? Buffer.from(
-                    result.buffer,
-                    result.byteOffset,
-                    result.byteLength,
-                  )
-                : result;
-            pending.resolve(finalResult);
-          } else {
-            pending.reject(new SystemError(error || "Worker error"));
-          }
+        if (!pending) return;
+        clearTimeout(pending.timer);
+        if (typeof pending.cleanupUser === "function") {
+          pending.cleanupUser();
+        }
+        this.pendingTasks.delete(id);
+        pending.worker = null;
+        if (success) {
+          const finalResult =
+            result instanceof Uint8Array && !Buffer.isBuffer(result)
+              ? Buffer.from(result.buffer, result.byteOffset, result.byteLength)
+              : result;
+          pending.resolve(finalResult);
+        } else {
+          pending.reject(new SystemError(error || "Worker error"));
         }
         const count = (this.workerTaskCounts.get(worker) || 0) + 1;
         this.workerTaskCounts.set(worker, count);
@@ -74,17 +72,28 @@ class CanvasWorkerPool {
       worker.on("error", (err) => {
         if (this.isShuttingDown) return;
         logger.error(`[CanvasWorkerPool] Worker #${index} error:`, err);
+        this._rejectPendingForWorker(
+          worker,
+          `[CanvasWorkerPool] Worker #${index} error: ${err?.message || err}`,
+        );
         this._replaceWorker(worker, scriptPath, index);
       });
 
       worker.on("exit", (code) => {
         if (this.isShuttingDown) return;
+        const tracked =
+          this.workers.includes(worker) || this.freeWorkers.includes(worker);
+        if (!tracked) return;
+        this._rejectPendingForWorker(
+          worker,
+          `[CanvasWorkerPool] Worker #${index} exited with code ${code} while handling a task.`,
+        );
         if (code !== 0) {
           logger.warn(
             `[CanvasWorkerPool] Worker #${index} exited with code ${code}`,
           );
-          this._replaceWorker(worker, scriptPath, index);
         }
+        this._replaceWorker(worker, scriptPath, index);
       });
 
       this.workers.push(worker);
@@ -97,12 +106,31 @@ class CanvasWorkerPool {
     }
   }
 
+  _rejectPendingForWorker(worker, message) {
+    const entries = [];
+    for (const [id, pending] of this.pendingTasks) {
+      if (pending.worker === worker) entries.push([id, pending]);
+    }
+    for (const [id, pending] of entries) {
+      this.pendingTasks.delete(id);
+      clearTimeout(pending.timer);
+      if (typeof pending.cleanupUser === "function") {
+        pending.cleanupUser();
+      }
+      pending.worker = null;
+      pending.reject(new SystemError(message));
+    }
+  }
+
   _replaceWorker(oldWorker, scriptPath, index) {
     if (this.isShuttingDown) return;
     const idx = this.workers.indexOf(oldWorker);
-    if (idx !== -1) this.workers.splice(idx, 1);
     const freeIdx = this.freeWorkers.indexOf(oldWorker);
+    if (idx === -1 && freeIdx === -1) return;
+    if (idx !== -1) this.workers.splice(idx, 1);
     if (freeIdx !== -1) this.freeWorkers.splice(freeIdx, 1);
+    this.workerTaskCounts.delete(oldWorker);
+    this._workerMeta.delete(oldWorker);
 
     try {
       oldWorker.terminate().catch(() => {});
@@ -117,15 +145,25 @@ class CanvasWorkerPool {
   }
 
   _returnWorker(worker) {
-    if (this.taskQueue.length > 0) {
+    if (this.isShuttingDown) return;
+    while (this.taskQueue.length > 0) {
       const next = this.taskQueue.shift();
+      if (!this.pendingTasks.has(next.id)) continue;
       this._dispatch(worker, next.id, next.task, next.payload);
-    } else {
-      this.freeWorkers.push(worker);
+      return;
     }
+    this.freeWorkers.push(worker);
   }
 
   _dispatch(worker, id, task, payload) {
+    const pending = this.pendingTasks.get(id);
+    if (pending) {
+      const meta = this._workerMeta.get(worker);
+      pending.worker = worker;
+      pending.scriptPath =
+        meta?.scriptPath || path.join(__dirname, "canvasWorker.js");
+      pending.index = meta?.index ?? 0;
+    }
     worker.postMessage({ id, task, payload });
   }
 
@@ -137,6 +175,11 @@ class CanvasWorkerPool {
    * @returns {Promise<any>}
    */
   async runTask(task, payload, timeoutMs = 30000) {
+    if (this.isShuttingDown) {
+      throw new SystemError(
+        "[CanvasWorkerPool] Pool dimatikan (shutting down). Tugas baru ditolak.",
+      );
+    }
     if (!this.isInitialized) {
       this.init();
     }
@@ -175,18 +218,36 @@ class CanvasWorkerPool {
 
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        if (this.pendingTasks.has(id)) {
-          cleanupUser();
-          this.pendingTasks.delete(id);
-          reject(
-            new SystemError(
-              `[CanvasWorkerPool] Task ${task} timed out after ${timeoutMs}ms`,
-            ),
-          );
+        const pending = this.pendingTasks.get(id);
+        if (!pending) return;
+        this.pendingTasks.delete(id);
+        if (typeof pending.cleanupUser === "function") {
+          pending.cleanupUser();
         }
+        const queueIndex = this.taskQueue.findIndex((entry) => entry.id === id);
+        if (queueIndex !== -1) {
+          this.taskQueue.splice(queueIndex, 1);
+        } else if (pending.worker) {
+          const { worker, scriptPath, index } = pending;
+          pending.worker = null;
+          this._replaceWorker(worker, scriptPath, index);
+        }
+        reject(
+          new SystemError(
+            `[CanvasWorkerPool] Task ${task} timed out after ${timeoutMs}ms`,
+          ),
+        );
       }, timeoutMs);
 
-      this.pendingTasks.set(id, { resolve, reject, timer, cleanupUser });
+      this.pendingTasks.set(id, {
+        resolve,
+        reject,
+        timer,
+        cleanupUser,
+        worker: null,
+        scriptPath: path.join(__dirname, "canvasWorker.js"),
+        index: 0,
+      });
 
       if (this.freeWorkers.length > 0) {
         const worker = this.freeWorkers.pop();
@@ -215,7 +276,7 @@ class CanvasWorkerPool {
     if (typeof taskOrOptions === "object" && taskOrOptions !== null) {
       const task = taskOrOptions.task;
       const data = taskOrOptions.payload || taskOrOptions.data || {};
-      const timeout = taskOrOptions.timeoutMs || timeoutMs;
+      const timeout = taskOrOptions.timeoutMs ?? timeoutMs;
       return this.runTask(task, data, timeout);
     }
     return this.runTask(taskOrOptions, payload, timeoutMs);
@@ -223,7 +284,30 @@ class CanvasWorkerPool {
 
   async shutdown() {
     this.isShuttingDown = true;
-    for (const worker of this.workers) {
+    this.isInitialized = false;
+    const pendingEntries = [...this.pendingTasks.entries()];
+    for (const [id, pending] of pendingEntries) {
+      this.pendingTasks.delete(id);
+      clearTimeout(pending.timer);
+      if (typeof pending.cleanupUser === "function") {
+        pending.cleanupUser();
+      }
+      pending.worker = null;
+      pending.reject(
+        new SystemError(
+          "[CanvasWorkerPool] Pool dimatikan (shutting down). Tugas dibatalkan.",
+        ),
+      );
+    }
+    this.pendingTasks.clear();
+    this.taskQueue = [];
+    this.userTaskCounts.clear();
+    const workers = [...this.workers];
+    this.workers = [];
+    this.freeWorkers = [];
+    this.workerTaskCounts.clear();
+    this._workerMeta.clear();
+    for (const worker of workers) {
       try {
         await worker.terminate();
       } catch (e) {
@@ -233,8 +317,6 @@ class CanvasWorkerPool {
         );
       }
     }
-    this.workers = [];
-    this.freeWorkers = [];
   }
 
   getStats() {
