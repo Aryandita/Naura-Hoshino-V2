@@ -321,6 +321,18 @@ const env = {
   WEBHOOK_AUTH_SAWERIA: cleanEnv(process.env.WEBHOOK_AUTH_SAWERIA),
   WEBHOOK_AUTH_TRAKTEER: cleanEnv(process.env.WEBHOOK_AUTH_TRAKTEER),
   WEBHOOK_AUTH_VOTE: cleanEnv(process.env.WEBHOOK_AUTH_VOTE),
+  METRICS_TOKEN: (() => {
+    const configured = cleanEnv(process.env.METRICS_TOKEN) || "";
+    if (
+      configured === "CHANGE_ME" ||
+      configured === "YOUR_METRICS_TOKEN_HERE" ||
+      configured.startsWith("YOUR_") ||
+      configured.endsWith("_HERE")
+    ) {
+      return "";
+    }
+    return configured;
+  })(),
   MINECRAFT_WEBHOOK_SECRET: cleanEnv(
     process.env.MINECRAFT_WEBHOOK_SECRET || process.env.MINECRAFT_VERIFY_SECRET,
   ),

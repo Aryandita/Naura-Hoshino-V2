@@ -46,6 +46,7 @@ const {
   registerPrivilegedPages,
 } = require("./middleware/dashboardAccess");
 const { RedisSessionStore } = require("./middleware/redisSessionStore");
+const { safeCompare, readToken } = require("./utils/httpGuard");
 const { csrfProtection } = require("./middleware/csrf");
 
 /** Daftar origin yang boleh memanggil dashboard dari domain lain. */
@@ -573,20 +574,22 @@ module.exports = (containerOrClient, opts = {}) => {
 
   // --- Prometheus / Grafana Metrics Telemetry Endpoint ---
   webApp.get("/metrics", (req, res) => {
-    const isLocalhost =
-      req.ip === "127.0.0.1" ||
-      req.ip === "::1" ||
-      req.ip === "::ffff:127.0.0.1";
-    const authHeader = req.headers.authorization;
-    const bearerToken =
-      authHeader && authHeader.startsWith("Bearer ")
-        ? authHeader.slice(7)
-        : null;
-    const internalSecret = env.METRICS_TOKEN || env.BOT_TOKEN;
+    const { isOwner } = require("./middleware/auth");
+    const bearerToken = readToken(req, ["authorization"]);
+    const metricsSecret = String(env.METRICS_TOKEN || "").trim();
     const isAuthorizedToken =
-      bearerToken && internalSecret && bearerToken === internalSecret;
-    const isOwnerUser =
-      req.user?.id && env.OWNER_IDS && env.OWNER_IDS.includes(req.user.id);
+      Boolean(metricsSecret) && safeCompare(bearerToken, metricsSecret);
+    const isLocalhost =
+      !isProduction &&
+      (req.ip === "127.0.0.1" ||
+        req.ip === "::1" ||
+        req.ip === "::ffff:127.0.0.1" ||
+        req.ip === "localhost");
+    const isAuthenticated =
+      typeof req.isAuthenticated === "function" && req.isAuthenticated();
+    const isOwnerUser = Boolean(
+      isAuthenticated && req.user?.id && isOwner(req.user.id),
+    );
 
     if (!isLocalhost && !isAuthorizedToken && !isOwnerUser) {
       return res.status(403).json({
@@ -883,7 +886,14 @@ module.exports = (containerOrClient, opts = {}) => {
       }
 
       let userCurrentLocation = null;
-      const targetUserId = req.query.userId || req.user?.id || null;
+      const { isOwner } = require("./middleware/auth");
+      const targetUserId =
+        typeof req.isAuthenticated === "function" &&
+        req.isAuthenticated() &&
+        isOwner(req.user?.id) &&
+        req.query.userId
+          ? String(req.query.userId)
+          : req.user?.id || null;
       if (targetUserId) {
         const userSurv = await UserSurvival.findOne({
           where: { userId: targetUserId },

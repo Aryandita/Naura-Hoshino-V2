@@ -25,7 +25,8 @@ const redisManager = require("../../src/managers/redisManager");
 const mongoManager = require("../../src/managers/mongoManager");
 const metricsManager = require("../../src/managers/metricsManager");
 const { logger } = require("../../src/managers/logger");
-const { requireOwner } = require("../middleware/auth");
+const { requireOwner, isOwner } = require("../middleware/auth");
+const { safeCompare } = require("../utils/httpGuard");
 const { csrfProtection } = require("../middleware/csrf");
 
 const HEALTH_CHECK_TIMEOUT_MS = 5000;
@@ -424,7 +425,7 @@ module.exports = function (client) {
         10,
         60,
       );
-      if (!rateCheck.allowed) {
+      if (rateCheck.limited) {
         return res.status(429).json({
           success: false,
           error:
@@ -435,19 +436,34 @@ module.exports = function (client) {
       const configuredSecret = String(
         env.MINECRAFT_WEBHOOK_SECRET || "",
       ).trim();
-      if (configuredSecret) {
-        const crypto = require("crypto");
-        const providedSecret = String(
-          req.headers["x-naura-secret"] || req.body?.secret || "",
-        ).trim();
-        const a = Buffer.from(configuredSecret);
-        const b = Buffer.from(providedSecret);
-        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-          return res.status(401).json({
+      const authenticatedSession =
+        typeof req.isAuthenticated === "function" &&
+        req.isAuthenticated() &&
+        req.user?.id;
+      const isSessionOwner = Boolean(
+        authenticatedSession && isOwner(req.user.id),
+      );
+      const suppliedSecret = String(
+        req.headers["x-naura-secret"] || req.body?.secret || "",
+      ).trim();
+      if (!configuredSecret) {
+        if (!authenticatedSession) {
+          logger.warn(
+            "[API MINECRAFT VERIFY] MINECRAFT_WEBHOOK_SECRET belum diatur. Endpoint ditutup.",
+          );
+          return res.status(503).json({
             success: false,
-            error: "Autentikasi webhook Minecraft tidak valid.",
+            error: "Verifikasi Minecraft belum dikonfigurasi.",
           });
         }
+      } else if (
+        !safeCompare(suppliedSecret, configuredSecret) &&
+        !isSessionOwner
+      ) {
+        return res.status(401).json({
+          success: false,
+          error: "Autentikasi webhook Minecraft tidak valid.",
+        });
       }
 
       const code = String(req.body?.code || req.query?.code || "").trim();
@@ -462,6 +478,22 @@ module.exports = function (client) {
         });
       }
 
+      const requestedUserId = String(
+        req.body?.userId || req.query?.userId || "",
+      ).trim();
+      if (
+        authenticatedSession &&
+        requestedUserId &&
+        requestedUserId !== String(req.user.id) &&
+        !isSessionOwner
+      ) {
+        return res.status(403).json({
+          success: false,
+          error:
+            "Akses ditolak: Kamu hanya boleh memverifikasi akunmu sendiri.",
+        });
+      }
+
       // Tolak jika username in-game yang dikirim tidak cocok dengan akun yang didaftarkan
       const MinecraftBridgeService = require("../../src/services/minecraftBridge");
       const verified = await MinecraftBridgeService.verifyAccount(code);
@@ -471,6 +503,17 @@ module.exports = function (client) {
           success: false,
           error:
             "Kode verifikasi tidak valid atau telah kadaluarsa (berlaku 15 menit).",
+        });
+      }
+
+      if (
+        authenticatedSession &&
+        !isSessionOwner &&
+        String(verified.userId) !== String(req.user.id)
+      ) {
+        return res.status(403).json({
+          success: false,
+          error: "Kode verifikasi bukan milik akun Discord sesi ini.",
         });
       }
 
