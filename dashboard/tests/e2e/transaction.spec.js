@@ -1,305 +1,164 @@
-// @ts-check
+const { fork } = require("node:child_process");
+const { once } = require("node:events");
+const path = require("node:path");
 const { test, expect } = require("@playwright/test");
-const { InventoryPage } = require("./pages/InventoryPage");
-const { LoginPage } = require("./pages/LoginPage");
+const {
+  createTestEnvironment,
+} = require("../../../scripts/run-isolated-tests");
 
-test.describe("Transaction Flow", () => {
-  let inventoryPage;
-  let loginPage;
+let fixture;
+let origin;
 
-  test.beforeEach(async ({ page }) => {
-    inventoryPage = new InventoryPage(page);
-    loginPage = new LoginPage(page);
-
-    await loginPage.mockAuthenticatedSession({
-      id: "123456789012345678",
-      username: "TraderUser",
-      discriminator: "5678",
-    });
+test.beforeAll(async () => {
+  fixture = fork(path.join(__dirname, "inventoryServer.cjs"), [], {
+    env: { ...createTestEnvironment(), USE_SQLITE: "true" },
   });
+  const [{ port }] = await Promise.race([
+    once(fixture, "message"),
+    once(fixture, "exit").then(([code]) => {
+      throw new Error(`Inventory fixture exited before listening (${code})`);
+    }),
+  ]);
+  origin = `http://127.0.0.1:${port}`;
+});
 
-  test("should load inventory page with items", async ({ page }) => {
-    await inventoryPage.mockUserProfile(1500);
-    await inventoryPage.mockInventoryAPI([
-      {
-        id: "wood",
-        slotIndex: 0,
-        name: "Kayu",
-        icon: "??",
-        type: "Material",
-        rarity: "Common",
-        value: "50 NSF",
-        count: 10,
-      },
-      {
-        id: "iron_ore",
-        slotIndex: 1,
-        name: "Bijih Besi",
-        icon: "??",
-        type: "Material",
-        rarity: "Uncommon",
-        value: "150 NSF",
-        count: 5,
-      },
-    ]);
+test.afterAll(async () => {
+  if (!fixture?.connected) return;
+  const exited = once(fixture, "exit");
+  fixture.disconnect();
+  await exited;
+});
 
-    await inventoryPage.goto();
+async function prepare({ page, request }, items = [{ id: "wood", amount: 1 }]) {
+  const seed = await request.post(`${origin}/fixture`, { data: { items } });
+  expect(seed.ok()).toBe(true);
+  const { userId } = await seed.json();
+  await page.route(
+    /\/api\/(?:inventory(?:\/action)?|me)(?:\?|$)/,
+    async (route) => {
+      const url = new URL(route.request().url());
+      const response = await route.fetch({
+        url: `${origin}${url.pathname}${url.search}`,
+        headers: { ...route.request().headers(), "x-fixture-user": userId },
+      });
+      await route.fulfill({ response });
+    },
+  );
+  await page.goto("/inventory", { waitUntil: "domcontentloaded" });
+}
 
-    await page.waitForTimeout(500);
-
-    const response = await page.request.get("/api/inventory");
-    const data = await response.json();
-    expect(data.success).toBe(true);
-    expect(data.items.length).toBeGreaterThan(0);
-  });
-
-  test("should display item details correctly", async ({ page }) => {
-    await inventoryPage.mockUserProfile(2000);
-    await inventoryPage.mockInventoryAPI([
-      {
-        id: "sword_basic",
-        slotIndex: 0,
-        name: "Pedang Dasar",
-        icon: "???",
-        type: "Weapon",
-        rarity: "Common",
-        durability: "100/100",
-        value: "500 NSF",
-        count: 1,
-        desc: "Senjata pemula.",
-      },
-    ]);
-
-    await inventoryPage.goto();
-
-    const response = await page.request.get("/api/inventory");
-    const data = await response.json();
-    expect(data.items[0].name).toBe("Pedang Dasar");
-    expect(data.items[0].type).toBe("Weapon");
-  });
-
-  test("should sell item successfully", async ({ page }) => {
-    await inventoryPage.mockUserProfile(1000);
-    await inventoryPage.mockInventoryAPI([
-      {
-        id: "wood",
-        slotIndex: 0,
-        name: "Kayu",
-        icon: "??",
-        type: "Material",
-        rarity: "Common",
-        value: "50 NSF",
-        count: 5,
-      },
-    ]);
-
-    let actionCalled = false;
-    await page.route("**/api/inventory/action", (route) => {
-      const body = route.request().postDataJSON();
-      if (body.action === "sell" && body.itemId === "wood") {
-        actionCalled = true;
-        route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            success: true,
-            message: "Berhasil! 1x **Kayu** terjual seharga ? **50 NSF**.",
-          }),
-        });
-      } else {
-        route.continue();
-      }
-    });
-
-    await inventoryPage.goto();
-
-    const data = await page.evaluate(async () => {
-      const res = await fetch("/api/inventory/action", {
+function act(page, action, itemId = "wood", options = {}) {
+  return page.evaluate(
+    async (payload) => {
+      const response = await fetch("/api/inventory/action", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId: "wood", itemIdx: 0, action: "sell" }),
+        body: JSON.stringify(payload),
       });
-      return res.json();
-    });
+      return { status: response.status, ...(await response.json()) };
+    },
+    { action, itemId, itemIdx: 0, ...options },
+  );
+}
 
-    expect(actionCalled || data.success).toBeTruthy();
-  });
-
-  test("should update balance after transaction", async ({ page }) => {
-    let currentBalance = 1000;
-
-    await page.route("**/api/me", (route) => {
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          loggedIn: true,
-          user: { id: "123456789012345678", username: "TraderUser" },
-          db: { economy_wallet: currentBalance, economy_bank: 5000 },
-          survival: { starFragments: currentBalance },
-          isOwner: false,
-        }),
-      });
-    });
-
-    await page.route("**/api/inventory/action", (route) => {
-      const body = route.request().postDataJSON();
-      if (body.action === "sell") {
-        currentBalance += 50;
-        route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ success: true, message: "Item sold!" }),
-        });
-      } else {
-        route.continue();
-      }
-    });
-
-    await inventoryPage.goto();
-
-    const sellResponse = await page.request.post("/api/inventory/action", {
-      data: { itemId: "wood", itemIdx: 0, action: "sell" },
-    });
-    expect((await sellResponse.json()).success).toBe(true);
-
-    const meResponse = await page.request.get("/api/me");
-    const meData = await meResponse.json();
-    expect(meData.survival.starFragments).toBe(1050);
-  });
-
-  test("should handle insufficient funds error", async ({ page }) => {
-    await inventoryPage.mockUserProfile(0);
-
-    await page.route("**/api/inventory/action", (route) => {
-      const body = route.request().postDataJSON();
-      if (body.action === "buy") {
-        route.fulfill({
-          status: 400,
-          contentType: "application/json",
-          body: JSON.stringify({
-            success: false,
-            error: "Saldo tidak mencukupi untuk membeli item ini.",
-          }),
-        });
-      } else {
-        route.continue();
-      }
-    });
-
-    await inventoryPage.goto();
-
-    const response = await page.request.post("/api/inventory/action", {
-      data: { itemId: "expensive_item", itemIdx: 0, action: "buy" },
-    });
+function readBalance(page) {
+  return page.evaluate(async () => {
+    const response = await fetch("/api/me");
     const data = await response.json();
-
-    expect(data.success).toBe(false);
-    expect(data.error).toMatch(/saldo|insufficient/i);
+    return data.survival.sukamajuCoins;
   });
+}
 
-  test("should record transaction in history", async ({ page }) => {
-    await inventoryPage.mockUserProfile(5000);
+test("renders items and quantities from the inventory API", async ({
+  page,
+  request,
+}) => {
+  await prepare({ page, request }, [
+    { id: "wood", amount: 3 },
+    { id: "sword", amount: 1 },
+  ]);
+  await expect(page.locator(".inv-slot:not(.empty)")).toHaveCount(2);
+  await expect(page.locator(".item-count-badge")).toHaveText("3");
+});
 
-    let transactionRecorded = false;
-    await page.route("**/api/inventory/action", (route) => {
-      transactionRecorded = true;
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          success: true,
-          message: "Transaksi berhasil!",
-          transactionId: "txn_" + Date.now(),
-        }),
-      });
-    });
+test("shows item details for the selected slot", async ({ page, request }) => {
+  await prepare({ page, request }, [{ id: "sword", durability: "100/100" }]);
+  await expect(page.locator("#detail-name")).toHaveText("Pedang Dasar");
+  await expect(page.locator("#detail-type")).toHaveText("weapon");
+  await expect(page.locator("#detail-durability")).toHaveText("100/100");
+});
 
-    await inventoryPage.goto();
-
-    const response = await page.request.post("/api/inventory/action", {
-      data: { itemId: "wood", itemIdx: 0, action: "sell" },
-    });
-    const data = await response.json();
-
-    expect(transactionRecorded).toBe(true);
-    expect(data.success).toBe(true);
+test("sells exactly one unit from a stack", async ({ page, request }) => {
+  await prepare({ page, request }, [{ id: "wood", count: 3 }]);
+  expect(await act(page, "sell")).toMatchObject({
+    status: 200,
+    success: true,
   });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator(".item-count-badge")).toHaveText("2");
+});
 
-  test("should trash item without adding balance", async ({ page }) => {
-    let balanceChanged = false;
-    const initialBalance = 1000;
+test("credits the sale amount to the player's Survival balance", async ({
+  page,
+  request,
+}) => {
+  await prepare({ page, request });
+  expect(await readBalance(page)).toBe(1000);
+  expect(await act(page, "sell")).toMatchObject({ success: true });
+  expect(await readBalance(page)).toBe(1050);
+});
 
-    await page.route("**/api/me", (route) => {
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          loggedIn: true,
-          user: { id: "123456789012345678", username: "TraderUser" },
-          db: { economy_wallet: initialBalance },
-          survival: { starFragments: initialBalance },
-          isOwner: false,
-        }),
-      });
-    });
-
-    await page.route("**/api/inventory/action", (route) => {
-      const body = route.request().postDataJSON();
-      if (body.action === "trash") {
-        route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            success: true,
-            message: "Item dibuang.",
-          }),
-        });
-      } else {
-        route.continue();
-      }
-    });
-
-    await inventoryPage.goto();
-
-    const data = await page.evaluate(async () => {
-      const res = await fetch("/api/inventory/action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId: "junk", itemIdx: 0, action: "trash" }),
-      });
-      return res.json();
-    });
-
-    expect(data.success).toBe(true);
-    const meRes = await page.evaluate(async () => {
-      const res = await fetch("/api/me");
-      return res.json();
-    });
-    expect(meRes.db.economy_wallet).toBe(initialBalance);
+test("rejects unsupported purchases and items with sale restrictions", async ({
+  page,
+  request,
+}) => {
+  await prepare({ page, request }, [{ id: "quest_item" }]);
+  expect(await act(page, "buy", "quest_item")).toMatchObject({
+    status: 400,
+    success: false,
   });
-
-  test("should validate item ownership before transaction", async ({
-    page,
-  }) => {
-    await page.route("**/api/inventory/action", (route) => {
-      route.fulfill({
-        status: 400,
-        contentType: "application/json",
-        body: JSON.stringify({
-          success: false,
-          error: "Itemnya tidak cocok dengan slot itu.",
-        }),
-      });
-    });
-
-    await inventoryPage.goto();
-
-    const response = await page.request.post("/api/inventory/action", {
-      data: { itemId: "wrong_item", itemIdx: 99, action: "sell" },
-    });
-    const data = await response.json();
-
-    expect(data.success).toBe(false);
+  expect(await act(page, "sell", "quest_item")).toMatchObject({
+    status: 400,
+    success: false,
   });
+  expect(await readBalance(page)).toBe(1000);
+  await expect(page.locator("#detail-name")).toHaveText("Barang Misi");
+});
+
+test("keeps the inventory removal and credited balance after reload", async ({
+  page,
+  request,
+}) => {
+  await prepare({ page, request });
+  expect(await act(page, "sell")).toMatchObject({ success: true });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("#detail-name")).toHaveText("Ransel Masih Kosong");
+  expect(await readBalance(page)).toBe(1050);
+});
+
+test("trashes an item without crediting a sale", async ({ page, request }) => {
+  await prepare({ page, request });
+  expect(await act(page, "trash")).toMatchObject({
+    status: 200,
+    success: true,
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("#detail-name")).toHaveText("Ransel Masih Kosong");
+  expect(await readBalance(page)).toBe(1000);
+});
+
+test("checks both account ownership and the item in the requested slot", async ({
+  page,
+  request,
+}) => {
+  await prepare({ page, request });
+  expect(
+    await act(page, "sell", "wood", { userId: "123456789012345699" }),
+  ).toMatchObject({ status: 403, success: false });
+  expect(await act(page, "sell", "sword")).toMatchObject({
+    status: 400,
+    success: false,
+  });
+  expect(await readBalance(page)).toBe(1000);
+  await expect(page.locator("#detail-name")).toHaveText("Kayu");
 });

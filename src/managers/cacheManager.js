@@ -130,6 +130,22 @@ function cleanUserId(userId) {
   return clean;
 }
 
+async function findOrInitializeUser(Model, userId) {
+  const options = { where: { userId }, paranoid: false };
+  const existing = await Model.findOne(options);
+  if (existing) return existing;
+
+  // Profil Survival merujuk ke UserProfile, termasuk saat dua pembaca tiba bersama.
+  if (Model === UserSurvival) await findOrInitializeUser(UserProfile, userId);
+
+  // SQLite in-memory memakai koneksi bersama untuk permintaan paralel.
+  const [record] =
+    sequelize.getDialect() === "sqlite"
+      ? await Model.findCreateFind(options)
+      : await Model.findOrCreate(options);
+  return record;
+}
+
 function transferFingerprint(
   senderId,
   recipientId,
@@ -642,7 +658,12 @@ class CacheManager {
    *   misalnya ketika barang yang diminta ternyata tidak cukup.
    * @returns {Promise<{ ok: boolean, value?: any, reason?: string }>}
    */
-  async _mutateJson(rawUserId, field, mutator, { Model, cacheKey, label }) {
+  async _mutateJson(
+    rawUserId,
+    field,
+    mutator,
+    { Model, cacheKey, label, survivalCredit = 0 },
+  ) {
     const userId = cleanUserId(rawUserId);
     if (!userId || !field || typeof mutator !== "function")
       return { ok: false, reason: "invalid" };
@@ -690,6 +711,21 @@ class CacheManager {
         // Penandaan manual memastikan UPDATE benar-benar dikirim.
         row.changed(field, true);
         await row.save({ fields: [field], transaction: t });
+        if (survivalCredit > 0) {
+          const where = { userId };
+          const [survival] = await UserSurvival.findOrCreate({
+            where,
+            transaction: t,
+          });
+          if (survival.sukamajuCoins == null) {
+            throw new Error("Saldo Sukamaju Koin tidak tersedia");
+          }
+          await UserSurvival.increment("sukamajuCoins", {
+            by: survivalCredit,
+            where,
+            transaction: t,
+          });
+        }
         return { ok: true, value: next };
       });
 
@@ -702,6 +738,19 @@ class CacheManager {
           logger.warn(
             `[CacheManager] Gagal menghapus cache setelah mutasi ${label}: ${cacheError.message}`,
           );
+        }
+        if (survivalCredit > 0) {
+          try {
+            await redisManager.deleteCache(`user:survival:${userId}`);
+          } catch (cacheError) {
+            logger.warn(
+              `[CacheManager] Gagal menghapus cache setelah penjualan: ${cacheError.message}`,
+            );
+          }
+          this.broadcastSurvivalLeaderboard({
+            userId,
+            starFragments: survivalCredit,
+          }).catch(() => {});
         }
       }
       return outcome;
@@ -728,6 +777,20 @@ class CacheManager {
       cacheKey: `user:profile:${userId}`,
       label: "UserProfile",
     });
+  }
+
+  async mutateUserProfileInventory(userId, mutator, survivalCredit = 0) {
+    if (!Number.isSafeInteger(survivalCredit) || survivalCredit < 0)
+      return { ok: false, reason: "invalid" };
+
+    return this.withLock(`lock:profile:inventory:${userId}`, 5000, () =>
+      this._mutateJson(userId, "inventory", mutator, {
+        Model: UserProfile,
+        cacheKey: `user:profile:${userId}`,
+        label: "UserProfile",
+        survivalCredit,
+      }),
+    );
   }
 
   /** Pindahkan saldo antara dompet dan rekening dalam satu transaksi. */
@@ -1356,17 +1419,8 @@ class CacheManager {
         // Redis timeout or error, continue to DB
       }
 
-      // 2. Jika tidak ada di Redis, ambil dari Database Utama (findOrCreate)
-      // Gunakan paranoid: false agar record yang pernah di-soft-delete dapat dipulihkan
-      // tanpa memicu SequelizeUniqueConstraintError pada primary key userId.
-      const [dbProfile] = await measureQuery(
-        "getUserProfile.findOrCreate",
-        () =>
-          UserProfile.findOrCreate({
-            where: { userId },
-            paranoid: false,
-            defaults: { userId }, // Provide defaults to speed up creation
-          }),
+      const dbProfile = await measureQuery("getUserProfile", () =>
+        findOrInitializeUser(UserProfile, userId),
       );
       if (dbProfile) {
         if (dbProfile.deletedAt) {
@@ -1389,13 +1443,9 @@ class CacheManager {
       logger.error(`[CacheManager] Error getUserProfile (${userId}):`, errMsg);
       // Fallback: Jika redis down, tembak DB langsung dengan timeout
       try {
-        const [dbProfile] = await Promise.race([
-          measureQuery("getUserProfile.findOrCreate", () =>
-            UserProfile.findOrCreate({
-              where: { userId },
-              paranoid: false,
-              defaults: { userId },
-            }),
+        const dbProfile = await Promise.race([
+          measureQuery("getUserProfile", () =>
+            findOrInitializeUser(UserProfile, userId),
           ),
           new Promise((_, reject) =>
             setTimeout(() => reject(new Error("DB timeout")), 5000),
@@ -1717,11 +1767,8 @@ class CacheManager {
       const cached = await redisManager.getCache(cacheKey);
       if (cached) return cached;
 
-      const [db] = await measureQuery("getUserSurvival.findOrCreate", () =>
-        UserSurvival.findOrCreate({
-          where: { userId },
-          paranoid: false,
-        }),
+      const db = await measureQuery("getUserSurvival", () =>
+        findOrInitializeUser(UserSurvival, userId),
       );
       if (db) {
         if (db.deletedAt) {
@@ -1739,11 +1786,8 @@ class CacheManager {
           : error?.message || error;
       logger.error(`[CacheManager] Error getUserSurvival (${userId}):`, errMsg);
       try {
-        const [db] = await measureQuery("getUserSurvival.findOrCreate", () =>
-          UserSurvival.findOrCreate({
-            where: { userId },
-            paranoid: false,
-          }),
+        const db = await measureQuery("getUserSurvival", () =>
+          findOrInitializeUser(UserSurvival, userId),
         );
         if (db && db.deletedAt) {
           await db.restore();

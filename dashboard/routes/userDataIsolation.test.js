@@ -577,6 +577,99 @@ test("Security M2: POST /api/inventory/action tidak dapat di-bypass dengan ?prev
   assert.equal(getJson()?.success, false);
 });
 
+test("penjualan inventaris menyimpan debet barang dan kredit koin bersamaan", async (t) => {
+  const UserProfile = require("../../src/models/UserProfile");
+  const UserSurvival = require("../../src/models/UserSurvival");
+  const GameItem = require("../../src/models/GameItem");
+  const cacheManager = require("../../src/managers/cacheManager");
+  const router = require("./user")({});
+  const route = router.stack.find(
+    (layer) => layer.route?.path === "/api/inventory/action",
+  ).route;
+
+  await UserProfile.sync({ force: true });
+  await UserSurvival.sync({ force: true });
+  await GameItem.sync({ force: true });
+  const userId = "123456789012345678";
+  const itemId = "audit_wood";
+  await UserProfile.create({
+    userId,
+    inventory: [{ id: itemId, count: 2 }],
+  });
+  await UserSurvival.create({ userId, sukamajuCoins: 100 });
+  await GameItem.create({ id: itemId, name: "Kayu", sellPrice: 25 });
+
+  async function submit(action, id = itemId) {
+    const result = createMockReqRes({
+      user: { id: userId },
+      reqOverrides: { method: "POST" },
+      body: { action, itemId: id, itemIdx: 0 },
+    });
+    await route.stack[0].handle(result.req, result.res, () =>
+      route.stack.at(-1).handle(result.req, result.res),
+    );
+    return result;
+  }
+
+  const legacyCredit = t.mock.method(
+    cacheManager,
+    "incrementUserSurvival",
+    async () => false,
+  );
+  const databaseCredit = t.mock.method(UserSurvival, "increment", async () => {
+    throw new Error("database credit failed");
+  });
+  const failed = await submit("sell");
+  assert.equal(failed.getStatus(), 500);
+  assert.deepEqual((await UserProfile.findByPk(userId)).inventory, [
+    { id: itemId, count: 2 },
+  ]);
+  assert.equal((await UserSurvival.findByPk(userId)).sukamajuCoins, 100);
+  legacyCredit.mock.restore();
+  databaseCredit.mock.restore();
+
+  const sold = await submit("sell");
+  assert.equal(sold.getStatus(), 200);
+  assert.equal(sold.getJson().success, true);
+  assert.deepEqual((await UserProfile.findByPk(userId)).inventory, [
+    { id: itemId, count: 1 },
+  ]);
+  assert.equal((await UserSurvival.findByPk(userId)).sukamajuCoins, 125);
+  assert.equal((await submit("buy")).getStatus(), 400);
+
+  const trashed = await submit("trash");
+  assert.equal(trashed.getJson().success, true);
+  assert.deepEqual((await UserProfile.findByPk(userId)).inventory, []);
+  assert.equal((await UserSurvival.findByPk(userId)).sukamajuCoins, 125);
+  assert.equal((await submit("sell")).getStatus(), 400);
+
+  await UserProfile.findByPk(userId).then((profile) =>
+    profile.update({ inventory: [{ id: itemId, amount: 1 }] }),
+  );
+  const concurrent = await Promise.all([submit("sell"), submit("sell")]);
+  assert.deepEqual(
+    concurrent.map((response) => response.getStatus()).sort(),
+    [200, 400],
+  );
+  assert.deepEqual((await UserProfile.findByPk(userId)).inventory, []);
+  assert.equal((await UserSurvival.findByPk(userId)).sukamajuCoins, 150);
+});
+
+test("pembacaan paralel membuat kedua profil di SQLite dengan aman", async () => {
+  const UserProfile = require("../../src/models/UserProfile");
+  const UserSurvival = require("../../src/models/UserSurvival");
+  const cacheManager = require("../../src/managers/cacheManager");
+  await UserProfile.sync();
+  await UserSurvival.sync();
+  const userId = "123456789012345677";
+  const [profile, survival] = await Promise.all([
+    cacheManager.getUserProfile(userId),
+    cacheManager.getUserSurvival(userId),
+  ]);
+  assert.equal(profile?.userId, userId);
+  assert.equal(survival?.userId, userId);
+});
+
 test("daftar tiket pribadi dan tiket staf memakai scope yang berbeda", async (t) => {
   const UserTicket = require("../../src/models/UserTicket");
   const userId = "111111111111111111";

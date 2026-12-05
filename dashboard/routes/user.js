@@ -651,7 +651,7 @@ module.exports = (client) => {
   });
 
   // ------------------------------------------------------------------
-  // Inventory: jual / buang (Atomik via cacheManager.mutateUserProfileJson)
+  // Inventory: jual / buang
   // ------------------------------------------------------------------
   router.post("/api/inventory/action", requireSelfOrOwner, async (req, res) => {
     try {
@@ -695,7 +695,12 @@ module.exports = (client) => {
           itemDb?.attributes?.isQuest ||
           itemDb?.attributes?.quest;
 
-        if (!itemDb || !itemPrice || itemPrice <= 0 || isQuest) {
+        if (
+          !itemDb ||
+          !Number.isSafeInteger(itemPrice) ||
+          itemPrice <= 0 ||
+          isQuest
+        ) {
           return res.status(400).json({
             success: false,
             error: isQuest
@@ -710,11 +715,10 @@ module.exports = (client) => {
       let validationError = null;
       let targetItemName = itemId;
 
-      const mutation = await cacheManager.mutateUserProfileJson(
+      const mutation = await cacheManager.mutateUserProfileInventory(
         req.targetUserId,
-        "inventory",
         (rawInv) => {
-          const inv = Array.isArray(rawInv) ? [...rawInv] : [];
+          const inv = [...safeParseInventory(rawInv)];
           if (idx >= inv.length) {
             validationError = "Slot item itu tidak valid.";
             return null;
@@ -731,14 +735,17 @@ module.exports = (client) => {
             (itemDb && itemDb.name) ||
             itemId;
 
-          if (item && typeof item === "object" && (item.amount || 1) > 1) {
-            inv[idx] = { ...item, amount: (item.amount || 1) - 1 };
+          const quantityKey = item?.amount != null ? "amount" : "count";
+          const quantity = Number(item?.[quantityKey] ?? 1);
+          if (Number.isSafeInteger(quantity) && quantity > 1) {
+            inv[idx] = { ...item, [quantityKey]: quantity - 1 };
           } else {
             inv.splice(idx, 1);
           }
 
           return inv;
         },
+        sellPrice,
       );
 
       if (validationError) {
@@ -753,11 +760,6 @@ module.exports = (client) => {
 
       let message = "";
       if (action === "sell") {
-        await cacheManager.incrementUserSurvival(
-          req.targetUserId,
-          "starFragments",
-          sellPrice,
-        );
         message = `Berhasil! 1x **${targetItemName}** terjual seharga ✨ **${sellPrice.toLocaleString("id-ID")} NSF**.`;
       } else {
         message = `Oke, 1x **${targetItemName}** sudah Naura buang dari tasmu.`;
