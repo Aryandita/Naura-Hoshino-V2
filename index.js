@@ -93,14 +93,8 @@ container.value("musicManager", client.musicManager);
 container.value("rssManager", client.rssManager);
 const lifecycleManager = require("./src/managers/lifecycleManager");
 container.value("lifecycleManager", lifecycleManager);
-container.singleton("economyContract", () =>
-  require("./src/domain/contracts/economyContract"),
-);
-container.singleton("survivalContract", () =>
-  require("./src/domain/contracts/survivalContract"),
-);
-container.singleton("musicContract", () =>
-  require("./src/domain/contracts/musicContract"),
+container.singleton("arcadeContract", () =>
+  require("./src/domain/contracts/arcadeContract"),
 );
 
 const { setupErrorHandlers } = require("./src/managers/errorHandler");
