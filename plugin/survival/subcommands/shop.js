@@ -281,7 +281,7 @@ module.exports = {
         userId: user.id,
         value: verified.value,
         currency: ctx.currency,
-        requestId: responder.id || `${user.id}_${Date.now()}`,
+        requestId: responder.id,
       });
 
       if (!result.ok) {

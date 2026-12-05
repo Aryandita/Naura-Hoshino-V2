@@ -139,6 +139,7 @@ async function buy({ userId, value, currency, requestId }) {
     amount: price,
     currency: c.field,
     requestId,
+    idempotency: "required",
     reason: `shop_buy_${itemId}`,
     action: async () => {
       if (itemId.startsWith("prop_")) {

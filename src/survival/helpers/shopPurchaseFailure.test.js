@@ -2,8 +2,50 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const Module = require("node:module");
+const originalLoad = Module._load;
+const ledgerRows = new Map();
+const LedgerStub = {
+  async findOne({ where }) {
+    return ledgerRows.get(where.operationId) || null;
+  },
+  async create(data) {
+    if (ledgerRows.has(data.operationId)) {
+      const err = new Error("unique violation");
+      err.name = "SequelizeUniqueConstraintError";
+      throw err;
+    }
+    const row = {
+      ...data,
+      async update(patch) {
+        Object.assign(this, patch);
+        return this;
+      },
+    };
+    ledgerRows.set(data.operationId, row);
+    return row;
+  },
+  async update(patch, options) {
+    const row = ledgerRows.get(options.where.operationId);
+    if (row) Object.assign(row, patch);
+    return [row ? 1 : 0];
+  },
+};
 const cacheManager = require("../../managers/cacheManager");
-const purchase = require("./shopPurchase");
+let purchase;
+try {
+  Module._load = function (request, parent, isMain) {
+    if (
+      request === "../../managers/dbManager" ||
+      request === "../managers/dbManager"
+    )
+      return { sequelize: { models: { PaymentIdempotency: LedgerStub } } };
+    return originalLoad.call(this, request, parent, isMain);
+  };
+  purchase = require("./shopPurchase");
+} finally {
+  Module._load = originalLoad;
+}
 
 test("toko tidak mengaku berhasil saat penyimpanan barang ditolak", async (t) => {
   t.mock.method(cacheManager, "getUserProfile", async () => ({
@@ -26,11 +68,12 @@ test("toko tidak mengaku berhasil saat penyimpanan barang ditolak", async (t) =>
     userId: "user",
     value: "test_item|100|n",
     currency: "fragment",
+    requestId: "123456789012345670",
   });
   assert.equal(result.ok, false);
   assert.equal(result.reason, "transaction_unconfirmed");
   assert.equal(refund.mock.callCount(), 0);
-  assert.match(result.reference, /^[a-f0-9-]{36}$/);
+  assert.equal(result.reference, "123456789012345670");
 });
 
 test("toko menolak barang tak tersedia dan menghitung ulang harga dari katalog", () => {
@@ -112,6 +155,7 @@ test("pembelian kupon berkhasiat menandai hasil tidak pasti tanpa refund otomati
     userId: "user-1",
     value: "luck_crown|10|c",
     currency: "coupon",
+    requestId: "123456789012345678",
   });
   assert.equal(okRes.ok, true);
   assert.equal(mutatedCalls.length, 1);
@@ -135,6 +179,7 @@ test("pembelian kupon berkhasiat menandai hasil tidak pasti tanpa refund otomati
     userId: "user-1",
     value: "midas_gloves|15|c",
     currency: "coupon",
+    requestId: "123456789012345679",
   });
   assert.equal(failRes.ok, false);
   assert.equal(failRes.reason, "transaction_unconfirmed");

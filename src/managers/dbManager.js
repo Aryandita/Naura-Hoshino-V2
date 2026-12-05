@@ -160,8 +160,12 @@ require("../models/WorldBoss");
 require("../models/ServerTreasury");
 require("../models/EconomyTransferTax");
 require("../models/EconomyEventOutbox");
-const { defineBusinessOperation } = require("./idempotentBusinessTransaction");
+const {
+  defineBusinessOperation,
+  definePaymentIdempotency,
+} = require("./idempotentBusinessTransaction");
 if (!sequelize.models.BusinessOperation) defineBusinessOperation(sequelize);
+if (!sequelize.models.PaymentIdempotency) definePaymentIdempotency(sequelize);
 
 // === SECTION: MODEL ASSOCIATIONS ===
 // ==========================================

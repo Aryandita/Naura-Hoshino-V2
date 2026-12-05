@@ -37,6 +37,33 @@ const logger = {
   error: (...args) => logs.push(args),
   warn: (...args) => logs.push(args),
 };
+const ledgerRows = new Map();
+const DbLedgerStub = {
+  async findOne({ where }) {
+    return ledgerRows.get(where.operationId) || null;
+  },
+  async create(data) {
+    if (ledgerRows.has(data.operationId)) {
+      const err = new Error("unique violation");
+      err.name = "SequelizeUniqueConstraintError";
+      throw err;
+    }
+    const row = {
+      ...data,
+      async update(patch) {
+        Object.assign(this, patch);
+        return this;
+      },
+    };
+    ledgerRows.set(data.operationId, row);
+    return row;
+  },
+  async update(patch, options) {
+    const row = ledgerRows.get(options.where.operationId);
+    if (row) Object.assign(row, patch);
+    return [row ? 1 : 0];
+  },
+};
 const stubs = {
   "../../managers/cacheManager": cache,
   "../managers/cacheManager": cache,
@@ -52,6 +79,13 @@ const stubs = {
   "./shopCoupon": { getCouponItem: () => null },
   "../engines/inventoryHelper": {},
   "./specialEffects": {},
+  "../managers/dbManager": {
+    sequelize: {
+      models: {
+        PaymentIdempotency: DbLedgerStub,
+      },
+    },
+  },
 };
 let purchase, executeAtomicPayment;
 try {
@@ -79,6 +113,17 @@ test("gagal setelah set diantrekan tidak memberikan barang sekaligus refund", as
   for (const write of queue.splice(0)) write();
   assert.equal(property, "kos");
   assert.equal(balance, 60);
+  // Retry dengan requestId yang sama tidak boleh debit atau refund kedua.
+  const retry = await purchase.buy({
+    userId: "user",
+    value: "prop_kos|40|n",
+    currency: "fragment",
+    requestId: reference,
+  });
+  assert.equal(retry.reason, "transaction_unconfirmed");
+  assert.equal(retry.reference, reference);
+  assert.equal(balance, 60);
+  assert.equal(refundCalls, 0);
   assert.equal(refundCalls, 0);
   assert.ok(logs.some((entry) => String(entry[0]).includes(reference)));
 });

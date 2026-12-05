@@ -142,21 +142,52 @@ module.exports = () => {
     );
   }
 
+  const UUID_V4_RE =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  function strictKeyOf(req) {
+    const headerKey = req.headers?.["idempotency-key"];
+    const bodyKey = req.body?.requestId;
+    const candidate =
+      typeof headerKey === "string" && headerKey ? headerKey : bodyKey;
+    return typeof candidate === "string" && UUID_V4_RE.test(candidate)
+      ? candidate.toLowerCase()
+      : null;
+  }
+
   async function runPaidMutation({
     player,
     currencyType,
     amount,
     reason,
     action,
+    requestKey,
   }) {
     const config = currencyFieldOf(currencyType);
     if (!config) return { ok: false, reason: "INVALID_CURRENCY" };
+    // Jalur dashboard tetap legacy bila klien belum mengirim kunci valid:
+    // frontend belum mengirim Idempotency-Key, jadi fail-closed di sini
+    // akan memutus pembelian lama. Mode strict hanya bila UUIDv4 valid.
+    if (!requestKey) {
+      logger.warn(
+        `[DashboardSurvival] Pembayaran legacy tanpa kunci idempotensi user=${player.userId} reason=${reason}`,
+      );
+      return executeAtomicPayment({
+        userId: player.userId,
+        amount,
+        currency: config.field,
+        reason,
+        action,
+      });
+    }
     return executeAtomicPayment({
       userId: player.userId,
       amount,
       currency: config.field,
       reason,
       action,
+      requestId: requestKey,
+      idempotency: "required",
     });
   }
 
@@ -485,6 +516,7 @@ module.exports = () => {
   router.post("/world/shop/buy", requireApiLogin, async (req, res) => {
     try {
       const { areaId, locationId, itemId } = req.body || {};
+      const requestKey = strictKeyOf(req);
       const area = ADISHA_REGIONS[areaId];
       if (!area)
         return res
@@ -533,6 +565,7 @@ module.exports = () => {
           currencyType,
           amount: item.price,
           reason: `dashboard_shop_${item.itemId}`,
+          requestKey,
           action: async () => {
             const updated = await cacheManager.updateUserSurvival(
               player.userId,
@@ -604,6 +637,7 @@ module.exports = () => {
   router.post("/world/vehicle/buy", requireApiLogin, async (req, res) => {
     try {
       const { vehicleId } = req.body || {};
+      const requestKey = strictKeyOf(req);
       const vehicle = getVehicleInfo(vehicleId);
       if (!vehicle) {
         return res.status(404).json({
@@ -646,6 +680,7 @@ module.exports = () => {
           currencyType,
           amount: vehicle.price,
           reason: `dashboard_vehicle_buy_${vehicle.id}`,
+          requestKey,
           action: async () => {
             const updated = await cacheManager.updateUserSurvival(
               player.userId,

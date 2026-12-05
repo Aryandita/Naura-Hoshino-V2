@@ -80,6 +80,20 @@ function normalized(value, seen = new Set(), depth = 0) {
  * Pemanggil wajib memeriksa otorisasi sebelum memanggil, menyertakan identitas
  * serta seluruh argumen semantik di request, dan memakai ID stabil saat retry.
  */
+function definePaymentIdempotency(sequelize) {
+  return sequelize.define(
+    "PaymentIdempotency",
+    {
+      operationId: { type: DataTypes.STRING(64), primaryKey: true },
+      fingerprint: { type: DataTypes.STRING(64), allowNull: false },
+      status: { type: DataTypes.STRING(32), allowNull: false },
+      reference: { type: DataTypes.STRING(64), allowNull: true },
+      result: { type: DataTypes.JSON, allowNull: true },
+    },
+    { tableName: "payment_idempotency", timestamps: true },
+  );
+}
+
 function createIdempotentBusinessTransaction(journal, Ledger) {
   if (
     !journal ||
@@ -152,6 +166,7 @@ function createIdempotentBusinessTransaction(journal, Ledger) {
 
 module.exports = {
   defineBusinessOperation,
+  definePaymentIdempotency,
   createIdempotentBusinessTransaction,
   businessOperationId,
 };

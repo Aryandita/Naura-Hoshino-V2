@@ -392,6 +392,14 @@ const MIGRATIONS = [
     pgSql:
       'DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'sukamajuCoins\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'starFragments\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "sukamajuCoins" = COALESCE("starFragments", 500) WHERE "sukamajuCoins" = 500 AND "starFragments" IS NOT NULL AND "starFragments" <> "sukamajuCoins"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'scholarshipVouchers\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'coupons\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "scholarshipVouchers" = COALESCE("coupons", 0) WHERE "scholarshipVouchers" = 0 AND "coupons" IS NOT NULL AND "coupons" <> "scholarshipVouchers"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'user_profiles\' AND column_name = \'pratamaDollars\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'user_profiles\' AND column_name = \'economy_wallet\')) THEN EXECUTE \'UPDATE "user_profiles" SET "pratamaDollars" = COALESCE("economy_wallet", 0) WHERE "pratamaDollars" = 0 AND "economy_wallet" IS NOT NULL AND "economy_wallet" <> "pratamaDollars"\'; END IF; END $$;',
   },
+  {
+    id: "v57_create_payment_idempotency",
+    description:
+      "Buat ledger idempotensi pembayaran strict untuk pembayaran atomik",
+    sql: "CREATE TABLE IF NOT EXISTS payment_idempotency (operationId VARCHAR(64) NOT NULL PRIMARY KEY, fingerprint VARCHAR(64) NOT NULL, status VARCHAR(32) NOT NULL, reference VARCHAR(64) DEFAULT NULL, result JSON DEFAULT NULL, createdAt DATETIME NOT NULL, updatedAt DATETIME NOT NULL, INDEX payment_idempotency_pending (status, updatedAt));",
+    pgSql:
+      'DO $$ BEGIN CREATE TABLE IF NOT EXISTS "payment_idempotency" ("operationId" VARCHAR(64) PRIMARY KEY, "fingerprint" VARCHAR(64) NOT NULL, "status" VARCHAR(32) NOT NULL, "reference" VARCHAR(64) DEFAULT NULL, "result" JSON DEFAULT NULL, "createdAt" TIMESTAMPTZ NOT NULL, "updatedAt" TIMESTAMPTZ NOT NULL); ALTER TABLE "payment_idempotency" ENABLE ROW LEVEL SECURITY; REVOKE ALL ON TABLE "payment_idempotency" FROM PUBLIC; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'anon\') THEN REVOKE ALL ON TABLE "payment_idempotency" FROM anon; END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'authenticated\') THEN REVOKE ALL ON TABLE "payment_idempotency" FROM authenticated; END IF; CREATE INDEX IF NOT EXISTS "payment_idempotency_pending" ON "payment_idempotency" ("status", "updatedAt"); END $$;',
+  },
 ];
 
 /**
@@ -747,6 +755,53 @@ async function verifyJournalSchema(sequelize) {
   }
 }
 
+/** Verifikasi ledger idempotensi pembayaran sebelum migrasi dicatat selesai. */
+async function verifyPaymentIdempotencySchema(sequelize) {
+  const queryInterface = sequelize.getQueryInterface();
+  const columns = await queryInterface.describeTable("payment_idempotency");
+  const names = [
+    "operationId",
+    "fingerprint",
+    "status",
+    "reference",
+    "result",
+    "createdAt",
+    "updatedAt",
+  ];
+  if (names.some((name) => !columns[name]) || !columns.operationId.primaryKey)
+    throw new Error("Skema payment_idempotency tidak lengkap");
+  if (
+    columns.fingerprint.allowNull !== false ||
+    columns.status.allowNull !== false ||
+    !/json/i.test(String(columns.result.type || ""))
+  )
+    throw new Error("Batasan payment_idempotency tidak sesuai");
+  const indexes = await queryInterface.showIndex("payment_idempotency");
+  const pending = indexes.some(
+    (index) =>
+      (index.fields || [])
+        .map((field) => field.attribute || field.name)
+        .join(",") === "status,updatedAt",
+  );
+  if (!pending) throw new Error("Indeks payment_idempotency tidak sesuai");
+  if (sequelize.options.dialect === "postgres") {
+    const [rows] = await sequelize.query(
+      "SELECT c.relrowsecurity AS enabled, row_security_active(c.oid) AS active, EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid) AS has_policy, (has_table_privilege(c.oid, 'SELECT') AND has_table_privilege(c.oid, 'INSERT')) AS table_access, EXISTS (SELECT 1 FROM aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) a WHERE a.grantee = 0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE')) AS public_access, EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') AND (has_table_privilege(r.oid, c.oid, 'SELECT') OR has_table_privilege(r.oid, c.oid, 'INSERT') OR has_table_privilege(r.oid, c.oid, 'UPDATE') OR has_table_privilege(r.oid, c.oid, 'DELETE'))) AS exposed_access FROM pg_class c WHERE c.oid = to_regclass('payment_idempotency')",
+    );
+    if (
+      !rows?.[0]?.enabled ||
+      rows[0].active ||
+      rows[0].has_policy ||
+      !rows[0].table_access ||
+      rows[0].public_access ||
+      rows[0].exposed_access
+    )
+      throw new Error(
+        "RLS atau peran database payment_idempotency tidak sesuai",
+      );
+  }
+}
+
 /** Verifikasi ledger sebelum migrasi dicatat selesai. */
 async function verifyBusinessOperationSchema(sequelize) {
   const columns = await sequelize
@@ -973,6 +1028,8 @@ async function runMigrations(sequelize, options = {}) {
         await verifyJournalSchema(sequelize);
       if (migration.id === "v52_create_business_operations")
         await verifyBusinessOperationSchema(sequelize);
+      if (migration.id === "v57_create_payment_idempotency")
+        await verifyPaymentIdempotencySchema(sequelize);
       if (migration.id === "v53_create_economy_transfer_taxes")
         await verifyTransferTaxSchema(sequelize);
       if (migration.id === "v55_create_slice_of_life_progress_v1")
@@ -1244,6 +1301,7 @@ module.exports = {
   runMigrations,
   verifyJournalSchema,
   verifyBusinessOperationSchema,
+  verifyPaymentIdempotencySchema,
   verifyTransferTaxSchema,
   verifyEconomyOutboxSchema,
   verifySliceOfLifeSchema,
