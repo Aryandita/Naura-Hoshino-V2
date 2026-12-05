@@ -172,6 +172,17 @@ function isExcluded(filePath) {
   if (base === ".env" || (base.startsWith(".env.") && base !== ".env.example"))
     return true;
   if (base === "mcp_config.json" || base === "mcp.json") return true;
+  if (
+    base === "cookies.txt" ||
+    base.endsWith(".cookie") ||
+    base.endsWith(".cookies") ||
+    base.endsWith(".pem") ||
+    base.endsWith(".crt") ||
+    base.endsWith(".key")
+  )
+    return true;
+  if (rel === ".loader_backup" || rel.startsWith(".loader_backup/"))
+    return true;
 
   // 2. Folder sistem & dependensi besar
   if (rel === "node_modules" || rel.startsWith("node_modules/")) return true;
@@ -289,6 +300,18 @@ function auditStaging(dir) {
       if (item === "mcp_config.json" || item === "mcp.json") {
         throw new Error(
           `BAHAYA: Ditemukan file konfigurasi MCP '${item}' di staging!`,
+        );
+      }
+      if (
+        item === "cookies.txt" ||
+        item.endsWith(".cookie") ||
+        item.endsWith(".cookies") ||
+        item.endsWith(".pem") ||
+        item.endsWith(".crt") ||
+        item.endsWith(".key")
+      ) {
+        throw new Error(
+          "BAHAYA: Ditemukan file kredensial/cookie/kunci di staging!",
         );
       }
       if (BANNED_EXTENSIONS.has(ext)) {

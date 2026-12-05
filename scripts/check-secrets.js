@@ -48,6 +48,29 @@ const SUSPICIOUS_PATTERNS = [
       match.includes("placeholder") || match.includes("example"),
   },
   {
+    name: "GitHub Token",
+    regex: /(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{20,})/,
+    isIgnored: (match) =>
+      match.includes("CHANGE_ME") ||
+      match.toLowerCase().includes("placeholder"),
+  },
+  {
+    name: "Supabase Personal Access Token",
+    regex: /sbp_[a-zA-Z0-9]{20,}/,
+    isIgnored: (match) => match.includes("CHANGE_ME"),
+  },
+  {
+    name: "Discord Webhook URL",
+    regex:
+      /discord(?:app)?\.com[/]api[/]webhooks[/]\d{17,}[/][A-Za-z0-9_-]{20,}/,
+    isIgnored: () => false,
+  },
+  {
+    name: "AWS Access Key ID",
+    regex: /\bAKIA[0-9A-Z]{16}\b/,
+    isIgnored: () => false,
+  },
+  {
     name: "Private Key",
     regex: /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/,
     isIgnored: (match, content, file) =>
@@ -73,7 +96,6 @@ const IGNORED_FILES = new Set([
   "package-lock.json",
   "yarn.lock",
   "pnpm-lock.yaml",
-  ".env.example",
 ]);
 
 function getTrackedAndSourceFiles() {

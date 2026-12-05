@@ -84,8 +84,7 @@ naura_NEW_fixed*.glb
 Naura_Hoshino_V2_*.zip
 /Naura-Bot-Dashboard/
 
-# Loader deploy lokal (bukan bagian repository) & backup-nya
-loader.js
+# Backup loader deploy hosting (loader.js dilacak di repo: CMD_RUN hosting memanggilnya)
 .loader_backup/
 .perch/index.json
 .perch/PERCH.md
@@ -102,6 +101,7 @@ scratch/
 backups/
 .kilo/
 *.bak
+*.backup
 
 # Generated DJ audio cache
 assets/audio/dj/intro/*.mp3
@@ -111,6 +111,7 @@ assets/emojis/naura_custom/
 
 # Kredensial, Cookies & Sesi Autentikasi YouTube
 cookies.txt
+*cookies*.txt
 message.txt
 *.cookie
 *.cookies

@@ -40,6 +40,14 @@ function loadDotEnv() {
 }
 loadDotEnv();
 
+// Gerbang eksplisit: update kode destruktif hanya bila operator menyetel flag ini.
+if (process.env.NAURA_ALLOW_CODE_UPDATE !== "1") {
+  console.error(
+    "[AUTO-UPDATE] Ditolak: set NAURA_ALLOW_CODE_UPDATE=1 secara eksplisit untuk menjalankan update kode ini.",
+  );
+  process.exit(1);
+}
+
 // Bersihkan file usang jika masih tersisa di server
 const deprecatedNotificationFile = path.join(
   rootDir,
@@ -112,8 +120,8 @@ function autoUpdate() {
       "✅ [AUTO-UPDATE] Berhasil menyinkronkan kode ke commit terbaru!",
     );
   } else {
-    console.warn(
-      "⚠️ [AUTO-UPDATE] Melewati sinkronisasi (repositori privat butuh token atau kendala jaringan).",
+    throw new Error(
+      "Sinkronisasi Git gagal (repositori privat butuh token atau kendala jaringan). Bot tidak dijalankan dari kode yang belum terverifikasi.",
     );
   }
 }
@@ -121,10 +129,11 @@ function autoUpdate() {
 try {
   autoUpdate();
 } catch (err) {
-  console.warn(
-    "⚠️ [AUTO-UPDATE] Terjadi kendala saat update:",
+  console.error(
+    "[AUTO-UPDATE] Update gagal, bot TIDAK dijalankan:",
     maskToken(err.message),
   );
+  process.exit(1);
 }
 
 console.log("🚀 [AUTO-UPDATE] Menjalankan Naura Hoshino via npm start...\n");

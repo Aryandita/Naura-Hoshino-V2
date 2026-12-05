@@ -92,11 +92,8 @@ async function warmup() {
     logger.info("[WARMUP] Pemanasan cache Redis selesai dengan sukses!");
     process.exit(0);
   } catch (err) {
-    logger.warn(
-      "[WARMUP] Pemanasan cache mendapati kendala non-fatal:",
-      err.message,
-    );
-    process.exit(0); // Selalu keluar dengan 0 agar tidak menggagalkan siklus startup
+    logger.warn("[WARMUP] Pemanasan cache gagal total:", err.message);
+    process.exit(1); // Gagal autentikasi/query DB wajib menggagalkan startup (fail-closed)
   }
 }
 

@@ -24,9 +24,12 @@ jobs:
         with:
           node-version: "24"
 
+      # TODO(pin): pin @alibaba-group/open-code-review ke versi eksak setelah versi rilis
+      # terverifikasi dari registry npm. Saat ini mengikuti @latest secara eksplisit;
+      # GitHub Actions di workflow ini sudah dipin ke major tag (v4).
       - name: Install OpenCodeReview
         run: |
-          npm install -g @alibaba-group/open-code-review || echo "Failed to install globally, will try npx"
+          npm install -g @alibaba-group/open-code-review@latest || echo "Failed to install globally, will try npx"
 
       - name: Run Code Review
         env:

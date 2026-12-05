@@ -12,7 +12,7 @@
     "deploy": "node index.js --deploy",
     "db:migrate": "node scripts/migrate.js",
     "cache:warmup": "node scripts/warmup-cache.js",
-    "install-start": "npm install && npm start",
+    "install-start": "npm ci && npm run db:migrate && npm start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

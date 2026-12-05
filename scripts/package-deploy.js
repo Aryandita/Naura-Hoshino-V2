@@ -36,7 +36,6 @@ const DIRS_TO_COPY = [
 // Daftar file root yang akan disalin
 const FILES_TO_COPY = [
   ".dockerignore",
-  ".env",
   ".env.example",
   ".gitignore",
   ".npmrc",
@@ -64,6 +63,22 @@ const FILES_TO_COPY = [
 ];
 
 function shouldExclude(srcPath) {
+  const base = path.basename(srcPath);
+
+  // Kredensial lokal tidak pernah masuk arsip deploy.
+  if (base === ".env" || (base.startsWith(".env.") && base !== ".env.example"))
+    return true;
+  if (
+    base === "cookies.txt" ||
+    base.endsWith(".cookie") ||
+    base.endsWith(".cookies") ||
+    (base.includes("cookies") && base.endsWith(".txt"))
+  )
+    return true;
+  if (base.endsWith(".pem") || base.endsWith(".crt") || base.endsWith(".key"))
+    return true;
+  if (base === "mcp_config.json" || base === "mcp.json") return true;
+  if (srcPath.includes(".loader_backup")) return true;
   const rel = path.relative(ROOT_DIR, srcPath).replace(/\\/g, "/");
 
   if (rel.includes("node_modules")) return true;
@@ -85,6 +100,9 @@ function shouldExclude(srcPath) {
   if (
     rel.endsWith(".sqlite") ||
     rel.endsWith(".sqlite3") ||
+    rel.endsWith(".sqlite-wal") ||
+    rel.endsWith(".sqlite-shm") ||
+    rel.endsWith(".sqlite.synced") ||
     rel.endsWith(".db")
   )
     return true;
@@ -135,7 +153,36 @@ for (const fileName of FILES_TO_COPY) {
   }
 }
 
-// 5. Kompresi menggunakan tar bsdtar bawaan Windows ke format zip
+// 5. Audit staging: arsip deploy tidak boleh memuat kredensial lokal.
+function auditStaging(dir) {
+  for (const item of fs.readdirSync(dir)) {
+    const fullPath = path.join(dir, item);
+    if (fs.statSync(fullPath).isDirectory()) {
+      auditStaging(fullPath);
+    } else if (
+      item === ".env" ||
+      (item.startsWith(".env.") && item !== ".env.example") ||
+      item === "cookies.txt" ||
+      item.endsWith(".cookie") ||
+      item.endsWith(".cookies") ||
+      item.endsWith(".pem") ||
+      item.endsWith(".crt") ||
+      item.endsWith(".key") ||
+      item === "mcp_config.json" ||
+      item === "mcp.json"
+    ) {
+      throw new Error(
+        "BAHAYA: File sensitif ditemukan di staging arsip deploy: " + item,
+      );
+    }
+  }
+}
+auditStaging(STAGING_DIR);
+console.log(
+  "  Audit staging lolos: tidak ada .env/cookie/kunci di arsip deploy.",
+);
+
+// 6. Kompresi menggunakan tar bsdtar bawaan Windows ke format zip
 console.log("\n🗜️  Membuat file arsip ZIP...");
 try {
   execSync(`tar -a -c -f "${OUTPUT_ZIP}" *`, {
