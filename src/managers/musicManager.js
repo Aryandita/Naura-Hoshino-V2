@@ -21,6 +21,8 @@ function loadPoru() {
   return PoruCtor;
 }
 
+const SAVED_QUEUE_TTL_MS = 3600000;
+
 class MusicManager {
   constructor(client) {
     this.client = client;
@@ -810,7 +812,18 @@ class MusicManager {
     if (!guildId) return null;
 
     const saved = this.savedQueues.get(guildId);
-    if (saved) return saved;
+    if (saved) {
+      const savedAt = Number(saved.savedAt);
+      if (
+        Number.isFinite(savedAt) &&
+        savedAt > 0 &&
+        Date.now() - savedAt > SAVED_QUEUE_TTL_MS
+      ) {
+        this.savedQueues.delete(guildId);
+        return null;
+      }
+      return saved;
+    }
 
     try {
       const redisManager = require("./redisManager");
@@ -1078,6 +1091,29 @@ class MusicManager {
       isFading: entry.isFading || remainingMs <= 15000,
       initialVolume: entry.initialVolume,
     };
+  }
+
+  cleanupGuildState(guildId) {
+    if (!guildId) return false;
+    const gid =
+      typeof guildId === "object" && guildId !== null
+        ? String(guildId.id || "")
+        : String(guildId);
+    if (!gid) return false;
+
+    const cached = this.uiCache.get(gid);
+    if (cached) {
+      if (cached.interval) clearInterval(cached.interval);
+      this.uiCache.delete(gid);
+    }
+
+    this.duplicateFilterStates.delete(gid);
+    this.trackHistories.delete(gid);
+    this.savedQueues.delete(gid);
+    this.skipVotes.delete(gid);
+    this.stay24_7States.delete(gid);
+    this.cancelSleepTimer(gid);
+    return true;
   }
 
   /**

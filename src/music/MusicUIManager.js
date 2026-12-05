@@ -55,6 +55,18 @@ class MusicUIManager {
         return;
       }
 
+      const previousCache = manager.uiCache.get(player.guildId);
+      if (previousCache) {
+        if (previousCache.interval) clearInterval(previousCache.interval);
+        if (previousCache.messageId) {
+          channel.messages
+            .fetch(previousCache.messageId)
+            .then((m) => m.delete().catch(() => {}))
+            .catch(() => {});
+        }
+        manager.uiCache.delete(player.guildId);
+      }
+
       logger.debug(
         `🎨 UI ENGINE Menggambar Canvas & Merakit Panel untuk: ${track.info.title}`,
       );
@@ -466,12 +478,15 @@ class MusicUIManager {
       const message = await channel.send(initialPayload);
 
       const oldCache = manager.uiCache.get(player.guildId);
-      if (oldCache && oldCache.messageId) {
-        channel.messages
-          .fetch(oldCache.messageId)
-          .then((m) => m.delete().catch(() => {}))
-          .catch(() => {});
+      if (oldCache) {
         if (oldCache.interval) clearInterval(oldCache.interval);
+        if (oldCache.messageId && oldCache.messageId !== message.id) {
+          channel.messages
+            .fetch(oldCache.messageId)
+            .then((m) => m.delete().catch(() => {}))
+            .catch(() => {});
+        }
+        manager.uiCache.delete(player.guildId);
       }
 
       const updateIntervalMs = 15000;
@@ -484,6 +499,10 @@ class MusicUIManager {
             .catch(() => null);
           if (!currentMsg) {
             clearInterval(interval);
+            const cached = manager.uiCache.get(player.guildId);
+            if (cached && cached.interval === interval) {
+              manager.uiCache.delete(player.guildId);
+            }
             return;
           }
           const updatePayload = await generatePayload(player.position, true);

@@ -33,6 +33,7 @@ module.exports = {
         if (oldCache.interval) clearInterval(oldCache.interval);
         manager.uiCache.delete(player.guildId);
       }
+      manager.cleanupGuildState?.(player.guildId);
       clearTransitionTimers(player);
     };
 
