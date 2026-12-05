@@ -693,14 +693,14 @@
             group = document.createElement("div");
             group.className = "nav-group";
             group.setAttribute("data-pillar", pillarKey);
-            group.innerHTML = `<div class="nav-group-label">${def.name}</div>`;
+            group.innerHTML = `<div class="nav-group-label">${window.escapeHtml(def.name)}</div>`;
             sidebarNav.appendChild(group);
           }
           const a = document.createElement("a");
           a.href = page.path;
           a.className = "nav-item";
           a.setAttribute("data-pillar", pillarKey);
-          a.innerHTML = `<span class="nav-icon"><i class="${page.icon}"></i></span><span>${page.label}</span>`;
+          a.innerHTML = `<span class="nav-icon"><i class="${window.escapeHtml(page.icon)}"></i></span><span>${window.escapeHtml(page.label)}</span>`;
           group.appendChild(a);
         }
       }
@@ -762,7 +762,7 @@
                         <div>
                             <div class="page-title">${window.escapeHtml(pageTitle)}</div>
                             <div class="breadcrumb">
-                                <span>${activePillarDef.icon} ${activePillarDef.name}</span>
+                                <span>${activePillarDef.icon} ${window.escapeHtml(activePillarDef.name)}</span>
                                 <span class="breadcrumb-sep">/</span>
                                 <span>${window.escapeHtml(pageTitle)}</span>
                             </div>
@@ -1044,8 +1044,8 @@
     groupSheet.innerHTML = `
             <div class="group-sheet-header">
                 <div class="group-sheet-title">
-                    <span style="font-size:16px;">${pillarDef.icon}</span>
-                    <span>Menu ${pillarDef.shortLabel} (${pillarDef.pages.length} Halaman)</span>
+                    <span style="font-size:16px;">${window.escapeHtml(pillarDef.icon)}</span>
+                    <span>Menu ${window.escapeHtml(pillarDef.shortLabel)} (${pillarDef.pages.length} Halaman)</span>
                 </div>
                 <button class="group-sheet-close" id="btnCloseGroupSheet" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -1058,13 +1058,13 @@
                         (currentPath === page.path ||
                           currentPath.startsWith(page.path)));
                     return `
-                        <a href="${page.path}" class="group-sheet-item ${isPageActive ? "active" : ""}">
-                            <div class="group-sheet-item-icon" style="color:${pillarDef.color};"><i class="${page.icon}"></i></div>
+                        <a href="${window.escapeHtml(page.path)}" class="group-sheet-item ${isPageActive ? "active" : ""}">
+                            <div class="group-sheet-item-icon" style="color:${window.escapeHtml(pillarDef.color)};"><i class="${window.escapeHtml(page.icon)}"></i></div>
                             <div class="group-sheet-item-info">
-                                <div class="group-sheet-item-name">${page.label}</div>
-                                <div class="group-sheet-item-desc">${page.desc}</div>
+                                <div class="group-sheet-item-name">${window.escapeHtml(page.label)}</div>
+                                <div class="group-sheet-item-desc">${window.escapeHtml(page.desc)}</div>
                             </div>
-                            ${isPageActive ? `<span style="font-size:11px;color:${pillarDef.color};font-weight:700;"><i class="fa-solid fa-check"></i></span>` : '<i class="fa-solid fa-chevron-right" style="font-size:11px;color:var(--text-muted);"></i>'}
+                            ${isPageActive ? `<span style="font-size:11px;color:${window.escapeHtml(pillarDef.color)};font-weight:700;"><i class="fa-solid fa-check"></i></span>` : '<i class="fa-solid fa-chevron-right" style="font-size:11px;color:var(--text-muted);"></i>'}
                         </a>
                     `;
                   })
@@ -1245,7 +1245,7 @@
     toastElement.innerHTML = `
             <span style="font-size:18px;flex-shrink:0;">${typeIcons[toastType] || "🌸"}</span>
             <div>
-                <div style="font-size:13px;color:var(--text-primary);font-weight:600;">${messageText}</div>
+                <div style="font-size:13px;color:var(--text-primary);font-weight:600;">${window.escapeHtml(messageText)}</div>
             </div>
             <button type="button" onclick="this.closest('.toast').remove()" style="margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;flex-shrink:0;">✕</button>
         `;
@@ -1373,14 +1373,14 @@
                 <div class="error-state-icon">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
-                <div class="error-state-title">${title}</div>
-                <div class="error-state-desc">${message}</div>
+                <div class="error-state-title">${window.escapeHtml(title)}</div>
+                <div class="error-state-desc">${window.escapeHtml(message)}</div>
                 ${
                   typeof onRetry === "function"
                     ? `
                     <button type="button" class="error-state-btn" id="btnRetryError">
                         <i class="fa-solid fa-arrow-rotate-right"></i>
-                        <span>${retryText}</span>
+                        <span>${window.escapeHtml(retryText)}</span>
                     </button>
                 `
                     : ""
@@ -1417,9 +1417,9 @@
 
     element.innerHTML = `
             <div class="empty-state-card">
-                <div class="empty-state-icon"><i class="${icon}"></i></div>
-                <div class="error-state-title">${title}</div>
-                <div class="error-state-desc">${message}</div>
+                <div class="empty-state-icon"><i class="${window.escapeHtml(icon)}"></i></div>
+                <div class="error-state-title">${window.escapeHtml(title)}</div>
+                <div class="error-state-desc">${window.escapeHtml(message)}</div>
             </div>
         `;
   };
@@ -1429,22 +1429,38 @@
       typeof target === "string" ? document.querySelector(target) : target;
     if (!element || !Array.isArray(crumbs) || crumbs.length === 0) return;
 
-    element.innerHTML = `
-            <nav class="breadcrumbs-stellar" aria-label="Breadcrumb">
-                ${crumbs
-                  .map((crumb, idx) => {
-                    const isLast = idx === crumbs.length - 1;
-                    return `
-                        <a href="${crumb.href || "#"}" class="breadcrumb-item ${isLast ? "active" : ""}" ${isLast ? 'aria-current="page"' : ""}>
-                            ${crumb.icon ? `<i class="${crumb.icon}"></i>` : ""}
-                            <span>${crumb.label}</span>
-                        </a>
-                        ${!isLast ? '<span class="breadcrumb-separator"><i class="fa-solid fa-chevron-right"></i></span>' : ""}
-                    `;
-                  })
-                  .join("")}
-            </nav>
-        `;
+    const nav = document.createElement("nav");
+    nav.className = "breadcrumbs-stellar";
+    nav.setAttribute("aria-label", "Breadcrumb");
+    crumbs.forEach((crumb, idx) => {
+      const isLast = idx === crumbs.length - 1;
+      const rawHref = String(crumb?.href || "#");
+      const href = /^\s*(javascript|data|vbscript):/i.test(rawHref)
+        ? "#"
+        : rawHref;
+      const link = document.createElement("a");
+      link.href = href;
+      link.className = "breadcrumb-item" + (isLast ? " active" : "");
+      if (isLast) link.setAttribute("aria-current", "page");
+      if (crumb?.icon) {
+        const iconEl = document.createElement("i");
+        iconEl.className = String(crumb.icon);
+        link.appendChild(iconEl);
+      }
+      const label = document.createElement("span");
+      label.textContent = String(crumb?.label ?? "");
+      link.appendChild(label);
+      nav.appendChild(link);
+      if (!isLast) {
+        const sep = document.createElement("span");
+        sep.className = "breadcrumb-separator";
+        const sepIcon = document.createElement("i");
+        sepIcon.className = "fa-solid fa-chevron-right";
+        sep.appendChild(sepIcon);
+        nav.appendChild(sep);
+      }
+    });
+    element.replaceChildren(nav);
   };
 
   // ── 7.5. Global Toast Notification System ─────────────────────────
@@ -1496,8 +1512,8 @@
     toast.innerHTML = `
             <div class="naura-toast-icon"><i class="${iconClass}"></i></div>
             <div class="naura-toast-content">
-                ${title ? `<div class="naura-toast-title">${title}</div>` : ""}
-                <div class="naura-toast-msg">${message}</div>
+                ${title ? `<div class="naura-toast-title">${window.escapeHtml(title)}</div>` : ""}
+                <div class="naura-toast-msg">${window.escapeHtml(message)}</div>
             </div>
             <button type="button" class="naura-toast-close" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
         `;
@@ -2106,12 +2122,12 @@
       const isSel = idx === selectedIndex;
       html += `
                 <div class="palette-item ${isSel ? "selected" : ""}" data-index="${idx}">
-                    <div class="palette-item-icon"><i class="${item.icon}"></i></div>
+                    <div class="palette-item-icon"><i class="${window.escapeHtml(item.icon)}"></i></div>
                     <div class="palette-item-info">
-                        <div class="palette-item-title">${item.title}</div>
-                        <div class="palette-item-desc">${item.desc}</div>
+                        <div class="palette-item-title">${window.escapeHtml(item.title)}</div>
+                        <div class="palette-item-desc">${window.escapeHtml(item.desc)}</div>
                     </div>
-                    ${item.badge ? `<span class="palette-item-badge">${item.badge}</span>` : ""}
+                    ${item.badge ? `<span class="palette-item-badge">${window.escapeHtml(item.badge)}</span>` : ""}
                 </div>
             `;
     });

@@ -46,7 +46,9 @@ class PortfolioPage {
     document.getElementById("portfolioTagline").textContent =
       profile.tagline || "Maker · Builder · Dreamer";
     document.getElementById("portfolioAvatar").src =
-      profile.avatar || "/assets/core/avatar.png";
+      window.NauraHomeSafeRender?.avatarUrl(profile.avatar) ||
+      profile.avatar ||
+      "/assets/core/avatar.png";
     document.getElementById("portfolioBio").textContent =
       profile.bio || "Belum ada bio.";
     document.getElementById("portfolioTotalWorks").textContent =
@@ -140,16 +142,16 @@ class PortfolioPage {
     grid.innerHTML = filtered
       .map(
         (work) => `
-      <article class="card" style="padding:0; overflow:hidden; cursor:pointer; transition:all var(--spring-standard);" data-work-id="${work.id}">
-        <div style="aspect-ratio:16/9; background:linear-gradient(135deg, ${work.gradientFrom || "#f472b6"}20 0%, ${work.gradientTo || "#22d3ee"}20 100%); border-bottom:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; font-size:3rem; color:${work.gradientFrom || "var(--ui-primary)"}; position:relative; overflow:hidden;">
-          ${work.thumbnail ? `<img src="${work.thumbnail}" alt="" style="width:100%; height:100%; object-fit:cover;">` : `<i class="${work.icon || "fa-solid fa-image"}" aria-hidden="true"></i>`}
+      <article class="card" style="padding:0; overflow:hidden; cursor:pointer; transition:all var(--spring-standard);" data-work-id="${this.escapeHtml(this.safeId(work.id))}">
+        <div style="aspect-ratio:16/9; background:linear-gradient(135deg, ${this.safeColor(work.gradientFrom, "#f472b6")}20 0%, ${this.safeColor(work.gradientTo, "#22d3ee")}20 100%); border-bottom:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; font-size:3rem; color:${this.safeColor(work.gradientFrom, "var(--ui-primary)")}; position:relative; overflow:hidden;">
+          ${this.safeImageUrl(work.thumbnail) ? `<img src="${this.escapeHtml(this.safeImageUrl(work.thumbnail))}" alt="" style="width:100%; height:100%; object-fit:cover;">` : `<i class="${this.safeIcon(work.icon)}" aria-hidden="true"></i>`}
           <div style="position:absolute; top:var(--space-2); left:var(--space-2); display:flex; gap:var(--space-1);">
-            <span class="badge badge-${this.getCategoryBadgeClass(work.category)}" style="font-size:var(--text-xs);">${work.category}</span>
+            <span class="badge badge-${this.getCategoryBadgeClass(work.category)}" style="font-size:var(--text-xs);">${this.escapeHtml(work.category || "other")}</span>
             ${work.featured ? '<span class="badge badge-warning" style="font-size:var(--text-xs);">Featured</span>' : ""}
             ${work.pinned ? '<span class="badge badge-primary" style="font-size:var(--text-xs);">Pinned</span>' : ""}
           </div>
           <div style="position:absolute; top:var(--space-2); right:var(--space-2);">
-            <button type="button" class="btn btn-icon-only btn-ghost btn-sm" data-action="pin" data-work-id="${work.id}" title="${work.pinned ? "Unpin" : "Pin"}" aria-label="${work.pinned ? "Unpin" : "Pin"} karya">
+            <button type="button" class="btn btn-icon-only btn-ghost btn-sm" data-action="pin" data-work-id="${this.escapeHtml(this.safeId(work.id))}" title="${work.pinned ? "Unpin" : "Pin"}" aria-label="${work.pinned ? "Unpin" : "Pin"} karya">
               <i class="fa-solid fa-thumbtack" aria-hidden="true" style="color:${work.pinned ? "var(--color-warning)" : "var(--text-muted)"};"></i>
             </button>
           </div>
@@ -166,9 +168,9 @@ class PortfolioPage {
             <div style="font-size:var(--text-xs); color:var(--text-muted);">${new Date(work.createdAt).toLocaleDateString("id-ID")}</div>
           </div>
           <div style="display:flex; gap:var(--space-2); margin-top:var(--space-3);">
-            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="view" data-work-id="${work.id}">Lihat</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-action="edit" data-work-id="${work.id}">Edit</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-action="delete" data-work-id="${work.id}" style="color:var(--color-error);"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="view" data-work-id="${this.escapeHtml(this.safeId(work.id))}">Lihat</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="edit" data-work-id="${this.escapeHtml(this.safeId(work.id))}">Edit</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="delete" data-work-id="${this.escapeHtml(this.safeId(work.id))}" style="color:var(--color-error);"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
           </div>
         </div>
       </article>
@@ -248,13 +250,13 @@ class PortfolioPage {
       <article class="card" style="padding:var(--space-4); border-color:rgba(245,158,11,0.3);">
         <div style="display:flex; align-items:center; gap:var(--space-3); margin-bottom:var(--space-2);">
           <div style="width:48px; height:48px; border-radius:var(--radius-lg); background:var(--amber-dim); border:1px solid rgba(245,158,11,0.3); display:flex; align-items:center; justify-content:center; font-size:1.25rem; color:var(--color-warning); flex-shrink:0;">
-            <i class="${work.icon || "fa-solid fa-thumbtack"}" aria-hidden="true"></i>
+            <i class="${this.safeIcon(work.icon, "fa-solid fa-thumbtack")}" aria-hidden="true"></i>
           </div>
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; color:var(--ink); font-size:var(--text-sm); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${this.escapeHtml(work.title)}</div>
-            <div style="font-size:var(--text-xs); color:var(--text-muted);">${work.category} · ${work.views?.toLocaleString() || 0} views</div>
+            <div style="font-size:var(--text-xs); color:var(--text-muted);">${this.escapeHtml(work.category || "")}· ${work.views?.toLocaleString() || 0} views</div>
           </div>
-          <button type="button" class="btn btn-icon-only btn-ghost btn-sm" data-action="unpin" data-work-id="${work.id}" aria-label="Unpin">
+          <button type="button" class="btn btn-icon-only btn-ghost btn-sm" data-action="unpin" data-work-id="${this.escapeHtml(this.safeId(work.id))}" aria-label="Unpin">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
@@ -716,6 +718,43 @@ class PortfolioPage {
           type: "error",
         });
       });
+  }
+
+  safeIcon(value, fallback = "fa-solid fa-image") {
+    const raw = String(value ?? "");
+    const palette = new Set([
+      "fa-solid fa-image",
+      "fa-solid fa-music",
+      "fa-solid fa-pen",
+      "fa-solid fa-code",
+      "fa-solid fa-cube",
+      "fa-solid fa-star",
+      "fa-solid fa-trophy",
+      "fa-solid fa-heart",
+    ]);
+    if (palette.has(raw)) return raw;
+    return /^[a-z0-9-]+(?: [a-z0-9-]+){0,2}$/i.test(raw) ? raw : fallback;
+  }
+
+  safeColor(value, fallback) {
+    const raw = String(value ?? "");
+    return /^#[0-9a-f]{6}$/i.test(raw) ? raw : fallback;
+  }
+
+  safeImageUrl(value) {
+    if (typeof value !== "string") return "";
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.protocol === "http:"
+        ? url.href
+        : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  safeId(value) {
+    return String(value ?? "").replace(/[^A-Za-z0-9_-]/g, "-");
   }
 
   escapeHtml(text) {

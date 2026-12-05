@@ -605,15 +605,24 @@
     }
   }
 
-  function updateCompanionAiTier(customSession = null) {
+  async function updateCompanionAiTier(customSession = null) {
     const tierSlot = document.getElementById("nauraCardTierSlot");
     if (!tierSlot) return;
 
     let session = customSession;
     if (!session) {
       try {
-        const stored = sessionStorage.getItem("naura_auth_session");
-        if (stored) session = JSON.parse(stored);
+        const res = await fetch("/api/me", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.loggedIn) {
+            session = {
+              isOwner: Boolean(data.isOwner),
+              isPremium: Boolean(data.db?.isPremium),
+              premiumTier: data.db?.premium_tier || "free",
+            };
+          }
+        }
       } catch (_) {}
     }
 
@@ -630,15 +639,7 @@
           "owner",
           "administrator",
           "booster",
-        ].includes(
-          String(
-            session.premiumTier ||
-              session.premium_tier ||
-              session.role ||
-              session.roleTag ||
-              "",
-          ).toLowerCase(),
-        )),
+        ].includes(String(session.premiumTier || "").toLowerCase())),
     );
 
     if (isVip) {
@@ -798,7 +799,12 @@
     if (orbAvatar) orbAvatar.src = src;
     if (cardAvatar) cardAvatar.src = src;
     if (cardStatus && statusText) {
-      cardStatus.innerHTML = `<span style="color:#34d399;">●</span> ${statusText}`;
+      const dot = document.createElement("span");
+      dot.style.color = "#34d399";
+      dot.textContent = "●";
+      cardStatus.textContent = "";
+      cardStatus.appendChild(dot);
+      cardStatus.appendChild(document.createTextNode(" " + String(statusText)));
     }
   }
 
@@ -830,23 +836,11 @@
     try {
       if (sessionStorage.getItem("naura_greeting_played") === "1") return;
 
-      let isOwner = false;
-      try {
-        const stored = sessionStorage.getItem("naura_auth_session");
-        if (stored) {
-          isOwner = Boolean(JSON.parse(stored)?.isOwner);
-        }
-      } catch (_) {}
-
       let greetingKey = "night";
-      if (isOwner) {
-        greetingKey = "welcome_owner";
-      } else {
-        const hour = new Date().getHours();
-        if (hour >= 5 && hour <= 10) greetingKey = "morning";
-        else if (hour >= 11 && hour <= 14) greetingKey = "afternoon";
-        else if (hour >= 15 && hour <= 18) greetingKey = "evening";
-      }
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour <= 10) greetingKey = "morning";
+      else if (hour >= 11 && hour <= 14) greetingKey = "afternoon";
+      else if (hour >= 15 && hour <= 18) greetingKey = "evening";
 
       sessionStorage.setItem("naura_greeting_played", "1");
       if (currentAudio) {

@@ -153,11 +153,11 @@
       try {
         localStorage.removeItem(STORAGE_KEY);
         const storedRaw = sessionStorage.getItem(STORAGE_KEY);
-        if (storedRaw) {
+        if (storedRaw && this.isSandboxPreview()) {
           const stored = JSON.parse(storedRaw);
-          if (stored?.isServerAuth || this.isSandboxPreview()) return stored;
-          sessionStorage.removeItem(STORAGE_KEY);
+          if (stored && !stored.isServerAuth) return stored;
         }
+        if (storedRaw) sessionStorage.removeItem(STORAGE_KEY);
       } catch (_) {}
       return null;
     }

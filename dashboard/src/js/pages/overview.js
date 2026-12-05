@@ -657,7 +657,7 @@ class NauraStandaloneConsole {
         detail: `${conn.mongodb.modelCount} skema dokumen terdaftar`,
       },
       {
-        title: `Living AI Ensemble: ${conn.aiProviders.activeCount}/${conn.aiProviders.totalCount} provider siap`,
+        title: `Living AI Ensemble: ${Number(conn.aiProviders.activeCount) || 0}/${Number(conn.aiProviders.totalCount) || 0} provider siap`,
         detail:
           conn.aiProviders.providers
             .filter((p) => p.configured)
@@ -787,8 +787,8 @@ class NauraStandaloneConsole {
         name: "Naura Audio Engine",
         icon: "radio",
         ok: c.lavalink.connectedNodes > 0,
-        status: `${c.lavalink.connectedNodes}/${c.lavalink.totalNodes} Node`,
-        meta: `${c.lavalink.activePlayers} pemutar aktif`,
+        status: `${Number(c.lavalink.connectedNodes) || 0}/${Number(c.lavalink.totalNodes) || 0} Node`,
+        meta: `${Number(c.lavalink.activePlayers) || 0} pemutar aktif`,
       },
     ];
 
@@ -1325,7 +1325,7 @@ class NauraStandaloneConsole {
         {
           icon: "sparkles",
           tone: "violet",
-          title: `${c.aiProviders.activeCount} provider Living AI terkonfigurasi`,
+          title: `${Number(c.aiProviders.activeCount) || 0} provider Living AI terkonfigurasi`,
           meta: `${snap.plugins.totalCommands} perintah & ${snap.plugins.totalSubcommands} subcommand diinventaris`,
           time: "repo plugin",
         },
@@ -1667,7 +1667,7 @@ class NauraStandaloneConsole {
                         : 0;
                     return `<div style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-md)">
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                        <strong>${escapeHtml(b.name)} · Fase ${b.phase}</strong>
+                        <strong>${escapeHtml(b.name)} · Fase ${Number(b.phase) || 0}</strong>
                         ${badgeHtml(`${b.element} · ${b.status}`, b.status === "active" ? "ok" : "neutral")}
                       </div>
                       <div class="console-progress"><div class="console-progress__fill" style="width:${pct}%"></div></div>
@@ -1724,7 +1724,7 @@ class NauraStandaloneConsole {
           <div class="stat-tile__icon-row"><span class="stat-tile__icon">${iconSvg("radio", 18)}</span></div>
           <div class="stat-tile__body">
             <span class="stat-tile__label">Node Naura Audio</span>
-            <strong class="stat-tile__value">${mus.connectedNodes || 0} / ${mus.totalNodes || 0}</strong>
+            <strong class="stat-tile__value">${Number(mus.connectedNodes) || 0} / ${Number(mus.totalNodes) || 0}</strong>
             <span class="stat-tile__meta">${badgeHtml(mus.connectedNodes > 0 ? "Terhubung" : "Standby", mus.connectedNodes > 0 ? "ok" : "warn")}</span>
           </div>
         </article>
@@ -1803,7 +1803,7 @@ class NauraStandaloneConsole {
           <div class="stat-tile__body">
             <span class="stat-tile__label">Riwayat Chat</span>
             <strong class="stat-tile__value">${formatNumber(ai.chatHistoryCount)}</strong>
-            <span class="stat-tile__meta"><span class="stat-tile__note">${snap.connections.mongodb.state}</span></span>
+            <span class="stat-tile__meta"><span class="stat-tile__note">${escapeHtml(snap.connections.mongodb.state || "-")}</span></span>
           </div>
         </article>
         <article class="stat-tile stat-tile--neutral">

@@ -96,7 +96,9 @@ class ProfilePage {
     document.getElementById("profileTag").textContent =
       `#${profile.discriminator || "0000"}`;
     document.getElementById("profileAvatar").src =
-      profile.avatar || "/assets/core/avatar.png";
+      window.NauraHomeSafeRender?.avatarUrl(profile.avatar) ||
+      profile.avatar ||
+      "/assets/core/avatar.png";
     document.getElementById("profileLevel").textContent = profile.level || 1;
     document.getElementById("profileXp").textContent =
       `${(profile.xp ?? 0).toLocaleString("id-ID")} XP`;
@@ -357,11 +359,11 @@ class ProfilePage {
         (h) => `
       <tr style="transition:background var(--duration-fast) var(--ease-out);">
         <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--text-muted);">${new Date(h.timestamp).toLocaleString("id-ID")}</td>
-        <td><span class="badge badge-${this.getHistoryBadgeClass(h.type)}" style="font-size:var(--text-xs);">${h.type}</span></td>
+        <td><span class="badge badge-${this.getHistoryBadgeClass(h.type)}" style="font-size:var(--text-xs);">${this.escapeHtml(h.type)}</span></td>
         <td style="font-size:var(--text-sm); color:var(--ink);">${this.escapeHtml(h.description)}</td>
         <td style="font-size:var(--text-xs); color:var(--text-muted);">${this.escapeHtml(h.location || "-")}</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--color-success);">${h.reward || "-"}</td>
-        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${h.duration || "-"}</td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs); color:var(--color-success);">${this.escapeHtml(h.reward || "-")}</td>
+        <td style="font-family:var(--font-mono); font-size:var(--text-xs);">${this.escapeHtml(h.duration || "-")}</td>
       </tr>
     `,
       )
@@ -401,7 +403,7 @@ class ProfilePage {
                 (skill) => `
               <div class="stat-card" style="padding:var(--space-3); ${skill.unlocked ? "border-color:var(--hairline-brand); background:var(--ui-primary-glow);" : ""}">
                 <div style="display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-2);">
-                  <i class="${skill.icon || "fa-solid fa-star"}" style="color:${skill.unlocked ? "var(--ui-primary)" : "var(--text-faint)"};" aria-hidden="true"></i>
+                  <i class="${this.escapeHtml(skill.icon || "fa-solid fa-star")}" style="color:${skill.unlocked ? "var(--ui-primary)" : "var(--text-faint)"};" aria-hidden="true"></i>
                   <span style="font-weight:600; font-size:var(--text-sm); color:${skill.unlocked ? "var(--ink)" : "var(--text-muted)"};">${this.escapeHtml(skill.name)}</span>
                 </div>
                 <div style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-2);">${this.escapeHtml(skill.description)}</div>
@@ -449,7 +451,7 @@ class ProfilePage {
           </div>
           <div style="flex:1; min-width:0;">
             <div style="font-weight:700; font-size:var(--text-h3); color:var(--ink);">${this.escapeHtml(clan.name)}</div>
-            <div style="font-size:var(--text-sm); color:var(--text-muted);">Level ${clan.level} · ${clan.members} member · ${this.escapeHtml(clan.role)}</div>
+            <div style="font-size:var(--text-sm); color:var(--text-muted);">Level ${Number(clan.level) || 0} · ${Number(clan.members) || 0} member · ${this.escapeHtml(clan.role)}</div>
             <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:var(--space-1);">${this.escapeHtml(clan.description || "")}</div>
           </div>
           <button type="button" class="btn btn-ghost btn-sm" onclick="window.location.href='/clan'">

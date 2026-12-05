@@ -78,10 +78,20 @@ import { syncAiTierBadge } from "./aiTierBadge.js";
 
     const meta = document.createElement("div");
     meta.className = "chat-message-meta";
+    const metaIcon = document.createElement("i");
+    metaIcon.setAttribute("aria-hidden", "true");
     if (sender === "bot") {
-      meta.innerHTML = `<i class="fa-solid fa-robot"></i> ${metaInfo || "Naura AI · Sekarang"}`;
+      metaIcon.className = "fa-solid fa-robot";
+      meta.appendChild(metaIcon);
+      meta.appendChild(
+        document.createTextNode(
+          " " + String(metaInfo || "Naura AI · Sekarang"),
+        ),
+      );
     } else {
-      meta.innerHTML = `<i class="fa-solid fa-user"></i> Kamu · Sekarang`;
+      metaIcon.className = "fa-solid fa-user";
+      meta.appendChild(metaIcon);
+      meta.appendChild(document.createTextNode(" Kamu · Sekarang"));
     }
 
     row.appendChild(bubble);

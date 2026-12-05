@@ -50,17 +50,8 @@ export async function syncAiTierBadge(target, customSession = null) {
 
   let session = customSession;
 
-  // 1. Check cached session in sessionStorage
-  if (!session) {
-    try {
-      const stored = sessionStorage.getItem("naura_auth_session");
-      if (stored) {
-        session = JSON.parse(stored);
-      }
-    } catch (_) {}
-  }
-
-  // 2. Fallback to /api/me if session is not cached
+  // Tier hanya diambil dari sesi server: customSession dari respons server atau /api/me.
+  // sessionStorage tidak pernah dipakai untuk keputusan tier karena dapat ditulis client.
   if (!session) {
     try {
       const res = await fetch("/api/me", { credentials: "include" });

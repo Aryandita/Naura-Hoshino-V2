@@ -342,7 +342,7 @@
           const desc =
             el.getAttribute("data-auth-message") ||
             "Masuk dengan Discord dulu ya. Bagian ini terhubung langsung dengan profil dan data karaktermu.";
-          overlay.innerHTML = `<div class="naura-auth-lock-card"><div class="lock-icon-box"><i class="fa-solid fa-lock"></i></div><div class="lock-title">${title}</div><div class="lock-desc">${desc}</div><a href="/auth/discord" class="btn btn-discord btn-sm lock-btn"><i class="fa-brands fa-discord"></i> Masuk dengan Discord</a></div>`;
+          overlay.innerHTML = `<div class="naura-auth-lock-card"><div class="lock-icon-box"><i class="fa-solid fa-lock"></i></div><div class="lock-title">${escapeText(title)}</div><div class="lock-desc">${escapeText(desc)}</div><a href="/auth/discord" class="btn btn-discord btn-sm lock-btn"><i class="fa-brands fa-discord"></i> Masuk dengan Discord</a></div>`;
           el.style.position = "relative";
           el.appendChild(overlay);
         }
