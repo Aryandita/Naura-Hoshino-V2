@@ -33,7 +33,6 @@ function generateCssVariables(tokensToUse = defaultTokens) {
     "/* ==========================================================================",
     " * AUTO-GENERATED FILE - DO NOT EDIT MANUALLY",
     " * Generated from: src/config/tokens/designTokens.js",
-    ` * Timestamp: ${new Date().toISOString()}`,
     " * ========================================================================== */",
     "",
     ":root {",

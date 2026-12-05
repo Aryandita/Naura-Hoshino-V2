@@ -39,7 +39,7 @@
 | **SSOT Design Tokens**      | Unified tokens (`src/config/tokens/designTokens.js`) untuk Discord Int, Hex, RGB, dan CSS Var       | Bagian 1.16          |
 | **Fitur Premium Non-P2W**   | Ingestion Dual-Rail (Saweria/Trakteer QRIS + Discord Native), constant-time HMAC, etika non-P2W     | Bagian 1.17          |
 | **Polyglot DB & Live Data** | Supabase PG, MongoDB, Redis. Wajib data riil di dashboard produksi tanpa mock override              | Bagian 1.7           |
-| **Migrasi Skema**           | Eksklusif di `dbMigrator.js` bernomor (50 migrasi) + ledger; DILARANG ALTER TABLE manual            | Bagian 1.7.1 & 3.2   |
+| **Migrasi Skema**           | Eksklusif di `dbMigrator.js` bernomor (57 migrasi) + ledger; DILARANG ALTER TABLE manual            | Bagian 1.7.1 & 3.2   |
 | **Pterodactyl Panel**       | `CMD_RUN` tetap `npm start`, migrasi via `prestart` di `package.json`                               | Bagian 3.1           |
 | **Senior Laws**             | 7 Coding Laws of Senior Developer (Clean Architecture & Flat Flow)                                  | Bagian 2.1           |
 
@@ -473,7 +473,7 @@ Semua penulisan kode baru dan refaktorisasi wajib menerapkan 7 hukum arsitektur 
   ```
 - Dilarang memindahkan script migrasi ke kolom panel. Jika migrasi gagal, proses berhenti sebelum bot online demi integritas database.
 
-## 3.2 Daftar Migrasi Skema Bernomor (Ledger 50 Migrasi)
+## 3.2 Daftar Migrasi Skema Bernomor (Ledger 57 Migrasi)
 
 | ID Migrasi                                       | Deskripsi & Fungsi                                                                                                                                                        |
 | :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

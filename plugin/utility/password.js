@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
+const { randomInt } = require("node:crypto");
 const ui = require("../../src/config/ui");
 const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 
@@ -23,20 +24,22 @@ module.exports = {
     let password = "";
 
     // Ensure at least one of each type
-    password += "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)];
-    password += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
-    password += "0123456789"[Math.floor(Math.random() * 10)];
-    password += "!@#$%^&*()_+~`|}{[]:;?><,./-="[Math.floor(Math.random() * 29)];
+    password += "abcdefghijklmnopqrstuvwxyz"[randomInt(26)];
+    password += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[randomInt(26)];
+    password += "0123456789"[randomInt(10)];
+    password += "!@#$%^&*()_+~`|}{[]:;?><,./-="[randomInt(29)];
 
     for (let i = password.length; i < length; i++) {
-      password += charset[Math.floor(Math.random() * charset.length)];
+      password += charset[randomInt(charset.length)];
     }
 
-    // Shuffle the password
-    password = password
-      .split("")
-      .sort(() => 0.5 - Math.random())
-      .join("");
+    // Shuffle the password (Fisher-Yates dengan RNG kriptografis).
+    const chars = password.split("");
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    password = chars.join("");
 
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#00FF00",

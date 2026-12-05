@@ -29,6 +29,7 @@
  */
 
 const { MessageFlags } = require("discord.js");
+const { randomInt } = require("node:crypto");
 const {
   buildContainerV2,
   buildErrorContainerV2,
@@ -104,7 +105,10 @@ const ACTIONS = {
  * @returns {string} Auction ID uppercase 8 karakter
  */
 function generateAuctionId() {
-  return Math.random().toString(36).substring(2, 10).toUpperCase();
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let id = "";
+  for (let i = 0; i < 8; i++) id += alphabet[randomInt(alphabet.length)];
+  return id;
 }
 
 /**

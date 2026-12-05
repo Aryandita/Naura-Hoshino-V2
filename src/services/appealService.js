@@ -87,7 +87,9 @@ class AppealService {
       appeal.reviewerId = reviewerId;
       appeal.reviewNote = reviewNote;
       appeal.resolvedAt = new Date();
-      await appeal.save();
+      await appeal.save({
+        fields: ["status", "reviewerId", "reviewNote", "resolvedAt"],
+      });
 
       logger.info(
         `[Appeal] Appeal ${appealId} resolved as ${status} by ${reviewerId}`,

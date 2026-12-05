@@ -1,6 +1,7 @@
 "use strict";
 
 const { logger } = require("../../../src/managers/logger");
+const { randomBytes } = require("node:crypto");
 const redisManager = require("../../../src/managers/redisManager");
 
 const MAX_ANNOUNCEMENTS = 20;
@@ -15,7 +16,7 @@ class GuildAnnouncementBoard {
    */
   static async createAnnouncement(guildId, announcement) {
     try {
-      const id = `ann_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      const id = `ann_${Date.now()}_${randomBytes(3).toString("hex")}`;
       const entry = {
         id,
         title: (announcement.title || "Pengumuman").substring(0, 100),

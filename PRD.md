@@ -208,7 +208,7 @@ Pilar Web Dashboard Utama mengadopsi konsep, struktur antarmuka, dan sistem tema
 - **FR-4.2 (Redis Fast Cache & Write-Behind):** Cache in-memory berkecepatan tinggi untuk membaca data profil secara instan dengan flush otomatis ke database setiap 5 detik.
 - **FR-4.3 (MongoDB Atlas Vault):** Penyimpanan dokumen tidak terstruktur untuk transkrip tiket HTML, audit log moderasi, dan riwayat obrolan AI.
 - **FR-4.4 (Transaksi Atomik & Locking):** Setiap mutasi saldo numerik wajib menggunakan method atomik (`incrementUserProfile` / `debitUserProfile`), dan mutasi inventaris JSON wajib melalui transaksi database dengan klausa penguncian baris (`SELECT FOR UPDATE`). _(Ketentuan hukum transaksi diatur di [`RULES.md`](RULES.md#16-aturan-transaksi-saldo--penulisan-data-user))_
-- **FR-4.5 (Ledger 50 Migrasi Skema Terstandarisasi):** Penegakan ledger `schema_migrations` pada 50 migrasi PostgreSQL (`v1` hingga `v50`) yang terisolasi dari proses booting bot.
+- **FR-4.5 (Ledger 57 Migrasi Skema Terstandarisasi):** Penegakan ledger `schema_migrations` pada 57 migrasi PostgreSQL (`v1` hingga `v57`) yang terisolasi dari proses booting bot.
 
 ### Pilar 5: Survival RPG (Naura Wilds)
 

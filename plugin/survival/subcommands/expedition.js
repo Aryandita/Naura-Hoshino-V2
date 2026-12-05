@@ -17,7 +17,7 @@ const { MessageFlags } = require("discord.js");
 // ============================================================================
 
 const UserPet = require("../../../src/models/UserPet");
-const UserSurvival = require("../../../src/models/UserSurvival");
+const cacheManager = require("../../../src/managers/cacheManager");
 const redisManager = require("../../../src/managers/redisManager");
 const {
   buildContainerV2,
@@ -112,10 +112,11 @@ module.exports = {
         // Klaim hasil ekspedisi
         await redisManager.deleteCache(redisKey);
 
-        // Tambah Sukamaju Koin (SC) dan Item
-        await UserSurvival.increment(
-          { starFragments: expData.fragments },
-          { where: { userId } },
+        // Tambah Sukamaju Koin (SC) dan Item lewat cacheManager agar cache tidak basi.
+        await cacheManager.incrementUserSurvival(
+          userId,
+          "starFragments",
+          expData.fragments,
         );
         await addItemsAtomic(userId, expData.loot);
 

@@ -21,7 +21,7 @@ class CapsuleService {
       now.getTime() + durationMonths * 30 * 24 * 60 * 60 * 1000,
     );
 
-    const capsule = new TimeCapsule({
+    const capsuleData = new TimeCapsule({
       capsuleCode: code,
       guildId,
       authorId,
@@ -41,7 +41,7 @@ class CapsuleService {
       ],
     });
 
-    await capsule.save();
+    const capsule = await capsuleData.save();
     logger.info(
       `[CapsuleService] Kapsul Waktu ${code} ("${title}") dikubur oleh ${authorName} untuk dibuka pada ${unlockDate.toISOString()}`,
     );

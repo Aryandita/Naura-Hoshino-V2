@@ -88,7 +88,7 @@ core/
 managers/
 ├── cacheManager.js             # Write-behind cache dengan Redis + Postgres flush
 ├── dbManager.js                # Database connection manager
-├── dbMigrator.js               # Migrasi skema bernomor (v1-v50)
+├── dbMigrator.js               # Migrasi skema bernomor (v1-v57)
 ├── lavalinkClusterManager.js   # Multi-node Lavalink cluster dengan failover
 ├── musicManager.js             # Music playback controller
 ├── aiDjManager.js              # Fish Audio AI DJ companion
@@ -406,7 +406,6 @@ dashboard/
 │   └── lib/                    # Utility libraries
 │
 ├── public/                     # Static assets
-├── mobile/                     # Mobile-responsive bottom nav
 ├── dist/                       # Build output
 └── tests/                      # Dashboard tests
 ```
@@ -464,7 +463,7 @@ assets/
 ```
 scripts/
 ├── migrate.js                  # Database migration runner
-├── qa-gate.js                  # Run all 6 QA gates
+├── qa-gate.js                  # Run all 9 QA gates
 ├── check-em-dash.js            # Check for forbidden em dash
 ├── check-requires.js           # Verify require() integrity
 ├── check-inline-scripts.js     # Validate inline <script> syntax
@@ -508,7 +507,7 @@ scripts/
 **Script Penting untuk QA:**
 
 ```bash
-npm run qa  # Menjalankan 6 tahap QA Gate berurutan:
+npm run qa  # Menjalankan 9 tahap QA Gate berurutan:
 # 1. npm run lint
 # 2. node scripts/check-em-dash.js
 # 3. npm run locales:check:strict

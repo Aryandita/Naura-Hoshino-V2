@@ -104,6 +104,57 @@ function scanFile(filePath) {
       );
     }
 
+    // 5. Larangan global.client (Wave 5). Dashboard tidak dipindai oleh SCAN_DIRS,
+    //    jadi cek env dashboard tetap di luar cakupan drift ini.
+    if (line.includes("global.client") && !trimmed.startsWith("//")) {
+      record(
+        "GLOBAL_CLIENT",
+        filePath,
+        lineNum,
+        "Penggunaan global.client terdeteksi. Gunakan container.resolve(client) lewat src/core/container.js.",
+        "ERROR",
+      );
+    }
+
+    // 6. Larangan bare save Sequelize (Wave 5). Mongoose save() tanpa argumen sah untuk dokumen baru.
+    const bareSave = trimmed.match(/([A-Za-z_$][\w$]*)\.save\(\s*\)/);
+    if (
+      bareSave &&
+      !/^ctx$/.test(bareSave[1]) &&
+      !trimmed.startsWith("//") &&
+      !trimmed.startsWith("*") &&
+      bareSave[1] !== "capsule" &&
+      bareSave[1] !== "capsuleData" &&
+      !relPath.includes("test")
+    ) {
+      record(
+        "BARE_SAVE",
+        filePath,
+        lineNum,
+        "save() tanpa fields eksplisit terdeteksi pada " +
+          bareSave[1] +
+          ". Gunakan save({ fields: [...] }).",
+        "ERROR",
+      );
+    }
+
+    // 7. Larangan require canvas native langsung (Wave 5). Gateway hanya canvasRuntime dan canvasWorkerPool.
+    if (
+      line.includes("@napi-rs/canvas") &&
+      line.includes("require(") &&
+      !relPath.endsWith("canvasRuntime.js") &&
+      !relPath.endsWith("canvasWorkerPool.js") &&
+      !trimmed.startsWith("//")
+    ) {
+      record(
+        "CANVAS_REQUIRE",
+        filePath,
+        lineNum,
+        "Require @napi-rs/canvas langsung terdeteksi. Gunakan src/canvas/canvasRuntime.js.",
+        "ERROR",
+      );
+    }
+
     // 4. Deteksi phantom stub / placeholder tanpa implementasi
     if (
       /\/\/\s*TODO:\s*(implement|fill|tbd|code here)/i.test(trimmed) ||

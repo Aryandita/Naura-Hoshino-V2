@@ -20,6 +20,7 @@ const os = require("os");
 const env = require("../../src/config/env");
 const { logger } = require("../../src/managers/logger");
 const UserProfile = require("../../src/models/UserProfile");
+const UserSurvival = require("../../src/models/UserSurvival");
 const GuildSettings = require("../../src/models/GuildSettings");
 const { requireOwner } = require("../middleware/auth");
 const { formatMemory } = require("../utils/format");
@@ -408,10 +409,28 @@ module.exports = (client) => {
       return res.status(400).json({ error: "Target User ID wajib diisi." });
 
     try {
-      await UserProfile.destroy({ where: { userId: targetId } });
+      const cacheManager = require("../../src/managers/cacheManager");
+      const redisManager = require("../../src/managers/redisManager");
+      cacheManager.writeQueue.delete(targetId);
+      cacheManager.survivalQueue.delete(targetId);
+      const deletedProfile = await UserProfile.destroy({
+        where: { userId: targetId },
+        force: true,
+      });
+      const deletedSurvival = await UserSurvival.destroy({
+        where: { userId: targetId },
+        force: true,
+      });
+      await redisManager
+        .deleteCache("user:profile:" + targetId)
+        .catch(() => {});
+      await redisManager
+        .deleteCache("user:survival:" + targetId)
+        .catch(() => {});
       res.json({
         success: true,
-        message: `Data finansial, XP, dan inventory ${targetId} sudah dihapus.`,
+        message: `Data finansial, XP, survival, dan inventory ${targetId} sudah dihapus (profil: ${deletedProfile}, survival: ${deletedSurvival}).`,
+        deleted: { profile: deletedProfile, survival: deletedSurvival },
       });
     } catch (error) {
       res.status(500).json({ error: error.message });

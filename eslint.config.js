@@ -144,7 +144,7 @@ module.exports = [
         // menerapkan penambahannya lagi. Inilah bug kupon terhitung dua kali.
         {
           selector:
-            'CallExpression[arguments.length=0][callee.property.name="save"][callee.object.name=/^(survival|profile|userSurvival|userProfile|row)$/]',
+            'CallExpression[arguments.length=0][callee.property.name="save"][callee.object.name=/^(survival|profile|userSurvival|userProfile|row|appeal)$/]',
           message:
             "Sebutkan kolomnya secara eksplisit: save({ fields: [...] }). save() telanjang menulis seluruh baris dan bisa menggandakan saldo yang baru dimajukan charge() atau reward().",
         },
@@ -157,6 +157,13 @@ module.exports = [
             "currency.setBalance() sudah usang. Pakai charge() untuk memotong, reward() untuk menambah, atau cacheManager.increment*() bila butuh delta langsung.",
         },
 
+        // global.client dilarang; akses client wajib lewat container.resolve (Wave 5, hitungan nol).
+        {
+          selector:
+            'MemberExpression[object.name=\"global\"][property.name=\"client\"]',
+          message:
+            "Jangan memakai global.client. Gunakan container.resolve(client) lewat src/core/container.js.",
+        },
         // Larangan memanggil @napi-rs/canvas langsung di luar canvasRuntime.js
         {
           selector:

@@ -3,6 +3,7 @@
 const express = require("express");
 const router = express.Router();
 const { logger } = require("../../src/managers/logger");
+const container = require("../../src/core/container");
 
 router.get("/api/uptime", async (_req, res) => {
   try {
@@ -10,9 +11,10 @@ router.get("/api/uptime", async (_req, res) => {
     const memoryUsage = process.memoryUsage();
 
     const shardStatus = [];
-    if (global.client && global.client.shard) {
+    const client = container.has("client") ? container.resolve("client") : null;
+    if (client && client.shard) {
       try {
-        const count = global.client.shard.count || 1;
+        const count = client.shard.count || 1;
         for (let i = 0; i < count; i++) {
           shardStatus.push({ id: i, status: "online" });
         }

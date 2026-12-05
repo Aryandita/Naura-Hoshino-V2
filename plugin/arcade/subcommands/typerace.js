@@ -1,5 +1,6 @@
 ﻿"use strict";
 const cacheManager = require("../../../src/managers/cacheManager");
+const { randomBytes } = require("node:crypto");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
@@ -57,7 +58,7 @@ module.exports = {
     const lang = interaction.localeLang === "en" ? "en" : "id";
     const quoteObj = typeRaceEngine.getRandomQuote(kesulitan, lang);
     const raceId =
-      user.id + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      user.id + "_" + Date.now() + "_" + randomBytes(3).toString("hex");
     typeRaceEngine.saveRaceSession(raceId, {
       raceId,
       userId: user.id,
