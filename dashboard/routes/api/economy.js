@@ -956,10 +956,12 @@ function register(router, client) {
       const cacheManager = require("../../../src/managers/cacheManager");
       const {
         addItemsAtomic,
+        takeItemsAtomic,
       } = require("../../../src/survival/engines/inventoryHelper");
       const {
         executeAtomicPayment,
       } = require("../../../src/utils/transactionHelper");
+      const { logger } = require("../../../src/managers/logger");
 
       const auction = await MarketAuction.findOne({
         where: { id: auctionId, status: "active" },
@@ -987,46 +989,163 @@ function register(router, client) {
         currency === "sc" || currency === "nsf"
           ? "sukamajuCoins"
           : "starFragments";
+      const sellerId = auction.sellerId;
+      const itemId = auction.itemId;
+      const itemAmount = auction.amount || 1;
+      const priorHighestBidderId = auction.highestBidderId || null;
+      const priorStatus = auction.status || "active";
+
+      // Klaim atomik sebelum debit: hanya satu pembeli yang bisa mengubah
+      // lelang dari active menjadi sold, pembeli lain mendapat 0 baris.
+      const claimResult = await MarketAuction.update(
+        { status: "sold", highestBidderId: buyerId },
+        { where: { id: auctionId, status: "active" } },
+      );
+      const claimedRows = Array.isArray(claimResult)
+        ? Number(claimResult[0]) || 0
+        : Number(claimResult) || 0;
+
+      if (claimedRows !== 1) {
+        return res.status(404).json({
+          success: false,
+          error: "Barang lelang tidak ditemukan atau sudah terjual.",
+        });
+      }
+
+      let sellerCredited = false;
+      let itemGranted = false;
 
       const paymentResult = await executeAtomicPayment({
         userId: buyerId,
-        cost: price,
-        currencyField,
-        domain: "survival",
-        actionFn: async () => {
-          auction.status = "sold";
-          auction.buyerId = buyerId;
-          await auction.save();
-
-          if (currencyField === "sukamajuCoins") {
-            await cacheManager.incrementUserSurvival(auction.sellerId, {
-              sukamajuCoins: price,
-            });
-          } else {
-            await cacheManager.incrementUserSurvival(auction.sellerId, {
-              starFragments: price,
-            });
+        amount: price,
+        currency: currencyField,
+        reason: "marketplace_buyout",
+        action: async () => {
+          const credited = await cacheManager.incrementUserSurvival(sellerId, {
+            [currencyField]: price,
+          });
+          sellerCredited = credited === true;
+          if (!sellerCredited) {
+            throw new Error("Kredit penjual gagal.");
           }
 
-          const itemPayload = [
-            { id: auction.itemId, amount: auction.amount || 1 },
-          ];
-          await addItemsAtomic(buyerId, itemPayload);
+          const granted = await addItemsAtomic(buyerId, [
+            { id: itemId, amount: itemAmount },
+          ]);
+          itemGranted = Boolean(granted && granted.ok);
+          if (!itemGranted) {
+            throw new Error("Penyerahan barang gagal.");
+          }
+
           return {
             auctionId,
             price,
-            itemId: auction.itemId,
-            amount: auction.amount || 1,
+            itemId,
+            amount: itemAmount,
           };
         },
       });
 
-      if (!paymentResult.success) {
-        return res.status(400).json({
+      if (!paymentResult.ok) {
+        let compensationFailed = false;
+
+        if (itemGranted) {
+          try {
+            const removed = await takeItemsAtomic(buyerId, [
+              { id: itemId, amount: itemAmount },
+            ]);
+            if (!removed || !removed.ok) compensationFailed = true;
+          } catch (compErr) {
+            compensationFailed = true;
+            logger.error(
+              `[MarketplaceBuy] Kompensasi barang gagal auction=${auctionId} buyer=${buyerId}:`,
+              compErr instanceof Error ? compErr.message : String(compErr),
+            );
+          }
+        }
+
+        if (sellerCredited) {
+          try {
+            const debited = await cacheManager.debitUserSurvival(
+              sellerId,
+              currencyField,
+              price,
+            );
+            if (!debited || !debited.ok) compensationFailed = true;
+          } catch (compErr) {
+            compensationFailed = true;
+            logger.error(
+              `[MarketplaceBuy] Kompensasi saldo penjual gagal auction=${auctionId} buyer=${buyerId}:`,
+              compErr instanceof Error ? compErr.message : String(compErr),
+            );
+          }
+        }
+
+        try {
+          const revertResult = await MarketAuction.update(
+            {
+              status: priorStatus,
+              highestBidderId: priorHighestBidderId,
+            },
+            {
+              where: {
+                id: auctionId,
+                status: "sold",
+                highestBidderId: buyerId,
+              },
+            },
+          );
+          const revertedRows = Array.isArray(revertResult)
+            ? Number(revertResult[0]) || 0
+            : Number(revertResult) || 0;
+          if (revertedRows !== 1) compensationFailed = true;
+        } catch (compErr) {
+          compensationFailed = true;
+          logger.error(
+            `[MarketplaceBuy] Kompensasi status lelang gagal auction=${auctionId} buyer=${buyerId}:`,
+            compErr instanceof Error ? compErr.message : String(compErr),
+          );
+        }
+
+        if (compensationFailed) {
+          logger.error(
+            `[MarketplaceBuy] Kompensasi marketplace tidak tuntas auction=${auctionId} buyer=${buyerId} reason=${paymentResult.reason || "unknown"} ref=${paymentResult.reference || "unknown"}`,
+          );
+          return res.status(409).json({
+            success: false,
+            code: "TRANSACTION_UNCONFIRMED",
+            error:
+              "Transaksi tidak terkonfirmasi dan memerlukan pemeriksaan pengelola. Jangan ulangi transaksi." +
+              (paymentResult.reference
+                ? ` Referensi: ${paymentResult.reference}`
+                : ""),
+            ...(paymentResult.reference
+              ? { reference: paymentResult.reference }
+              : {}),
+          });
+        }
+
+        if (
+          paymentResult.reason === "insufficient" ||
+          paymentResult.reason === "INSUFFICIENT_FUNDS"
+        ) {
+          return res.status(400).json({
+            success: false,
+            error: "Saldo tidak mencukupi untuk membeli barang ini.",
+          });
+        }
+
+        return res.status(409).json({
           success: false,
+          code: "TRANSACTION_UNCONFIRMED",
           error:
-            paymentResult.error ||
-            "Saldo tidak mencukupi untuk membeli barang ini.",
+            "Status transaksi dan saldo belum dapat dipastikan; refund otomatis tidak dijalankan. Jangan ulangi transaksi dan hubungi pengelola." +
+            (paymentResult.reference
+              ? ` Referensi: ${paymentResult.reference}`
+              : ""),
+          ...(paymentResult.reference
+            ? { reference: paymentResult.reference }
+            : {}),
         });
       }
 
