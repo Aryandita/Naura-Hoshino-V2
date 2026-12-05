@@ -384,6 +384,14 @@ const MIGRATIONS = [
     pgSql:
       'DO $$ BEGIN CREATE TABLE IF NOT EXISTS "slice_of_life_progress_v1" ("userId" VARCHAR(25) PRIMARY KEY, "scene" VARCHAR(100) NOT NULL, "completed" BOOLEAN NOT NULL DEFAULT FALSE, "choices" JSON NOT NULL, "revision" INTEGER NOT NULL DEFAULT 0); ALTER TABLE "slice_of_life_progress_v1" ENABLE ROW LEVEL SECURITY; REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM PUBLIC; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'anon\') THEN REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM anon; END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'authenticated\') THEN REVOKE ALL ON TABLE "slice_of_life_progress_v1" FROM authenticated; END IF; END $$;',
   },
+  {
+    id: "v56_repair_v47_currency_balances",
+    description:
+      "Perbaiki saldo mata uang v47 yang masih sentinel dengan backfill terjaga dari kolom lama",
+    sql: "UPDATE UserSurvivals SET sukamajuCoins = starFragments WHERE sukamajuCoins = 500 AND starFragments IS NOT NULL AND starFragments <> sukamajuCoins; UPDATE UserSurvivals SET scholarshipVouchers = coupons WHERE scholarshipVouchers = 0 AND coupons IS NOT NULL AND coupons <> scholarshipVouchers; UPDATE user_profiles SET pratamaDollars = economy_wallet WHERE pratamaDollars = 0 AND economy_wallet IS NOT NULL AND economy_wallet <> pratamaDollars;",
+    pgSql:
+      'DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'sukamajuCoins\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'starFragments\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "sukamajuCoins" = COALESCE("starFragments", 500) WHERE "sukamajuCoins" = 500 AND "starFragments" IS NOT NULL AND "starFragments" <> "sukamajuCoins"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'scholarshipVouchers\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'coupons\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "scholarshipVouchers" = COALESCE("coupons", 0) WHERE "scholarshipVouchers" = 0 AND "coupons" IS NOT NULL AND "coupons" <> "scholarshipVouchers"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'user_profiles\' AND column_name = \'pratamaDollars\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'user_profiles\' AND column_name = \'economy_wallet\')) THEN EXECUTE \'UPDATE "user_profiles" SET "pratamaDollars" = COALESCE("economy_wallet", 0) WHERE "pratamaDollars" = 0 AND "economy_wallet" IS NOT NULL AND "economy_wallet" <> "pratamaDollars"\'; END IF; END $$;',
+  },
 ];
 
 /**
