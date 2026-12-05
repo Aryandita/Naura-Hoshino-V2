@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
@@ -228,4 +228,3 @@ test("Wave 2B: authenticated API responses carry private no-store", async (t) =>
     "private, no-store",
   );
 });
-
