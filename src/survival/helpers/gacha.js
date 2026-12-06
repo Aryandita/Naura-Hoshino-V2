@@ -123,30 +123,33 @@ module.exports = {
 
       const refundDebit = async () => {
         try {
+          let refundRes = false;
           if (currencyType === "coin") {
-            await cacheManager.incrementUserProfile(
+            refundRes = await cacheManager.incrementUserProfile(
               userId,
               "pratamaDollars",
               cost,
             );
           } else if (currencyType === "sukamajuCoins") {
-            await cacheManager.incrementUserSurvival(
+            refundRes = await cacheManager.incrementUserSurvival(
               userId,
               "sukamajuCoins",
               cost,
             );
           } else if (currencyType === "coupon") {
-            await cacheManager.incrementUserSurvival(
+            refundRes = await cacheManager.incrementUserSurvival(
               userId,
               "scholarshipVouchers",
               cost,
             );
           }
+          return refundRes === true || refundRes?.ok === true;
         } catch (refundError) {
           logger.error(
             "[gacha:execute] Refund gagal: " +
               (refundError?.message || refundError),
           );
+          return false;
         }
       };
 
@@ -294,10 +297,12 @@ module.exports = {
             }
             const pityOk = pityResult === true || pityResult?.ok === true;
             if (draftCorrupt || !pityOk) {
-              await refundDebit();
+              const refunded = await refundDebit();
               return {
                 payload: genericPayload(
-                  "Pity gacha tidak bisa disimpan. Saldo dikembalikan, silakan coba lagi.",
+                  refunded
+                    ? "Pity gacha tidak bisa disimpan. Saldo dikembalikan, silakan coba lagi."
+                    : "Pity gacha tidak bisa disimpan dan refund saldo gagal. Silakan hubungi pengelola.",
                 ),
               };
             }
@@ -312,17 +317,25 @@ module.exports = {
             }
             const grantOk = grantResult === true || grantResult?.ok === true;
             if (!grantOk) {
-              await refundDebit();
+              const refunded = await refundDebit();
               try {
                 await cacheManager.mutateUserSurvivalJson(
                   userId,
                   "rpg_state",
                   (draft) => {
+                    let parsedDraft = draft;
+                    if (typeof draft === "string") {
+                      try {
+                        parsedDraft = JSON.parse(draft);
+                      } catch {
+                        return null;
+                      }
+                    }
                     const state =
-                      draft &&
-                      typeof draft === "object" &&
-                      !Array.isArray(draft)
-                        ? { ...draft }
+                      parsedDraft &&
+                      typeof parsedDraft === "object" &&
+                      !Array.isArray(parsedDraft)
+                        ? { ...parsedDraft }
                         : {};
                     state[pityKey] = previousPity;
                     return state;
@@ -336,7 +349,9 @@ module.exports = {
               }
               return {
                 payload: genericPayload(
-                  "Item gacha tidak bisa ditambahkan. Saldo dikembalikan, silakan coba lagi.",
+                  refunded
+                    ? "Item gacha tidak bisa ditambahkan. Saldo dikembalikan, silakan coba lagi."
+                    : "Item gacha tidak bisa ditambahkan dan refund saldo gagal. Silakan hubungi pengelola.",
                 ),
               };
             }

@@ -390,7 +390,7 @@ const MIGRATIONS = [
       "Perbaiki saldo mata uang v47 yang masih sentinel dengan backfill terjaga dari kolom lama",
     sql: "UPDATE UserSurvivals SET sukamajuCoins = starFragments WHERE sukamajuCoins = 500 AND starFragments IS NOT NULL AND starFragments <> sukamajuCoins; UPDATE UserSurvivals SET scholarshipVouchers = coupons WHERE scholarshipVouchers = 0 AND coupons IS NOT NULL AND coupons <> scholarshipVouchers; UPDATE user_profiles SET pratamaDollars = economy_wallet WHERE pratamaDollars = 0 AND economy_wallet IS NOT NULL AND economy_wallet <> pratamaDollars;",
     pgSql:
-      'DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'sukamajuCoins\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'starFragments\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "sukamajuCoins" = COALESCE("starFragments", 500) WHERE "sukamajuCoins" = 500 AND "starFragments" IS NOT NULL AND "starFragments" <> "sukamajuCoins"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'scholarshipVouchers\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'UserSurvivals\' AND column_name = \'coupons\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "scholarshipVouchers" = COALESCE("coupons", 0) WHERE "scholarshipVouchers" = 0 AND "coupons" IS NOT NULL AND "coupons" <> "scholarshipVouchers"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'user_profiles\' AND column_name = \'pratamaDollars\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = \'user_profiles\' AND column_name = \'economy_wallet\')) THEN EXECUTE \'UPDATE "user_profiles" SET "pratamaDollars" = COALESCE("economy_wallet", 0) WHERE "pratamaDollars" = 0 AND "economy_wallet" IS NOT NULL AND "economy_wallet" <> "pratamaDollars"\'; END IF; END $$;',
+      'DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = \'UserSurvivals\' AND column_name = \'sukamajuCoins\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = \'UserSurvivals\' AND column_name = \'starFragments\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "sukamajuCoins" = COALESCE("starFragments", 500) WHERE "sukamajuCoins" = 500 AND "starFragments" IS NOT NULL AND "starFragments" <> "sukamajuCoins"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = \'UserSurvivals\' AND column_name = \'scholarshipVouchers\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = \'UserSurvivals\' AND column_name = \'coupons\')) THEN EXECUTE \'UPDATE "UserSurvivals" SET "scholarshipVouchers" = COALESCE("coupons", 0) WHERE "scholarshipVouchers" = 0 AND "coupons" IS NOT NULL AND "coupons" <> "scholarshipVouchers"\'; END IF; IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = \'user_profiles\' AND column_name = \'pratamaDollars\' AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = \'user_profiles\' AND column_name = \'economy_wallet\')) THEN EXECUTE \'UPDATE "user_profiles" SET "pratamaDollars" = COALESCE("economy_wallet", 0) WHERE "pratamaDollars" = 0 AND "economy_wallet" IS NOT NULL AND "economy_wallet" <> "pratamaDollars"\'; END IF; END $$;',
   },
   {
     id: "v57_create_payment_idempotency",
@@ -786,7 +786,7 @@ async function verifyPaymentIdempotencySchema(sequelize) {
   if (!pending) throw new Error("Indeks payment_idempotency tidak sesuai");
   if (sequelize.options.dialect === "postgres") {
     const [rows] = await sequelize.query(
-      "SELECT c.relrowsecurity AS enabled, row_security_active(c.oid) AS active, EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid) AS has_policy, (has_table_privilege(c.oid, 'SELECT') AND has_table_privilege(c.oid, 'INSERT')) AS table_access, EXISTS (SELECT 1 FROM aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) a WHERE a.grantee = 0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE')) AS public_access, EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') AND (has_table_privilege(r.oid, c.oid, 'SELECT') OR has_table_privilege(r.oid, c.oid, 'INSERT') OR has_table_privilege(r.oid, c.oid, 'UPDATE') OR has_table_privilege(r.oid, c.oid, 'DELETE'))) AS exposed_access FROM pg_class c WHERE c.oid = to_regclass('payment_idempotency')",
+      "SELECT c.relrowsecurity AS enabled, row_security_active(c.oid) AS active, EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid) AS has_policy, (has_table_privilege(c.oid, 'SELECT') AND has_table_privilege(c.oid, 'INSERT') AND has_table_privilege(c.oid, 'UPDATE')) AS table_access, EXISTS (SELECT 1 FROM aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) a WHERE a.grantee = 0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE')) AS public_access, EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') AND (has_table_privilege(r.oid, c.oid, 'SELECT') OR has_table_privilege(r.oid, c.oid, 'INSERT') OR has_table_privilege(r.oid, c.oid, 'UPDATE') OR has_table_privilege(r.oid, c.oid, 'DELETE'))) AS exposed_access FROM pg_class c WHERE c.oid = to_regclass('payment_idempotency')",
     );
     if (
       !rows?.[0]?.enabled ||
@@ -1042,7 +1042,12 @@ async function runMigrations(sequelize, options = {}) {
         `[DB MIGRATOR] Migrasi '${migration.id}' berhasil: ${migration.description}`,
       );
     } catch (err) {
-      if (isAlreadyApplied(err)) {
+      if (
+        isAlreadyApplied(err) ||
+        (migration.id === "v56_repair_v47_currency_balances" &&
+          (err?.original?.errno === 1054 ||
+            /Unknown column|no such column/i.test(err?.message || "")))
+      ) {
         // Perubahannya sudah ada di database, hanya catatannya yang belum.
         await recordMigration(sequelize, migration.id);
         alreadyPresent.push(migration.id);

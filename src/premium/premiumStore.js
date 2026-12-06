@@ -115,6 +115,9 @@ async function grantPremium(userId, profile, days) {
       if (saved !== true) {
         throw new Error("Gagal menyimpan status premium untuk user " + userId);
       }
+      if (typeof cacheManager.flushUser === "function") {
+        await cacheManager.flushUser(userId);
+      }
       if (profile && lockedProfile !== profile) {
         Object.assign(profile, {
           isPremium: true,

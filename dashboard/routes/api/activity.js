@@ -7,12 +7,12 @@ const { withDistributedLock } = require("../../../src/utils/redisLockHelper");
 
 function register(router, client) {
   // --- 1. AI Companion Chat ---
-  router.post("/chat", async (req, res) => {
+  router.post("/chat", requireApiLogin, async (req, res) => {
     try {
       if (!req.body || typeof req.body !== "object") {
         return res.status(400).json({ error: "Pesan tidak boleh kosong." });
       }
-      const { message, prompt, history, username: reqUsername } = req.body;
+      const { message, prompt, history } = req.body;
       const rawText =
         typeof message === "string"
           ? message
@@ -44,7 +44,8 @@ function register(router, client) {
           error: `Terlalu banyak permintaan percakapan. Silakan tunggu ${rateCheck.retryAfter} detik.`,
         });
       }
-      const username = req.user?.username || reqUsername || "Teman Baik";
+      const username =
+        req.user?.globalName || req.user?.username || "Teman Baik";
       const { isOwner: checkIsOwner } = require("../../middleware/auth");
       const userIsOwner = userId ? checkIsOwner(userId) : false;
       const isPremium = req.user?.db?.isPremium || false;
@@ -132,6 +133,7 @@ function register(router, client) {
       const ClanTerritory = require("../../../src/models/ClanTerritory");
 
       let territoryApplied = false;
+      let territoryMissing = false;
 
       const paymentResult = await executeAtomicPayment({
         userId,
@@ -139,23 +141,30 @@ function register(router, client) {
         currency: "starFragments",
         reason: "territory_contribution",
         action: async () => {
-          const applied = await ClanTerritory.increment(
+          const sequelizeRef = ClanTerritory.sequelize;
+          const qi = sequelizeRef.getQueryInterface();
+          const dialect = sequelizeRef.getDialect();
+          const capFn = dialect === "sqlite" ? "MIN" : "LEAST";
+          const colControl = qi.quoteIdentifier("controlPoints");
+          const colMax = qi.quoteIdentifier("maxControlPoints");
+          const colInfra = qi.quoteIdentifier("infrastructurePoints");
+
+          const applied = await ClanTerritory.update(
             {
-              controlPoints: controlDelta,
-              infrastructurePoints: amount,
+              controlPoints: sequelizeRef.literal(
+                `${capFn}(COALESCE(${colMax}, 1000), ${colControl} + ${Number(controlDelta)})`,
+              ),
+              infrastructurePoints: sequelizeRef.literal(
+                `${colInfra} + ${Number(amount)}`,
+              ),
             },
             { where: { territoryId } },
           );
-          function affectedCount(result) {
-            if (Array.isArray(result?.[0])) {
-              return Number(result[0][1]) || 0;
-            }
-            if (Array.isArray(result)) {
-              return Number(result[0]) || 0;
-            }
-            return Number(result) || 0;
-          }
-          if (affectedCount(applied) !== 1) {
+          const updatedRows = Array.isArray(applied)
+            ? Number(applied[0]) || 0
+            : Number(applied) || 0;
+          if (updatedRows !== 1) {
+            territoryMissing = true;
             throw new Error(
               "Sektor teritori tidak ditemukan atau kontribusi tidak diterapkan.",
             );
@@ -197,10 +206,7 @@ function register(router, client) {
           });
         }
 
-        if (
-          paymentResult.reason === "ACTION_UNCONFIRMED" &&
-          !territoryApplied
-        ) {
+        if (territoryMissing && !territoryApplied) {
           let refunded = false;
           try {
             const refundResult = await cacheManager.incrementUserSurvival(
@@ -217,7 +223,14 @@ function register(router, client) {
                 : String(refundErr),
             );
           }
-          if (!refunded) compensationFailed = true;
+          if (refunded) {
+            return res.status(404).json({
+              success: false,
+              error:
+                "Sektor teritori tidak ditemukan; biaya kontribusi telah dikembalikan.",
+            });
+          }
+          compensationFailed = true;
         }
 
         if (compensationFailed) {

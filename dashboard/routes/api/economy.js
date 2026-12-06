@@ -1081,30 +1081,40 @@ function register(router, client) {
           }
         }
 
-        try {
-          const revertResult = await MarketAuction.update(
-            {
-              status: priorStatus,
-              highestBidderId: priorHighestBidderId,
-            },
-            {
-              where: {
-                id: auctionId,
-                status: "sold",
-                highestBidderId: buyerId,
+        const isPreDebitReject =
+          paymentResult.reason === "insufficient" ||
+          paymentResult.reason === "INSUFFICIENT_FUNDS";
+
+        // Kembalikan lelang ke status awal HANYA bila pembeli belum pernah
+        // didebit (insufficient funds). Bila pembeli sudah didebit atau status
+        // aksi ambigu, biarkan lelang terkunci (sold) untuk rekonsiliasi agar
+        // barang tidak terjual dua kali dan dana pembeli tidak hilang diam-diam.
+        if (isPreDebitReject && !sellerCredited && !itemGranted) {
+          try {
+            const revertResult = await MarketAuction.update(
+              {
+                status: priorStatus,
+                highestBidderId: priorHighestBidderId,
               },
-            },
-          );
-          const revertedRows = Array.isArray(revertResult)
-            ? Number(revertResult[0]) || 0
-            : Number(revertResult) || 0;
-          if (revertedRows !== 1) compensationFailed = true;
-        } catch (compErr) {
-          compensationFailed = true;
-          logger.error(
-            `[MarketplaceBuy] Kompensasi status lelang gagal auction=${auctionId} buyer=${buyerId}:`,
-            compErr instanceof Error ? compErr.message : String(compErr),
-          );
+              {
+                where: {
+                  id: auctionId,
+                  status: "sold",
+                  highestBidderId: buyerId,
+                },
+              },
+            );
+            const revertedRows = Array.isArray(revertResult)
+              ? Number(revertResult[0]) || 0
+              : Number(revertResult) || 0;
+            if (revertedRows !== 1) compensationFailed = true;
+          } catch (compErr) {
+            compensationFailed = true;
+            logger.error(
+              `[MarketplaceBuy] Kompensasi status lelang gagal auction=${auctionId} buyer=${buyerId}:`,
+              compErr instanceof Error ? compErr.message : String(compErr),
+            );
+          }
         }
 
         if (compensationFailed) {

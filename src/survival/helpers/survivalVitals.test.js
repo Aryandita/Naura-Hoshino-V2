@@ -418,4 +418,16 @@ test("survivalVitals - fallback menulis lewat debit bersyarat bukan absolut", as
   assert.ok(debits.some((d) => d.field === "thirst" && d.amt === 30));
   assert.strictEqual(state.hunger, 50);
   assert.strictEqual(state.thirst, 50);
+
+  // Kegagalan semua debit saat hunger/thirst awal masih > 0 tidak boleh lolos gratis
+  cacheManager.debitUserSurvival = async () => ({
+    ok: false,
+    reason: "error",
+  });
+  const failedDebitRes = await survivalVitals.consumeEnergyOrVitals(
+    "vitDebitUser",
+    20,
+  );
+  assert.strictEqual(failedDebitRes.ok, false);
+  assert.strictEqual(failedDebitRes.reason, "vital_debit_failed");
 });

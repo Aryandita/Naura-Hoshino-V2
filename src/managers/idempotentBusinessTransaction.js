@@ -90,7 +90,16 @@ function definePaymentIdempotency(sequelize) {
       reference: { type: DataTypes.STRING(64), allowNull: true },
       result: { type: DataTypes.JSON, allowNull: true },
     },
-    { tableName: "payment_idempotency", timestamps: true },
+    {
+      tableName: "payment_idempotency",
+      timestamps: true,
+      indexes: [
+        {
+          name: "payment_idempotency_pending",
+          fields: ["status", "updatedAt"],
+        },
+      ],
+    },
   );
 }
 

@@ -539,18 +539,14 @@ async function consumeEnergyOrVitals(userId, staminaCost) {
     if (attempt === 1) break;
   }
 
-  if (
-    staminaSpent === 0 &&
-    hungerSpent === 0 &&
-    thirstSpent === 0 &&
-    currentHunger <= 0 &&
-    currentThirst <= 0
-  ) {
+  if (staminaSpent === 0 && hungerSpent === 0 && thirstSpent === 0) {
+    const exhausted = finalHunger <= 0 && finalThirst <= 0;
     return {
       ok: false,
-      reason: "completely_exhausted",
-      message:
-        "Energi, Lapar, dan Hausmu sudah habis! Tubuhmu ambruk karena kelelahan ekstrim. Pulihkan kondisi fisikmu dulu sebelum bekerja lagi!",
+      reason: exhausted ? "completely_exhausted" : "vital_debit_failed",
+      message: exhausted
+        ? "Energi, Lapar, dan Hausmu sudah habis! Tubuhmu ambruk karena kelelahan ekstrim. Pulihkan kondisi fisikmu dulu sebelum bekerja lagi!"
+        : "Gagal memotong energi atau vital saat ini. Silakan coba kembali sebentar lagi.",
     };
   }
 

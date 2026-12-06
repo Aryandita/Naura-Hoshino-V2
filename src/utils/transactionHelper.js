@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const cacheManager = require("../managers/cacheManager");
 const { logger } = require("../managers/logger");
@@ -35,6 +35,7 @@ const PROFILE_CURRENCIES = new Set([
   "economy_wallet",
   "economy_bank",
   "pratamaDollars",
+  "medaliPermainan",
 ]);
 
 // Pemetaan alias kolom mata uang yang sama dengan CURRENCY_COLUMN_ALIASES di
