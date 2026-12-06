@@ -203,6 +203,9 @@ async function auditLayout(page, route, viewport, theme, options = {}) {
     });
     expect(shot.byteLength).toBeGreaterThan(2000);
   } finally {
+    await page
+      .evaluate(() => window.nauraLounge3D?.dispose?.())
+      .catch(() => {});
     page.off("pageerror", onPageError);
     page.off("response", onResponse);
   }

@@ -189,5 +189,33 @@ test(
     }
     assert.equal(chatCalls.length, 1);
     assert.equal(events.at(-1)[1].source, "auth_required");
+
+    // Jika session.reload gagal (sesi kedaluwarsa/dicabut), chat_message wajib ditolak
+    session.passport.user = {
+      id: "111111111111111111",
+      username: "pengguna-sesi",
+    };
+    session.reload = (cb) => cb(new Error("expired"));
+    Module._load = function (request, parent, isMain) {
+      let resolved = null;
+      try {
+        resolved = Module._resolveFilename(request, parent, isMain);
+      } catch {}
+      if (resolved === aiManagerPath) return aiManagerStub2;
+      if (resolved === cacheManagerPath) return cacheManagerStub2;
+      return Object.hasOwn(stubs, request)
+        ? stubs[request]
+        : original.call(this, request, parent, isMain);
+    };
+    try {
+      await handlers.chat_message({
+        message: "masih bisa tidak?",
+        history: [],
+      });
+    } finally {
+      restoreLoader();
+    }
+    assert.equal(chatCalls.length, 1);
+    assert.equal(events.at(-1)[1].source, "auth_required");
   },
 );

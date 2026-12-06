@@ -197,3 +197,20 @@ test("overview builder tidak menginterpolasi teks snapshot mentah tersisa", () =
   assert.doesNotMatch(source, /\$\{mus\.connectedNodes \|\| 0\}/);
   assert.doesNotMatch(source, /\$\{b\.phase\}/);
 });
+
+test("automod simulator dan tag badwords memakai DOM textContent, dan companionWidget ke /chat", () => {
+  const automodHtml = fs.readFileSync(
+    path.join(__dirname, "../src/pages/automod.html"),
+    "utf8",
+  );
+  assert.doesNotMatch(automodHtml, /verdict\.innerHTML\s*=\s*`/);
+  assert.doesNotMatch(automodHtml, /<span>\$\{word\}<\/span>/);
+  assert.match(automodHtml, /wordSpan\.textContent = String\(word\)/);
+
+  const widgetSource = fs.readFileSync(
+    path.join(__dirname, "../src/js/companionWidget.js"),
+    "utf8",
+  );
+  assert.doesNotMatch(widgetSource, /href="\/src\/pages\/chat\.html"/);
+  assert.match(widgetSource, /href="\/chat"/);
+});

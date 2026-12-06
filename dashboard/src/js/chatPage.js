@@ -171,6 +171,16 @@ import { syncAiTierBadge } from "./aiTierBadge.js";
 
       removeTypingIndicator();
 
+      if (res.status === 401) {
+        setMascotMood("Shy", "Butuh login Discord");
+        appendMessage(
+          "bot",
+          "Masuk dulu lewat Discord ya supaya bisa mengobrol dengan Naura di terminal AI.",
+          "Autentikasi Diperlukan",
+        );
+        return;
+      }
+
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }

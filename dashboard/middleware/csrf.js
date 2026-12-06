@@ -34,23 +34,40 @@ function hasSessionCookie(req) {
   if (typeof cookie === "string" && /(?:^|;\s*)naura\.sid=/.test(cookie)) {
     return true;
   }
-  return Boolean(req.sessionID);
+  if (req.session?.passport?.user) return true;
+  return (
+    typeof req.isAuthenticated === "function" && Boolean(req.isAuthenticated())
+  );
 }
 
-function originHost(origin) {
+function parseOrigin(origin) {
   if (!origin || origin === "null") return null;
   try {
-    return new URL(origin).host;
+    return new URL(origin);
   } catch {
     return null;
   }
 }
 
 function isSameHostOrigin(req) {
-  const host = originHost(req.headers?.origin);
-  if (!host) return false;
+  const parsed = parseOrigin(req.headers?.origin);
+  if (!parsed) return false;
   const targetHost = req.headers?.host || req.get?.("host");
-  return Boolean(targetHost) && host === targetHost;
+  if (!targetHost || parsed.host !== targetHost) return false;
+  const forwardedProto = String(req.headers?.["x-forwarded-proto"] || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const expectedProto =
+    forwardedProto === "https" || forwardedProto === "http"
+      ? `${forwardedProto}:`
+      : typeof req.secure === "boolean"
+        ? req.secure
+          ? "https:"
+          : "http:"
+        : null;
+  if (expectedProto && parsed.protocol !== expectedProto) return false;
+  return true;
 }
 
 function hasSameOriginFetchSite(req) {
@@ -74,9 +91,6 @@ function csrfProtection(req, res, next) {
   if (!hasSessionCookie(req)) return next();
   if (isVerifiedWebhookPath(req)) return next();
 
-  if (isSameHostOrigin(req)) return next();
-  if (!req.headers?.origin && hasSameOriginFetchSite(req)) return next();
-
   if (hasUnverifiableFetchSite(req)) {
     return res.status(403).json({
       success: false,
@@ -84,6 +98,9 @@ function csrfProtection(req, res, next) {
       code: "CSRF_REJECTED",
     });
   }
+
+  if (isSameHostOrigin(req)) return next();
+  if (!req.headers?.origin && hasSameOriginFetchSite(req)) return next();
 
   // Browser bercookie tanpa Origin same-host dan tanpa
   // Sec-Fetch-Site: same-origin tidak dapat diverifikasi: tolak.

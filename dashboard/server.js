@@ -182,6 +182,13 @@ module.exports = (containerOrClient, opts = {}) => {
             "https://fonts.googleapis.com",
             "https://cdnjs.cloudflare.com",
           ],
+          styleSrcAttr: ["'unsafe-inline'"],
+          styleSrcElem: [
+            "'self'",
+            "'unsafe-inline'",
+            "https://fonts.googleapis.com",
+            "https://cdnjs.cloudflare.com",
+          ],
           fontSrc: [
             "'self'",
             "data:",
@@ -303,36 +310,32 @@ module.exports = (containerOrClient, opts = {}) => {
   );
   // Aset frontend yang memang disajikan ke browser.
   // Dev memakai sumber langsung, produksi memakai salinan dist bila ada.
-  const frontendAssetRoots = [
-    path.join(__dirname, "src/js"),
-    path.join(__dirname, "src/css"),
-    path.join(__dirname, "src/components"),
-    path.join(__dirname, "src/lib"),
-  ].filter((dir) => fs.existsSync(dir));
-  const distFrontendAssetRoots = ["js", "css", "components", "lib"]
-    .map((name) => path.join(__dirname, "dist/src", name))
-    .filter((dir) => fs.existsSync(dir));
-  const frontendAssetMounts =
-    isProduction && distFrontendAssetRoots.length > 0
-      ? distFrontendAssetRoots
-      : frontendAssetRoots;
-  const frontendAssetHandlers = frontendAssetMounts.map((dir) =>
-    express.static(dir, { index: false, dotfiles: "deny" }),
+  const assetSubdirs = ["js", "css", "components", "lib"];
+  const hasDistAssets =
+    isProduction &&
+    assetSubdirs.some((name) =>
+      fs.existsSync(path.join(__dirname, "dist/src", name)),
+    );
+  const frontendAssetHandlers = Object.fromEntries(
+    assetSubdirs
+      .map((prefix) => {
+        const distDir = path.join(__dirname, "dist/src", prefix);
+        const srcDir = path.join(__dirname, "src", prefix);
+        const targetDir =
+          hasDistAssets && fs.existsSync(distDir)
+            ? distDir
+            : fs.existsSync(srcDir)
+              ? srcDir
+              : null;
+        return targetDir
+          ? [
+              prefix,
+              express.static(targetDir, { index: false, dotfiles: "deny" }),
+            ]
+          : null;
+      })
+      .filter(Boolean),
   );
-  function serveFrontendAsset(handlers, index, req, res, next) {
-    if (index >= handlers.length) return res.sendStatus(404);
-    const prefix = ["js", "css", "components", "lib"][index] || "";
-    const originalUrl = req.url;
-    if (prefix) {
-      req.url = originalUrl.replace(new RegExp("^/" + prefix + "(?=/|$)"), "");
-      if (!req.url) req.url = "/";
-    }
-    return handlers[index](req, res, (err) => {
-      req.url = originalUrl;
-      if (err) return next(err);
-      return serveFrontendAsset(handlers, index + 1, req, res, next);
-    });
-  }
   // Hanya js/css/components/lib yang disajikan. Semua URL /src lain
   // (pages HTML mentah, dotfile) ditolak 404.
   webApp.use("/src", (req, res, next) => {
@@ -343,17 +346,31 @@ module.exports = (containerOrClient, opts = {}) => {
     } catch {
       return res.sendStatus(404);
     }
-    const allowed =
-      /^\/(?:js|css|components|lib)\/[^/]/i.test(pathname) &&
-      !pathname.split("/").some((segment) => segment.startsWith("."));
-    if (!allowed) return res.sendStatus(404);
-    return serveFrontendAsset(frontendAssetHandlers, 0, req, res, next);
+    const match = /^\/(js|css|components|lib)(\/[^/].*)$/i.exec(pathname);
+    if (
+      !match ||
+      pathname.split("/").some((segment) => segment.startsWith("."))
+    ) {
+      return res.sendStatus(404);
+    }
+    const prefix = match[1].toLowerCase();
+    const handler = frontendAssetHandlers[prefix];
+    if (!handler) return res.sendStatus(404);
+    const originalUrl = req.url;
+    req.url = match[2];
+    return handler(req, res, (err) => {
+      req.url = originalUrl;
+      if (err) return next(err);
+      return res.sendStatus(404);
+    });
   });
   const serveDist = express.static(path.join(__dirname, "dist"), {
     index: false,
   });
   webApp.use((req, res, next) =>
-    req.isProtectedTranscript ? next() : serveDist(req, res, next),
+    req.isProtectedTranscript || /\.html$/i.test(req.path || "")
+      ? next()
+      : serveDist(req, res, next),
   );
   // Jangan sajikan berkas di folder /transcripts secara statis publik.
   // Transkrip memuat percakapan privat tiket dan WAJIB melewati router terproteksi di tickets.js.
@@ -769,6 +786,7 @@ module.exports = (containerOrClient, opts = {}) => {
 
   registerPrivilegedPages(webApp, view);
   webApp.get("/", view("index.html"));
+  webApp.get("/index.html", view("index.html"));
   webApp.get("/leaderboard", view("leaderboard.html"));
   webApp.get("/tickets", requireLogin, view("tickets.html"));
   webApp.get("/music", requireLogin, view("music.html"));

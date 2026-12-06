@@ -26,8 +26,10 @@ test.describe("Command Execution Flow", () => {
     if (hasSandbox) {
       await expect(sandboxForm.first()).toBeVisible();
     } else {
-      const response = await page.request.get("/api/me");
-      expect((await response.json()).loggedIn).toBe(true);
+      const meData = await page.evaluate(() =>
+        fetch("/api/me").then((r) => r.json()),
+      );
+      expect(meData.loggedIn).toBe(true);
     }
   });
 

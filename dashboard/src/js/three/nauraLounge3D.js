@@ -59,6 +59,14 @@ class NauraLounge3D {
     this.bloomPass = null;
     this.composer = null;
     this.wireframeEnabled = false;
+    this._rafId = null;
+    this._disposed = false;
+    this._onDispose = () => this.dispose();
+    this._onVisibilityChange = () => {
+      if (!document.hidden && !this._disposed && this._rafId === null) {
+        this.animate();
+      }
+    };
 
     this.physics = {
       enabled: true,
@@ -124,7 +132,9 @@ class NauraLounge3D {
     this.buildAnimGrid();
     this.setupExpressionButtons();
     await this.loadModel(this.models["GLB"], "GLB");
-    this.animate();
+    if (!this._disposed) {
+      this.animate();
+    }
   }
 
   setupThree() {
@@ -144,7 +154,7 @@ class NauraLounge3D {
       antialias: true,
       alpha: true,
       powerPreference: "high-performance",
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: false,
     });
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -206,7 +216,7 @@ class NauraLounge3D {
     this.lights.key = new THREE.DirectionalLight(0xfff0e0, 1.0);
     this.lights.key.position.set(4, 6, 5);
     this.lights.key.castShadow = true;
-    this.lights.key.shadow.mapSize.set(2048, 2048);
+    this.lights.key.shadow.mapSize.set(1024, 1024);
     this.lights.key.shadow.camera.near = 0.5;
     this.lights.key.shadow.camera.far = 20;
     this.lights.key.shadow.camera.left = -6;
@@ -229,7 +239,6 @@ class NauraLounge3D {
     // Accent lights
     this.lights.accent1 = new THREE.PointLight(0xffc0cb, 0.8, 8);
     this.lights.accent1.position.set(3, 2, 3);
-    this.lights.accent1.castShadow = true;
     this.scene.add(this.lights.accent1);
 
     this.lights.accent2 = new THREE.PointLight(0x22d3ee, 0.6, 8);
@@ -318,6 +327,10 @@ class NauraLounge3D {
     this.morphEye?.addEventListener("input", () =>
       this.updateMorph("eyeOpen", this.morphEye.value),
     );
+
+    window.addEventListener("pagehide", this._onDispose);
+    window.addEventListener("beforeunload", this._onDispose);
+    document.addEventListener("visibilitychange", this._onVisibilityChange);
   }
 
   setupModelButtons() {
@@ -620,6 +633,7 @@ class NauraLounge3D {
   }
 
   takeSnapshot() {
+    this.renderer?.render(this.scene, this.camera);
     const link = document.createElement("a");
     link.download = `naura-lounge-${Date.now()}.png`;
     link.href = this.renderer.domElement.toDataURL("image/png");
@@ -829,7 +843,11 @@ class NauraLounge3D {
   }
 
   animate() {
-    requestAnimationFrame(() => this.animate());
+    if (this._disposed || document.hidden) {
+      this._rafId = null;
+      return;
+    }
+    this._rafId = requestAnimationFrame(() => this.animate());
 
     const delta = this.clock.getDelta();
 
@@ -865,6 +883,21 @@ class NauraLounge3D {
     // Physics simulation would go here
 
     this.renderer?.render(this.scene, this.camera);
+  }
+
+  dispose() {
+    if (this._disposed) return;
+    this._disposed = true;
+    if (this._rafId !== null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+    window.removeEventListener("pagehide", this._onDispose);
+    window.removeEventListener("beforeunload", this._onDispose);
+    document.removeEventListener("visibilitychange", this._onVisibilityChange);
+    this.controls?.dispose?.();
+    this.renderer?.dispose?.();
+    this.renderer?.forceContextLoss?.();
   }
 }
 

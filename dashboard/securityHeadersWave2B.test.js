@@ -127,6 +127,16 @@ test("Wave 2B: CSP carries nonce and hardened connect-src on HTML pages", async 
   const csp = String(res.headers["content-security-policy"] || "");
   assert.match(csp, /script-src[^;]*'nonce-[A-Za-z0-9+/=_-]+'/);
   assert.match(csp, /style-src[^;]*'nonce-[A-Za-z0-9+/=_-]+'/);
+  assert.match(csp, /style-src-attr[^;]*'unsafe-inline'/);
+  assert.match(csp, /style-src-elem[^;]*'unsafe-inline'/);
+  const indexRes = await requestHttp(port, "/index.html");
+  assert.equal(indexRes.status, 200);
+  const indexCsp = String(indexRes.headers["content-security-policy"] || "");
+  assert.match(indexCsp, /script-src[^;]*'nonce-[A-Za-z0-9+/=_-]+'/);
+  assert.ok(
+    indexRes.body.includes("Naura Hoshino"),
+    "/index.html harus merender halaman beranda melalui router view()",
+  );
   const connectMatch = csp.match(/connect-src\s+([^;]+)/);
   assert.ok(connectMatch, "connect-src harus ada");
   const connectSrc = connectMatch[1];

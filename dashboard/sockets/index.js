@@ -73,6 +73,19 @@ function socketUserId(socket) {
   return socket.request?.session?.passport?.user?.id || null;
 }
 
+/** Muat ulang sesi Express di socket agar pencabutan sesi langsung terbaca. */
+async function reloadSocketSession(socket) {
+  const session = socket.request?.session;
+  if (typeof session?.reload !== "function") return false;
+  return new Promise((resolve) => {
+    try {
+      session.reload((error) => resolve(!error));
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
 /** Pastikan pengguna memang anggota guild yang ingin dikendalikan. */
 async function canControlGuild(
   client,
@@ -80,16 +93,7 @@ async function canControlGuild(
   guildId,
   { requireControl = false } = {},
 ) {
-  const session = socket.request?.session;
-  if (typeof session?.reload !== "function") return false;
-  const validSession = await new Promise((resolve) => {
-    try {
-      session.reload((error) => resolve(!error));
-    } catch (_) {
-      resolve(false);
-    }
-  });
-  if (!validSession) return false;
+  if (!(await reloadSocketSession(socket))) return false;
   const userId = socketUserId(socket);
   if (!userId || !guildId) return false;
 
@@ -388,7 +392,10 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
       );
       if (!message) return;
 
-      const sessionUser = socket.request?.session?.passport?.user;
+      const validSession = await reloadSocketSession(socket);
+      const sessionUser = validSession
+        ? socket.request?.session?.passport?.user
+        : null;
       if (!sessionUser?.id) {
         return socket.emit("chat_response", {
           reply:
@@ -619,7 +626,7 @@ module.exports = (client, io, { sessionMiddleware } = {}) => {
     socket.on("disconnect", () => {
       if (socket.townLocation && socket.townUser) {
         socket.to(`town:${socket.townLocation}`).emit("town:avatar_leave", {
-          userId: socket.townUser.id || socket.id,
+          userId: socket.townUser.userId || socket.townUser.id || socket.id,
         });
       }
     });

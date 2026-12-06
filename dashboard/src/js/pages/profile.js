@@ -35,25 +35,45 @@ class ProfilePage {
     this.setupEventListeners();
   }
 
-  fetchProfileData() {
+  async fetchProfileData() {
+    const renderProfileFallback = (isUnauthorized) => {
+      const message = isUnauthorized
+        ? "Masuk dengan Discord untuk melihat profil dan inventaris pribadimu."
+        : "Data profil belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.";
+      const tag = document.getElementById("profileTag");
+      if (tag) tag.textContent = message;
+      const tbody = document.getElementById("inventoryTable");
+      if (tbody) {
+        tbody.textContent = "";
+        const cell = tbody.insertRow().insertCell();
+        cell.colSpan = 8;
+        cell.textContent = message;
+      }
+      const summary = document.getElementById("invSummary");
+      if (summary) {
+        summary.textContent = isUnauthorized
+          ? "Login diperlukan"
+          : "Data belum tersedia";
+      }
+    };
+
+    try {
+      const meRes = await fetch("/api/me", { credentials: "same-origin" });
+      if (meRes.ok) {
+        const me = await meRes.json().catch(() => null);
+        if (me && me.loggedIn === false) {
+          renderProfileFallback(true);
+          return;
+        }
+      }
+    } catch (_) {
+      // Abaikan gangguan sementara saat memeriksa sesi sebelum memuat profil.
+    }
+
     fetch("/api/profile", { credentials: "same-origin" })
       .then((r) => {
         if (!r.ok) {
-          const message =
-            r.status === 401
-              ? "Masuk dengan Discord untuk melihat profil dan inventaris pribadimu."
-              : "Data profil belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.";
-          document.getElementById("profileTag").textContent = message;
-          const tbody = document.getElementById("inventoryTable");
-          if (tbody) {
-            const cell = tbody.insertRow().insertCell();
-            cell.colSpan = 8;
-            cell.textContent = message;
-          }
-          const summary = document.getElementById("invSummary");
-          if (summary)
-            summary.textContent =
-              r.status === 401 ? "Login diperlukan" : "Data belum tersedia";
+          renderProfileFallback(r.status === 401);
           return null;
         }
         return r.json();

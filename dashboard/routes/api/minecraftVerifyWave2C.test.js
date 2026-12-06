@@ -139,3 +139,63 @@ test("Minecraft verify: session user cannot verify another users code", async (t
   assert.equal(res.getStatus(), 403);
   assert.equal(updates, 0, "target orang lain tidak boleh ditulis");
 });
+
+test("Minecraft verify: secretless config rejects non-owner authenticated user (503)", async (t) => {
+  const origSecret = env.MINECRAFT_WEBHOOK_SECRET;
+  const origConsume = RateLimiter.consume;
+  env.MINECRAFT_WEBHOOK_SECRET = "";
+  RateLimiter.consume = async () => ({ limited: false, remaining: 9 });
+  t.after(() => {
+    env.MINECRAFT_WEBHOOK_SECRET = origSecret;
+    RateLimiter.consume = origConsume;
+  });
+  const router = apiRoutes({ users: { fetch: async () => null } });
+  const handler = findPost(router, "/minecraft/verify").route.stack[0].handle;
+  const res = mockRes();
+  await handler(
+    reqFor(
+      { code: "123456" },
+      {
+        user: { id: "111111111111111111", username: "Member" },
+        isAuthenticated: () => true,
+      },
+    ),
+    res,
+  );
+  assert.equal(res.getStatus(), 503);
+  assert.equal(res.getBody().success, false);
+});
+
+test("Minecraft verify: forwards expectedUserId and maps forbidden before mutation to 403", async (t) => {
+  const origSecret = env.MINECRAFT_WEBHOOK_SECRET;
+  const origConsume = RateLimiter.consume;
+  const origVerify = MinecraftBridgeService.verifyAccount;
+  env.MINECRAFT_WEBHOOK_SECRET = "test-mc-secret";
+  RateLimiter.consume = async () => ({ limited: false, remaining: 9 });
+  let capturedOptions = null;
+  MinecraftBridgeService.verifyAccount = async (_code, options) => {
+    capturedOptions = options;
+    return { forbidden: true, userId: "999999999999999999" };
+  };
+  t.after(() => {
+    env.MINECRAFT_WEBHOOK_SECRET = origSecret;
+    RateLimiter.consume = origConsume;
+    MinecraftBridgeService.verifyAccount = origVerify;
+  });
+  const router = apiRoutes({ users: { fetch: async () => null } });
+  const handler = findPost(router, "/minecraft/verify").route.stack[0].handle;
+  const res = mockRes();
+  await handler(
+    reqFor(
+      { code: "123456" },
+      {
+        headers: { "x-naura-secret": "test-mc-secret" },
+        user: { id: "111111111111111111", username: "Member" },
+        isAuthenticated: () => true,
+      },
+    ),
+    res,
+  );
+  assert.deepEqual(capturedOptions, { expectedUserId: "111111111111111111" });
+  assert.equal(res.getStatus(), 403);
+});

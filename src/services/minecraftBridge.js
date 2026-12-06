@@ -76,7 +76,7 @@ class MinecraftBridgeService {
    * Verifikasi penautan akun Minecraft (dari console/RCON/webhook).
    * Menegakkan TTL 15 menit, one-time code, dan bonus +500 hanya satu kali per akun.
    */
-  static async verifyAccount(code) {
+  static async verifyAccount(code, options = {}) {
     const cleanCode = String(code || "").trim();
     if (!/^\d{6}$/.test(cleanCode)) return null;
 
@@ -131,6 +131,13 @@ class MinecraftBridgeService {
     }
 
     if (!link) return null;
+
+    if (
+      options?.expectedUserId &&
+      String(link.userId) !== String(options.expectedUserId)
+    ) {
+      return { forbidden: true, userId: link.userId };
+    }
 
     return withUserLock(link.userId, async () => {
       // Pastikan kode belum dikonsumsi oleh request paralel

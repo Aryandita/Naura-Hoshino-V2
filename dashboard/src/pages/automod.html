@@ -1435,10 +1435,27 @@
         normOutput.textContent = normalized;
 
         if (matches.length > 0) {
-          verdict.innerHTML = `<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Terdeteksi (${matches.join(", ")})</span>`;
+          verdict.textContent = "";
+          const wrap = document.createElement("span");
+          wrap.style.color = "#ef4444";
+          const icon = document.createElement("i");
+          icon.className = "fa-solid fa-triangle-exclamation";
+          wrap.appendChild(icon);
+          wrap.appendChild(
+            document.createTextNode(` Terdeteksi (${matches.join(", ")})`),
+          );
+          verdict.appendChild(wrap);
         } else {
-          verdict.innerHTML =
-            '<span style="color:var(--accent-green);"><i class="fa-solid fa-circle-check"></i> Aman (Tidak ada kata terlarang)</span>';
+          verdict.textContent = "";
+          const wrap = document.createElement("span");
+          wrap.style.color = "var(--accent-green)";
+          const icon = document.createElement("i");
+          icon.className = "fa-solid fa-circle-check";
+          wrap.appendChild(icon);
+          wrap.appendChild(
+            document.createTextNode(" Aman (Tidak ada kata terlarang)"),
+          );
+          verdict.appendChild(wrap);
         }
       }
 
@@ -1446,31 +1463,35 @@
       function renderBadwordsTags() {
         const container = document.getElementById("badwordTagsContainer");
         if (!container) return;
-        container.innerHTML = "";
+        container.textContent = "";
 
         if (automodState.badWords.length === 0) {
-          container.innerHTML =
-            '<div style="font-size:12px;color:var(--text-muted);padding:8px;">Belum ada kata terlarang yang didaftarkan.</div>';
+          const empty = document.createElement("div");
+          empty.style.cssText =
+            "font-size:12px;color:var(--text-muted);padding:8px;";
+          empty.textContent = "Belum ada kata terlarang yang didaftarkan.";
+          container.appendChild(empty);
           return;
         }
 
         automodState.badWords.forEach((word, idx) => {
           const tag = document.createElement("span");
           tag.className = "badword-tag";
-          tag.innerHTML = `
-            <span>${word}</span>
-            <i class="fa-solid fa-xmark tag-remove" title="Hapus kata" data-index="${idx}"></i>
-          `;
-          container.appendChild(tag);
-        });
-
-        container.querySelectorAll(".tag-remove").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            const i = parseInt(e.target.dataset.index, 10);
+          const wordSpan = document.createElement("span");
+          wordSpan.textContent = String(word);
+          const removeIcon = document.createElement("i");
+          removeIcon.className = "fa-solid fa-xmark tag-remove";
+          removeIcon.title = "Hapus kata";
+          removeIcon.dataset.index = String(idx);
+          removeIcon.addEventListener("click", (e) => {
+            const i = parseInt(e.currentTarget.dataset.index, 10);
             automodState.badWords.splice(i, 1);
             renderBadwordsTags();
             updateLeetSimulator();
           });
+          tag.appendChild(wordSpan);
+          tag.appendChild(removeIcon);
+          container.appendChild(tag);
         });
       }
 

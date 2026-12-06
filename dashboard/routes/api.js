@@ -447,7 +447,7 @@ module.exports = function (client) {
         req.headers["x-naura-secret"] || req.body?.secret || "",
       ).trim();
       if (!configuredSecret) {
-        if (!authenticatedSession) {
+        if (!isSessionOwner) {
           logger.warn(
             "[API MINECRAFT VERIFY] MINECRAFT_WEBHOOK_SECRET belum diatur. Endpoint ditutup.",
           );
@@ -494,15 +494,26 @@ module.exports = function (client) {
         });
       }
 
-      // Tolak jika username in-game yang dikirim tidak cocok dengan akun yang didaftarkan
+      // Tolak sebelum mutasi jika pengguna sesi biasa mencoba memakai kode orang lain
       const MinecraftBridgeService = require("../../src/services/minecraftBridge");
-      const verified = await MinecraftBridgeService.verifyAccount(code);
+      const expectedUserId =
+        authenticatedSession && !isSessionOwner ? String(req.user.id) : null;
+      const verified = await MinecraftBridgeService.verifyAccount(code, {
+        expectedUserId,
+      });
 
       if (!verified) {
         return res.status(404).json({
           success: false,
           error:
             "Kode verifikasi tidak valid atau telah kadaluarsa (berlaku 15 menit).",
+        });
+      }
+
+      if (verified.forbidden) {
+        return res.status(403).json({
+          success: false,
+          error: "Kode verifikasi bukan milik akun Discord sesi ini.",
         });
       }
 

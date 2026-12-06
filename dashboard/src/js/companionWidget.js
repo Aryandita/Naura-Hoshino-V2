@@ -332,7 +332,7 @@
           </div>
         </div>
         <div class="naura-card-actions">
-          <a href="/src/pages/chat.html" class="naura-btn-icon" title="Buka AI Chat Terminal" target="_self">
+          <a href="/chat" class="naura-btn-icon" title="Buka AI Chat Terminal" target="_self">
             <i class="fa-solid fa-comments"></i>
           </a>
           <a href="/lounge" class="naura-btn-icon" title="Buka Panggung 3D Lounge" target="_self">
@@ -614,6 +614,14 @@
       try {
         const res = await fetch("/api/me", { credentials: "include" });
         if (res.ok) {
+          if (res.status === 401) {
+            setMascotMood("Shy", "Butuh login Discord");
+            appendMsg(
+              "bot",
+              "Yuk masuk lewat Discord dulu supaya Naura bisa mengenali akunmu dan membalas chat!",
+            );
+            return;
+          }
           const data = await res.json();
           if (data && data.loggedIn) {
             session = {
@@ -918,6 +926,14 @@
           context: { path: window.location.pathname },
         }),
       });
+      if (res.status === 401) {
+        setMascotMood("Shy", "Butuh login Discord");
+        appendMsg(
+          "bot",
+          "Yuk masuk lewat Discord dulu supaya Naura bisa mengenali akunmu dan membalas chat!",
+        );
+        return;
+      }
       const data = await res.json();
       if (data && data.success) {
         setMascotMood(data.mood || "Happy", data.status || "Aktif Menemani ✨");

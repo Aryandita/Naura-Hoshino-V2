@@ -247,3 +247,49 @@ test("logout: GET tidak menghancurkan sesi, POST menghancurkan", async (t) => {
   });
   assert.equal(foreignPost.status, 403);
 });
+
+test("CSRF: req.sessionID anonim tanpa cookie naura.sid dan tanpa passport.user lolos", () => {
+  const req = {
+    method: "POST",
+    path: "/api/public/ping",
+    sessionID: "ephemeral-anon-session",
+    session: {},
+    headers: { host: "naura.example.com" },
+  };
+  const { nextCalled } = invoke(req);
+  assert.equal(hasSessionCookie(req), false);
+  assert.equal(nextCalled, true);
+});
+
+test("CSRF: Sec-Fetch-Site cross-site ditolak meski Origin same-host", () => {
+  const { res, nextCalled } = invoke({
+    method: "POST",
+    path: "/api/me/language",
+    headers: {
+      host: "naura.example.com",
+      cookie: COOKIE,
+      origin: "https://naura.example.com",
+      "sec-fetch-site": "cross-site",
+    },
+  });
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 403);
+});
+
+test("CSRF: Origin http:// pada request https ditolak", () => {
+  const req = {
+    method: "POST",
+    path: "/api/me/language",
+    secure: true,
+    headers: {
+      host: "naura.example.com",
+      cookie: COOKIE,
+      origin: "http://naura.example.com",
+      "x-forwarded-proto": "https",
+    },
+  };
+  const { res, nextCalled } = invoke(req);
+  assert.equal(isSameHostOrigin(req), false);
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 403);
+});
