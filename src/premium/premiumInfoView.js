@@ -17,6 +17,8 @@ const {
 } = require("../utils/NauraContainerBuilder");
 const { PREMIUM_TIERS, tierByKey } = require("./premiumTiers");
 const store = require("./premiumStore");
+const { getUserPremiumTier } = require("./premiumHelper");
+const { isTrialActive, getTrialState } = require("./premiumTrial");
 const { buildTierCard } = require("./premiumCard");
 
 const QRIS_PATH = "./assets/general/qris.jpg";
@@ -50,12 +52,20 @@ function buildSelectRow(disabled) {
 
 function buildInfoPayload({
   isPremium,
+  isTrial,
+  canTryTrial,
   tierData,
   daysLeft,
   attachment,
   disabled,
 }) {
   const badge = ui.getEmoji("premium_badge") || "\ud83d\udc8e";
+
+  const statusLine = isPremium
+    ? `Kamu sedang aktif sebagai **${tierData.name}**${isTrial ? " *(Mode Free Trial)*" : ""}, masih ada **${daysLeft} hari** lagi. Terima kasih ya!`
+    : canTryTrial
+      ? `Yuk buat pengalamanmu bersama Naura jadi lebih seru dengan fitur eksklusif ini, atau coba gratis 3 hari lewat \`/premium trial\`.`
+      : `Yuk buat pengalamanmu bersama Naura jadi lebih seru dengan fitur eksklusif ini.`;
 
   return buildContainerV2({
     accentColorHex: isPremium
@@ -64,9 +74,7 @@ function buildInfoPayload({
     title: `${badge} Naura V.I.P Subscription`,
     expression: isPremium ? "celebrate" : "info",
     description: [
-      isPremium
-        ? `Kamu sedang aktif sebagai **${tierData.name}**, masih ada **${daysLeft} hari** lagi. Terima kasih ya!`
-        : `Yuk buat pengalamanmu bersama Naura jadi lebih seru dengan fitur eksklusif ini.`,
+      statusLine,
       ``,
       `Pilih paket dari menu di bawah untuk melihat **harga**, **daftar fitur**, dan **cara pembayaran** lewat QRIS.`,
       ``,
@@ -140,11 +148,17 @@ function buildConfirmPayload() {
 async function runInfo(interaction, profile) {
   const isPremium = store.isActive(profile);
   const daysLeft = isPremium ? store.daysLeft(profile) : 0;
-  const tierKey = ui.getPremiumTier(daysLeft, isPremium);
+  const resolvedTier = isPremium ? getUserPremiumTier(profile) : "none";
+  const tierKey =
+    resolvedTier !== "none"
+      ? resolvedTier
+      : ui.getPremiumTier(daysLeft, isPremium);
   const tierData = tierByKey(tierKey) || {
     name: "Regular Member",
     tier: "none",
   };
+  const isTrial = isTrialActive(profile);
+  const canTryTrial = !isPremium && !getTrialState(profile)?.claimedAt;
 
   const attachment = await buildTierCard(
     interaction.user,
@@ -155,7 +169,15 @@ async function runInfo(interaction, profile) {
     "premium-card.png",
   );
 
-  const state = { isPremium, tierData, daysLeft, attachment, disabled: false };
+  const state = {
+    isPremium,
+    isTrial,
+    canTryTrial,
+    tierData,
+    daysLeft,
+    attachment,
+    disabled: false,
+  };
   const files = attachment ? [attachment] : [];
   const messageObj = await interaction.editReply({
     ...buildInfoPayload(state),

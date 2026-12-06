@@ -183,11 +183,17 @@ module.exports = {
     }
 
     if (bestMultiplier > 1) salary = Math.floor(salary * bestMultiplier);
+    const baseSalaryBeforeVip = salary;
 
     const {
       getUserPremiumTier,
       getWorkWageBonus,
     } = require("../../../src/premium/premiumHelper");
+    const {
+      isTrialActive,
+      recordTrialBonus,
+      buildMissedBonusHint,
+    } = require("../../../src/premium/premiumTrial");
     const tier = getUserPremiumTier(profile);
     const wageBonusPercent = getWorkWageBonus(tier);
     if (wageBonusPercent > 0) {
@@ -207,6 +213,13 @@ module.exports = {
       { survival, profile },
       salary,
     );
+
+    if (wageBonusPercent > 0 && isTrialActive(profile)) {
+      await recordTrialBonus(user.id, {
+        bonusCoins: salary - baseSalaryBeforeVip,
+        worksCount: 1,
+      }).catch(() => {});
+    }
 
     // Rule 1.8: kuras statistik sebagai delta negatif atomik, bukan nilai
     // absolut hasil pembacaan cache. Dua shift yang selesai berdekatan bisa
@@ -270,6 +283,12 @@ module.exports = {
       lines.push(
         `> ${e("impressed", "\uD83D\uDC8E")} Bonus VIP **+${Math.round(wageBonusPercent * 100)}%** ikut dihitung`,
       );
+    else if (tier === "none") {
+      const trialHint = buildMissedBonusHint(profile, {
+        baseSalary: baseSalaryBeforeVip,
+      });
+      if (trialHint) lines.push(trialHint);
+    }
     if (activeBoosterName)
       lines.push(
         `> ${e("happy", "\uD83D\uDE80")} Booster aktif: **${activeBoosterName}** (gaji x${bestMultiplier})`,

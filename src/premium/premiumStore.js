@@ -5,6 +5,18 @@ const { logger } = require("../managers/logger");
 const env = require("../config/env");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const TIER_WEIGHTS = {
+  none: 0,
+  voter: 1,
+  vip_starter: 1,
+  starter: 1,
+  tier1: 2,
+  supporter: 2,
+  tier2: 3,
+  friends: 3,
+  tier3: 4,
+  vip: 4,
+};
 
 function isOwner(userId) {
   return Boolean(env.OWNER_IDS && env.OWNER_IDS.includes(userId));
@@ -78,7 +90,11 @@ async function expireIfNeeded(userId, profile) {
   const expiry = expiryOf(profile);
   if (!expiry || expiry.getTime() > Date.now()) return false;
 
-  await persist(userId, profile, { isPremium: false, premiumUntil: null });
+  await persist(userId, profile, {
+    isPremium: false,
+    premiumUntil: null,
+    premium_tier: "none",
+  });
   return true;
 }
 
@@ -88,7 +104,7 @@ async function expireIfNeeded(userId, profile) {
 // Melempar error bila penyimpanan gagal agar pemanggil bisa membatalkan
 // klaim yang belum terkonfirmasi; mengembalikan tanggal kedaluwarsa baru
 // hanya setelah penyimpanan pasti berhasil.
-async function grantPremium(userId, profile, days) {
+async function grantPremium(userId, profile, days, options = {}) {
   if (!Number.isInteger(days) || days <= 0) {
     throw new Error("Durasi premium tidak valid: " + days);
   }
@@ -103,15 +119,36 @@ async function grantPremium(userId, profile, days) {
       const fresh = await cacheManager.getUserProfile(userId);
       const lockedProfile = fresh || profile;
 
-      const current = isActive(lockedProfile) ? expiryOf(lockedProfile) : null;
+      const activeNow = isActive(lockedProfile);
+      const current = activeNow ? expiryOf(lockedProfile) : null;
       const newExpiry = current
         ? new Date(current.getTime() + days * DAY_MS)
         : new Date(Date.now() + days * DAY_MS);
 
-      const saved = await persist(userId, lockedProfile, {
+      const requestedTier =
+        typeof options?.tier === "string" && options.tier.trim()
+          ? options.tier.trim()
+          : null;
+      let nextTier = null;
+      if (requestedTier) {
+        const currentTier = lockedProfile?.premium_tier || "none";
+        const currentWeight = TIER_WEIGHTS[currentTier] || 0;
+        const incomingWeight = TIER_WEIGHTS[requestedTier] || 0;
+        nextTier =
+          !activeNow || incomingWeight >= currentWeight
+            ? requestedTier
+            : currentTier;
+      }
+
+      const changes = {
         isPremium: true,
         premiumUntil: newExpiry,
-      });
+      };
+      if (nextTier) {
+        changes.premium_tier = nextTier;
+      }
+
+      const saved = await persist(userId, lockedProfile, changes);
       if (saved !== true) {
         throw new Error("Gagal menyimpan status premium untuk user " + userId);
       }
@@ -119,10 +156,7 @@ async function grantPremium(userId, profile, days) {
         await cacheManager.flushUser(userId);
       }
       if (profile && lockedProfile !== profile) {
-        Object.assign(profile, {
-          isPremium: true,
-          premiumUntil: newExpiry,
-        });
+        Object.assign(profile, changes);
       }
       return newExpiry;
     },
@@ -130,7 +164,11 @@ async function grantPremium(userId, profile, days) {
 }
 
 async function revokePremium(userId, profile) {
-  return persist(userId, profile, { isPremium: false, premiumUntil: null });
+  return persist(userId, profile, {
+    isPremium: false,
+    premiumUntil: null,
+    premium_tier: "none",
+  });
 }
 
 module.exports = {

@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * 💎 Premium Reminder Service - VIP Expiry Notifications - Naura Hoshino V2
@@ -136,7 +136,12 @@ class PremiumReminderService {
    * });
    * await user.send(payload);
    */
-  buildReminderPayload({ username = DEFAULT_USERNAME, expiryDate, tier }) {
+  buildReminderPayload({
+    username = DEFAULT_USERNAME,
+    expiryDate,
+    tier,
+    trialState = null,
+  }) {
     const clock = ui.getEmoji("time") || "⏳";
     const tierName = this.getTierDisplayName(tier);
     const expiryStr = this.formatTimestamp(expiryDate);
@@ -152,15 +157,32 @@ class PremiumReminderService {
         .setStyle(ButtonStyle.Secondary),
     );
 
+    const trialRecapLines = [];
+    if (trialState && trialState.claimedAt) {
+      const stats = trialState.stats || {};
+      const bonusCoins = Number(stats.bonusCoins) || 0;
+      const worksCount = Number(stats.worksCount) || 0;
+      trialRecapLines.push(
+        "",
+        `**📊 Rekap Nilai Free Trial Kamu:**`,
+        `• Ekstra Gaji Kerja: **+${bonusCoins.toLocaleString("id-ID")} Koin** (${worksCount} shift)`,
+        `• Lanjutkan dengan Kupon via \`/premium buy\` (mulai 5 Kupon) atau QRIS di \`/premium info\`.`,
+      );
+    }
+
     return buildContainerV2({
       accentColorHex: ui.getColor("warning") || "#FBBF24",
       authorName: "Naura Hoshino - Pengingat VIP",
-      title: `${clock} Masa Aktif VIP Kamu Segera Berakhir`,
+      title:
+        trialState && trialState.claimedAt
+          ? `${clock} Free Trial VIP Kamu Segera Berakhir`
+          : `${clock} Masa Aktif VIP Kamu Segera Berakhir`,
       expression: "pleading",
       description: [
         `Hai **${username}**, status **${tierName}** kamu akan berakhir dalam 24 jam ke depan.`,
         ``,
         `📅 **Batas Waktu**: ${expiryStr}`,
+        ...trialRecapLines,
         ``,
         `Setelah masa aktif habis, benefit eksklusif seperti kuota obrolan AI tanpa batas, personalisasi sapaan audio AI DJ, dan bingkai hologram Canvas profil akan dinonaktifkan otomatis.`,
         ``,
@@ -187,7 +209,14 @@ class PremiumReminderService {
    *   client, '123456789012345678', new Date('2025-12-31'), 'tier2'
    * );
    */
-  async sendExpirationReminder(client, userId, expiryDate, tier, username) {
+  async sendExpirationReminder(
+    client,
+    userId,
+    expiryDate,
+    tier,
+    username,
+    trialState = null,
+  ) {
     if (
       !client ||
       !userId ||
@@ -209,6 +238,7 @@ class PremiumReminderService {
         username: username || user.username,
         expiryDate,
         tier,
+        trialState,
       });
 
       await user.send(payload);
@@ -278,11 +308,24 @@ class PremiumReminderService {
         const expiryDate = new Date(profile.premiumUntil);
         const expiryIso = expiryDate.toISOString();
 
-        const prefs = profile.notification_prefs || {};
+        const {
+          parseJsonObject,
+          getTrialState,
+        } = require("../premium/premiumTrial");
+        const prefs = parseJsonObject(profile.notification_prefs);
         if (prefs[PREFS_KEY_REMIND_EXPIRY] === expiryIso) {
           stats.skipped++;
           continue;
         }
+
+        const rawTrial = getTrialState(profile);
+        const activeTrialState =
+          rawTrial &&
+          rawTrial.claimedAt &&
+          rawTrial.expiresAt &&
+          new Date(rawTrial.expiresAt).getTime() === expiryDate.getTime()
+            ? rawTrial
+            : null;
 
         const sent = await this.sendExpirationReminder(
           client,
@@ -290,6 +333,7 @@ class PremiumReminderService {
           expiryDate,
           profile.premium_tier,
           profile.username,
+          activeTrialState,
         );
 
         if (sent) {
@@ -297,7 +341,7 @@ class PremiumReminderService {
           if (typeof cacheManager.mutateUserProfileJson === "function") {
             await cacheManager
               .mutateUserProfileJson(userId, "notification_prefs", (cur) => {
-                const obj = cur && typeof cur === "object" ? cur : {};
+                const obj = parseJsonObject(cur);
                 obj[PREFS_KEY_REMIND_EXPIRY] = expiryIso;
                 obj[PREFS_KEY_LAST_REMINDER_AT] = new Date().toISOString();
                 return obj;

@@ -17,6 +17,7 @@ const {
   buildErrorContainerV2,
 } = require("../utils/NauraContainerBuilder");
 const { tierByKey } = require("./premiumTiers");
+const store = require("./premiumStore");
 const { sendPremiumDM } = require("./premiumNotify");
 
 async function runBuy(interaction) {
@@ -72,30 +73,33 @@ async function runBuy(interaction) {
     );
   }
 
-  // Hitung Tanggal Kadaluarsa Baru (Akumulatif jika masih aktif)
+  // Perpanjangan/aktivasi atomik lewat store agar tier dan cache konsisten
   const profile = await cacheManager.getUserProfile(userId);
-  const now = new Date();
-  let baseDate = now;
-
-  if (profile && profile.isPremium && profile.premiumUntil) {
-    const existingUntil = new Date(profile.premiumUntil);
-    if (existingUntil > now) {
-      baseDate = existingUntil;
-    }
+  let newUntil;
+  try {
+    newUntil = await store.grantPremium(userId, profile, tierInfo.days, {
+      tier: tierInfo.tier,
+    });
+  } catch (err) {
+    await cacheManager
+      .incrementUserSurvival(userId, "coupons", cost)
+      .catch(() => {});
+    return interaction.editReply(
+      buildErrorContainerV2({
+        title: "Transaksi Dibatalkan",
+        description:
+          "Gagal mengaktifkan status V.I.P, kupon kamu telah dikembalikan. Silakan coba lagi.",
+        footerText: ui.getFooter("premium"),
+      }),
+    );
   }
 
-  const durationMs = tierInfo.days * 24 * 60 * 60 * 1000;
-  const newUntil = new Date(baseDate.getTime() + durationMs);
-
-  await cacheManager.updateUserProfile(userId, {
-    isPremium: true,
-    premiumUntil: newUntil,
-  });
-
   // Notifikasi personal DM
-  sendPremiumDM(interaction.client, userId, tierInfo.days, newUntil).catch(
-    () => {},
-  );
+  sendPremiumDM(interaction.client, userId, "activated", {
+    username: interaction.user.username,
+    tierName: tierInfo.name,
+    premiumUntil: newUntil,
+  }).catch(() => {});
 
   const untilFormatted = newUntil.toLocaleDateString("id-ID", {
     weekday: "long",

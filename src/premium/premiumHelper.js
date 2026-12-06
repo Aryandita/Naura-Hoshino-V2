@@ -28,6 +28,7 @@ async function checkPremiumStatus(userId) {
       await cacheManager.updateUserProfile(userId, {
         isPremium: false,
         premiumUntil: null,
+        premium_tier: "none",
       });
       return false;
     }
@@ -40,27 +41,31 @@ async function checkPremiumStatus(userId) {
 }
 
 /**
- * Menentukan tier premium user berdasarkan sisa hari aktif.
+ * Menentukan tier premium user berdasarkan tier tersimpan atau sisa hari aktif.
  * @param {object} userProfile
- * @returns {string} 'none' | 'starter' | 'supporter' | 'friends' | 'vip'
+ * @returns {string} 'none' | 'voter' | 'starter' | 'supporter' | 'friends' | 'vip'
  */
 function getUserPremiumTier(userProfile) {
   if (!userProfile || !userProfile.isPremium) {
     return "none";
   }
+  const now = new Date();
+  if (userProfile.premiumUntil) {
+    const until = new Date(userProfile.premiumUntil);
+    if (Number.isNaN(until.getTime()) || until <= now) {
+      return "none";
+    }
+    if (userProfile.premium_tier && userProfile.premium_tier !== "none") {
+      return userProfile.premium_tier;
+    }
+    const diffMs = until.getTime() - now.getTime();
+    const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    return ui.getPremiumTier(daysLeft, true);
+  }
   if (userProfile.premium_tier && userProfile.premium_tier !== "none") {
     return userProfile.premium_tier;
   }
-  if (!userProfile.premiumUntil) {
-    return userProfile.isPremium ? "vip" : "none";
-  }
-  const now = new Date();
-  const until = new Date(userProfile.premiumUntil);
-  if (until <= now) return "none";
-
-  const diffMs = until.getTime() - now.getTime();
-  const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-  return ui.getPremiumTier(daysLeft, true);
+  return userProfile.isPremium ? "vip" : "none";
 }
 
 /**

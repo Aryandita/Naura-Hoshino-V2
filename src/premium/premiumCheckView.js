@@ -13,7 +13,9 @@ const {
   getMaxEnergy,
   getDailyStipend,
   getCustomPersona,
+  getUserPremiumTier,
 } = require("./premiumHelper");
+const { isTrialActive, getTrialState } = require("./premiumTrial");
 
 function activeDescription(
   targetUser,
@@ -37,9 +39,14 @@ function activeDescription(
     ? `+${stipend.coupons} Kupon & +${stipend.nsf.toLocaleString("id-ID")} NSF`
     : "Tidak ada";
 
+  const trialLine = isTrialActive(profile)
+    ? "🎁 **Mode Aktif:** `Free Trial 72 Jam (Naura Friends)`"
+    : null;
+
   return [
     `${tierEmoji} **${targetUser.username}** terdaftar sebagai anggota **${tierData.name}**!`,
     "",
+    trialLine,
     `⏳ **Masa Berlaku:** Berakhir <t:${stamp}:F> (<t:${stamp}:R>)`,
     `📅 **Sisa Durasi:** **${daysLeft} hari**`,
     "",
@@ -52,10 +59,13 @@ function activeDescription(
     `• 🎭 **AI Persona Tuning:** Gaya \`${persona}\``,
     "",
     "-# Gunakan `/premium claim` setiap hari untuk mengambil dividen, atau `/premium buy` untuk memperpanjang durasi.",
-  ].join("\n");
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
 }
 
-function regularDescription(targetUser) {
+function regularDescription(targetUser, profile) {
+  const trialAvailable = !getTrialState(profile)?.claimedAt;
   return [
     `**${targetUser.username}** saat ini masih berstatus sebagai **Regular Member**.`,
     "",
@@ -68,7 +78,9 @@ function regularDescription(targetUser) {
     "・ Kapasitas Energi Petualang naik hingga 150 Max Energy",
     "・ Kartu Profil Gold Glow & VIP Badges Eksklusif",
     "",
-    "💡 *Bisa dibeli menggunakan Kupon in-game via `/premium buy` atau via QRIS di `/premium info`!*",
+    trialAvailable
+      ? "🎁 *Belum pernah mencoba? Gunakan `/premium trial` untuk klaim gratis **Naura Friends 3 Hari**!*"
+      : "💡 *Bisa dibeli menggunakan Kupon in-game via `/premium buy` atau via QRIS di `/premium info`!*",
   ].join("\n");
 }
 
@@ -81,7 +93,11 @@ async function runCheck(interaction, targetUser, profile) {
   const daysLeft = isPremium ? store.daysLeft(profile) : 0;
   const expiry = store.expiryOf(profile);
 
-  const tierKey = ui.getPremiumTier(daysLeft, isPremium);
+  const resolvedTier = isPremium ? getUserPremiumTier(profile) : "none";
+  const tierKey =
+    resolvedTier !== "none"
+      ? resolvedTier
+      : ui.getPremiumTier(daysLeft, isPremium);
   const tierData = tierByKey(tierKey) || {
     name: "Regular Member",
     tier: "none",
@@ -120,7 +136,7 @@ async function runCheck(interaction, targetUser, profile) {
             daysLeft,
             profile,
           )
-        : regularDescription(targetUser),
+        : regularDescription(targetUser, profile),
     bannerAttachmentName: attachment ? "premium-status.png" : null,
     footerText: ui.getFooter(isPremium ? `premium_${tierKey}` : "premium"),
   });

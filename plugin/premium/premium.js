@@ -17,6 +17,7 @@ const { runRedeem } = require("../../src/premium/premiumRedeem");
 const { runBuy } = require("../../src/premium/premiumBuyView");
 const { runClaim } = require("../../src/premium/premiumClaimView");
 const { checkPremiumStatus } = require("../../src/premium/premiumHelper");
+const { runTrial } = require("../../src/premium/premiumTrialView");
 const admin = require("../../src/premium/premiumAdmin");
 
 const OWNER_ONLY = ["add", "remove", "generate_voucher", "stats"];
@@ -92,6 +93,13 @@ module.exports = {
       sub
         .setName("benefits")
         .setDescription("Bandingkan fitur lengkap semua tier V.I.P."),
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName("trial")
+        .setDescription(
+          "Coba gratis Naura Friends 3 hari setelah mencapai milestone awal.",
+        ),
     )
     .addSubcommand((sub) =>
       sub
@@ -234,6 +242,12 @@ module.exports = {
     switch (subcommand) {
       case "benefits":
         return runBenefits(interaction);
+      case "trial": {
+        const selfProfile = await cacheManager.getUserProfile(
+          interaction.user.id,
+        );
+        return runTrial(interaction, selfProfile);
+      }
       case "check":
         return runCheck(interaction, targetUser, profile);
       case "redeem": {
@@ -395,9 +409,15 @@ module.exports = {
           accentColorHex: ui.getColor("primary"),
           title: "Status V.I.P belum aktif",
           expression: "info",
-          description: `**${targetUser.username}** masih member reguler. Ketik \`/premium info\` kalau mau berlangganan ya.`,
+          description: `**${targetUser.username}** masih member reguler. Ketik \`/premium trial\` untuk coba gratis 3 hari atau \`/premium info\` untuk berlangganan.`,
           footerText: ui.getFooter("premium"),
         }),
+      );
+    }
+
+    if (subcommand === "trial") {
+      return message.reply(
+        "Pakai `/premium trial` untuk mengaktifkan atau melihat status uji coba gratis **Naura Friends (72 Jam)**.",
       );
     }
 

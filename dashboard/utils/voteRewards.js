@@ -55,6 +55,7 @@ async function grantVoteRewards(
   const MAX_STREAK_GAP_MS = 36 * 60 * 60 * 1000;
   let streak = 1;
   let daysStreak = Number(state.vote_days_streak) || 0;
+  let weekStreakRewarded = Boolean(state.vote_streak_7d_rewarded);
 
   if (lastVote && Date.now() - lastVote <= MAX_STREAK_GAP_MS) {
     streak = (Number(state.vote_streak) || 0) + 1;
@@ -67,14 +68,25 @@ async function grantVoteRewards(
   } else {
     streak = 1;
     daysStreak = 1;
+    weekStreakRewarded = false;
   }
 
   // Perpanjang status premium Voter (12 jam per vote)
-  const expiry = await extendPremium(
+  let expiry = await extendPremium(
     userId,
     TRIAL_HOURS * 60 * 60 * 1000,
     "vip_starter",
   );
+
+  // Jembatan 7-Day Vote Streak: beri taste boost 24 jam Naura Friends + 2 Kupon ekstra
+  let unlockedWeekStreak = false;
+  let bonusCoupons = 0;
+  if ((daysStreak >= 7 || streak >= 14) && !weekStreakRewarded) {
+    weekStreakRewarded = true;
+    unlockedWeekStreak = true;
+    bonusCoupons = 2;
+    expiry = await extendPremium(userId, 24 * 60 * 60 * 1000, "friends");
+  }
 
   // Periksa pencapaian 30 hari vote berturut-turut
   let unlockedBiggestFan = false;
@@ -132,6 +144,7 @@ async function grantVoteRewards(
         last_vote_at: votedAt,
         vote_streak: streak,
         vote_days_streak: daysStreak,
+        vote_streak_7d_rewarded: weekStreakRewarded,
         vote_total: (Number(base.vote_total ?? state.vote_total) || 0) + 1,
       };
     },
@@ -141,10 +154,12 @@ async function grantVoteRewards(
     last_vote_at: votedAt,
     vote_streak: streak,
     vote_days_streak: daysStreak,
+    vote_streak_7d_rewarded: weekStreakRewarded,
     vote_total: (Number(state.vote_total) || 0) + 1,
   };
 
-  const coupons = isWeekend ? COUPON_WEEKEND : COUPON_PER_VOTE;
+  const baseCoupons = isWeekend ? COUPON_WEEKEND : COUPON_PER_VOTE;
+  const coupons = baseCoupons + bonusCoupons;
   const totalCoupons = await currency.reward(
     currency.COUPON,
     { survival },
@@ -214,12 +229,14 @@ async function grantVoteRewards(
     ok: true,
     expiry,
     coupons,
+    bonusCoupons,
     totalCoupons,
     coins: 1500,
     streak,
     daysStreak,
     isWeekend,
     trialDropped,
+    unlockedWeekStreak,
     unlockedBiggestFan,
   };
 }
