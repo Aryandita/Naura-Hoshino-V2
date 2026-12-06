@@ -152,8 +152,9 @@ function main() {
 
   for (const relPath of files) {
     const norm = relPath.replace(/\\/g, "/");
-    if (IGNORED_FILES.has(path.basename(norm))) continue;
-    if (norm.startsWith(".env") && norm !== ".env.example") {
+    const base = path.basename(norm);
+    if (IGNORED_FILES.has(base)) continue;
+    if (base.startsWith(".env") && base !== ".env.example") {
       violations.push({
         file: norm,
         line: 1,

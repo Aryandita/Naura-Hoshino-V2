@@ -193,7 +193,10 @@ class PredictionEngine {
       market.options = options;
       market.totalPool = newTotalPool;
       market.changed("options", true);
-      await market.save({ transaction: t });
+      await market.save({
+        transaction: t,
+        fields: ["options", "totalPool"],
+      });
 
       // Catat tiket taruhan
       const betId = `bet_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;

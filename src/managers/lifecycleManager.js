@@ -520,7 +520,9 @@ function gracefulTeardown(
 
     // 5. Tutup server Web Dashboard dan WebSocket jika aktif
     try {
-      const dashboard = container.resolve("dashboardServer", true);
+      const dashboard = container.has("dashboardServer")
+        ? container.resolve("dashboardServer")
+        : null;
       if (dashboard) {
         logger.info("[5/7] Menutup listener Web Dashboard dan WebSocket...");
         if (typeof dashboard.close === "function") {

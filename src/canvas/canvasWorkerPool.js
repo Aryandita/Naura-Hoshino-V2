@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const { Worker } = require("node:worker_threads");
 const path = require("path");
@@ -21,6 +21,9 @@ class CanvasWorkerPool {
     this.maxWorkerTasks = 500;
     this.isShuttingDown = false;
     this._workerMeta = new Map(); // worker -> { scriptPath, index }
+    this._consecutiveCrashes = 0;
+    this._lastCrashAt = 0;
+    this._respawnTimers = new Set();
   }
 
   init() {
@@ -76,7 +79,7 @@ class CanvasWorkerPool {
           worker,
           `[CanvasWorkerPool] Worker #${index} error: ${err?.message || err}`,
         );
-        this._replaceWorker(worker, scriptPath, index);
+        this._replaceWorker(worker, scriptPath, index, true);
       });
 
       worker.on("exit", (code) => {
@@ -92,12 +95,14 @@ class CanvasWorkerPool {
           logger.warn(
             `[CanvasWorkerPool] Worker #${index} exited with code ${code}`,
           );
+          this._replaceWorker(worker, scriptPath, index, true);
+        } else {
+          this._replaceWorker(worker, scriptPath, index, false);
         }
-        this._replaceWorker(worker, scriptPath, index);
       });
 
       this.workers.push(worker);
-      this.freeWorkers.push(worker);
+      this._returnWorker(worker);
     } catch (e) {
       logger.error(
         `[CanvasWorkerPool] Gagal menginisialisasi Worker #${index}:`,
@@ -122,7 +127,7 @@ class CanvasWorkerPool {
     }
   }
 
-  _replaceWorker(oldWorker, scriptPath, index) {
+  _replaceWorker(oldWorker, scriptPath, index, isCrash = false) {
     if (this.isShuttingDown) return;
     const idx = this.workers.indexOf(oldWorker);
     const freeIdx = this.freeWorkers.indexOf(oldWorker);
@@ -141,7 +146,30 @@ class CanvasWorkerPool {
       );
     }
 
-    this._createWorker(scriptPath, index);
+    if (!isCrash) {
+      this._consecutiveCrashes = 0;
+      this._createWorker(scriptPath, index);
+      return;
+    }
+
+    const now = Date.now();
+    if (now - this._lastCrashAt > 15_000) {
+      this._consecutiveCrashes = 0;
+    }
+    this._lastCrashAt = now;
+    this._consecutiveCrashes += 1;
+    const delayMs = Math.min(
+      5000,
+      100 * Math.pow(2, Math.max(0, this._consecutiveCrashes - 1)),
+    );
+    const timer = setTimeout(() => {
+      this._respawnTimers.delete(timer);
+      if (!this.isShuttingDown) {
+        this._createWorker(scriptPath, index);
+      }
+    }, delayMs);
+    timer.unref?.();
+    this._respawnTimers.add(timer);
   }
 
   _returnWorker(worker) {
@@ -299,6 +327,10 @@ class CanvasWorkerPool {
         ),
       );
     }
+    for (const timer of this._respawnTimers) {
+      clearTimeout(timer);
+    }
+    this._respawnTimers.clear();
     this.pendingTasks.clear();
     this.taskQueue = [];
     this.userTaskCounts.clear();

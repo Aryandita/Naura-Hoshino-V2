@@ -305,3 +305,61 @@ Sebelum commit dokumentasi ini, branch `main` dan branch
 hash HEAD akan maju satu commit docs dari `6c3b9396`. Karena itu hash
 `6c3b9396` pada dokumen ini merujuk pada posisi HEAD sebelum commit dokumentasi
 ditambahkan, bukan hash final setelah commit dokumentasi.
+
+## 13. Verifikasi & Remediasi Lanjutan
+
+Review ulang atas commit `d6f0f7a2..193cfbbc` menemukan beberapa regresi P0
+dan celah P1/Wave 1-5 serta dua kegagalan CI (`Lint & Format Check` dan
+`Playwright Smoke`). Seluruh temuan diperbaiki tanpa melemahkan guard keamanan:
+
+- **P0 (Core & Interaksi)**:
+  - `componentRouter.js` & `interactionGuards.js`: memulihkan penolakan
+    komponen yang sudah dibalas/di-defer secara nyata sambil tetap
+    mengizinkan auto-defer guard (`_autoDeferredByGuard`), serta memberi
+    `.unref()` pada stale timer.
+  - `errorHandler.js`: mengenali `err.cause.code`, `EHOSTUNREACH`,
+    `ECONNABORTED`, `UND_ERR_*`, dan `TypeError: fetch failed` sebagai galat
+    jaringan yang dapat dipulihkan sebelum fallback ke fatal exit.
+  - `dailyButtons.js` & `dailyClaim.js`: menyelaraskan kunci terdistribusi ke
+    `daily:<userId>`, memverifikasi ulang `cooldowns.daily` di dalam mutator
+    atomik, dan menghentikan pengembalian shield setelah klaim tercatat.
+  - `cacheManager.js`: membaca `row.getDataValue(field)` sebelum `cloneJson`
+    agar JSON korup di `UserProfile.inventory` tidak tertutupi getter model.
+- **Wave 1 (Ekonomi, Vital, Migrasi & Cache)**:
+  - `economy.js` & `activity.js`: membatasi rollback status lelang hanya untuk
+    penolakan pra-debit dan menghindari auto-refund saat hasil transaksi belum
+    pasti; menegakkan batas `maxControlPoints` di SQL serta rollback aman saat
+    teritori tidak ditemukan (`404`).
+  - `survivalVitals.js` & `gacha.js`: fail-closed saat total debit vital nol,
+    parsing `rpg_state` string secara aman saat rollback gacha, dan melacak
+    status `refundDebit`.
+  - `cacheManager.js`, `premiumStore.js`, `transactionHelper.js`,
+    `idempotentBusinessTransaction.js`, & `dbMigrator.js`: memisahkan kegagalan
+    pra-transaksi vs pasca-commit via `enteredCallback`, melakukan `flushUser`
+    setelah `grantPremium`, menambahkan `medaliPermainan` ke
+    `PROFILE_CURRENCIES`, indeks `payment_idempotency_pending`, pembatasan
+    `current_schema()` + `has_table_privilege(..., 'UPDATE')`, serta guard
+    kolom hilang yang spesifik untuk migrasi `v56`.
+- **Wave 2 (Keamanan Dashboard, CSP, CSRF, Socket & E2E)**:
+  - `server.js`: menambahkan `style-src-attr` dan `style-src-elem` agar
+    komponen UI & Shadow DOM tetap tampil sesuai CSP, menata ulang mapping
+    aset `/src/{js,css,components,lib}`, dan merutekan `/index.html` melalui
+    `view("index.html")` beserta pengecualian `.html` pada `serveDist`.
+  - `csrf.js`: memperbaiki `hasSessionCookie` untuk request tanpa cookie sesi,
+    memvalidasi kecocokan skema origin bila HTTPS/forwarded-proto tersedia,
+    dan menempatkan pemeriksaan `Sec-Fetch-Site` sebelum `isSameHostOrigin`.
+  - `companionWidget.js`, `chatPage.js`, & `automod.html`: memperbarui tautan
+    `/chat`, menambahkan pesan 401 ramah login Discord, serta mengganti
+    interpolasi `innerHTML` di halaman automod dengan node DOM `textContent`.
+  - `routes/api/activity.js`, `routes/api.js`, `minecraftBridge.js`, &
+    `sockets/index.js`: mewajibkan `requireApiLogin` pada `/api/chat`, menutup
+    endpoint Minecraft verify non-owner bila secret kosong, mengecek
+    `expectedUserId` sebelum mutasi, memuat ulang sesi socket di
+    `chat_message`, dan memperbaiki properti `socket.townUser.userId`.
+  - `command.spec.js`: mengganti `page.request.get("/api/me")` ke `fetch` di
+    konteks halaman agar melewati `page.route` mock Playwright secara konsisten.
+- **Wave 3-5 & CI Hygiene**:
+  - `warmup-cache.js`, `redisManager.js`, `logWriter.js`,
+    `canvasWorkerPool.js`, `autocomplete.js`, `aiEnsembleRouter.js`,
+    `pomodoro.js`, `owner.js` (`eco_reset`), `predictionEngine.js`,
+    `lifecycleManager.js`, `check-secrets.js`, & `.github/workflows/strix.yml`.

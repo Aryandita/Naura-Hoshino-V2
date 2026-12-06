@@ -636,7 +636,9 @@ class AiEnsembleRouter {
             return null;
           },
           providerTimeoutMs,
-          deadlineSignal || signal || null,
+          deadlineSignal && signal
+            ? AbortSignal.any([deadlineSignal, signal])
+            : deadlineSignal || signal || null,
           provider,
         );
 
@@ -855,9 +857,15 @@ class AiEnsembleRouter {
       let res;
       try {
         res = await executeRequest(targetModel, modelTimeout.signal);
+        if (res.ok) {
+          rawJson = await res.json();
+          successfulModel = targetModel;
+          break;
+        }
+        lastGroqStatus = res.status;
+        lastGroqErr = await res.text().catch(() => "");
       } catch (err) {
         const timedOut = modelTimeout.timedOut || isTimeoutError(err, null);
-        modelTimeout.cleanup();
         if (timedOut) {
           throw new ExternalAPIError(
             `Groq timeout untuk model ${targetModel}.`,
@@ -866,15 +874,9 @@ class AiEnsembleRouter {
           );
         }
         throw err;
+      } finally {
+        modelTimeout.cleanup();
       }
-      modelTimeout.cleanup();
-      if (res.ok) {
-        rawJson = await res.json();
-        successfulModel = targetModel;
-        break;
-      }
-      lastGroqStatus = res.status;
-      lastGroqErr = await res.text().catch(() => "");
       const isDecommissioned =
         lastGroqErr.includes("decommissioned") ||
         lastGroqErr.includes("no longer supported");
@@ -986,8 +988,6 @@ class AiEnsembleRouter {
           }),
         });
 
-        timeout.cleanup();
-
         if (!res.ok) {
           lastStatus = res.status;
           const errText = await res.text().catch(() => "");
@@ -1024,11 +1024,12 @@ class AiEnsembleRouter {
           reasoning: normalized.reasoning,
         };
       } catch (err) {
-        timeout.cleanup();
         lastErr = err;
         logger.warn(
           `[AiEnsembleRouter] Error jaringan model OpenRouter ${targetModel}: ${err.message}. Mencoba model berikutnya...`,
         );
+      } finally {
+        timeout.cleanup();
       }
     }
 
@@ -1091,8 +1092,6 @@ class AiEnsembleRouter {
         }),
       });
 
-      timeout.cleanup();
-
       if (!res.ok) {
         throw new ExternalAPIError(`Ollama HTTP ${res.status}`);
       }
@@ -1107,13 +1106,14 @@ class AiEnsembleRouter {
         usage: normalized.tokenUsage,
       };
     } catch (err) {
-      timeout.cleanup();
       if (err instanceof DomainError) throw err;
       throw new ExternalAPIError(
         `Gagal menghubungi Ollama: ${err.message}`,
         { provider: "ollama", model },
         err,
       );
+    } finally {
+      timeout.cleanup();
     }
   }
 

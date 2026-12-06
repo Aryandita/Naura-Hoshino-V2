@@ -404,32 +404,49 @@ module.exports = (client) => {
 
   // --- Hapus seluruh data pengguna ---
   router.post("/api/owner/eco_reset", async (req, res) => {
-    const { targetId } = req.body || {};
-    if (!targetId)
-      return res.status(400).json({ error: "Target User ID wajib diisi." });
+    const cleanId = String(req.body?.targetId || "").trim();
+    if (!/^\d{17,20}$/.test(cleanId)) {
+      return res
+        .status(400)
+        .json({ error: "Target User ID Discord wajib 17-20 digit." });
+    }
 
     try {
       const cacheManager = require("../../src/managers/cacheManager");
       const redisManager = require("../../src/managers/redisManager");
-      cacheManager.writeQueue.delete(targetId);
-      cacheManager.survivalQueue.delete(targetId);
-      const deletedProfile = await UserProfile.destroy({
-        where: { userId: targetId },
-        force: true,
-      });
-      const deletedSurvival = await UserSurvival.destroy({
-        where: { userId: targetId },
-        force: true,
-      });
+      await cacheManager.flushUser(cleanId).catch(() => {});
+      cacheManager.writeQueue.delete(cleanId);
+      cacheManager.survivalQueue.delete(cleanId);
+      for (const uncertainMap of cacheManager._uncertainWrites?.values?.() ||
+        []) {
+        uncertainMap.delete(cleanId);
+      }
+
+      const { deletedProfile, deletedSurvival } =
+        await UserProfile.sequelize.transaction(async (transaction) => {
+          const profileCount = await UserProfile.destroy({
+            where: { userId: cleanId },
+            force: true,
+            transaction,
+          });
+          const survivalCount = await UserSurvival.destroy({
+            where: { userId: cleanId },
+            force: true,
+            transaction,
+          });
+          return {
+            deletedProfile: profileCount,
+            deletedSurvival: survivalCount,
+          };
+        });
+
+      await redisManager.deleteCache("user:profile:" + cleanId).catch(() => {});
       await redisManager
-        .deleteCache("user:profile:" + targetId)
-        .catch(() => {});
-      await redisManager
-        .deleteCache("user:survival:" + targetId)
+        .deleteCache("user:survival:" + cleanId)
         .catch(() => {});
       res.json({
         success: true,
-        message: `Data finansial, XP, survival, dan inventory ${targetId} sudah dihapus (profil: ${deletedProfile}, survival: ${deletedSurvival}).`,
+        message: `Data finansial, XP, survival, dan inventory ${cleanId} sudah dihapus (profil: ${deletedProfile}, survival: ${deletedSurvival}).`,
         deleted: { profile: deletedProfile, survival: deletedSurvival },
       });
     } catch (error) {

@@ -563,6 +563,19 @@ class RedisManager {
   async increment(key, expirationInSeconds) {
     if (this.isReady) {
       try {
+        if (expirationInSeconds && typeof this.client?.eval === "function") {
+          const ttl = Math.max(1, Math.floor(Number(expirationInSeconds)));
+          const lua =
+            "local v = redis.call('INCR', KEYS[1]); if v == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; return v";
+          return await retryWithBackoff(
+            () =>
+              this.client.eval(lua, {
+                keys: [key],
+                arguments: [String(ttl)],
+              }),
+            { label: `increment ${key}` },
+          );
+        }
         const value = await retryWithBackoff(() => this.client.incr(key), {
           label: `increment ${key}`,
         });

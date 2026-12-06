@@ -411,10 +411,14 @@ module.exports = {
 
       collector.on("end", async (_collected, reason) => {
         try {
+          if (session.interval) {
+            clearInterval(session.interval);
+            session.interval = null;
+          }
+          if (activePomodoros.get(userId) === session) {
+            activePomodoros.delete(userId);
+          }
           if (reason === "time") {
-            if (session.interval) clearInterval(session.interval);
-            if (activePomodoros.get(userId) === session)
-              activePomodoros.delete(userId);
             const disabledPayload = disableContainerV2(
               buildPomodoroContainer(session),
             );

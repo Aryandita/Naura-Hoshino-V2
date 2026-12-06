@@ -42,11 +42,13 @@ async function handleAutocomplete(interaction, client) {
       timeoutId.unref?.();
     });
     let result;
+    const handlerPromise = Promise.resolve().then(() =>
+      command.autocomplete(interaction, client),
+    );
+    // Cegah unhandledRejection bila handler terlambat gagal setelah timeout menang race.
+    handlerPromise.catch(() => {});
     try {
-      result = await Promise.race([
-        Promise.resolve().then(() => command.autocomplete(interaction, client)),
-        timeoutPromise,
-      ]);
+      result = await Promise.race([handlerPromise, timeoutPromise]);
     } finally {
       clearTimeout(timeoutId);
     }

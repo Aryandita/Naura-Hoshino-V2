@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const fs = require("node:fs");
 const os = require("node:os");
@@ -312,5 +312,26 @@ describe("Grup D canvasWorkerPool E1-E5", () => {
       "timeoutMs 0 must not fall back to 30000",
     );
     await pool.shutdown();
+  });
+
+  it("E6 initial/respawn worker dispatches queued tasks via _returnWorker and clears crash timers on shutdown", async () => {
+    globalThis.__GRPD_STUBS__["canvasWorker.js"] = exitWorkerPath;
+    const pool = makePool(1);
+    pool._replaceWorker({ terminate: async () => {} }, echoWorkerPath, 0, true);
+    assert.equal(
+      pool._respawnTimers.size,
+      0,
+      "untracked worker should not schedule respawn",
+    );
+
+    pool.init();
+    await waitFor(() => pool.freeWorkers.length === 1);
+    await assert.rejects(
+      pool.runTask("exitTask", { mode: "code3" }, 60000),
+      /exited with code 3/,
+    );
+    // Segera shutdown saat crash timer/respawn berjalan tidak boleh meninggalkan timer gantung
+    await pool.shutdown();
+    assert.equal(pool._respawnTimers.size, 0);
   });
 });

@@ -22,18 +22,23 @@ function stripAnsi(str) {
 }
 
 const SECRET_ASSIGNMENT_PATTERN =
-  /(["']?)\b(api[_-]?key|apikey|access[_-]?key|secret|token|password|passwd|pwd|authorization|cookie|private[_-]?key)\b(["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;}\]]+)/gi;
+  /(["']?)([a-z0-9_.-]*?(?:api[_-]?key|apikey|access[_-]?key|access[_-]?token|refresh[_-]?token|secret|token|password|passwd|pwd|authorization|cookie|private[_-]?key|client[_-]?secret))\b(["']?\s*[:=]\s*)((?:Bearer|Basic)\s+)?("[^"]*"|'[^']*'|[^\s,;}\]]+)/gi;
+const AUTH_SCHEME_PATTERN = /\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi;
 
 function redactSecrets(value) {
   const text = typeof value === "string" ? value : String(value ?? "");
-  return text.replace(
-    SECRET_ASSIGNMENT_PATTERN,
-    (match, keyQuote, key, separator, rawValue) => {
-      const quote =
-        rawValue.startsWith('"') || rawValue.startsWith("'") ? rawValue[0] : "";
-      return `${keyQuote}${key}${separator}${quote}[REDACTED]${quote}`;
-    },
-  );
+  return text
+    .replace(AUTH_SCHEME_PATTERN, "$1 [REDACTED]")
+    .replace(
+      SECRET_ASSIGNMENT_PATTERN,
+      (match, keyQuote, key, separator, authScheme, rawValue) => {
+        const quote =
+          rawValue.startsWith('"') || rawValue.startsWith("'")
+            ? rawValue[0]
+            : "";
+        return `${keyQuote}${key}${separator}${authScheme || ""}${quote}[REDACTED]${quote}`;
+      },
+    );
 }
 
 /**

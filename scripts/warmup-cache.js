@@ -28,6 +28,9 @@ async function warmup() {
   logger.info("[WARMUP] Memulai pemanasan Redis cache...");
 
   try {
+    if (typeof redisManager.connect === "function" && !redisManager.isReady) {
+      await redisManager.connect();
+    }
     if (!redisManager.isReady) {
       logger.info(
         "[WARMUP] Redis tidak aktif atau belum siap. Pemanasan dilewati secara aman.",
