@@ -33,6 +33,11 @@ module.exports = {
         clearTimeout(player.standbyTimeout);
         player.standbyTimeout = null;
       }
+      player.isIdle247 = false;
+      if (!activeTrack.isStandbyTTS) {
+        player.aloneParked247 = false;
+      }
+      player.socketRetryCount = 0;
 
       // Simpan volume "target" normal sekali saja, dipakai sebagai acuan fade-in/fade-out
       if (typeof player.baseVolume !== "number") {

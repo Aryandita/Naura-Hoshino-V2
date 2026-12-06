@@ -10,6 +10,11 @@ const {
   buildErrorContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
 const { resolveSpotifyQuery } = require("../../../src/music/spotifyResolver");
+const {
+  is247Active,
+  isGuild247Enabled,
+  syncPlayer247Flags,
+} = require("../../../src/music/standby247");
 const { formatDuration } = require("../helpers/musicShared");
 
 const playlistEngine = {
@@ -474,6 +479,11 @@ const playlistEngine = {
       return sendReply(errPayload, true);
     }
 
+    const musicManager = ctx.musicManager || ctx.client?.musicManager;
+    const isServer247 = player
+      ? is247Active(musicManager, player)
+      : await isGuild247Enabled(musicManager, null, guild.id);
+
     if (!player) {
       player = poru.createConnection({
         guildId: guild.id,
@@ -481,8 +491,17 @@ const playlistEngine = {
         textChannel: channel.id,
         deaf: true,
       });
-      player.is247 = false;
+      syncPlayer247Flags(musicManager, player, isServer247);
       ctx.player = player;
+    } else if (isServer247) {
+      syncPlayer247Flags(musicManager, player, true);
+    }
+
+    player.isIdle247 = false;
+    player.aloneParked247 = false;
+    if (player.standbyTimeout) {
+      clearTimeout(player.standbyTimeout);
+      player.standbyTimeout = null;
     }
 
     const trackList = Array.isArray(playlist.tracks) ? playlist.tracks : [];

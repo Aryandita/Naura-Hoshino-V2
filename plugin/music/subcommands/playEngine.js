@@ -2,7 +2,12 @@
 
 const ui = require("../../../src/config/ui");
 const env = require("../../../src/config/env");
-const GuildSettings = require("../../../src/models/GuildSettings");
+const {
+  is247Active,
+  isGuild247Enabled,
+  syncPlayer247Flags,
+  persist247Config,
+} = require("../../../src/music/standby247");
 const {
   buildContainerV2,
   buildErrorContainerV2,
@@ -60,18 +65,17 @@ module.exports = {
       player.queue.clear();
       res.tracks[0].info.originalSource = "youtube";
       player.queue.add(res.tracks[0]);
-      player.is247 = true;
+      syncPlayer247Flags(
+        ctx.musicManager || ctx.client?.musicManager,
+        player,
+        true,
+      );
 
-      const [guildData] = await GuildSettings.findOrCreate({
-        where: { guildId: guild.id },
-      });
-      guildData.music = {
-        twentyFourSeven: true,
+      await persist247Config(guild.id, {
+        enabled: true,
         voiceChannel: player.voiceChannel,
         textChannel: player.textChannel,
-      };
-      guildData.changed("music", true);
-      await guildData.save({ fields: ["music"] });
+      });
 
       if (!player.isPlaying && !player.isPaused) player.play();
       const connPayload = buildContainerV2({
@@ -122,6 +126,10 @@ module.exports = {
       await VoiceManager.yieldToMusic(guild.id);
     }
 
+    const isServer247 = player
+      ? is247Active(musicManager, player)
+      : await isGuild247Enabled(musicManager, null, guild.id);
+
     // Catatan: koneksi Poru sengaja DITUNDA sampai intro native selesai.
     // Satu bot hanya boleh punya satu koneksi voice per guild; kalau Poru
     // sudah join lebih dulu, voice native tidak bisa memutar intro.
@@ -133,8 +141,17 @@ module.exports = {
           textChannel: channel.id,
           deaf: true,
         });
-        player.is247 = false;
+        syncPlayer247Flags(musicManager, player, isServer247);
+        if (isServer247) {
+          persist247Config(guild.id, {
+            enabled: true,
+            voiceChannel: player.voiceChannel || memberVoice.id,
+            textChannel: player.textChannel || channel.id,
+          }).catch(() => {});
+        }
         ctx.player = player;
+      } else if (isServer247) {
+        syncPlayer247Flags(musicManager, player, true);
       }
       return player;
     };
@@ -332,6 +349,12 @@ module.exports = {
     ) {
       const trackToPlay = finalRes.tracks[0];
       ensurePlayer();
+      player.isIdle247 = false;
+      player.aloneParked247 = false;
+      if (player.standbyTimeout) {
+        clearTimeout(player.standbyTimeout);
+        player.standbyTimeout = null;
+      }
       for (const track of finalRes.tracks) {
         track.info.requester = user;
         player.queue.add(track);
@@ -503,6 +526,12 @@ module.exports = {
           await new Promise((r) => setTimeout(r, Math.min(500, prebufferMs)));
         }
       }
+    }
+    player.isIdle247 = false;
+    player.aloneParked247 = false;
+    if (player.standbyTimeout) {
+      clearTimeout(player.standbyTimeout);
+      player.standbyTimeout = null;
     }
     player.queue.add(track);
     if (!player.isPlaying && !player.isPaused) player.play();

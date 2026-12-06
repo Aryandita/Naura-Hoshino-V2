@@ -2,7 +2,11 @@ const { logger } = require("../../managers/logger");
 const ui = require("../../config/ui");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const LyricsManager = require("../LyricsManager");
-const { is247Active } = require("../standby247");
+const {
+  is247Active,
+  isGuild247Enabled,
+  syncPlayer247Flags,
+} = require("../standby247");
 const geminiClient = require("../../ai/geminiClient");
 const {
   rankAutoplayCandidates,
@@ -17,12 +21,19 @@ module.exports = {
     }
 
     if (player.previousTrack?.isGoodbyeTTS) {
-      player.destroy();
+      if (!is247Active(manager, player)) {
+        player.destroy();
+      }
       return;
     }
 
     if (player.previousTrack?.isStandbyTTS) {
       // Standby TTS baru saja selesai. Kita diam saja dan tunggu timer standby habis.
+      return;
+    }
+
+    if (player.aloneParked247 && is247Active(manager, player)) {
+      player.isIdle247 = true;
       return;
     }
 
@@ -296,7 +307,8 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
       }
     }
 
-    if (is247Active(manager, player)) {
+    if (await isGuild247Enabled(manager, player, player.guildId)) {
+      syncPlayer247Flags(manager, player, true);
       player.isIdle247 = true;
       const MusicUIManager = require("../MusicUIManager");
       await MusicUIManager.renderIdle247Panel(manager, player);
@@ -382,27 +394,34 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
       }
 
       // Cek apakah server mengaktifkan mode standby 24/7 (Guild Patron Tier 3)
-      const isStay24_7 = Boolean(
-        player.is24_7 ||
-        (typeof manager.isStay24_7 === "function" &&
-          manager.isStay24_7(player.guildId)),
+      const isStay24_7 = await isGuild247Enabled(
+        manager,
+        player,
+        player.guildId,
       );
 
       if (isStay24_7) {
+        syncPlayer247Flags(manager, player, true);
+        player.isIdle247 = true;
         logger.info(
           `[Music] Guild ${player.guildId} berada dalam mode standby 24/7 (Guild Patron). Bot tetap standby di Voice Channel.`,
         );
         return;
       }
 
+      if (player.standbyTimeout) {
+        clearTimeout(player.standbyTimeout);
+        player.standbyTimeout = null;
+      }
+
       player.standbyTimeout = setTimeout(async () => {
+        player.standbyTimeout = null;
         // Cek jika player masih aktif atau sedang memutar lagu (selain TTS)
         if (
           !player ||
           player.destroyed ||
           (player.isPlaying && !player.currentTrack?.isTTS) ||
-          player.is24_7 ||
-          manager.isStay24_7?.(player.guildId)
+          is247Active(manager, player)
         ) {
           return;
         }
@@ -469,7 +488,11 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
           }
         }
 
-        if (!playedGoodbye) {
+        if (
+          !playedGoodbye &&
+          !player.destroyed &&
+          !is247Active(manager, player)
+        ) {
           player.destroy();
         }
       }, 120000); // 2 menit timeout

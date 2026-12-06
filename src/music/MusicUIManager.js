@@ -14,6 +14,7 @@ const {
   textDisplay,
   separatorComp,
 } = require("../utils/NauraContainerBuilder");
+const { is247Active } = require("./standby247");
 
 class MusicUIManager {
   static formatDur(ms) {
@@ -154,7 +155,7 @@ class MusicUIManager {
               `> ${ui.getEmoji("filter") || "🎛️"} **Filter DSP:** \`${player.currentFilterName}\`\n` +
               `> ${ui.getEmoji("musicLoop") || "🔁"} **Looping:** \`${player.loop}\`\n` +
               `> ${ui.getEmoji("musicAutoplay") || "🤖"} **Autoplay:** \`${player.isAutoplayMode ? "Aktif" : "Nonaktif"}\`\n` +
-              `> ${ui.getEmoji("music247") || "🌙"} **Mode 24/7:** \`${player.is247 ? "Aktif" : "Nonaktif"}\``,
+              `> ${ui.getEmoji("music247") || "🌙"} **Mode 24/7:** \`${is247Active(manager, player) ? "Aktif" : "Nonaktif"}\``,
           ),
         );
 
@@ -301,7 +302,9 @@ class MusicUIManager {
             .setCustomId("music_247")
             .setEmoji(ui.parseEmoji(ui.getEmoji("music247")) || { name: "🌙" })
             .setStyle(
-              player.is247 ? ButtonStyle.Primary : ButtonStyle.Secondary,
+              is247Active(manager, player)
+                ? ButtonStyle.Primary
+                : ButtonStyle.Secondary,
             ),
           new ButtonBuilder()
             .setCustomId("music_save")

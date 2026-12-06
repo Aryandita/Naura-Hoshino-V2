@@ -456,6 +456,11 @@ class MusicManager {
       if (!player || player._nauraPatched) return;
       player._nauraPatched = true;
 
+      if (player.guildId && self.isStay24_7(player.guildId)) {
+        player.is247 = true;
+        player.is24_7 = true;
+      }
+
       // Perbaiki bug Poru: saat TrackEndEvent dengan reason "loadFailed" atau "replaced",
       // Poru lupa me-reset isPlaying = false dan mengaktifkan cooldown 10 detik palsu.
       const origEventHandler = player.eventHandler.bind(player);
@@ -636,9 +641,14 @@ class MusicManager {
     for (const file of eventFiles) {
       try {
         const event = require(`../music/poru_events/${file}`);
-        const eventName = file.split(".")[0];
+        const fallbackName = file.split(".")[0];
+        const eventNames = Array.isArray(event.events)
+          ? event.events
+          : [fallbackName];
         if (typeof event.execute === "function") {
-          poru.on(eventName, (...args) => event.execute(this, ...args));
+          for (const eventName of eventNames) {
+            poru.on(eventName, (...args) => event.execute(this, ...args));
+          }
         }
       } catch (err) {
         logger.error(`[Poru Event Error] Gagal memuat ${file}:`, err);
@@ -985,26 +995,32 @@ class MusicManager {
 
           const finalPlayer = this._poru?.players?.get(gid);
           if (finalPlayer) {
-            const textChannelId = finalPlayer.textChannel;
-            if (typeof finalPlayer.destroy === "function") {
-              finalPlayer.destroy();
-            }
+            const { is247Active, parkPlayer } = require("../music/standby247");
+            if (is247Active(this, finalPlayer)) {
+              parkPlayer(this, finalPlayer).catch(() => {});
+            } else {
+              const textChannelId = finalPlayer.textChannel;
+              if (typeof finalPlayer.destroy === "function") {
+                finalPlayer.destroy();
+              }
 
-            if (textChannelId && this.client) {
-              const textChan = this.client.channels?.cache?.get(textChannelId);
-              if (textChan && typeof textChan.send === "function") {
-                const {
-                  buildContainerV2,
-                } = require("../utils/NauraContainerBuilder");
-                const sleepEndPayload = buildContainerV2({
-                  accentColorHex: ui.getColor("primary") || "#FFB6C1",
-                  title: "😴 Sleep Timer Selesai",
-                  description:
-                    "Waktu sleep timer telah habis. Pemutaran musik dihentikan dan Naura pamit dari Voice Channel. Selamat beristirahat! 💤\n-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-                  expression: "sleepy",
-                  footerText: ui.getFooter("music"),
-                });
-                textChan.send(sleepEndPayload).catch(() => {});
+              if (textChannelId && this.client) {
+                const textChan =
+                  this.client.channels?.cache?.get(textChannelId);
+                if (textChan && typeof textChan.send === "function") {
+                  const {
+                    buildContainerV2,
+                  } = require("../utils/NauraContainerBuilder");
+                  const sleepEndPayload = buildContainerV2({
+                    accentColorHex: ui.getColor("primary") || "#FFB6C1",
+                    title: "😴 Sleep Timer Selesai",
+                    description:
+                      "Waktu sleep timer telah habis. Pemutaran musik dihentikan dan Naura pamit dari Voice Channel. Selamat beristirahat! 💤\n-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+                    expression: "sleepy",
+                    footerText: ui.getFooter("music"),
+                  });
+                  textChan.send(sleepEndPayload).catch(() => {});
+                }
               }
             }
           }
@@ -1143,7 +1159,15 @@ class MusicManager {
     this.stay24_7States.set(gid, val);
     const activePlayer = this._poru?.players?.get(gid);
     if (activePlayer) {
+      activePlayer.is247 = val;
       activePlayer.is24_7 = val;
+      if (val && activePlayer.standbyTimeout) {
+        clearTimeout(activePlayer.standbyTimeout);
+        activePlayer.standbyTimeout = null;
+      } else if (!val) {
+        activePlayer.isIdle247 = false;
+        activePlayer.aloneParked247 = false;
+      }
     }
     return val;
   }

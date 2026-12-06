@@ -7,7 +7,11 @@ const {
   buildErrorContainerV2,
 } = require("../utils/NauraContainerBuilder");
 const ui = require("../config/ui");
-const { updateGuildSetting } = require("../managers/guildSettingsService");
+const {
+  is247Active,
+  syncPlayer247Flags,
+  persist247Config,
+} = require("./standby247");
 const LyricsManager = require("../music/LyricsManager"); // 👈 Memanggil mesin lirik baru
 const { resolveSpotifyQuery } = require("./spotifyResolver");
 const { clearTransitionTimers } = require("./poru_events/autoplayUtils");
@@ -403,15 +407,20 @@ module.exports = async (interaction, client) => {
         return ui.sendError(interaction, "err_sys_21", true);
       }
 
-      player.is247 = !player.is247;
+      const next247State = !is247Active(client.musicManager, player);
+      if (!player.voiceChannel && memberVoice?.id) {
+        player.voiceChannel = memberVoice.id;
+      }
+      if (!player.textChannel && interaction.channelId) {
+        player.textChannel = interaction.channelId;
+      }
+      syncPlayer247Flags(client.musicManager, player, next247State);
 
       try {
-        await updateGuildSetting(interaction.guildId, (s) => {
-          const musicData = s.music || {};
-          musicData.twentyFourSeven = player.is247;
-          musicData.voiceChannel = player.is247 ? player.voiceChannel : null;
-          musicData.textChannel = player.is247 ? player.textChannel : null;
-          s.music = musicData;
+        await persist247Config(interaction.guildId, {
+          enabled: next247State,
+          voiceChannel: player.voiceChannel || memberVoice?.id || null,
+          textChannel: player.textChannel || interaction.channelId || null,
         });
       } catch (e) {
         logger.error(
@@ -420,7 +429,7 @@ module.exports = async (interaction, client) => {
         );
       }
 
-      if (player.is247) {
+      if (next247State) {
         if (!player.currentTrack && !player.isPlaying) {
           player.isIdle247 = true;
           const MusicUIManager = require("../music/MusicUIManager");
@@ -435,7 +444,7 @@ module.exports = async (interaction, client) => {
 
       return interaction.editReply(
         buildContainerV2({
-          description: `${getEmoji("music247")} | Mode Siaga 24/7 **${player.is247 ? "DIAKTIFKAN" : "DIMATIKAN"}**.`,
+          description: `${getEmoji("music247")} | Mode Siaga 24/7 **${next247State ? "DIAKTIFKAN" : "DIMATIKAN"}**.`,
           footerText: ui.getFooter("music"),
         }),
       );
@@ -543,7 +552,7 @@ module.exports = async (interaction, client) => {
 
     case "music_stop": {
       player.queue.clear();
-      if (player.is247) {
+      if (is247Active(client.musicManager, player)) {
         player.isIdle247 = true;
         safeStopTrack(player);
         const MusicUIManager = require("../music/MusicUIManager");
@@ -555,7 +564,7 @@ module.exports = async (interaction, client) => {
           }),
         );
       } else {
-        player.is247 = false;
+        syncPlayer247Flags(client.musicManager, player, false);
         player.destroy();
         return interaction.editReply(
           buildErrorContainerV2({

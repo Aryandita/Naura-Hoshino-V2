@@ -281,4 +281,78 @@ describe("musicAutoDisconnect dengan mode 24/7", () => {
     assert.ok(player.lastGreet247At > 0);
     assert.equal(calls.destroy, 0);
   });
+
+  test("bot dipindahkan ke voice channel lain saat 24/7 aktif: timer lama dibersihkan dan player.voiceChannel diperbarui", async () => {
+    mock.timers.enable({ apis: ["setTimeout"] });
+
+    const oldChannel = makeVoiceChannel([]);
+    oldChannel.id = "vc-1";
+    oldChannel.members.delete(BOT_ID);
+
+    const newChannel = makeVoiceChannel(["user-1"]);
+    newChannel.id = "vc-2";
+
+    const { player, calls } = makePlayer({
+      is247: true,
+      voiceChannel: "vc-1",
+    });
+    const client = makeClient(player, oldChannel);
+    client.aloneDisconnectTimers = new Map([
+      [`${GUILD_ID}:vc-1`, setTimeout(() => {}, 10000)],
+    ]);
+
+    const guild = {
+      id: GUILD_ID,
+      name: "Guild Uji",
+      channels: {
+        cache: new Map([
+          ["vc-1", oldChannel],
+          ["vc-2", newChannel],
+        ]),
+      },
+    };
+
+    musicAutoDisconnect.execute(
+      { id: BOT_ID, channelId: "vc-1", channel: oldChannel, guild },
+      { id: BOT_ID, channelId: "vc-2", channel: newChannel, guild },
+      client,
+    );
+
+    assert.equal(client.aloneDisconnectTimers.has(`${GUILD_ID}:vc-1`), false);
+    assert.equal(player.voiceChannel, "vc-2");
+    assert.equal(calls.destroy, 0);
+  });
+
+  test("queueEnd tidak memulai autoplay saat player sedang aloneParked247", async () => {
+    const queueEnd = require("../src/music/poru_events/queueEnd");
+    let playCalls = 0;
+    const player = {
+      guildId: GUILD_ID,
+      textChannel: "tc-1",
+      is247: true,
+      is24_7: true,
+      isAutoplayMode: true,
+      aloneParked247: true,
+      previousTrack: { info: { identifier: "t1", title: "Lagu 1" } },
+      queue: { add: () => {}, length: 0 },
+      play: () => {
+        playCalls += 1;
+      },
+      destroy: () => {
+        throw new Error("24/7 tidak boleh destroy di queueEnd");
+      },
+    };
+    const manager = {
+      isStay24_7: () => true,
+      client: { channels: { cache: new Map() } },
+      uiCache: new Map(),
+      clearSavedQueueState: () => {},
+      clearSkipVotes: () => {},
+      cancelSleepTimer: () => {},
+    };
+
+    await queueEnd.execute(manager, player);
+    assert.equal(playCalls, 0);
+    assert.equal(player.isIdle247, true);
+  });
 });

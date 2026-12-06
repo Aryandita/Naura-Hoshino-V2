@@ -10,7 +10,12 @@ const {
 } = require("discord.js");
 const ui = require("../../../src/config/ui");
 const env = require("../../../src/config/env");
-const GuildSettings = require("../../../src/models/GuildSettings");
+const {
+  is247Active,
+  isGuild247Enabled,
+  syncPlayer247Flags,
+  persist247Config,
+} = require("../../../src/music/standby247");
 const cacheManager = require("../../../src/managers/cacheManager");
 const aiDjManager = require("../../../src/managers/aiDjManager");
 const fishAudioService = require("../../../src/services/fishAudioService");
@@ -36,6 +41,11 @@ module.exports = {
         textChannel: channel.id,
         deaf: true,
       });
+      await isGuild247Enabled(
+        ctx.musicManager || ctx.client?.musicManager,
+        player,
+        guild.id,
+      );
       ctx.player = player;
     }
 
@@ -309,7 +319,8 @@ module.exports = {
   },
 
   async 247(ctx) {
-    const { client, player, user, guild, sendReply } = ctx;
+    const { client, player, user, guild, memberVoice, channel, sendReply } =
+      ctx;
     const eError = ui.getEmoji("error") || "❌";
 
     const profile = await cacheManager.getUserProfile(user.id);
@@ -339,19 +350,22 @@ module.exports = {
       });
       return sendReply(errPayload, true);
     }
-    player.is247 = !player.is247;
+
+    const next247State = !is247Active(client.musicManager, player);
+    if (!player.voiceChannel && memberVoice?.id) {
+      player.voiceChannel = memberVoice.id;
+    }
+    if (!player.textChannel && channel?.id) {
+      player.textChannel = channel.id;
+    }
+    syncPlayer247Flags(client.musicManager, player, next247State);
+
     try {
-      const [guildData] = await GuildSettings.findOrCreate({
-        where: { guildId: guild.id },
+      await persist247Config(guild.id, {
+        enabled: next247State,
+        voiceChannel: player.voiceChannel || memberVoice?.id || null,
+        textChannel: player.textChannel || channel?.id || null,
       });
-      guildData.music = {
-        twentyFourSeven: player.is247,
-        voiceChannel: player.is247 ? player.voiceChannel : null,
-        textChannel: player.is247 ? player.textChannel : null,
-      };
-      guildData.changed("music", true);
-      await guildData.save({ fields: ["music"] });
-      cacheManager.invalidateGuildSettings(guild.id);
     } catch (err) {
       logger.error(
         "[musicFeatures] Operasi database gagal: " + (err?.message || err),
@@ -360,24 +374,24 @@ module.exports = {
     }
 
     const MusicUIManager = require("../../../src/music/MusicUIManager");
-    if (player.is247) {
+    if (next247State) {
       if (!player.currentTrack && !player.isPlaying) {
         player.isIdle247 = true;
         await MusicUIManager.renderIdle247Panel(client.musicManager, player);
       } else {
-        client.musicManager.updatePanelEmbed(player);
+        client.musicManager?.updatePanelEmbed?.(player);
       }
     } else {
       player.isIdle247 = false;
-      client.musicManager.updatePanelEmbed(player);
+      client.musicManager?.updatePanelEmbed?.(player);
     }
 
     const payload = buildContainerV2({
-      accentColorHex: player.is247
+      accentColorHex: next247State
         ? ui.getColor("primary") || "#FFB6C1"
         : "#2b2d31",
       title: "24/7 Mode",
-      description: `${ui.getEmoji("music247") || "🌙"} | Mode Siaga 24/7 **${player.is247 ? "DIAKTIFKAN" : "DIMATIKAN"}**.`,
+      description: `${ui.getEmoji("music247") || "🌙"} | Mode Siaga 24/7 **${next247State ? "DIAKTIFKAN" : "DIMATIKAN"}**.`,
       footerText: ui.getFooter("music"),
     });
     return sendReply(payload, true);
@@ -394,6 +408,11 @@ module.exports = {
         textChannel: channel.id,
         deaf: true,
       });
+      await isGuild247Enabled(
+        ctx.musicManager || ctx.client?.musicManager,
+        player,
+        guild.id,
+      );
       ctx.player = player;
     }
 

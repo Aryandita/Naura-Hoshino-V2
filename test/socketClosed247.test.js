@@ -104,4 +104,57 @@ describe("socketClosed dengan mode 24/7", () => {
     assert.equal(state.destroyed, 1);
     assert.equal(created.length, 0);
   });
+
+  test("event socketClose dari Poru (3 argumen: player, track, data) memanggil connect ulang pada player aktif", async () => {
+    mock.timers.enable({ apis: ["setTimeout"] });
+    mock.method(cacheManager, "getGuildSettings", async () => ({
+      music: {
+        twentyFourSeven: true,
+        voiceChannel: "vc-1",
+        textChannel: "tc-1",
+      },
+    }));
+
+    const created = [];
+    const manager = makeManager(created);
+    const stays = new Map();
+    manager.setStay24_7 = (gid, val) => stays.set(gid, val);
+
+    const connectCalls = [];
+    const { player, state } = makePlayer({
+      is247: true,
+      isIdle247: true,
+      connect: (opts) => connectCalls.push(opts),
+    });
+    manager.poru.players.set("guild-1", player);
+
+    await socketClosed.execute(
+      manager,
+      player,
+      { info: { title: "Track" } },
+      { type: "WebSocketClosedEvent", code: 4014, byRemote: true },
+    );
+
+    mock.timers.tick(5000);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(state.destroyed, 0);
+    assert.equal(connectCalls.length, 1);
+    assert.equal(connectCalls[0].voiceChannel, "vc-1");
+    assert.equal(created.length, 0);
+    assert.equal(player.is247, true);
+    assert.equal(player.is24_7, true);
+    assert.equal(player.isIdle247, true);
+    assert.equal(stays.get("guild-1"), true);
+  });
+
+  test("player yang sudah destroyed tidak melakukan reconnect saat socketClose", async () => {
+    mock.timers.enable({ apis: ["setTimeout"] });
+    const created = [];
+    const { player } = makePlayer({ is247: true, destroyed: true });
+    await socketClosed.execute(makeManager(created), player, { code: 4014 });
+    mock.timers.tick(10 * 1000);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(created.length, 0);
+  });
 });

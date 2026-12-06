@@ -14,6 +14,28 @@ const GREETING_COOLDOWN_MS = 30 * 1000;
 const GREETING_CLEANUP_MS = 2 * 60 * 1000;
 
 /**
+ * Parse kolom `GuildSettings.music` secara aman baik berupa objek maupun string JSON.
+ * @param {unknown} rawMusic
+ * @returns {object}
+ */
+function parseMusicConfig(rawMusic) {
+  if (!rawMusic) return {};
+  if (typeof rawMusic === "string") {
+    try {
+      const parsed = JSON.parse(rawMusic);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof rawMusic === "object" && !Array.isArray(rawMusic)
+    ? rawMusic
+    : {};
+}
+
+/**
  * Satu-satunya pengecekan mode 24/7. Command menyetel `player.is247`, jalur
  * lama membaca `player.is24_7` dan `manager.isStay24_7()`; ketiganya dihitung sama.
  * @param {object} manager - MusicManager
@@ -27,17 +49,127 @@ function is247Active(manager, player) {
   );
 }
 
+/**
+ * Sinkronkan seluruh penanda 24/7 pada player & manager serta bersihkan timer
+ * standby yang berisiko memutus koneksi saat mode 24/7 aktif.
+ * @param {object} manager
+ * @param {object} player
+ * @param {boolean} enabled
+ * @returns {boolean}
+ */
+function syncPlayer247Flags(manager, player, enabled) {
+  const val = Boolean(enabled);
+  if (player) {
+    player.is247 = val;
+    player.is24_7 = val;
+    if (val) {
+      if (player.standbyTimeout) {
+        clearTimeout(player.standbyTimeout);
+        player.standbyTimeout = null;
+      }
+    } else {
+      player.isIdle247 = false;
+      player.aloneParked247 = false;
+    }
+  }
+  const guildId = player?.guildId;
+  if (guildId && typeof manager?.setStay24_7 === "function") {
+    manager.setStay24_7(guildId, val);
+  }
+  return val;
+}
+
+/**
+ * Simpan konfigurasi 24/7 pada kolom `GuildSettings.music` sambil mempertahankan
+ * properti musik lain (`defaultVolume`, `djRoleId`, `autoplay`, dll.).
+ * @param {string} guildId
+ * @param {{ enabled: boolean, voiceChannel?: string|null, textChannel?: string|null }} opts
+ * @returns {Promise<object|null>}
+ */
+async function persist247Config(
+  guildId,
+  { enabled, voiceChannel = null, textChannel = null },
+) {
+  if (!guildId) return null;
+  const gid = String(guildId);
+  const GuildSettings = require("../models/GuildSettings");
+  const cacheManager = require("../managers/cacheManager");
+
+  const [guildData] = await GuildSettings.findOrCreate({
+    where: { guildId: gid },
+    paranoid: false,
+  });
+  if (guildData.deletedAt && typeof guildData.restore === "function") {
+    await guildData.restore();
+  }
+
+  const currentMusic = parseMusicConfig(guildData.music);
+  const isEnabled = Boolean(enabled);
+  const nextMusic = {
+    ...currentMusic,
+    twentyFourSeven: isEnabled,
+    voiceChannel: isEnabled
+      ? (voiceChannel ?? currentMusic.voiceChannel ?? null)
+      : null,
+    textChannel: isEnabled
+      ? (textChannel ?? currentMusic.textChannel ?? null)
+      : null,
+  };
+
+  guildData.music = nextMusic;
+  if (typeof guildData.changed === "function") {
+    guildData.changed("music", true);
+  }
+  await guildData.save({ fields: ["music"] });
+  await cacheManager.invalidateGuildSettings(gid).catch(() => {});
+  return nextMusic;
+}
+
+/**
+ * Cek status 24/7 dari state memori (player/manager) maupun database tersimpan.
+ * Jika aktif di database namun belum tersinkron di player/manager, sinkronkan.
+ * @param {object} manager
+ * @param {object} player
+ * @param {string} [guildId]
+ * @returns {Promise<boolean>}
+ */
+async function isGuild247Enabled(manager, player, guildId = player?.guildId) {
+  if (is247Active(manager, player)) return true;
+  if (!guildId) return false;
+  try {
+    const cacheManager = require("../managers/cacheManager");
+    const guildData = await cacheManager.getGuildSettings(String(guildId));
+    const musicCfg = parseMusicConfig(guildData?.music);
+    if (musicCfg.twentyFourSeven === true) {
+      if (player) {
+        syncPlayer247Flags(manager, player, true);
+      } else if (typeof manager?.setStay24_7 === "function") {
+        manager.setStay24_7(String(guildId), true);
+      }
+      return true;
+    }
+  } catch (err) {
+    logger.debug(
+      `[Standby247] Gagal membaca GuildSettings untuk ${guildId}: ${err?.message || err}`,
+    );
+  }
+  return false;
+}
+
 function stopCurrentTrack(player) {
   if (typeof player.stopTrack === "function") {
     player.stopTrack();
-    return;
+  } else {
+    player.node?.rest
+      ?.updatePlayer({
+        guildId: player.guildId,
+        data: { track: { encoded: null } },
+      })
+      ?.catch(() => {});
   }
-  player.node?.rest
-    ?.updatePlayer({
-      guildId: player.guildId,
-      data: { track: { encoded: null } },
-    })
-    ?.catch(() => {});
+  player.isPlaying = false;
+  player.isPaused = false;
+  player.currentTrack = null;
 }
 
 /**
@@ -145,7 +277,11 @@ async function greetReturningListener(manager, player) {
 }
 
 module.exports = {
+  parseMusicConfig,
   is247Active,
+  syncPlayer247Flags,
+  persist247Config,
+  isGuild247Enabled,
   parkPlayer,
   greetReturningListener,
   PARK_DELAY_MS,

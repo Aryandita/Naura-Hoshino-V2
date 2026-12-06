@@ -2,6 +2,8 @@ const { logger } = require("../../managers/logger");
 const ui = require("../../config/ui");
 const {
   is247Active,
+  isGuild247Enabled,
+  persist247Config,
   parkPlayer,
   greetReturningListener,
   PARK_DELAY_MS,
@@ -17,6 +19,93 @@ module.exports = {
     // 🎵 LOGIKA AUTO-DISCONNECT MUSIC (3 MENIT ALONE GUARD)
     // ==========================================
     if (!client.aloneDisconnectTimers) client.aloneDisconnectTimers = new Map();
+
+    const botId = client.user?.id;
+    const actorId =
+      newState.id || oldState.id || newState.member?.id || oldState.member?.id;
+
+    if (botId && actorId === botId) {
+      if (oldState.channelId && oldState.channelId !== newState.channelId) {
+        const oldTimerKey = `${guild.id}:${oldState.channelId}`;
+        if (client.aloneDisconnectTimers.has(oldTimerKey)) {
+          clearTimeout(client.aloneDisconnectTimers.get(oldTimerKey));
+          client.aloneDisconnectTimers.delete(oldTimerKey);
+        }
+      }
+
+      const manager = client.musicManager;
+      const activePlayer = manager?.poru?.players?.get(guild.id);
+
+      if (newState.channelId && oldState.channelId !== newState.channelId) {
+        if (activePlayer) {
+          activePlayer.voiceChannel = newState.channelId;
+        }
+        isGuild247Enabled(manager, activePlayer, guild.id)
+          .then((enabled) => {
+            if (enabled) {
+              return persist247Config(guild.id, {
+                enabled: true,
+                voiceChannel: newState.channelId,
+                textChannel: activePlayer?.textChannel || null,
+              });
+            }
+          })
+          .catch(() => {});
+      }
+
+      if (
+        !newState.channelId &&
+        oldState.channelId &&
+        activePlayer &&
+        !activePlayer.destroyed
+      ) {
+        const targetVc = oldState.channelId || activePlayer.voiceChannel;
+        isGuild247Enabled(manager, activePlayer, guild.id)
+          .then((enabled) => {
+            if (!enabled || activePlayer.destroyed) return;
+            if (activePlayer._voiceKickReconnectTimer) {
+              clearTimeout(activePlayer._voiceKickReconnectTimer);
+            }
+            const timer = setTimeout(async () => {
+              activePlayer._voiceKickReconnectTimer = null;
+              if (
+                activePlayer.destroyed ||
+                activePlayer._socketReconnectTimer
+              ) {
+                return;
+              }
+              const currentPlayer = manager?.poru?.players?.get(guild.id);
+              if (!currentPlayer || currentPlayer.destroyed) return;
+              if (guild.members?.me?.voice?.channelId) return;
+              if (
+                !(await isGuild247Enabled(manager, currentPlayer, guild.id))
+              ) {
+                return;
+              }
+
+              try {
+                if (typeof currentPlayer.connect === "function" && targetVc) {
+                  currentPlayer.voiceChannel = targetVc;
+                  currentPlayer.connect({
+                    guildId: guild.id,
+                    voiceChannel: targetVc,
+                    textChannel: currentPlayer.textChannel,
+                    deaf: true,
+                    mute: Boolean(currentPlayer.mute),
+                  });
+                }
+              } catch (err) {
+                logger.warn(
+                  `[Standby247] Gagal auto-rejoin setelah disconnect di guild ${guild.id}: ${err?.message || err}`,
+                );
+              }
+            }, 3000);
+            if (timer.unref) timer.unref();
+            activePlayer._voiceKickReconnectTimer = timer;
+          })
+          .catch(() => {});
+      }
+    }
 
     const checkChannelAlone = (voiceChan) => {
       if (!voiceChan || !guild) return;
@@ -39,9 +128,16 @@ module.exports = {
           ) {
             const parkTimer = setTimeout(() => {
               client.aloneDisconnectTimers.delete(timerKey);
-              const stillAlone = voiceChan.members.every((m) => m.user.bot);
-              if (stillAlone && is247Active(manager, activePlayer)) {
-                parkPlayer(manager, activePlayer).catch((err) =>
+              const currentChan =
+                guild.channels.cache.get(voiceChan.id) || voiceChan;
+              if (currentChan && !currentChan.members.has(client.user.id)) {
+                return;
+              }
+              const stillAlone = currentChan.members.every((m) => m.user.bot);
+              const currentPlayer =
+                manager?.poru?.players?.get(guild.id) || activePlayer;
+              if (stillAlone && is247Active(manager, currentPlayer)) {
+                parkPlayer(manager, currentPlayer).catch((err) =>
                   logger.warn(
                     `[Standby247] Gagal memarkir player: ${err?.message || err}`,
                   ),
@@ -60,7 +156,7 @@ module.exports = {
             `[MUSIC ALONE] Bot sendirian di VC ${voiceChan.name} (${guild.name}). Memasang timer disconnect 3 menit...`,
           );
           const timer = setTimeout(
-            async () => {
+            () => {
               client.aloneDisconnectTimers.delete(timerKey);
               const currentChan = guild.channels.cache.get(voiceChan.id);
               if (currentChan && currentChan.members.has(client.user.id)) {

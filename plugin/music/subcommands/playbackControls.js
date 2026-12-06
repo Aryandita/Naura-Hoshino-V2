@@ -25,6 +25,7 @@ const {
 const {
   clearTransitionTimers,
 } = require("../../../src/music/poru_events/autoplayUtils");
+const { is247Active } = require("../../../src/music/standby247");
 const {
   formatDuration,
   parseTimestampToMs,
@@ -390,7 +391,7 @@ module.exports = {
     }
     player.queue.clear();
     client.musicManager?.cancelSleepTimer?.(ctx.guild.id);
-    if (player.is247) {
+    if (is247Active(client.musicManager, player)) {
       player.isIdle247 = true;
       if (typeof player.stopTrack === "function") player.stopTrack();
       else if (player.node && player.node.rest) {

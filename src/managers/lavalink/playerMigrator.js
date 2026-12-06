@@ -127,6 +127,7 @@ class PlayerMigrator {
    * @returns {PlayerSnapshot} Captured state
    */
   _capturePlayerSnapshot(player) {
+    const is247Flag = Boolean(player.is247 || player.is24_7);
     return {
       currentTrack: player.currentTrack,
       position: Math.max(0, player.position || 0),
@@ -135,7 +136,10 @@ class PlayerMigrator {
       textChannel: player.textChannel,
       isLoop: player.loop,
       volume: player.volume,
-      is24_7: player.is24_7 || false,
+      is247: is247Flag,
+      is24_7: is247Flag,
+      isIdle247: Boolean(player.isIdle247),
+      aloneParked247: Boolean(player.aloneParked247),
     };
   }
 
@@ -202,8 +206,18 @@ class PlayerMigrator {
     // Restore player state
     newPlayer.volume = snapshot.volume;
     newPlayer.loop = snapshot.isLoop;
-    if (snapshot.is24_7) {
+    if (snapshot.is247 || snapshot.is24_7) {
+      newPlayer.is247 = true;
       newPlayer.is24_7 = true;
+      newPlayer.isIdle247 = Boolean(snapshot.isIdle247);
+      newPlayer.aloneParked247 = Boolean(snapshot.aloneParked247);
+      try {
+        const container = require("../../core/container");
+        if (container && container.has("musicManager")) {
+          const musicManager = container.resolve("musicManager");
+          musicManager?.setStay24_7?.(oldPlayer.guildId, true);
+        }
+      } catch (_) {}
     }
 
     // Restore queue
