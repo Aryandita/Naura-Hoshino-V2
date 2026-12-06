@@ -1,12 +1,6 @@
 "use strict";
 
-const {
-  AttachmentBuilder,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  MessageFlags,
-} = require("discord.js");
+const { AttachmentBuilder, MessageFlags } = require("discord.js");
 const redisManager = require("../../managers/redisManager");
 const CardBattleV2Engine = require("../../card/cardBattleV2Engine");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
@@ -14,6 +8,12 @@ const UserCardDeck = require("../../models/UserCardDeck");
 const currency = require("../../survival/engines/currency");
 const ui = require("../../config/ui");
 const canvasWorkerPool = require("../../canvas/canvasWorkerPool");
+const {
+  buildMiniBattleState,
+  syncCardFromFighter,
+  applyPvpVictoryStats,
+  buildCardBattleActionRow,
+} = require("../helpers/cardBattleHelpers");
 
 module.exports = [
   {
@@ -34,8 +34,6 @@ module.exports = [
       }
 
       const session = JSON.parse(sessionRaw);
-
-      // Verify player turn
       const isP1 = interaction.user.id === session.p1UserId;
       const isP2 = interaction.user.id === session.p2UserId;
 
@@ -67,48 +65,7 @@ module.exports = [
 
         if (!session.isPvE) {
           try {
-            const [wDeck] = await UserCardDeck.findOrCreate({
-              where: { userId: winnerId },
-            });
-            const [lDeck] = await UserCardDeck.findOrCreate({
-              where: { userId: loserId },
-            });
-
-            const currentWinnerElo = wDeck.eloRating || 1000;
-            const currentLoserElo = lDeck.eloRating || 1000;
-            const eloCalc = CardBattleV2Engine.calculateElo(
-              currentWinnerElo,
-              currentLoserElo,
-            );
-
-            wDeck.wins += 1;
-            wDeck.eloRating = eloCalc.winnerNewElo;
-            await wDeck.save({ fields: ["wins", "eloRating"] });
-
-            lDeck.losses += 1;
-            lDeck.eloRating = eloCalc.loserNewElo;
-            await lDeck.save({ fields: ["losses", "eloRating"] });
-
-            if (redisManager.isReady) {
-              await redisManager.zAdd(
-                "card:ranked:ladder",
-                eloCalc.winnerNewElo,
-                winnerId,
-              );
-              await redisManager.zAdd(
-                "card:ranked:ladder",
-                eloCalc.loserNewElo,
-                loserId,
-              );
-            }
-
-            if (session.betAmount > 0) {
-              await currency.reward(
-                "sukamajuCoins",
-                { userId: winnerId },
-                session.betAmount * 2,
-              );
-            }
+            await applyPvpVictoryStats(winnerId, loserId, session.betAmount);
           } catch (e) {
             // Defensif: jangan biarkan error database menggagalkan pesan surrender
           }
@@ -125,57 +82,26 @@ module.exports = [
         return interaction.editReply(container);
       }
 
-      // Execute Player Action V2
       const attacker = session.turn === 1 ? session.p1Card : session.p2Card;
       const defender = session.turn === 1 ? session.p2Card : session.p1Card;
       const attackerUser = session.turn === 1 ? session.p1User : session.p2User;
       const defenderUser = session.turn === 1 ? session.p2User : session.p1User;
+      const oppId = session.turn === 1 ? session.p2UserId : session.p1UserId;
 
       let actionType = "ATTACK";
       if (action === "skill") actionType = "SKILL";
       if (action === "def") actionType = "GUARD";
       if (action === "burst") actionType = "BURST";
 
-      // Pastikan property shield & energy terdefinisi
-      if (attacker.shield === undefined) attacker.shield = 0;
-      if (defender.shield === undefined) defender.shield = 0;
-      if (attacker.energy === undefined) attacker.energy = 2;
-      if (attacker.maxEnergy === undefined) attacker.maxEnergy = 10;
-      if (defender.energy === undefined) defender.energy = 2;
-      if (defender.maxEnergy === undefined) defender.maxEnergy = 10;
-
-      // Inisialisasi mini battle-state untuk CardBattleV2Engine
-      const mockBattleState = {
-        turn: session.roundNumber || 1,
+      const mockBattleState = buildMiniBattleState({
+        roundNumber: session.roundNumber,
         activeUserId: interaction.user.id,
-        fighters: {
-          [interaction.user.id]: {
-            userId: interaction.user.id,
-            username: attackerUser.username,
-            card: attacker,
-            currentHp: attacker.currentHp,
-            maxHp: attacker.maxHp,
-            shield: attacker.shield || 0,
-            energy: attacker.energy || 2,
-            maxEnergy: attacker.maxEnergy || 10,
-            comboHistory: attacker.comboHistory || [],
-          },
-          [session.turn === 1 ? session.p2UserId : session.p1UserId]: {
-            userId: session.turn === 1 ? session.p2UserId : session.p1UserId,
-            username: defenderUser.username,
-            card: defender,
-            currentHp: defender.currentHp,
-            maxHp: defender.maxHp,
-            shield: defender.shield || 0,
-            energy: defender.energy || 2,
-            maxEnergy: defender.maxEnergy || 10,
-            comboHistory: defender.comboHistory || [],
-          },
-        },
-        combatLogs: [],
-        isFinished: false,
-        winnerUserId: null,
-      };
+        activeUser: attackerUser,
+        activeCard: attacker,
+        opponentId: oppId,
+        opponentUser: defenderUser,
+        opponentCard: defender,
+      });
 
       const turnRes = { log: "", isDefenderFainted: false };
 
@@ -186,30 +112,21 @@ module.exports = [
           actionType,
         );
 
-        // Sinkronisasi kembali ke session
-        const fAttacker = afterActionState.fighters[interaction.user.id];
-        const oppId = session.turn === 1 ? session.p2UserId : session.p1UserId;
-        const fDefender = afterActionState.fighters[oppId];
-
-        attacker.currentHp = fAttacker.currentHp;
-        attacker.shield = fAttacker.shield;
-        attacker.energy = fAttacker.energy;
-        attacker.comboHistory = fAttacker.comboHistory;
-
-        defender.currentHp = fDefender.currentHp;
-        defender.shield = fDefender.shield;
-        defender.energy = fDefender.energy;
+        syncCardFromFighter(
+          attacker,
+          afterActionState.fighters[interaction.user.id],
+          true,
+        );
+        syncCardFromFighter(defender, afterActionState.fighters[oppId], false);
 
         turnRes.log = afterActionState.combatLogs.join("\n");
         turnRes.isDefenderFainted = afterActionState.isFinished;
       } catch (err) {
-        // Fallback jika ada validasi energy
         turnRes.log = `${ui.getEmoji("mod_warn")} ${err.message}`;
       }
 
       session.roundNumber = (session.roundNumber || 1) + 1;
 
-      // Check Win Condition
       if (turnRes.isDefenderFainted || defender.currentHp <= 0) {
         await redisManager.del(`card:battle:${sessionId}`);
         const winnerId =
@@ -221,56 +138,12 @@ module.exports = [
 
         let eloText = "Mendapatkan +25 ELO Points & Kebanggaan!";
 
-        // Update Win/Loss Stats with Elo V2
         if (!session.isPvE) {
-          const [wDeck] = await UserCardDeck.findOrCreate({
-            where: { userId: winnerId },
-          });
-          const [lDeck] = await UserCardDeck.findOrCreate({
-            where: { userId: loserId },
-          });
-
-          const currentWinnerElo = wDeck.eloRating || 1000;
-          const currentLoserElo = lDeck.eloRating || 1000;
-
-          const eloCalc = CardBattleV2Engine.calculateElo(
-            currentWinnerElo,
-            currentLoserElo,
-          );
-
-          wDeck.wins += 1;
-          wDeck.eloRating = eloCalc.winnerNewElo;
-          await wDeck.save({ fields: ["wins", "eloRating"] });
-
-          lDeck.losses += 1;
-          lDeck.eloRating = eloCalc.loserNewElo;
-          await lDeck.save({ fields: ["losses", "eloRating"] });
-
-          // Update Redis Ranked Ladder
-          if (redisManager.isReady) {
-            await redisManager.zAdd(
-              "card:ranked:ladder",
-              eloCalc.winnerNewElo,
-              winnerId,
-            );
-            await redisManager.zAdd(
-              "card:ranked:ladder",
-              eloCalc.loserNewElo,
-              loserId,
-            );
-          }
-
-          const rankTier = CardBattleV2Engine.getRankTier(eloCalc.winnerNewElo);
-          eloText = `Peringkat: ${rankTier.icon} **${rankTier.name}** (+${eloCalc.winnerDelta} Elo -> **${eloCalc.winnerNewElo}**)`;
-
-          // Bet reward payout
-          if (session.betAmount > 0) {
-            await currency.reward(
-              "sukamajuCoins",
-              { userId: winnerId },
-              session.betAmount * 2,
-            );
-          }
+          ({ eloText } = await applyPvpVictoryStats(
+            winnerId,
+            loserId,
+            session.betAmount,
+          ));
         } else if (session.isTower) {
           const [deck] = await UserCardDeck.findOrCreate({
             where: { userId: winnerId },
@@ -280,7 +153,6 @@ module.exports = [
             deck.highestFloor = deck.towerFloor;
           await deck.save({ fields: ["towerFloor", "highestFloor"] });
 
-          // Tower floor reward
           const frags = session.towerFloor * 50;
           await currency.reward("sukamajuCoins", { userId: winnerId }, frags);
         }
@@ -312,10 +184,8 @@ module.exports = [
         });
       }
 
-      // Switch turn
       session.turn = session.turn === 1 ? 2 : 1;
 
-      // If PvE Tower/AI opponent, execute AI counter-turn immediately
       if (session.isPvE && session.turn === 2) {
         const aiAction =
           session.p2Card.energy >= 5
@@ -326,38 +196,15 @@ module.exports = [
                 ? "GUARD"
                 : "ATTACK";
 
-        // Eksekusi turn AI via CardBattleV2Engine
-        const mockAiState = {
-          turn: session.roundNumber,
+        const mockAiState = buildMiniBattleState({
+          roundNumber: session.roundNumber,
           activeUserId: session.p2UserId,
-          fighters: {
-            [session.p2UserId]: {
-              userId: session.p2UserId,
-              username: session.p2User.username,
-              card: session.p2Card,
-              currentHp: session.p2Card.currentHp,
-              maxHp: session.p2Card.maxHp,
-              shield: session.p2Card.shield || 0,
-              energy: session.p2Card.energy || 2,
-              maxEnergy: session.p2Card.maxEnergy || 10,
-              comboHistory: session.p2Card.comboHistory || [],
-            },
-            [session.p1UserId]: {
-              userId: session.p1UserId,
-              username: session.p1User.username,
-              card: session.p1Card,
-              currentHp: session.p1Card.currentHp,
-              maxHp: session.p1Card.maxHp,
-              shield: session.p1Card.shield || 0,
-              energy: session.p1Card.energy || 2,
-              maxEnergy: session.p1Card.maxEnergy || 10,
-              comboHistory: session.p1Card.comboHistory || [],
-            },
-          },
-          combatLogs: [],
-          isFinished: false,
-          winnerUserId: null,
-        };
+          activeUser: session.p2User,
+          activeCard: session.p2Card,
+          opponentId: session.p1UserId,
+          opponentUser: session.p1User,
+          opponentCard: session.p1Card,
+        });
 
         const aiStateResult = CardBattleV2Engine.processAction(
           mockAiState,
@@ -365,16 +212,16 @@ module.exports = [
           aiAction,
         );
 
-        const fAi = aiStateResult.fighters[session.p2UserId];
-        const fPlayer = aiStateResult.fighters[session.p1UserId];
-
-        session.p2Card.currentHp = fAi.currentHp;
-        session.p2Card.shield = fAi.shield;
-        session.p2Card.energy = fAi.energy;
-
-        session.p1Card.currentHp = fPlayer.currentHp;
-        session.p1Card.shield = fPlayer.shield;
-        session.p1Card.energy = fPlayer.energy;
+        syncCardFromFighter(
+          session.p2Card,
+          aiStateResult.fighters[session.p2UserId],
+          false,
+        );
+        syncCardFromFighter(
+          session.p1Card,
+          aiStateResult.fighters[session.p1UserId],
+          false,
+        );
 
         turnRes.log += `\n${ui.getEmoji("robot") || "🤖"} ${aiStateResult.combatLogs.join("\n")}`;
 
@@ -410,7 +257,6 @@ module.exports = [
         session.turn = 1;
       }
 
-      // Save updated session state
       await redisManager.set(
         `card:battle:${sessionId}`,
         JSON.stringify(session),
@@ -433,39 +279,7 @@ module.exports = [
 
       const nextUser = session.turn === 1 ? session.p1User : session.p2User;
       const nextCard = session.turn === 1 ? session.p1Card : session.p2Card;
-
-      const actionRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`card_battle_atk_${sessionId}`)
-          .setLabel("Attack")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("battle")) || { name: "⚔️" })
-          .setStyle(ButtonStyle.Primary),
-        new ButtonBuilder()
-          .setCustomId(`card_battle_skill_${sessionId}`)
-          .setLabel(`Skill (${nextCard.skill ? nextCard.skill.name : "Skill"})`)
-          .setEmoji(ui.parseEmoji(ui.getEmoji("sparkles")) || { name: "✨" })
-          .setStyle(ButtonStyle.Success)
-          .setDisabled(
-            nextCard.energy <
-              (nextCard.skill ? nextCard.skill.energyCost || 3 : 3),
-          ),
-        new ButtonBuilder()
-          .setCustomId(`card_battle_def_${sessionId}`)
-          .setLabel("Guard")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("shield")) || { name: "🛡️" })
-          .setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder()
-          .setCustomId(`card_battle_burst_${sessionId}`)
-          .setLabel("Burst")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("magic")) || { name: "🌌" })
-          .setStyle(ButtonStyle.Primary)
-          .setDisabled(nextCard.energy < 5),
-        new ButtonBuilder()
-          .setCustomId(`card_battle_forfeit_${sessionId}`)
-          .setLabel("Forfeit")
-          .setEmoji(ui.parseEmoji(ui.getEmoji("flag_white")) || { name: "🏳️" })
-          .setStyle(ButtonStyle.Danger),
-      );
+      const actionRow = buildCardBattleActionRow(sessionId, nextCard);
 
       const container = buildContainerV2({
         title: `${ui.getEmoji("battle") || `${ui.getEmoji("arcade_duel") || "⚔️"}`} Giliran: ${nextUser.username}`,

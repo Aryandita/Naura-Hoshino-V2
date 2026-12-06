@@ -198,14 +198,60 @@ async function checkLavalink(client) {
   };
 }
 
-async function checkAiProviders() {
+function countActiveOpenRouterCooldowns(router) {
+  const cooldowns = router?.openRouterModelCooldowns;
+  if (!cooldowns || typeof cooldowns.entries !== "function") return 0;
+  const now = Date.now();
+  let count = 0;
+  for (const [modelId, expiry] of cooldowns.entries()) {
+    if (typeof expiry === "number" && expiry > now) {
+      count += 1;
+    } else if (typeof cooldowns.delete === "function") {
+      cooldowns.delete(modelId);
+    }
+  }
+  return count;
+}
+
+function getOpenRouterHealthStatus(runtimeEnv, router) {
+  const configured = Boolean(runtimeEnv.OPENROUTER_API_KEY);
+  const telemetry =
+    router && typeof router.getTelemetry === "function"
+      ? router.getTelemetry()
+      : null;
+  const orBreaker = telemetry?.providers?.openrouter || null;
+  const circuitBreakerState = orBreaker?.state || "CLOSED";
+  const cooldownModelCount = countActiveOpenRouterCooldowns(router);
+
+  let status = "unconfigured";
+  if (configured) {
+    status = circuitBreakerState === "CLOSED" ? "healthy" : "degraded";
+  }
+
+  return {
+    name: "openrouter",
+    status,
+    configured,
+    circuitBreakerState,
+    cooldownModelCount,
+  };
+}
+
+async function checkAiProviders(deps = {}) {
   const start = Date.now();
+  const runtimeEnv = deps.env || env;
+  const fetchImpl = deps.fetch || fetch;
+  const router =
+    deps.aiEnsembleRouter || require("../../src/ai/aiEnsembleRouter");
   const providers = [];
   let overall = "healthy";
 
   const probe = async (name, url, init) => {
     try {
-      const res = await withTimeout(fetch(url, init), HEALTH_CHECK_TIMEOUT_MS);
+      const res = await withTimeout(
+        fetchImpl(url, init),
+        HEALTH_CHECK_TIMEOUT_MS,
+      );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return { name, status: "healthy" };
     } catch (e) {
@@ -213,11 +259,11 @@ async function checkAiProviders() {
     }
   };
 
-  if (env.GEMINI_API) {
+  if (runtimeEnv.GEMINI_API) {
     providers.push(
       await probe(
         "gemini",
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(env.GEMINI_API)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(runtimeEnv.GEMINI_API)}`,
       ),
     );
   } else {
@@ -225,10 +271,10 @@ async function checkAiProviders() {
     overall = "degraded";
   }
 
-  if (env.GROQ_API_KEY) {
+  if (runtimeEnv.GROQ_API_KEY) {
     providers.push(
       await probe("groq", "https://api.groq.com/openai/v1/models", {
-        headers: { Authorization: `Bearer ${env.GROQ_API_KEY}` },
+        headers: { Authorization: `Bearer ${runtimeEnv.GROQ_API_KEY}` },
       }),
     );
   } else {
@@ -236,11 +282,13 @@ async function checkAiProviders() {
     overall = "degraded";
   }
 
-  if (env.OLLAMA_ENABLED && env.OLLAMA_BASE_URL) {
+  providers.push(getOpenRouterHealthStatus(runtimeEnv, router));
+
+  if (runtimeEnv.OLLAMA_ENABLED && runtimeEnv.OLLAMA_BASE_URL) {
     providers.push(
       await probe(
         "ollama",
-        `${env.OLLAMA_BASE_URL.replace(/\/$/, "")}/api/tags`,
+        `${runtimeEnv.OLLAMA_BASE_URL.replace(/\/$/, "")}/api/tags`,
       ),
     );
   } else {
@@ -249,6 +297,8 @@ async function checkAiProviders() {
 
   providers.forEach((p) => {
     if (p.status === "unhealthy") overall = "unhealthy";
+    else if (p.status === "degraded" && overall === "healthy")
+      overall = "degraded";
   });
 
   return {
@@ -591,3 +641,6 @@ module.exports = function (client) {
 
   return router;
 };
+
+module.exports.checkAiProviders = checkAiProviders;
+module.exports.getOpenRouterHealthStatus = getOpenRouterHealthStatus;

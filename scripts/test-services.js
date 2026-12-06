@@ -118,6 +118,94 @@ async function testGroq() {
   }
 }
 
+function sanitizeProbeError(message, secretValue) {
+  let text = String(message || "Unknown error");
+  if (secretValue && String(secretValue).length >= 6) {
+    text = text.split(String(secretValue)).join("[REDACTED_KEY]");
+  }
+  return text
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [REDACTED_TOKEN]")
+    .replace(/\bsk-or-[A-Za-z0-9_-]{8,}\b/gi, "[REDACTED_KEY]")
+    .replace(
+      /\b(?:sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,})\b/g,
+      "[REDACTED_KEY]",
+    );
+}
+
+function countActiveOpenRouterCooldowns(router = aiEnsembleRouter) {
+  const map = router?.openRouterModelCooldowns;
+  if (!map || typeof map.entries !== "function") return 0;
+  const now = Date.now();
+  let count = 0;
+  for (const [modelId, expiry] of map.entries()) {
+    if (typeof expiry === "number" && expiry > now) {
+      count += 1;
+    } else if (typeof map.delete === "function") {
+      map.delete(modelId);
+    }
+  }
+  return count;
+}
+
+async function testOpenRouter(deps = {}) {
+  const runtimeEnv = deps.env || env;
+  const router = deps.aiEnsembleRouter || aiEnsembleRouter;
+  const timeoutMs = Number(deps.timeoutMs) || 8000;
+  const activeCooldowns = countActiveOpenRouterCooldowns(router);
+
+  if (!runtimeEnv.OPENROUTER_API_KEY) {
+    return {
+      ok: false,
+      skipped: true,
+      activeCooldowns,
+      reason: "OPENROUTER_API_KEY tidak dikonfigurasi di environment.",
+    };
+  }
+
+  const start = Date.now();
+  try {
+    const res = await withTimeout(
+      router._callOpenRouter({
+        taskType: TASK_TYPES.FAST_RESPONSE,
+        prompt: "Uji coba koneksi OpenRouter. Balas 1 kata: SIAP.",
+        config: {
+          maxOutputTokens: 32,
+          temperature: 0,
+          providerTimeoutMs: timeoutMs,
+        },
+      }),
+      timeoutMs,
+      "Timeout memanggil OpenRouter API",
+    );
+    const latency = Date.now() - start;
+    const cooldownsAfter = countActiveOpenRouterCooldowns(router);
+
+    return {
+      ok: true,
+      latency,
+      provider: res.provider || "openrouter",
+      model: res.model || "openrouter/free",
+      activeCooldowns: cooldownsAfter,
+      details: {
+        "Provider Terpilih": res.provider || "openrouter",
+        Model: res.model || "openrouter/free",
+        "Latensi Respon": `${latency}ms`,
+        "Cooldown Aktif": `${cooldownsAfter} model`,
+        "Cuplikan Output": `"${String(res.text || "")
+          .slice(0, 80)
+          .replace(/\n/g, " ")}"`,
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      latency: Date.now() - start,
+      activeCooldowns: countActiveOpenRouterCooldowns(router),
+      error: sanitizeProbeError(err?.message, runtimeEnv.OPENROUTER_API_KEY),
+    };
+  }
+}
+
 async function testLavalink() {
   const host = env.LAVA_HOST || "localhost";
   const port = env.LAVA_PORT || 2333;
@@ -219,6 +307,31 @@ async function testDashboard() {
   }
 }
 
+function printServiceResult(
+  title,
+  res,
+  { showLatency = false, fallbackSkipMsg = false } = {},
+) {
+  if (res.ok) {
+    const latencySuffix =
+      showLatency && Number.isFinite(res.latency) ? ` (${res.latency}ms)` : "";
+    console.log(
+      `  ${C.green}[OK]${C.reset} ${C.bold}${title}${C.reset}${latencySuffix}`,
+    );
+    for (const [k, v] of Object.entries(res.details || {})) {
+      console.log(`       - ${k}: ${C.cyan}${v}${C.reset}`);
+    }
+  } else if (res.skipped || fallbackSkipMsg) {
+    console.log(
+      `  ${C.yellow}[LEWATI]${C.reset} ${C.bold}${title}${C.reset}: ${res.reason || res.error}`,
+    );
+  } else {
+    console.log(`  ${C.red}[FAIL]${C.reset} ${C.bold}${title}${C.reset}`);
+    console.log(`       - Error: ${C.red}${res.error}${C.reset}`);
+  }
+  console.log("");
+}
+
 async function run() {
   console.log(
     `\n${C.bold}${C.cyan}====================================================${C.reset}`,
@@ -233,14 +346,17 @@ async function run() {
     `${C.bold}${C.cyan}====================================================${C.reset}\n`,
   );
 
-  console.log(`${C.gray}[1/6] Memeriksa Google Gemini AI...${C.reset}`);
+  console.log(`${C.gray}[1/7] Memeriksa Google Gemini AI...${C.reset}`);
   const geminiRes = await testGemini();
 
-  console.log(`${C.gray}[2/6] Memeriksa Groq Cloud AI...${C.reset}`);
+  console.log(`${C.gray}[2/7] Memeriksa Groq Cloud AI...${C.reset}`);
   const groqRes = await testGroq();
 
+  console.log(`${C.gray}[3/7] Memeriksa OpenRouter AI Cascade...${C.reset}`);
+  const openrouterRes = await testOpenRouter();
+
   console.log(
-    `${C.gray}[3/6] Memeriksa Status Ollama (Bypass / Non-Aktif)...${C.reset}`,
+    `${C.gray}[4/7] Memeriksa Status Ollama (Bypass / Non-Aktif)...${C.reset}`,
   );
   // Ollama sengaja dilewati sesuai instruksi web hosting
   const ollamaRes = {
@@ -251,113 +367,69 @@ async function run() {
   };
 
   console.log(
-    `${C.gray}[4/6] Memeriksa Audio Companion (Fish Audio)...${C.reset}`,
+    `${C.gray}[5/7] Memeriksa Audio Companion (Fish Audio)...${C.reset}`,
   );
   const fishAudioRes = testFishAudio();
 
-  console.log(`${C.gray}[5/6] Memeriksa Lavalink Audio Engine...${C.reset}`);
+  console.log(`${C.gray}[6/7] Memeriksa Lavalink Audio Engine...${C.reset}`);
   const lavalinkRes = await testLavalink();
 
-  console.log(`${C.gray}[6/6] Memeriksa Express Web Dashboard...${C.reset}`);
+  console.log(`${C.gray}[7/7] Memeriksa Express Web Dashboard...${C.reset}`);
   const dashboardRes = await testDashboard();
 
   console.log(`\n${C.bold}HASIL DIAGNOSTIK LAYANAN EKSTERNAL:${C.reset}\n`);
 
-  // 1. Gemini
-  if (geminiRes.ok) {
-    console.log(
-      `  ${C.green}[OK]${C.reset} ${C.bold}Google Gemini AI${C.reset} (${geminiRes.latency}ms)`,
-    );
-    for (const [k, v] of Object.entries(geminiRes.details)) {
-      console.log(`       - ${k}: ${C.cyan}${v}${C.reset}`);
-    }
-  } else if (geminiRes.skipped) {
-    console.log(
-      `  ${C.yellow}[LEWATI]${C.reset} ${C.bold}Google Gemini AI${C.reset}: ${geminiRes.reason}`,
-    );
-  } else {
-    console.log(
-      `  ${C.red}[FAIL]${C.reset} ${C.bold}Google Gemini AI${C.reset}`,
-    );
-    console.log(`       - Error: ${C.red}${geminiRes.error}${C.reset}`);
-  }
-  console.log("");
+  printServiceResult("Google Gemini AI", geminiRes, { showLatency: true });
+  printServiceResult("Groq Cloud AI (High-Speed LLM)", groqRes, {
+    showLatency: true,
+  });
+  printServiceResult("OpenRouter AI Cascade", openrouterRes, {
+    showLatency: true,
+  });
 
-  // 2. Groq
-  if (groqRes.ok) {
-    console.log(
-      `  ${C.green}[OK]${C.reset} ${C.bold}Groq Cloud AI (High-Speed LLM)${C.reset} (${groqRes.latency}ms)`,
-    );
-    for (const [k, v] of Object.entries(groqRes.details)) {
-      console.log(`       - ${k}: ${C.cyan}${v}${C.reset}`);
-    }
-  } else if (groqRes.skipped) {
-    console.log(
-      `  ${C.yellow}[LEWATI]${C.reset} ${C.bold}Groq Cloud AI${C.reset}: ${groqRes.reason}`,
-    );
-  } else {
-    console.log(`  ${C.red}[FAIL]${C.reset} ${C.bold}Groq Cloud AI${C.reset}`);
-    console.log(`       - Error: ${C.red}${groqRes.error}${C.reset}`);
-  }
-  console.log("");
-
-  // 3. Ollama (Skipped / Disabled)
   console.log(
     `  ${C.blue}[BYPASS]${C.reset} ${C.bold}Ollama Local Engine${C.reset}`,
   );
   console.log(`       - Catatan: ${C.gray}${ollamaRes.reason}${C.reset}\n`);
 
-  // 4. Fish Audio
-  if (fishAudioRes.ok) {
-    console.log(
-      `  ${C.green}[OK]${C.reset} ${C.bold}Fish Audio TTS Streaming${C.reset}`,
-    );
-    for (const [k, v] of Object.entries(fishAudioRes.details)) {
-      console.log(`       - ${k}: ${C.cyan}${v}${C.reset}`);
-    }
-  } else {
-    console.log(
-      `  ${C.yellow}[LEWATI]${C.reset} ${C.bold}Fish Audio TTS${C.reset}: ${fishAudioRes.reason}`,
-    );
-  }
-  console.log("");
-
-  // 5. Lavalink
-  if (lavalinkRes.ok) {
-    console.log(
-      `  ${C.green}[OK]${C.reset} ${C.bold}Lavalink Audio Node${C.reset} (${lavalinkRes.latency}ms)`,
-    );
-    for (const [k, v] of Object.entries(lavalinkRes.details)) {
-      console.log(`       - ${k}: ${C.cyan}${v}${C.reset}`);
-    }
-  } else {
-    console.log(
-      `  ${C.yellow}[LEWATI]${C.reset} ${C.bold}Lavalink Audio Node${C.reset}: ${lavalinkRes.reason || lavalinkRes.error}`,
-    );
-  }
-  console.log("");
-
-  // 6. Web Dashboard
-  if (dashboardRes.ok) {
-    console.log(
-      `  ${C.green}[OK]${C.reset} ${C.bold}Express Web Dashboard${C.reset}`,
-    );
-    for (const [k, v] of Object.entries(dashboardRes.details)) {
-      console.log(`       - ${k}: ${C.cyan}${v}${C.reset}`);
-    }
-  } else {
-    console.log(
-      `  ${C.yellow}[LEWATI]${C.reset} ${C.bold}Express Web Dashboard${C.reset}: ${dashboardRes.reason}`,
-    );
-  }
+  printServiceResult("Fish Audio TTS Streaming", fishAudioRes);
+  printServiceResult("Lavalink Audio Node", lavalinkRes, {
+    showLatency: true,
+    fallbackSkipMsg: true,
+  });
+  printServiceResult("Express Web Dashboard", dashboardRes);
 
   console.log(
     `\n${C.bold}${C.cyan}====================================================${C.reset}\n`,
   );
-  process.exit(0);
+  return {
+    gemini: geminiRes,
+    groq: groqRes,
+    openrouter: openrouterRes,
+    ollama: ollamaRes,
+    fishAudio: fishAudioRes,
+    lavalink: lavalinkRes,
+    dashboard: dashboardRes,
+  };
 }
 
-run().catch((err) => {
-  console.error("Kesalahan tak terduga saat pengujian layanan:", err);
-  process.exit(1);
-});
+module.exports = {
+  testGemini,
+  testGroq,
+  testOpenRouter,
+  testLavalink,
+  testFishAudio,
+  testDashboard,
+  countActiveOpenRouterCooldowns,
+  sanitizeProbeError,
+  run,
+};
+
+if (require.main === module) {
+  run()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error("Kesalahan tak terduga saat pengujian layanan:", err);
+      process.exit(1);
+    });
+}
