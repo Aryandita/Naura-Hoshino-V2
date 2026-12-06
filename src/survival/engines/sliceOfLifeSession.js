@@ -75,6 +75,8 @@ function createSliceOfLifeSession({
   buildError,
   buildComplete = buildError,
   onComplete = null,
+  onChoiceEffects = null,
+  resolveScene = null,
 }) {
   if (
     !store?.read ||
@@ -120,13 +122,17 @@ function createSliceOfLifeSession({
   }
 
   async function show(interaction, ownerId, progress) {
-    const scene = chapter.scenes[progress.scene];
-    if (!scene || progress.completed)
+    const rawScene = chapter.scenes[progress.scene];
+    if (!rawScene || progress.completed)
       return interaction.editReply(
         finalizePayload(
           buildError("Adegan tidak tersedia. Coba buka cerita kembali."),
         ),
       );
+    const scene =
+      typeof resolveScene === "function"
+        ? (await resolveScene(rawScene, ownerId, interaction)) || rawScene
+        : rawScene;
     const nonce = randomBytes(8).toString("hex");
     const prefix = `sol_${nonce}`;
     const choices = scene.choices || [
@@ -146,6 +152,8 @@ function createSliceOfLifeSession({
           characterId: scene.character,
           characterEmotion: scene.emotion,
           backgroundId: scene.background,
+          location: scene.location,
+          ...(Array.isArray(scene.stage) ? { stage: scene.stage } : {}),
           choices,
         },
         { customIdPrefix: prefix },
@@ -210,6 +218,8 @@ function createSliceOfLifeSession({
           return;
         }
         try {
+          const currentScene = chapter.scenes[progress.scene];
+          const pickedChoice = currentScene?.choices?.[selection] || null;
           const result = await store.transition(
             ownerId,
             progress.scene,
@@ -224,6 +234,12 @@ function createSliceOfLifeSession({
                 ),
               ),
             );
+          }
+          if (pickedChoice?.effects && typeof onChoiceEffects === "function") {
+            await onChoiceEffects(ownerId, pickedChoice.effects, {
+              scene: progress.scene,
+              selection,
+            }).catch(() => {});
           }
           collector.stop("navigated");
           if (result.progress.completed) {

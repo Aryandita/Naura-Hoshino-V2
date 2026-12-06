@@ -15,7 +15,20 @@ module.exports = {
   scenes: {
     start: {
       id: "start",
+      title: "Tiba di Desa Sukamaju",
+      location: "Gerbang Desa Sukamaju",
       background: "desa_pagi",
+      character: "ningsih",
+      emotion: "surprised",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "surprised",
+          speaking: true,
+          position: "center",
+        },
+      ],
       music: "peaceful_morning",
       dialog: [
         {
@@ -39,19 +52,30 @@ module.exports = {
         {
           label: "Menoleh ke belakang",
           nextScene: "meet_ningsih_careful",
-          effects: {},
+          effects: {
+            affection_ningsih: +1,
+            flag: "prologue_turned_around",
+          },
         },
         {
           label: "Berhenti berjalan",
           nextScene: "meet_ningsih_stop",
-          effects: {},
+          effects: {
+            affection_ningsih: +1,
+            flag: "prologue_stopped_safely",
+          },
         },
       ],
     },
 
     meet_ningsih_careful: {
       id: "meet_ningsih_careful",
-      background: "desa_sukamaju/kebun_morning",
+      title: "Pertemuan di Jalan Kebun",
+      location: "Jalan Kebun Sukamaju",
+      background: "event_first_meet_ningsih",
+      character: "ningsih",
+      emotion: "happy",
+      stage: [],
       music: "gentle_encounter",
       dialog: [
         {
@@ -76,19 +100,32 @@ module.exports = {
         {
           label: '"Aku baik-baik saja. Terima kasih."',
           nextScene: "ningsih_intro_polite",
-          effects: { affection_ningsih: +2 },
+          effects: { affection_ningsih: +2, flag: "ningsih_polite_greeting" },
         },
         {
           label: '"Tidak apa-apa. Kamu siapa?"',
           nextScene: "ningsih_intro_curious",
-          effects: { affection_ningsih: +1 },
+          effects: { affection_ningsih: +1, flag: "ningsih_curious_greeting" },
         },
       ],
     },
 
     meet_ningsih_stop: {
       id: "meet_ningsih_stop",
+      title: "Pertemuan di Jalan Kebun",
+      location: "Jalan Kebun Sukamaju",
       background: "desa_sukamaju/kebun_morning",
+      character: "ningsih",
+      emotion: "relieved",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "relieved",
+          speaking: true,
+          position: "center",
+        },
+      ],
       music: "gentle_encounter",
       dialog: [
         {
@@ -113,7 +150,7 @@ module.exports = {
         {
           label: '"Ya, aku baru tiba. Namaku [Player]."',
           nextScene: "ningsih_intro_friendly",
-          effects: { affection_ningsih: +3 },
+          effects: { affection_ningsih: +3, flag: "ningsih_shared_name" },
         },
         {
           label: '"Benar. Ada rekomendasi tempat tinggal?"',
@@ -125,7 +162,20 @@ module.exports = {
 
     ningsih_intro_polite: {
       id: "ningsih_intro_polite",
+      title: "Petunjuk Menuju Balai Desa",
+      location: "Kebun Sayur Ningsih",
       background: "desa_sukamaju/kebun_morning",
+      character: "ningsih",
+      emotion: "helpful",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "helpful",
+          speaking: true,
+          position: "center",
+        },
+      ],
       music: "friendly_talk",
       dialog: [
         {
@@ -147,7 +197,20 @@ module.exports = {
 
     ningsih_intro_curious: {
       id: "ningsih_intro_curious",
+      title: "Kebun Kecil di Ujung Desa",
+      location: "Kebun Sayur Ningsih",
       background: "desa_sukamaju/kebun_morning",
+      character: "ningsih",
+      emotion: "shy",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "shy",
+          speaking: true,
+          position: "center",
+        },
+      ],
       music: "friendly_talk",
       dialog: [
         {
@@ -169,7 +232,20 @@ module.exports = {
 
     ningsih_intro_friendly: {
       id: "ningsih_intro_friendly",
+      title: "Perkenalan yang Hangat",
+      location: "Kebun Sayur Ningsih",
       background: "desa_sukamaju/kebun_morning",
+      character: "ningsih",
+      emotion: "blushing",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "blushing",
+          speaking: true,
+          position: "center",
+        },
+      ],
       music: "warm_welcome",
       dialog: [
         {
@@ -192,7 +268,20 @@ module.exports = {
 
     ningsih_intro_practical: {
       id: "ningsih_intro_practical",
+      title: "Informasi Tempat Tinggal",
+      location: "Kebun Sayur Ningsih",
       background: "desa_sukamaju/kebun_morning",
+      character: "ningsih",
+      emotion: "thinking",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "thinking",
+          speaking: true,
+          position: "center",
+        },
+      ],
       music: "informative",
       dialog: [
         {
@@ -214,7 +303,27 @@ module.exports = {
 
     to_kades: {
       id: "to_kades",
+      title: "Alun-Alun & Pak Kades Tirto",
+      location: "Alun-Alun Sukamaju",
       background: "desa_sukamaju/warung_morning",
+      character: "kades_tirto",
+      emotion: "welcoming",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "happy",
+          speaking: false,
+          position: "left",
+        },
+        {
+          id: "kades_tirto",
+          name: "Pak Kades Tirto",
+          emotion: "welcoming",
+          speaking: true,
+          position: "right",
+        },
+      ],
       music: "bustling_market",
       dialog: [
         {
@@ -238,19 +347,36 @@ module.exports = {
         {
           label: '"Benar, Pak. Saya ingin mendaftar jadi warga."',
           nextScene: "registration_formal",
-          effects: { respect_kades: +2 },
+          effects: { respect_kades: +2, flag: "formal_registration" },
         },
         {
           label: '"Iya Pak. Ningsih bilang Bapak bisa bantu."',
           nextScene: "registration_mention_ningsih",
-          effects: { respect_kades: +1, flag: "mentioned_ningsih_to_kades" },
+          effects: {
+            respect_kades: +1,
+            affection_ningsih: +1,
+            flag: "mentioned_ningsih_to_kades",
+          },
         },
       ],
     },
 
     registration_formal: {
       id: "registration_formal",
+      title: "Pendaftaran Warga Baru",
+      location: "Kantor Balai Desa",
       background: "desa_sukamaju/warung_morning",
+      character: "kades_tirto",
+      emotion: "pleased",
+      stage: [
+        {
+          id: "kades_tirto",
+          name: "Pak Kades Tirto",
+          emotion: "pleased",
+          speaking: true,
+          position: "center",
+        },
+      ],
       music: "official_business",
       dialog: [
         {
@@ -272,7 +398,27 @@ module.exports = {
 
     registration_mention_ningsih: {
       id: "registration_mention_ningsih",
+      title: "Pendaftaran Warga Baru",
+      location: "Kantor Balai Desa",
       background: "desa_sukamaju/warung_morning",
+      character: "kades_tirto",
+      emotion: "amused",
+      stage: [
+        {
+          id: "ningsih",
+          name: "Ningsih",
+          emotion: "shy",
+          speaking: false,
+          position: "left",
+        },
+        {
+          id: "kades_tirto",
+          name: "Pak Kades Tirto",
+          emotion: "amused",
+          speaking: true,
+          position: "right",
+        },
+      ],
       music: "warm_conversation",
       dialog: [
         {
@@ -294,7 +440,27 @@ module.exports = {
 
     chapter1_start: {
       id: "chapter1_start",
+      title: "Warga Baru Desa Sukamaju",
+      location: "Desa Sukamaju",
       background: "desa_siang",
+      character: "kades_tirto",
+      emotion: "wise",
+      stage: [
+        {
+          id: "naura",
+          name: "Naura",
+          emotion: "happy",
+          speaking: false,
+          position: "left",
+        },
+        {
+          id: "kades_tirto",
+          name: "Pak Kades Tirto",
+          emotion: "wise",
+          speaking: true,
+          position: "right",
+        },
+      ],
       music: "new_beginning",
       dialog: [
         {

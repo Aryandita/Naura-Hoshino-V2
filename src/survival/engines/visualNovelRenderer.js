@@ -10,17 +10,12 @@ const {
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const { createManagedCollector } = require("../../utils/interactionPipeline");
 const ui = require("../../config/ui");
+const env = require("../../config/env");
+const vnSceneCanvas = require("../../canvas/vnSceneCanvas");
 const path = require("path");
 const fs = require("fs");
 
-const CHARACTER_ALIASES = Object.freeze({
-  kades_tirto: "pak_kades_tirto",
-  luna_gacha: "luna",
-  boris_es: "boris",
-  fatimah_salju: "fatimah",
-  pandai_es_tarek: "tarek",
-  doro_penyelam: "doro",
-});
+const { CHARACTER_ALIASES, EMOTION_ALIASES } = vnSceneCanvas;
 
 /**
  * Visual Novel Renderer untuk Survival Story Mode
@@ -29,6 +24,8 @@ const CHARACTER_ALIASES = Object.freeze({
 class VisualNovelRenderer {
   constructor() {
     this.canvasWorkerPool = null;
+    this.CHARACTER_ALIASES = CHARACTER_ALIASES;
+    this.EMOTION_ALIASES = EMOTION_ALIASES;
   }
 
   getCanvasPool() {
@@ -36,6 +33,121 @@ class VisualNovelRenderer {
       this.canvasWorkerPool = require("../../canvas/canvasWorkerPool");
     }
     return this.canvasWorkerPool;
+  }
+
+  /**
+   * Render komposisi panggung Visual Novel 16:9 (background + karakter + badge) via Canvas.
+   * Tidak pernah melempar error; mengembalikan null jika dinonaktifkan atau gagal.
+   * @param {object} scene
+   * @param {object} [options]
+   * @returns {Promise<{ buffer: Buffer, filename: string, speakerName?: string } | null>}
+   */
+  async renderComposedScene(scene = {}, options = {}) {
+    if (!scene || options?.disableCanvas) return null;
+
+    try {
+      const backgroundId = scene.background || scene.backgroundId || null;
+      const characterId = scene.character || scene.characterId || null;
+      const emotion = scene.emotion || scene.characterEmotion || "neutral";
+
+      const backgroundPath = backgroundId
+        ? this.getBackground(backgroundId)
+        : null;
+
+      let resolvedStage = [];
+      if (Array.isArray(scene.stage)) {
+        resolvedStage = scene.stage
+          .slice(0, 3)
+          .filter((entry) => entry && entry.id)
+          .map((entry) => ({
+            id: entry.id,
+            name: entry.name || null,
+            emotion: entry.emotion || "neutral",
+            speaking: Boolean(entry.speaking),
+            position: entry.position || undefined,
+            portraitPath: this.getCharacterPortrait(
+              entry.id,
+              entry.emotion || "neutral",
+            ),
+          }));
+      } else if (characterId) {
+        resolvedStage = [
+          {
+            id: characterId,
+            name: scene.speakerName || null,
+            emotion,
+            speaking:
+              scene.speaking !== undefined ? Boolean(scene.speaking) : true,
+            position: "center",
+            portraitPath: this.getCharacterPortrait(characterId, emotion),
+          },
+        ];
+      }
+
+      const activeMember = resolvedStage.find((entry) => entry.speaking);
+      const speakerName =
+        activeMember?.name ||
+        (scene.speakerName &&
+        scene.speakerName !== "Narrator" &&
+        scene.speakerName !== "System"
+          ? scene.speakerName
+          : undefined);
+
+      const safeBg = backgroundId
+        ? String(backgroundId).replace(/[^a-z0-9_-]+/gi, "_")
+        : "";
+      const safeChar = (resolvedStage[0]?.id || characterId || "")
+        .toString()
+        .replace(/[^a-z0-9_-]+/gi, "_");
+
+      const filename =
+        safeBg && resolvedStage.length === 0
+          ? `vn_bg_${safeBg}.png`
+          : `vn_scene_${[safeBg || "stage", safeChar].filter(Boolean).join("_")}.png`;
+
+      const payload = {
+        background: backgroundId,
+        backgroundPath,
+        character: characterId,
+        emotion,
+        location: scene.location || null,
+        title: scene.title || null,
+        speakerName,
+        stage: resolvedStage,
+        userId: options.userId || undefined,
+      };
+
+      const shouldBypassPool =
+        options.useWorker === false ||
+        (env.ISOLATED_TESTS && options.useWorker !== true);
+
+      let buffer = null;
+      if (shouldBypassPool) {
+        buffer = await vnSceneCanvas.renderVnScene(payload);
+      } else {
+        try {
+          buffer = await this.getCanvasPool().execute(
+            "renderVnScene",
+            payload,
+            options.timeoutMs || 15000,
+          );
+        } catch {
+          if (options.allowDirectFallback !== false) {
+            buffer = await vnSceneCanvas.renderVnScene(payload);
+          }
+        }
+      }
+
+      if (!buffer || !Buffer.isBuffer(buffer)) return null;
+
+      return {
+        buffer,
+        filename,
+        ...(speakerName ? { speakerName } : {}),
+      };
+    } catch {
+      return null;
+    }
   }
 
   /**
@@ -52,15 +164,15 @@ class VisualNovelRenderer {
       choices = [],
       showNameBox = true,
       accentColor = "#FFB6C1",
+      stage,
+      location,
     } = sceneData;
 
     const files = [];
-    let portraitAttachment = null;
-    let bgAttachment = null;
     let portraitFileName = null;
     let bgFileName = null;
+    let topBannerName = null;
 
-    // Load character portrait
     if (characterId) {
       const portraitPath = this.getCharacterPortrait(
         characterId,
@@ -68,24 +180,47 @@ class VisualNovelRenderer {
       );
       if (portraitPath && fs.existsSync(portraitPath)) {
         portraitFileName = `vn_char_${characterId}_${characterEmotion}${path.extname(portraitPath)}`;
-        portraitAttachment = new AttachmentBuilder(portraitPath, {
-          name: portraitFileName,
-        });
-        files.push(portraitAttachment);
+        files.push(
+          new AttachmentBuilder(portraitPath, { name: portraitFileName }),
+        );
       }
     }
 
-    // Load background
-    if (backgroundId) {
+    const hasStageVisuals =
+      Boolean(backgroundId) ||
+      Boolean(characterId) ||
+      (Array.isArray(stage) && stage.length > 0) ||
+      Boolean(options.forceCanvas);
+
+    const composed = hasStageVisuals
+      ? await this.renderComposedScene(
+          {
+            background: backgroundId,
+            character: characterId,
+            emotion: characterEmotion,
+            location,
+            title: sceneData.title,
+            speakerName,
+            stage,
+          },
+          options,
+        )
+      : null;
+
+    if (composed && Buffer.isBuffer(composed.buffer)) {
+      topBannerName = composed.filename;
+      files.push(
+        new AttachmentBuilder(composed.buffer, { name: composed.filename }),
+      );
+    } else if (backgroundId) {
       const bgPath = this.getBackground(backgroundId);
       if (bgPath && fs.existsSync(bgPath)) {
         bgFileName = `vn_bg_${backgroundId.replace(/\//g, "_")}${path.extname(bgPath)}`;
-        bgAttachment = new AttachmentBuilder(bgPath, { name: bgFileName });
-        files.push(bgAttachment);
+        files.push(new AttachmentBuilder(bgPath, { name: bgFileName }));
+        topBannerName = bgFileName;
       }
     }
 
-    // Build dialog text with formatting
     const formattedDialog = this.formatDialog(
       dialogText,
       speakerName,
@@ -93,7 +228,6 @@ class VisualNovelRenderer {
       dialog,
     );
 
-    // Build choice buttons jika ada (max 5 tombol per ActionRowBuilder)
     const actionRows = [];
     if (choices.length > 0) {
       const prefix = options.customIdPrefix || "vn_choice";
@@ -118,13 +252,13 @@ class VisualNovelRenderer {
       }
     }
 
-    // Build container payload
-    const payload = buildContainerV2({
+    return buildContainerV2({
       accentColorHex: accentColor,
       authorName: speakerName || "Narrator",
       title: sceneData.title || "Story Mode",
       description: formattedDialog,
-      bannerAttachmentName: bgFileName || undefined,
+      topBannerAttachmentName: topBannerName || undefined,
+      bannerPosition: topBannerName ? "top" : "bottom",
       iconURL: portraitFileName
         ? `attachment://${portraitFileName}`
         : undefined,
@@ -132,8 +266,6 @@ class VisualNovelRenderer {
       buttonsRow: actionRows.length > 0 ? actionRows : undefined,
       footerText: ui.getFooter("survival"),
     });
-
-    return payload;
   }
 
   /**
@@ -159,184 +291,17 @@ class VisualNovelRenderer {
   }
 
   /**
-   * Get character portrait path berdasarkan emotion
+   * Get character portrait path berdasarkan emotion (termasuk EMOTION_ALIASES)
    */
   getCharacterPortrait(characterId, emotion = "neutral") {
-    if (
-      typeof characterId !== "string" ||
-      !/^[a-z0-9_-]+$/i.test(characterId) ||
-      !/^[a-z0-9_-]+$/i.test(emotion)
-    )
-      return null;
-
-    const resolvedId = CHARACTER_ALIASES[characterId] || characterId;
-
-    const dirs = [
-      path.join(process.cwd(), "assets", "survival", "roam", "npcs"),
-      path.join(
-        __dirname,
-        "..",
-        "..",
-        "..",
-        "assets",
-        "survival",
-        "roam",
-        "npcs",
-      ),
-      path.join(process.cwd(), "assets", "survival", "vn", "characters"),
-      path.join(
-        __dirname,
-        "..",
-        "..",
-        "..",
-        "assets",
-        "survival",
-        "vn",
-        "characters",
-      ),
-      path.join(process.cwd(), "assets", "survival", "characters"),
-      path.join(
-        __dirname,
-        "..",
-        "..",
-        "..",
-        "assets",
-        "survival",
-        "characters",
-      ),
-    ];
-
-    if (resolvedId === "naura") {
-      dirs.push(
-        path.join(process.cwd(), "assets", "Naura_Expression"),
-        path.join(__dirname, "..", "..", "..", "assets", "Naura_Expression"),
-      );
-    }
-
-    const candidates = [];
-    const idsToSearch =
-      resolvedId !== characterId ? [resolvedId, characterId] : [resolvedId];
-
-    for (const id of idsToSearch) {
-      // Aset roam tersimpan sebagai npcs/<id>/<id>_<emotion>.png.
-      for (const dir of dirs) {
-        candidates.push(path.join(dir, id, `${id}_${emotion}.png`));
-        candidates.push(path.join(dir, id, `${id}_${emotion}.webp`));
-      }
-      // Format: characterId/emotion.png
-      for (const dir of dirs) {
-        candidates.push(path.join(dir, id, `${emotion}.png`));
-        candidates.push(path.join(dir, id, `${emotion}.webp`));
-      }
-
-      // Format: characterId_emotion.png
-      for (const dir of dirs) {
-        candidates.push(path.join(dir, `${id}_${emotion}.png`));
-        candidates.push(path.join(dir, `${id}_${emotion}.webp`));
-      }
-
-      for (const dir of dirs) {
-        candidates.push(path.join(dir, id, `${id}_neutral.png`));
-        candidates.push(path.join(dir, id, `${id}_neutral.webp`));
-      }
-      // Fallback to neutral/default
-      for (const dir of dirs) {
-        candidates.push(path.join(dir, id, "neutral.png"));
-        candidates.push(path.join(dir, id, "default.png"));
-        candidates.push(path.join(dir, `${id}_neutral.png`));
-        candidates.push(path.join(dir, `${id}.png`));
-        candidates.push(path.join(dir, `${id}.webp`));
-        candidates.push(path.join(dir, `${id}.jpeg`));
-        candidates.push(path.join(dir, `${id}.jpg`));
-      }
-    }
-
-    // Additional candidate patterns for assets/Naura_Expression/
-    if (resolvedId === "naura") {
-      const nauraDirs = [
-        path.join(process.cwd(), "assets", "Naura_Expression"),
-        path.join(__dirname, "..", "..", "..", "assets", "Naura_Expression"),
-      ];
-      const capitalizedEmotion =
-        emotion.charAt(0).toUpperCase() + emotion.slice(1).toLowerCase();
-      for (const dir of nauraDirs) {
-        candidates.push(path.join(dir, `${capitalizedEmotion}.png`));
-        candidates.push(path.join(dir, `${emotion}.png`));
-        candidates.push(path.join(dir, `naura_${emotion.toLowerCase()}.png`));
-        candidates.push(path.join(dir, "Happy.png"));
-        candidates.push(path.join(dir, "naura_happy.png"));
-      }
-    }
-
-    for (const candidate of candidates) {
-      try {
-        if (fs.existsSync(candidate)) return candidate;
-      } catch (e) {
-        // Continue searching
-      }
-    }
-
-    return null;
+    return vnSceneCanvas.resolvePortraitPath(characterId, emotion);
   }
 
   /**
    * Get background path
    */
   getBackground(backgroundId) {
-    const dirs = [
-      path.join(process.cwd(), "assets", "survival", "roam", "backgrounds"),
-      path.join(
-        __dirname,
-        "..",
-        "..",
-        "..",
-        "assets",
-        "survival",
-        "roam",
-        "backgrounds",
-      ),
-      path.join(process.cwd(), "assets", "survival", "vn", "backgrounds"),
-      path.join(
-        __dirname,
-        "..",
-        "..",
-        "..",
-        "assets",
-        "survival",
-        "vn",
-        "backgrounds",
-      ),
-      path.join(process.cwd(), "assets", "survival", "background"),
-      path.join(
-        __dirname,
-        "..",
-        "..",
-        "..",
-        "assets",
-        "survival",
-        "background",
-      ),
-    ];
-
-    if (
-      typeof backgroundId !== "string" ||
-      !/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)?$/i.test(backgroundId)
-    )
-      return null;
-    const extensions = [".png", ".webp", ".jpeg", ".jpg"];
-
-    for (const dir of dirs) {
-      for (const ext of extensions) {
-        const candidate = path.join(dir, `${backgroundId}${ext}`);
-        try {
-          if (fs.existsSync(candidate)) return candidate;
-        } catch (e) {
-          // Continue
-        }
-      }
-    }
-
-    return null;
+    return vnSceneCanvas.resolveBackgroundPath(backgroundId);
   }
 
   /**

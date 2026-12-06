@@ -10,7 +10,73 @@ const CHAPTER_ORDER_FALLBACK = {
   chapter1: 1,
   chapter2: 2,
   chapter3: 3,
+  chapter4: 4,
+  chapter5: 5,
+  chapter6: 6,
 };
+
+const STORY_LICENSE_TRACKS = Object.freeze({
+  wirausaha_koperasi: {
+    id: "wirausaha_koperasi",
+    title: "Lisensi Wirausaha & Koperasi Mandiri",
+    issuer: "Koperasi Mira & Bupati Rahmat",
+    summary:
+      "Mengakui kelayakan usaha lintas desa, pengemasan mutu, dan jalur distribusi koperasi antarwilayah.",
+    bonusLabel: "Akses kontrak distribusi koperasi & reputasi dagang warga",
+  },
+  pembina_komunitas: {
+    id: "pembina_komunitas",
+    title: "Lisensi Pembina & Relawan Komunitas",
+    issuer: "Pak Kades Tirto & Naura",
+    summary:
+      "Mengakui kontribusi gotong royong lintas kawasan, pembinaan warga baru, dan proyek fasilitas umum.",
+    bonusLabel: "Penghargaan balai warga & prioritas proyek komunitas",
+  },
+  ahli_kriya_regional: {
+    id: "ahli_kriya_regional",
+    title: "Lisensi Ahli Kriya & Riset Wilayah",
+    issuer: "Prof. Habibie, Tarek & Elsa Frost",
+    summary:
+      "Mengakui keahlian terapan di bidang tempa logam dingin, kaca kuarsa, botani, serta kelautan.",
+    bonusLabel: "Sertifikat vokasi lintas wilayah & kurasi pameran kriya",
+  },
+});
+
+const STORY_BA_SINKS = Object.freeze({
+  gallery_curation: {
+    id: "gallery_curation",
+    title: "Kurasi Galeri & Bingkai Kriya Abadi",
+    costBa: 1,
+    patron: "Mbak Rini, Elsa Frost & Tarek",
+    flagKey: "ba_sink_gallery_curation",
+    rewardSummary:
+      "Membuka Bingkai Warisan Pameran Kriya di galeri serta penghargaan kolektor +250 PD.",
+    grantPratamaDollars: 250,
+    grantScholarshipVouchers: 2,
+  },
+  civic_patronage: {
+    id: "civic_patronage",
+    title: "Patron Proyek Gotong Royong Lintas Kawasan",
+    costBa: 1,
+    patron: "Pak Kades Tirto, Bram & Dara Rimba",
+    flagKey: "ba_sink_civic_patronage",
+    rewardSummary:
+      "Mendanai penerangan jalur jembatan dan pos relawan, memperoleh +1.500 SC serta Piagam Patron Warga.",
+    grantSukamajuCoins: 1500,
+    grantScholarshipVouchers: 2,
+  },
+  vocation_endowment: {
+    id: "vocation_endowment",
+    title: "Dana Abadi Beasiswa & Magang Vokasi",
+    costBa: 1,
+    patron: "Prof. Habibie, Bu Ratna & Mira",
+    flagKey: "ba_sink_vocation_endowment",
+    rewardSummary:
+      "Mencetak beasiswa pelatihan vokasi bagi warga muda serta menganugerahkan +5 Voucher Beasiswa (VB) & +250 EXP.",
+    grantScholarshipVouchers: 5,
+    grantExp: 250,
+  },
+});
 
 function resolveChapterNumericId(chapterId) {
   if (typeof chapterId === "number" && Number.isFinite(chapterId)) {
@@ -90,7 +156,75 @@ class StoryEngine {
   getScene(chapterId = "prologue", sceneId = "start") {
     const chapter = this.getChapter(chapterId);
     if (!chapter || !chapter.scenes) return null;
-    return chapter.scenes[sceneId] || null;
+    return chapter.scenes[sceneId] || chapter.spouseBranches?.[sceneId] || null;
+  }
+
+  async _getMarriageContext(userId, survivalOverride = null) {
+    try {
+      const survival =
+        survivalOverride || (await cacheManager.getUserSurvival(userId));
+      const familyEngine = require("./familyEngine");
+      const marriageStatus = await familyEngine.getMarriageStatus(
+        userId,
+        survival,
+      );
+      let child = null;
+      if (typeof familyEngine.getChild === "function") {
+        child = await familyEngine.getChild(userId).catch(() => null);
+      }
+      const archetypeObj =
+        marriageStatus?.isMarried &&
+        typeof familyEngine.getSpousePersonalityArchetype === "function"
+          ? familyEngine.getSpousePersonalityArchetype(marriageStatus.spouseId)
+          : null;
+      return {
+        survival,
+        marriageStatus: marriageStatus || {
+          isMarried: false,
+          spouseId: null,
+          spouseName: null,
+        },
+        spouseArchetype: archetypeObj?.id || null,
+        child,
+      };
+    } catch {
+      return {
+        survival: survivalOverride || null,
+        marriageStatus: { isMarried: false, spouseId: null, spouseName: null },
+        spouseArchetype: null,
+        child: null,
+      };
+    }
+  }
+
+  async ensureStoryStartSnapshot(userId, progressOverride = null) {
+    const progress =
+      progressOverride || (await this.getUserStoryProgress(userId));
+    const flags = progress.flags || {};
+    if (flags.story_started) {
+      return progress;
+    }
+
+    const { marriageStatus, spouseArchetype } =
+      await this._getMarriageContext(userId);
+    const marriedAtStart = Boolean(
+      marriageStatus?.isMarried && marriageStatus?.spouseId,
+    );
+
+    const nextFlags = {
+      ...flags,
+      story_started: true,
+      married_at_story_start: marriedAtStart,
+      ...(marriedAtStart
+        ? {
+            spouse_id_snapshot: marriageStatus.spouseId,
+            spouse_name_snapshot: marriageStatus.spouseName,
+            ...(spouseArchetype ? { spouse_archetype: spouseArchetype } : {}),
+          }
+        : {}),
+    };
+
+    return this.updateUserStoryProgress(userId, { flags: nextFlags });
   }
 
   async _withUserLock(userId, workFn) {
@@ -213,6 +347,14 @@ class StoryEngine {
 
     if (flags.completed_chapter3 && !completedChapters.includes("chapter3")) {
       completedChapters.push("chapter3");
+    }
+
+    for (const num of [4, 5, 6]) {
+      const chKey = `chapter${num}`;
+      const flagKey = `completed_${chKey}`;
+      if (flags[flagKey] && !completedChapters.includes(chKey)) {
+        completedChapters.push(chKey);
+      }
     }
 
     // Unlock chained chapters dynamically based on unlockRequirement
@@ -402,24 +544,36 @@ class StoryEngine {
       };
     }
 
+    const nextSequential = this.getChapters().find(
+      (ch) =>
+        ch.chapterId !== currentId &&
+        this.isChapterUnlocked(normalized, ch.chapterId) &&
+        !this.isChapterCompleted(normalized, ch.chapterId) &&
+        (ch.unlockRequirement?.completedChapters || []).includes(currentId),
+    );
+    const resolvedNextId =
+      currentChapter?.nextChapter || nextSequential?.chapterId;
+
     if (
       currentChapter &&
       this.isChapterCompleted(normalized, currentId) &&
-      currentChapter.nextChapter &&
-      this.isChapterUnlocked(normalized, currentChapter.nextChapter) &&
-      !this.isChapterCompleted(normalized, currentChapter.nextChapter)
+      resolvedNextId &&
+      this.isChapterUnlocked(normalized, resolvedNextId) &&
+      !this.isChapterCompleted(normalized, resolvedNextId)
     ) {
-      const nextCh = this.getChapter(currentChapter.nextChapter);
+      const nextCh = this.getChapter(resolvedNextId);
       return {
-        chapterId: currentChapter.nextChapter,
+        chapterId: resolvedNextId,
         sceneId: nextCh?.startScene || "start",
         autoTransitionFromChapter: currentId,
       };
     }
 
-    const safeSceneId = currentChapter?.scenes?.[normalized.currentScene]
-      ? normalized.currentScene
-      : currentChapter?.startScene || "start";
+    const safeSceneId =
+      currentChapter?.scenes?.[normalized.currentScene] ||
+      currentChapter?.spouseBranches?.[normalized.currentScene]
+        ? normalized.currentScene
+        : currentChapter?.startScene || "start";
     return {
       chapterId: currentId,
       sceneId: safeSceneId,
@@ -490,8 +644,13 @@ class StoryEngine {
       }
 
       const startScene = chapter.startScene || "start";
+      const snapshotProgress = await this.ensureStoryStartSnapshot(
+        userId,
+        progress,
+      );
+
       const nextUnlocked = uniqueStrings([
-        ...progress.unlockedChapters,
+        ...snapshotProgress.unlockedChapters,
         chapterId,
       ]);
       const updated = await this.updateUserStoryProgress(userId, {
@@ -557,8 +716,23 @@ class StoryEngine {
     await this.updateUserStoryProgress(userId, { choices: progress.choices });
   }
 
-  async _applyChoiceEffects(userId, effects) {
-    if (!effects || typeof effects !== "object") return;
+  async applyChoiceEffects(userId, effects) {
+    const impactSummary = [];
+    const applied = {
+      affection: {},
+      flags: {},
+      sukamajuCoins: 0,
+      pratamaDollars: 0,
+      scholarshipVouchers: 0,
+      adishaDiamonds: 0,
+      exp: 0,
+      items: [],
+      licenseTrack: null,
+    };
+
+    if (!effects || typeof effects !== "object") {
+      return { impactSummary, applied };
+    }
 
     const flagUpdates = {};
     if (typeof effects.flag === "string" && effects.flag) {
@@ -568,34 +742,302 @@ class StoryEngine {
       Object.assign(flagUpdates, effects.flags);
     }
 
+    if (effects.licenseTrack && STORY_LICENSE_TRACKS[effects.licenseTrack]) {
+      const track = STORY_LICENSE_TRACKS[effects.licenseTrack];
+      const progress = await this.getUserStoryProgress(userId);
+      const prevLicenses = Array.isArray(progress.flags?.licenses)
+        ? progress.flags.licenses
+        : [];
+      const nextLicenses = uniqueStrings([...prevLicenses, track.id]);
+      flagUpdates.licenses = nextLicenses;
+      flagUpdates[`license_${track.id}`] = true;
+      applied.licenseTrack = track.id;
+      impactSummary.push(`Lisensi Terbuka: ${track.title}`);
+    }
+
     if (Object.keys(flagUpdates).length > 0) {
       const progress = await this.getUserStoryProgress(userId);
       await this.updateUserStoryProgress(userId, {
         flags: { ...progress.flags, ...flagUpdates },
       });
+      applied.flags = flagUpdates;
     }
 
+    const affectionDeltas = {};
     for (const [key, val] of Object.entries(effects)) {
-      if (key.startsWith("affection_")) {
-        const npcId = key.replace("affection_", "");
-        try {
-          const UserNPC = require("../../models/UserNPC");
-          const [npcData] = await UserNPC.findOrCreate({
-            where: { userId, npcId },
-            defaults: { affection: 0, relationshipLevel: 0 },
-          });
-          npcData.affection = Math.min(
-            100,
-            Math.max(0, (npcData.affection || 0) + val),
-          );
-          await npcData.save({ fields: ["affection"] });
-        } catch (e) {
-          logger.debug(
-            "[StoryEngine] Gagal update afeksi dari choice: " + e.message,
-          );
+      if (key.startsWith("affection_") && Number.isFinite(Number(val))) {
+        const npcId = key.slice("affection_".length);
+        affectionDeltas[npcId] = (affectionDeltas[npcId] || 0) + Number(val);
+      }
+    }
+    if (effects.affection && typeof effects.affection === "object") {
+      for (const [npcId, val] of Object.entries(effects.affection)) {
+        if (Number.isFinite(Number(val)) && Number(val) !== 0) {
+          affectionDeltas[npcId] = (affectionDeltas[npcId] || 0) + Number(val);
         }
       }
     }
+
+    let npcCatalog = {};
+    try {
+      npcCatalog = require("../data/npcs");
+    } catch {
+      npcCatalog = {};
+    }
+
+    for (const [npcId, delta] of Object.entries(affectionDeltas)) {
+      if (!delta) continue;
+      try {
+        const UserNPC = require("../../models/UserNPC");
+        const [npcData] = await UserNPC.findOrCreate({
+          where: { userId, npcId },
+          defaults: { affection: 0, relationshipLevel: 0 },
+        });
+        const nextAffection = Math.min(
+          500,
+          Math.max(0, (Number(npcData.affection) || 0) + delta),
+        );
+        npcData.affection = nextAffection;
+        const npcMeta = npcCatalog[npcId];
+        if ((npcData.relationshipLevel || 0) < 4) {
+          if (nextAffection >= 30 && npcData.relationshipLevel < 1) {
+            npcData.relationshipLevel = 1;
+          }
+          if (nextAffection >= 60 && npcData.relationshipLevel < 2) {
+            npcData.relationshipLevel = 2;
+          }
+          if (
+            nextAffection >= 90 &&
+            npcMeta?.type === "romansa" &&
+            npcData.relationshipLevel < 3
+          ) {
+            npcData.relationshipLevel = 3;
+          }
+        }
+        await npcData.save({ fields: ["affection", "relationshipLevel"] });
+        applied.affection[npcId] = delta;
+        const npcLabel = npcMeta?.name || npcId;
+        impactSummary.push(
+          `${delta > 0 ? "+" : ""}${delta} Afeksi ${npcLabel}`,
+        );
+      } catch (e) {
+        logger.debug(
+          "[StoryEngine] Gagal update afeksi dari choice: " + e.message,
+        );
+      }
+    }
+
+    const scDelta = Number(effects.sukamajuCoins ?? effects.starFragments ?? 0);
+    if (scDelta > 0) {
+      await cacheManager
+        .incrementUserSurvival(userId, { sukamajuCoins: scDelta })
+        .catch(() => {});
+      applied.sukamajuCoins = scDelta;
+      impactSummary.push(`+${scDelta} Sukamaju Koin (SC)`);
+    }
+
+    const pdDelta = Number(effects.pratamaDollars ?? 0);
+    if (pdDelta > 0) {
+      await cacheManager
+        .incrementUserProfile(userId, { pratamaDollars: pdDelta })
+        .catch(() => {});
+      applied.pratamaDollars = pdDelta;
+      impactSummary.push(`+${pdDelta} Pratama Dollar (PD)`);
+    }
+
+    const vbDelta = Number(effects.scholarshipVouchers ?? 0);
+    if (vbDelta > 0) {
+      await cacheManager
+        .incrementUserSurvival(userId, { scholarshipVouchers: vbDelta })
+        .catch(() => {});
+      applied.scholarshipVouchers = vbDelta;
+      impactSummary.push(`+${vbDelta} Voucher Beasiswa (VB)`);
+    }
+
+    const baDelta = Number(effects.adishaDiamonds ?? 0);
+    if (baDelta > 0) {
+      await cacheManager
+        .incrementUserSurvival(userId, { adishaDiamonds: baDelta })
+        .catch(() => {});
+      applied.adishaDiamonds = baDelta;
+      impactSummary.push(`+${baDelta} Berlian Adisha (BA)`);
+    }
+
+    if (Array.isArray(effects.items) && effects.items.length > 0) {
+      try {
+        const { addItemsAtomic } = require("./inventoryHelper");
+        const allItems = require("../data/items");
+        const itemsToAdd = effects.items
+          .filter((entry) => entry && entry.id)
+          .map((entry) => {
+            const meta = allItems.find((it) => it && it.id === entry.id);
+            return {
+              id: entry.id,
+              name: entry.name || meta?.name || entry.id,
+              amount: Math.max(1, Number(entry.amount) || 1),
+              category: meta?.category || "special",
+            };
+          });
+        if (itemsToAdd.length > 0) {
+          const added = await addItemsAtomic(userId, itemsToAdd);
+          if (added?.ok) {
+            applied.items = itemsToAdd;
+            for (const item of itemsToAdd) {
+              impactSummary.push(`+${item.amount}x ${item.name}`);
+            }
+          }
+        }
+      } catch (e) {
+        logger.debug(
+          "[StoryEngine] Gagal tambah item pilihan: " + (e?.message || e),
+        );
+      }
+    }
+
+    const expDelta = Number(effects.exp ?? 0);
+    if (expDelta > 0) {
+      try {
+        const leveling = require("./survivalLeveling");
+        await leveling.addPlayerXP(userId, expDelta);
+        applied.exp = expDelta;
+        impactSummary.push(`+${expDelta} EXP Survival`);
+      } catch (e) {
+        logger.debug(
+          "[StoryEngine] Gagal tambah EXP pilihan: " + (e?.message || e),
+        );
+      }
+    }
+
+    return { impactSummary, applied };
+  }
+
+  async _applyChoiceEffects(userId, effects) {
+    return this.applyChoiceEffects(userId, effects);
+  }
+
+  getStoryLicenseTracks() {
+    return Object.values(STORY_LICENSE_TRACKS);
+  }
+
+  getStoryBaSinks() {
+    return Object.values(STORY_BA_SINKS);
+  }
+
+  async unlockStoryLicense(userId, trackId) {
+    const track = STORY_LICENSE_TRACKS[trackId];
+    if (!track) {
+      return { ok: false, reason: "invalid_license" };
+    }
+    return this._withUserLock(userId, async () => {
+      const progress = await this.getUserStoryProgress(userId);
+      const currentLicenses = Array.isArray(progress.flags?.licenses)
+        ? progress.flags.licenses
+        : [];
+      const alreadyOwned = currentLicenses.includes(trackId);
+      if (alreadyOwned) {
+        return { ok: true, alreadyOwned: true, track, progress };
+      }
+      const nextLicenses = uniqueStrings([...currentLicenses, trackId]);
+      const updated = await this.updateUserStoryProgress(userId, {
+        flags: {
+          ...progress.flags,
+          licenses: nextLicenses,
+          [`license_${trackId}`]: true,
+        },
+      });
+      return { ok: true, alreadyOwned: false, track, progress: updated };
+    });
+  }
+
+  async spendAdishaDiamondForStoryProject(userId, sinkId) {
+    const sink = STORY_BA_SINKS[sinkId];
+    if (!sink) {
+      return { ok: false, reason: "invalid_sink" };
+    }
+    return this._withUserLock(userId, async () => {
+      const progress = await this.getUserStoryProgress(userId);
+      if (progress.flags?.[sink.flagKey]) {
+        return { ok: true, alreadyUnlocked: true, sink, progress };
+      }
+
+      if (typeof cacheManager.debitUserSurvival !== "function") {
+        return { ok: false, reason: "debit_unavailable" };
+      }
+      const debit = await cacheManager.debitUserSurvival(
+        userId,
+        "adishaDiamonds",
+        sink.costBa,
+      );
+      if (!debit?.ok) {
+        return {
+          ok: false,
+          reason: "insufficient_ba",
+          requiredBa: sink.costBa,
+          sink,
+        };
+      }
+
+      if (typeof cacheManager.mutateUserSurvivalJson === "function") {
+        await cacheManager.mutateUserSurvivalJson(
+          userId,
+          "rpg_state",
+          (cur) => {
+            const base = cur && typeof cur === "object" ? cur : {};
+            const unlockedProjects = Array.isArray(base.ba_story_projects)
+              ? [...base.ba_story_projects]
+              : [];
+            if (!unlockedProjects.includes(sink.id)) {
+              unlockedProjects.push(sink.id);
+            }
+            return {
+              ...base,
+              ba_story_projects: unlockedProjects,
+            };
+          },
+        );
+      }
+
+      const survivalDeltas = {};
+      if (sink.grantSukamajuCoins > 0) {
+        survivalDeltas.sukamajuCoins = sink.grantSukamajuCoins;
+      }
+      if (sink.grantScholarshipVouchers > 0) {
+        survivalDeltas.scholarshipVouchers = sink.grantScholarshipVouchers;
+      }
+      if (Object.keys(survivalDeltas).length > 0) {
+        await cacheManager
+          .incrementUserSurvival(userId, survivalDeltas)
+          .catch(() => {});
+      }
+      if (sink.grantPratamaDollars > 0) {
+        await cacheManager
+          .incrementUserProfile(userId, {
+            pratamaDollars: sink.grantPratamaDollars,
+          })
+          .catch(() => {});
+      }
+      if (sink.grantExp > 0) {
+        try {
+          const leveling = require("./survivalLeveling");
+          await leveling.addPlayerXP(userId, sink.grantExp);
+        } catch {}
+      }
+
+      const updated = await this.updateUserStoryProgress(userId, {
+        flags: {
+          ...progress.flags,
+          [sink.flagKey]: true,
+        },
+      });
+
+      return {
+        ok: true,
+        alreadyUnlocked: false,
+        spentBa: sink.costBa,
+        sink,
+        progress: updated,
+      };
+    });
   }
 
   /**
@@ -848,6 +1290,11 @@ class StoryEngine {
       await currency.reward(currency.COUPON, { userId }, vbAmount);
       granted.scholarshipVouchers = vbAmount;
     }
+    const baAmount = Number(reward.adishaDiamonds ?? 0);
+    if (baAmount > 0) {
+      await currency.reward(currency.DIAMOND, { userId }, baAmount);
+      granted.adishaDiamonds = baAmount;
+    }
 
     // 3. Survival XP reward via survivalLeveling
     const expAmount = Number(reward.exp || 0);
@@ -992,7 +1439,25 @@ class StoryEngine {
         };
       }
 
-      const nextSceneId = scene.nextScene;
+      let nextSceneId = scene.nextScene;
+      if (scene.branchOnSpouse) {
+        try {
+          const {
+            resolveBranchTarget,
+          } = require("../helpers/storySceneResolver");
+          const { marriageStatus, child } =
+            await this._getMarriageContext(userId);
+          const branched = resolveBranchTarget(scene.branchOnSpouse, {
+            progress,
+            marriageStatus,
+            child,
+          });
+          if (branched && this.getScene(chapterId, branched)) {
+            nextSceneId = branched;
+          }
+        } catch {}
+      }
+
       const nextScene = this.getScene(chapterId, nextSceneId);
       const updated = await this.updateUserStoryProgress(userId, {
         currentChapter: chapterId,
@@ -1022,24 +1487,60 @@ class StoryEngine {
    */
   async makeChoice(userId, chapterId, sceneId, choiceIndex) {
     const scene = this.getScene(chapterId, sceneId);
-    if (
-      !scene ||
-      !Array.isArray(scene.choices) ||
-      !scene.choices[choiceIndex]
-    ) {
+    if (!scene || !Array.isArray(scene.choices) || scene.choices.length === 0) {
       return { success: false, error: "Pilihan tidak valid." };
     }
 
-    const choice = scene.choices[choiceIndex];
+    let availableChoices = scene.choices;
+    const hasConditionalChoice = scene.choices.some(
+      (c) => c && c.condition && typeof c.condition === "object",
+    );
+    let marriageContext = null;
+    if (hasConditionalChoice) {
+      const {
+        filterAvailableChoices,
+      } = require("../helpers/storySceneResolver");
+      const progress = await this.getUserStoryProgress(userId);
+      marriageContext = await this._getMarriageContext(userId);
+      availableChoices = filterAvailableChoices(scene.choices, {
+        progress,
+        marriageStatus: marriageContext.marriageStatus,
+        child: marriageContext.child,
+      });
+    }
+
+    if (!availableChoices[choiceIndex]) {
+      return { success: false, error: "Pilihan tidak valid." };
+    }
+
+    const choice = availableChoices[choiceIndex];
     await this.recordChoice(
       userId,
       `${chapterId}_${sceneId}`,
       choice.label || choice.value,
     );
     await this.markSceneCompleted(userId, sceneId);
-    await this._applyChoiceEffects(userId, choice.effects);
+    const effectOutcome = await this.applyChoiceEffects(userId, choice.effects);
 
-    const nextSceneId = choice.nextScene || null;
+    let nextSceneId = choice.nextScene || null;
+    if (choice.branchOnSpouse) {
+      try {
+        const {
+          resolveBranchTarget,
+        } = require("../helpers/storySceneResolver");
+        const progress = await this.getUserStoryProgress(userId);
+        const ctx = marriageContext || (await this._getMarriageContext(userId));
+        const branched = resolveBranchTarget(choice.branchOnSpouse, {
+          progress,
+          marriageStatus: ctx.marriageStatus,
+          child: ctx.child,
+        });
+        if (branched && this.getScene(chapterId, branched)) {
+          nextSceneId = branched;
+        }
+      } catch {}
+    }
+
     if (nextSceneId) {
       await this.updateUserStoryProgress(userId, {
         currentChapter: chapterId,
@@ -1061,6 +1562,8 @@ class StoryEngine {
       nextSceneId,
       nextScene,
       completion,
+      impactSummary: effectOutcome.impactSummary,
+      appliedEffects: effectOutcome.applied,
     };
   }
 

@@ -51,8 +51,8 @@ after(() => {
   UserNPC.findOrCreate = origFindOrCreate;
 });
 
-test("Daftar 10 wanita yang dapat dinikahi terdaftar lengkap", () => {
-  assert.equal(ROMANCEABLE_FEMALES.length, 10);
+test("Daftar 17 wanita dewasa yang dapat dinikahi terdaftar lengkap tanpa anak di bawah umur", () => {
+  assert.equal(ROMANCEABLE_FEMALES.length, 17);
   assert.ok(ROMANCEABLE_FEMALES.includes("ningsih"));
   assert.ok(ROMANCEABLE_FEMALES.includes("wulan"));
   assert.ok(ROMANCEABLE_FEMALES.includes("bidan_sari"));
@@ -63,6 +63,15 @@ test("Daftar 10 wanita yang dapat dinikahi terdaftar lengkap", () => {
   assert.ok(ROMANCEABLE_FEMALES.includes("suster_maya"));
   assert.ok(ROMANCEABLE_FEMALES.includes("mbak_rini"));
   assert.ok(ROMANCEABLE_FEMALES.includes("shino_hoshino"));
+  assert.ok(ROMANCEABLE_FEMALES.includes("nyai_bahari"));
+  assert.ok(ROMANCEABLE_FEMALES.includes("elsa_frost"));
+  assert.ok(ROMANCEABLE_FEMALES.includes("fatimah_salju"));
+  assert.ok(ROMANCEABLE_FEMALES.includes("dara_rimba"));
+  assert.ok(ROMANCEABLE_FEMALES.includes("embun_puri"));
+  assert.ok(ROMANCEABLE_FEMALES.includes("nadia"));
+  assert.ok(ROMANCEABLE_FEMALES.includes("mira"));
+  assert.equal(ROMANCEABLE_FEMALES.includes("siti"), false);
+  assert.equal(ROMANCEABLE_FEMALES.includes("budi"), false);
 });
 
 test("SPOUSAL_DATA mendefinisikan janji suci dan sarapan untuk semua wanita romansa", () => {

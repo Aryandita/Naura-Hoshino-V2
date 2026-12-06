@@ -151,6 +151,14 @@ module.exports = {
         perks: previous.perks || {},
         gallery_album: previous.gallery_album || [],
         unlocked_cutscenes: previous.unlocked_cutscenes || [],
+        unlocked_cgs: Array.isArray(previous.unlocked_cgs)
+          ? previous.unlocked_cgs
+          : [],
+        married_to: previous.married_to || null,
+        married_at: previous.married_at || null,
+        has_child: Boolean(previous.has_child),
+        child_name: previous.child_name || null,
+        child_born_at: previous.child_born_at || null,
         vote_streak: previous.vote_streak || 0,
         vote_total: previous.vote_total || 0,
         last_vote_at: previous.last_vote_at || null,

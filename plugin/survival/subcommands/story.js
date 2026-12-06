@@ -42,7 +42,12 @@ const {
 } = require("../../../src/survival/engines/sliceOfLifeSession");
 const visualNovelRenderer = require("../../../src/survival/engines/visualNovelRenderer");
 const storyEngine = require("../../../src/survival/engines/storyEngine");
+const familyEngine = require("../../../src/survival/engines/familyEngine");
 const storyIntegration = require("../../../src/survival/helpers/storyIntegration");
+const {
+  resolveSceneForPlayer,
+  formatChoiceImpactLines,
+} = require("../../../src/survival/helpers/storySceneResolver");
 const npcBackstoryEngine = require("../../../src/survival/engines/npcBackstoryEngine");
 const npcScheduleEngine = require("../../../src/survival/engines/npcScheduleEngine");
 const cacheManager = require("../../../src/managers/cacheManager");
@@ -112,6 +117,9 @@ function formatRewardSummary(completion) {
   if (granted.scholarshipVouchers > 0) {
     lines.push(`- **${granted.scholarshipVouchers} Voucher Beasiswa (VB)**`);
   }
+  if (granted.adishaDiamonds > 0) {
+    lines.push(`- **${granted.adishaDiamonds} Berlian Adisha (BA)**`);
+  }
   if (granted.exp > 0) {
     const levelNote = granted.levelResult?.hasLeveledUp
       ? ` (Naik ke **Level ${granted.levelResult.currentLevel}**!)`
@@ -127,6 +135,7 @@ function getActionContextForChapter(chapterId, scene) {
     return scene.objective.actionRowContext;
   }
   if (chapterId === "chapter2" || chapterId === "chapter3") return "combat";
+  if (chapterId === "chapter6") return "economy";
   return "gathering";
 }
 
@@ -206,6 +215,22 @@ function buildStoryHubPayload({
     );
   }
 
+  const activeLicenses = Array.isArray(progress.flags?.licenses)
+    ? progress.flags.licenses
+    : [];
+  const baBalance = Number(survival?.adishaDiamonds || 0);
+  const licenseTracks = storyEngine.getStoryLicenseTracks();
+  const activeLicenseLabels = activeLicenses
+    .map((id) => licenseTracks.find((t) => t.id === id)?.title || id)
+    .filter(Boolean);
+
+  if (activeLicenseLabels.length > 0 || baBalance > 0) {
+    parts.push(
+      "",
+      `**Status Endgame & Berlian Adisha:** Saldo \`${baBalance} BA\`${activeLicenseLabels.length > 0 ? ` | Lisensi: ${activeLicenseLabels.join(", ")}` : ""}`,
+    );
+  }
+
   if (notice) {
     parts.push("", `> ${notice}`);
   }
@@ -219,6 +244,10 @@ function buildStoryHubPayload({
       .setCustomId(`${prefix}_resume_${resume.chapterId}`)
       .setLabel(resumeLabel.slice(0, 80))
       .setStyle(ButtonStyle.Success),
+    new ButtonBuilder()
+      .setCustomId(`${prefix}_endgame`)
+      .setLabel("Lisensi & Berlian Adisha")
+      .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(`${prefix}_refresh`)
       .setLabel("Perbarui Status")
@@ -270,6 +299,100 @@ function buildStoryHubPayload({
   );
 }
 
+function buildEndgameLicenseBaPayload({
+  interaction,
+  userId,
+  progress,
+  survival,
+  profile,
+  prefix,
+  notice = "",
+}) {
+  const playerName = resolveStoryDisplayName(interaction);
+  const baBalance = Number(survival?.adishaDiamonds || 0);
+  const ownedLicenses = Array.isArray(progress.flags?.licenses)
+    ? progress.flags.licenses
+    : [];
+  const tracks = storyEngine.getStoryLicenseTracks();
+  const sinks = storyEngine.getStoryBaSinks();
+
+  const licenseLines = tracks.map((t) => {
+    const owned = ownedLicenses.includes(t.id);
+    return `${owned ? "✅" : "🔓"} **${t.title}** (${t.issuer})\n-# ${t.summary}`;
+  });
+
+  const sinkLines = sinks.map((s) => {
+    const done = Boolean(progress.flags?.[s.flagKey]);
+    return `${done ? "✅" : "💎"} **${s.title}** (${s.costBa} BA - ${s.patron})\n-# ${s.rewardSummary}`;
+  });
+
+  const desc = [
+    `Pusat Lisensi Komunitas & Kurasi Berlian Adisha milik **${playerName}**.`,
+    `Saldo Berlian Adisha (BA) saat ini: \`${baBalance} BA\``,
+    "",
+    "**3 Jalur Lisensi Dunia Terbuka:**",
+    ...licenseLines,
+    "",
+    "**Pemanfaatan Berlian Adisha (BA):**",
+    ...sinkLines,
+  ];
+  if (notice) desc.push("", `> ${notice}`);
+
+  const licenseRow = new ActionRowBuilder().addComponents(
+    ...tracks.map((t) =>
+      new ButtonBuilder()
+        .setCustomId(`${prefix}_lic_${t.id}`)
+        .setLabel(
+          `${ownedLicenses.includes(t.id) ? "Aktif: " : "Ambil: "}${t.title}`.slice(
+            0,
+            80,
+          ),
+        )
+        .setStyle(
+          ownedLicenses.includes(t.id)
+            ? ButtonStyle.Secondary
+            : ButtonStyle.Primary,
+        )
+        .setDisabled(ownedLicenses.includes(t.id)),
+    ),
+  );
+
+  const sinkRow = new ActionRowBuilder().addComponents(
+    ...sinks.map((s) => {
+      const done = Boolean(progress.flags?.[s.flagKey]);
+      return new ButtonBuilder()
+        .setCustomId(`${prefix}_ba_${s.id}`)
+        .setLabel(
+          `${done ? "Selesai: " : `${s.costBa} BA: `}${s.title}`.slice(0, 80),
+        )
+        .setStyle(done ? ButtonStyle.Secondary : ButtonStyle.Success)
+        .setDisabled(done || baBalance < s.costBa);
+    }),
+    new ButtonBuilder()
+      .setCustomId(`${prefix}_hub`)
+      .setLabel("Kembali ke Hub")
+      .setStyle(ButtonStyle.Secondary),
+  );
+
+  return finalizeStoryPayload(
+    buildContainerV2({
+      accentColorHex: survivalUI.getColor("emerald"),
+      authorName: "Endgame Dunia Terbuka - Lisensi & Berlian Adisha",
+      title: "Lisensi Mandiri & Karya Berlian Adisha",
+      description: desc.join("\n"),
+      buttonsRow: [
+        licenseRow,
+        sinkRow,
+        survivalUI.buildSurvivalActionRow("economy", userId, {
+          survival,
+          profile,
+        }),
+      ],
+      footerText: ui.getFooter("survival"),
+    }),
+  );
+}
+
 function buildStoryScenePayload({
   interaction,
   userId,
@@ -281,6 +404,8 @@ function buildStoryScenePayload({
   prefix,
   completion = null,
   objectiveFeedback = null,
+  impactSummary = null,
+  composedBanner = null,
 }) {
   const playerName = resolveStoryDisplayName(interaction);
   const rawDialog = Array.isArray(scene.dialog) ? scene.dialog : [];
@@ -304,7 +429,12 @@ function buildStoryScenePayload({
     dialog,
   );
 
-  const sections = [formattedDialog];
+  const sections = [];
+  const impactBlock = formatChoiceImpactLines(impactSummary);
+  if (impactBlock) {
+    sections.push(impactBlock, "");
+  }
+  sections.push(formattedDialog);
 
   if (scene.objective) {
     const evalResult =
@@ -324,7 +454,24 @@ function buildStoryScenePayload({
     }
   }
 
-  const { files, iconURL, bannerAttachmentName } = buildSceneAttachments(scene);
+  let files = [];
+  let iconURL;
+  let bannerAttachmentName;
+
+  if (composedBanner?.buffer && composedBanner?.filename) {
+    files = [
+      new AttachmentBuilder(composedBanner.buffer, {
+        name: composedBanner.filename,
+      }),
+    ];
+    bannerAttachmentName = composedBanner.filename;
+  } else {
+    const fallbackAtt = buildSceneAttachments(scene);
+    files = fallbackAtt.files;
+    iconURL = fallbackAtt.iconURL;
+    bannerAttachmentName = fallbackAtt.bannerAttachmentName;
+  }
+
   const actionRows = [];
 
   if (Array.isArray(scene.choices) && scene.choices.length > 0) {
@@ -367,10 +514,18 @@ function buildStoryScenePayload({
     );
     actionRows.push(gateRow);
   } else if (scene.end) {
+    const sequentialNext = storyEngine
+      .getChapters()
+      .find((ch) =>
+        (ch.unlockRequirement?.completedChapters || []).includes(
+          chapter.chapterId,
+        ),
+      );
     const nextChapterId =
       scene.nextChapter ??
       chapter.nextChapter ??
       scene.onComplete?.unlockNext ??
+      sequentialNext?.chapterId ??
       null;
     const nextChapterObj = nextChapterId
       ? storyEngine.getChapter(nextChapterId)
@@ -423,12 +578,44 @@ function buildStoryScenePayload({
       title: scene.title || chapter.title || "Story Mode",
       description: sections.join("\n"),
       iconURL,
-      bannerAttachmentName,
+      ...(bannerAttachmentName
+        ? {
+            topBannerAttachmentName: bannerAttachmentName,
+            bannerPosition: "top",
+          }
+        : {}),
       files,
       buttonsRow: actionRows,
       footerText: ui.getFooter("survival"),
     }),
   );
+}
+
+async function openEndgamePanel(interaction, userId, notice = "") {
+  const [survival, profile, isolated] = await Promise.all([
+    cacheManager.getUserSurvival(userId),
+    cacheManager.getUserProfile(userId),
+    safeReadIsolatedPrologue(userId),
+  ]);
+  const progress = await storyEngine.getUserStoryProgress(userId, {
+    isolatedPrologueCompleted: Boolean(
+      isolated?.ok && isolated.progress?.completed,
+    ),
+  });
+  const nonce = randomBytes(6).toString("hex");
+  const prefix = `survival_story_${nonce}`;
+  const payload = buildEndgameLicenseBaPayload({
+    interaction,
+    userId,
+    progress,
+    survival,
+    profile,
+    prefix,
+    notice,
+  });
+  const message = await interaction.editReply(payload);
+  attachStoryCollector(message, interaction, userId, prefix, payload);
+  return message;
 }
 
 async function openInteractiveHub(interaction, userId, notice = "") {
@@ -467,8 +654,8 @@ async function openInteractiveScene(
   extra = {},
 ) {
   const chapter = storyEngine.getChapter(chapterId);
-  const scene = storyEngine.getScene(chapterId, sceneId);
-  if (!chapter || !scene) {
+  const rawScene = storyEngine.getScene(chapterId, sceneId);
+  if (!chapter || !rawScene) {
     return openInteractiveHub(
       interaction,
       userId,
@@ -477,7 +664,7 @@ async function openInteractiveScene(
   }
 
   let completion = extra.completion || null;
-  if (scene.end && !completion) {
+  if (rawScene.end && !completion) {
     completion = await storyEngine.claimChapterCompletion(userId, chapterId);
   }
 
@@ -492,6 +679,40 @@ async function openInteractiveScene(
     ),
   });
 
+  const [marriageStatus, child] = await Promise.all([
+    familyEngine
+      .getMarriageStatus(userId, survival)
+      .catch(() => ({ isMarried: false, spouseId: null, spouseName: null })),
+    typeof familyEngine.getChild === "function"
+      ? familyEngine.getChild(userId).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  const playerName = resolveStoryDisplayName(interaction);
+  const scene = resolveSceneForPlayer(rawScene, {
+    playerName,
+    progress,
+    marriageStatus,
+    child,
+  });
+
+  let composedBanner = null;
+  if (typeof visualNovelRenderer.renderComposedScene === "function") {
+    composedBanner = await visualNovelRenderer
+      .renderComposedScene(
+        {
+          background: scene.background,
+          character: scene.character,
+          emotion: scene.emotion || "neutral",
+          location: scene.location || chapter.region,
+          title: scene.title || chapter.title,
+          stage: scene.stage,
+        },
+        { userId },
+      )
+      .catch(() => null);
+  }
+
   const nonce = randomBytes(6).toString("hex");
   const prefix = `survival_story_${nonce}`;
   const payload = buildStoryScenePayload({
@@ -505,6 +726,8 @@ async function openInteractiveScene(
     prefix,
     completion,
     objectiveFeedback: extra.objectiveFeedback || null,
+    impactSummary: extra.impactSummary || null,
+    composedBanner,
   });
 
   const message = await interaction.editReply(payload);
@@ -564,6 +787,40 @@ function attachStoryCollector(
         if (customId === `${prefix}_refresh` || customId === `${prefix}_hub`) {
           collector.stop("navigated");
           return await openInteractiveHub(i, userId);
+        }
+
+        if (customId === `${prefix}_endgame`) {
+          collector.stop("navigated");
+          return await openEndgamePanel(i, userId);
+        }
+
+        if (customId.startsWith(`${prefix}_lic_`)) {
+          const trackId = customId.slice(`${prefix}_lic_`.length);
+          const licRes = await storyEngine.unlockStoryLicense(userId, trackId);
+          collector.stop("navigated");
+          const msg = licRes.ok
+            ? licRes.alreadyOwned
+              ? `Lisensi **${licRes.track.title}** sudah aktif.`
+              : `Lisensi baru dibuka: **${licRes.track.title}**!`
+            : "Gagal membuka lisensi.";
+          return await openEndgamePanel(i, userId, msg);
+        }
+
+        if (customId.startsWith(`${prefix}_ba_`)) {
+          const sinkId = customId.slice(`${prefix}_ba_`.length);
+          const baRes = await storyEngine.spendAdishaDiamondForStoryProject(
+            userId,
+            sinkId,
+          );
+          collector.stop("navigated");
+          const msg = baRes.ok
+            ? baRes.alreadyUnlocked
+              ? `Proyek **${baRes.sink.title}** sudah pernah diaktifkan.`
+              : `Berhasil menyalurkan **${baRes.spentBa} BA** untuk **${baRes.sink.title}**! (${baRes.sink.rewardSummary})`
+            : baRes.reason === "insufficient_ba"
+              ? `Saldo Berlian Adisha (BA) belum mencukupi (butuh ${baRes.requiredBa} BA).`
+              : "Gagal memproses proyek Berlian Adisha.";
+          return await openEndgamePanel(i, userId, msg);
         }
 
         if (customId === `${prefix}_select_chapter`) {
@@ -653,7 +910,10 @@ function attachStoryCollector(
             userId,
             state.chapterId,
             res.nextSceneId,
-            { completion: res.completion || null },
+            {
+              completion: res.completion || null,
+              impactSummary: res.impactSummary || null,
+            },
           );
         }
 
@@ -728,7 +988,10 @@ function attachStoryCollector(
             userId,
             state.chapterId,
             res.nextSceneId,
-            { completion: res.completion || null },
+            {
+              completion: res.completion || null,
+              impactSummary: res.impactSummary || null,
+            },
           );
         }
       } catch (err) {
@@ -773,6 +1036,31 @@ const sliceSession = createSliceOfLifeSession({
   store: sliceStore,
   renderer: visualNovelRenderer,
   createCollector: createManagedCollector,
+  onChoiceEffects: (ownerId, effects) =>
+    storyEngine.applyChoiceEffects(ownerId, effects),
+  resolveScene: async (rawScene, ownerId, interaction) => {
+    try {
+      const [survival, progress] = await Promise.all([
+        cacheManager.getUserSurvival(ownerId).catch(() => null),
+        storyEngine.getUserStoryProgress(ownerId).catch(() => ({ flags: {} })),
+      ]);
+      const marriageStatus = await familyEngine
+        .getMarriageStatus(ownerId, survival)
+        .catch(() => ({ isMarried: false, spouseId: null, spouseName: null }));
+      const child =
+        typeof familyEngine.getChild === "function"
+          ? await familyEngine.getChild(ownerId).catch(() => null)
+          : null;
+      return resolveSceneForPlayer(rawScene, {
+        playerName: resolveStoryDisplayName(interaction),
+        progress,
+        marriageStatus,
+        child,
+      });
+    } catch {
+      return rawScene;
+    }
+  },
   buildComplete: (description) =>
     buildContainerV2({
       title: "Cerita Sukamaju",
@@ -959,6 +1247,7 @@ async function handleStoryStart(interaction, userId, lang) {
       isolated?.ok && isolated.progress?.completed,
     ),
   });
+  await storyEngine.ensureStoryStartSnapshot(userId, progress).catch(() => {});
 
   if (
     isolated?.ok &&

@@ -4,6 +4,10 @@ const UserNPC = require("../../models/UserNPC");
 const UserChild = require("../../models/UserChild");
 const cacheManager = require("../../managers/cacheManager");
 const npcs = require("../data/npcs");
+const {
+  getSpousePersonalityArchetype,
+  getSpouseStoryProfile,
+} = require("../data/spouseStoryProfiles");
 
 /**
  * Perbarui kolom rpg_state secara atomik via cacheManager bila survival
@@ -33,6 +37,13 @@ const ROMANCEABLE_FEMALES = [
   "suster_maya",
   "mbak_rini",
   "shino_hoshino",
+  "nyai_bahari",
+  "elsa_frost",
+  "fatimah_salju",
+  "dara_rimba",
+  "embun_puri",
+  "nadia",
+  "mira",
 ];
 
 const SPOUSAL_DATA = {
@@ -134,15 +145,88 @@ const SPOUSAL_DATA = {
       "Bebas pajak penanganan lelang & dividen keuntungan pasar modal harian.",
   },
   shino_hoshino: {
-    vow: "Yaaay! Mulai hari ini kita resmi jadi pasangan paling kompak sedunia! Ayo kita jelajahi seluruh galaksi bersama!",
-    breakfast: "Pancake Strawberry & Boba Float",
+    vow: "Yaaay! Mulai hari ini kita resmi jadi pasangan paling kompak sedunia! Ayo kita jelajahi seluruh jalur indah Nusantara bersama!",
+    breakfast: "Pancake Strawberry & Susu Hangat",
     restoreHp: 35,
     restoreHunger: 50,
     restoreThirst: 50,
     restoreStamina: 50,
-    perkName: "Sinergi Kosmik Shino",
+    perkName: "Sinergi Komunitas Shino",
     perkDesc:
-      "Peningkatan perolehan Voucher Beasiswa (VB) dan akses fitur gadget futuristik.",
+      "Peningkatan perolehan Voucher Beasiswa (VB) dan inspirasi gaya kota.",
+  },
+  nyai_bahari: {
+    vow: "Sebagaimana arus laut yang selalu mengenal jalan pulang ke teluk, hatiku akan selalu menjaga langkah hidup kita berdua.",
+    breakfast: "Ikan Panggang Daun Kemangi & Air Kelapa",
+    restoreHp: 45,
+    restoreHunger: 55,
+    restoreThirst: 50,
+    restoreStamina: 50,
+    perkName: "Kearifan Pesisir Bahari",
+    perkDesc:
+      "Ketahanan cuaca pesisir lebih baik & bonus hasil tangkapan laut.",
+  },
+  elsa_frost: {
+    vow: "Di tengah dinginnya kabut gunung sekali pun, menggenggam tanganmu selalu cukup untuk menjaga kehangatan hidup kita.",
+    breakfast: "Teh Kayu Manis & Roti Gandum Hangat",
+    restoreHp: 40,
+    restoreHunger: 45,
+    restoreThirst: 50,
+    restoreStamina: 55,
+    perkName: "Kejernihan Kristal Elsa",
+    perkDesc: "Tahan suhu dingin Khul'Khas & bonus kualitas kerajinan mineral.",
+  },
+  fatimah_salju: {
+    vow: "Sejauh apa pun perjalananmu mendaki atau merantau, teko teh rempah di rumah kita akan selalu mengepul hangat menantimu.",
+    breakfast: "Teh Kapulaga Lereng & Sup Kacang Merah",
+    restoreHp: 50,
+    restoreHunger: 50,
+    restoreThirst: 55,
+    restoreStamina: 55,
+    perkName: "Kehangatan Kedai Fatimah",
+    perkDesc:
+      "Pemulihan stamina ekstra di dataran tinggi & ketahanan hawa dingin.",
+  },
+  dara_rimba: {
+    vow: "Hutan punya seribu jalan setapak, namun hanya satu tempat yang selalu kupilih untuk kembali bersandar: dirimu.",
+    breakfast: "Madu Rimba Murni & Ubi Panggang",
+    restoreHp: 45,
+    restoreHunger: 50,
+    restoreThirst: 45,
+    restoreStamina: 60,
+    perkName: "Insting Penjaga Rimba",
+    perkDesc:
+      "Penghematan stamina saat menjelajah jalur Dha Mhai & hutan alam.",
+  },
+  embun_puri: {
+    vow: "Seperti tunas anggrek hutan yang tumbuh tenang dengan ketekunan, komitmenku padamu akan ku jaga sepanjang waktu.",
+    breakfast: "Teh Daun Mint Rimba & Roti Madu",
+    restoreHp: 45,
+    restoreHunger: 45,
+    restoreThirst: 55,
+    restoreStamina: 45,
+    perkName: "Herbarium Embun Puri",
+    perkDesc: "Bonus perolehan tanaman herbal & efisiensi riset botani.",
+  },
+  nadia: {
+    vow: "Dari ribuan jadwal keberangkatan yang kucatat setiap minggu, kepulanganmu ke rumah tetap menjadi waktu tiba paling kunanti.",
+    breakfast: "Roti Panggang Telur & Kopi Susu Terminal",
+    restoreHp: 35,
+    restoreHunger: 50,
+    restoreThirst: 50,
+    restoreStamina: 55,
+    perkName: "Koordinasi Rute Nadia",
+    perkDesc: "Potongan biaya transportasi antarwilayah & pemulihan stamina.",
+  },
+  mira: {
+    vow: "Koperasi mengajari kita menjaga keadilan untuk banyak orang, dan bersamamu aku belajar arti memiliki rumah yang utuh.",
+    breakfast: "Kopi Robusta Dha Mhai & Singkong Keju Hangat",
+    restoreHp: 40,
+    restoreHunger: 55,
+    restoreThirst: 45,
+    restoreStamina: 55,
+    perkName: "Dividen Koperasi Mira",
+    perkDesc: "Bonus margin penjualan hasil kebun dan komoditas koperasi.",
   },
 };
 
@@ -511,6 +595,8 @@ module.exports = {
   ROMANCEABLE_FEMALES,
   SPOUSAL_DATA,
   getMarriageStatus,
+  getSpousePersonalityArchetype,
+  getSpouseStoryProfile,
   marryNpc,
   triggerParenthood,
   getChildStage,

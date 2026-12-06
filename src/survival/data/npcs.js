@@ -137,11 +137,11 @@ module.exports = {
   naura: {
     id: "naura",
     name: "Naura",
-    title: "Heroine Utama",
-    location: "kota", // Selalu mendampingi dari Kota atau bisa diakses di manapun
+    title: "Pendamping Warga & Pengelola Ruang Baca",
+    location: "desa", // Selalu mendampingi dari desa atau bisa diakses di manapun
     type: "teman", // Berstatus teman sejalan dengan alur cerita
     personality:
-      "Ceria, suportif, penuh rasa ingin tahu terhadap fenomena Awakening, sering memberi petunjuk sihir.",
+      "Ceria, ramah, pendengar yang tulus, penuh empati, dan tidak suka memaksakan kehendak.",
     image: "naura.png", // Pastikan gambar ini ada di assets jika ingin divisualisasikan
   },
   pak_damar: {
@@ -445,11 +445,11 @@ module.exports = {
   raden_bram: {
     id: "raden_bram",
     name: "Bram",
-    title: "Ksatria Pengelana Rimba",
+    title: "Koordinator Relawan Jalur Dha Mhai",
     location: "dha_mhai",
     type: "teman",
     personality:
-      "Ksatria bertapa yang melindungi peziarah dari ancaman monster buas di jalur hutan barat laut.",
+      "Tegas, berjiwa pemimpin lapangan, pekerja keras, dan menjaga keselamatan jembatan serta jalur perkebunan warga.",
     image: null,
   },
 
@@ -508,14 +508,58 @@ module.exports = {
 
   gargoyle_malakor: {
     id: "gargoyle_malakor",
-    name: "Gargoyle Malakor",
-    title: "Iblis Penjaga Gerbang Draken",
-    getLocation: () => "draken",
-    location: "draken",
+    name: "Raden",
+    title: "Koordinator Keamanan Terminal Kargo",
+    getLocation: () => "kota",
+    location: "kota",
     type: "teman",
     personality:
-      "Tegas, menggelegar, hanya menghormati petualang berjiwa baja yang berani menantang kegelapan.",
+      "Tegap, bersuara berat, hemat bicara, adil, dan waspada terhadap penyelundupan muatan ilegal di terminal Kota Pratama.",
     image: null,
+  },
+  nadia: {
+    id: "nadia",
+    name: "Nadia",
+    title: "Petugas Loket Informasi Terminal",
+    getLocation: () => "kota",
+    location: "kota",
+    type: "romansa",
+    personality:
+      "Cekatan, ramah, tutur kata jernih, sabar menghadapi penumpang, dan tekun belajar mengejar cita-cita.",
+    image: "nadia.png",
+  },
+  raka: {
+    id: "raka",
+    name: "Raka",
+    title: "Pengelola Penginapan & Fotografer Lereng",
+    getLocation: () => "khulkhas",
+    location: "khulkhas",
+    type: "teman",
+    personality:
+      "Pendiam, teliti, agak pemalu dalam basa-basi, setia kawan, dan tekun mengabadikan lanskap pegunungan.",
+    image: "raka.png",
+  },
+  mira: {
+    id: "mira",
+    name: "Mira",
+    title: "Ketua Pengurus Koperasi Perkebunan Dha Mhai",
+    getLocation: () => "dha_mhai",
+    location: "dha_mhai",
+    type: "romansa",
+    personality:
+      "Hangat, cerdas mengatur distribusi panen, terorganisasi rapi, dan peka terhadap nasib petani kecil.",
+    image: "mira.png",
+  },
+  dimas: {
+    id: "dimas",
+    name: "Dimas",
+    title: "Teknisi Muda Mesin Kapal Lauh Than",
+    getLocation: () => "lauh_than",
+    location: "lauh_than",
+    type: "teman",
+    personality:
+      "Sigap, penuh rasa ingin tahu teknis, jujur dalam bekerja, dan antusias belajar merawat mesin perahu.",
+    image: "dimas.png",
   },
   koperasi_draken: {
     id: "koperasi_draken",

@@ -365,6 +365,19 @@ if (parentPort) {
           result = rendered.value;
           break;
         }
+        case "renderVnScene": {
+          const vnSceneCanvas = require("./vnSceneCanvas");
+          const rendered = await safeRender("renderVnScene", function () {
+            return vnSceneCanvas.renderVnScene(payload);
+          });
+          if (!rendered.ok) {
+            failed = true;
+            errorMessage = rendered.error;
+            break;
+          }
+          result = rendered.value;
+          break;
+        }
         case "renderDynamicBanner": {
           const dynamicBannerEngine = require("./dynamicBannerEngine");
           const rendered = await safeRender("renderDynamicBanner", function () {

@@ -71,9 +71,15 @@ const greetings = {
   laksamana_bayu:
     "Patroli sedang berjalan. Laporkan jika melihat bahaya di laut.",
   gargoyle_malakor:
-    "Siapa yang berani mendekati gerbang Draken? Tunjukkan tekadmu.",
+    "Selamat datang di Terminal Kargo Kota Pratama. Pastikan segel muatan dan dokumen perjalananmu lengkap.",
   koperasi_draken:
     "Stok logistik koperasi di tepi jurang selalu siap untuk penjelajah Neo-Abyss. Cek daftar sebelum turun.",
+  nadia:
+    "Selamat pagi di loket informasi! Mau cek jadwal bus ke Sukamaju atau kapal ke Lauh Than?",
+  raka: "Halo... cahaya pegunungan Khul'Khas hari ini tenang sekali. Kalau butuh kamar hangat untuk beristirahat, penginapan kami selalu siap.",
+  mira: "Selamat datang di Koperasi Dha Mhai! Kami baru saja menimbang hasil panen kopi dan sayur dari kebun warga.",
+  dimas:
+    "Hai! Mesin perahu di dermaga baru saja kubersihkan karburatornya. Mau ikut melihat persiapan pelayaran?",
 };
 
 function getGreeting(npcId, relationshipLevel = 0, hour = null) {
