@@ -51,13 +51,25 @@ const EXTERNAL_SERVICES = [
  * @param {Function} operation - Async function to measure
  * @returns {Promise<{success: boolean, latency: number}>}
  */
-async function measureLatency(operation) {
+async function measureLatency(operation, timeoutMs = 3000) {
   const start = Date.now();
+  let timer = null;
   try {
-    await operation();
+    await Promise.race([
+      Promise.resolve().then(() => operation()),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`Latency probe timeout (${timeoutMs}ms)`)),
+          timeoutMs,
+        );
+        if (timer.unref) timer.unref();
+      }),
+    ]);
     return { success: true, latency: Date.now() - start };
   } catch {
     return { success: false, latency: 0 };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -164,7 +176,11 @@ async function handlePing(interaction, client, lang) {
 
   let sent;
   if (interaction.reply && !interaction.deferred) {
-    sent = await interaction.reply({ ...loadingPayload, fetchReply: true });
+    await interaction.reply(loadingPayload);
+    sent =
+      typeof interaction.fetchReply === "function"
+        ? await interaction.fetchReply().catch(() => null)
+        : null;
   } else {
     sent = await interaction.editReply(loadingPayload);
   }

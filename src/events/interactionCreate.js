@@ -79,9 +79,15 @@ module.exports = {
         return;
       }
 
-      interaction.localeLang = await languageManager
-        .getUserLanguage(interaction.user.id, interaction.guildId)
-        .catch(() => "id");
+      interaction.localeLang = await Promise.race([
+        languageManager
+          .getUserLanguage(interaction.user.id, interaction.guildId)
+          .catch(() => "id"),
+        new Promise((resolve) => {
+          const t = setTimeout(() => resolve("id"), 1000);
+          if (t.unref) t.unref();
+        }),
+      ]);
       const maintResult = checkMaintenance(interaction, client);
       if (maintResult !== undefined) return maintResult;
       if (interaction.isChatInputCommand()) {

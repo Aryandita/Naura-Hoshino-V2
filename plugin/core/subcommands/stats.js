@@ -151,7 +151,24 @@ async function handleStats(interaction, client, lang) {
   // Gather system stats
   const mem = getMemoryStats();
   const cpu = getCpuInfo();
-  const counts = await fetchShardCounts(client);
+  const counts = await Promise.race([
+    fetchShardCounts(client),
+    new Promise((resolve) => {
+      const t = setTimeout(
+        () =>
+          resolve({
+            guilds: client.guilds?.cache?.size || 0,
+            users:
+              client.guilds?.cache?.reduce(
+                (acc, g) => acc + (g.memberCount || 0),
+                0,
+              ) || 0,
+          }),
+        2500,
+      );
+      if (t.unref) t.unref();
+    }),
+  ]);
 
   // Get shard info
   const shardId = clusterManager.getShardIds(client);

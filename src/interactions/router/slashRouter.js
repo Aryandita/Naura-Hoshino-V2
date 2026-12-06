@@ -66,12 +66,18 @@ async function handleSlashCommand(interaction, client) {
   }
   let isCommandRateLimited = false;
   try {
-    isCommandRateLimited = await rateLimiter.isRateLimited(
-      interaction.user.id,
-      `slash_${interaction.commandName}`,
-      SLASH_LIMIT.max,
-      SLASH_LIMIT.seconds,
-    );
+    isCommandRateLimited = await Promise.race([
+      rateLimiter.isRateLimited(
+        interaction.user.id,
+        `slash_${interaction.commandName}`,
+        SLASH_LIMIT.max,
+        SLASH_LIMIT.seconds,
+      ),
+      new Promise((resolve) => {
+        const t = setTimeout(() => resolve(false), 1000);
+        if (t.unref) t.unref();
+      }),
+    ]);
   } catch (error) {
     logger.error("[INTERAKSI] Gagal mengecek rate limit perintah:", error);
   }
@@ -98,7 +104,13 @@ async function handleSlashCommand(interaction, client) {
   if (featureId && interaction.guildId) {
     let isModuleEnabled = true;
     try {
-      isModuleEnabled = await isFeatureEnabled(interaction.guildId, featureId);
+      isModuleEnabled = await Promise.race([
+        isFeatureEnabled(interaction.guildId, featureId),
+        new Promise((resolve) => {
+          const t = setTimeout(() => resolve(true), 1000);
+          if (t.unref) t.unref();
+        }),
+      ]);
     } catch (error) {
       logger.error("[INTERAKSI] Gagal mengecek status fitur command:", error);
     }

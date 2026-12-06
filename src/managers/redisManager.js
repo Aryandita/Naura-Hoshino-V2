@@ -78,13 +78,33 @@ function sleep(ms) {
  * @param {string} [options.label] Label untuk log.
  * @returns {Promise<any>}
  */
+async function withRedisTimeout(fn, timeoutMs, label) {
+  if (!timeoutMs || timeoutMs <= 0) return await fn();
+  let timer = null;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(() => fn()),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`${label} timeout (${timeoutMs}ms)`)),
+          timeoutMs,
+        );
+        if (timer.unref) timer.unref();
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function retryWithBackoff(fn, options = {}) {
   const max = options.max ?? RETRY_MAX;
   const label = options.label ?? "operasi Redis";
+  const timeoutMs = options.timeoutMs ?? 2000;
   let lastErr;
   for (let attempt = 0; attempt < max; attempt++) {
     try {
-      return await fn();
+      return await withRedisTimeout(fn, timeoutMs, label);
     } catch (err) {
       lastErr = err;
       if (attempt < max - 1) {
@@ -325,7 +345,7 @@ class RedisManager {
         await retryWithBackoff(
           () =>
             this.client.setEx(key, expirationInSeconds, JSON.stringify(data)),
-          { label: `setCache ${key}` },
+          { max: 1, timeoutMs: 1500, label: `setCache ${key}` },
         );
         return "OK";
       } catch (error) {
@@ -343,6 +363,8 @@ class RedisManager {
     if (this.isReady) {
       try {
         const raw = await retryWithBackoff(() => this.client.get(key), {
+          max: 1,
+          timeoutMs: 1500,
           label: `getCache ${key}`,
         });
         if (!raw) return null;
@@ -573,10 +595,12 @@ class RedisManager {
                 keys: [key],
                 arguments: [String(ttl)],
               }),
-            { label: `increment ${key}` },
+            { max: 1, timeoutMs: 1500, label: `increment ${key}` },
           );
         }
         const value = await retryWithBackoff(() => this.client.incr(key), {
+          max: 1,
+          timeoutMs: 1500,
           label: `increment ${key}`,
         });
         if (value === 1 && expirationInSeconds) {
