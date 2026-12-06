@@ -22,6 +22,59 @@ function loadPoru() {
 }
 
 const SAVED_QUEUE_TTL_MS = 3600000;
+const LAVALINK_REST_TIMEOUT_MS = 8000;
+const LAVALINK_RESOLVE_TOTAL_TIMEOUT_MS = 18000;
+
+function withTimeout(promise, timeoutMs, errorMessage = "Operation timed out") {
+  const ms = Number(timeoutMs);
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return Promise.resolve(promise);
+  }
+  let timer = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error(errorMessage);
+      err.code = "ETIMEDOUT";
+      reject(err);
+    }, ms);
+    if (timer.unref) timer.unref();
+  });
+  return Promise.race([Promise.resolve(promise), timeoutPromise]).finally(
+    () => {
+      if (timer) clearTimeout(timer);
+    },
+  );
+}
+
+function isRestTimeoutError(err) {
+  if (!err) return false;
+  const code = String(err.code || "").toUpperCase();
+  const name = String(err.name || "");
+  const msg = String(err.message || err || "");
+  return (
+    code === "ETIMEDOUT" ||
+    code === "ABORT_ERR" ||
+    name === "TimeoutError" ||
+    name === "AbortError" ||
+    /timed out|timeout|aborted/i.test(msg)
+  );
+}
+
+function createAbortSignal(timeoutMs) {
+  if (
+    typeof AbortSignal !== "undefined" &&
+    typeof AbortSignal.timeout === "function"
+  ) {
+    return { signal: AbortSignal.timeout(timeoutMs), cleanup: () => {} };
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  if (timer.unref) timer.unref();
+  return {
+    signal: controller.signal,
+    cleanup: () => clearTimeout(timer),
+  };
+}
 
 class MusicManager {
   constructor(client) {
@@ -163,58 +216,147 @@ class MusicManager {
     node._nauraGuarded = true;
 
     const nodeName = node.name || node.options?.name || "Unknown";
+    const getRestTimeoutMs = () =>
+      Number(node._restTimeoutMs || this.restTimeoutMs) ||
+      LAVALINK_REST_TIMEOUT_MS;
 
-    if (node.rest && typeof node.rest.get === "function") {
-      const origGet = node.rest.get.bind(node.rest);
-      node.rest.get = async (requestPath, ...restArgs) => {
+    const parseRestText = (rawText, statusCode, requestPath) => {
+      const trimmed = String(rawText || "").trim();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
         try {
-          const result = await origGet(requestPath, ...restArgs);
-          if (typeof result === "string") {
-            const trimmed = result.trim();
-            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-              try {
-                return JSON.parse(trimmed);
-              } catch (_) {
-                // Bukan JSON valid; lanjut periksa indikasi error HTML/gateway
-              }
-            }
-            if (isUpstreamGatewayError(trimmed) || trimmed.startsWith("<")) {
-              const status = extractHttpStatusCode(trimmed);
+          return JSON.parse(trimmed);
+        } catch (_) {
+          // Bukan JSON valid; lanjut periksa indikasi error HTML/gateway
+        }
+      }
+      if (
+        statusCode >= 500 ||
+        isUpstreamGatewayError(trimmed) ||
+        trimmed.startsWith("<")
+      ) {
+        const status = statusCode || extractHttpStatusCode(trimmed);
+        lavalinkClusterManager.recordNodeError(
+          nodeName,
+          new Error(
+            `Upstream REST HTTP ${status || "502/HTML"} from node ${nodeName}`,
+          ),
+        );
+        if (/\/loadtracks\b/i.test(String(requestPath || ""))) {
+          return {
+            loadType: "error",
+            data: {
+              message: `Upstream HTTP ${status || "502/Gateway"} from node ${nodeName}`,
+              severity: "common",
+              cause: "UPSTREAM_HTTP_GATEWAY",
+            },
+          };
+        }
+        return null;
+      }
+      return rawText;
+    };
+
+    const handleGetError = (err, requestPath) => {
+      const timedOut = isRestTimeoutError(err);
+      if (timedOut || isUpstreamGatewayError(err)) {
+        lavalinkClusterManager.recordNodeError(nodeName, err);
+      }
+      if (/\/loadtracks\b/i.test(String(requestPath || ""))) {
+        return {
+          loadType: "error",
+          data: {
+            message: err?.message || "Lavalink REST request failed",
+            severity: "common",
+            cause: timedOut ? "UPSTREAM_TIMEOUT" : "UPSTREAM_HTTP_GATEWAY",
+          },
+        };
+      }
+      return null;
+    };
+
+    const isRealPoruRest =
+      node.rest &&
+      node.rest.constructor?.name === "Rest" &&
+      typeof node.rest.url === "string";
+
+    if (isRealPoruRest) {
+      const execRestFetch = async (method, endpoint, body) => {
+        const timeoutMs = getRestTimeoutMs();
+        const { signal, cleanup } = createAbortSignal(timeoutMs);
+        try {
+          const fetchOpts = {
+            method,
+            headers: node.rest.headers,
+            signal,
+          };
+          if (body !== undefined) {
+            fetchOpts.body = JSON.stringify(body);
+          }
+          const res = await globalThis.fetch(
+            node.rest.url + endpoint,
+            fetchOpts,
+          );
+          const rawText = await res.text();
+          if (method === "GET") {
+            const parsed = parseRestText(
+              rawText,
+              res.status >= 500 ? res.status : 0,
+              endpoint,
+            );
+            return parsed;
+          }
+          if (!res.ok) {
+            if (res.status >= 500 || isUpstreamGatewayError(rawText)) {
               lavalinkClusterManager.recordNodeError(
                 nodeName,
                 new Error(
-                  `Upstream REST HTTP ${status || "502/HTML"} from node ${nodeName}`,
+                  `Upstream REST HTTP ${res.status} (${method} ${endpoint}) from node ${nodeName}`,
                 ),
               );
-              if (/\/loadtracks\b/i.test(String(requestPath || ""))) {
-                return {
-                  loadType: "error",
-                  data: {
-                    message: `Upstream HTTP ${status || "502/Gateway"} from node ${nodeName}`,
-                    severity: "common",
-                    cause: "UPSTREAM_HTTP_GATEWAY",
-                  },
-                };
-              }
-              return null;
             }
+            return null;
+          }
+          const trimmed = rawText.trim();
+          if (!trimmed) return null;
+          if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            return JSON.parse(trimmed);
+          }
+          return rawText;
+        } catch (err) {
+          if (method === "GET") {
+            return handleGetError(err, endpoint);
+          }
+          if (isRestTimeoutError(err) || isUpstreamGatewayError(err)) {
+            lavalinkClusterManager.recordNodeError(nodeName, err);
+          }
+          return null;
+        } finally {
+          cleanup();
+        }
+      };
+
+      node.rest.get = async (requestPath) => execRestFetch("GET", requestPath);
+      node.rest.patch = async (endpoint, body) =>
+        execRestFetch("PATCH", endpoint, body);
+      node.rest.post = async (endpoint, body) =>
+        execRestFetch("POST", endpoint, body);
+      node.rest.delete = async (endpoint) => execRestFetch("DELETE", endpoint);
+    } else if (node.rest && typeof node.rest.get === "function") {
+      const origGet = node.rest.get.bind(node.rest);
+      node.rest.get = async (requestPath, ...restArgs) => {
+        try {
+          const timeoutMs = getRestTimeoutMs();
+          const result = await withTimeout(
+            origGet(requestPath, ...restArgs),
+            timeoutMs,
+            `Lavalink REST timeout (${timeoutMs}ms) on node ${nodeName}`,
+          );
+          if (typeof result === "string") {
+            return parseRestText(result, 0, requestPath);
           }
           return result;
         } catch (err) {
-          if (isUpstreamGatewayError(err)) {
-            lavalinkClusterManager.recordNodeError(nodeName, err);
-          }
-          if (/\/loadtracks\b/i.test(String(requestPath || ""))) {
-            return {
-              loadType: "error",
-              data: {
-                message: err?.message || "Lavalink REST request failed",
-                severity: "common",
-                cause: "UPSTREAM_HTTP_GATEWAY",
-              },
-            };
-          }
-          return null;
+          return handleGetError(err, requestPath);
         }
       };
     }
@@ -362,15 +504,40 @@ class MusicManager {
       configurable: true,
     });
 
+    const self = this;
+
     const origResolve = poru.resolve.bind(poru);
     poru.resolve = async ({ query, source, requester }, preferredNode) => {
+      if (
+        !poru.isActivated &&
+        self.client?.isReady?.() &&
+        typeof poru.init === "function"
+      ) {
+        try {
+          await Promise.resolve(poru.init(self.client));
+        } catch (initErr) {
+          logger.warn(
+            `[MusicManager] Auto-init Poru saat resolve gagal: ${initErr?.message || initErr}`,
+          );
+        }
+      }
       if (!poru.isActivated) {
         throw new Error("You have to init poru in your ready event");
       }
 
       const qStr = String(query || "");
+      const prefixMatch = qStr.match(
+        /^(ytsearch|ytmsearch|scsearch|spsearch|amsearch|dzsearch):(.*)$/i,
+      );
+      let normalizedQuery = qStr;
+      let normalizedSource = source;
+      if (prefixMatch) {
+        normalizedSource = prefixMatch[1].toLowerCase();
+        normalizedQuery = prefixMatch[2].trim();
+      }
+
       let querySource = String(
-        source || poru.options?.defaultPlatform || "ytsearch",
+        normalizedSource || poru.options?.defaultPlatform || "ytsearch",
       ).toLowerCase();
       if (/^scsearch:/i.test(qStr)) querySource = "scsearch";
       else if (/^spsearch:|spotify\.com/i.test(qStr)) querySource = "spsearch";
@@ -379,9 +546,15 @@ class MusicManager {
         querySource = "ytsearch";
       else if (/^https?:\/\//i.test(qStr)) querySource = "http";
 
-      const connectedNodes = [...poru.nodes.values()]
-        .filter((n) => Boolean(n.isConnected ?? n.connected))
-        .sort((a, b) => scoreNode(a, querySource) - scoreNode(b, querySource));
+      const allConnected = [...poru.nodes.values()].filter((n) =>
+        Boolean(n.isConnected ?? n.connected),
+      );
+      const healthyConnected = allConnected.filter(
+        (n) => !lavalinkClusterManager.isNodeQuarantined(n.name),
+      );
+      const connectedNodes = (
+        healthyConnected.length > 0 ? healthyConnected : allConnected
+      ).sort((a, b) => scoreNode(a, querySource) - scoreNode(b, querySource));
 
       if (
         preferredNode &&
@@ -398,18 +571,52 @@ class MusicManager {
         }
       }
 
+      const perNodeTimeoutMs =
+        Number(poru._restTimeoutMs || self.restTimeoutMs) ||
+        LAVALINK_REST_TIMEOUT_MS;
+      const totalTimeoutMs =
+        Number(poru._resolveTimeoutMs || self.resolveTotalTimeoutMs) ||
+        LAVALINK_RESOLVE_TOTAL_TIMEOUT_MS;
+
       if (connectedNodes.length === 0) {
-        return origResolve({ query, source, requester }, preferredNode);
+        return withTimeout(
+          origResolve(
+            { query: normalizedQuery, source: normalizedSource, requester },
+            preferredNode,
+          ),
+          perNodeTimeoutMs,
+          "Lavalink resolve timeout (no connected node)",
+        );
       }
 
+      const deadline = Date.now() + totalTimeoutMs;
       let lastRes = null;
       let lastErr = null;
 
       for (const candidateNode of connectedNodes) {
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 0) {
+          if (!lastErr) {
+            const timeoutErr = new Error(
+              `Lavalink resolve exceeded total budget (${totalTimeoutMs}ms)`,
+            );
+            timeoutErr.code = "ETIMEDOUT";
+            lastErr = timeoutErr;
+          }
+          break;
+        }
+        const nodeBudgetMs = Math.min(
+          Number(candidateNode._restTimeoutMs) || perNodeTimeoutMs,
+          remainingMs,
+        );
         try {
-          const res = await origResolve(
-            { query, source, requester },
-            candidateNode,
+          const res = await withTimeout(
+            origResolve(
+              { query: normalizedQuery, source: normalizedSource, requester },
+              candidateNode,
+            ),
+            nodeBudgetMs,
+            `Lavalink node "${candidateNode.name}" resolve timeout (${nodeBudgetMs}ms)`,
           );
           lastRes = res;
           const hasTracks =
@@ -430,6 +637,9 @@ class MusicManager {
           }
         } catch (err) {
           lastErr = err;
+          if (isRestTimeoutError(err) || isUpstreamGatewayError(err)) {
+            lavalinkClusterManager.recordNodeError(candidateNode.name, err);
+          }
         }
       }
 
@@ -437,8 +647,6 @@ class MusicManager {
       if (lastErr) throw lastErr;
       return { loadType: "empty", tracks: [], playlistInfo: {} };
     };
-
-    const self = this;
 
     const origCreateConnection = poru.createConnection.bind(poru);
     poru.createConnection = function guardedCreateConnection(options) {

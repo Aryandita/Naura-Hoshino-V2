@@ -593,9 +593,16 @@ class FishAudioService {
           ? options.retryDelayMs
           : DEFAULT_429_RETRY_DELAY_MS;
 
+        const ttsTimeoutMs =
+          Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 10_000;
         const startTime = Date.now();
         let response = null;
         for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          const timeoutSignal =
+            typeof AbortSignal !== "undefined" &&
+            typeof AbortSignal.timeout === "function"
+              ? AbortSignal.timeout(ttsTimeoutMs)
+              : undefined;
           response = await fetch(`${API_BASE}/v1/tts`, {
             method: "POST",
             headers: {
@@ -604,6 +611,7 @@ class FishAudioService {
               model,
             },
             body: JSON.stringify(payload),
+            ...(timeoutSignal ? { signal: timeoutSignal } : {}),
           });
 
           if (response.status !== 429 || attempt === maxRetries) {

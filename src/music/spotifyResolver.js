@@ -9,6 +9,21 @@ const env = require("../config/env");
 const { logger } = require("../managers/logger");
 const { ExternalAPIError } = require("../errors/DomainError");
 
+const SPOTIFY_FETCH_TIMEOUT_MS = 8000;
+
+function fetchWithTimeout(url, init = {}) {
+  const signal =
+    init.signal ||
+    (typeof AbortSignal !== "undefined" &&
+    typeof AbortSignal.timeout === "function"
+      ? AbortSignal.timeout(SPOTIFY_FETCH_TIMEOUT_MS)
+      : undefined);
+  return fetch(url, {
+    ...init,
+    ...(signal ? { signal } : {}),
+  });
+}
+
 const SPOTIFY_HOST_RE =
     /(?:https?:\/\/)?open\.spotify\.com\/(?:intl-[a-z-]{2,7}\/)?(track|album|playlist|artist)\/([A-Za-z0-9]+)/,
   SPOTIFY_URI_RE = /^spotify:(track|album|playlist|artist):([A-Za-z0-9]+)/;
@@ -102,14 +117,17 @@ async function getSpotifyToken() {
     const basic = Buffer.from(
       `${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`,
     ).toString("base64");
-    const res = await fetch("https://accounts.spotify.com/api/token", {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${basic}`,
-        "Content-Type": "application/x-www-form-urlencoded",
+    const res = await fetchWithTimeout(
+      "https://accounts.spotify.com/api/token",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${basic}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: "grant_type=client_credentials",
       },
-      body: "grant_type=client_credentials",
-    });
+    );
     if (!res.ok) return null;
     const data = await res.json();
     if (!data || !data.access_token) return null;
@@ -130,7 +148,7 @@ async function getSpotifyToken() {
 async function spotifyApiGet(path) {
   const token = await getSpotifyToken();
   if (!token) return null;
-  const res = await fetch(`https://api.spotify.com/v1${path}`, {
+  const res = await fetchWithTimeout(`https://api.spotify.com/v1${path}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) return null;
@@ -140,7 +158,7 @@ async function spotifyApiGet(path) {
 /** Lazy-load spotify-url-info sebagai penyedia metadata tanpa kredensial. */
 function loadSpotifyUrlInfo() {
   try {
-    return require("spotify-url-info")(fetch);
+    return require("spotify-url-info")(fetchWithTimeout);
   } catch (e) {
     return null;
   }
@@ -212,7 +230,7 @@ async function fetchSpotifyMetadata(type, id) {
           items.length < env.SPOTIFY_MAX_PLAYLIST_TRACKS;
           i++
         ) {
-          const res = await fetch(page.next); // URL paginasi resmi dari Spotify.
+          const res = await fetchWithTimeout(page.next); // URL paginasi resmi dari Spotify.
           if (!res.ok) break;
           page = await res.json();
           items = items.concat((page.items || []).map(pick).filter(Boolean));

@@ -23,9 +23,10 @@
  * @module plugin/music/music
  */
 
-const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const ui = require("../../src/config/ui");
 const env = require("../../src/config/env");
+const { logger } = require("../../src/managers/logger");
 const {
   buildContainerV2,
   buildErrorContainerV2,
@@ -135,6 +136,12 @@ async function runMusicLogic(
   const memberVoice = member?.voice?.channel;
   const eError = ui.getEmoji("error") || "❌";
 
+  let existingPlayer = poru.players.get(guild.id);
+  if (existingPlayer?.destroyed) {
+    poru.players.delete?.(guild.id);
+    existingPlayer = null;
+  }
+
   // Build context object for subcommand handlers
   const ctx = {
     client,
@@ -150,7 +157,7 @@ async function runMusicLogic(
     poru,
     musicManager,
     memberVoice,
-    player: poru.players.get(guild.id),
+    player: existingPlayer || null,
     interaction,
   };
 
@@ -170,6 +177,17 @@ async function runMusicLogic(
         footerText: ui.getFooter("music"),
       });
       return sendReply(errPayload, true);
+    }
+
+    if (
+      ctx.player &&
+      guild?.members?.me?.voice !== undefined &&
+      !guild.members.me.voice.channelId &&
+      !ctx.player.isPlaying &&
+      !ctx.player.isPaused
+    ) {
+      poru.players.delete?.(guild.id);
+      ctx.player = null;
     }
 
     if (ctx.player && ctx.player.voiceChannel !== memberVoice.id) {
@@ -381,6 +399,67 @@ async function handleAutocomplete(interaction) {
   } catch {
     return respondWithFallback(interaction, cleanQuery);
   }
+}
+
+const IGNORABLE_DISCORD_REPLY_CODES = new Set([10062, 50027, 10008]);
+
+function sanitizeComponentsV2Reply(payload) {
+  if (!payload || typeof payload !== "object") return payload;
+  const isV2 = Boolean(
+    Number(payload.flags || 0) & MessageFlags.IsComponentsV2,
+  );
+  if (isV2 && Array.isArray(payload.embeds) && payload.embeds.length === 0) {
+    const next = { ...payload };
+    delete next.embeds;
+    return next;
+  }
+  return payload;
+}
+
+function extractComponentsV2Texts(nodes, acc = []) {
+  if (!Array.isArray(nodes)) return acc;
+  for (const node of nodes) {
+    if (!node || typeof node !== "object") continue;
+    const data = node.data && typeof node.data === "object" ? node.data : node;
+    if (
+      data.type === 10 &&
+      typeof data.content === "string" &&
+      data.content.trim()
+    ) {
+      acc.push(data.content.trim());
+    }
+    if (Array.isArray(data.components)) {
+      extractComponentsV2Texts(data.components, acc);
+    }
+  }
+  return acc;
+}
+
+function buildFallbackTextPayload(payload) {
+  let extractedText = "";
+  if (typeof payload === "string") {
+    extractedText = payload.trim();
+  } else if (payload && typeof payload === "object") {
+    const parts = extractComponentsV2Texts(payload.components);
+    if (parts.length > 0) {
+      extractedText = parts.join("\n").slice(0, 1800);
+    } else if (typeof payload.content === "string" && payload.content.trim()) {
+      extractedText = payload.content.trim().slice(0, 1800);
+    }
+  }
+  if (!extractedText) {
+    extractedText = "Terjadi kendala saat menampilkan panel musik.";
+  }
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [
+      {
+        type: 17,
+        components: [{ type: 10, content: extractedText }],
+      },
+    ],
+    _extractedText: extractedText,
+  };
 }
 
 // ============================================================================
@@ -731,7 +810,29 @@ module.exports = {
     };
 
     const sendReply = async (payload, autoDelete = false) => {
-      const msg = await interaction.editReply(payload).catch(() => {});
+      const safePayload = sanitizeComponentsV2Reply(payload);
+      let msg = null;
+      try {
+        msg = await interaction.editReply(safePayload);
+      } catch (err) {
+        if (!IGNORABLE_DISCORD_REPLY_CODES.has(err?.code)) {
+          logger.warn(
+            `[music] editReply gagal (code=${err?.code ?? "unknown"}): ${err?.message || err}`,
+          );
+          const fallback = buildFallbackTextPayload(payload);
+          const { _extractedText, ...v2Fallback } = fallback;
+          try {
+            msg = await interaction.editReply(v2Fallback);
+          } catch (v2Err) {
+            logger.warn(
+              `[music] Fallback V2 editReply gagal: ${v2Err?.message || v2Err}`,
+            );
+            msg = await interaction
+              .editReply({ content: _extractedText })
+              .catch(() => null);
+          }
+        }
+      }
       if (autoDelete && msg) {
         setTimeout(
           () => interaction.deleteReply().catch(() => {}),
@@ -814,4 +915,7 @@ module.exports = {
       false,
     );
   },
+
+  sanitizeComponentsV2Reply,
+  buildFallbackTextPayload,
 };

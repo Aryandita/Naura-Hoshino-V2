@@ -189,3 +189,70 @@ test("MusicManager - stay247 state management", () => {
   manager.setStay24_7("guild1", false);
   assert.equal(manager.isStay24_7("guild1"), false, "Setelah disable");
 });
+
+test("MusicManager - _guardPoruNode memberi timeout pada rest.get /loadtracks yang hang", async () => {
+  const { MusicManager } = require("./musicManager");
+  const manager = new MusicManager({});
+
+  const fakeNode = {
+    name: "HangingNode",
+    _restTimeoutMs: 30,
+    rest: {
+      get: () => new Promise(() => {}),
+    },
+  };
+
+  manager._guardPoruNode(fakeNode, {});
+  const res = await fakeNode.rest.get(
+    "/v4/loadtracks?identifier=ytsearch:test",
+  );
+  assert.equal(res.loadType, "error");
+  assert.equal(res.data?.cause, "UPSTREAM_TIMEOUT");
+});
+
+test("MusicManager - poru.resolve memisah prefix pencarian agar tidak double-prefix dan melewati node terkarantina", async () => {
+  const { MusicManager } = require("./musicManager");
+  const { lavalinkClusterManager } = require("./lavalinkClusterManager");
+  const manager = new MusicManager({});
+
+  const resolvedCalls = [];
+  const healthyNode = { name: "HealthyTestNode", isConnected: true };
+  const quarantinedNode = { name: "QuarantinedTestNode", isConnected: true };
+
+  const fakePoru = {
+    isActivated: true,
+    options: { defaultPlatform: "ytsearch" },
+    nodes: new Map([
+      ["QuarantinedTestNode", quarantinedNode],
+      ["HealthyTestNode", healthyNode],
+    ]),
+    resolve: async ({ query, source }, candidateNode) => {
+      resolvedCalls.push({ query, source, node: candidateNode?.name });
+      return {
+        loadType: "search",
+        tracks: [{ info: { title: "Diri", author: "Tulus" } }],
+      };
+    },
+    createConnection: () => ({}),
+    on: () => {},
+  };
+
+  try {
+    lavalinkClusterManager.quarantineNode("QuarantinedTestNode", "test", 60000);
+    manager._enhancePoruClusterRouting(fakePoru);
+
+    const res = await fakePoru.resolve({
+      query: "scsearch:tulus diri",
+      requester: { id: "u1" },
+    });
+
+    assert.equal(res.tracks.length, 1);
+    assert.equal(resolvedCalls.length, 1);
+    assert.equal(resolvedCalls[0].query, "tulus diri");
+    assert.equal(resolvedCalls[0].source, "scsearch");
+    assert.equal(resolvedCalls[0].node, "HealthyTestNode");
+  } finally {
+    lavalinkClusterManager.recordNodeSuccess("QuarantinedTestNode");
+    lavalinkClusterManager.recordNodeSuccess("HealthyTestNode");
+  }
+});

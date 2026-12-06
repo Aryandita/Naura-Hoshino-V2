@@ -299,4 +299,57 @@ describe("Music Bugfixes: Intro Cutoff, Async Pause & Volume Sync", () => {
     assert.equal(panelUpdated, true);
     assert.match(replyText, /\*\*120%\*\*/);
   });
+
+  it("music.execute menghapus embeds:[] dari payload Components V2 dan memakai fallback saat editReply gagal 50035", async () => {
+    const musicCmd = require("../plugin/music/music");
+    const editCalls = [];
+
+    const mockInteraction = {
+      deferred: false,
+      replied: false,
+      user: { id: "u-50035", username: "tester" },
+      member: { voice: { channel: { id: "vc-50035" } } },
+      guild: { id: "g-50035", members: { me: { voice: { channelId: null } } } },
+      channel: { id: "tc-50035" },
+      client: {
+        musicManager: {
+          poru: { players: new Map() },
+        },
+      },
+      options: {
+        getSubcommand: () => "play",
+        getString: (name) => (name === "query" ? "" : null),
+        getBoolean: () => null,
+        getInteger: () => null,
+        getUser: () => null,
+      },
+      deferReply: async () => {
+        mockInteraction.deferred = true;
+      },
+      editReply: async (payload) => {
+        editCalls.push(payload);
+        if (editCalls.length === 1) {
+          const err = new Error("Invalid Form Body");
+          err.code = 50035;
+          throw err;
+        }
+        return payload;
+      },
+      deleteReply: async () => {},
+    };
+
+    await musicCmd.execute(mockInteraction);
+
+    assert.equal(
+      editCalls.length,
+      2,
+      "Harus mencoba fallback editReply setelah error 50035",
+    );
+    assert.equal(
+      Object.prototype.hasOwnProperty.call(editCalls[0], "embeds"),
+      false,
+      "Payload Components V2 tidak boleh mengirim embeds: []",
+    );
+    assert.match(JSON.stringify(editCalls[1]), /Query Kosong/);
+  });
 });

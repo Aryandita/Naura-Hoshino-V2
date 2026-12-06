@@ -15,6 +15,65 @@ const {
 const { resolveSpotifyQuery } = require("../../../src/music/spotifyResolver");
 const { formatDuration } = require("../helpers/musicShared");
 const aiDjTrackService = require("../../../src/services/aiDjTrackService");
+
+const DEFAULT_PLAY_TIMEOUTS = Object.freeze({
+  db247Ms: 3000,
+  resolveMs: 15000,
+  spotifyPlaylistResolveMs: 25000,
+  fallbackResolveMs: 8000,
+  djIntroMs: 12000,
+});
+
+function withTimeout(promise, ms, label = "Operation") {
+  const timeoutMs = Number(ms);
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    return Promise.resolve(promise);
+  }
+  let timer = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error(`${label} timed out after ${timeoutMs}ms`);
+      err.code = "ETIMEDOUT";
+      err.isTimeout = true;
+      reject(err);
+    }, timeoutMs);
+    if (timer.unref) timer.unref();
+  });
+  return Promise.race([Promise.resolve(promise), timeoutPromise]).finally(
+    () => {
+      if (timer) clearTimeout(timer);
+    },
+  );
+}
+
+function isTimeoutOrNodeError(err) {
+  if (!err) return false;
+  if (err.isTimeout || err.code === "ETIMEDOUT" || err.code === "ABORT_ERR") {
+    return true;
+  }
+  const msg = String(err.message || err || "");
+  return /timed out|timeout|no nodes are available|not activated|init poru/i.test(
+    msg,
+  );
+}
+
+function isNodeUnavailableError(err) {
+  if (!err) return false;
+  const msg = String(err.message || err || "");
+  return /no nodes are available|not activated|init poru/i.test(msg);
+}
+
+function hasConnectedLavalinkNode(poru) {
+  if (!poru?.nodes || typeof poru.nodes.values !== "function") return true;
+  if (poru.nodes.size === 0) return true;
+  for (const candidate of poru.nodes.values()) {
+    if (candidate && Boolean(candidate.isConnected ?? candidate.connected)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 module.exports = {
   async lofi(ctx) {
     return module.exports.radio(ctx);
@@ -109,6 +168,11 @@ module.exports = {
       deleteReply,
     } = ctx;
     const eError = ui.getEmoji("error") || "❌";
+    const { logger } = require("../../../src/managers/logger");
+    const timeouts = {
+      ...DEFAULT_PLAY_TIMEOUTS,
+      ...(ctx._timeouts || {}),
+    };
 
     const query = args?.query?.trim();
     if (!query) {
@@ -121,19 +185,91 @@ module.exports = {
       return sendReply(errPayload, true);
     }
 
+    const isDjActive =
+      require("../../../src/managers/aiDjManager").isDjEnabled(guild.id) &&
+      require("../../../src/services/fishAudioService").isConfigured();
+
+    const searchingPayload = buildContainerV2({
+      accentColorHex: ui.getColor("primary") || "#FFB6C1",
+      title: "Mencari Audio",
+      description: isDjActive
+        ? `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` +
+          query +
+          `**...\n${ui.getEmoji("ai_voice") || "🎙️"} Menyiapkan suara Naura...`
+        : `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` +
+          query +
+          "**...",
+      footerText: ui.getFooter("music"),
+    });
+    await sendReply(searchingPayload, false);
+
+    if (poru?.isActivated === false) {
+      if (client?.isReady?.() && typeof poru.init === "function") {
+        Promise.resolve(poru.init(client)).catch((err) => {
+          logger.warn(
+            `[playEngine] Auto-init Poru gagal: ${err?.message || err}`,
+          );
+        });
+      }
+      const errPayload = buildErrorContainerV2({
+        title: "Server Audio Sedang Menyiapkan Diri",
+        description:
+          eError +
+          " | Sistem audio baru saja menyala dan sedang menghubungkan ke node Lavalink. Silakan coba beberapa detik lagi!",
+        footerText: ui.getFooter("music"),
+      });
+      return sendReply(errPayload, true);
+    }
+
+    if (
+      poru?.nodes &&
+      typeof poru.nodes.values === "function" &&
+      poru.nodes.size > 0 &&
+      !hasConnectedLavalinkNode(poru)
+    ) {
+      logger.warn(
+        `[playEngine] Tidak ada node Lavalink yang terhubung untuk guild ${guild.id} (total node: ${poru.nodes.size}).`,
+      );
+      const errPayload = buildErrorContainerV2({
+        title: "Server Audio Sedang Menghubungkan Ulang",
+        description:
+          eError +
+          " | Semua node server audio sedang offline atau mencoba terhubung ulang. Mohon coba beberapa saat lagi!",
+        footerText: ui.getFooter("music"),
+      });
+      return sendReply(errPayload, true);
+    }
+
     const VoiceManager = require("../../../src/managers/voiceManager");
     if (VoiceManager.hasActiveConnection(guild.id)) {
       await VoiceManager.yieldToMusic(guild.id);
     }
 
-    const isServer247 = player
-      ? is247Active(musicManager, player)
-      : await isGuild247Enabled(musicManager, null, guild.id);
+    let isServer247 = false;
+    if (player?.destroyed) {
+      poru.players?.delete?.(guild.id);
+      player = null;
+      ctx.player = null;
+    }
+    if (player) {
+      isServer247 = is247Active(musicManager, player);
+    } else {
+      isServer247 = await withTimeout(
+        isGuild247Enabled(musicManager, null, guild.id),
+        timeouts.db247Ms,
+        "isGuild247Enabled",
+      ).catch(() => false);
+    }
 
     // Catatan: koneksi Poru sengaja DITUNDA sampai intro native selesai.
     // Satu bot hanya boleh punya satu koneksi voice per guild; kalau Poru
     // sudah join lebih dulu, voice native tidak bisa memutar intro.
     const ensurePlayer = () => {
+      if (player && player.destroyed) {
+        poru.players?.delete?.(guild.id);
+        player = null;
+      }
+
       if (!player) {
         player = poru.createConnection({
           guildId: guild.id,
@@ -150,8 +286,30 @@ module.exports = {
           }).catch(() => {});
         }
         ctx.player = player;
-      } else if (isServer247) {
-        syncPlayer247Flags(musicManager, player, true);
+      } else {
+        const botVoiceChannelId =
+          guild?.members?.me?.voice !== undefined
+            ? guild.members.me.voice.channelId
+            : undefined;
+        const needsReconnect =
+          player.isConnected === false ||
+          (guild?.members?.me?.voice !== undefined &&
+            botVoiceChannelId !== memberVoice.id);
+
+        if (needsReconnect && typeof player.connect === "function") {
+          player.voiceChannel = memberVoice.id;
+          player.textChannel = channel.id;
+          player.connect({
+            guildId: guild.id,
+            voiceChannel: memberVoice.id,
+            textChannel: channel.id,
+            deaf: true,
+            mute: Boolean(player.mute),
+          });
+        }
+        if (isServer247) {
+          syncPlayer247Flags(musicManager, player, true);
+        }
       }
       return player;
     };
@@ -209,29 +367,26 @@ module.exports = {
       }
     }
 
-    const isDjActive =
-      require("../../../src/managers/aiDjManager").isDjEnabled(guild.id) &&
-      require("../../../src/services/fishAudioService").isConfigured();
-
-    const searchingPayload = buildContainerV2({
-      accentColorHex: ui.getColor("primary") || "#FFB6C1",
-      title: "Mencari Audio",
-      description: isDjActive
-        ? `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` +
-          query +
-          `**...\n${ui.getEmoji("ai_voice") || "🎙️"} Menyiapkan suara Naura...`
-        : `${ui.getEmoji("ui_search")} Menganalisis gelombang suara untuk: **` +
-          query +
-          "**...",
-      footerText: ui.getFooter("music"),
-    });
-    await sendReply(searchingPayload, false);
+    const isSpotifyCollection =
+      /open\.spotify\.com\/(?:intl-[a-z-]{2,7}\/)?(?:album|playlist|artist)\//i.test(
+        finalQuery,
+      ) || /^spotify:(?:album|playlist|artist):/i.test(finalQuery);
+    const primaryResolveTimeoutMs = isSpotifyCollection
+      ? timeouts.spotifyPlaylistResolveMs
+      : timeouts.resolveMs;
 
     let res = null;
+    let hadTimeoutOrNodeError = false;
     try {
-      res = await resolveSpotifyQuery(poru, finalQuery, user);
+      res = await withTimeout(
+        resolveSpotifyQuery(poru, finalQuery, user),
+        primaryResolveTimeoutMs,
+        `Resolve "${finalQuery}"`,
+      );
     } catch (err) {
-      const { logger } = require("../../../src/managers/logger");
+      if (isTimeoutOrNodeError(err)) {
+        hadTimeoutOrNodeError = true;
+      }
       logger.warn(
         `[playEngine] Resolve awal gagal untuk "${finalQuery}": ${err?.message || err}`,
       );
@@ -248,7 +403,8 @@ module.exports = {
       r.tracks.length === 0 ||
       r.loadType === "empty" ||
       r.loadType === "NO_MATCHES" ||
-      r.loadType === "LOAD_FAILED";
+      r.loadType === "LOAD_FAILED" ||
+      r.loadType === "error";
 
     if (!isDirectLink && isResEmpty(finalRes)) {
       const cleanRawQuery = query
@@ -267,21 +423,31 @@ module.exports = {
 
       for (const fallbackSource of fallbackChain) {
         try {
-          const fallbackRes = await poru.resolve({
-            query: fallbackSource + ":" + cleanRawQuery,
-            requester: user,
-          });
+          const fallbackRes = await withTimeout(
+            poru.resolve({
+              query: fallbackSource + ":" + cleanRawQuery,
+              requester: user,
+            }),
+            timeouts.fallbackResolveMs,
+            `Fallback resolve (${fallbackSource})`,
+          );
           if (!isResEmpty(fallbackRes)) {
             finalRes = fallbackRes;
             break;
           }
-        } catch (_) {}
+        } catch (fbErr) {
+          if (isTimeoutOrNodeError(fbErr)) {
+            hadTimeoutOrNodeError = true;
+          }
+          if (isNodeUnavailableError(fbErr)) {
+            break;
+          }
+        }
       }
     } else if (isDirectLink && isResEmpty(finalRes)) {
       // Link langsung bisa gagal karena bot detection YouTube. Cari padanan
       // judulnya di SoundCloud sebelum menyerah.
       try {
-        const { logger } = require("../../../src/managers/logger");
         const ytIdMatch = finalQuery.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
         const fallbackQuery = ytIdMatch ? ytIdMatch[1] : query;
 
@@ -289,14 +455,22 @@ module.exports = {
           `[playEngine] Link langsung gagal (${finalRes?.loadType || "unknown"}). Mengalihkan ke SoundCloud: "${fallbackQuery}".`,
         );
 
-        const scRes = await poru.resolve({
-          query: `scsearch:${fallbackQuery}`,
-          requester: user,
-        });
+        const scRes = await withTimeout(
+          poru.resolve({
+            query: `scsearch:${fallbackQuery}`,
+            requester: user,
+          }),
+          timeouts.fallbackResolveMs,
+          "SoundCloud fallback resolve",
+        );
         if (!isResEmpty(scRes)) {
           finalRes = scRes;
         }
-      } catch (_) {}
+      } catch (scErr) {
+        if (isTimeoutOrNodeError(scErr)) {
+          hadTimeoutOrNodeError = true;
+        }
+      }
     }
 
     if (
@@ -304,13 +478,23 @@ module.exports = {
       !finalRes.tracks ||
       finalRes.tracks.length === 0 ||
       finalRes.loadType === "empty" ||
-      finalRes.loadType === "NO_MATCHES"
+      finalRes.loadType === "NO_MATCHES" ||
+      finalRes.loadType === "LOAD_FAILED" ||
+      finalRes.loadType === "error"
     ) {
-      const errPayload = buildErrorContainerV2({
-        title: "Audio Tidak Ditemukan",
-        description: eError + " | Frekuensi audio tidak ditemukan.",
-        footerText: ui.getFooter("music"),
-      });
+      const errPayload = hadTimeoutOrNodeError
+        ? buildErrorContainerV2({
+            title: "Server Audio Tidak Merespons",
+            description:
+              eError +
+              " | Server audio membutuhkan waktu terlalu lama atau sedang sibuk. Silakan coba lagi sebentar!",
+            footerText: ui.getFooter("music"),
+          })
+        : buildErrorContainerV2({
+            title: "Audio Tidak Ditemukan",
+            description: eError + " | Frekuensi audio tidak ditemukan.",
+            footerText: ui.getFooter("music"),
+          });
       return sendReply(errPayload, true);
     }
 
@@ -348,7 +532,21 @@ module.exports = {
       finalRes.loadType === "PLAYLIST_LOADED"
     ) {
       const trackToPlay = finalRes.tracks[0];
-      ensurePlayer();
+      try {
+        ensurePlayer();
+      } catch (connErr) {
+        logger.warn(
+          `[playEngine] Gagal bergabung ke Voice Channel (playlist): ${connErr?.message || connErr}`,
+        );
+        const errPayload = buildErrorContainerV2({
+          title: "Gagal Masuk Voice Channel",
+          description:
+            eError +
+            " | Naura gagal terhubung ke Voice Channel atau server audio sedang offline.",
+          footerText: ui.getFooter("music"),
+        });
+        return sendReply(errPayload, true);
+      }
       player.isIdle247 = false;
       player.aloneParked247 = false;
       if (player.standbyTimeout) {
@@ -358,6 +556,23 @@ module.exports = {
       for (const track of finalRes.tracks) {
         track.info.requester = user;
         player.queue.add(track);
+      }
+      if (!player.isPlaying && !player.isPaused) {
+        try {
+          await Promise.resolve(player.play());
+        } catch (playErr) {
+          logger.warn(
+            `[playEngine] Gagal memulai playback playlist di guild ${guild.id}: ${playErr?.message || playErr}`,
+          );
+          const errPayload = buildErrorContainerV2({
+            title: "Gagal Memutar Audio",
+            description:
+              eError +
+              " | Terjadi kendala saat memulai pemutaran playlist. Coba lagi sebentar ya!",
+            footerText: ui.getFooter("music"),
+          });
+          return sendReply(errPayload, true);
+        }
       }
       const playlistPayload = buildContainerV2({
         accentColorHex: brandColor,
@@ -370,9 +585,7 @@ module.exports = {
           ` Lagu\`\n${ui.getEmoji("naura_uptime") || "⏳"} Memasukkan ke antrean.`,
         footerText: ui.getFooter("music"),
       });
-      sendReply(playlistPayload, true);
-      if (!player.isPlaying && !player.isPaused) player.play();
-      return;
+      return sendReply(playlistPayload, true);
     }
 
     const track = finalRes.tracks[0];
@@ -404,26 +617,42 @@ module.exports = {
     // Siapkan intro DJ (TTS) untuk lagu pertama
     const canPlayDjIntro =
       !player ||
-      (!player.isPlaying && !player.isPaused && player.queue.length === 0);
+      player.destroyed ||
+      (!player.isPlaying &&
+        !player.isPaused &&
+        (!player.queue || player.queue.length === 0));
 
     let djIntro = null;
     if (isDjActive && canPlayDjIntro) {
-      djIntro = await aiDjTrackService.prepareDjIntroTrack({
-        poru,
-        channel,
-        user,
-        trackInfo: track.info,
-        guildId: guild.id,
-        musicManager,
-        memberVoice,
-      });
+      try {
+        djIntro = await withTimeout(
+          aiDjTrackService.prepareDjIntroTrack({
+            poru,
+            channel,
+            user,
+            trackInfo: track.info,
+            guildId: guild.id,
+            musicManager,
+            memberVoice,
+          }),
+          timeouts.djIntroMs,
+          "prepareDjIntroTrack",
+        );
+      } catch (djErr) {
+        logger.warn(
+          `[playEngine] Intro DJ dilewati karena gagal/timeout (${djErr?.message || djErr}). Lanjut masuk VC & putar lagu.`,
+        );
+        djIntro = null;
+      }
     }
 
     // Jika Lavalink berhasil me-resolve stream HTTP intro (ttsTrack), putar langsung
     // lewat koneksi Lavalink yang sama (tanpa bentrok sesi @discordjs/voice).
     // Fallback ke VoiceManager native hanya bila ttsTrack tidak tersedia DAN Poru belum terhubung ke voice.
     const isPoruConnected = Boolean(
-      player && (player.isConnected || player.isPlaying || player.isPaused),
+      player &&
+      !player.destroyed &&
+      (player.isConnected || player.isPlaying || player.isPaused),
     );
     if (
       djIntro &&
@@ -488,8 +717,22 @@ module.exports = {
       await new Promise((r) => setTimeout(r, 200));
     }
 
-    const wasFreshPlayer = !player;
-    ensurePlayer();
+    const wasFreshPlayer = !player || Boolean(player.destroyed);
+    try {
+      ensurePlayer();
+    } catch (connErr) {
+      logger.warn(
+        `[playEngine] Gagal bergabung ke Voice Channel di guild ${guild.id}: ${connErr?.message || connErr}`,
+      );
+      const errPayload = buildErrorContainerV2({
+        title: "Gagal Masuk Voice Channel",
+        description:
+          eError +
+          " | Naura gagal terhubung ke Voice Channel atau server audio sedang offline.",
+        footerText: ui.getFooter("music"),
+      });
+      return sendReply(errPayload, true);
+    }
 
     const isFirstTrack =
       !player.isPlaying && !player.isPaused && player.queue.length === 0;
@@ -534,7 +777,23 @@ module.exports = {
       player.standbyTimeout = null;
     }
     player.queue.add(track);
-    if (!player.isPlaying && !player.isPaused) player.play();
+    if (!player.isPlaying && !player.isPaused) {
+      try {
+        await Promise.resolve(player.play());
+      } catch (playErr) {
+        logger.warn(
+          `[playEngine] Gagal memulai playback di guild ${guild.id}: ${playErr?.message || playErr}`,
+        );
+        const errPayload = buildErrorContainerV2({
+          title: "Gagal Memutar Audio",
+          description:
+            eError +
+            " | Terjadi kendala saat memulai pemutaran musik. Coba lagi sebentar ya!",
+          footerText: ui.getFooter("music"),
+        });
+        return sendReply(errPayload, true);
+      }
+    }
 
     if (isFirstTrack) {
       if (deleteReply) deleteReply();
