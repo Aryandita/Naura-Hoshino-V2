@@ -16,7 +16,7 @@ async function warmup() {
     logger.info(
       "[WARMUP] PROLOGUE_STAGING_MODE aktif. Warmup cache Redis dan query model utama dilewati.",
     );
-    process.exit(0);
+    return true;
   }
 
   const redisManager = require("../src/managers/redisManager");
@@ -35,7 +35,7 @@ async function warmup() {
       logger.info(
         "[WARMUP] Redis tidak aktif atau belum siap. Pemanasan dilewati secara aman.",
       );
-      process.exit(0);
+      return true;
     }
 
     await sequelize.authenticate();
@@ -44,12 +44,9 @@ async function warmup() {
     const guilds = await GuildSettings.findAll({ limit: 50 });
     let warmedGuilds = 0;
     for (const g of guilds) {
-      if (g.guild_id) {
-        await redisManager.set(
-          `guild:${g.guild_id}`,
-          JSON.stringify(g.toJSON()),
-          600,
-        );
+      const gid = g.guildId || g.guild_id;
+      if (gid) {
+        await redisManager.set(`guild:${gid}`, JSON.stringify(g.toJSON()), 600);
         warmedGuilds++;
       }
     }
@@ -60,8 +57,8 @@ async function warmup() {
     // 2. Pemanasan Top User Survival
     const topSurvivors = await UserSurvival.findAll({
       order: [
-        ["level", "DESC"],
-        ["exp", "DESC"],
+        ["survival_level", "DESC"],
+        ["survival_xp", "DESC"],
       ],
       limit: 30,
     });
@@ -78,7 +75,7 @@ async function warmup() {
 
     // 3. Pemanasan Top Economy Profile
     const topEconomy = await UserProfile.findAll({
-      order: [["economy_wallet", "DESC"]],
+      order: [["pratamaDollars", "DESC"]],
       limit: 30,
     });
     if (topEconomy.length > 0) {
@@ -93,15 +90,17 @@ async function warmup() {
     }
 
     logger.info("[WARMUP] Pemanasan cache Redis selesai dengan sukses!");
-    process.exit(0);
+    return true;
   } catch (err) {
-    logger.warn("[WARMUP] Pemanasan cache gagal total:", err.message);
-    process.exit(1); // Gagal autentikasi/query DB wajib menggagalkan startup (fail-closed)
+    logger.warn(`[WARMUP] Pemanasan cache gagal total: ${err?.message || err}`);
+    return false;
   }
 }
 
 if (require.main === module) {
-  warmup();
+  warmup().then((ok) => {
+    process.exit(ok === false ? 1 : 0);
+  });
 }
 
 module.exports = { warmup };
