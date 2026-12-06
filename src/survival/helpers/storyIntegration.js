@@ -1640,6 +1640,48 @@ class StoryIntegration {
 
     return null;
   }
+
+  /**
+   * Format ringkasan status objektif Survival untuk tampilan Discord UI.
+   * @param {object} evalResult - Hasil dari storyEngine.evaluateObjective()
+   * @returns {string}
+   */
+  formatObjectiveStatus(evalResult) {
+    if (!evalResult || !Array.isArray(evalResult.checks)) return "";
+    const lines = evalResult.checks.map((chk) => {
+      const icon = chk.ok ? "✅" : "⏳";
+      const base = `${icon} **${chk.label}:** \`${chk.current}/${chk.required}\``;
+      return chk.ok ? base : `${base}\n   ↳ *${chk.hint}*`;
+    });
+    if (evalResult.guidance) {
+      lines.push("", `💡 **Panduan:** ${evalResult.guidance}`);
+    }
+    return lines.join("\n");
+  }
+
+  /**
+   * Ambil ringkasan progres & objektif story aktif untuk integrasi perintah /survival.
+   */
+  async getChapterQuestSummary(userId, context = {}) {
+    const progress = await storyEngine.getUserStoryProgress(userId, context);
+    const resume = storyEngine.getResumeTarget(progress);
+    const chapter = storyEngine.getChapter(resume.chapterId);
+    const scene = storyEngine.getScene(resume.chapterId, resume.sceneId);
+    const objectiveEval = scene?.objective
+      ? storyEngine.evaluateObjective(scene.objective, context)
+      : null;
+
+    return {
+      progress,
+      chapterId: resume.chapterId,
+      chapterTitle: chapter?.title || resume.chapterId,
+      sceneId: resume.sceneId,
+      sceneTitle: scene?.title || resume.sceneId,
+      objective: scene?.objective || null,
+      objectiveEval,
+      chapters: storyEngine.getChapterStates(progress),
+    };
+  }
 }
 
 module.exports = new StoryIntegration();

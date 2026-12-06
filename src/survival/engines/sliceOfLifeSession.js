@@ -74,6 +74,7 @@ function createSliceOfLifeSession({
   createCollector,
   buildError,
   buildComplete = buildError,
+  onComplete = null,
 }) {
   if (
     !store?.read ||
@@ -107,10 +108,14 @@ function createSliceOfLifeSession({
           buildError("Progres belum dapat dibaca. Coba lagi nanti."),
         ),
       );
-    if (initial.progress.completed)
+    if (initial.progress.completed) {
+      if (typeof onComplete === "function") {
+        return onComplete(interaction, ownerId, initial.progress);
+      }
       return interaction.editReply(
         finalizePayload(buildComplete("Prolog sudah selesai.")),
       );
+    }
     return show(interaction, ownerId, initial.progress);
   }
 
@@ -221,12 +226,16 @@ function createSliceOfLifeSession({
             );
           }
           collector.stop("navigated");
-          if (result.progress.completed)
+          if (result.progress.completed) {
+            if (typeof onComplete === "function") {
+              return await onComplete(button, ownerId, result.progress);
+            }
             return await button.editReply(
               finalizePayload(
                 buildComplete("Prolog selesai. Terima kasih sudah bermain."),
               ),
             );
+          }
           return await show(button, ownerId, result.progress);
         } catch (_) {
           busy = false;

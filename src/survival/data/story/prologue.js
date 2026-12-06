@@ -3,11 +3,19 @@
 
 module.exports = {
   chapterId: "prologue",
+  order: 0,
+  arc: 1,
+  arcName: "Fajar di Lembah Permata",
+  region: "Desa Sukamaju",
   title: "Awal Perjalanan",
+  summary:
+    "Tiba di Desa Sukamaju, bertemu Ningsih dan Pak Kades Tirto, serta mendaftar sebagai warga baru.",
+  startScene: "start",
+  nextChapter: "chapter1",
   scenes: {
     start: {
       id: "start",
-      background: "village_entrance_morning",
+      background: "desa_pagi",
       music: "peaceful_morning",
       dialog: [
         {
@@ -43,7 +51,7 @@ module.exports = {
 
     meet_ningsih_careful: {
       id: "meet_ningsih_careful",
-      background: "village_path_morning",
+      background: "desa_sukamaju/kebun_morning",
       music: "gentle_encounter",
       dialog: [
         {
@@ -80,7 +88,7 @@ module.exports = {
 
     meet_ningsih_stop: {
       id: "meet_ningsih_stop",
-      background: "village_path_morning",
+      background: "desa_sukamaju/kebun_morning",
       music: "gentle_encounter",
       dialog: [
         {
@@ -117,7 +125,7 @@ module.exports = {
 
     ningsih_intro_polite: {
       id: "ningsih_intro_polite",
-      background: "village_path_morning",
+      background: "desa_sukamaju/kebun_morning",
       music: "friendly_talk",
       dialog: [
         {
@@ -139,7 +147,7 @@ module.exports = {
 
     ningsih_intro_curious: {
       id: "ningsih_intro_curious",
-      background: "village_path_morning",
+      background: "desa_sukamaju/kebun_morning",
       music: "friendly_talk",
       dialog: [
         {
@@ -161,7 +169,7 @@ module.exports = {
 
     ningsih_intro_friendly: {
       id: "ningsih_intro_friendly",
-      background: "village_path_morning",
+      background: "desa_sukamaju/kebun_morning",
       music: "warm_welcome",
       dialog: [
         {
@@ -184,7 +192,7 @@ module.exports = {
 
     ningsih_intro_practical: {
       id: "ningsih_intro_practical",
-      background: "village_path_morning",
+      background: "desa_sukamaju/kebun_morning",
       music: "informative",
       dialog: [
         {
@@ -206,7 +214,7 @@ module.exports = {
 
     to_kades: {
       id: "to_kades",
-      background: "town_square_morning",
+      background: "desa_sukamaju/warung_morning",
       music: "bustling_market",
       dialog: [
         {
@@ -242,7 +250,7 @@ module.exports = {
 
     registration_formal: {
       id: "registration_formal",
-      background: "town_square_morning",
+      background: "desa_sukamaju/warung_morning",
       music: "official_business",
       dialog: [
         {
@@ -264,7 +272,7 @@ module.exports = {
 
     registration_mention_ningsih: {
       id: "registration_mention_ningsih",
-      background: "town_square_morning",
+      background: "desa_sukamaju/warung_morning",
       music: "warm_conversation",
       dialog: [
         {
@@ -286,7 +294,7 @@ module.exports = {
 
     chapter1_start: {
       id: "chapter1_start",
-      background: "office_interior",
+      background: "desa_siang",
       music: "new_beginning",
       dialog: [
         {
@@ -307,10 +315,16 @@ module.exports = {
         },
         {
           speaker: "System",
-          text: "**PROLOGUE COMPLETE**\n\nChapter 1: Kehidupan Baru akan segera dimulai...\n\nTerima kasih telah bermain! Lanjutkan petualanganmu dengan `/survival` commands.",
+          text: "**PROLOGUE COMPLETE**\n\nChapter 1: Api Tempaan & Kebun Adisha kini terbuka! Lanjutkan perjalananmu bersama warga Desa Sukamaju.",
           emotion: null,
         },
       ],
+      end: true,
+      nextChapter: "chapter1",
+      reward: {
+        exp: 50,
+        sukamajuCoins: 100,
+      },
       onComplete: {
         markCompleted: [
           "prologue_start",

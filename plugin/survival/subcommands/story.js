@@ -2,29 +2,34 @@
 
 /**
  * @module story
- * @description Subcommand /survival story - Main quest tracker dengan narasi cerita utama Naura Wilds.
+ * @description Subcommand /survival story - Visual Novel Story Mode Naura Wilds.
  *
  * Fitur Utama:
- * - Arc/chapter tracking dari rpg_state
- * - Narrative text per chapter dari questData
- * - Challenge label dan objective display
- * - Progress indicator (completed/in-progress)
+ * - Transisi mulus dari Prolog (baik legacy storyProgress maupun SliceOfLifeProgressV1) ke Chapter 1, 2, 3
+ * - Chapter Hub & pemilih chapter (resume, next-chapter, replay chapter terbuka)
+ * - Objective gates terhubung langsung ke mekanik Survival nyata + panduan perintah /survival
+ * - Hadiah chapter atomik & idempoten via storyEngine
+ * - Kompatibilitas penuh dengan mode staging prolog terisolasi
  */
 
+const path = require("node:path");
+const fs = require("node:fs");
+const { randomBytes } = require("node:crypto");
 const {
   SlashCommandBuilder,
   ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   StringSelectMenuBuilder,
+  AttachmentBuilder,
   ComponentType,
+  MessageFlags,
 } = require("discord.js");
 const {
   buildContainerV2,
   buildErrorContainerV2,
+  disableComponents,
 } = require("../../../src/utils/NauraContainerBuilder");
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
 const ui = require("../../../src/config/ui");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const { sequelize } = require("../../../src/managers/dbManager");
@@ -36,9 +41,15 @@ const {
   createSliceOfLifeSession,
 } = require("../../../src/survival/engines/sliceOfLifeSession");
 const visualNovelRenderer = require("../../../src/survival/engines/visualNovelRenderer");
+const storyEngine = require("../../../src/survival/engines/storyEngine");
+const storyIntegration = require("../../../src/survival/helpers/storyIntegration");
 const npcBackstoryEngine = require("../../../src/survival/engines/npcBackstoryEngine");
 const npcScheduleEngine = require("../../../src/survival/engines/npcScheduleEngine");
 const cacheManager = require("../../../src/managers/cacheManager");
+const {
+  resolveStoryDisplayName,
+  replaceStoryPlayer,
+} = require("../../../src/survival/helpers/storyDisplayName");
 const {
   isPrologueStagingMode,
   isAllowedPrologueStagingInteraction,
@@ -47,10 +58,717 @@ const {
 const {
   createManagedCollector,
 } = require("../../../src/utils/interactionPipeline");
+const allItems = require("../../../src/survival/data/items");
+
+const STORY_COLLECTOR_MS = 300000;
 
 const storyModel =
   sequelize.models.SliceOfLifeProgressV1 || defineStoryIsolatedModel(sequelize);
 const sliceStore = createStoryIsolatedStore(storyModel);
+
+function finalizeStoryPayload(payload) {
+  const next = {
+    ...payload,
+    allowedMentions: { parse: [] },
+  };
+  if (!next.files || next.files.length === 0) {
+    next.attachments = [];
+  } else if (Array.isArray(next.attachments)) {
+    delete next.attachments;
+  }
+  return next;
+}
+
+async function safeReadIsolatedPrologue(userId) {
+  try {
+    return await sliceStore.read(userId);
+  } catch {
+    return null;
+  }
+}
+
+function resolveItemLabel(id) {
+  const found = allItems.find((item) => item && item.id === id);
+  return found ? found.name : id;
+}
+
+function formatRewardSummary(completion) {
+  const granted = completion?.granted;
+  if (!granted) {
+    return completion?.alreadyClaimed
+      ? "-# Hadiah penyelesaian chapter ini sudah pernah diklaim sebelumnya."
+      : "";
+  }
+  const lines = [];
+  for (const item of granted.items || []) {
+    lines.push(`- ${item.amount}x **${resolveItemLabel(item.id)}**`);
+  }
+  if (granted.sukamajuCoins > 0) {
+    lines.push(`- **${granted.sukamajuCoins} Sukamaju Koin (SC)**`);
+  }
+  if (granted.pratamaDollars > 0) {
+    lines.push(`- **${granted.pratamaDollars} Pratama Dollar (PD)**`);
+  }
+  if (granted.scholarshipVouchers > 0) {
+    lines.push(`- **${granted.scholarshipVouchers} Voucher Beasiswa (VB)**`);
+  }
+  if (granted.exp > 0) {
+    const levelNote = granted.levelResult?.hasLeveledUp
+      ? ` (Naik ke **Level ${granted.levelResult.currentLevel}**!)`
+      : "";
+    lines.push(`- **+${granted.exp} EXP Survival**${levelNote}`);
+  }
+  if (lines.length === 0) return "";
+  return `**Hadiah Diterima:**\n${lines.join("\n")}`;
+}
+
+function getActionContextForChapter(chapterId, scene) {
+  if (scene?.objective?.actionRowContext) {
+    return scene.objective.actionRowContext;
+  }
+  if (chapterId === "chapter2" || chapterId === "chapter3") return "combat";
+  return "gathering";
+}
+
+function buildSceneAttachments(scene) {
+  const files = [];
+  let iconURL;
+  let bannerAttachmentName;
+
+  if (scene?.character) {
+    const portraitPath = visualNovelRenderer.getCharacterPortrait(
+      scene.character,
+      scene.emotion || "neutral",
+    );
+    if (portraitPath && fs.existsSync(portraitPath)) {
+      const portraitFileName = `vn_char_${scene.character}_${scene.emotion || "neutral"}${path.extname(portraitPath)}`;
+      files.push(
+        new AttachmentBuilder(portraitPath, { name: portraitFileName }),
+      );
+      iconURL = `attachment://${portraitFileName}`;
+    }
+  }
+
+  if (scene?.background) {
+    const bgPath = visualNovelRenderer.getBackground(scene.background);
+    if (bgPath && fs.existsSync(bgPath)) {
+      const bgFileName = `vn_bg_${scene.background.replace(/\//g, "_")}${path.extname(bgPath)}`;
+      files.push(new AttachmentBuilder(bgPath, { name: bgFileName }));
+      bannerAttachmentName = bgFileName;
+    }
+  }
+
+  return { files, iconURL, bannerAttachmentName };
+}
+
+function buildStoryHubPayload({
+  interaction,
+  userId,
+  progress,
+  survival,
+  profile,
+  prefix,
+  notice = "",
+}) {
+  const playerName = resolveStoryDisplayName(interaction);
+  const chapters = storyEngine.getChapterStates(progress);
+  const resume = storyEngine.getResumeTarget(progress);
+  const resumeChapter = storyEngine.getChapter(resume.chapterId);
+  const resumeScene = storyEngine.getScene(resume.chapterId, resume.sceneId);
+
+  const chapterLines = chapters.map((ch) => {
+    const badge = ch.completed ? "✅" : ch.unlocked ? "▶️" : "🔒";
+    const statusText = ch.completed
+      ? "Selesai"
+      : ch.unlocked
+        ? ch.isCurrent
+          ? "Sedang Aktif"
+          : "Terbuka"
+        : `Terkunci (Selesaikan ${storyEngine.getChapter(ch.unlockRequirement?.completedChapters?.[0])?.title || "chapter sebelumnya"})`;
+    return `${badge} **${ch.title}** - *${statusText}*\n-# ${ch.region} | ${ch.summary}`;
+  });
+
+  const parts = [
+    `Selamat datang di Story Mode, **${playerName}**! Ikuti kisah utama Naura Wilds dan selesaikan objektif survival untuk membuka wilayah serta hadiah berharga.`,
+    "",
+    ...chapterLines,
+  ];
+
+  if (resumeScene?.objective) {
+    const evalResult = storyEngine.evaluateObjective(resumeScene.objective, {
+      survival,
+      profile,
+    });
+    parts.push(
+      "",
+      `**Objektif Aktif (${resumeChapter?.title || resume.chapterId}):**`,
+      storyIntegration.formatObjectiveStatus(evalResult),
+    );
+  }
+
+  if (notice) {
+    parts.push("", `> ${notice}`);
+  }
+
+  const resumeLabel = resume.autoTransitionFromPrologue
+    ? "Lanjut ke Chapter 1"
+    : `Lanjutkan: ${(resumeChapter?.title || resume.chapterId).slice(0, 50)}`;
+
+  const navRow = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`${prefix}_resume_${resume.chapterId}`)
+      .setLabel(resumeLabel.slice(0, 80))
+      .setStyle(ButtonStyle.Success),
+    new ButtonBuilder()
+      .setCustomId(`${prefix}_refresh`)
+      .setLabel("Perbarui Status")
+      .setStyle(ButtonStyle.Secondary),
+  );
+
+  const selectMenu = new StringSelectMenuBuilder()
+    .setCustomId(`${prefix}_select_chapter`)
+    .setPlaceholder("Pilih chapter untuk dimainkan atau diulang...")
+    .addOptions(
+      chapters.slice(0, 25).map((ch) => ({
+        label: ch.title.slice(0, 100),
+        description: (ch.completed
+          ? "Selesai - Klik untuk baca ulang"
+          : ch.unlocked
+            ? "Terbuka - Klik untuk mulai/lanjut"
+            : "Terkunci"
+        ).slice(0, 100),
+        value: ch.chapterId,
+      })),
+    );
+
+  const selectRow = new ActionRowBuilder().addComponents(selectMenu);
+  const survivalRow = survivalUI.buildSurvivalActionRow(
+    getActionContextForChapter(resume.chapterId, resumeScene),
+    userId,
+    { survival, profile },
+  );
+
+  const bgPath = visualNovelRenderer.getBackground("desa_pagi");
+  const files = [];
+  let bannerAttachmentName;
+  if (bgPath && fs.existsSync(bgPath)) {
+    bannerAttachmentName = `vn_bg_story_hub${path.extname(bgPath)}`;
+    files.push(new AttachmentBuilder(bgPath, { name: bannerAttachmentName }));
+  }
+
+  return finalizeStoryPayload(
+    buildContainerV2({
+      accentColorHex: survivalUI.getColor("emerald"),
+      authorName: "Naura Wilds Story Mode",
+      title: "Alur Cerita Utama Naura Wilds",
+      description: parts.join("\n"),
+      bannerAttachmentName,
+      files,
+      buttonsRow: [navRow, selectRow, survivalRow],
+      footerText: ui.getFooter("survival"),
+    }),
+  );
+}
+
+function buildStoryScenePayload({
+  interaction,
+  userId,
+  chapter,
+  scene,
+  progress,
+  survival,
+  profile,
+  prefix,
+  completion = null,
+  objectiveFeedback = null,
+}) {
+  const playerName = resolveStoryDisplayName(interaction);
+  const rawDialog = Array.isArray(scene.dialog) ? scene.dialog : [];
+  const dialog = rawDialog.map((entry) => ({
+    ...entry,
+    speaker: replaceStoryPlayer(entry.speaker, playerName),
+    text: replaceStoryPlayer(entry.text, playerName),
+  }));
+
+  const mainSpeaker =
+    dialog.find(
+      (d) => d.speaker && d.speaker !== "Narrator" && d.speaker !== "System",
+    )?.speaker ||
+    scene.speaker ||
+    "Narrator";
+
+  const formattedDialog = visualNovelRenderer.formatDialog(
+    scene.text ? replaceStoryPlayer(scene.text, playerName) : "",
+    mainSpeaker,
+    true,
+    dialog,
+  );
+
+  const sections = [formattedDialog];
+
+  if (scene.objective) {
+    const evalResult =
+      objectiveFeedback ||
+      storyEngine.evaluateObjective(scene.objective, { survival, profile });
+    sections.push(
+      "",
+      `**Objektif Survival: ${scene.objective.title || "Syarat Lanjut"}**`,
+      storyIntegration.formatObjectiveStatus(evalResult),
+    );
+  }
+
+  if (scene.end) {
+    const rewardText = formatRewardSummary(completion);
+    if (rewardText) {
+      sections.push("", rewardText);
+    }
+  }
+
+  const { files, iconURL, bannerAttachmentName } = buildSceneAttachments(scene);
+  const actionRows = [];
+
+  if (Array.isArray(scene.choices) && scene.choices.length > 0) {
+    const MAX_PER_ROW = 5;
+    for (let i = 0; i < scene.choices.length; i += MAX_PER_ROW) {
+      const row = new ActionRowBuilder();
+      scene.choices.slice(i, i + MAX_PER_ROW).forEach((choice, idx) => {
+        const index = i + idx;
+        row.addComponents(
+          new ButtonBuilder()
+            .setCustomId(`${prefix}_choice_${index}`)
+            .setLabel(
+              replaceStoryPlayer(
+                choice.label || `Pilihan ${index + 1}`,
+                playerName,
+                false,
+              ).slice(0, 80),
+            )
+            .setStyle(choice.style || ButtonStyle.Primary),
+        );
+      });
+      actionRows.push(row);
+    }
+  } else if (scene.objective) {
+    const gateRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`${prefix}_submit`)
+        .setLabel(
+          (scene.objective.submitLabel || "Serahkan & Lanjutkan").slice(0, 80),
+        )
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`${prefix}_recheck`)
+        .setLabel("Cek Ulang Syarat")
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId(`${prefix}_hub`)
+        .setLabel("Hub Cerita")
+        .setStyle(ButtonStyle.Secondary),
+    );
+    actionRows.push(gateRow);
+  } else if (scene.end) {
+    const nextChapterId =
+      scene.nextChapter ??
+      chapter.nextChapter ??
+      scene.onComplete?.unlockNext ??
+      null;
+    const nextChapterObj = nextChapterId
+      ? storyEngine.getChapter(nextChapterId)
+      : null;
+    const endRow = new ActionRowBuilder();
+    if (nextChapterObj) {
+      endRow.addComponents(
+        new ButtonBuilder()
+          .setCustomId(`${prefix}_nextch_${nextChapterObj.chapterId}`)
+          .setLabel(`Lanjut: ${nextChapterObj.title}`.slice(0, 80))
+          .setStyle(ButtonStyle.Success),
+      );
+    }
+    endRow.addComponents(
+      new ButtonBuilder()
+        .setCustomId(`${prefix}_hub`)
+        .setLabel("Pilih Chapter / Hub")
+        .setStyle(ButtonStyle.Primary),
+    );
+    actionRows.push(endRow);
+  } else {
+    const navRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`${prefix}_next`)
+        .setLabel("Lanjut")
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId(`${prefix}_hub`)
+        .setLabel("Hub Cerita")
+        .setStyle(ButtonStyle.Secondary),
+    );
+    actionRows.push(navRow);
+  }
+
+  // Tambahkan tombol aksi cepat pada scene objektif, akhir chapter, atau bila masih ada slot baris
+  if (actionRows.length < 5) {
+    actionRows.push(
+      survivalUI.buildSurvivalActionRow(
+        getActionContextForChapter(chapter.chapterId, scene),
+        userId,
+        { survival, profile },
+      ),
+    );
+  }
+
+  return finalizeStoryPayload(
+    buildContainerV2({
+      accentColorHex: survivalUI.getColor("emerald"),
+      authorName: `${chapter.title} - ${mainSpeaker}`.slice(0, 128),
+      title: scene.title || chapter.title || "Story Mode",
+      description: sections.join("\n"),
+      iconURL,
+      bannerAttachmentName,
+      files,
+      buttonsRow: actionRows,
+      footerText: ui.getFooter("survival"),
+    }),
+  );
+}
+
+async function openInteractiveHub(interaction, userId, notice = "") {
+  const [survival, profile, isolated] = await Promise.all([
+    cacheManager.getUserSurvival(userId),
+    cacheManager.getUserProfile(userId),
+    safeReadIsolatedPrologue(userId),
+  ]);
+  const progress = await storyEngine.getUserStoryProgress(userId, {
+    isolatedPrologueCompleted: Boolean(
+      isolated?.ok && isolated.progress?.completed,
+    ),
+  });
+  const nonce = randomBytes(6).toString("hex");
+  const prefix = `survival_story_${nonce}`;
+  const payload = buildStoryHubPayload({
+    interaction,
+    userId,
+    progress,
+    survival,
+    profile,
+    prefix,
+    notice,
+  });
+
+  const message = await interaction.editReply(payload);
+  attachStoryCollector(message, interaction, userId, prefix, payload);
+  return message;
+}
+
+async function openInteractiveScene(
+  interaction,
+  userId,
+  chapterId,
+  sceneId,
+  extra = {},
+) {
+  const chapter = storyEngine.getChapter(chapterId);
+  const scene = storyEngine.getScene(chapterId, sceneId);
+  if (!chapter || !scene) {
+    return openInteractiveHub(
+      interaction,
+      userId,
+      "Adegan yang dipilih tidak ditemukan. Memuat ulang Hub Cerita.",
+    );
+  }
+
+  let completion = extra.completion || null;
+  if (scene.end && !completion) {
+    completion = await storyEngine.claimChapterCompletion(userId, chapterId);
+  }
+
+  const [survival, profile, isolated] = await Promise.all([
+    cacheManager.getUserSurvival(userId),
+    cacheManager.getUserProfile(userId),
+    safeReadIsolatedPrologue(userId),
+  ]);
+  const progress = await storyEngine.getUserStoryProgress(userId, {
+    isolatedPrologueCompleted: Boolean(
+      isolated?.ok && isolated.progress?.completed,
+    ),
+  });
+
+  const nonce = randomBytes(6).toString("hex");
+  const prefix = `survival_story_${nonce}`;
+  const payload = buildStoryScenePayload({
+    interaction,
+    userId,
+    chapter,
+    scene,
+    progress,
+    survival,
+    profile,
+    prefix,
+    completion,
+    objectiveFeedback: extra.objectiveFeedback || null,
+  });
+
+  const message = await interaction.editReply(payload);
+  attachStoryCollector(message, interaction, userId, prefix, payload, {
+    chapterId,
+    sceneId,
+  });
+  return message;
+}
+
+function attachStoryCollector(
+  message,
+  rootInteraction,
+  userId,
+  prefix,
+  currentPayload,
+  state = {},
+) {
+  if (
+    !message ||
+    typeof message.createMessageComponentCollector !== "function"
+  ) {
+    return null;
+  }
+
+  let busy = false;
+  return createManagedCollector(message, rootInteraction.user, {
+    time: STORY_COLLECTOR_MS,
+    componentType: null,
+    denyMessage: "Ini bukan sesi cerita kamu.",
+    autoDisableOnEnd: false,
+    onCollect: async (i, collector) => {
+      const customId = i.customId || "";
+      // Tombol survival_act_* ditangani oleh handler global survivalCta.js
+      if (!customId.startsWith(prefix)) return;
+      if (busy) {
+        if (!i.deferred && !i.replied) {
+          await i
+            .reply({
+              content: "Tunggu sebentar, langkah sebelumnya sedang diproses.",
+              flags: MessageFlags.Ephemeral,
+            })
+            .catch(() => {});
+        }
+        return;
+      }
+
+      busy = true;
+      try {
+        await i.deferUpdate();
+      } catch {
+        busy = false;
+        return;
+      }
+
+      try {
+        if (customId === `${prefix}_refresh` || customId === `${prefix}_hub`) {
+          collector.stop("navigated");
+          return await openInteractiveHub(i, userId);
+        }
+
+        if (customId === `${prefix}_select_chapter`) {
+          const pickedChapter = i.values?.[0];
+          const started = await storyEngine.startChapter(userId, pickedChapter);
+          if (!started.success) {
+            collector.stop("navigated");
+            return await openInteractiveHub(i, userId, started.error);
+          }
+          collector.stop("navigated");
+          return await openInteractiveScene(
+            i,
+            userId,
+            started.chapterId,
+            started.sceneId,
+          );
+        }
+
+        if (customId.startsWith(`${prefix}_resume_`)) {
+          const targetChapter = customId.slice(`${prefix}_resume_`.length);
+          const progress = await storyEngine.getUserStoryProgress(userId);
+          const resume = storyEngine.getResumeTarget(progress);
+          if (
+            resume.chapterId === targetChapter &&
+            !resume.autoTransitionFromPrologue &&
+            !resume.autoTransitionFromChapter
+          ) {
+            collector.stop("navigated");
+            return await openInteractiveScene(
+              i,
+              userId,
+              resume.chapterId,
+              resume.sceneId,
+            );
+          }
+          const started = await storyEngine.startChapter(userId, targetChapter);
+          if (!started.success) {
+            collector.stop("navigated");
+            return await openInteractiveHub(i, userId, started.error);
+          }
+          collector.stop("navigated");
+          return await openInteractiveScene(
+            i,
+            userId,
+            started.chapterId,
+            started.sceneId,
+          );
+        }
+
+        if (customId.startsWith(`${prefix}_nextch_`)) {
+          const nextChapterId = customId.slice(`${prefix}_nextch_`.length);
+          const started = await storyEngine.startChapter(userId, nextChapterId);
+          if (!started.success) {
+            collector.stop("navigated");
+            return await openInteractiveHub(i, userId, started.error);
+          }
+          collector.stop("navigated");
+          return await openInteractiveScene(
+            i,
+            userId,
+            started.chapterId,
+            started.sceneId,
+          );
+        }
+
+        if (customId.startsWith(`${prefix}_choice_`)) {
+          const choiceIndex = Number(
+            customId.slice(`${prefix}_choice_`.length),
+          );
+          const res = await storyEngine.makeChoice(
+            userId,
+            state.chapterId,
+            state.sceneId,
+            choiceIndex,
+          );
+          if (!res.success || !res.nextSceneId) {
+            collector.stop("navigated");
+            return await openInteractiveHub(
+              i,
+              userId,
+              res.error || "Pilihan tidak tersedia.",
+            );
+          }
+          collector.stop("navigated");
+          return await openInteractiveScene(
+            i,
+            userId,
+            state.chapterId,
+            res.nextSceneId,
+            { completion: res.completion || null },
+          );
+        }
+
+        if (customId === `${prefix}_next`) {
+          const res = await storyEngine.advanceScene(
+            userId,
+            state.chapterId,
+            state.sceneId,
+          );
+          if (!res.success) {
+            collector.stop("navigated");
+            return await openInteractiveHub(i, userId, res.error);
+          }
+          if (res.chapterCompleted && res.nextChapter) {
+            const started = await storyEngine.startChapter(
+              userId,
+              res.nextChapter,
+            );
+            if (started.success) {
+              collector.stop("navigated");
+              return await openInteractiveScene(
+                i,
+                userId,
+                started.chapterId,
+                started.sceneId,
+              );
+            }
+          }
+          if (res.nextSceneId) {
+            collector.stop("navigated");
+            return await openInteractiveScene(
+              i,
+              userId,
+              state.chapterId,
+              res.nextSceneId,
+              { completion: res.completion || null },
+            );
+          }
+          collector.stop("navigated");
+          return await openInteractiveHub(i, userId);
+        }
+
+        if (customId === `${prefix}_recheck`) {
+          collector.stop("navigated");
+          return await openInteractiveScene(
+            i,
+            userId,
+            state.chapterId,
+            state.sceneId,
+          );
+        }
+
+        if (customId === `${prefix}_submit`) {
+          const res = await storyEngine.submitObjective(
+            userId,
+            state.chapterId,
+            state.sceneId,
+          );
+          if (!res.success || !res.met) {
+            collector.stop("navigated");
+            return await openInteractiveScene(
+              i,
+              userId,
+              state.chapterId,
+              state.sceneId,
+              { objectiveFeedback: res },
+            );
+          }
+          collector.stop("navigated");
+          return await openInteractiveScene(
+            i,
+            userId,
+            state.chapterId,
+            res.nextSceneId,
+            { completion: res.completion || null },
+          );
+        }
+      } catch (err) {
+        busy = false;
+        try {
+          collector.stop("navigated");
+        } catch {}
+        await i
+          .editReply(
+            finalizeStoryPayload(
+              buildErrorContainerV2({
+                title: "Terjadi Kendala Cerita",
+                description:
+                  err?.message ||
+                  "Gagal memproses langkah cerita. Buka kembali `/survival profile story` untuk melanjutkan.",
+                buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          )
+          .catch(() => {});
+      }
+    },
+    onEnd: async (_collected, reason) => {
+      if (
+        reason === "time" &&
+        message?.edit &&
+        Array.isArray(message.components)
+      ) {
+        try {
+          await message.edit({
+            components: disableComponents(message.components),
+            flags: MessageFlags.IsComponentsV2,
+          });
+        } catch {}
+      }
+    },
+  });
+}
+
 const sliceSession = createSliceOfLifeSession({
   store: sliceStore,
   renderer: visualNovelRenderer,
@@ -67,7 +785,27 @@ const sliceSession = createSliceOfLifeSession({
       description,
       footerText: ui.getFooter("survival"),
     }),
+  onComplete: async (targetInteraction, ownerId) => {
+    if (isPrologueStagingMode()) {
+      return targetInteraction.editReply(
+        finalizeStoryPayload(
+          buildContainerV2({
+            title: "Cerita Sukamaju",
+            description: "Prolog sudah selesai.",
+            footerText: ui.getFooter("survival"),
+          }),
+        ),
+      );
+    }
+    await storyEngine.syncPrologueCompletion(ownerId);
+    return openInteractiveHub(
+      targetInteraction,
+      ownerId,
+      "Prolog telah selesai! **Chapter 1: Api Tempaan & Kebun Adisha** kini terbuka.",
+    );
+  },
 });
+
 // ============================================================================
 // HANDLER
 // ============================================================================
@@ -170,6 +908,7 @@ module.exports = {
         description:
           error.message ||
           (lang === "id" ? "Coba lagi nanti." : "Please try again later."),
+        buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
         footerText: ui.getFooter("survival"),
       });
       await interaction.editReply(payload).catch(() => {});
@@ -192,12 +931,46 @@ async function handleStoryStart(interaction, userId, lang) {
           lang === "id"
             ? "Kamu harus memulai petualangan survival terlebih dahulu dengan `/survival start` sebelum bisa mengakses Story Mode."
             : "You must start your survival adventure with `/survival start` before accessing Story Mode.",
+        buttonsRow: [
+          survivalUI.buildSurvivalActionRow("custom", userId, {
+            customButtons: [
+              {
+                id: "start",
+                label: "Mulai Survival",
+                emoji: "🧭",
+                style: ButtonStyle.Success,
+              },
+            ],
+          }),
+        ],
         footerText: ui.getFooter("survival"),
       }),
     );
   }
 
-  return sliceSession.start(interaction);
+  if (isPrologueStagingMode()) {
+    return sliceSession.start(interaction);
+  }
+
+  // Cek apakah pemain sedang berada di tengah sesi prolog slice-of-life yang belum selesai
+  const isolated = await safeReadIsolatedPrologue(userId);
+  const progress = await storyEngine.getUserStoryProgress(userId, {
+    isolatedPrologueCompleted: Boolean(
+      isolated?.ok && isolated.progress?.completed,
+    ),
+  });
+
+  if (
+    isolated?.ok &&
+    isolated.progress &&
+    !isolated.progress.completed &&
+    isolated.progress.scene !== "start" &&
+    !storyEngine.isChapterCompleted(progress, "prologue")
+  ) {
+    return sliceSession.start(interaction);
+  }
+
+  return openInteractiveHub(interaction, userId);
 }
 
 /**
@@ -256,8 +1029,7 @@ async function handleBackstory(interaction, userId, lang) {
 
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getColor("emerald"),
-    authorName:
-      lang === "id" ? "NPC Backstory Collection" : "NPC Backstory Collection",
+    authorName: "NPC Backstory Collection",
     title: `${ui.getEmoji("book", "📚")} ${lang === "id" ? "Daftar Backstory" : "Backstory List"}`,
     description: `${lines.join("\n")}\n\n${lang === "id" ? "Pilih salah satu kisah yang sudah terbuka dari menu dropdown di bawah untuk membaca lengkap kisahnya." : "Select an unlocked story from dropdown below to read full lore."}`,
     buttonsRow: components,
@@ -281,7 +1053,7 @@ async function handleBackstory(interaction, userId, lang) {
 
         const readerPayload = buildContainerV2({
           accentColorHex: survivalUI.getColor("moss"),
-          authorName: `Backstory • ${npcId.toUpperCase()}`,
+          authorName: `Backstory - ${npcId.toUpperCase()}`,
           title: `${ui.getEmoji("edu_word") || "📖"} ${storyItem.title}`,
           description: storyItem.content,
           buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
@@ -313,7 +1085,7 @@ async function handleSchedule(interaction, userId, lang) {
 
     const payload = buildContainerV2({
       accentColorHex: survivalUI.getColor("emerald"),
-      authorName: lang === "id" ? "NPC Schedule" : "NPC Schedule",
+      authorName: "NPC Schedule",
       title: `${ui.getEmoji("clock", "🕐")} ${lang === "id" ? "Jadwal Aktivitas NPC" : "NPC Activity Schedule"}`,
       description:
         lang === "id"
@@ -362,7 +1134,7 @@ async function handleSchedule(interaction, userId, lang) {
 
   const payload = buildContainerV2({
     accentColorHex: survivalUI.getColor("emerald"),
-    authorName: lang === "id" ? "NPC Schedule" : "NPC Schedule",
+    authorName: "NPC Schedule",
     title: `${ui.getEmoji("clock", "🕐")} ${lang === "id" ? "NPC Tersedia Saat Ini" : "Currently Available NPCs"}`,
     description: `${lang === "id" ? `**Jam In-Game:** ${hour}:00\n\n` : `**In-Game Hour:** ${hour}:00\n\n`}${lines.join("\n\n")}`,
     buttonsRow: [survivalUI.buildSurvivalActionRow("town", userId)],
@@ -376,23 +1148,68 @@ async function handleSchedule(interaction, userId, lang) {
  * Handle user's story progress report
  */
 async function handleProgress(interaction, userId) {
-  const result = await sliceStore.read(userId);
-  if (!result.ok)
-    return interaction.editReply(
-      buildErrorContainerV2({
-        title: "Progres belum tersedia",
-        description: "Progres cerita belum dapat dibaca. Coba lagi nanti.",
-        footerText: ui.getFooter("survival"),
-      }),
+  const [survival, profile, isolated] = await Promise.all([
+    cacheManager.getUserSurvival(userId),
+    cacheManager.getUserProfile(userId),
+    safeReadIsolatedPrologue(userId),
+  ]);
+
+  const summary = await storyIntegration.getChapterQuestSummary(userId, {
+    survival,
+    profile,
+    isolatedPrologueCompleted: Boolean(
+      isolated?.ok && isolated.progress?.completed,
+    ),
+  });
+
+  const lines = summary.chapters.map((ch) => {
+    const badge = ch.completed ? "✅" : ch.unlocked ? "▶️" : "🔒";
+    return `${badge} **${ch.title}**`;
+  });
+
+  const descParts = [
+    `**Chapter Aktif:** ${summary.chapterTitle}`,
+    `**Adegan:** ${summary.sceneTitle}`,
+    "",
+    "**Daftar Perjalanan:**",
+    ...lines,
+  ];
+
+  if (summary.objectiveEval) {
+    descParts.push(
+      "",
+      `**Objektif Saat Ini (${summary.objective.title}):**`,
+      storyIntegration.formatObjectiveStatus(summary.objectiveEval),
     );
-  const description = result.progress.completed
-    ? "Prolog sudah selesai."
-    : "Prolog sedang berjalan. Gunakan `/survival profile story` untuk melanjutkan.";
-  return interaction.editReply(
+  }
+
+  const nonce = randomBytes(6).toString("hex");
+  const prefix = `survival_story_${nonce}`;
+  const navRow = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`${prefix}_hub`)
+      .setLabel("Buka Story Mode")
+      .setStyle(ButtonStyle.Success),
+  );
+
+  const payload = finalizeStoryPayload(
     buildContainerV2({
+      accentColorHex: survivalUI.getColor("emerald"),
+      authorName: "Progres Cerita Naura Wilds",
       title: "Progres Cerita",
-      description,
+      description: descParts.join("\n"),
+      buttonsRow: [
+        navRow,
+        survivalUI.buildSurvivalActionRow("town", userId, {
+          survival,
+          profile,
+        }),
+      ],
       footerText: ui.getFooter("survival"),
     }),
   );
+
+  const message = await interaction.editReply(payload);
+  attachStoryCollector(message, interaction, userId, prefix, payload);
+  return message;
 }
