@@ -62,9 +62,15 @@ const PROVIDER_TIMEOUT_MS = Object.freeze({
 
 const DEFAULT_CASCADE_DEADLINE_MS = 30000;
 
-function resolveProviderTimeout(provider, config) {
+function resolveProviderTimeout(provider, config, taskType) {
   const override = config ? Number(config.providerTimeoutMs) : NaN;
   if (Number.isFinite(override) && override > 0) return override;
+  if (
+    provider === "openrouter" &&
+    taskType === TASK_TYPES.LONG_CONTEXT_DIGEST
+  ) {
+    return Number(env.OPENROUTER_LONG_CONTEXT_TIMEOUT_MS) || 45000;
+  }
   return PROVIDER_TIMEOUT_MS[provider] || 12000;
 }
 
@@ -158,8 +164,113 @@ const TASK_TYPES = Object.freeze({
   ROLEPLAY_STORY: "ROLEPLAY_STORY",
   CODE_LOGIC: "CODE_LOGIC",
   VISION_MULTIMODAL: "VISION_MULTIMODAL",
+  LONG_CONTEXT_DIGEST: "LONG_CONTEXT_DIGEST",
+  STRUCTURED_AUTHORING: "STRUCTURED_AUTHORING",
   OFFLINE_FALLBACK: "OFFLINE_FALLBACK",
 });
+
+const OPENROUTER_RETIRED_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+const OPENROUTER_RATELIMIT_COOLDOWN_MS = 2 * 60 * 1000;
+
+const OPENROUTER_TASK_CASCADES = Object.freeze({
+  fast: [
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-4-31b-it:free",
+    "openrouter/free",
+  ],
+  vision: [
+    "nvidia/nemotron-3.5-super-vl:free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "openrouter/free",
+  ],
+  reasoning: [
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "google/gemma-4-31b-it:free",
+    "baidu/ernie-5.5-flash-preview:free",
+    "openrouter/free",
+  ],
+  code: [
+    "particle-ai/particle-1:free",
+    "recursive/flint-v1.1:free",
+    "google/gemma-4-31b-it:free",
+    "openrouter/free",
+  ],
+  longContext: [
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "particle-ai/particle-1:free",
+    "openrouter/free",
+  ],
+});
+
+function redactSensitiveForStealth(text) {
+  if (typeof text !== "string" || text.length === 0) return text;
+  return text
+    .replace(
+      /\b[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{20,}\b/g,
+      "[REDACTED_TOKEN]",
+    )
+    .replace(
+      /\b(?:sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,})\b/g,
+      "[REDACTED_KEY]",
+    )
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [REDACTED_TOKEN]")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]");
+}
+
+function buildOpenRouterUserContent(prompt, parts, shouldRedact) {
+  const safeSanitize = (str) =>
+    shouldRedact ? redactSensitiveForStealth(str) : str;
+
+  if (Array.isArray(parts) && parts.length > 0) {
+    const hasMedia = parts.some((p) => p && (p.inlineData?.data || p.imageUrl));
+    if (hasMedia) {
+      const contentItems = [];
+      for (const part of parts) {
+        if (!part) continue;
+        if (typeof part.text === "string" && part.text.trim()) {
+          contentItems.push({ type: "text", text: safeSanitize(part.text) });
+        }
+        if (part.inlineData?.data) {
+          const mime = part.inlineData.mimeType || "image/png";
+          contentItems.push({
+            type: "image_url",
+            image_url: { url: `data:${mime};base64,${part.inlineData.data}` },
+          });
+        } else if (part.imageUrl) {
+          contentItems.push({
+            type: "image_url",
+            image_url: { url: part.imageUrl },
+          });
+        }
+      }
+      const cleanPrompt = typeof prompt === "string" ? prompt.trim() : "";
+      if (
+        cleanPrompt &&
+        !contentItems.some(
+          (item) =>
+            item.type === "text" &&
+            item.text.includes(safeSanitize(cleanPrompt)),
+        )
+      ) {
+        contentItems.unshift({
+          type: "text",
+          text: safeSanitize(cleanPrompt),
+        });
+      }
+      if (contentItems.length > 0) return contentItems;
+    }
+  }
+
+  const text =
+    prompt ||
+    (Array.isArray(parts) ? parts.map((p) => p?.text || "").join(" ") : "") ||
+    "";
+  return safeSanitize(String(text));
+}
 
 /**
  * Peta routing prioritas Premium/VIP: Gemini & Groq berada di prioritas terdepan
@@ -175,6 +286,8 @@ const DEFAULT_ROUTING_MAP = {
   [TASK_TYPES.ROLEPLAY_STORY]: ["gemini", "groq", "openrouter", "ollama"],
   [TASK_TYPES.CODE_LOGIC]: ["groq", "gemini", "openrouter", "ollama"],
   [TASK_TYPES.VISION_MULTIMODAL]: ["gemini", "openrouter"],
+  [TASK_TYPES.LONG_CONTEXT_DIGEST]: ["gemini", "openrouter", "groq", "ollama"],
+  [TASK_TYPES.STRUCTURED_AUTHORING]: ["gemini", "openrouter", "groq", "ollama"],
   [TASK_TYPES.OFFLINE_FALLBACK]: ["ollama", "groq", "gemini", "openrouter"],
 };
 
@@ -192,6 +305,8 @@ const DEFAULT_FREE_ROUTING_MAP = {
   [TASK_TYPES.ROLEPLAY_STORY]: ["openrouter", "ollama"],
   [TASK_TYPES.CODE_LOGIC]: ["openrouter", "ollama"],
   [TASK_TYPES.VISION_MULTIMODAL]: [],
+  [TASK_TYPES.LONG_CONTEXT_DIGEST]: ["openrouter", "ollama"],
+  [TASK_TYPES.STRUCTURED_AUTHORING]: ["openrouter", "ollama"],
   [TASK_TYPES.OFFLINE_FALLBACK]: ["ollama", "openrouter"],
 };
 
@@ -408,6 +523,62 @@ class AiEnsembleRouter {
       openrouter: new CircuitBreaker("openrouter"),
       ollama: new CircuitBreaker("ollama"),
     };
+    this.openRouterModelCooldowns = new Map();
+  }
+
+  isOpenRouterModelCoolingDown(modelId) {
+    if (!modelId) return false;
+    const expiry = this.openRouterModelCooldowns.get(modelId);
+    if (!expiry) return false;
+    if (Date.now() >= expiry) {
+      this.openRouterModelCooldowns.delete(modelId);
+      return false;
+    }
+    return true;
+  }
+
+  markOpenRouterModelCooldown(modelId, durationMs) {
+    if (!modelId || !Number.isFinite(durationMs) || durationMs <= 0) return;
+    this.openRouterModelCooldowns.set(modelId, Date.now() + durationMs);
+  }
+
+  getOpenRouterCandidateModels(taskType = TASK_TYPES.GENERAL_CHAT) {
+    let bucket = OPENROUTER_TASK_CASCADES.fast;
+    let taskOverride = "";
+
+    if (taskType === TASK_TYPES.VISION_MULTIMODAL) {
+      bucket = OPENROUTER_TASK_CASCADES.vision;
+      taskOverride = env.OPENROUTER_VISION_MODEL || "";
+    } else if (
+      taskType === TASK_TYPES.TACTICAL_REASONING ||
+      taskType === TASK_TYPES.TRIBUNAL_VERDICT ||
+      taskType === TASK_TYPES.ROLEPLAY_STORY
+    ) {
+      bucket = OPENROUTER_TASK_CASCADES.reasoning;
+      taskOverride = env.OPENROUTER_REASONING_MODEL || "";
+    } else if (
+      taskType === TASK_TYPES.CODE_LOGIC ||
+      taskType === TASK_TYPES.STRUCTURED_AUTHORING
+    ) {
+      bucket = OPENROUTER_TASK_CASCADES.code;
+      taskOverride = env.OPENROUTER_CODE_MODEL || "";
+    } else if (taskType === TASK_TYPES.LONG_CONTEXT_DIGEST) {
+      bucket = OPENROUTER_TASK_CASCADES.longContext;
+      taskOverride = env.OPENROUTER_LONG_CONTEXT_MODEL || "";
+    }
+
+    const globalPrimary =
+      env.OPENROUTER_MODEL && env.OPENROUTER_MODEL !== "openrouter/free"
+        ? env.OPENROUTER_MODEL
+        : "";
+
+    const raw = [taskOverride, globalPrimary, ...bucket, "openrouter/free"]
+      .map((m) => String(m || "").trim())
+      .filter(Boolean);
+
+    const deduped = [...new Set(raw)];
+    const active = deduped.filter((m) => !this.isOpenRouterModelCoolingDown(m));
+    return active.length > 0 ? active : ["openrouter/free"];
   }
 
   /**
@@ -569,6 +740,13 @@ class AiEnsembleRouter {
       Number.isFinite(config.cascadeDeadlineMs)
     ) {
       resolvedDeadlineAt = Date.now() + config.cascadeDeadlineMs;
+    } else if (
+      taskType === TASK_TYPES.LONG_CONTEXT_DIGEST &&
+      Number(env.OPENROUTER_LONG_CONTEXT_TIMEOUT_MS) >
+        DEFAULT_CASCADE_DEADLINE_MS
+    ) {
+      resolvedDeadlineAt =
+        Date.now() + Number(env.OPENROUTER_LONG_CONTEXT_TIMEOUT_MS);
     } else {
       resolvedDeadlineAt = Date.now() + DEFAULT_CASCADE_DEADLINE_MS;
     }
@@ -598,11 +776,16 @@ class AiEnsembleRouter {
       try {
         let result = null;
 
-        const providerTimeoutMs = resolveProviderTimeout(provider, config);
+        const providerTimeoutMs = resolveProviderTimeout(
+          provider,
+          config,
+          taskType,
+        );
         const deadlineSignal = createDeadlineSignal(resolvedDeadlineAt);
         result = await callWithTimeout(
           async (providerSignal) => {
             const attemptParams = {
+              taskType,
               parts: safeParts,
               history,
               systemInstruction,
@@ -912,6 +1095,7 @@ class AiEnsembleRouter {
    * @private
    */
   async _callOpenRouter({
+    taskType = TASK_TYPES.GENERAL_CHAT,
     prompt,
     parts,
     history = [],
@@ -923,38 +1107,7 @@ class AiEnsembleRouter {
     if (!env.OPENROUTER_API_KEY)
       throw new SystemError("OPENROUTER_API_KEY tidak dikonfigurasi.");
 
-    const messages = [];
-
-    if (systemInstruction) {
-      messages.push({ role: "system", content: systemInstruction });
-    }
-
-    for (const h of history) {
-      const role = h.role === "model" ? "assistant" : "user";
-      const content =
-        typeof h.content === "string"
-          ? h.content
-          : Array.isArray(h.parts)
-            ? h.parts.map((p) => p.text || "").join(" ")
-            : "";
-      if (content) messages.push({ role, content });
-    }
-
-    const currentContent =
-      prompt ||
-      (Array.isArray(parts) ? parts.map((p) => p.text || "").join(" ") : "") ||
-      "";
-    messages.push({ role: "user", content: currentContent });
-
-    const primaryModel = env.OPENROUTER_MODEL || "openrouter/free";
-    const fallbackModels = [
-      "openrouter/free",
-      "google/gemma-4-31b-it:free",
-      "google/gemma-4-26b-a4b-it:free",
-      "nvidia/nemotron-3.5-lightning:free",
-    ].filter((m) => m !== primaryModel);
-
-    const candidateModels = [primaryModel, ...fallbackModels];
+    const candidateModels = this.getOpenRouterCandidateModels(taskType);
     let lastErr = null;
     let lastStatus = 0;
 
@@ -962,8 +1115,51 @@ class AiEnsembleRouter {
       if (deadlineAt && Date.now() >= deadlineAt) {
         break;
       }
+      const isStealth = String(targetModel).startsWith("stealth/");
+      const sanitize = (s) => (isStealth ? redactSensitiveForStealth(s) : s);
+
+      const messages = [];
+      if (systemInstruction) {
+        messages.push({
+          role: "system",
+          content: sanitize(String(systemInstruction)),
+        });
+      }
+
+      for (const h of history) {
+        const role = h.role === "model" ? "assistant" : "user";
+        const content =
+          typeof h.content === "string"
+            ? h.content
+            : Array.isArray(h.parts)
+              ? h.parts.map((p) => p.text || "").join(" ")
+              : "";
+        if (content) messages.push({ role, content: sanitize(content) });
+      }
+
+      messages.push({
+        role: "user",
+        content: buildOpenRouterUserContent(prompt, parts, isStealth),
+      });
+
+      const requestBody = {
+        model: targetModel,
+        messages,
+        temperature: config.temperature ?? 0.7,
+        max_tokens: Math.max(config.maxOutputTokens ?? 1024, 256),
+      };
+      if (config.responseFormat) {
+        requestBody.response_format = config.responseFormat;
+      }
+      if (Array.isArray(config.tools) && config.tools.length > 0) {
+        requestBody.tools = config.tools;
+        if (config.toolChoice !== undefined) {
+          requestBody.tool_choice = config.toolChoice;
+        }
+      }
+
       const timeout = createTimeoutSignal(
-        resolveProviderTimeout("openrouter", config),
+        resolveProviderTimeout("openrouter", config, taskType),
         signal || null,
       );
       const timeoutId = timeout.signal;
@@ -980,17 +1176,23 @@ class AiEnsembleRouter {
             "X-Title": "Naura Hoshino V2",
           },
           signal: timeoutId,
-          body: JSON.stringify({
-            model: targetModel,
-            messages,
-            temperature: config.temperature ?? 0.7,
-            max_tokens: Math.max(config.maxOutputTokens ?? 1024, 256),
-          }),
+          body: JSON.stringify(requestBody),
         });
 
         if (!res.ok) {
           lastStatus = res.status;
           const errText = await res.text().catch(() => "");
+          if (res.status === 404 || res.status === 410) {
+            this.markOpenRouterModelCooldown(
+              targetModel,
+              OPENROUTER_RETIRED_COOLDOWN_MS,
+            );
+          } else if (res.status === 429) {
+            this.markOpenRouterModelCooldown(
+              targetModel,
+              OPENROUTER_RATELIMIT_COOLDOWN_MS,
+            );
+          }
           logger.warn(
             `[AiEnsembleRouter] Model OpenRouter ${targetModel} gagal (HTTP ${res.status}): ${errText.slice(0, 100)}. Mencoba model berikutnya...`,
           );

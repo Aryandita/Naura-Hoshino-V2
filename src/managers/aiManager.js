@@ -810,9 +810,13 @@ Jawablah dalam bahasa Indonesia kasual.`;
     }
 
     const visionClient = this.getGenAI();
-    if (!visionClient) {
+    const aiEnsembleRouter = require("../ai/aiEnsembleRouter");
+    const hasOpenRouterVision =
+      aiEnsembleRouter.isProviderConfigured("openrouter");
+
+    if (!visionClient && !hasOpenRouterVision) {
       throw new ValidationError(
-        "Kunci GEMINI_API_KEY belum dikonfigurasi. Fitur Vision AI tidak aktif.",
+        "Kunci GEMINI_API_KEY atau OPENROUTER_API_KEY belum dikonfigurasi. Fitur Vision AI tidak aktif.",
       );
     }
 
@@ -843,51 +847,73 @@ Jawablah dalam bahasa Indonesia kasual.`;
         ? prompt.trim()
         : "Naura, tolong periksa dan analisis gambar ini ya!";
 
+    const inlineImagePart = {
+      inlineData: {
+        data: imageBuffer.toString("base64"),
+        mimeType: mimeType || "image/png",
+      },
+    };
+
     const contents = [
       {
         role: "user",
-        parts: [
-          { text: userText },
-          {
-            inlineData: {
-              data: imageBuffer.toString("base64"),
-              mimeType: mimeType || "image/png",
-            },
-          },
-        ],
+        parts: [{ text: userText }, inlineImagePart],
       },
     ];
 
-    const modelsToTry = [
-      this._defaultModel,
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-      "gemini-1.5-flash",
-    ].filter((m, idx, arr) => arr.indexOf(m) === idx);
-
     let lastError = null;
-    for (const modelName of modelsToTry) {
-      try {
-        const response = await visionClient.models.generateContent({
-          model: modelName,
-          contents,
-          config: {
-            systemInstruction,
-            maxOutputTokens: 1200,
-            temperature: 0.7,
-          },
-        });
+    if (visionClient) {
+      const modelsToTry = [
+        this._defaultModel,
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash",
+      ].filter((m, idx, arr) => arr.indexOf(m) === idx);
 
-        const textOutput = response?.text;
-        const resolvedText =
-          typeof textOutput === "function" ? textOutput() : textOutput;
-        if (resolvedText && resolvedText.trim().length > 0) {
-          return resolvedText.trim();
+      for (const modelName of modelsToTry) {
+        try {
+          const response = await visionClient.models.generateContent({
+            model: modelName,
+            contents,
+            config: {
+              systemInstruction,
+              maxOutputTokens: 1200,
+              temperature: 0.7,
+            },
+          });
+
+          const textOutput = response?.text;
+          const resolvedText =
+            typeof textOutput === "function" ? textOutput() : textOutput;
+          if (resolvedText && resolvedText.trim().length > 0) {
+            return resolvedText.trim();
+          }
+        } catch (err) {
+          lastError = err;
+          logger.warn(
+            `[AI Vision] Model ${modelName} gagal (${err.message}). Mencoba model alternatif...`,
+          );
         }
-      } catch (err) {
-        lastError = err;
+      }
+    }
+
+    if (hasOpenRouterVision) {
+      try {
+        const routed = await aiEnsembleRouter.generate({
+          taskType: aiEnsembleRouter.TASK_TYPES.VISION_MULTIMODAL,
+          isPremium: true,
+          userId,
+          parts: [{ text: userText }, inlineImagePart],
+          systemInstruction,
+          config: { maxOutputTokens: 1200, temperature: 0.7 },
+        });
+        if (routed && !routed.isFallback && routed.text && routed.text.trim()) {
+          return routed.text.trim();
+        }
+      } catch (orErr) {
+        lastError = orErr;
         logger.warn(
-          `[AI Vision] Model ${modelName} gagal (${err.message}). Mencoba model alternatif...`,
+          `[AI Vision] Fallback OpenRouter Vision gagal: ${orErr.message}`,
         );
       }
     }

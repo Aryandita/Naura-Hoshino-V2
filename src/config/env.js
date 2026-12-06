@@ -258,6 +258,14 @@ const env = {
   // OPENROUTER (Free Tier Gateway & Multi-Model Cascade)
   OPENROUTER_API_KEY: cleanEnv(process.env.OPENROUTER_API_KEY),
   OPENROUTER_MODEL: cleanEnv(process.env.OPENROUTER_MODEL) || "openrouter/free",
+  OPENROUTER_VISION_MODEL: cleanEnv(process.env.OPENROUTER_VISION_MODEL) || "",
+  OPENROUTER_REASONING_MODEL:
+    cleanEnv(process.env.OPENROUTER_REASONING_MODEL) || "",
+  OPENROUTER_CODE_MODEL: cleanEnv(process.env.OPENROUTER_CODE_MODEL) || "",
+  OPENROUTER_LONG_CONTEXT_MODEL:
+    cleanEnv(process.env.OPENROUTER_LONG_CONTEXT_MODEL) || "",
+  OPENROUTER_LONG_CONTEXT_TIMEOUT_MS:
+    parseInt(process.env.OPENROUTER_LONG_CONTEXT_TIMEOUT_MS, 10) || 45000,
   OPENROUTER_BASE_URL:
     cleanEnv(process.env.OPENROUTER_BASE_URL) || "https://openrouter.ai/api/v1",
 

@@ -45,7 +45,7 @@ const tools = [
   {
     name: "check_balance",
     description:
-      "Cek saldo koin dompet, tabungan bank, Star Fragments, dan Naura Coupons milik pengguna.",
+      "Cek saldo dompet Pratama Dollar (PD), tabungan bank, Sukamaju Koin (SC), Voucher Beasiswa (VB), dan Berlian Adisha (BA) milik pengguna.",
     parameters: {
       type: "OBJECT",
       properties: {},
@@ -136,7 +136,7 @@ const tools = [
   {
     name: "give_daily",
     description:
-      "Klaim hadiah gratis harian pengguna berupa Star Fragments, XP, dan kupon (reset setiap 24 jam).",
+      "Klaim hadiah gratis harian pengguna berupa Sukamaju Koin (SC), XP, dan Voucher Beasiswa (VB) (reset setiap 24 jam).",
     parameters: {
       type: "OBJECT",
       properties: {},
@@ -183,6 +183,39 @@ const tools = [
         description: {
           type: "STRING",
           description: "Deskripsi teks item jika tidak ada gambar.",
+        },
+      },
+    },
+  },
+  {
+    name: "get_survival_brief",
+    description:
+      "Lihat ringkasan kondisi Survival RPG pemain: HP, Hunger, Thirst, Stamina, level survival, lokasi saat ini, dan saran aksi terbaik berikutnya.",
+    parameters: {
+      type: "OBJECT",
+      properties: {},
+    },
+  },
+  {
+    name: "get_music_status",
+    description:
+      "Periksa status pemutar musik Naura di server saat ini: lagu yang sedang diputar, jumlah antrean, status jeda, dan mode 24/7.",
+    parameters: {
+      type: "OBJECT",
+      properties: {},
+    },
+  },
+  {
+    name: "summarize_recent_messages",
+    description:
+      "Ambil dan rangkum pesan obrolan terbaru di channel Discord saat ini untuk membantu pengguna mengejar ketinggalan topik diskusi.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        limit: {
+          type: "INTEGER",
+          description:
+            "Jumlah pesan terakhir yang ingin diperiksa (minimal 5, maksimal 50, default 20).",
         },
       },
     },
@@ -270,6 +303,7 @@ async function dispatchFunction(name, rawArgs, message) {
       const bank = profile?.economy_bank || 0;
       const sc = survival?.sukamajuCoins || 0;
       const vb = survival?.scholarshipVouchers || 0;
+      const ba = survival?.adishaDiamonds || 0;
 
       return {
         username: author.username,
@@ -278,6 +312,7 @@ async function dispatchFunction(name, rawArgs, message) {
         totalCoins: wallet + bank,
         sukamajuCoins: sc,
         scholarshipVouchers: vb,
+        adishaDiamonds: ba,
         currencyUnit: "Sukamaju Koin (SC) & Voucher Beasiswa (VB)",
       };
     }
@@ -730,6 +765,116 @@ async function dispatchFunction(name, rawArgs, message) {
         },
         readyForAiActivation: true,
         message: "Item berhasil diidentifikasi dari gambar/deskripsi.",
+      };
+    }
+
+    // 13. GET SURVIVAL BRIEF
+    if (name === "get_survival_brief") {
+      const survival = await cacheManager.getUserSurvival(userId);
+      if (!survival) {
+        return {
+          status: "uninitialized",
+          message:
+            "Pemain belum memulai petualangan Survival. Sarankan menjalankan `/survival start`.",
+        };
+      }
+
+      const hp = Number(survival.hp ?? 100);
+      const hunger = Number(survival.hunger ?? 100);
+      const thirst = Number(survival.thirst ?? 100);
+      const stamina = Number(survival.stamina ?? 100);
+      const location = survival.currentLocation || "desa";
+
+      let recommendation =
+        "Jelajahi area dengan `/survival roam` atau kerjakan pekerjaan di `/survival work`.";
+      if (hp < 35) {
+        recommendation =
+          "HP kritis! Segera pulihkan diri menggunakan `/survival heal` atau istirahat.";
+      } else if (hunger < 30 || thirst < 30) {
+        recommendation =
+          "Lapar/haus rendah! Makan atau minum via `/survival consume` atau kunjungi kafe.";
+      } else if (stamina < 25) {
+        recommendation =
+          "Stamina hampir habis! Istirahat sejenak atau konsumsi minuman energi.";
+      }
+
+      return {
+        status: "success",
+        username: author.username,
+        survivalLevel: Number(survival.survival_level ?? 1),
+        survivalXp: Number(survival.survival_xp ?? 0),
+        location,
+        vitals: { hp, hunger, thirst, stamina },
+        currencies: {
+          sukamajuCoins: Number(survival.sukamajuCoins ?? 0),
+          scholarshipVouchers: Number(survival.scholarshipVouchers ?? 0),
+          adishaDiamonds: Number(survival.adishaDiamonds ?? 0),
+        },
+        recommendation,
+      };
+    }
+
+    // 14. GET MUSIC STATUS
+    if (name === "get_music_status") {
+      const guildId = message.guild?.id || message.guildId;
+      if (!guildId) {
+        return {
+          status: "unavailable",
+          message:
+            "Status pemutar musik hanya tersedia di dalam server Discord.",
+        };
+      }
+      const poru = message.client?.musicManager?.poru;
+      const player = poru?.players?.get?.(guildId);
+      if (!player) {
+        return {
+          status: "idle",
+          isPlaying: false,
+          queueLength: 0,
+          message: "Saat ini tidak ada lagu yang sedang diputar di server ini.",
+        };
+      }
+
+      return {
+        status: "active",
+        isPlaying: Boolean(player.isPlaying),
+        isPaused: Boolean(player.isPaused),
+        is247: Boolean(player.is247 || player.is24_7),
+        voiceChannelId: player.voiceChannel || null,
+        currentTrack: player.currentTrack?.info
+          ? {
+              title: player.currentTrack.info.title,
+              author: player.currentTrack.info.author,
+              uri: player.currentTrack.info.uri,
+            }
+          : null,
+        queueLength: Array.isArray(player.queue) ? player.queue.length : 0,
+      };
+    }
+
+    // 15. SUMMARIZE RECENT MESSAGES
+    if (name === "summarize_recent_messages") {
+      const channel = message.channel;
+      if (!channel || typeof channel.messages?.fetch !== "function") {
+        return {
+          status: "unavailable",
+          message: "Channel ini tidak mendukung pengambilan riwayat pesan.",
+        };
+      }
+      const limit = Math.min(50, Math.max(5, Number(args.limit) || 20));
+      const fetched = await channel.messages.fetch({ limit });
+      const items = [...(fetched?.values?.() || [])]
+        .filter((m) => m && !m.author?.bot && String(m.content || "").trim())
+        .sort((a, b) => (a.createdTimestamp || 0) - (b.createdTimestamp || 0))
+        .map((m) => ({
+          author: m.member?.displayName || m.author?.username || "User",
+          content: String(m.content).replace(/\s+/g, " ").trim().slice(0, 240),
+        }));
+
+      return {
+        status: "success",
+        messageCount: items.length,
+        transcript: items,
       };
     }
   } catch (e) {

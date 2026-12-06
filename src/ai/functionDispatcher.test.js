@@ -12,7 +12,7 @@ const redisManager = require("../managers/redisManager");
 const UserReminder = require("../models/UserReminder");
 
 test("functionDispatcher - tools declaration schema", () => {
-  assert.equal(tools.length, 12);
+  assert.equal(tools.length, 15);
   const toolNames = tools.map((t) => t.name);
 
   assert.ok(toolNames.includes("check_balance"));
@@ -27,6 +27,9 @@ test("functionDispatcher - tools declaration schema", () => {
   assert.ok(toolNames.includes("check_omikuji"));
   assert.ok(toolNames.includes("check_stock_market"));
   assert.ok(toolNames.includes("appraise_loot_image"));
+  assert.ok(toolNames.includes("get_survival_brief"));
+  assert.ok(toolNames.includes("get_music_status"));
+  assert.ok(toolNames.includes("summarize_recent_messages"));
 
   for (const tool of tools) {
     assert.equal(tool.parameters.type, "OBJECT");
@@ -204,4 +207,112 @@ test("functionDispatcher - strict JSON schema validation", () => {
 
   const invalidFunc = validateFunctionArgs("invalid_function_call", {});
   assert.equal(invalidFunc.valid, false);
+});
+
+test("functionDispatcher - dispatch copilot tools (survival brief, music status, recent messages)", async () => {
+  const originalGetSurvival = cacheManager.getUserSurvival;
+  cacheManager.getUserSurvival = async () => ({
+    hp: 25,
+    hunger: 80,
+    thirst: 75,
+    stamina: 60,
+    survival_level: 9,
+    survival_xp: 420,
+    sukamajuCoins: 3000,
+    scholarshipVouchers: 2,
+    adishaDiamonds: 1,
+    currentLocation: "kota",
+  });
+
+  try {
+    const survivalRes = await dispatchFunction(
+      "get_survival_brief",
+      {},
+      { author: { id: "u-surv-brief", username: "Explorer" } },
+    );
+    assert.equal(survivalRes.status, "success");
+    assert.equal(survivalRes.survivalLevel, 9);
+    assert.equal(survivalRes.currencies.sukamajuCoins, 3000);
+    assert.match(survivalRes.recommendation, /HP kritis/);
+
+    const musicRes = await dispatchFunction(
+      "get_music_status",
+      {},
+      {
+        author: { id: "u-music", username: "Listener" },
+        guild: { id: "g-music" },
+        client: {
+          musicManager: {
+            poru: {
+              players: new Map([
+                [
+                  "g-music",
+                  {
+                    isPlaying: true,
+                    isPaused: false,
+                    is247: true,
+                    voiceChannel: "vc-1",
+                    currentTrack: {
+                      info: {
+                        title: "Diri",
+                        author: "Tulus",
+                        uri: "https://example.com",
+                      },
+                    },
+                    queue: [{}, {}],
+                  },
+                ],
+              ]),
+            },
+          },
+        },
+      },
+    );
+    assert.equal(musicRes.status, "active");
+    assert.equal(musicRes.isPlaying, true);
+    assert.equal(musicRes.is247, true);
+    assert.equal(musicRes.currentTrack.title, "Diri");
+    assert.equal(musicRes.queueLength, 2);
+
+    const fetchedMessages = new Map([
+      [
+        "1",
+        {
+          content: "Halo semua!",
+          createdTimestamp: 100,
+          author: { bot: false, username: "A" },
+        },
+      ],
+      [
+        "2",
+        {
+          content: "Bot ping reply",
+          createdTimestamp: 150,
+          author: { bot: true, username: "Naura" },
+        },
+      ],
+      [
+        "3",
+        {
+          content: "Ayo main dungeon jam 8!",
+          createdTimestamp: 200,
+          author: { bot: false, username: "B" },
+        },
+      ],
+    ]);
+    const summaryRes = await dispatchFunction(
+      "summarize_recent_messages",
+      { limit: 15 },
+      {
+        author: { id: "u-sum", username: "Reader" },
+        channel: { messages: { fetch: async () => fetchedMessages } },
+      },
+    );
+    assert.equal(summaryRes.status, "success");
+    assert.equal(summaryRes.messageCount, 2);
+    assert.equal(summaryRes.transcript[0].author, "A");
+    assert.equal(summaryRes.transcript[1].author, "B");
+  } finally {
+    cacheManager.getUserSurvival = originalGetSurvival;
+  }
 });

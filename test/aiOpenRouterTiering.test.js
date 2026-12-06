@@ -152,4 +152,134 @@ describe("AI Tiering & OpenRouter Integration Suite", () => {
       aiEnsembleRouter._callGemini = origCallGemini;
     }
   });
+
+  it("getOpenRouterCandidateModels memilih cascade model gratis sesuai taskType dan selalu berakhir di openrouter/free", () => {
+    const router = new aiEnsembleRouter.AiEnsembleRouter();
+    const { TASK_TYPES } = aiEnsembleRouter;
+
+    const fast = router.getOpenRouterCandidateModels(TASK_TYPES.GENERAL_CHAT);
+    assert.strictEqual(fast[fast.length - 1], "openrouter/free");
+    assert.ok(fast.includes("google/gemma-4-26b-a4b-it:free"));
+
+    const vision = router.getOpenRouterCandidateModels(
+      TASK_TYPES.VISION_MULTIMODAL,
+    );
+    assert.strictEqual(vision[vision.length - 1], "openrouter/free");
+    assert.ok(vision.includes("nvidia/nemotron-3.5-super-vl:free"));
+
+    const digest = router.getOpenRouterCandidateModels(
+      TASK_TYPES.LONG_CONTEXT_DIGEST,
+    );
+    assert.strictEqual(digest[digest.length - 1], "openrouter/free");
+    assert.ok(digest.includes("nvidia/nemotron-3.5-lightning:free"));
+
+    const code = router.getOpenRouterCandidateModels(TASK_TYPES.CODE_LOGIC);
+    assert.ok(code.includes("particle-ai/particle-1:free"));
+  });
+
+  it("_callOpenRouter menempatkan model HTTP 404 ke cooldown dan langsung failover ke model berikutnya", async () => {
+    const router = new aiEnsembleRouter.AiEnsembleRouter();
+    const env = require("../src/config/env");
+    const origKey = env.OPENROUTER_API_KEY;
+    const origLongModel = env.OPENROUTER_LONG_CONTEXT_MODEL;
+    const origFetch = globalThis.fetch;
+
+    const calledModels = [];
+    const sentBodies = [];
+
+    try {
+      env.OPENROUTER_API_KEY = "test-or-key";
+      env.OPENROUTER_LONG_CONTEXT_MODEL = "stealth/tinsel-alpha";
+
+      globalThis.fetch = async (url, opts) => {
+        const body = JSON.parse(opts.body);
+        calledModels.push(body.model);
+        sentBodies.push(body);
+        if (body.model === "stealth/tinsel-alpha") {
+          return {
+            ok: false,
+            status: 404,
+            text: async () => "Model not found",
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            choices: [{ message: { content: "Ringkasan berhasil!" } }],
+            usage: {
+              prompt_tokens: 10,
+              completion_tokens: 5,
+              total_tokens: 15,
+            },
+          }),
+        };
+      };
+
+      const res = await router._callOpenRouter({
+        taskType: aiEnsembleRouter.TASK_TYPES.LONG_CONTEXT_DIGEST,
+        prompt: "Email user: rahasia@example.com",
+        parts: [
+          { text: "Lihat gambar ini" },
+          { inlineData: { mimeType: "image/png", data: "AAAA" } },
+        ],
+      });
+
+      assert.strictEqual(res.text, "Ringkasan berhasil!");
+      assert.strictEqual(calledModels[0], "stealth/tinsel-alpha");
+      assert.notStrictEqual(calledModels[1], "stealth/tinsel-alpha");
+      assert.strictEqual(
+        router.isOpenRouterModelCoolingDown("stealth/tinsel-alpha"),
+        true,
+      );
+      // Stealth model harus mendapat teks ter-redact dan image_url multimodal
+      assert.match(JSON.stringify(sentBodies[0]), /\[REDACTED_EMAIL\]/);
+      assert.match(
+        JSON.stringify(sentBodies[0]),
+        /data:image\/png;base64,AAAA/,
+      );
+    } finally {
+      env.OPENROUTER_API_KEY = origKey;
+      env.OPENROUTER_LONG_CONTEXT_MODEL = origLongModel;
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it("aiManager.chatVision otomatis fallback ke OpenRouter multimodal saat Gemini tidak tersedia", async () => {
+    const aiManager = require("../src/managers/aiManager");
+    const origGetGenAI = aiManager.getGenAI;
+    const origIsConfigured = aiEnsembleRouter.isProviderConfigured;
+    const origGenerate = aiEnsembleRouter.generate;
+
+    let routedTask = null;
+    try {
+      aiManager.getGenAI = () => null;
+      aiEnsembleRouter.isProviderConfigured = (p) => p === "openrouter";
+      aiEnsembleRouter.generate = async (opts) => {
+        routedTask = opts.taskType;
+        return {
+          text: "Analisis gambar dari OpenRouter Vision!",
+          provider: "openrouter",
+          model: "nvidia/nemotron-3.5-super-vl:free",
+        };
+      };
+
+      const reply = await aiManager.chatVision({
+        userId: "u-vis-1",
+        prompt: "Apa isi screenshot ini?",
+        imageBuffer: Buffer.from("fake-image-bytes"),
+        mimeType: "image/png",
+      });
+
+      assert.strictEqual(
+        routedTask,
+        aiEnsembleRouter.TASK_TYPES.VISION_MULTIMODAL,
+      );
+      assert.strictEqual(reply, "Analisis gambar dari OpenRouter Vision!");
+    } finally {
+      aiManager.getGenAI = origGetGenAI;
+      aiEnsembleRouter.isProviderConfigured = origIsConfigured;
+      aiEnsembleRouter.generate = origGenerate;
+    }
+  });
 });
