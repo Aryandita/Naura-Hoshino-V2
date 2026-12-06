@@ -41,14 +41,39 @@ function deferredInteraction(extra = {}) {
 }
 
 describe("Wave 4B Grup A - stale component deferred", () => {
-  it("A1: komponen basi saat deferred diteruskan ke editReply lewat reply", async () => {
-    const { interaction, state } = deferredInteraction();
+  it("A1: komponen basi yang di-auto-defer oleh guard diteruskan ke editReply lewat reply", async () => {
+    const { interaction, state } = deferredInteraction({
+      _autoDeferredByGuard: true,
+    });
     wrapInteractionSafe(interaction);
     await handleComponent(interaction, {});
     await wait(2900);
     assert.equal(state.editReply.length, 1);
     assert.equal(state.reply.length, 0);
     assert.equal(state.followUp.length, 0);
+  });
+
+  it("A1-fix: komponen milik collector yang sudah deferred/replied tidak ditimpa atau dispam expired", async () => {
+    const deferredByCollector = deferredInteraction({
+      deferred: true,
+      replied: false,
+      _autoDeferredByGuard: false,
+    });
+    const repliedByCollector = deferredInteraction({
+      deferred: false,
+      replied: true,
+    });
+    wrapInteractionSafe(deferredByCollector.interaction);
+    wrapInteractionSafe(repliedByCollector.interaction);
+    await handleComponent(deferredByCollector.interaction, {});
+    await handleComponent(repliedByCollector.interaction, {});
+    await wait(2900);
+    assert.equal(deferredByCollector.state.editReply.length, 0);
+    assert.equal(deferredByCollector.state.followUp.length, 0);
+    assert.equal(deferredByCollector.state.reply.length, 0);
+    assert.equal(repliedByCollector.state.editReply.length, 0);
+    assert.equal(repliedByCollector.state.followUp.length, 0);
+    assert.equal(repliedByCollector.state.reply.length, 0);
   });
 });
 

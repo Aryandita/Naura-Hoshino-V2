@@ -174,6 +174,7 @@ function wrapInteractionSafe(interaction) {
   }
   if (originalReply) {
     interaction.reply = async function (options) {
+      this._autoDeferredByGuard = false;
       options = ensureComponentsV2Flags(options);
       if (pendingDeferPromise) {
         await pendingDeferPromise.catch(() => {});
@@ -193,6 +194,7 @@ function wrapInteractionSafe(interaction) {
   }
   if (originalUpdate) {
     interaction.update = async function (options) {
+      this._autoDeferredByGuard = false;
       options = ensureComponentsV2Flags(options);
       if (pendingDeferPromise) {
         await pendingDeferPromise.catch(() => {});
@@ -244,9 +246,11 @@ function attachAutoAcknowledgeGuard(interaction, timeoutMs = 2200) {
   const timer = setTimeout(async () => {
     try {
       if (!interaction.replied && !interaction.deferred) {
+        interaction._autoDeferredByGuard = true;
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       }
     } catch (err) {
+      interaction._autoDeferredByGuard = false;
       if (
         err?.code &&
         [10008, 40060, 50027, 50013, 50007, 10062].includes(err.code)

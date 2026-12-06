@@ -260,3 +260,15 @@ test("profile.js dan economy.js tidak lagi memanggil endpoint fiktif /api/profil
   assert.match(profileJs, /\/survival work/);
   assert.match(economyJs, /\/survival work/);
 });
+
+test("dailyButtons.js meneruskan lock key daily:<userId> dan ttlMs numerik ke withDistributedLock", () => {
+  const root = path.resolve(__dirname, "../..");
+  const dailyButtonsSrc = fs.readFileSync(
+    path.join(root, "src/interactions/buttons/dailyButtons.js"),
+    "utf8",
+  );
+  assert.match(
+    dailyButtonsSrc,
+    /withDistributedLock\(\s*`daily:\$\{userId\}`\s*,\s*10_?000\s*,\s*async\s*\(\)/,
+  );
+});

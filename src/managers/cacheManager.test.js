@@ -364,3 +364,38 @@ test("CacheManager - resetProfileForRebirth tetap bekerja via Model.update", asy
   assert.equal(captured.data.economy_bank, 0);
   assert.equal(captured.data.economy_wallet, 0);
 });
+
+test("CacheManager - _mutateJson membaca raw getDataValue sehingga JSON korup dikarantina bukan ditimpa", async (t) => {
+  const { sequelize } = require("./dbManager");
+  const { addItemsAtomic } = require("../survival/engines/inventoryHelper");
+  const userId = "test_user_corrupt_json_raw_1";
+  const origDel = redisManager.deleteCache;
+  redisManager.deleteCache = async () => true;
+  t.after(async () => {
+    redisManager.deleteCache = origDel;
+    cacheManager.writeQueue.delete(userId);
+    await UserProfile.destroy({ where: { userId }, force: true }).catch(
+      () => {},
+    );
+  });
+
+  await UserProfile.sync();
+  await UserSurvival.sync();
+  await UserProfile.destroy({ where: { userId }, force: true });
+  await UserProfile.create({ userId, inventory: [] });
+  await sequelize.query(
+    'UPDATE user_profiles SET inventory = \'{"id":"wood"}\' WHERE userId = ?',
+    { replacements: [userId] },
+  );
+
+  const res = await addItemsAtomic(userId, [{ id: "stone", amount: 1 }]);
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "corrupt_json");
+
+  const reloaded = await UserProfile.findOne({ where: { userId } });
+  assert.deepEqual(
+    reloaded.getDataValue("inventory"),
+    { id: "wood" },
+    "Data korup di DB tidak boleh ditimpa menjadi []",
+  );
+});

@@ -173,15 +173,29 @@ function classifyError(err, type = "") {
   }
 
   // 3. Network & WebSocket / Gateway Disconnects
+  const causeCode = String(err?.cause?.code || "").toUpperCase();
+  const networkCodes = new Set([
+    "ETIMEDOUT",
+    "ECONNRESET",
+    "ECONNREFUSED",
+    "ECONNABORTED",
+    "EPIPE",
+    "ENOTFOUND",
+    "EAI_AGAIN",
+    "EHOSTUNREACH",
+  ]);
+  const hasNetworkCode =
+    networkCodes.has(errCode) ||
+    networkCodes.has(causeCode) ||
+    errCode.startsWith("UND_ERR_") ||
+    causeCode.startsWith("UND_ERR_");
+  const isFetchTypeError =
+    (err instanceof TypeError || errName === "TypeError") &&
+    /\bfetch failed\b/i.test(errMsg);
+
   const isNetwork =
-    [
-      "ETIMEDOUT",
-      "ECONNRESET",
-      "ECONNREFUSED",
-      "EPIPE",
-      "ENOTFOUND",
-      "EAI_AGAIN",
-    ].includes(errCode) ||
+    hasNetworkCode ||
+    isFetchTypeError ||
     /ConnectTimeoutError|SocketError|WebSocketError/i.test(errName) ||
     /WebSocket|Gateway|Lavalink|Poru|socket|read ETIMEDOUT|ECONNRESET|ECONNREFUSED/i.test(
       errMsg,

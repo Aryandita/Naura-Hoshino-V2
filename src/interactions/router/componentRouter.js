@@ -21,9 +21,13 @@ async function handleComponent(interaction, client) {
     interaction.customId,
   );
   if (!registeredComponentHandler) {
-    setTimeout(async () => {
-      // Selalu panggil reply(); wrapInteractionSafe mengalihkan deferred ke
-      // editReply dan replied ke followUp sesuai keadaan interaksi.
+    const staleTimer = setTimeout(async () => {
+      if (
+        interaction.replied ||
+        (interaction.deferred && !interaction._autoDeferredByGuard)
+      ) {
+        return;
+      }
       logger.warn(
         `[INTERAKSI EXPIRED] Komponen tidak ditanggapi penangan aktif: ${componentKind}:${interaction.customId}`,
       );
@@ -46,6 +50,7 @@ async function handleComponent(interaction, client) {
         )
         .catch(() => {});
     }, 2650);
+    staleTimer.unref?.();
     return undefined;
   }
   const componentRateLimitPolicy =

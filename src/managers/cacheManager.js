@@ -553,6 +553,7 @@ class CacheManager {
     // kegagalan pra-commit: Sequelize menjamin rollback. Error lain yang
     // dilempar promise transaksi adalah kegagalan fase commit yang ambigu.
     let phase = "set";
+    let enteredCallback = false;
     let callbackError = null;
     try {
       if (canTransact) {
@@ -560,6 +561,7 @@ class CacheManager {
         await sequelize.transaction(
           isSqlite ? { type: Transaction.TYPES.IMMEDIATE } : {},
           async (transaction) => {
+            enteredCallback = true;
             try {
               if (setKeys.length > 0)
                 await Model.update(snapshotSet, {
@@ -594,7 +596,9 @@ class CacheManager {
         error.message,
       );
       const praCommit =
-        canTransact && callbackError !== null && callbackError === error;
+        canTransact &&
+        (!enteredCallback ||
+          (callbackError !== null && callbackError === error));
       if (!praCommit) {
         uncertain?.set(userId, {
           entry: snapshotEntry,
@@ -829,7 +833,11 @@ class CacheManager {
           await row.restore({ transaction: t });
         }
 
-        const next = await mutator(cloneJson(row[field]));
+        const rawField =
+          typeof row.getDataValue === "function"
+            ? row.getDataValue(field)
+            : row[field];
+        const next = await mutator(cloneJson(rawField));
         if (next === null || next === undefined)
           return { ok: false, reason: "aborted" };
 

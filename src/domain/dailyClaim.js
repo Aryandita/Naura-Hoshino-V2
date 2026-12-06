@@ -142,14 +142,36 @@ async function claimGlobalDaily(userId, now = Date.now()) {
       );
     };
 
+    let alreadyClaimedInTx = false;
     let claimResult = null;
     try {
       claimResult = await cacheManager.mutateUserProfileJson(
         userId,
         "cooldowns",
         (cd) => {
+          let parsedCd = cd;
+          if (typeof parsedCd === "string") {
+            try {
+              parsedCd = JSON.parse(parsedCd);
+            } catch {
+              parsedCd = {};
+            }
+          }
           const nextCd =
-            cd && typeof cd === "object" && !Array.isArray(cd) ? { ...cd } : {};
+            parsedCd && typeof parsedCd === "object" && !Array.isArray(parsedCd)
+              ? { ...parsedCd }
+              : {};
+          const txLastDaily = nextCd.daily
+            ? new Date(nextCd.daily).getTime()
+            : 0;
+          if (
+            Number.isFinite(txLastDaily) &&
+            txLastDaily > 0 &&
+            now - txLastDaily < COOLDOWN_MS
+          ) {
+            alreadyClaimedInTx = true;
+            return null;
+          }
           nextCd.daily = new Date(now).toISOString();
           nextCd.daily_streak = newStreak;
           return nextCd;
@@ -160,6 +182,15 @@ async function claimGlobalDaily(userId, now = Date.now()) {
     }
     if (!isOk(claimResult)) {
       await refundShield();
+      if (alreadyClaimedInTx) {
+        return {
+          ok: false,
+          reason: "COOLDOWN",
+          remainingMs: COOLDOWN_MS,
+          nextClaimAt: now + COOLDOWN_MS,
+          streak: currentStreak,
+        };
+      }
       return { ok: false, reason: "STORAGE_UNAVAILABLE" };
     }
 
@@ -189,7 +220,6 @@ async function claimGlobalDaily(userId, now = Date.now()) {
         stepResult = false;
       }
       if (stepResult === false || stepResult?.ok === false) {
-        await refundShield();
         return { ok: false, reason: "STORAGE_UNAVAILABLE" };
       }
     }

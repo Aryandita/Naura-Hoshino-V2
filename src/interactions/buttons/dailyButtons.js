@@ -195,7 +195,7 @@ function buildDailyHubRow(isClaimedToday, shieldCount) {
 
 async function handleDailyClaim(interaction) {
   const userId = interaction.user.id;
-  return withDistributedLock(`daily_claim:${userId}`, async () => {
+  return withDistributedLock(`daily:${userId}`, 10_000, async () => {
     const displayName = ui.ux.resolveUserName(interaction);
     const now = Date.now();
 
@@ -326,14 +326,36 @@ async function handleDailyClaim(interaction) {
       );
     };
 
+    let alreadyClaimedInTx = false;
     let claimResult = null;
     try {
       claimResult = await cacheManager.mutateUserProfileJson(
         userId,
         "cooldowns",
         (cd) => {
+          let parsedCd = cd;
+          if (typeof parsedCd === "string") {
+            try {
+              parsedCd = JSON.parse(parsedCd);
+            } catch {
+              parsedCd = {};
+            }
+          }
           const nextCd =
-            cd && typeof cd === "object" && !Array.isArray(cd) ? { ...cd } : {};
+            parsedCd && typeof parsedCd === "object" && !Array.isArray(parsedCd)
+              ? { ...parsedCd }
+              : {};
+          const txLastDaily = nextCd.daily
+            ? new Date(nextCd.daily).getTime()
+            : 0;
+          if (
+            Number.isFinite(txLastDaily) &&
+            txLastDaily > 0 &&
+            now - txLastDaily < COOLDOWN_MS
+          ) {
+            alreadyClaimedInTx = true;
+            return null;
+          }
           nextCd.daily = new Date(now).toISOString();
           nextCd.daily_streak = newStreak;
           return nextCd;
@@ -344,6 +366,9 @@ async function handleDailyClaim(interaction) {
     }
     if (claimResult !== true && claimResult?.ok !== true) {
       await refundShield();
+      if (alreadyClaimedInTx) {
+        return interaction.editReply(failureContainer());
+      }
       return interaction.editReply(failureContainer());
     }
 
@@ -373,7 +398,6 @@ async function handleDailyClaim(interaction) {
         stepResult = false;
       }
       if (stepResult === false || stepResult?.ok === false) {
-        await refundShield();
         return interaction.editReply(failureContainer());
       }
     }

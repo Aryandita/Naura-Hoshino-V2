@@ -159,6 +159,22 @@ describe("Wave 4C-1 process crash handlers", () => {
     assert.equal(process.exitCode, originalExitCode);
   });
 
+  it("TypeError fetch failed dengan atau tanpa cause.code tetap log-only (NETWORK_WS) tanpa exit", async () => {
+    const fetchErr = new TypeError("fetch failed");
+    fetchErr.cause = { code: "UND_ERR_CONNECT_TIMEOUT" };
+    assert.equal(errorHandler.classifyError(fetchErr).category, "NETWORK_WS");
+    assert.equal(
+      errorHandler.classifyError(new TypeError("fetch failed")).category,
+      "NETWORK_WS",
+    );
+    lastHandler("unhandledRejection")(fetchErr, Promise.resolve());
+    assert.equal(isCrashExitPending(), false);
+    await new Promise((resolve) =>
+      setTimeout(resolve, CRASH_EXIT_DELAY_MS + 50),
+    );
+    assert.equal(exitCalls.length, 0);
+  });
+
   it("GENERIC rejection stays log-only without exit", async () => {
     lastHandler("unhandledRejection")(new Error("plain generic rejection 4c1"));
     assert.equal(isCrashExitPending(), false);
