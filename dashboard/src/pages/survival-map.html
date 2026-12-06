@@ -479,7 +479,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.5.0 · Online</div>
+            <div class="sidebar-brand-sub">v2.5.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -619,8 +619,8 @@
               "
             />
             <div class="sidebar-user-info">
-              <div class="sidebar-user-name">Guest Explorer</div>
-              <div class="sidebar-user-role">Sektor 07-B Radar</div>
+              <div class="sidebar-user-name">Tamu</div>
+              <div class="sidebar-user-role">Radar Wilayah Adisha</div>
             </div>
           </div>
         </div>
@@ -641,12 +641,9 @@
             </div>
           </div>
           <div class="header-right">
-            <div class="badge badge-success" id="radarStatusBadge">
-              <i
-                class="fa-solid fa-radar fa-spin"
-                style="--fa-animation-duration: 4s"
-              ></i>
-              SONAR ACTIVE
+            <div class="badge badge-info" id="radarStatusBadge">
+              <i class="fa-solid fa-satellite-dish"></i>
+              RADAR SIAGA
             </div>
           </div>
         </header>
@@ -690,7 +687,7 @@
                   font-size: 10px;
                   padding: 2px 6px;
                 "
-                >Mata Uang: NSF</span
+                >Mata Uang: SC</span
               >
             </button>
             <button
@@ -708,7 +705,7 @@
                   font-size: 10px;
                   padding: 2px 6px;
                 "
-                >Mata Uang: NC</span
+                >Mata Uang: PD</span
               >
             </button>
             <button
@@ -762,8 +759,8 @@
                       font-weight: 700;
                     "
                   >
-                    <i class="fa-solid fa-satellite-dish"></i> GRID SEKTOR: 07-B
-                    [LEMBAH PINUS MISTIS]
+                    <i class="fa-solid fa-satellite-dish"></i> GRID WILAYAH:
+                    MEMUAT...
                   </span>
                 </div>
                 <div style="display: flex; gap: 8px">
@@ -837,96 +834,6 @@
                 <div class="radar-player-center" title="Posisi Kamu">
                   <i class="fa-solid fa-person-hiking"></i>
                 </div>
-
-                <!-- Detected Blips -->
-                <div
-                  class="blip blip-wood"
-                  style="top: 28%; left: 34%"
-                  data-type="wood"
-                  data-name="Pohon Pinus Tua (x12 Kayu)"
-                  data-dist="42m"
-                >
-                  <i class="fa-solid fa-tree" style="font-size: 11px"></i>
-                  <div class="blip-tooltip">
-                    Pohon Pinus Tua · 42m Barat Laut
-                  </div>
-                </div>
-
-                <div
-                  class="blip blip-wood"
-                  style="top: 22%; left: 45%"
-                  data-type="wood"
-                  data-name="Kayu Kering Bergetah"
-                  data-dist="78m"
-                >
-                  <i class="fa-solid fa-tree" style="font-size: 11px"></i>
-                  <div class="blip-tooltip">
-                    Kayu Kering Bergetah · 78m Utara
-                  </div>
-                </div>
-
-                <div
-                  class="blip blip-ore"
-                  style="top: 66%; left: 70%"
-                  data-type="ore"
-                  data-name="Urat Besi Murni (Lv. 2 Mining)"
-                  data-dist="60m"
-                >
-                  <i class="fa-solid fa-gem" style="font-size: 11px"></i>
-                  <div class="blip-tooltip">Urat Besi Murni · 60m Tenggara</div>
-                </div>
-
-                <div
-                  class="blip blip-ore"
-                  style="top: 78%; left: 60%"
-                  data-type="ore"
-                  data-name="Kristal Aether Pecahan"
-                  data-dist="85m"
-                >
-                  <i class="fa-solid fa-gem" style="font-size: 11px"></i>
-                  <div class="blip-tooltip">
-                    Kristal Aether Pecahan · 85m Selatan
-                  </div>
-                </div>
-
-                <div
-                  class="blip blip-water"
-                  style="top: 36%; left: 74%"
-                  data-type="water"
-                  data-name="Mata Air Pegunungan (Air Segar)"
-                  data-dist="68m"
-                >
-                  <i class="fa-solid fa-droplet" style="font-size: 11px"></i>
-                  <div class="blip-tooltip">
-                    Mata Air Pegunungan · 68m Timur Laut
-                  </div>
-                </div>
-
-                <div
-                  class="blip blip-beast"
-                  style="top: 50%; left: 24%"
-                  data-type="beast"
-                  data-name="Babi Hutan Aether (Lv. 8 - Agresif)"
-                  data-dist="92m"
-                >
-                  <i class="fa-solid fa-paw" style="font-size: 11px"></i>
-                  <div class="blip-tooltip">
-                    ⚠️ Babi Hutan Aether (Lv. 8) · 92m Barat
-                  </div>
-                </div>
-
-                <div
-                  class="blip blip-chest"
-                  style="top: 40%; left: 54%"
-                  data-type="chest"
-                  data-name="Peti Perunggu Kuno"
-                  data-dist="35m"
-                >
-                  <i class="fa-solid fa-box" style="font-size: 11px"></i>
-                  <div class="blip-tooltip">
-                    🎁 Peti Perunggu Kuno · 35m Timur Laut
-                  </div>
-                </div>
               </div>
 
               <div
@@ -945,7 +852,7 @@
                     color: var(--text-muted);
                     font-family: var(--font-mono);
                   "
-                  >Jarak Pindai: Radius 120 Meter</span
+                  >Cakupan: Peta POI Wilayah</span
                 >
                 <span
                   style="
@@ -954,7 +861,7 @@
                     font-weight: 600;
                   "
                   id="scanFoundText"
-                  >7 Objek Terdeteksi di Sekitar</span
+                  >Memuat titik POI wilayah...</span
                 >
               </div>
             </div>
@@ -1053,7 +960,7 @@
                       color: var(--accent-cyan);
                     "
                     id="campaignObjectiveReward"
-                    >Reward: 500 NSF + EXP</span
+                    >Reward: 500 SC + EXP</span
                   >
                 </div>
               </div>
@@ -1085,8 +992,11 @@
                     ></i>
                     Vitalitas Petualang
                   </div>
-                  <span class="badge badge-success" style="font-size: 10px"
-                    >PRIMA</span
+                  <span
+                    class="badge badge-info"
+                    id="vitalsStatusBadge"
+                    style="font-size: 10px"
+                    >MEMUAT</span
                   >
                 </div>
 
@@ -1103,13 +1013,13 @@
                         color: var(--text-primary);
                         font-weight: 600;
                       "
-                      >480 / 500</span
+                      >- / 100</span
                     >
                   </div>
                   <div class="vital-bar">
                     <div
                       class="vital-fill"
-                      style="width: 96%; background: #10b981"
+                      style="width: 0%; background: #10b981"
                     ></div>
                   </div>
                 </div>
@@ -1127,13 +1037,13 @@
                         color: var(--text-primary);
                         font-weight: 600;
                       "
-                      >85 / 100</span
+                      >- / 100</span
                     >
                   </div>
                   <div class="vital-bar">
                     <div
                       class="vital-fill"
-                      style="width: 85%; background: #f59e0b"
+                      style="width: 0%; background: #f59e0b"
                     ></div>
                   </div>
                 </div>
@@ -1154,13 +1064,13 @@
                         color: var(--text-primary);
                         font-weight: 600;
                       "
-                      >72 / 100</span
+                      >- / 100</span
                     >
                   </div>
                   <div class="vital-bar">
                     <div
                       class="vital-fill"
-                      style="width: 72%; background: #34d399"
+                      style="width: 0%; background: #34d399"
                     ></div>
                   </div>
                 </div>
@@ -1181,35 +1091,35 @@
                         color: var(--text-primary);
                         font-weight: 600;
                       "
-                      >64 / 100</span
+                      >- / 100</span
                     >
                   </div>
                   <div class="vital-bar">
                     <div
                       class="vital-fill"
-                      style="width: 64%; background: #3b82f6"
+                      style="width: 0%; background: #3b82f6"
                     ></div>
                   </div>
                 </div>
 
                 <!-- Tool Durability -->
                 <div
+                  id="toolDurabilityRow"
                   style="
                     margin-top: 16px;
                     padding-top: 14px;
                     border-top: 1px solid var(--border-subtle);
                     display: flex;
                     justify-content: space-between;
+                    gap: 8px;
+                    flex-wrap: wrap;
                     font-size: 12px;
+                    color: var(--text-muted);
                   "
                 >
-                  <span style="color: var(--text-muted)"
-                    ><i class="fa-solid fa-hammer"></i> Kapak Besi:
-                    <b style="color: #10b981">82%</b></span
-                  >
-                  <span style="color: var(--text-muted)"
-                    ><i class="fa-solid fa-pickaxe"></i> Beliung Baja:
-                    <b style="color: #f59e0b">54%</b></span
+                  <span
+                    ><i class="fa-solid fa-hammer"></i> Masuk Discord untuk
+                    status peralatan</span
                   >
                 </div>
               </div>
@@ -1225,6 +1135,7 @@
                   "
                 >
                   <div
+                    id="outpostName"
                     style="
                       font-family: var(--font-heading);
                       font-size: 15px;
@@ -1239,17 +1150,18 @@
                       class="fa-solid fa-campground"
                       style="color: #a78bfa"
                     ></i>
-                    Outpost Pos Aju Sektor 7
+                    Pos Wilayah Adisha
                   </div>
                   <span
                     class="badge"
+                    id="outpostTierBadge"
                     style="
                       background: rgba(167, 139, 250, 0.15);
                       color: #a78bfa;
                       border: 1px solid rgba(167, 139, 250, 0.3);
                       font-size: 10px;
                     "
-                    >TIER 2</span
+                    >-</span
                   >
                 </div>
 
@@ -1276,9 +1188,10 @@
                         text-transform: uppercase;
                       "
                     >
-                      Shield Generator
+                      Status Wilayah
                     </div>
                     <div
+                      id="outpostShieldStatus"
                       style="
                         font-family: var(--font-mono);
                         font-weight: 600;
@@ -1286,7 +1199,7 @@
                         color: #34d399;
                       "
                     >
-                      100% AKTIF
+                      -
                     </div>
                   </div>
                   <div
@@ -1304,9 +1217,10 @@
                         text-transform: uppercase;
                       "
                     >
-                      Daur Ulang Pool
+                      Saldo SC Anda
                     </div>
                     <div
+                      id="outpostCurrencyPool"
                       style="
                         font-family: var(--font-mono);
                         font-weight: 600;
@@ -1314,7 +1228,7 @@
                         color: var(--accent-amber);
                       "
                     >
-                      3,200 NSF
+                      - SC
                     </div>
                   </div>
                 </div>
@@ -1620,15 +1534,15 @@
         const campaigns = {
           desa_sukamaju: {
             title: "Bab 1: Awal Kedatangan di Adisha",
-            desc: "Kunjungi Balai Desa dan temui Kepala Desa Tirto untuk mendapatkan bimbingan awal bertahan hidup di alam liar serta mengumpulkan Naura Star Fragments (NSF).",
+            desc: "Kunjungi Balai Desa dan temui Kepala Desa Tirto untuk mendapatkan bimbingan awal bertahan hidup di alam liar serta mengumpulkan Sukamaju Coin (SC).",
             loc: '<i class="fa-solid fa-location-dot" style="color:#10b981;"></i> Desa Adisha',
-            reward: "Reward: 500 NSF + 150 EXP",
+            reward: "Reward: 500 SC + 150 EXP",
           },
           kota_pratama: {
             title: "Bab 2: Denyut Metropolitan Kota Pratama",
-            desc: "Kunjungi Balai Kota Pratama dan Bank Sentral untuk menukarkan NSF menjadi Naura Coins (NC) serta mencari lisensi kerja di gedung korporasi.",
+            desc: "Kunjungi Balai Kota Pratama dan Bank Sentral untuk menukarkan SC menjadi Pratama Dolar (PD) serta mencari lisensi kerja di gedung korporasi.",
             loc: '<i class="fa-solid fa-location-dot" style="color:#3b82f6;"></i> Kota Pratama',
-            reward: "Reward: 2,500 NC + Akses Pasar Bebas",
+            reward: "Reward: 2,500 PD + Akses Pasar Bebas",
           },
           desa_khulkhas: {
             title: "Bab 3: Rahasia Kuil Kristal Salju Khul'Khas",
@@ -1640,7 +1554,7 @@
             title: "Bab 4: Penaklukan Istana Abyss Draken",
             desc: "Hadapi sang Raja Naga Draken di kedalaman dungeon terdalam demi menyelamatkan masa depan Naura Wilds.",
             loc: '<i class="fa-solid fa-dungeon" style="color:#ef4444;"></i> Istana Draken (Abyss)',
-            reward: "Reward: Mahkota Draken + 10,000 NC",
+            reward: "Reward: Mahkota Draken + 10,000 PD",
           },
         };
 
@@ -1704,7 +1618,7 @@
             if (blipDetailTitle)
               blipDetailTitle.textContent = `${activePlayer.name} (Petualang)`;
             if (blipDetailDist) {
-              blipDetailDist.textContent = `Level ${activePlayer.progress?.level || 1} · ⭐ ${(activePlayer.starFragments || 0).toLocaleString("id-ID")} NSF · Wilayah: ${worldRegions?.[playerCanonicalRegion]?.name || playerCanonicalRegion}`;
+              blipDetailDist.textContent = `Level ${activePlayer.progress?.level || 1} · ⭐ ${(activePlayer.starFragments || 0).toLocaleString("id-ID")} SC · Wilayah: ${worldRegions?.[playerCanonicalRegion]?.name || playerCanonicalRegion}`;
             }
             if (blipDetailDesc) {
               blipDetailDesc.textContent =
@@ -1823,32 +1737,46 @@
           headerTitle.innerHTML = `<i class="fa-solid fa-satellite-dish"></i> GRID WILAYAH: [${region.name.toUpperCase()}] · ${region.climate.toUpperCase()} ${statusTag}`;
         }
 
-        // Update Outpost Card Title
-        const outpostCardHeader = document.querySelector(
-          '.card-p [class*="fa-campground"]',
-        )?.parentElement;
-        if (outpostCardHeader) {
+        // Update Outpost Card Title & Status
+        const outpostNameEl = document.getElementById("outpostName");
+        if (outpostNameEl) {
           const outpostNames = {
             desa_sukamaju: "Pos Aju Lembah Adisha (Sektor 01)",
             kota_pratama: "Markas Komando Distrik Pratama (Sektor 02)",
             desa_khulkhas: "Pos Kemah Badai Salju Khul'Khas (Sektor 03)",
             istana_draken: "Pos Pengintaian Gerbang Draken (Sektor 04)",
           };
-          outpostCardHeader.innerHTML = `<i class="fa-solid fa-campground" style="color:#a78bfa;"></i> ${outpostNames[regionId] || "Pos Outpost Wilayah " + region.name}`;
+          outpostNameEl.innerHTML = `<i class="fa-solid fa-campground" style="color:#a78bfa;"></i> ${outpostNames[regionId] || "Pos Outpost Wilayah " + region.name}`;
+        }
+        const outpostTierEl = document.getElementById("outpostTierBadge");
+        if (outpostTierEl) {
+          outpostTierEl.textContent = region.climate
+            ? String(region.climate).toUpperCase()
+            : "WILAYAH";
+        }
+        const outpostShieldEl = document.getElementById("outpostShieldStatus");
+        if (outpostShieldEl) {
+          outpostShieldEl.textContent =
+            isHere && activePlayer ? "POSISI ANDA" : "AMAN / PANTAU";
         }
 
         // Update scan description text
+        const poiCount = Array.isArray(region.pois) ? region.pois.length : 0;
         const locEls = document.querySelectorAll('[id="scanFoundText"]');
         if (activePlayer) {
           if (isHere) {
             locEls.forEach((el) => {
-              el.textContent = `📍 Sinyal Lokal Aktif: ${activePlayer.name} di ${region.name} (Hari ${activePlayer.world?.day || 1})`;
+              el.textContent = `📍 Sinyal Lokal Aktif: ${activePlayer.name} di ${region.name} (Hari ${activePlayer.world?.day || 1}) · ${poiCount} POI`;
             });
           } else {
             locEls.forEach((el) => {
-              el.textContent = `📡 Surveilans Satelit Jarak Jauh · Posisi fisik Anda di ${worldRegions[playerCanonicalRegion]?.name || playerCanonicalRegion}`;
+              el.textContent = `📡 Surveilans Satelit · ${poiCount} POI di ${region.name} · Posisi Anda: ${worldRegions[playerCanonicalRegion]?.name || playerCanonicalRegion}`;
             });
           }
+        } else {
+          locEls.forEach((el) => {
+            el.textContent = `${poiCount} Lokasi POI Terpetakan di ${region.name}`;
+          });
         }
 
         // Remove old POI blips
@@ -1983,87 +1911,113 @@
             credentials: "same-origin",
           });
           const authData = authRes.ok ? await authRes.json() : null;
-          if (!authData?.authenticated) return;
+          const radarStatusBadge = document.getElementById("radarStatusBadge");
+          const vitStatusBadge = document.getElementById("vitalsStatusBadge");
+          const toolRow = document.getElementById("toolDurabilityRow");
 
-          const res = await fetch("/api/realtime/survival", {
-            credentials: "same-origin",
-          });
-          const json = await res.json();
-          if (json.success && (json.currentUser || json.data?.length)) {
-            const survivor = json.currentUser || json.data[0];
-            activePlayer = survivor;
-
-            const stats = survivor.stats;
-            const attrs = survivor.attributes;
-            const world = survivor.world;
-
-            // Resolve canonical region
-            const rawLoc = (world?.location || "desa_sukamaju")
-              .toLowerCase()
-              .trim();
-            playerCanonicalRegion =
-              CANONICAL_REGIONS[rawLoc] || "desa_sukamaju";
-
-            // Mark player location badge on tabs
-            document.querySelectorAll(".region-tab").forEach((tab) => {
-              const reg = tab.getAttribute("data-region");
-              const existingUserBadge = tab.querySelector(
-                ".user-location-badge",
-              );
-              if (existingUserBadge) existingUserBadge.remove();
-              if (reg === playerCanonicalRegion) {
-                const badge = document.createElement("span");
-                badge.className = "badge user-location-badge";
-                badge.style.cssText =
-                  "background:rgba(244,114,182,0.25);color:#f472b6;border:1px solid rgba(244,114,182,0.5);font-size:9px;padding:2px 6px;margin-left:6px;";
-                badge.innerHTML =
-                  '<i class="fa-solid fa-location-dot"></i> ANDA DI SINI';
-                tab.appendChild(badge);
-              }
-            });
-
-            // Update vital bars
-            const vitalMetas = document.querySelectorAll(
-              ".vital-meta span:last-child",
-            );
-            const vitalFills = document.querySelectorAll(".vital-fill");
-            const vitalData = [
-              { value: stats?.hp ?? 100, max: 100, color: "#10b981" },
-              { value: stats?.stamina ?? 100, max: 100, color: "#f59e0b" },
-              { value: stats?.hunger ?? 100, max: 100, color: "#34d399" },
-              { value: stats?.thirst ?? 100, max: 100, color: "#3b82f6" },
-            ];
-
-            vitalData.forEach((v, i) => {
-              if (vitalFills[i]) {
-                const pct = Math.max(0, Math.min(100, v.value));
-                vitalFills[i].style.width = pct + "%";
-                vitalFills[i].style.background =
-                  pct > 50 ? v.color : pct > 20 ? "#f59e0b" : "#ef4444";
-              }
-              if (vitalMetas[i]) {
-                vitalMetas[i].textContent = `${v.value} / ${v.max}`;
-              }
-            });
-
-            // Update outpost NSF
-            const nsfEl = document.querySelector('[style*="3,200 NSF"]');
-            if (nsfEl)
-              nsfEl.textContent = `${(survivor.starFragments || 0).toLocaleString("id-ID")} NSF`;
-
-            // Update stat badge
-            const vitStatusBadge = document.querySelector(".badge-success");
-            if (vitStatusBadge && stats?.hp > 0) {
-              vitStatusBadge.textContent = "PRIMA";
-              vitStatusBadge.className = "badge badge-success";
-            } else if (vitStatusBadge) {
-              vitStatusBadge.textContent = "OFFLINE";
-              vitStatusBadge.style.background = "rgba(100,100,100,0.2)";
-              vitStatusBadge.style.color = "#94a3b8";
+          if (!authData?.authenticated) {
+            if (vitStatusBadge) {
+              vitStatusBadge.textContent = "MODE TAMU";
+              vitStatusBadge.className = "badge badge-info";
             }
+            if (radarStatusBadge) {
+              radarStatusBadge.innerHTML =
+                '<i class="fa-solid fa-satellite-dish"></i> MODE PETA TAMU';
+            }
+          } else {
+            const res = await fetch("/api/realtime/survival", {
+              credentials: "same-origin",
+            });
+            const json = await res.json();
+            if (json.success && (json.currentUser || json.data?.length)) {
+              const survivor = json.currentUser || json.data[0];
+              activePlayer = survivor;
 
-            // Auto-focus to player's current region
-            currentRegionId = playerCanonicalRegion;
+              const stats = survivor.stats;
+              const world = survivor.world;
+
+              const rawLoc = (world?.location || "desa_sukamaju")
+                .toLowerCase()
+                .trim();
+              playerCanonicalRegion =
+                CANONICAL_REGIONS[rawLoc] || "desa_sukamaju";
+
+              document.querySelectorAll(".region-tab").forEach((tab) => {
+                const reg = tab.getAttribute("data-region");
+                const existingUserBadge = tab.querySelector(
+                  ".user-location-badge",
+                );
+                if (existingUserBadge) existingUserBadge.remove();
+                if (reg === playerCanonicalRegion) {
+                  const badge = document.createElement("span");
+                  badge.className = "badge user-location-badge";
+                  badge.style.cssText =
+                    "background:rgba(244,114,182,0.25);color:#f472b6;border:1px solid rgba(244,114,182,0.5);font-size:9px;padding:2px 6px;margin-left:6px;";
+                  badge.innerHTML =
+                    '<i class="fa-solid fa-location-dot"></i> ANDA DI SINI';
+                  tab.appendChild(badge);
+                }
+              });
+
+              const vitalMetas = document.querySelectorAll(
+                ".vital-meta span:last-child",
+              );
+              const vitalFills = document.querySelectorAll(".vital-fill");
+              const vitalData = [
+                { value: stats?.hp ?? 100, max: 100, color: "#10b981" },
+                { value: stats?.stamina ?? 100, max: 100, color: "#f59e0b" },
+                { value: stats?.hunger ?? 100, max: 100, color: "#34d399" },
+                { value: stats?.thirst ?? 100, max: 100, color: "#3b82f6" },
+              ];
+
+              vitalData.forEach((v, i) => {
+                if (vitalFills[i]) {
+                  const pct = Math.max(0, Math.min(100, v.value));
+                  vitalFills[i].style.width = pct + "%";
+                  vitalFills[i].style.background =
+                    pct > 50 ? v.color : pct > 20 ? "#f59e0b" : "#ef4444";
+                }
+                if (vitalMetas[i]) {
+                  vitalMetas[i].textContent = `${v.value} / ${v.max}`;
+                }
+              });
+
+              const nsfEl = document.getElementById("outpostCurrencyPool");
+              if (nsfEl) {
+                nsfEl.textContent = `${(survivor.starFragments || 0).toLocaleString("id-ID")} SC`;
+              }
+
+              if (toolRow) {
+                const eq = survivor.equipment || {};
+                const toolNames = [eq.weapon, eq.tool, eq.armor]
+                  .filter(Boolean)
+                  .map((v) => String(v));
+                toolRow.replaceChildren();
+                const span = document.createElement("span");
+                span.textContent = toolNames.length
+                  ? `Perlengkapan Aktif: ${toolNames.join(" · ")}`
+                  : `Level ${survivor.progress?.level || 1} · Belum ada alat terpasang`;
+                toolRow.appendChild(span);
+              }
+
+              if (vitStatusBadge && stats?.hp > 0) {
+                vitStatusBadge.textContent = "PRIMA";
+                vitStatusBadge.className = "badge badge-success";
+              } else if (vitStatusBadge) {
+                vitStatusBadge.textContent = "TERLUKA";
+                vitStatusBadge.className = "badge";
+                vitStatusBadge.style.background = "rgba(100,100,100,0.2)";
+                vitStatusBadge.style.color = "#94a3b8";
+              }
+
+              if (radarStatusBadge) {
+                radarStatusBadge.className = "badge badge-success";
+                radarStatusBadge.innerHTML =
+                  '<i class="fa-solid fa-radar"></i> TELEMETRI AKTIF';
+              }
+
+              currentRegionId = playerCanonicalRegion;
+            }
           }
         } catch (e) {
           console.warn("[SurvivalMap] Survival Fetch error:", e.message);

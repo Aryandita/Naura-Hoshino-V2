@@ -264,7 +264,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.5.0 · Online</div>
+            <div class="sidebar-brand-sub">v2.5.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -706,7 +706,7 @@
                       font-size="8.5"
                       font-family="'JetBrains Mono'"
                     >
-                      [180° AUDIO FEDERATION // PORU v5]
+                      [180° AUDIO FEDERATION // PORU]
                     </text>
                     <text
                       x="65"
@@ -734,8 +734,9 @@
                       font-size="9"
                       font-family="'JetBrains Mono'"
                       font-weight="600"
+                      id="svgClusterRuntimeLabel"
                     >
-                      SYS.LOC: AP-SOUTHEAST-1 // SEC-01
+                      RUNTIME: NODE.JS // TELEMETRY
                     </text>
 
                     <!-- Top-Right -->
@@ -753,8 +754,9 @@
                       font-size="9"
                       font-family="'JetBrains Mono'"
                       font-weight="600"
+                      id="svgClusterStatusLabel"
                     >
-                      CLUSTER TOPOLOGY: 7 NODES SYNCHRONIZED
+                      CLUSTER TOPOLOGY: MEMUAT TELEMETRI
                     </text>
 
                     <!-- Bottom-Left -->
@@ -771,8 +773,9 @@
                       font-size="9"
                       font-family="'JetBrains Mono'"
                       font-weight="600"
+                      id="svgGatewayPingLabel"
                     >
-                      RTT BUS: 0.05ms TELEMETRY TICK
+                      GATEWAY PING: -
                     </text>
 
                     <!-- Bottom-Right -->
@@ -908,7 +911,7 @@
                         font-size="6.5"
                         font-family="'JetBrains Mono'"
                       >
-                        [REPLICATION 0.1ms]
+                        [RELATIONAL DB]
                       </text>
                     </g>
 
@@ -947,7 +950,7 @@
                         font-size="6.5"
                         font-family="'JetBrains Mono'"
                       >
-                        [OPUS 320 KBPS]
+                        [LAVALINK STREAM]
                       </text>
                     </g>
 
@@ -958,8 +961,9 @@
                       fill="rgba(34,211,238,0.3)"
                       font-size="7.5"
                       font-family="'JetBrains Mono'"
+                      id="svgGatewayStatusLabel"
                     >
-                      // PACKET ROUTING: ACTIVE
+                      // GATEWAY: MEMUAT...
                     </text>
                     <text
                       x="135"
@@ -967,8 +971,9 @@
                       fill="rgba(34,211,238,0.3)"
                       font-size="7.5"
                       font-family="'JetBrains Mono'"
+                      id="svgHeartbeatLabel"
                     >
-                      // HEARTBEAT ACK: 14ms
+                      // HEARTBEAT: -
                     </text>
                     <text
                       x="665"
@@ -977,8 +982,9 @@
                       fill="rgba(52,211,153,0.3)"
                       font-size="7.5"
                       font-family="'JetBrains Mono'"
+                      id="svgDbLabel"
                     >
-                      // WAL STREAMING: SYNC
+                      // DATABASE: -
                     </text>
                     <text
                       x="665"
@@ -987,8 +993,9 @@
                       fill="rgba(239,68,68,0.3)"
                       font-size="7.5"
                       font-family="'JetBrains Mono'"
+                      id="svgCacheLabel"
                     >
-                      // REDIS OPS: 48.2K/S
+                      // CACHE: -
                     </text>
                     <text
                       x="400"
@@ -997,8 +1004,9 @@
                       fill="rgba(245,158,11,0.35)"
                       font-size="7.5"
                       font-family="'JetBrains Mono'"
+                      id="svgAiLabel"
                     >
-                      // LLM LATENCY: 210ms
+                      // AI ROUTER: -
                     </text>
                   </g>
 
@@ -1393,7 +1401,7 @@
                       font-family: var(--font-mono);
                     "
                     id="intelStatus"
-                    >ONLINE · HEALTHY</span
+                    >MEMUAT...</span
                   >
                 </div>
                 <div
@@ -1417,7 +1425,7 @@
                       font-family: var(--font-mono);
                     "
                     id="intelPing"
-                    >14 ms</span
+                    >-</span
                   >
                 </div>
                 <div
@@ -1438,7 +1446,7 @@
                       font-family: var(--font-mono);
                     "
                     id="intelRam"
-                    >142 MB / 512 MB</span
+                    >-</span
                   >
                 </div>
               </div>
@@ -1452,9 +1460,7 @@
                 "
                 id="intelExtra"
               >
-                • Protocol: WebSocket Gateway v10<br />
-                • Sharding Model: discord-hybrid-sharding<br />
-                • Circuit Breaker: CLOSED (Ready)
+                • Menghubungi /api/topology/status...
               </div>
             </div>
           </div>
@@ -1493,117 +1499,282 @@
           type: "PUSAT SHARDING & EVENT ROUTER",
           title: "Naura Core Router",
           desc: "Pusat Sharding & Event Router discord.js yang mengoordinasikan interaksi, slash command plugins, dan mutasi saldo atomik.",
-          status: "ONLINE · HEALTHY",
-          ping: "14 ms",
-          ram: "142 MB / 512 MB",
-          extra:
-            "• Protocol: WebSocket Gateway v10<br>• Sharding: discord-hybrid-sharding<br>• Circuit Breaker: CLOSED",
+          status: "MEMUAT...",
+          ping: "-",
+          ram: "-",
+          extraLines: [
+            "Protocol: WebSocket Gateway v10",
+            "Menunggu telemetri /api/topology/status...",
+          ],
         },
         shard0: {
           type: "DISCORD GATEWAY PROCESS",
           title: "Shard 0 (Primary)",
-          desc: "Menangani guild kluster 1-42, deploy slash commands, dan routing interaction.",
-          status: "ONLINE · ACTIVE",
-          ping: "14 ms",
-          ram: "124 MB",
-          extra:
-            "• Guilds Assigned: 42<br>• Heartbeat: 41.2s interval<br>• Event Loop Lag: 1.2ms",
+          desc: "Menangani kluster guild utama, deploy slash commands, dan routing interaction.",
+          status: "MEMUAT...",
+          ping: "-",
+          ram: "-",
+          extraLines: ["Menunggu telemetri shard..."],
         },
         shard1: {
           type: "DISCORD GATEWAY WORKER",
           title: "Shard 1 (Worker)",
-          desc: "Menangani guild kluster 43-80, background tasks, dan level up listener.",
-          status: "ONLINE · ACTIVE",
-          ping: "18 ms",
-          ram: "118 MB",
-          extra:
-            "• Guilds Assigned: 38<br>• Heartbeat: 41.2s interval<br>• Event Loop Lag: 0.9ms",
+          desc: "Worker shard untuk distribusi beban guild tambahan saat multi-sharding aktif.",
+          status: "MEMUAT...",
+          ping: "-",
+          ram: "-",
+          extraLines: ["Menunggu telemetri shard..."],
         },
         supabase: {
           type: "CLOUD RELATIONAL DATABASE",
-          title: "Supabase PostgreSQL Master",
+          title: "PostgreSQL / Sequelize Master",
           desc: "Penyimpan primer profil ekonomi, tiket pengguna, relik survival, dan registri server.",
-          status: "CONNECTED · SYNCED",
-          ping: "24 ms",
-          ram: "Postgres 15 Engine",
-          extra:
-            "• Project ID: ceqkjzvrxyifxzgxtkig<br>• SSL Mode: Require<br>• Realtime Transport: SSE + WS",
+          status: "MEMUAT...",
+          ping: "-",
+          ram: "-",
+          extraLines: ["Menunggu status pool database..."],
         },
         redis: {
           type: "IN-MEMORY CACHE & MUTEX",
           title: "Redis Write-Behind Buffer",
-          desc: "Mengamankan mutasi saldo ekonomi dari race conditions (SELECT FOR UPDATE) dan distributed lock.",
-          status: "ONLINE · IN-MEMORY",
-          ping: "2 ms",
-          ram: "18.4 MB Cached",
-          extra:
-            "• Flush Interval: 5 Detik<br>• Mutex Lock Timeout: 8000ms<br>• Key Eviction: volatile-lru",
+          desc: "Mengamankan mutasi saldo ekonomi dari race conditions dan distributed lock.",
+          status: "MEMUAT...",
+          ping: "-",
+          ram: "-",
+          extraLines: ["Menunggu status cache..."],
         },
         lavalink: {
           type: "AUDIO STREAM CLUSTER",
           title: "Lavalink Cluster Manager",
-          desc: "Node streaming audio berkinerja tinggi berbasis Poru v5 dengan failover otomatis.",
-          status: "ONLINE · 2/3 ACTIVE",
-          ping: "12 ms",
-          ram: "JVM 312 MB",
-          extra:
-            "• Node 1 (SG): Online (6 Players)<br>• Node 2 (JKT): Online (4 Players)<br>• Node 3 (US): Standby",
+          desc: "Node streaming audio berbasis Poru dengan failover otomatis.",
+          status: "MEMUAT...",
+          ping: "-",
+          ram: "-",
+          extraLines: ["Menunggu status node Lavalink..."],
         },
         ai: {
           type: "INTELLIGENCE ENSEMBLE",
           title: "AI Ensemble Router",
-          desc: "Router cerdas yang memetakan tugas ke Gemini 2.5 Flash, Groq LLaMA 3.3, dan Fish Audio TTS.",
-          status: "ACTIVE · CIR-CLOSED",
-          ping: "180 ms",
+          desc: "Router AI multi-provider yang memetakan tugas percakapan, moderasi, dan TTS.",
+          status: "MEMUAT...",
+          ping: "-",
           ram: "Stateless API",
-          extra:
-            "• General Chat: Gemini 2.5 Flash<br>• Tribunal Court: Groq LLaMA 3.3<br>• Audio DJ: Fish Audio TTS",
+          extraLines: ["Menunggu status AI ensemble..."],
         },
       };
+
+      function renderIntelExtra(lines) {
+        const extraEl = document.getElementById("intelExtra");
+        if (!extraEl) return;
+        extraEl.replaceChildren();
+        const items = Array.isArray(lines) && lines.length ? lines : ["-"];
+        items.forEach((line, idx) => {
+          if (idx > 0) extraEl.appendChild(document.createElement("br"));
+          extraEl.appendChild(document.createTextNode(`• ${String(line)}`));
+        });
+      }
 
       // Live Backend Topology Hydration
       async function fetchLiveTopology() {
         try {
           const res = await fetch("/api/topology/status");
-          if (!res.ok) return;
+          if (res.status === 401 || res.status === 403) {
+            Object.values(NODE_INTEL).forEach((n) => {
+              n.status = "AKSES OWNER DIPERLUKAN";
+              n.extraLines = [
+                "Endpoint /api/topology/status dibatasi khusus Owner.",
+              ];
+            });
+            const svgClusterEl = document.getElementById(
+              "svgClusterStatusLabel",
+            );
+            if (svgClusterEl) {
+              svgClusterEl.textContent = "CLUSTER TOPOLOGY: AKSES TERBATAS";
+            }
+            const selectedNode = document.querySelector(".topo-node.selected");
+            if (selectedNode) selectedNode.click();
+            return { ok: false, reason: "auth" };
+          }
+          if (!res.ok) return { ok: false, reason: "http" };
           const json = await res.json();
-          if (!json.success) return;
+          if (!json.success) return { ok: false, reason: "api" };
+
+          const pingText =
+            typeof json.gateway?.pingMs === "number" && json.gateway.pingMs >= 0
+              ? `${json.gateway.pingMs} ms`
+              : "-";
+          const heapUsed = json.compute?.memory?.heapUsedMB;
+          const heapTotal = json.compute?.memory?.heapTotalMB;
+          const rssMB = json.compute?.memory?.rssMB;
+          const memText =
+            typeof heapUsed === "number" && typeof heapTotal === "number"
+              ? `${heapUsed} MB / ${heapTotal} MB`
+              : "-";
 
           if (json.gateway) {
-            NODE_INTEL.core.ping = `${json.gateway.pingMs || 14} ms`;
-            NODE_INTEL.core.ram = `${json.compute?.memory?.heapUsedMB || 142} MB / ${json.compute?.memory?.heapTotalMB || 512} MB`;
-            NODE_INTEL.shard0.ping = `${json.gateway.pingMs || 14} ms`;
-            NODE_INTEL.shard0.ram = `${Math.round((json.compute?.memory?.heapUsedMB || 142) * 0.5)} MB`;
-            NODE_INTEL.shard0.extra = `• Guilds Assigned: ${json.gateway.guildsCount || 18}<br>• Shard ID: ${json.gateway.currentShardId || 0}/${json.gateway.shardsCount || 1}<br>• Total Users: ${json.gateway.usersCount || 1420}`;
+            const gwStatus =
+              json.gateway.status === "online"
+                ? "ONLINE · HEALTHY"
+                : String(json.gateway.status || "OFFLINE").toUpperCase();
+            NODE_INTEL.core.status = gwStatus;
+            NODE_INTEL.core.ping = pingText;
+            NODE_INTEL.core.ram = memText;
+            NODE_INTEL.core.extraLines = [
+              `Runtime: ${json.compute?.runtime || "-"}`,
+              `RSS Memori: ${typeof rssMB === "number" ? rssMB + " MB" : "-"}`,
+              `Canvas Pool: ${json.compute?.workerPool?.threads ?? 0} worker (${json.compute?.workerPool?.status || "-"})`,
+            ];
+
+            const shardsTotal = json.gateway.shardsCount || 1;
+            const currentShard = json.gateway.currentShardId ?? 0;
+            NODE_INTEL.shard0.status = gwStatus;
+            NODE_INTEL.shard0.ping = pingText;
+            NODE_INTEL.shard0.ram =
+              typeof heapUsed === "number" ? `${heapUsed} MB` : "-";
+            NODE_INTEL.shard0.extraLines = [
+              `Guilds Assigned: ${json.gateway.guildsCount ?? "-"}`,
+              `Shard ID: ${currentShard}/${shardsTotal}`,
+              `Total Users: ${json.gateway.usersCount ?? "-"}`,
+            ];
+
+            if (shardsTotal > 1) {
+              NODE_INTEL.shard1.status = gwStatus;
+              NODE_INTEL.shard1.ping = pingText;
+              NODE_INTEL.shard1.ram =
+                typeof rssMB === "number" ? `${rssMB} MB` : "-";
+              NODE_INTEL.shard1.extraLines = [
+                `Total Shards: ${shardsTotal}`,
+                "Multi-shard kluster aktif",
+              ];
+            } else {
+              NODE_INTEL.shard1.status = "STANDBY (SINGLE SHARD)";
+              NODE_INTEL.shard1.ping = "-";
+              NODE_INTEL.shard1.ram = "Tidak dialokasikan";
+              NODE_INTEL.shard1.extraLines = [
+                `Active Shards: ${shardsTotal} (ditangani Shard 0)`,
+                "Siap melakukan scale-out otomatis",
+              ];
+            }
+
+            const svgRuntime = document.getElementById(
+              "svgClusterRuntimeLabel",
+            );
+            if (svgRuntime && json.compute?.runtime) {
+              svgRuntime.textContent = `RUNTIME: ${json.compute.runtime.toUpperCase()}`;
+            }
+            const svgCluster = document.getElementById("svgClusterStatusLabel");
+            if (svgCluster) {
+              svgCluster.textContent = `CLUSTER: ${shardsTotal} SHARD · ${json.gateway.guildsCount ?? 0} GUILD`;
+            }
+            const svgPing = document.getElementById("svgGatewayPingLabel");
+            if (svgPing) {
+              svgPing.textContent = `GATEWAY PING: ${pingText}`;
+            }
+            const svgGwStatus = document.getElementById(
+              "svgGatewayStatusLabel",
+            );
+            if (svgGwStatus) {
+              svgGwStatus.textContent = `// GATEWAY: ${String(json.gateway.status || "unknown").toUpperCase()}`;
+            }
+            const svgHb = document.getElementById("svgHeartbeatLabel");
+            if (svgHb) {
+              svgHb.textContent = `// HEARTBEAT: ${pingText}`;
+            }
           }
 
           if (json.persistence?.relational) {
             const rel = json.persistence.relational;
-            NODE_INTEL.supabase.status =
-              rel.status === "connected" || rel.online || rel.status === "ready"
-                ? "CONNECTED · SYNCED"
-                : "OFFLINE";
-            NODE_INTEL.supabase.extra = `• Engine: ${rel.engine}<br>• Pool Capacity: ${rel.poolMax || 10}<br>• Pool Active: ${rel.poolUsed || 0}`;
+            const relConnected =
+              rel.status === "connected" ||
+              rel.online ||
+              rel.status === "ready";
+            NODE_INTEL.supabase.status = relConnected
+              ? "CONNECTED · SYNCED"
+              : "OFFLINE / FALLBACK";
+            NODE_INTEL.supabase.ping = "-";
+            NODE_INTEL.supabase.ram = rel.engine || "Relational DB";
+            NODE_INTEL.supabase.extraLines = [
+              `Engine: ${rel.engine || "-"}`,
+              `Pool Capacity: ${rel.poolMax ?? "-"}`,
+              `Pool Active: ${rel.poolUsed ?? 0}`,
+              `Document Store: ${json.persistence?.document?.status || "-"} (${json.persistence?.document?.modelsCount ?? 0} model)`,
+            ];
+            const svgDb = document.getElementById("svgDbLabel");
+            if (svgDb) {
+              svgDb.textContent = `// DATABASE: ${relConnected ? "SYNC" : "OFFLINE"}`;
+            }
           }
 
           if (json.persistence?.cache) {
             const c = json.persistence.cache;
-            NODE_INTEL.redis.status =
-              c.status === "connected"
-                ? "ONLINE · IN-MEMORY"
-                : "FALLBACK LOCAL";
+            const cacheConnected = c.status === "connected";
+            NODE_INTEL.redis.status = cacheConnected
+              ? "ONLINE · IN-MEMORY"
+              : "FALLBACK LOCAL";
+            NODE_INTEL.redis.ping = "-";
+            NODE_INTEL.redis.ram = c.mode || "In-Memory Cache";
+            NODE_INTEL.redis.extraLines = [
+              `Engine: ${c.engine || "Redis Cache"}`,
+              `Mode: ${c.mode || "-"}`,
+              `Status: ${c.status || "-"}`,
+            ];
+            const svgCache = document.getElementById("svgCacheLabel");
+            if (svgCache) {
+              svgCache.textContent = `// CACHE: ${cacheConnected ? "REDIS" : "LOCAL"}`;
+            }
           }
 
           if (json.audioCluster) {
             const ac = json.audioCluster;
-            NODE_INTEL.lavalink.status = `ONLINE · ${ac.connectedNodes}/${ac.totalNodes} ACTIVE`;
+            const totalNodes = ac.totalNodes ?? 0;
+            const connectedNodes = ac.connectedNodes ?? 0;
+            NODE_INTEL.lavalink.status =
+              totalNodes === 0
+                ? "STANDBY · 0 NODES"
+                : `${connectedNodes > 0 ? "ONLINE" : "OFFLINE"} · ${connectedNodes}/${totalNodes} ACTIVE`;
+            NODE_INTEL.lavalink.ping = "-";
+            NODE_INTEL.lavalink.ram = ac.manager || "Poru Audio Engine";
             if (ac.nodes?.length) {
-              NODE_INTEL.lavalink.extra = ac.nodes
-                .map(
-                  (n) =>
-                    `• ${n.name}: ${n.connected ? "Online" : "Offline"} (${n.players || 0} Players)`,
-                )
-                .join("<br>");
+              NODE_INTEL.lavalink.extraLines = ac.nodes.map(
+                (n) =>
+                  `${n.name}: ${n.connected ? "Online" : "Offline"} (${n.players || 0} Players)`,
+              );
+            } else {
+              NODE_INTEL.lavalink.extraLines = [
+                "Tidak ada node Lavalink terdaftar saat ini.",
+              ];
+            }
+          }
+
+          if (json.aiOrchestration) {
+            const ai = json.aiOrchestration;
+            const ensemble = ai.ensemble || {};
+            const activeProviders = [
+              ai.primaryEngine
+                ? `${ai.primaryEngine.name}: ${ai.primaryEngine.status}`
+                : null,
+              ai.failoverEngine
+                ? `${ai.failoverEngine.name}: ${ai.failoverEngine.status}`
+                : null,
+              ai.memoryService
+                ? `${ai.memoryService.name}: ${ai.memoryService.status}`
+                : null,
+            ].filter(Boolean);
+            NODE_INTEL.ai.status =
+              ai.primaryEngine?.status === "active"
+                ? "ACTIVE · READY"
+                : "STANDBY / UNCONFIGURED";
+            NODE_INTEL.ai.ping =
+              typeof ensemble.avgLatencyMs === "number"
+                ? `${Math.round(ensemble.avgLatencyMs)} ms`
+                : "-";
+            NODE_INTEL.ai.ram = "Stateless API";
+            NODE_INTEL.ai.extraLines = activeProviders.length
+              ? activeProviders
+              : ["Status AI ensemble aktif."];
+            const svgAi = document.getElementById("svgAiLabel");
+            if (svgAi) {
+              svgAi.textContent = `// AI ROUTER: ${ai.primaryEngine?.status === "active" ? "ACTIVE" : "STANDBY"}`;
             }
           }
 
@@ -1612,7 +1783,10 @@
           if (selectedNode) {
             selectedNode.click();
           }
-        } catch (_) {}
+          return { ok: true };
+        } catch (_) {
+          return { ok: false, reason: "network" };
+        }
       }
 
       window.addEventListener("load", fetchLiveTopology);
@@ -1633,7 +1807,7 @@
           document.getElementById("intelStatus").textContent = data.status;
           document.getElementById("intelPing").textContent = data.ping;
           document.getElementById("intelRam").textContent = data.ram;
-          document.getElementById("intelExtra").innerHTML = data.extra;
+          renderIntelExtra(data.extraLines);
         });
       });
 
@@ -1647,10 +1821,13 @@
             l.style.stroke = "#34d399";
             l.style.strokeWidth = "3";
           });
-          await fetchLiveTopology();
+          const result = await fetchLiveTopology();
           setTimeout(() => {
-            btn.innerHTML =
-              '<i class="fa-solid fa-check"></i> Kluster 100% Sehat!';
+            btn.innerHTML = result?.ok
+              ? '<i class="fa-solid fa-check"></i> Telemetri Diperbarui'
+              : result?.reason === "auth"
+                ? '<i class="fa-solid fa-lock"></i> Akses Owner Diperlukan'
+                : '<i class="fa-solid fa-triangle-exclamation"></i> Gagal Memindai Kluster';
             document.querySelectorAll(".topo-line").forEach((l) => {
               l.style.stroke = "";
               l.style.strokeWidth = "";
@@ -1661,7 +1838,7 @@
                   '<i class="fa-solid fa-bolt"></i> Uji Latensi Kluster'),
               2500,
             );
-          }, 1000);
+          }, 500);
         });
     </script>
     <script src="/src/js/naura-os.js"></script>

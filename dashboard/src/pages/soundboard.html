@@ -453,7 +453,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.5.0 · Online</div>
+            <div class="sidebar-brand-sub">v2.5.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -605,13 +605,13 @@
                   border: 1px solid var(--border-cyan);
                   padding: 6px 12px;
                 "
-                id="guildBadge"
+                id="voiceStatusBadge"
               >
                 <i
                   class="fa-solid fa-tower-broadcast"
                   style="margin-right: 6px"
                 ></i>
-                Voice: Server Aktif
+                Voice: Menunggu Koneksi
               </span>
             </div>
             <button
@@ -735,16 +735,16 @@
           <!-- Category Filter Bar -->
           <div class="tab-filter-bar animate-in delay-1">
             <button class="tab-btn active" data-category="all">
-              Semua Koleksi (15)
+              Semua Koleksi
             </button>
             <button class="tab-btn" data-category="reaction">
-              🎉 Reaction & Hype (5)
+              🎉 Reaction & Hype
             </button>
             <button class="tab-btn" data-category="memes">
-              📢 Memes & SFX (5)
+              📢 Memes & SFX
             </button>
             <button class="tab-btn" data-category="gaming">
-              🎮 Gaming & Retro (5)
+              🎮 Gaming & Retro
             </button>
           </div>
 
@@ -1165,6 +1165,11 @@
           socket.on("connect", () => {
             console.log("[Soundboard WS] Terhubung ke server, ID:", socket.id);
             updateWsStatus(true);
+            const vb = document.getElementById("voiceStatusBadge");
+            if (vb) {
+              vb.innerHTML =
+                '<i class="fa-solid fa-tower-broadcast" style="margin-right:6px;"></i> Voice: Siap';
+            }
             socket.emit("join_room", "dashboard:home");
             socket.emit("join_guild_soundboard", activeGuildId);
           });
@@ -1172,6 +1177,11 @@
           socket.on("disconnect", () => {
             console.warn("[Soundboard WS] Terputus dari server");
             updateWsStatus(false);
+            const vb = document.getElementById("voiceStatusBadge");
+            if (vb) {
+              vb.innerHTML =
+                '<i class="fa-solid fa-tower-broadcast" style="margin-right:6px;"></i> Voice: Terputus';
+            }
           });
 
           // Listen to status response from socket
@@ -1203,9 +1213,64 @@
         }
       }
 
+      function updateCategoryCounts() {
+        const labels = {
+          all: "Semua Koleksi",
+          reaction: "🎉 Reaction & Hype",
+          memes: "📢 Memes & SFX",
+          gaming: "🎮 Gaming & Retro",
+        };
+        document.querySelectorAll(".tab-btn[data-category]").forEach((btn) => {
+          const cat = btn.getAttribute("data-category");
+          const count =
+            cat === "all"
+              ? SOUNDS.length
+              : SOUNDS.filter((s) => s.category === cat).length;
+          if (labels[cat]) {
+            btn.textContent = `${labels[cat]} (${count})`;
+          }
+        });
+      }
+
+      async function loadBackendSounds() {
+        try {
+          const gid = getActiveGuildId();
+          const url =
+            gid && gid !== "sandbox"
+              ? `/api/soundboard/sounds?guildId=${encodeURIComponent(gid)}`
+              : "/api/soundboard/sounds";
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json().catch(() => null);
+          if (data?.success && Array.isArray(data.sounds)) {
+            let added = false;
+            data.sounds.forEach((s) => {
+              if (!s?.id || SOUNDS.some((x) => x.id === s.id)) return;
+              SOUNDS.push({
+                id: s.id,
+                name: s.title || s.name || s.id,
+                category: s.category || "memes",
+                key: s.shortcut || "*",
+                duration: s.duration || "Custom",
+                icon: "fa-music",
+                color: "#22d3ee",
+                src: s.url || s.src || "",
+                desc: s.desc || "SFX Server",
+              });
+              added = true;
+            });
+            if (added) {
+              updateCategoryCounts();
+              renderPads();
+            }
+          }
+        } catch (_) {}
+      }
+
       // Render sound pads
       const soundGrid = document.getElementById("soundGrid");
       function renderPads(category = "all") {
+        updateCategoryCounts();
         soundGrid.innerHTML = "";
         const filtered =
           category === "all"
@@ -1770,6 +1835,7 @@
 
       // Initialize Page
       renderPads();
+      loadBackendSounds();
       initWebSocket();
     </script>
 

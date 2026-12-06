@@ -558,41 +558,15 @@
       <!-- Tab Content: Perks -->
       <div id="tab-perks" style="display: none">
         <div
+          id="clan-perks-grid"
           style="
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 16px;
           "
         >
-          <div class="stat-card">
-            <h4
-              style="
-                margin: 0 0 8px;
-                color: var(--primary);
-                font-family: var(--font-heading);
-              "
-            >
-              ⚡ Menara Vitalitas (Lv. 2)
-            </h4>
-            <p style="font-size: 14px; color: var(--text-secondary); margin: 0">
-              Meningkatkan batas maksimum HP seluruh anggota klan sebesar +15%
-              saat bertarung di dungeon.
-            </p>
-          </div>
-          <div class="stat-card">
-            <h4
-              style="
-                margin: 0 0 8px;
-                color: #38bdf8;
-                font-family: var(--font-heading);
-              "
-            >
-              🌾 Kebun Hidroponik Klan (Lv. 3)
-            </h4>
-            <p style="font-size: 14px; color: var(--text-secondary); margin: 0">
-              Mempercepat pertumbuhan tanaman greenhouse sebesar +10% untuk
-              seluruh anggota klan.
-            </p>
+          <div class="stat-card" style="color: var(--text-muted)">
+            Memuat fasilitas &amp; buff hall klan...
           </div>
         </div>
       </div>
@@ -733,6 +707,49 @@
               }
             }
 
+            const perksGridEl = document.getElementById("clan-perks-grid");
+            if (perksGridEl) {
+              const facilities = Array.isArray(c.hallLayout?.facilities)
+                ? c.hallLayout.facilities
+                : Object.entries(c.hallLayout || {})
+                    .filter(([, v]) => Boolean(v))
+                    .map(([k, v]) =>
+                      typeof v === "object" && v !== null
+                        ? { name: v.name || k, level: v.level, desc: v.desc }
+                        : { name: k, level: Number(v) || null, desc: "" },
+                    );
+              const items = [...facilities];
+              if ((c.towersCount || 0) > 0) {
+                items.push({
+                  name: `Kontrol Menara Wilayah (${c.towersCount})`,
+                  level: c.level || 1,
+                  desc: `Aliansi saat ini menguasai ${c.towersCount} menara relik aktif di peta perang.`,
+                });
+              }
+              if (items.length > 0) {
+                perksGridEl.innerHTML = items
+                  .map(
+                    (f) => `
+                    <div class="stat-card">
+                      <h4 style="margin:0 0 8px; color:var(--primary); font-family:var(--font-heading);">
+                        ${safeClanHtml(f.name)}${f.level ? ` (Lv. ${Number(f.level)})` : ""}
+                      </h4>
+                      <p style="font-size:14px; color:var(--text-secondary); margin:0;">
+                        ${safeClanHtml(f.desc || "Fasilitas aktif milik aliansi klan.")}
+                      </p>
+                    </div>
+                  `,
+                  )
+                  .join("");
+              } else {
+                perksGridEl.innerHTML = `
+                  <div class="stat-card" style="grid-column:1/-1; color:var(--text-muted); font-size:14px;">
+                    Belum ada fasilitas atau buff hall yang dibangun (Klan Level ${Number(c.level || 1)}). Gunakan <code>/clan</code> di Discord untuk meningkatkan fasilitas aliansi.
+                  </div>
+                `;
+              }
+            }
+
             // Render Outlaw Bounty Board
             const bountiesListEl =
               document.getElementById("clan-bounties-list");
@@ -823,6 +840,18 @@
               bountiesListEl.innerHTML = `
                 <div style="text-align:center; padding:24px; color:var(--text-muted);">
                   Bentuk klan untuk berburu sayembara buronan outlaw.
+                </div>
+              `;
+            }
+            const questsSummaryEl = document.getElementById(
+              "clan-quests-summary",
+            );
+            if (questsSummaryEl) questsSummaryEl.textContent = "0/0 Misi";
+            const perksGridEl = document.getElementById("clan-perks-grid");
+            if (perksGridEl) {
+              perksGridEl.innerHTML = `
+                <div class="stat-card" style="grid-column:1/-1; color:var(--text-muted); font-size:14px;">
+                  Bentuk atau gabung klan untuk membuka fasilitas dan buff aliansi.
                 </div>
               `;
             }

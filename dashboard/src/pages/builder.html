@@ -410,7 +410,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.5.0 · Online</div>
+            <div class="sidebar-brand-sub">v2.5.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -550,7 +550,7 @@
               "
             />
             <div class="sidebar-user-info">
-              <div class="sidebar-user-name">Guest Admin</div>
+              <div class="sidebar-user-name">Tamu</div>
               <div class="sidebar-user-role">UI Designer</div>
             </div>
           </div>
@@ -827,7 +827,7 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
                     <input
                       type="text"
                       class="text-field field-val"
-                      value="16 - 23 September 2026"
+                      value="Periode Event Aktif"
                       style="font-size: 12px"
                     />
                   </div>
@@ -863,7 +863,7 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
                     <input
                       type="text"
                       class="text-field field-val"
-                      value="Title: [Penunggang Sakura] + 500 NSF"
+                      value="Title: [Penunggang Sakura] + 500 SC"
                       style="font-size: 12px"
                     />
                   </div>
@@ -1015,7 +1015,7 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
                     type="text"
                     class="text-field"
                     id="inputFooter"
-                    value="Naura Hoshino Ecosystem • Server ID: 10429188"
+                    value="Naura Hoshino Ecosystem"
                   />
                 </div>
               </div>
@@ -1038,7 +1038,9 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
                     <span>Naura Hoshino</span>
                     <span class="discord-badge">APP</span>
                   </div>
-                  <div class="discord-timestamp">Hari ini pukul 14:30</div>
+                  <div class="discord-timestamp" id="previewTimestamp">
+                    Hari ini
+                  </div>
                 </div>
               </div>
 
@@ -1078,12 +1080,12 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
                   <div class="d-fields-grid" id="prevFieldsGrid">
                     <div>
                       <div class="d-field-name">⏰ Periode Waktu</div>
-                      <div class="d-field-val">16 - 23 September 2026</div>
+                      <div class="d-field-val">Periode Event Aktif</div>
                     </div>
                     <div>
                       <div class="d-field-name">🎁 Hadiah Spesial</div>
                       <div class="d-field-val">
-                        Title: [Penunggang Sakura] + 500 NSF
+                        Title: [Penunggang Sakura] + 500 SC
                       </div>
                     </div>
                   </div>
@@ -1105,9 +1107,7 @@ Kunjungi booth Pak Kades Tirto dan Luna di Desa Swallowtail untuk mengambil hadi
                     class="fa-solid fa-circle-info"
                     style="font-size: 10px"
                   ></i>
-                  <span id="prevFooterText"
-                    >Naura Hoshino Ecosystem • Server ID: 10429188</span
-                  >
+                  <span id="prevFooterText">Naura Hoshino Ecosystem</span>
                 </div>
               </div>
             </div>
@@ -1377,7 +1377,7 @@ await interaction.reply(container);`;
           title: "🌸 Festival Musim Semi Bunga Sakura Dimulai!",
           color: "#f472b6",
           desc: "Selamat datang di Festival Musim Semi! Dapatkan buff bonus **+35% EXP** dan peluang drop gacha 2x lipat selama periode festival berlangsung.",
-          footer: "Naura Hoshino Ecosystem • Server ID: 10429188",
+          footer: "Naura Hoshino Ecosystem",
         },
         economy: {
           author: "Bank Central Naura • Sistem Transaksi",
@@ -1422,7 +1422,30 @@ await interaction.reply(container);`;
         });
       });
 
-      // Init
+      // Init dynamic preview timestamp & active guild context
+      const tsEl = document.getElementById("previewTimestamp");
+      if (tsEl) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        tsEl.textContent = `Hari ini pukul ${hh}:${mm}`;
+      }
+      let footerTouched = false;
+      inputFooter?.addEventListener("input", () => {
+        footerTouched = true;
+      });
+      fetch("/api/guilds/manageable")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const active =
+            data?.guilds?.find((g) => g.id === data.activeGuildId) ||
+            data?.guilds?.[0];
+          if (active && !footerTouched && inputFooter) {
+            inputFooter.value = `Naura Hoshino Ecosystem · ${active.name}`;
+            updatePreview();
+          }
+        })
+        .catch(() => {});
       updatePreview();
     </script>
     <script src="/src/js/naura-os.js"></script>

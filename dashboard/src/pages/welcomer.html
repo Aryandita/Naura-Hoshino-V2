@@ -179,7 +179,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.5.0 · Online</div>
+            <div class="sidebar-brand-sub">v2.5.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -580,10 +580,14 @@
       function renderCanvas() {
         const title =
           document.getElementById("inputTitle").value || "WELCOME TO SERVER";
+        const countDisplay =
+          liveMemberCount != null
+            ? Number(liveMemberCount).toLocaleString("id-ID")
+            : "-";
         const subtitle =
           document
             .getElementById("inputSubtitle")
-            .value.replace("{count}", "1,420") || "Selamat bergabung!";
+            .value.replace("{count}", countDisplay) || "Selamat bergabung!";
         const frameStyle = document.getElementById("selectFrame").value;
 
         // Base background
@@ -684,20 +688,26 @@
         ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
         ctx.strokeRect(180, 206, 170, 32);
 
+        const memberLabel =
+          liveMemberCount != null
+            ? Number(liveMemberCount).toLocaleString("id-ID")
+            : "-";
         ctx.fillStyle = "#34d399";
         ctx.font = "bold 12px 'JetBrains Mono', monospace";
-        ctx.fillText(
-          `MEMBER #${Number(liveMemberCount || 1420).toLocaleString("id-ID")}`,
-          200,
-          227,
-        );
+        ctx.fillText(`MEMBER #${memberLabel}`, 200, 227);
       }
 
-      let liveMemberCount = 1420;
+      let liveMemberCount = null;
       fetch("/api/realtime/overview")
         .then((r) => r.json())
         .then((d) => {
-          if (d && d.success && d.data && d.data.registeredUsers) {
+          if (
+            liveMemberCount == null &&
+            d &&
+            d.success &&
+            d.data &&
+            d.data.registeredUsers > 0
+          ) {
             liveMemberCount = d.data.registeredUsers;
             renderCanvas();
           }
@@ -739,6 +749,13 @@
           .then((data) => {
             if (data.config?.guildName)
               field("welcomeGuild").value = data.config.guildName;
+            if (
+              typeof data.config?.memberCount === "number" &&
+              data.config.memberCount > 0
+            ) {
+              liveMemberCount = data.config.memberCount;
+              renderCanvas();
+            }
           })
           .catch(() => {});
         fetch("/api/welcomer?guildId=" + welcomeGuildId)

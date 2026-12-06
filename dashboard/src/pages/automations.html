@@ -175,7 +175,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.5.0 · Online</div>
+            <div class="sidebar-brand-sub">v2.5.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -315,7 +315,7 @@
               "
             />
             <div class="sidebar-user-info">
-              <div class="sidebar-user-name">Guest Admin</div>
+              <div class="sidebar-user-name">Tamu</div>
               <div class="sidebar-user-role">Sistem Otomasi</div>
             </div>
           </div>
@@ -375,8 +375,8 @@
                 database latar belakang, dan sinkronisasi ekonomi.
               </p>
             </div>
-            <div class="badge badge-success" id="activePipelinesBadge">
-              <i class="fa-solid fa-check"></i> 5 PIPELINE AKTIF
+            <div class="badge badge-info" id="activePipelinesBadge">
+              <i class="fa-solid fa-spinner fa-spin"></i> Memuat status...
             </div>
           </div>
 
@@ -402,7 +402,6 @@
                 <label class="switch">
                   <input
                     type="checkbox"
-                    checked
                     class="pipeline-toggle"
                     disabled
                     data-pipeline="antiRaid"
@@ -417,8 +416,11 @@
                 verifikasi captcha.
               </div>
               <div class="auto-meta-bar">
-                <span><i class="fa-solid fa-clock"></i> Reaksi: &lt; 15ms</span>
-                <span style="color: var(--accent-green)">STATUS: AKTIF</span>
+                <span
+                  ><i class="fa-solid fa-shield-halved"></i> Trigger: Deteksi
+                  Lonjakan Join</span
+                >
+                <span style="color: var(--text-muted)">STATUS: MEMUAT</span>
               </div>
             </div>
 
@@ -438,7 +440,6 @@
                 <label class="switch">
                   <input
                     type="checkbox"
-                    checked
                     class="pipeline-toggle"
                     disabled
                     data-pipeline="aiTriage"
@@ -457,7 +458,7 @@
                   ><i class="fa-solid fa-bolt"></i> Engine: Naura AI
                   Triage</span
                 >
-                <span style="color: var(--accent-green)">STATUS: AKTIF</span>
+                <span style="color: var(--text-muted)">STATUS: MEMUAT</span>
               </div>
             </div>
 
@@ -477,7 +478,6 @@
                 <label class="switch">
                   <input
                     type="checkbox"
-                    checked
                     class="pipeline-toggle"
                     disabled
                     data-pipeline="treasurySettlement"
@@ -495,7 +495,7 @@
                 <span
                   ><i class="fa-solid fa-calendar"></i> Jadwal: 00:00 WIB</span
                 >
-                <span style="color: var(--accent-green)">STATUS: AKTIF</span>
+                <span style="color: var(--text-muted)">STATUS: MEMUAT</span>
               </div>
             </div>
 
@@ -515,7 +515,6 @@
                 <label class="switch">
                   <input
                     type="checkbox"
-                    checked
                     class="pipeline-toggle"
                     disabled
                     data-pipeline="writeBehind"
@@ -534,7 +533,7 @@
                   ><i class="fa-solid fa-arrows-rotate"></i> Interval: 5
                   Detik</span
                 >
-                <span style="color: var(--accent-green)">STATUS: AKTIF</span>
+                <span style="color: var(--text-muted)">STATUS: MEMUAT</span>
               </div>
             </div>
 
@@ -554,7 +553,6 @@
                 <label class="switch">
                   <input
                     type="checkbox"
-                    checked
                     class="pipeline-toggle"
                     disabled
                     data-pipeline="voiceEviction"
@@ -572,7 +570,7 @@
                 <span
                   ><i class="fa-solid fa-hourglass-end"></i> Timeout: 180s</span
                 >
-                <span style="color: var(--accent-green)">STATUS: AKTIF</span>
+                <span style="color: var(--text-muted)">STATUS: MEMUAT</span>
               </div>
             </div>
 
@@ -610,7 +608,7 @@
                   ><i class="fa-solid fa-medal"></i> Milestone: Lv.
                   10/25/50</span
                 >
-                <span style="color: var(--text-muted)">STATUS: NONAKTIF</span>
+                <span style="color: var(--text-muted)">STATUS: MEMUAT</span>
               </div>
             </div>
           </div>
@@ -670,20 +668,63 @@
       const toggles = document.querySelectorAll(".pipeline-toggle");
       const badge = document.getElementById("activePipelinesBadge");
 
+      let activeGuildId =
+        new URLSearchParams(window.location.search).get("guildId") || "";
+
       function updateActiveBadge() {
         const activeCount = document.querySelectorAll(
           ".pipeline-toggle:checked",
         ).length;
+        badge.className = "badge badge-success";
         badge.innerHTML = `<i class="fa-solid fa-check"></i> ${activeCount} PIPELINE AKTIF`;
+      }
+
+      function setLockedState(label, statusTextLabel) {
+        if (badge) {
+          badge.className = "badge";
+          badge.innerHTML = `<i class="fa-solid fa-lock"></i> ${label}`;
+        }
+        toggles.forEach((t) => {
+          t.checked = false;
+          t.disabled = true;
+          const card = t.closest(".auto-card");
+          const statusText = card?.querySelector(
+            ".auto-meta-bar span:last-child",
+          );
+          if (statusText) {
+            statusText.textContent = statusTextLabel;
+            statusText.style.color = "var(--text-muted)";
+          }
+        });
+      }
+
+      async function resolveGuildId() {
+        if (activeGuildId) return activeGuildId;
+        try {
+          const gRes = await fetch("/api/guilds/manageable");
+          if (gRes.ok) {
+            const gData = await gRes.json().catch(() => null);
+            activeGuildId =
+              gData?.activeGuildId || gData?.guilds?.[0]?.id || "";
+          }
+        } catch (_) {}
+        return activeGuildId;
       }
 
       async function loadPipelines() {
         try {
-          const urlParams = new URLSearchParams(window.location.search);
-          const guildId = urlParams.get("guildId") || "";
+          const guildId = await resolveGuildId();
+          if (!guildId) {
+            setLockedState("Pilih Server", "STATUS: PILIH SERVER");
+            return;
+          }
           const res = await fetch(
-            `/api/automations/pipelines${guildId ? "?guildId=" + encodeURIComponent(guildId) : ""}`,
+            `/api/automations/pipelines?guildId=${encodeURIComponent(guildId)}`,
           );
+          if (res.status === 401 || res.status === 403) {
+            setLockedState("Login Moderator Diperlukan", "STATUS: TERKUNCI");
+            return;
+          }
           const data = await res.json().catch(() => null);
           if (data && data.success && data.pipelines) {
             toggles.forEach((t) => {
@@ -707,8 +748,12 @@
               }
             });
             updateActiveBadge();
+          } else {
+            setLockedState("Pilih Server", "STATUS: TIDAK TERSEDIA");
           }
-        } catch (_) {}
+        } catch (_) {
+          setLockedState("Gagal Memuat Status", "STATUS: ERROR");
+        }
       }
       loadPipelines();
 
@@ -731,8 +776,7 @@
           }
           updateActiveBadge();
 
-          const urlParams = new URLSearchParams(window.location.search);
-          const guildId = urlParams.get("guildId") || "";
+          const guildId = activeGuildId || (await resolveGuildId());
           if (guildId && pipelineId) {
             try {
               const res = await fetch("/api/automations/toggle", {

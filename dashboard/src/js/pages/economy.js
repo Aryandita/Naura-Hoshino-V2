@@ -15,6 +15,8 @@ class EconomyPage {
     this.connectSocket();
     this.initCharts();
     this.loadGuilds();
+    this.loadBalance();
+    this.loadTreasurySummary();
     this.setupEventListeners();
   }
 
@@ -108,15 +110,71 @@ class EconomyPage {
   }
 
   loadBalance() {
+    const tbody = document.getElementById("econTxTable");
     fetch("/api/user/economy", { credentials: "same-origin" })
-      .then((r) => (r.status === 401 ? null : r.ok ? r.json() : null))
+      .then(async (r) => {
+        if (r.status === 401) {
+          if (tbody && tbody.textContent.includes("Memuat riwayat")) {
+            tbody.innerHTML =
+              '<tr><td colspan="7" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Masuk dengan Discord untuk melihat saldo &amp; riwayat transaksi Anda.</td></tr>';
+          }
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
       .then((data) => {
         if (data && data.success) {
           this.updateBalance({
             nc: data.wallet || 0,
             bank: data.bank || 0,
           });
+          if (tbody && tbody.textContent.includes("Memuat riwayat")) {
+            tbody.innerHTML =
+              '<tr><td colspan="7" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Belum ada transaksi tercatat pada sesi ini.</td></tr>';
+          }
+        } else if (tbody && tbody.textContent.includes("Memuat riwayat")) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Riwayat transaksi belum tersedia.</td></tr>';
         }
+      })
+      .catch(() => {
+        if (tbody && tbody.textContent.includes("Memuat riwayat")) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Gagal memuat riwayat transaksi.</td></tr>';
+        }
+      });
+  }
+
+  loadTreasurySummary() {
+    fetch("/api/treasury/summary")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.success || !data.allocation) return;
+        const alloc = data.allocation;
+        const totalEl = document.getElementById("statTaxCollected");
+        if (totalEl && data.pools_nsf) {
+          totalEl.textContent = Number(
+            data.pools_nsf.treasury_total || 0,
+          ).toLocaleString("id-ID");
+        }
+        const pairs = [
+          ["infrastructure", "sinkInfra", "sinkInfraVal", "sinkInfraLabel"],
+          ["lottery", "sinkLottery", "sinkLotteryVal", "sinkLotteryLabel"],
+          ["subsidy", "sinkSubsidy", "sinkSubsidyVal", "sinkSubsidyLabel"],
+          ["merchant", "sinkMerchant", "sinkMerchantVal", "sinkMerchantLabel"],
+        ];
+        pairs.forEach(([key, barId, valId, labelId]) => {
+          const item = alloc[key];
+          if (!item) return;
+          const bar = document.getElementById(barId);
+          const val = document.getElementById(valId);
+          const lbl = document.getElementById(labelId);
+          const pct = Number(item.pct || 0);
+          if (bar) bar.style.width = `${pct}%`;
+          if (val)
+            val.textContent = `${Number(item.value || 0).toLocaleString("id-ID")} ${key === "infrastructure" ? "PD" : "SC"}`;
+          if (lbl) lbl.textContent = `${item.label} (${pct}%)`;
+        });
       })
       .catch(() => {});
   }

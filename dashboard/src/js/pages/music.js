@@ -15,6 +15,37 @@ class MusicPage {
     this.connectSocket();
     this.setupEventListeners();
     this.loadGuilds();
+    this.loadNodes();
+  }
+
+  async loadNodes() {
+    try {
+      const res = await fetch("/api/health");
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      const lav = data?.services?.lavalink;
+      const tbody = document.getElementById("musicNodesTable");
+      if (!tbody) return;
+      if (!lav || !lav.nodes) {
+        this.updateNodes({ nodes: [] });
+        return;
+      }
+      this.updateNodes({
+        nodes: [
+          {
+            name: "Naura Audio Cluster",
+            status: lav.connected > 0 ? "connected" : "disconnected",
+            region: `${lav.connected}/${lav.nodes} Node`,
+            players: 0,
+            cpu: data?.bot?.cpuPercent ?? 0,
+            memory: data?.bot?.memoryUsageMB ?? 0,
+            ping: data?.bot?.ping ?? 0,
+            uptime: data?.bot?.uptimeSeconds ?? 0,
+          },
+        ],
+      });
+    } catch (_) {
+      this.updateNodes({ nodes: [] });
+    }
   }
 
   connectSocket() {

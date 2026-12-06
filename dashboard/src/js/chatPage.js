@@ -18,6 +18,25 @@ import { syncAiTierBadge } from "./aiTierBadge.js";
   const chatMascotAvatar = document.getElementById("chatMascotAvatar");
   const aiTierBadge = document.getElementById("aiTierBadge");
   const chatHeaderTierSlot = document.getElementById("chatHeaderTierSlot");
+  const chatHealthBadge = document.getElementById("chatHealthBadge");
+
+  async function syncChatHealthBadge() {
+    if (!chatHealthBadge) return;
+    try {
+      const res = await fetch("/api/health");
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      if (data?.status === "ok") {
+        chatHealthBadge.className = "badge badge-green";
+        chatHealthBadge.textContent = "● Online";
+      } else {
+        chatHealthBadge.className = "badge";
+        chatHealthBadge.textContent = "○ Siaga";
+      }
+    } catch (_) {
+      chatHealthBadge.className = "badge";
+      chatHealthBadge.textContent = "○ Offline";
+    }
+  }
 
   const chatHistory = [];
   let isSending = false;
@@ -267,4 +286,5 @@ import { syncAiTierBadge } from "./aiTierBadge.js";
 
   // Immediate init
   refreshTierBadges();
+  syncChatHealthBadge();
 })();

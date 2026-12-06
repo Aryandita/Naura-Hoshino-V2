@@ -203,7 +203,16 @@ class LeaderboardPage {
     if (!pagination) return;
     const info = document.getElementById("lbPaginationInfo");
     if (info) {
-      info.textContent = `Menampilkan ${(this.currentPage - 1) * this.pageSize + 1}-${Math.min(this.currentPage * this.pageSize, pagination.total)} dari ${pagination.total}`;
+      const start =
+        pagination.total === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
+      const end =
+        pagination.total === 0
+          ? 0
+          : Math.min(this.currentPage * this.pageSize, pagination.total);
+      info.textContent =
+        pagination.total === 0
+          ? "Menampilkan 0 dari 0"
+          : `Menampilkan ${start}-${end} dari ${pagination.total}`;
     }
 
     const prevBtn = document.querySelector("#lbPagination .btn:first-child");

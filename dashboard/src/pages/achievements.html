@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Trophy Room & 34 Achievements | Naura OS</title>
+    <title>Ruang Trofi & Pencapaian | Naura OS</title>
     <meta
       name="description"
-      content="Koleksi 34 medali kehormatan, lencana langka, dan gelar prestisius petualang Naura Wilds."
+      content="Koleksi medali kehormatan, lencana langka, dan gelar prestisius petualang Naura Wilds."
     />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="manifest" href="/manifest.json" />
@@ -264,7 +264,7 @@
             "
           >
             <i class="fa-solid fa-trophy" style="color: #f59e0b"></i> Ruang
-            Trofi & 34 Pencapaian Langka
+            Trofi & <span id="achTotalLabel">Pencapaian Langka</span>
           </h1>
           <p style="margin: 0; color: var(--text-secondary); font-size: 14px">
             Koleksi lengkap medali kehormatan, lencana langka, dan gelar
@@ -284,7 +284,7 @@
             >
               <span>PROGRES PENCAPAIAN</span>
               <span style="color: #f59e0b" id="progressRatioText"
-                >0 / 34 TERBUKA (0%)</span
+                >0 / - TERBUKA (0%)</span
               >
             </div>
             <div class="progress-bar-bg">
@@ -315,8 +315,13 @@
 
       <section class="trophy-filter-bar">
         <div class="trophy-pill-group">
-          <button type="button" class="filter-pill active" data-filter="all">
-            Semua (34)
+          <button
+            type="button"
+            class="filter-pill active"
+            data-filter="all"
+            id="achFilterAll"
+          >
+            Semua
           </button>
           <button type="button" class="filter-pill" data-filter="unlocked">
             Terbuka
@@ -355,7 +360,7 @@
             class="fa-solid fa-spinner fa-spin"
             style="font-size: 24px; color: var(--primary); margin-bottom: 10px"
           ></i>
-          <div>Menyinkronkan 34 trofi pencapaian dari database...</div>
+          <div>Menyinkronkan katalog trofi pencapaian dari database...</div>
         </div>
       </section>
     </main>
@@ -385,10 +390,21 @@
               throw new Error(data.error || "Gagal memuat data");
 
             allAchievements = data.achievements || [];
+            const totalCount = Number(
+              data.total ?? allAchievements.length ?? 0,
+            );
+            const totalLabel = document.getElementById("achTotalLabel");
+            if (totalLabel && totalCount > 0) {
+              totalLabel.textContent = `${totalCount} Pencapaian Langka`;
+            }
+            const filterAllBtn = document.getElementById("achFilterAll");
+            if (filterAllBtn) {
+              filterAllBtn.textContent = `Semua (${totalCount})`;
+            }
             const ratioText =
               data.unlockedCount +
               " / " +
-              data.total +
+              totalCount +
               " TERBUKA (" +
               data.percentage +
               "%)";
