@@ -29,7 +29,9 @@ async function ensureGlbEmbeddedTextures(arrayBuffer, scene) {
     let hasMissingMap = false;
     scene.traverse((node) => {
       if ((node.isMesh || node.isSkinnedMesh) && node.material) {
-        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        const mats = Array.isArray(node.material)
+          ? node.material
+          : [node.material];
         for (const m of mats) {
           if (m && !m.map) hasMissingMap = true;
         }
@@ -50,8 +52,14 @@ async function ensureGlbEmbeddedTextures(arrayBuffer, scene) {
         if (!imgDef || imgDef.bufferView === undefined) return resolve(null);
         const bv = json.bufferViews && json.bufferViews[imgDef.bufferView];
         if (!bv) return resolve(null);
-        const slice = new Uint8Array(arrayBuffer, binStart + (bv.byteOffset || 0), bv.byteLength);
-        const blob = new Blob([slice], { type: imgDef.mimeType || "image/png" });
+        const slice = new Uint8Array(
+          arrayBuffer,
+          binStart + (bv.byteOffset || 0),
+          bv.byteLength,
+        );
+        const blob = new Blob([slice], {
+          type: imgDef.mimeType || "image/png",
+        });
         const url = URL.createObjectURL(blob);
         const imgEl = new Image();
         imgEl.onload = () => {
@@ -74,15 +82,21 @@ async function ensureGlbEmbeddedTextures(arrayBuffer, scene) {
     const baseTexDef = json.textures && json.textures[0];
     const normTexDef = json.textures && json.textures[1];
     const [baseMap, normalMap] = await Promise.all([
-      baseTexDef ? loadTexFromImageIndex(baseTexDef.source ?? 0, true) : Promise.resolve(null),
-      normTexDef ? loadTexFromImageIndex(normTexDef.source ?? 1, false) : Promise.resolve(null),
+      baseTexDef
+        ? loadTexFromImageIndex(baseTexDef.source ?? 0, true)
+        : Promise.resolve(null),
+      normTexDef
+        ? loadTexFromImageIndex(normTexDef.source ?? 1, false)
+        : Promise.resolve(null),
     ]);
 
     if (!baseMap) return;
 
     scene.traverse((node) => {
       if ((node.isMesh || node.isSkinnedMesh) && node.material) {
-        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        const mats = Array.isArray(node.material)
+          ? node.material
+          : [node.material];
         mats.forEach((m) => {
           if (m && !m.map) {
             m.map = baseMap;
@@ -123,7 +137,10 @@ function createLoader(enableVrm = true) {
           }),
       );
     } catch (e) {
-      console.warn("[NauraViewer/loader] Gagal mendaftarkan VRMLoaderPlugin, fallback ke GLTF biasa:", e);
+      console.warn(
+        "[NauraViewer/loader] Gagal mendaftarkan VRMLoaderPlugin, fallback ke GLTF biasa:",
+        e,
+      );
     }
   }
 
@@ -146,7 +163,9 @@ async function fetchModelBuffer(url, onProgress) {
     const fetchUrl = url.includes("?") ? `${url}&v=2.3.5` : `${url}?v=2.3.5`;
     const response = await globalThis.fetch(fetchUrl);
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status} ${response.statusText} saat mengambil ${url}`);
+      throw new Error(
+        `HTTP ${response.status} ${response.statusText} saat mengambil ${url}`,
+      );
     }
 
     const contentLength = response.headers.get("content-length");
@@ -193,7 +212,10 @@ async function fetchModelBuffer(url, onProgress) {
  * @param {function(number): void} [onProgress] - Callback progress 0–100
  * @returns {Promise<{ scene: THREE.Group, vrm: import('@pixiv/three-vrm').VRM | null, animations: THREE.AnimationClip[], format: string }>}
  */
-export async function loadModel(modelPath = "/models/naura.glb", onProgress = null) {
+export async function loadModel(
+  modelPath = "/models/naura.glb",
+  onProgress = null,
+) {
   // Susun daftar kandidat URL fallback.
   // PENTING: nama file model di disk memuat SPASI ("naura NEW.vrm"), sehingga
   // URL harus ter-encode. Rantai fallback lama menunjuk ke "/assets/3d/..."
@@ -206,7 +228,9 @@ export async function loadModel(modelPath = "/models/naura.glb", onProgress = nu
     "/models/naura.glb",
     "/models/naura%20NEW.glb",
     "/models/naura%20NEW.vrm",
-    isVrm ? modelPath.replace(/\.vrm$/i, ".glb") : modelPath.replace(/\.glb$/i, ".vrm"),
+    isVrm
+      ? modelPath.replace(/\.vrm$/i, ".glb")
+      : modelPath.replace(/\.glb$/i, ".vrm"),
   ];
 
   // Hapus duplikat
@@ -216,7 +240,9 @@ export async function loadModel(modelPath = "/models/naura.glb", onProgress = nu
 
   for (const candidateUrl of uniqueCandidates) {
     try {
-      console.info(`[NauraViewer/loader] Mencoba memuat model 3D: ${candidateUrl}`);
+      console.info(
+        `[NauraViewer/loader] Mencoba memuat model 3D: ${candidateUrl}`,
+      );
       const arrayBuffer = await fetchModelBuffer(candidateUrl, onProgress);
 
       // Coba parse dengan VRMLoaderPlugin terlebih dahulu
@@ -228,7 +254,10 @@ export async function loadModel(modelPath = "/models/naura.glb", onProgress = nu
           loaderWithVrm.parse(arrayBuffer, "", resolve, reject);
         });
       } catch (err) {
-        console.warn(`[NauraViewer/loader] Gagal parse dengan ekstensi VRM di ${candidateUrl}, mencoba parse GLTF murni:`, err.message);
+        console.warn(
+          `[NauraViewer/loader] Gagal parse dengan ekstensi VRM di ${candidateUrl}, mencoba parse GLTF murni:`,
+          err.message,
+        );
       }
 
       // Jika parsing VRM gagal, fallback ke GLTFLoader murni tanpa plugin VRM
@@ -260,7 +289,11 @@ export async function loadModel(modelPath = "/models/naura.glb", onProgress = nu
           if (node.isMesh || node.isSkinnedMesh) {
             node.castShadow = true;
             node.receiveShadow = false;
-            const mats = Array.isArray(node.material) ? node.material : node.material ? [node.material] : [];
+            const mats = Array.isArray(node.material)
+              ? node.material
+              : node.material
+                ? [node.material]
+                : [];
             mats.forEach((mat) => {
               if (mat) {
                 mat.depthWrite = true;
@@ -274,7 +307,9 @@ export async function loadModel(modelPath = "/models/naura.glb", onProgress = nu
           }
         });
 
-        console.info(`✨ [NauraViewer/loader] Sukses memuat model 3D (${format.toUpperCase()}) dari ${candidateUrl}!`);
+        console.info(
+          `✨ [NauraViewer/loader] Sukses memuat model 3D (${format.toUpperCase()}) dari ${candidateUrl}!`,
+        );
         return {
           scene: gltf.scene,
           vrm,
@@ -284,9 +319,15 @@ export async function loadModel(modelPath = "/models/naura.glb", onProgress = nu
       }
     } catch (err) {
       lastError = err;
-      console.warn(`[NauraViewer/loader] Gagal memuat dari ${candidateUrl}:`, err.message);
+      console.warn(
+        `[NauraViewer/loader] Gagal memuat dari ${candidateUrl}:`,
+        err.message,
+      );
     }
   }
 
-  throw lastError || new Error(`Semua kandidat model 3D gagal dimuat (${modelPath})`);
+  throw (
+    lastError ||
+    new Error(`Semua kandidat model 3D gagal dimuat (${modelPath})`)
+  );
 }
