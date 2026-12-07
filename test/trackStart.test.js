@@ -3,12 +3,12 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const ui = require("../../config/ui");
-const { logger } = require("../../managers/logger");
+const ui = require("../src/config/ui");
+const { logger } = require("../src/managers/logger");
 const {
   buildVoiceChannelStatus,
   updateVoiceChannelStatus,
-} = require("./trackStart");
+} = require("../src/music/poru_events/trackStart");
 
 describe("trackStart Voice Channel Status", () => {
   it("memakai emoji GIF animasi naura_chirping pada format status VC", () => {

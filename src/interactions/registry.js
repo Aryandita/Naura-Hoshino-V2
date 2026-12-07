@@ -83,7 +83,14 @@ function load() {
     const dir = path.join(__dirname, kind);
     if (!fs.existsSync(dir)) continue;
 
-    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".js"))) {
+    for (const file of fs
+      .readdirSync(dir)
+      .filter(
+        (f) =>
+          f.endsWith(".js") &&
+          !f.endsWith(".test.js") &&
+          !f.endsWith(".spec.js"),
+      )) {
       const full = path.join(dir, file);
       try {
         const mod = require(full);

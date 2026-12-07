@@ -17,7 +17,7 @@ function loadEvents(client, eventsPath) {
     .readdirSync(eventsPath, { recursive: true })
     .filter((file) => {
       if (typeof file !== "string" || !file.endsWith(".js")) return false;
-      if (file.endsWith(".test.js")) return false;
+      if (file.endsWith(".test.js") || file.endsWith(".spec.js")) return false;
       if (stagingMode) {
         return STAGING_ALLOWED_EVENT_FILES.has(file.replace(/\\/g, "/"));
       }

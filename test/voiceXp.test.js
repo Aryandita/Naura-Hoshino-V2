@@ -2,9 +2,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const UserLeveling = require("../../models/UserLeveling");
-const voiceXp = require("./voiceXp");
-const { MIGRATIONS } = require("../../managers/dbMigrator");
+const UserLeveling = require("../src/models/UserLeveling");
+const voiceXp = require("../src/events/voiceStateUpdate/voiceXp");
+const { MIGRATIONS } = require("../src/managers/dbMigrator");
 
 test("UserLeveling schema contains voiceMinutes attribute", () => {
   assert.ok(UserLeveling.rawAttributes, "UserLeveling must have rawAttributes");

@@ -844,7 +844,12 @@ class MusicManager {
 
     const eventFiles = fs
       .readdirSync(eventsPath)
-      .filter((file) => file.endsWith(".js"));
+      .filter(
+        (file) =>
+          file.endsWith(".js") &&
+          !file.endsWith(".test.js") &&
+          !file.endsWith(".spec.js"),
+      );
 
     for (const file of eventFiles) {
       try {

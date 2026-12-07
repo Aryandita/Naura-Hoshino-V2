@@ -2,9 +2,9 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const handlers = require("./arcade");
-const redis = require("../../managers/redisManager");
-const currency = require("../../survival/engines/currency");
+const handlers = require("../src/interactions/buttons/arcade");
+const redis = require("../src/managers/redisManager");
+const currency = require("../src/survival/engines/currency");
 
 for (const game of ["trivia", "rhythm"]) {
   test(`${game} membayar kemenangan dalam MP seperti mata uang taruhan`, async (t) => {

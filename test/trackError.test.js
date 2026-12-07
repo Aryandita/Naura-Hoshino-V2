@@ -1,7 +1,7 @@
 "use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { selectMatchingTrack } = require("./trackError");
+const { selectMatchingTrack } = require("../src/music/poru_events/trackError");
 test("fallback memilih kandidat yang cocok dengan judul, artis, dan durasi", () => {
   const original = { info: { title: "Diri", author: "Tulus", length: 180000 } };
   const wrongArtist = {
@@ -22,7 +22,7 @@ test("fallback memilih kandidat yang cocok dengan judul, artis, dan durasi", () 
 });
 
 test("fallback mencoba judul asli ketika hasil pertama tidak cocok", async () => {
-  const handler = require("./trackError");
+  const handler = require("../src/music/poru_events/trackError");
   const calls = [];
   const queued = [];
   const track = { info: { title: "Diri", author: "Tulus", length: 180000 } };

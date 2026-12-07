@@ -11,7 +11,13 @@ function loadContextMenus() {
   const currentDir = __dirname;
   const files = fs
     .readdirSync(currentDir)
-    .filter((f) => f.endsWith(".js") && f !== "index.js");
+    .filter(
+      (f) =>
+        f.endsWith(".js") &&
+        f !== "index.js" &&
+        !f.endsWith(".test.js") &&
+        !f.endsWith(".spec.js"),
+    );
 
   for (const file of files) {
     try {

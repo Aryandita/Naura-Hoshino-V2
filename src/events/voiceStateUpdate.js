@@ -10,7 +10,12 @@ module.exports = {
     if (fs.existsSync(handlersPath)) {
       const handlerFiles = fs
         .readdirSync(handlersPath)
-        .filter((file) => file.endsWith(".js"));
+        .filter(
+          (file) =>
+            file.endsWith(".js") &&
+            !file.endsWith(".test.js") &&
+            !file.endsWith(".spec.js"),
+        );
       for (const file of handlerFiles) {
         try {
           const handler = require(path.join(handlersPath, file));
