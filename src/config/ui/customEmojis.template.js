@@ -447,6 +447,7 @@ const unicodeReplacementEmojis = {
   arcade_wordle: "<:arcade_wordle:ID_PLACEHOLDER>",
   arcade_elephant: "<:arcade_elephant:ID_PLACEHOLDER>",
   arcade_ant: "<:arcade_ant:ID_PLACEHOLDER>",
+  ui_wave: "<:ui_wave:ID_PLACEHOLDER>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -701,6 +702,7 @@ const unicodeReplacementFallbacks = {
   arcade_wordle: "🟩",
   arcade_elephant: "🐘",
   arcade_ant: "🐜",
+  ui_wave: "👋",
 };
 
 const KEY_ALIASES = {
@@ -861,6 +863,7 @@ const KEY_ALIASES = {
   pickup_truck: "rpg_vehicle",
   sparkling_heart: "ui_heart",
   camera: "media_camera",
+  wave: "ui_wave",
 };
 
 /**

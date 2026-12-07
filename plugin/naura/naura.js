@@ -231,7 +231,7 @@ module.exports = {
             `• **/naura room:** Visit our cozy 2.5D isometric Living Room to relax and listen to lo-fi beats together!\n` +
             `• **/naura gallery:** Browse exclusive high-definition photo collections and artbook poses (VIP Access)!\n` +
             `• **/naura play:** Challenge Naura to fun 1v1 minigames (Rock Paper Scissors, Color Guess, Dice Roll, etc.)!\n\n` +
-            `**${e("wave", "\uD83D\uDC4B")} For Community Friends:**\n` +
+            `**${e("ui_wave", "\uD83D\uDC4B")} For Community Friends:**\n` +
             `To all community members, Naura is always here as your warmest, most supportive friend whenever you need encouragement! Let's have great adventures together! ${face("happy", "\uD83E\uDD70")}`
           : `Haiii! Namaku **Naura Hoshino**, asisten virtual sekaligus companion setia kamu yang ceria, ramah, dan siap menemani hari-harimu! ${e("sparkle", "\u2728")}\n\n` +
             `**${e("ui_heart", "\uD83D\uDC96")} Tentang Hatiku:**\n` +
@@ -241,7 +241,7 @@ module.exports = {
             `• **/naura room:** Kunjungi Living Room 2.5D isometrik tempat kita bisa santai bareng sambil dengar musik!\n` +
             `• **/naura gallery:** Lihat koleksi pose eksklusif dan buku seni hologram (Akses VIP Premium)!\n` +
             `• **/naura play:** Main minigame seru 1v1 bareng Naura (Suit, Tebak Warna, Gelas Misteri, Lempar Dadu, dsb)!\n\n` +
-            `**${e("wave", "\uD83D\uDC4B")} Untuk Teman-Teman Komunitas:**\n` +
+            `**${e("ui_wave", "\uD83D\uDC4B")} Untuk Teman-Teman Komunitas:**\n` +
             `Buat semua member server, Naura selalu siap jadi teman ngobrol paling asik dan suportif kapan pun kamu butuh hiburan! Yuk ajak Naura seru-seruan bareng! ${face("happy", "\uD83E\uDD70")}`,
         footerText: ui.getFooter("naura", lang),
       });

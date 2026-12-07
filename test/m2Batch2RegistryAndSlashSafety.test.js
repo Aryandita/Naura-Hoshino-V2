@@ -76,6 +76,7 @@ const BATCH_6_ARCADE_9_KEYS = [
   "arcade_wordle",
   "arcade_elephant",
   "arcade_ant",
+  "ui_wave",
 ];
 
 const CUSTOM_TAG_REGEX = /<a?:\w+:(?:\d+|ID_PLACEHOLDER)>/;
@@ -204,19 +205,19 @@ function subtreeHasParseEmoji(node) {
   return hit;
 }
 
-test("M2/M3 Registry: 67 core + 251 unicodeReplacement = 318 with template parity and wired Portal IDs", () => {
+test("M2/M3 Registry: 67 core + 252 unicodeReplacement = 319 with template parity and wired Portal IDs", () => {
   assert.equal(Object.keys(customEmojisConfig.customEmojis).length, 67);
   assert.equal(Object.keys(customEmojisConfig.fallbackEmojis).length, 67);
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementEmojis).length,
-    251,
+    252,
   );
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementFallbacks).length,
-    251,
+    252,
   );
 
-  // Template parity across all 318 entries + KEY_ALIASES
+  // Template parity across all 319 entries + KEY_ALIASES
   assert.deepEqual(
     Object.keys(templateConfig.customEmojis),
     Object.keys(customEmojisConfig.customEmojis),
@@ -273,14 +274,14 @@ test("M2/M3 Registry: 67 core + 251 unicodeReplacement = 318 with template parit
   assert.equal(new Set(allKeys).size, allKeys.length);
 });
 
-test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 318 keys cleanly without ID_PLACEHOLDER", () => {
-  const all318Keys = [
+test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 319 keys cleanly without ID_PLACEHOLDER", () => {
+  const all319Keys = [
     ...Object.keys(customEmojisConfig.customEmojis),
     ...Object.keys(customEmojisConfig.unicodeReplacementEmojis),
   ];
-  assert.equal(all318Keys.length, 318);
+  assert.equal(all319Keys.length, 319);
 
-  for (const key of all318Keys) {
+  for (const key of all319Keys) {
     const resolved = ui.getEmoji(key);
     assert.equal(
       typeof resolved,
@@ -328,9 +329,9 @@ test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 318 keys clean
     }
   }
 
-  // All 157 KEY_ALIASES resolve cleanly via ui.getEmoji(alias) without ID_PLACEHOLDER or null
+  // All 158 KEY_ALIASES resolve cleanly via ui.getEmoji(alias) without ID_PLACEHOLDER or null
   const aliasKeys = Object.keys(customEmojisConfig.KEY_ALIASES);
-  assert.equal(aliasKeys.length, 157);
+  assert.equal(aliasKeys.length, 158);
   for (const alias of aliasKeys) {
     const resolved = ui.getEmoji(alias);
     assert.equal(

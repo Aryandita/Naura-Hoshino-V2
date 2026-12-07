@@ -290,7 +290,7 @@ Seluruh slot Unicode dan UI pada [emojis_base.js](file:///d:/Naura%20Hoshino%20V
 | `shop_golden_key`    | `<:shop_golden_key:1578219487616958524>`    | `🗝️`     | `assets/emojis/naura_custom/shop_golden_key.png`    |
 | `shop_voucher`       | `<:shop_voucher:1578219594894680164>`       | `🎟️`     | `assets/emojis/naura_custom/shop_voucher.png`       |
 
-### Batch 6: Minigame & /naura play Icons (9 Emoji Canva)
+### Batch 6: Minigame & UI Icons (10 Emoji Canva: 9 Arcade + ui_wave)
 
 | Key                | Tag Discord                               | Fallback | File                                              |
 | :----------------- | :---------------------------------------- | :------- | :------------------------------------------------ |
@@ -303,3 +303,6 @@ Seluruh slot Unicode dan UI pada [emojis_base.js](file:///d:/Naura%20Hoshino%20V
 | `arcade_wordle`    | `<:arcade_wordle:1579324140123586685>`    | `🟩`     | `assets/emojis/naura_custom/arcade_wordle.png`    |
 | `arcade_elephant`  | `<:arcade_elephant:1579324144351445022>`  | `🐘`     | `assets/emojis/naura_custom/arcade_elephant.png`  |
 | `arcade_ant`       | `<:arcade_ant:1579324148222529659>`       | `🐜`     | `assets/emojis/naura_custom/arcade_ant.png`       |
+| `ui_wave`          | `<:ui_wave:1579335904571691031>`          | `👋`     | `assets/emojis/naura_custom/ui_wave.png`          |
+
+Total aktif: `319` key di `customEmojis.js` (`322` ID Discord termasuk currency legacy).
