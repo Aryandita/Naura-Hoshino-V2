@@ -66,6 +66,18 @@ const M3_NEW_27_KEYS = [
   "voice_unhide",
 ];
 
+const BATCH_6_ARCADE_9_KEYS = [
+  "arcade_cup",
+  "arcade_fist",
+  "arcade_race",
+  "arcade_toygun",
+  "arcade_scissors",
+  "arcade_tictactoe",
+  "arcade_wordle",
+  "arcade_elephant",
+  "arcade_ant",
+];
+
 const CUSTOM_TAG_REGEX = /<a?:\w+:(?:\d+|ID_PLACEHOLDER)>/;
 const CONFIGURED_TAG_REGEX = /^<a?:\w+:\d{17,20}>$/;
 
@@ -192,19 +204,19 @@ function subtreeHasParseEmoji(node) {
   return hit;
 }
 
-test("M2/M3 Registry: 67 core + 242 unicodeReplacement = 309 with template parity and wired Portal IDs", () => {
+test("M2/M3 Registry: 67 core + 251 unicodeReplacement = 318 with template parity and wired Portal IDs", () => {
   assert.equal(Object.keys(customEmojisConfig.customEmojis).length, 67);
   assert.equal(Object.keys(customEmojisConfig.fallbackEmojis).length, 67);
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementEmojis).length,
-    242,
+    251,
   );
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementFallbacks).length,
-    242,
+    251,
   );
 
-  // Template parity across all 309 entries + KEY_ALIASES
+  // Template parity across all 318 entries + KEY_ALIASES
   assert.deepEqual(
     Object.keys(templateConfig.customEmojis),
     Object.keys(customEmojisConfig.customEmojis),
@@ -223,8 +235,12 @@ test("M2/M3 Registry: 67 core + 242 unicodeReplacement = 309 with template parit
   );
   assert.deepEqual(templateConfig.KEY_ALIASES, customEmojisConfig.KEY_ALIASES);
 
-  // All 18 Batch-2 keys and 27 M3 keys present and configured in unicodeReplacement maps
-  for (const key of [...BATCH_2_KEYS, ...M3_NEW_27_KEYS]) {
+  // All 18 Batch-2 keys, 27 M3 keys, and 9 Batch-6 arcade keys present and configured in unicodeReplacement maps
+  for (const key of [
+    ...BATCH_2_KEYS,
+    ...M3_NEW_27_KEYS,
+    ...BATCH_6_ARCADE_9_KEYS,
+  ]) {
     assert.ok(
       key in customEmojisConfig.unicodeReplacementEmojis,
       `Missing ${key} in unicodeReplacementEmojis`,
@@ -257,14 +273,14 @@ test("M2/M3 Registry: 67 core + 242 unicodeReplacement = 309 with template parit
   assert.equal(new Set(allKeys).size, allKeys.length);
 });
 
-test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 309 keys cleanly without ID_PLACEHOLDER", () => {
-  const all309Keys = [
+test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 318 keys cleanly without ID_PLACEHOLDER", () => {
+  const all318Keys = [
     ...Object.keys(customEmojisConfig.customEmojis),
     ...Object.keys(customEmojisConfig.unicodeReplacementEmojis),
   ];
-  assert.equal(all309Keys.length, 309);
+  assert.equal(all318Keys.length, 318);
 
-  for (const key of all309Keys) {
+  for (const key of all318Keys) {
     const resolved = ui.getEmoji(key);
     assert.equal(
       typeof resolved,
@@ -312,9 +328,9 @@ test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 309 keys clean
     }
   }
 
-  // All 133 KEY_ALIASES resolve cleanly via ui.getEmoji(alias) without ID_PLACEHOLDER or null
+  // All 157 KEY_ALIASES resolve cleanly via ui.getEmoji(alias) without ID_PLACEHOLDER or null
   const aliasKeys = Object.keys(customEmojisConfig.KEY_ALIASES);
-  assert.equal(aliasKeys.length, 133);
+  assert.equal(aliasKeys.length, 157);
   for (const alias of aliasKeys) {
     const resolved = ui.getEmoji(alias);
     assert.equal(
@@ -575,7 +591,11 @@ test("M2/M3 Docs & Em-Dash: docs/CUSTOM_EMOJI_LIST.md and customEmojis.js have z
     docContent.includes("136"),
     "docs/CUSTOM_EMOJI_LIST.md must reference 136 unicode replacement keys",
   );
-  for (const key of [...BATCH_2_KEYS, ...M3_NEW_27_KEYS]) {
+  for (const key of [
+    ...BATCH_2_KEYS,
+    ...M3_NEW_27_KEYS,
+    ...BATCH_6_ARCADE_9_KEYS,
+  ]) {
     assert.ok(
       docContent.includes(`\`${key}\``),
       `docs/CUSTOM_EMOJI_LIST.md missing key ${key}`,

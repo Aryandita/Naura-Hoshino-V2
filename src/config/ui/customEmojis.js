@@ -447,6 +447,15 @@ const unicodeReplacementEmojis = {
   shop_lantern: "<:shop_lantern:1578219524732231801>",
   shop_golden_key: "<:shop_golden_key:1578219487616958524>",
   shop_voucher: "<:shop_voucher:1578219594894680164>",
+  arcade_cup: "<:arcade_cup:1579324113258815510>",
+  arcade_fist: "<:arcade_fist:1579324118094975057>",
+  arcade_race: "<:arcade_race:1579324122909905146>",
+  arcade_toygun: "<:arcade_toygun:1579324127335022622>",
+  arcade_scissors: "<:arcade_scissors:1579324131508359208>",
+  arcade_tictactoe: "<:arcade_tictactoe:1579324135790612631>",
+  arcade_wordle: "<:arcade_wordle:1579324140123586685>",
+  arcade_elephant: "<:arcade_elephant:1579324144351445022>",
+  arcade_ant: "<:arcade_ant:1579324148222529659>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -692,6 +701,15 @@ const unicodeReplacementFallbacks = {
   shop_lantern: "🏮",
   shop_golden_key: "🗝️",
   shop_voucher: "🎟️",
+  arcade_cup: "🥛",
+  arcade_fist: "✊",
+  arcade_race: "🏎️",
+  arcade_toygun: "🔫",
+  arcade_scissors: "✂️",
+  arcade_tictactoe: "⭕",
+  arcade_wordle: "🟩",
+  arcade_elephant: "🐘",
+  arcade_ant: "🐜",
 };
 
 const KEY_ALIASES = {
@@ -828,6 +846,30 @@ const KEY_ALIASES = {
   redping: "ui_ping_red",
   bar_filled: "ui_bar_filled",
   bar_empty: "ui_bar_empty",
+  glass_of_milk: "arcade_cup",
+  fist: "arcade_fist",
+  sport_utility_vehicle: "arcade_race",
+  gun: "arcade_toygun",
+  scissors: "arcade_scissors",
+  tictactoe: "arcade_tictactoe",
+  green_square: "arcade_wordle",
+  elephant: "arcade_elephant",
+  ant: "arcade_ant",
+  numbers: "arcade_counting",
+  game_die: "arcade_dice",
+  genie: "rpg_magic",
+  red_circle: "tier_red_dot",
+  blue_circle: "tier_rare",
+  green_circle: "tier_uncommon",
+  yellow_circle: "tier_gold_dot",
+  standing_person: "ui_user",
+  tada: "ui_party",
+  target: "arcade_target",
+  collision: "rpg_strike",
+  checkered_flag: "ui_trophy",
+  pickup_truck: "rpg_vehicle",
+  sparkling_heart: "ui_heart",
+  camera: "media_camera",
 };
 
 /**

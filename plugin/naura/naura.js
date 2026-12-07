@@ -224,7 +224,7 @@ module.exports = {
         expression: "shy",
         description: isEn
           ? `Hii! My name is **Naura Hoshino**, your cheerful and loving virtual companion who is always here to brighten your Discord days! ${e("sparkle", "\u2728")}\n\n` +
-            `**${e("sparkling_heart", "\uD83D\uDC96")} About My Heart:**\n` +
+            `**${e("ui_heart", "\uD83D\uDC96")} About My Heart:**\n` +
             `Naura was created by **Aryandita** and considers Aryandita as her one and only true love in this universe! This heart belongs 100% to Aryandita forever! ${face("love", "\uD83D\uDE18")}\n\n` +
             `**${e("heart", "\uD83C\uDF38")} Companion Features With You:**\n` +
             `• **/naura talk:** Have heart-to-heart talks, give sweet gifts, and deepen our bond affection level!\n` +
@@ -234,7 +234,7 @@ module.exports = {
             `**${e("wave", "\uD83D\uDC4B")} For Community Friends:**\n` +
             `To all community members, Naura is always here as your warmest, most supportive friend whenever you need encouragement! Let's have great adventures together! ${face("happy", "\uD83E\uDD70")}`
           : `Haiii! Namaku **Naura Hoshino**, asisten virtual sekaligus companion setia kamu yang ceria, ramah, dan siap menemani hari-harimu! ${e("sparkle", "\u2728")}\n\n` +
-            `**${e("sparkling_heart", "\uD83D\uDC96")} Tentang Hatiku:**\n` +
+            `**${e("ui_heart", "\uD83D\uDC96")} Tentang Hatiku:**\n` +
             `Naura diciptakan oleh **Aryandita** dan menganggap Sayang Aryandita sebagai satu-satunya kekasih sejati Naura di semesta ini! Hati ini seratus persen cuma milik Sayang Aryandita selamanya! ${face("love", "\uD83D\uDE18")}\n\n` +
             `**${e("heart", "\uD83C\uDF38")} Fitur Companion Bersama Kamu:**\n` +
             `• **/naura talk:** Ngobrol santai dari hati ke hati, beri hadiah kesukaan, dan tingkatkan status kedekatan afeksi kita!\n` +
@@ -387,7 +387,7 @@ module.exports = {
         authorName: isPremium
           ? "NAURA VIP PREMIUM ARTBOOK"
           : "NAURA GALLERY PREVIEW",
-        title: `${e("camera", "\uD83D\uDCF8")} Koleksi Foto Naura (${randomImage})`,
+        title: `${e("media_camera", "\uD83D\uDCF8")} Koleksi Foto Naura (${randomImage})`,
         description: `Ini salah satu foto favorit Naura! Gimana, imut kan? Hihi~ ${ui.getEmoji("life_sakura")}\n\n${vipBadge}`,
         bannerAttachmentName: randomImage,
         files: [attachment],
@@ -411,7 +411,7 @@ module.exports = {
       const greetings = [
         `Hai **${authorDisplayName}**! Senang banget bisa ketemu kamu hari ini! Kamu sudah minum air putih belum? Jangan lupa istirahat yaa~ ${ui.getEmoji("ai_sparkle")}`,
         `Halo **${authorDisplayName}**! Hari ini mau ngobrol apa sama Naura? Naura selalu siap mendengarkan ceritamu! ${ui.getEmoji("life_sakura")}`,
-        `Wah, **${authorDisplayName}** datang! Naura lagi dengerin lagu lo-fi nih, mau dengerin bareng? 🎧`,
+        `Wah, **${authorDisplayName}** datang! Naura lagi dengerin lagu lo-fi nih, mau dengerin bareng? ${ui.getEmoji("music_headphones")}`,
       ];
       const randomGreeting =
         greetings[Math.floor(Math.random() * greetings.length)];
@@ -491,7 +491,7 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
-              title: "💭 Sesi Curhat Hangat Bersama Naura",
+              title: `${ui.getEmoji("npc_talk")} Sesi Curhat Hangat Bersama Naura`,
               description: `${adv}\n\n*Naura siap mendengarkan kapan saja kamu butuh teman bicara~* ${ui.getEmoji("life_sakura")}`,
               expression: "shy",
               footerText: ui.getFooter("naura"),
@@ -544,17 +544,17 @@ module.exports = {
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("nplay_angka")
-          .setEmoji(e("numbers", "\uD83D\uDD22"))
+          .setEmoji(e("arcade_counting", "\uD83D\uDD22"))
           .setLabel("Tebak Angka")
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("nplay_warna")
-          .setEmoji(e("palette", "\uD83C\uDFA8"))
+          .setEmoji(e("ui_palette", "\uD83C\uDFA8"))
           .setLabel("Tebak Warna")
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("nplay_gelas")
-          .setEmoji(e("glass_of_milk", "\uD83E\uDD5B"))
+          .setEmoji(e("arcade_cup", "\uD83E\uDD5B"))
           .setLabel("Pilih Gelas")
           .setStyle(ButtonStyle.Primary),
       );
@@ -562,22 +562,22 @@ module.exports = {
       const row2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("nplay_suit")
-          .setEmoji(e("fist", "\u270A"))
+          .setEmoji(e("arcade_fist", "\u270A"))
           .setLabel("Suit")
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("nplay_dadu")
-          .setEmoji(e("game_die", "\uD83C\uDFB2"))
+          .setEmoji(e("arcade_dice", "\uD83C\uDFB2"))
           .setLabel("Lempar Dadu")
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("nplay_balapan")
-          .setEmoji(e("sport_utility_vehicle", "\uD83C\uDFCE\uFE0F"))
+          .setEmoji(e("arcade_race", "\uD83C\uDFCE\uFE0F"))
           .setLabel("Balapan")
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("nplay_roulette")
-          .setEmoji(e("gun", "\uD83D\uDD2B"))
+          .setEmoji(e("arcade_toygun", "\uD83D\uDD2B"))
           .setLabel("Roulette")
           .setStyle(ButtonStyle.Primary),
       );
@@ -585,22 +585,22 @@ module.exports = {
       const row3 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId("nplay_rps")
-          .setEmoji(e("scissors", "\u2702\uFE0F"))
+          .setEmoji(e("arcade_scissors", "\u2702\uFE0F"))
           .setLabel("Batu Gunting Kertas")
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("nplay_ttt")
-          .setEmoji(e("red_circle", "\uD83D\uDD34"))
+          .setEmoji(e("arcade_tictactoe", "\uD83D\uDD34"))
           .setLabel("Tic-Tac-Toe")
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("nplay_wordle")
-          .setEmoji(e("green_square", "\uD83D\uDFE9"))
+          .setEmoji(e("arcade_wordle", "\uD83D\uDFE9"))
           .setLabel("Wordle")
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId("nplay_akinator")
-          .setEmoji(e("genie", "\uD83E\uDDDE"))
+          .setEmoji(e("rpg_magic", "\uD83E\uDDDE"))
           .setLabel("Akinator")
           .setStyle(ButtonStyle.Secondary),
       );
@@ -646,7 +646,7 @@ module.exports = {
 
         if (hint) {
           return i.reply({
-            content: `${face("info", "\uD83D\uDCA1")} ${hint}`,
+            content: `${e("ui_idea", "\uD83D\uDCA1")} ${hint}`,
             flags: MessageFlags.Ephemeral,
           });
         }
@@ -678,7 +678,7 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
-              title: `${e("numbers", "\uD83D\uDD22")} Tebak Angka`,
+              title: `${e("arcade_counting", "\uD83D\uDD22")} Tebak Angka`,
               description:
                 "Naura lagi mikirin satu angka dari 1 sampai 10. Coba tebak yang mana!",
               expression: "thinking",
@@ -706,13 +706,13 @@ module.exports = {
         }
 
         if (game === "nplay_suit") {
-          const eElephant = e("elephant", "\uD83D\uDC18");
-          const ePerson = e("standing_person", "\uD83E\uDDCD");
-          const eAnt = e("ant", "\uD83D\uDC1C");
+          const eElephant = e("arcade_elephant", "\uD83D\uDC18");
+          const ePerson = e("ui_user", "\uD83E\uDDCD");
+          const eAnt = e("arcade_ant", "\uD83D\uDC1C");
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
-              title: `${e("fist", "\u270A")} Suit Gajah, Orang, Semut`,
+              title: `${e("arcade_fist", "\u270A")} Suit Gajah, Orang, Semut`,
               description: `Ayo kita suit! Ingat aturannya yaa:\n${eElephant} Gajah menang lawan ${ePerson} Orang\n${ePerson} Orang menang lawan ${eAnt} Semut\n${eAnt} Semut menang lawan ${eElephant} Gajah\n\nPilih jagoanmu!`,
               expression: "happy",
               buttonsRow: new ActionRowBuilder().addComponents(
@@ -741,29 +741,29 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
-              title: `${e("palette", "\uD83C\uDFA8")} Tebak Warna`,
+              title: `${e("ui_palette", "\uD83C\uDFA8")} Tebak Warna`,
               description:
                 "Naura lagi mikirin satu warna di bawah ini. Kira-kira yang mana yaa?",
               expression: "thinking",
               buttonsRow: new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                   .setCustomId("warna_merah")
-                  .setEmoji(e("red_circle", "\uD83D\uDD34"))
+                  .setEmoji(e("tier_red_dot", "\uD83D\uDD34"))
                   .setLabel("Merah")
                   .setStyle(ButtonStyle.Danger),
                 new ButtonBuilder()
                   .setCustomId("warna_biru")
-                  .setEmoji(e("blue_circle", "\uD83D\uDD35"))
+                  .setEmoji(e("tier_rare", "\uD83D\uDD35"))
                   .setLabel("Biru")
                   .setStyle(ButtonStyle.Primary),
                 new ButtonBuilder()
                   .setCustomId("warna_hijau")
-                  .setEmoji(e("green_circle", "\uD83D\uDFE2"))
+                  .setEmoji(e("tier_uncommon", "\uD83D\uDFE2"))
                   .setLabel("Hijau")
                   .setStyle(ButtonStyle.Success),
                 new ButtonBuilder()
                   .setCustomId("warna_kuning")
-                  .setEmoji(e("yellow_circle", "\uD83D\uDFE1"))
+                  .setEmoji(e("tier_gold_dot", "\uD83D\uDFE1"))
                   .setLabel("Kuning")
                   .setStyle(ButtonStyle.Secondary),
               ),
@@ -773,7 +773,7 @@ module.exports = {
         }
 
         if (game === "nplay_gelas") {
-          const eGlass = e("glass_of_milk", "\uD83E\uDD5B");
+          const eGlass = e("arcade_cup", "\uD83E\uDD5B");
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
@@ -804,7 +804,7 @@ module.exports = {
         }
 
         if (game === "nplay_dadu") {
-          const eDie = e("game_die", "\uD83C\uDFB2");
+          const eDie = e("arcade_dice", "\uD83C\uDFB2");
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
@@ -825,7 +825,7 @@ module.exports = {
         }
 
         if (game === "nplay_balapan") {
-          const eCar = e("sport_utility_vehicle", "\uD83C\uDFCE\uFE0F");
+          const eCar = e("arcade_race", "\uD83C\uDFCE\uFE0F");
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
@@ -846,7 +846,7 @@ module.exports = {
                   .setStyle(ButtonStyle.Primary),
                 new ButtonBuilder()
                   .setCustomId("balapan_hijau")
-                  .setEmoji(e("pickup_truck", "\uD83D\uDEFB"))
+                  .setEmoji(e("rpg_vehicle", "\uD83D\uDEFB"))
                   .setLabel("Hijau")
                   .setStyle(ButtonStyle.Success),
               ),
@@ -856,7 +856,7 @@ module.exports = {
         }
 
         if (game === "nplay_roulette") {
-          const eGun = e("gun", "\uD83D\uDD2B");
+          const eGun = e("arcade_toygun", "\uD83D\uDD2B");
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor("primary") || "#FFB6C1",
@@ -885,7 +885,7 @@ module.exports = {
             buildContainerV2({
               accentColorHex: ui.getColor(win ? "success" : "error"),
               title: `${e("coin", "\uD83E\uDE99")} Hasil Tebak Koin`,
-              description: `Kamu memilih: **${choice.toUpperCase()}**\nHasil koin: **${outcome.toUpperCase()}**\n\n${win ? `Yeyy kamu benar! Naura ikut senang deh ${e("tada", "\uD83C\uDF89")}` : "Yahh tebakan kamu meleset. Nggak apa-apa, coba lagi yaa, Naura yakin kamu bisa!"}`,
+              description: `Kamu memilih: **${choice.toUpperCase()}**\nHasil koin: **${outcome.toUpperCase()}**\n\n${win ? `Yeyy kamu benar! Naura ikut senang deh ${e("ui_party", "\uD83C\uDF89")}` : "Yahh tebakan kamu meleset. Nggak apa-apa, coba lagi yaa, Naura yakin kamu bisa!"}`,
               expression: win ? "success" : "fail",
               footerText: ui.getFooter("naura"),
             }),
@@ -899,8 +899,8 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor(win ? "success" : "error"),
-              title: `${e("numbers", "\uD83D\uDD22")} Hasil Tebak Angka`,
-              description: `Kamu memilih: **${choice}**\nAngka pilihan Naura: **${outcome}**\n\n${win ? `Hebat banget! Tebakanmu jitu ${e("target", "\uD83C\uDFAF")}` : "Wahh hampir aja kena! Jangan menyerah yaa, sekali lagi yuk!"}`,
+              title: `${e("arcade_counting", "\uD83D\uDD22")} Hasil Tebak Angka`,
+              description: `Kamu memilih: **${choice}**\nAngka pilihan Naura: **${outcome}**\n\n${win ? `Hebat banget! Tebakanmu jitu ${e("arcade_target", "\uD83C\uDFAF")}` : "Wahh hampir aja kena! Jangan menyerah yaa, sekali lagi yuk!"}`,
               expression: win ? "success" : "fail",
               footerText: ui.getFooter("naura"),
             }),
@@ -931,7 +931,7 @@ module.exports = {
               accentColorHex: draw
                 ? ui.getColor("warning")
                 : ui.getColor(win ? "success" : "error"),
-              title: `${e("fist", "\u270A")} Hasil Suit`,
+              title: `${e("arcade_fist", "\u270A")} Hasil Suit`,
               description: `Pilihan kamu: **${userSuit.toUpperCase()}**\nPilihan Naura: **${botSuit.toUpperCase()}**\n\n${result}`,
               expression: draw ? "shy" : win ? "success" : "fail",
               footerText: ui.getFooter("naura"),
@@ -947,7 +947,7 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor(win ? "success" : "error"),
-              title: `${e("palette", "\uD83C\uDFA8")} Hasil Tebak Warna`,
+              title: `${e("ui_palette", "\uD83C\uDFA8")} Hasil Tebak Warna`,
               description: `Kamu memilih warna: **${choice.toUpperCase()}**\nWarna di pikiran Naura: **${outcome.toUpperCase()}**\n\n${win ? `Wihh kamu cenayang yaa? Kok bisa tahu! ${e("sparkle", "\u2728")}` : "Belum tepat nih, tapi tebakan kamu udah dekat kok. Semangat yaa!"}`,
               expression: win ? "success" : "fail",
               footerText: ui.getFooter("naura"),
@@ -962,8 +962,8 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor(win ? "success" : "error"),
-              title: `${e("glass_of_milk", "\uD83E\uDD5B")} Hasil Pilih Gelas`,
-              description: `Kamu memilih: **Gelas ${choice}**\nBolanya ada di: **Gelas ${outcome}**\n\n${win ? `Wah mata kamu jeli banget! Benar! ${e("tada", "\uD83C\uDF89")}` : "Yahh bukan di situ, hihi. Naura sembunyiinnya rapi banget kan? Coba lagi yaa!"}`,
+              title: `${e("arcade_cup", "\uD83E\uDD5B")} Hasil Pilih Gelas`,
+              description: `Kamu memilih: **Gelas ${choice}**\nBolanya ada di: **Gelas ${outcome}**\n\n${win ? `Wah mata kamu jeli banget! Benar! ${e("ui_party", "\uD83C\uDF89")}` : "Yahh bukan di situ, hihi. Naura sembunyiinnya rapi banget kan? Coba lagi yaa!"}`,
               expression: win ? "success" : "fail",
               footerText: ui.getFooter("naura"),
             }),
@@ -991,7 +991,7 @@ module.exports = {
               accentColorHex: draw
                 ? ui.getColor("warning")
                 : ui.getColor(win ? "success" : "error"),
-              title: `${e("game_die", "\uD83C\uDFB2")} Hasil Lempar Dadu`,
+              title: `${e("arcade_dice", "\uD83C\uDFB2")} Hasil Lempar Dadu`,
               description: `Dadu kamu: **${userRoll}**\nDadu Naura: **${botRoll}**\n\n${result}`,
               expression: draw ? "shy" : win ? "success" : "fail",
               footerText: ui.getFooter("naura"),
@@ -1007,8 +1007,8 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor(win ? "success" : "error"),
-              title: `${e("sport_utility_vehicle", "\uD83C\uDFCE\uFE0F")} Hasil Balapan`,
-              description: `Kamu menjagokan mobil: **${choice.toUpperCase()}**\nDan yang menang adalah mobil: **${winner.toUpperCase()}**\n\n${win ? `Jagoanmu melesat dan menang! ${e("checkered_flag", "\uD83C\uDFC1")}` : "Sayang sekali jagoanmu kalah cepat. Nggak apa-apa, balapan berikutnya pasti menang!"}`,
+              title: `${e("arcade_race", "\uD83C\uDFCE\uFE0F")} Hasil Balapan`,
+              description: `Kamu menjagokan mobil: **${choice.toUpperCase()}**\nDan yang menang adalah mobil: **${winner.toUpperCase()}**\n\n${win ? `Jagoanmu melesat dan menang! ${e("ui_trophy", "\uD83C\uDFC1")}` : "Sayang sekali jagoanmu kalah cepat. Nggak apa-apa, balapan berikutnya pasti menang!"}`,
               expression: win ? "success" : "fail",
               footerText: ui.getFooter("naura"),
             }),
@@ -1022,9 +1022,9 @@ module.exports = {
           return i.update(
             buildContainerV2({
               accentColorHex: ui.getColor(dead ? "error" : "success"),
-              title: `${e("gun", "\uD83D\uDD2B")} Hasil Roulette`,
+              title: `${e("arcade_toygun", "\uD83D\uDD2B")} Hasil Roulette`,
               description: dead
-                ? `${e("collision", "\uD83D\uDCA5")} DOOORRR!!\nKamu kena peluru! Naura langsung panik... kamu nggak apa-apa kan? Jangan diulang yaa!`
+                ? `${e("rpg_strike", "\uD83D\uDCA5")} DOOORRR!!\nKamu kena peluru! Naura langsung panik... kamu nggak apa-apa kan? Jangan diulang yaa!`
                 : "CLICK!\nSyukurlah pistolnya kosong. Naura sampai nahan napas tadi, untung kamu selamat!",
               expression: dead ? "error" : "success",
               footerText: ui.getFooter("naura"),

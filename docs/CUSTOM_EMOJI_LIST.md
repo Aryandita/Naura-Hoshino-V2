@@ -251,7 +251,7 @@ Seluruh slot Unicode dan UI pada [emojis_base.js](file:///d:/Naura%20Hoshino%20V
 >
 > - Footer container & `authorName` (`container.footers.*` di `assets/language/*.json`): Discord tidak merender custom emoji di footer/author dan `NauraContainerBuilder.js` membersihkan tag `<:...:id>` secara otomatis.
 > - Status Discord Presence (`src/config/bot-activity.js`): aktivitas status bot hanya mendukung Unicode standar.
-> - Ikon flavor item katalog panjang (`src/survival/data/items_catalog.js`) tetap menggunakan Unicode agar hemat slot kuota emoji, kecuali 32 ikon utama toko & pasar (Batch 5) yang memakai emoji objek Canva selaras di `assets/emojis/naura_custom/shop_*.png` (total aktif: 309 key = 67 inti + 242 unicodeReplacement, plus 3 currency gems = 312 ID Application Emoji Discord).
+> - Ikon flavor item katalog panjang (`src/survival/data/items_catalog.js`) tetap menggunakan Unicode agar hemat slot kuota emoji, kecuali 32 ikon utama toko & pasar (Batch 5) dan 9 ikon minigame `/naura play` (Batch 6) yang memakai emoji objek Canva selaras di `assets/emojis/naura_custom/` (total aktif: 318 key = 67 inti + 251 unicodeReplacement, plus 3 currency gems = 321 ID Application Emoji Discord).
 
 ### Batch 5: Survival Shop & Market Item Icons (32 Emoji Canva)
 
@@ -290,39 +290,16 @@ Seluruh slot Unicode dan UI pada [emojis_base.js](file:///d:/Naura%20Hoshino%20V
 | `shop_golden_key`    | `<:shop_golden_key:1578219487616958524>`    | `🗝️`     | `assets/emojis/naura_custom/shop_golden_key.png`    |
 | `shop_voucher`       | `<:shop_voucher:1578219594894680164>`       | `🎟️`     | `assets/emojis/naura_custom/shop_voucher.png`       |
 
-### Batch 5: Survival Shop & Market Item Icons (32 Emoji Canva)
+### Batch 6: Minigame & /naura play Icons (9 Emoji Canva)
 
-| Key                  | Tag Discord                                 | Fallback | File                                                |
-| :------------------- | :------------------------------------------ | :------- | :-------------------------------------------------- |
-| `shop_coconut_water` | `<:shop_coconut_water:1578219459204882624>` | `🥥`     | `assets/emojis/naura_custom/shop_coconut_water.png` |
-| `shop_nasi_bungkus`  | `<:shop_nasi_bungkus:1578219549357244436>`  | `🍙`     | `assets/emojis/naura_custom/shop_nasi_bungkus.png`  |
-| `shop_grilled_corn`  | `<:shop_grilled_corn:1578219492574494885>`  | `🌽`     | `assets/emojis/naura_custom/shop_grilled_corn.png`  |
-| `shop_potato`        | `<:shop_potato:1578219563714220085>`        | `🥔`     | `assets/emojis/naura_custom/shop_potato.png`        |
-| `shop_ramen`         | `<:shop_ramen:1578219569724526812>`         | `🍜`     | `assets/emojis/naura_custom/shop_ramen.png`         |
-| `shop_stew`          | `<:shop_stew:1578219585239515297>`          | `🍲`     | `assets/emojis/naura_custom/shop_stew.png`          |
-| `shop_roasted_meat`  | `<:shop_roasted_meat:1578219574636056599>`  | `🍢`     | `assets/emojis/naura_custom/shop_roasted_meat.png`  |
-| `shop_honey`         | `<:shop_honey:1578219520068296804>`         | `🍯`     | `assets/emojis/naura_custom/shop_honey.png`         |
-| `shop_boba_tea`      | `<:shop_boba_tea:1578219444818157708>`      | `🧋`     | `assets/emojis/naura_custom/shop_boba_tea.png`      |
-| `shop_herbal_tea`    | `<:shop_herbal_tea:1578219510064742543>`    | `🍵`     | `assets/emojis/naura_custom/shop_herbal_tea.png`    |
-| `shop_ginger_milk`   | `<:shop_ginger_milk:1578219477357695133>`   | `☕`     | `assets/emojis/naura_custom/shop_ginger_milk.png`   |
-| `shop_elixir`        | `<:shop_elixir:1578219472546824325>`        | `🧪`     | `assets/emojis/naura_custom/shop_elixir.png`        |
-| `shop_herbal_salve`  | `<:shop_herbal_salve:1578219505333698610>`  | `🧴`     | `assets/emojis/naura_custom/shop_herbal_salve.png`  |
-| `shop_wild_berry`    | `<:shop_wild_berry:1578219603623018628>`    | `🫐`     | `assets/emojis/naura_custom/shop_wild_berry.png`    |
-| `shop_seed_bag`      | `<:shop_seed_bag:1578219580265070723>`      | `🌾`     | `assets/emojis/naura_custom/shop_seed_bag.png`      |
-| `shop_pet_bone`      | `<:shop_pet_bone:1578219559138103387>`      | `🦴`     | `assets/emojis/naura_custom/shop_pet_bone.png`      |
-| `shop_copper_ore`    | `<:shop_copper_ore:1578219463189209111>`    | `🪨`     | `assets/emojis/naura_custom/shop_copper_ore.png`    |
-| `shop_metal_ingot`   | `<:shop_metal_ingot:1578219544110047373>`   | `🧱`     | `assets/emojis/naura_custom/shop_metal_ingot.png`   |
-| `shop_coal`          | `<:shop_coal:1578219454377238640>`          | `🪨`     | `assets/emojis/naura_custom/shop_coal.png`          |
-| `shop_crystal`       | `<:shop_crystal:1578219468037947512>`       | `💎`     | `assets/emojis/naura_custom/shop_crystal.png`       |
-| `shop_leather`       | `<:shop_leather:1578219531480993933>`       | `🟫`     | `assets/emojis/naura_custom/shop_leather.png`       |
-| `shop_pearl`         | `<:shop_pearl:1578219554277036164>`         | `🦪`     | `assets/emojis/naura_custom/shop_pearl.png`         |
-| `shop_hoe`           | `<:shop_hoe:1578219515014021202>`           | `⚒️`     | `assets/emojis/naura_custom/shop_hoe.png`           |
-| `shop_watering_can`  | `<:shop_watering_can:1578219599340503141>`  | `🚿`     | `assets/emojis/naura_custom/shop_watering_can.png`  |
-| `shop_helmet`        | `<:shop_helmet:1578219498857832518>`        | `🪖`     | `assets/emojis/naura_custom/shop_helmet.png`        |
-| `shop_armor`         | `<:shop_armor:1578219440212803694>`         | `🦺`     | `assets/emojis/naura_custom/shop_armor.png`         |
-| `shop_boots`         | `<:shop_boots:1578219449750659133>`         | `🥾`     | `assets/emojis/naura_custom/shop_boots.png`         |
-| `shop_trident`       | `<:shop_trident:1578219590444388533>`       | `🔱`     | `assets/emojis/naura_custom/shop_trident.png`       |
-| `shop_gloves`        | `<:shop_gloves:1578219482793517227>`        | `🧤`     | `assets/emojis/naura_custom/shop_gloves.png`        |
-| `shop_lantern`       | `<:shop_lantern:1578219524732231801>`       | `🏮`     | `assets/emojis/naura_custom/shop_lantern.png`       |
-| `shop_golden_key`    | `<:shop_golden_key:1578219487616958524>`    | `🗝️`     | `assets/emojis/naura_custom/shop_golden_key.png`    |
-| `shop_voucher`       | `<:shop_voucher:1578219594894680164>`       | `🎟️`     | `assets/emojis/naura_custom/shop_voucher.png`       |
+| Key                | Tag Discord                               | Fallback | File                                              |
+| :----------------- | :---------------------------------------- | :------- | :------------------------------------------------ |
+| `arcade_cup`       | `<:arcade_cup:1579324113258815510>`       | `🥛`     | `assets/emojis/naura_custom/arcade_cup.png`       |
+| `arcade_fist`      | `<:arcade_fist:1579324118094975057>`      | `✊`     | `assets/emojis/naura_custom/arcade_fist.png`      |
+| `arcade_race`      | `<:arcade_race:1579324122909905146>`      | `🏎️`     | `assets/emojis/naura_custom/arcade_race.png`      |
+| `arcade_toygun`    | `<:arcade_toygun:1579324127335022622>`    | `🔫`     | `assets/emojis/naura_custom/arcade_toygun.png`    |
+| `arcade_scissors`  | `<:arcade_scissors:1579324131508359208>`  | `✂️`     | `assets/emojis/naura_custom/arcade_scissors.png`  |
+| `arcade_tictactoe` | `<:arcade_tictactoe:1579324135790612631>` | `⭕`     | `assets/emojis/naura_custom/arcade_tictactoe.png` |
+| `arcade_wordle`    | `<:arcade_wordle:1579324140123586685>`    | `🟩`     | `assets/emojis/naura_custom/arcade_wordle.png`    |
+| `arcade_elephant`  | `<:arcade_elephant:1579324144351445022>`  | `🐘`     | `assets/emojis/naura_custom/arcade_elephant.png`  |
+| `arcade_ant`       | `<:arcade_ant:1579324148222529659>`       | `🐜`     | `assets/emojis/naura_custom/arcade_ant.png`       |
