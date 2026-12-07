@@ -222,7 +222,23 @@ function wrapInteractionSafe(interaction) {
       ) {
         return await this.reply(options);
       }
-      return await originalEditReply(options);
+      const label = this.commandName
+        ? `/${this.commandName}`
+        : this.customId || "unknown";
+      const fileCount = Array.isArray(options?.files)
+        ? options.files.length
+        : 0;
+      const stallTimer = setTimeout(() => {
+        logger.warn(
+          `[interactionGuards] editReply >10s masih tertunda: ${label} (files=${fileCount})`,
+        );
+      }, 10000);
+      if (stallTimer.unref) stallTimer.unref();
+      try {
+        return await originalEditReply(options);
+      } finally {
+        clearTimeout(stallTimer);
+      }
     };
   }
   if (originalFollowUp) {

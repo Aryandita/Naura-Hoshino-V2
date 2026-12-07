@@ -70,6 +70,19 @@ const client = new Client({
     : {}),
 });
 
+if (client.rest && typeof client.rest.on === "function") {
+  client.rest.on("rateLimited", (info) => {
+    logger.warn(
+      `[DISCORD REST RATE LIMIT] route=${info?.route || info?.url || "unknown"} retryAfter=${info?.timeToReset ?? info?.retryAfter ?? "?"}ms limit=${info?.limit ?? "?"} global=${Boolean(info?.global)}`,
+    );
+  });
+  client.rest.on("invalidRequestWarning", (info) => {
+    logger.warn(
+      `[DISCORD REST INVALID REQUEST] count=${info?.count ?? "?"} remainingTime=${info?.remainingTime ?? "?"}ms`,
+    );
+  });
+}
+
 if (isClusterChild) {
   client.cluster = new Cluster.Client(client);
 }
