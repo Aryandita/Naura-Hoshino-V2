@@ -9,6 +9,78 @@ const {
 } = require("./autoplayUtils");
 const ui = require("../../config/ui");
 
+const DISCORD_API = "https://discord.com/api/v10";
+const MAX_VOICE_STATUS_LENGTH = 500;
+
+/**
+ * Susun teks Voice Channel Status dengan emoji GIF animasi Naura.
+ * Memprioritaskan naura_chirping (<a:naura_chirping:...>) dengan fallback aman.
+ * @param {object} track Track Poru yang sedang diputar.
+ * @returns {string} Teks status dengan panjang maksimal 500 karakter.
+ */
+function buildVoiceChannelStatus(track) {
+  const musicEmoji =
+    ui.getEmoji("naura_chirping") ||
+    ui.getEmoji("naura_happy") ||
+    ui.getEmoji("naura_cheers") ||
+    "\ud83c\udfb5";
+  const rawTitle = track?.info?.title;
+  const title =
+    typeof rawTitle === "string" && rawTitle.trim()
+      ? rawTitle.trim()
+      : "Unknown Track";
+  return `${musicEmoji} Mendengarkan: ${title}`.slice(
+    0,
+    MAX_VOICE_STATUS_LENGTH,
+  );
+}
+
+/**
+ * Perbarui Voice Channel Status lewat Discord REST API tanpa membocorkan token.
+ * @param {object} manager Instance MusicManager.
+ * @param {object} player Instance Poru player aktif.
+ * @param {object} track Track yang sedang diputar.
+ * @returns {Promise<boolean>} True bila HTTP 2xx, false bila dilewati atau gagal.
+ */
+async function updateVoiceChannelStatus(manager, player, track) {
+  const voiceChannelId = player?.voiceChannel;
+  const token = manager?.client?.token;
+  if (!voiceChannelId || !token) return false;
+
+  const newStatus = buildVoiceChannelStatus(track);
+  try {
+    const res = await fetch(
+      `${DISCORD_API}/channels/${voiceChannelId}/voice-status`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bot ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: newStatus }),
+      },
+    );
+
+    if (!res.ok) {
+      let errDetail = "";
+      try {
+        errDetail = (await res.text()).slice(0, 200);
+      } catch {
+        errDetail = "";
+      }
+      logger.warn(
+        `[Voice Status Warn] Gagal update status VC ${voiceChannelId} (HTTP ${res.status})${errDetail ? `: ${errDetail}` : ""}`,
+      );
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    logger.warn("[Voice Status Warn]", err?.message || String(err));
+    return false;
+  }
+}
+
 module.exports = {
   async execute(manager, player, track) {
     try {
@@ -66,29 +138,8 @@ module.exports = {
         player.playedHistory.add(activeTrack.info.identifier);
       }
 
-      // 🎶 Update Voice Channel Status
-      try {
-        if (player.voiceChannel) {
-          const musicEmoji = ui.getEmoji("music") || "\ud83c\udfb5";
-          const title = activeTrack.info.title || "Unknown Track";
-          const newStatus = `${musicEmoji} Mendengarkan: ${title}`.substring(
-            0,
-            500,
-          );
-          const DISCORD_API = "https://discord.com/api/v10";
-
-          fetch(`${DISCORD_API}/channels/${player.voiceChannel}/voice-status`, {
-            method: "PUT",
-            headers: {
-              Authorization: `Bot ${manager.client.token}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ status: newStatus }),
-          }).catch((e) => logger.warn("[Voice Status Warn]", e));
-        }
-      } catch (e) {
-        logger.warn("[Voice Status Warn]", e);
-      }
+      // Update Voice Channel Status (non-blocking agar transisi audio tidak tertunda)
+      updateVoiceChannelStatus(manager, player, activeTrack);
 
       // Mulai transisi playback (fade-in)
       if (player.isPaused) {
@@ -449,4 +500,7 @@ module.exports = {
     player.recommendedTracks = combinedRecs;
     return combinedRecs;
   },
+
+  buildVoiceChannelStatus,
+  updateVoiceChannelStatus,
 };
