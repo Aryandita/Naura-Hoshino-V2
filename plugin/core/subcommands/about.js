@@ -78,12 +78,6 @@ function buildAudioAttachment(isEn) {
  * @returns {Promise<void>}
  */
 async function handleAbout(interaction, client, lang) {
-  // Defer reply for processing time
-  if (!interaction.deferred) {
-    await interaction.deferReply().catch(() => {});
-    interaction.deferred = true;
-  }
-
   // Get emojis
   const eHeart = e("favorite", "💖");
   const eSparkle = e("sparkle", "✨");
@@ -95,8 +89,19 @@ async function handleAbout(interaction, client, lang) {
     (lang.ABOUT_TITLE || "Meet Naura Hoshino!").replace(/^\🎀\s*/, "") ||
     "Meet Naura Hoshino!";
 
-  // Get banner
+  // Get banner and collect attachments before building Container V2
   const aboutBanner = ui.getBanner("about");
+  const files = [];
+
+  if (aboutBanner) {
+    files.push(new AttachmentBuilder(aboutBanner, { name: "banner.png" }));
+  }
+
+  const isEn = isEnglishLanguage(lang);
+  const audioAttachment = buildAudioAttachment(isEn);
+  if (audioAttachment) {
+    files.push(audioAttachment);
+  }
 
   // Build main payload
   const payload = buildContainerV2({
@@ -136,31 +141,15 @@ async function handleAbout(interaction, client, lang) {
       },
     ],
     bannerAttachmentName: aboutBanner ? "banner.png" : null,
+    files,
     buttonsRow: createNavButtons(),
     footerText: ui.getFooter("core"),
   });
 
-  // Collect attachments
-  const files = [];
-
-  // Add banner if available
-  if (aboutBanner) {
-    files.push(new AttachmentBuilder(aboutBanner, { name: "banner.png" }));
+  if (interaction.deferred || interaction.replied) {
+    return interaction.editReply(payload);
   }
-
-  // Add bilingual intro audio
-  const isEn = isEnglishLanguage(lang);
-  const audioAttachment = buildAudioAttachment(isEn);
-  if (audioAttachment) {
-    files.push(audioAttachment);
-  }
-
-  // Attach files to payload
-  if (files.length > 0) {
-    payload.files = files;
-  }
-
-  return interaction.editReply(payload);
+  return interaction.reply(payload);
 }
 
 module.exports = handleAbout;

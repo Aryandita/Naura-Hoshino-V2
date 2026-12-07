@@ -174,22 +174,18 @@ async function handlePing(interaction, client, lang) {
     withBanner: true,
   });
 
-  let sent;
+  const replyStart = Date.now();
   if (interaction.reply && !interaction.deferred) {
     await interaction.reply(loadingPayload);
-    sent =
-      typeof interaction.fetchReply === "function"
-        ? await interaction.fetchReply().catch(() => null)
-        : null;
   } else {
-    sent = await interaction.editReply(loadingPayload);
+    await interaction.editReply(loadingPayload);
   }
 
   // Measure core latencies
-  const roundtripLatency =
-    sent?.createdTimestamp && interaction?.createdTimestamp
-      ? Math.max(0, sent.createdTimestamp - interaction.createdTimestamp)
-      : 0;
+  const roundtripLatency = Math.max(
+    0,
+    Date.now() - (interaction?.createdTimestamp || replyStart),
+  );
   const websocketLatency =
     client.ws?.ping != null ? Math.round(client.ws.ping) : 0;
 
@@ -283,6 +279,9 @@ async function handlePing(interaction, client, lang) {
 
   // Build diagnostic report
   const pingBanner = ui.getBanner("ping");
+  const files = pingBanner
+    ? [new AttachmentBuilder(pingBanner, { name: "banner.png" })]
+    : [];
 
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("primary"),
@@ -315,13 +314,10 @@ async function handlePing(interaction, client, lang) {
       },
     ],
     bannerAttachmentName: pingBanner ? "banner.png" : null,
+    files,
     buttonsRow: createNavButtons(),
     footerText: ui.getFooter("core"),
   });
-
-  if (pingBanner) {
-    payload.files = [new AttachmentBuilder(pingBanner, { name: "banner.png" })];
-  }
 
   if (interaction.editReply) return interaction.editReply(payload);
   return interaction.reply(payload);
