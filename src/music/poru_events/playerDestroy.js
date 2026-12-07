@@ -1,10 +1,14 @@
 const { clearTransitionTimers } = require("./autoplayUtils");
+const { clearVoiceChannelStatus } = require("../voiceChannelStatus");
 
 module.exports = {
   name: "playerDestroy",
   execute(manager, player) {
     if (!player) return;
     player.destroyed = true;
+    clearVoiceChannelStatus(manager?.client, player.voiceChannel).catch(
+      () => {},
+    );
     if (player.standbyTimeout) {
       clearTimeout(player.standbyTimeout);
       player.standbyTimeout = null;

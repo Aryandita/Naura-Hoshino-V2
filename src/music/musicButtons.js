@@ -15,6 +15,7 @@ const {
 const LyricsManager = require("../music/LyricsManager"); // 👈 Memanggil mesin lirik baru
 const { resolveSpotifyQuery } = require("./spotifyResolver");
 const { clearTransitionTimers } = require("./poru_events/autoplayUtils");
+const { setVoiceChannelStatus } = require("./voiceChannelStatus");
 
 const DEFAULT_EMOJIS = {
   nowplaying: "💿",
@@ -505,6 +506,12 @@ module.exports = async (interaction, client) => {
         player.isPaused = targetPaused;
         player.isPlaying = !targetPaused;
       }
+      setVoiceChannelStatus({
+        client,
+        channelId: player.voiceChannel,
+        state: targetPaused ? "paused" : "playing",
+        detail: player.currentTrack?.info?.title,
+      }).catch(() => {});
       await client.musicManager?.updatePanelEmbed?.(player);
       return interaction.editReply(
         buildContainerV2({

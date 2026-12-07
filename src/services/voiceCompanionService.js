@@ -13,6 +13,10 @@ const { logger } = require("../managers/logger");
 const fishAudioService = require("./fishAudioService");
 const aiEnsembleRouter = require("../ai/aiEnsembleRouter");
 const { dispatchFunction } = require("../ai/functionDispatcher");
+const {
+  setVoiceChannelStatus,
+  clearVoiceChannelStatus,
+} = require("../music/voiceChannelStatus");
 
 class VoiceCompanionService {
   constructor() {
@@ -85,6 +89,7 @@ class VoiceCompanionService {
     }
 
     const session = {
+      client,
       guildId,
       channelId,
       textChannelId,
@@ -103,6 +108,11 @@ class VoiceCompanionService {
     };
 
     this.activeSessions.set(guildId, session);
+    setVoiceChannelStatus({
+      client,
+      channelId,
+      state: "listening",
+    }).catch(() => {});
     logger.info(
       `🎙️ [VoiceCompanion] Naura bergabung ke voice channel ${channelId} di guild ${guildId}`,
     );
@@ -150,6 +160,9 @@ class VoiceCompanionService {
       }
     }
 
+    await clearVoiceChannelStatus(session.client, session.channelId).catch(
+      () => {},
+    );
     this.activeSessions.delete(guildId);
     logger.info(
       `👋 [VoiceCompanion] Naura pamit dari voice channel ${session.channelId}`,
@@ -202,6 +215,11 @@ class VoiceCompanionService {
       session.status = "LISTENING";
       session.bargeInCount = (session.bargeInCount || 0) + 1;
       session.interruptedAt = new Date().toISOString();
+      setVoiceChannelStatus({
+        client: session.client,
+        channelId: session.channelId,
+        state: "listening",
+      }).catch(() => {});
 
       logger.info(
         `⚡ [VoiceCompanion] Barge-in interupsi terdeteksi dari user ${userId || "unknown"} di guild ${guildId}. Audio dibatalkan.`,
@@ -482,6 +500,12 @@ class VoiceCompanionService {
       session.isSpeaking = true;
       session.status = "SPEAKING";
       session.playbackController = new AbortController();
+      setVoiceChannelStatus({
+        client: session.client,
+        channelId: session.channelId,
+        state: "speaking",
+        detail: "Naura sedang berbicara...",
+      }).catch(() => {});
     }
 
     try {
@@ -542,6 +566,11 @@ class VoiceCompanionService {
           totalMs: totalLatency,
           lastTurnAt: new Date().toISOString(),
         };
+        setVoiceChannelStatus({
+          client: session.client,
+          channelId: session.channelId,
+          state: "listening",
+        }).catch(() => {});
       }
 
       return {
@@ -559,6 +588,11 @@ class VoiceCompanionService {
         session.isSpeaking = false;
         session.status = "LISTENING";
         session.playbackController = null;
+        setVoiceChannelStatus({
+          client: session.client,
+          channelId: session.channelId,
+          state: "listening",
+        }).catch(() => {});
       }
       return {
         replyText:

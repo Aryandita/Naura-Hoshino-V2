@@ -700,6 +700,15 @@ class VoiceManager {
           logger.info(
             `[VoiceManager:playIntroClip] Intro native sedang diputar di guild ${gId} (batas bicara ${effectiveTimeoutMs}ms).`,
           );
+          const {
+            setVoiceChannelStatus,
+          } = require("../music/voiceChannelStatus");
+          setVoiceChannelStatus({
+            client: voiceChannel?.client,
+            channelId: voiceChannel?.id,
+            state: "speaking",
+            detail: "AI DJ Naura sedang menyapa...",
+          }).catch(() => {});
         };
 
         const onIdle = () => {

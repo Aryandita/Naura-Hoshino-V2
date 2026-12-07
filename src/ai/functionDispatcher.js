@@ -382,6 +382,15 @@ async function dispatchFunction(name, rawArgs, message) {
         if (!player || !player.isPlaying)
           return { error: "Tidak ada lagu yang sedang diputar untuk dijeda." };
         player.pause(true);
+        const {
+          setVoiceChannelStatus,
+        } = require("../music/voiceChannelStatus");
+        setVoiceChannelStatus({
+          client: guild?.client,
+          channelId: player.voiceChannel,
+          state: "paused",
+          detail: player.currentTrack?.info?.title,
+        }).catch(() => {});
         return {
           status: "success",
           message: "Musik berhasil dijeda (paused).",
@@ -392,6 +401,15 @@ async function dispatchFunction(name, rawArgs, message) {
         if (!player || !player.isPaused)
           return { error: "Musik tidak sedang dalam keadaan jeda." };
         player.pause(false);
+        const {
+          setVoiceChannelStatus,
+        } = require("../music/voiceChannelStatus");
+        setVoiceChannelStatus({
+          client: guild?.client,
+          channelId: player.voiceChannel,
+          state: "playing",
+          detail: player.currentTrack?.info?.title,
+        }).catch(() => {});
         return {
           status: "success",
           message: "Musik dilanjutkan kembali (resumed).",

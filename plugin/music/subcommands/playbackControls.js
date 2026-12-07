@@ -23,6 +23,9 @@ const {
   FILTER_PRESETS,
 } = require("../../../src/music/audioFilters");
 const {
+  setVoiceChannelStatus,
+} = require("../../../src/music/voiceChannelStatus");
+const {
   clearTransitionTimers,
 } = require("../../../src/music/poru_events/autoplayUtils");
 const { is247Active } = require("../../../src/music/standby247");
@@ -59,6 +62,12 @@ module.exports = {
       player.isPaused = true;
       player.isPlaying = false;
     }
+    setVoiceChannelStatus({
+      client: ctx.client,
+      channelId: player.voiceChannel,
+      state: "paused",
+      detail: player.currentTrack?.info?.title,
+    }).catch(() => {});
     await ctx.client?.musicManager?.updatePanelEmbed?.(player);
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("warning") || "#f59e0b",
@@ -95,6 +104,12 @@ module.exports = {
       player.isPaused = false;
       player.isPlaying = true;
     }
+    setVoiceChannelStatus({
+      client: ctx.client,
+      channelId: player.voiceChannel,
+      state: "playing",
+      detail: player.currentTrack?.info?.title,
+    }).catch(() => {});
     await ctx.client?.musicManager?.updatePanelEmbed?.(player);
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("success") || "#22c55e",

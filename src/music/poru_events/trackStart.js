@@ -7,32 +7,32 @@ const {
   beginPlaybackTransition,
   clearTransitionTimers,
 } = require("./autoplayUtils");
-const ui = require("../../config/ui");
+const {
+  buildVoiceStatusText,
+  setVoiceChannelStatus,
+} = require("../voiceChannelStatus");
 
-const DISCORD_API = "https://discord.com/api/v10";
-const MAX_VOICE_STATUS_LENGTH = 500;
+function resolveTrackStatusParams(track) {
+  if (track?.isGoodbyeTTS) {
+    return { state: "goodbye", detail: "" };
+  }
+  if (track?.isStandbyTTS) {
+    return { state: "speaking", detail: "Naura DJ: Standby di VC" };
+  }
+  if (track?.isTTS) {
+    return { state: "speaking", detail: "Naura sedang berbicara..." };
+  }
+  return { state: "playing", detail: track?.info?.title || "" };
+}
 
 /**
  * Susun teks Voice Channel Status dengan emoji GIF animasi Naura.
- * Memprioritaskan naura_chirping (<a:naura_chirping:...>) dengan fallback aman.
  * @param {object} track Track Poru yang sedang diputar.
  * @returns {string} Teks status dengan panjang maksimal 500 karakter.
  */
 function buildVoiceChannelStatus(track) {
-  const musicEmoji =
-    ui.getEmoji("naura_chirping") ||
-    ui.getEmoji("naura_happy") ||
-    ui.getEmoji("naura_cheers") ||
-    "\ud83c\udfb5";
-  const rawTitle = track?.info?.title;
-  const title =
-    typeof rawTitle === "string" && rawTitle.trim()
-      ? rawTitle.trim()
-      : "Unknown Track";
-  return `${musicEmoji} Mendengarkan: ${title}`.slice(
-    0,
-    MAX_VOICE_STATUS_LENGTH,
-  );
+  const { state, detail } = resolveTrackStatusParams(track);
+  return buildVoiceStatusText(state, detail);
 }
 
 /**
@@ -43,42 +43,13 @@ function buildVoiceChannelStatus(track) {
  * @returns {Promise<boolean>} True bila HTTP 2xx, false bila dilewati atau gagal.
  */
 async function updateVoiceChannelStatus(manager, player, track) {
-  const voiceChannelId = player?.voiceChannel;
-  const token = manager?.client?.token;
-  if (!voiceChannelId || !token) return false;
-
-  const newStatus = buildVoiceChannelStatus(track);
-  try {
-    const res = await fetch(
-      `${DISCORD_API}/channels/${voiceChannelId}/voice-status`,
-      {
-        method: "PUT",
-        headers: {
-          Authorization: `Bot ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ status: newStatus }),
-      },
-    );
-
-    if (!res.ok) {
-      let errDetail = "";
-      try {
-        errDetail = (await res.text()).slice(0, 200);
-      } catch {
-        errDetail = "";
-      }
-      logger.warn(
-        `[Voice Status Warn] Gagal update status VC ${voiceChannelId} (HTTP ${res.status})${errDetail ? `: ${errDetail}` : ""}`,
-      );
-      return false;
-    }
-
-    return true;
-  } catch (err) {
-    logger.warn("[Voice Status Warn]", err?.message || String(err));
-    return false;
-  }
+  const { state, detail } = resolveTrackStatusParams(track);
+  return setVoiceChannelStatus({
+    client: manager?.client,
+    channelId: player?.voiceChannel,
+    state,
+    detail,
+  });
 }
 
 module.exports = {

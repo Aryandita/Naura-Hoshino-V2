@@ -12,6 +12,7 @@ const {
   rankAutoplayCandidates,
   clearTransitionTimers,
 } = require("./autoplayUtils");
+const { setVoiceChannelStatus } = require("../voiceChannelStatus");
 
 module.exports = {
   async execute(manager, player) {
@@ -29,11 +30,21 @@ module.exports = {
 
     if (player.previousTrack?.isStandbyTTS) {
       // Standby TTS baru saja selesai. Kita diam saja dan tunggu timer standby habis.
+      setVoiceChannelStatus({
+        client: manager?.client,
+        channelId: player.voiceChannel,
+        state: is247Active(manager, player) ? "standby247" : "idle",
+      }).catch(() => {});
       return;
     }
 
     if (player.aloneParked247 && is247Active(manager, player)) {
       player.isIdle247 = true;
+      setVoiceChannelStatus({
+        client: manager?.client,
+        channelId: player.voiceChannel,
+        state: "standby247",
+      }).catch(() => {});
       return;
     }
 
@@ -403,10 +414,25 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
       if (isStay24_7) {
         syncPlayer247Flags(manager, player, true);
         player.isIdle247 = true;
+        if (!standbyAudioUrl) {
+          setVoiceChannelStatus({
+            client: manager?.client,
+            channelId: player.voiceChannel,
+            state: "standby247",
+          }).catch(() => {});
+        }
         logger.info(
           `[Music] Guild ${player.guildId} berada dalam mode standby 24/7 (Guild Patron). Bot tetap standby di Voice Channel.`,
         );
         return;
+      }
+
+      if (!standbyAudioUrl) {
+        setVoiceChannelStatus({
+          client: manager?.client,
+          channelId: player.voiceChannel,
+          state: "idle",
+        }).catch(() => {});
       }
 
       if (player.standbyTimeout) {

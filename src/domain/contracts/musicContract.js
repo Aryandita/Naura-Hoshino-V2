@@ -31,6 +31,7 @@ const eventBus = require("../../core/eventBus");
 const {
   lavalinkClusterManager,
 } = require("../../managers/lavalinkClusterManager");
+const { setVoiceChannelStatus } = require("../../music/voiceChannelStatus");
 
 // ========================================================================
 // CONSTANTS
@@ -207,6 +208,13 @@ class MusicContract {
       player.pause(true);
     }
 
+    setVoiceChannelStatus({
+      client: this.getManager()?.client,
+      channelId: player.voiceChannel,
+      state: "paused",
+      detail: player.currentTrack?.info?.title,
+    }).catch(() => {});
+
     eventBus.emit("music:state", this.getState(guildId));
     return Object.freeze({ ok: true });
   }
@@ -227,6 +235,13 @@ class MusicContract {
     if (typeof player.pause === "function") {
       player.pause(false);
     }
+
+    setVoiceChannelStatus({
+      client: this.getManager()?.client,
+      channelId: player.voiceChannel,
+      state: "playing",
+      detail: player.currentTrack?.info?.title,
+    }).catch(() => {});
 
     eventBus.emit("music:state", this.getState(guildId));
     return Object.freeze({ ok: true });
