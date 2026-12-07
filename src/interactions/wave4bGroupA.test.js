@@ -3,7 +3,10 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const { handleComponent } = require("./router/componentRouter");
-const { wrapInteractionSafe } = require("./router/interactionGuards");
+const {
+  wrapInteractionSafe,
+  attachAutoAcknowledgeGuard,
+} = require("./router/interactionGuards");
 const { respondError } = require("./safeExecute");
 const handleAutocomplete = require("./autocomplete");
 
@@ -250,5 +253,55 @@ describe("Wave 4B Grup A - gallery attachment hilang", () => {
       JSON.stringify(captured).includes("attachment://wave-ok.png"),
       true,
     );
+  });
+});
+
+describe("Wave 5 - interaction reply race and 40060 recovery", () => {
+  it("attachAutoAcknowledgeGuard melewati deferReply saat reply masih in-flight", async () => {
+    let deferredCalled = 0;
+    const interaction = {
+      deferred: false,
+      replied: false,
+      async deferReply() {
+        deferredCalled++;
+      },
+      async reply() {
+        await wait(80);
+        this.replied = true;
+        return "ok";
+      },
+      async editReply() {},
+    };
+    wrapInteractionSafe(interaction);
+    const cleanup = attachAutoAcknowledgeGuard(interaction, 20);
+    try {
+      const res = await interaction.reply({ content: "cepat" });
+      assert.equal(res, "ok");
+      assert.equal(deferredCalled, 0);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("wrapInteractionSafe memulihkan 40060 pada reply lewat editReply", async () => {
+    const edited = [];
+    const interaction = {
+      deferred: false,
+      replied: false,
+      async reply() {
+        const err = new Error("Interaction has already been acknowledged.");
+        err.code = 40060;
+        throw err;
+      },
+      async editReply(payload) {
+        edited.push(payload);
+        return "recovered";
+      },
+    };
+    wrapInteractionSafe(interaction);
+    const res = await interaction.reply({ content: "pulih" });
+    assert.equal(res, "recovered");
+    assert.equal(edited.length, 1);
+    assert.equal(edited[0].content, "pulih");
   });
 });

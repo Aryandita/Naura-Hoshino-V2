@@ -189,7 +189,18 @@ function wrapInteractionSafe(interaction) {
       if (this.replied && typeof this.followUp === "function") {
         return await this.followUp(options);
       }
-      return await originalReply(options);
+      this._replyInFlight = true;
+      try {
+        return await originalReply(options);
+      } catch (err) {
+        if (err?.code === 40060 && typeof this.editReply === "function") {
+          acknowledgedByRace = true;
+          return await this.editReply(options);
+        }
+        throw err;
+      } finally {
+        this._replyInFlight = false;
+      }
     };
   }
   if (originalUpdate) {
@@ -205,7 +216,18 @@ function wrapInteractionSafe(interaction) {
       ) {
         return await this.editReply(options);
       }
-      return await originalUpdate(options);
+      this._replyInFlight = true;
+      try {
+        return await originalUpdate(options);
+      } catch (err) {
+        if (err?.code === 40060 && typeof this.editReply === "function") {
+          acknowledgedByRace = true;
+          return await this.editReply(options);
+        }
+        throw err;
+      } finally {
+        this._replyInFlight = false;
+      }
     };
   }
   if (originalEditReply) {
@@ -261,7 +283,11 @@ function attachAutoAcknowledgeGuard(interaction, timeoutMs = 2200) {
   }
   const timer = setTimeout(async () => {
     try {
-      if (!interaction.replied && !interaction.deferred) {
+      if (
+        !interaction.replied &&
+        !interaction.deferred &&
+        !interaction._replyInFlight
+      ) {
         interaction._autoDeferredByGuard = true;
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       }
