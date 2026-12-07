@@ -64,23 +64,58 @@ async function handleSlashCommand(interaction, client) {
       )
       .catch(() => {});
   }
-  let isCommandRateLimited = false;
-  try {
-    isCommandRateLimited = await Promise.race([
-      rateLimiter.isRateLimited(
-        interaction.user.id,
-        `slash_${interaction.commandName}`,
-        SLASH_LIMIT.max,
-        SLASH_LIMIT.seconds,
-      ),
-      new Promise((resolve) => {
-        const t = setTimeout(() => resolve(false), 1000);
-        if (t.unref) t.unref();
-      }),
-    ]);
-  } catch (error) {
-    logger.error("[INTERAKSI] Gagal mengecek rate limit perintah:", error);
-  }
+  const {
+    COMMAND_FEATURE_MAP,
+    isFeatureEnabled,
+  } = require("../../config/features");
+  const featureId = COMMAND_FEATURE_MAP[interaction.commandName];
+
+  const rateLimitPromise = (async () => {
+    try {
+      return await Promise.race([
+        rateLimiter.isRateLimited(
+          interaction.user.id,
+          `slash_${interaction.commandName}`,
+          SLASH_LIMIT.max,
+          SLASH_LIMIT.seconds,
+        ),
+        new Promise((resolve) => {
+          const t = setTimeout(() => resolve(false), 1000);
+          if (t.unref) t.unref();
+        }),
+      ]);
+    } catch (error) {
+      logger.error("[INTERAKSI] Gagal mengecek rate limit perintah:", error);
+      return false;
+    }
+  })();
+
+  const featureCheckPromise =
+    featureId && interaction.guildId
+      ? (async () => {
+          try {
+            return await Promise.race([
+              isFeatureEnabled(interaction.guildId, featureId),
+              new Promise((resolve) => {
+                const t = setTimeout(() => resolve(true), 1000);
+                if (t.unref) t.unref();
+              }),
+            ]);
+          } catch (error) {
+            logger.error(
+              "[INTERAKSI] Gagal mengecek status fitur command:",
+              error,
+            );
+            return true;
+          }
+        })()
+      : Promise.resolve(true);
+
+  const [isCommandRateLimited, isModuleEnabled] = await Promise.all([
+    rateLimitPromise,
+    featureCheckPromise,
+  ]);
+
   if (isCommandRateLimited) {
     return interaction
       .reply({
@@ -96,39 +131,20 @@ async function handleSlashCommand(interaction, client) {
       })
       .catch(() => {});
   }
-  const {
-    COMMAND_FEATURE_MAP,
-    isFeatureEnabled,
-  } = require("../../config/features");
-  const featureId = COMMAND_FEATURE_MAP[interaction.commandName];
-  if (featureId && interaction.guildId) {
-    let isModuleEnabled = true;
-    try {
-      isModuleEnabled = await Promise.race([
-        isFeatureEnabled(interaction.guildId, featureId),
-        new Promise((resolve) => {
-          const t = setTimeout(() => resolve(true), 1000);
-          if (t.unref) t.unref();
-        }),
-      ]);
-    } catch (error) {
-      logger.error("[INTERAKSI] Gagal mengecek status fitur command:", error);
-    }
-    if (!isModuleEnabled) {
-      return interaction
-        .reply(
-          withEphemeralFlags(
-            buildErrorContainerV2({
-              authorName: "Naura Feature Guard",
-              title: "Fitur Dinonaktifkan",
-              errorMessage: `Command ini adalah bagian dari modul **${featureId}**, yang saat ini dimatikan oleh Admin server.`,
-              lang: interaction.localeLang,
-              expression: "denied",
-            }),
-          ),
-        )
-        .catch(() => {});
-    }
+  if (!isModuleEnabled) {
+    return interaction
+      .reply(
+        withEphemeralFlags(
+          buildErrorContainerV2({
+            authorName: "Naura Feature Guard",
+            title: "Fitur Dinonaktifkan",
+            errorMessage: `Command ini adalah bagian dari modul **${featureId}**, yang saat ini dimatikan oleh Admin server.`,
+            lang: interaction.localeLang,
+            expression: "denied",
+          }),
+        ),
+      )
+      .catch(() => {});
   }
   try {
     try {

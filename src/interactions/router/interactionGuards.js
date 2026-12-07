@@ -3,6 +3,7 @@
 const { MessageFlags } = require("discord.js");
 const { logger } = require("../../managers/logger");
 const languageManager = require("../../managers/languageManager");
+const { ensureComponentsV2Flags } = require("./v2PayloadHelper");
 
 function resolveComponentKind(interaction) {
   if (interaction.isButton()) return "buttons";
@@ -23,6 +24,15 @@ function withEphemeralFlags(payload) {
   };
 }
 
+function isEphemeralOption(options) {
+  return Boolean(
+    options &&
+    typeof options === "object" &&
+    (options.ephemeral ||
+      (options.flags && (options.flags & MessageFlags.Ephemeral) !== 0)),
+  );
+}
+
 function wrapInteractionSafe(interaction) {
   if (!interaction) return interaction;
   if (!interaction.options) {
@@ -41,144 +51,149 @@ function wrapInteractionSafe(interaction) {
       getSubcommandGroup: () => null,
     };
   }
-  function ensureComponentsV2Flags(options) {
-    if (!options || typeof options !== "object") return options;
-    const comps = options.components;
-    if (Array.isArray(comps) && comps.length > 0) {
-      const hasV2 = comps.some(
-        (c) =>
-          c &&
-          (c.type === 17 ||
-            c.data?.type === 17 ||
-            (c.type !== 1 && c.data?.type !== 1)),
-      );
-      if (hasV2) {
-        options.flags = (options.flags || 0) | MessageFlags.IsComponentsV2;
-      }
-      try {
-        if (!options.files) options.files = [];
-        const attachedNames = new Set(
-          (Array.isArray(options.files) ? options.files : [])
-            .map((f) => {
-              if (!f) return "";
-              if (typeof f === "string") return require("path").basename(f);
-              return f.name || f.attachment?.name || "";
-            })
-            .filter(Boolean),
-        );
-        const nauraExpression = require("../../utils/nauraExpression");
-        const auditItem = (node) => {
-          if (!node || typeof node !== "object") return true;
-          const url =
-            node.accessory?.media?.url ||
-            node.accessory?.data?.media?.url ||
-            node.media?.url;
-          if (typeof url === "string" && url.startsWith("attachment://")) {
-            const fileName = url.slice("attachment://".length);
-            if (!attachedNames.has(fileName)) {
-              const mood = fileName
-                .replace(/^naura_/i, "")
-                .replace(/\.[^.]+$/, "");
-              const expObj = nauraExpression.getAttachment(mood);
-              if (expObj && expObj.attachment) {
-                options.files.push(expObj.attachment);
-                attachedNames.add(fileName);
-              } else if (node.accessory) {
-                delete node.accessory;
-              }
-            }
-          }
-          if (Array.isArray(node.items)) {
-            node.items = node.items.filter((item) => {
-              const itemUrl = item?.media?.url || item?.data?.media?.url;
-              if (
-                typeof itemUrl !== "string" ||
-                !itemUrl.startsWith("attachment://")
-              ) {
-                return true;
-              }
-              const fileName = itemUrl.slice("attachment://".length);
-              if (attachedNames.has(fileName)) return true;
-              const mood = fileName
-                .replace(/^naura_/i, "")
-                .replace(/\.[^.]+$/, "");
-              const expObj = nauraExpression.getAttachment(mood);
-              const attachedName =
-                expObj?.attachment?.name || expObj?.fileName || null;
-              if (expObj && expObj.attachment && attachedName === fileName) {
-                options.files.push(expObj.attachment);
-                attachedNames.add(fileName);
-                return true;
-              }
-              logger.debug(
-                "[interactionGuards:auditItem] Referensi attachment gallery hilang dihapus: " +
-                  fileName,
-              );
-              return false;
-            });
-            if (node.items.length === 0) return false;
-          }
-          if (Array.isArray(node.components)) {
-            node.components = node.components.filter(
-              (child) => auditItem(child) !== false,
-            );
-          }
-          return true;
-        };
-        const auditedComps = [];
-        for (const comp of comps) {
-          if (auditItem(comp) === false) continue;
-          if (comp.data && auditItem(comp.data) === false) {
-            delete comp.data;
-          }
-          auditedComps.push(comp);
-        }
-        if (auditedComps.length !== comps.length) {
-          options.components = auditedComps;
-        }
-      } catch (_) {}
-    }
-    return options;
-  }
   const originalReply = interaction.reply?.bind(interaction);
   const originalDeferReply = interaction.deferReply?.bind(interaction);
   const originalUpdate = interaction.update?.bind(interaction);
   const originalEditReply = interaction.editReply?.bind(interaction);
   const originalFollowUp = interaction.followUp?.bind(interaction);
+  const originalFetchReply = interaction.fetchReply?.bind(interaction);
+  const originalDeleteReply = interaction.deleteReply?.bind(interaction);
   let pendingDeferPromise = null;
   let acknowledgedByRace = false;
+  let lazyDefer = null;
+  let lastReplyMessage = null;
+  let lastReplyEphemeral = false;
+
+  const isCommandLike =
+    typeof interaction.isChatInputCommand === "function" &&
+    (interaction.isChatInputCommand() ||
+      (typeof interaction.isContextMenuCommand === "function" &&
+        interaction.isContextMenuCommand()));
+  const canLazyDefer =
+    isCommandLike &&
+    typeof originalReply === "function" &&
+    typeof originalDeferReply === "function";
+
+  function cancelLazyDefer() {
+    if (!lazyDefer) return null;
+    const current = lazyDefer;
+    clearTimeout(current.timer);
+    lazyDefer = null;
+    interaction._lazyDeferActive = false;
+    return current;
+  }
+
+  function applyPendingEphemeral(options, pendingLazy) {
+    if (!pendingLazy?.ephemeral) return options;
+    if (!options || typeof options === "string") {
+      return { content: options || "", flags: MessageFlags.Ephemeral };
+    }
+    return { ...options, flags: (options.flags || 0) | MessageFlags.Ephemeral };
+  }
+
+  async function executeImmediateDefer(options) {
+    if (interaction.deferred || interaction.replied || acknowledgedByRace) {
+      return undefined;
+    }
+    if (pendingDeferPromise) return await pendingDeferPromise;
+    interaction._deferInFlight = true;
+    pendingDeferPromise = (async () => {
+      try {
+        return await originalDeferReply(options);
+      } catch (err) {
+        if (err?.code === 40060) {
+          acknowledgedByRace = true;
+          return undefined;
+        }
+        throw err;
+      } finally {
+        interaction._deferInFlight = false;
+        pendingDeferPromise = null;
+      }
+    })();
+    return await pendingDeferPromise;
+  }
+
+  async function flushLazyDefer() {
+    const current = cancelLazyDefer();
+    if (!current) {
+      return pendingDeferPromise ? await pendingDeferPromise : undefined;
+    }
+    if (interaction._replyInFlight) return undefined;
+    return await executeImmediateDefer(current.options);
+  }
+
+  async function runWith40060Fallback(sender, payload, fallbackOptions) {
+    interaction._replyInFlight = true;
+    try {
+      return await sender(payload);
+    } catch (err) {
+      if (err?.code === 40060 && typeof interaction.editReply === "function") {
+        acknowledgedByRace = true;
+        return await interaction.editReply(fallbackOptions);
+      }
+      throw err;
+    } finally {
+      interaction._replyInFlight = false;
+    }
+  }
+
+  interaction._cancelLazyDefer = cancelLazyDefer;
 
   if (originalDeferReply) {
     interaction.deferReply = async function (options) {
-      if (this.deferred || this.replied || acknowledgedByRace) {
+      if (
+        this.deferred ||
+        this.replied ||
+        acknowledgedByRace ||
+        this._replyInFlight
+      ) {
         return undefined;
       }
-      if (pendingDeferPromise) {
-        return await pendingDeferPromise;
-      }
-      pendingDeferPromise = (async () => {
-        try {
-          return await originalDeferReply(options);
-        } catch (err) {
-          if (err?.code === 40060) {
-            acknowledgedByRace = true;
-            return undefined;
-          }
-          throw err;
-        } finally {
-          pendingDeferPromise = null;
+      if (pendingDeferPromise) return await pendingDeferPromise;
+      const isImmediate =
+        this._autoDeferredByGuard || options?._immediate === true;
+      if (canLazyDefer && !isImmediate) {
+        if (lazyDefer) {
+          if (isEphemeralOption(options)) lazyDefer.ephemeral = true;
+          return undefined;
         }
-      })();
-      return await pendingDeferPromise;
+        const ageMs =
+          typeof this.createdTimestamp === "number"
+            ? Math.max(0, Date.now() - this.createdTimestamp)
+            : 0;
+        const delayMs =
+          typeof this._lazyDeferMs === "number"
+            ? Math.max(0, this._lazyDeferMs)
+            : Math.max(0, Math.min(1300, 1900 - ageMs));
+        if (delayMs >= 150) {
+          // Tunda pengiriman deferReply agar perintah cepat (<1.3s) bisa membalas langsung
+          // lewat callback tanpa memicu editReply ke endpoint /webhooks/* yang rawan stall.
+          this._lazyDeferActive = true;
+          const timer = setTimeout(() => {
+            flushLazyDefer().catch(() => {});
+          }, delayMs);
+          if (timer.unref) timer.unref();
+          lazyDefer = {
+            options,
+            ephemeral: isEphemeralOption(options),
+            timer,
+          };
+          return undefined;
+        }
+      }
+      cancelLazyDefer();
+      return await executeImmediateDefer(options);
     };
   }
   if (originalReply) {
     interaction.reply = async function (options) {
+      const pendingLazy = cancelLazyDefer();
+      options = ensureComponentsV2Flags(
+        applyPendingEphemeral(options, pendingLazy),
+      );
       this._autoDeferredByGuard = false;
-      options = ensureComponentsV2Flags(options);
-      if (pendingDeferPromise) {
-        await pendingDeferPromise.catch(() => {});
-      }
+      if (pendingDeferPromise) await pendingDeferPromise.catch(() => {});
       if (
         (this.deferred || acknowledgedByRace) &&
         !this.replied &&
@@ -189,53 +204,52 @@ function wrapInteractionSafe(interaction) {
       if (this.replied && typeof this.followUp === "function") {
         return await this.followUp(options);
       }
-      this._replyInFlight = true;
-      try {
-        return await originalReply(options);
-      } catch (err) {
-        if (err?.code === 40060 && typeof this.editReply === "function") {
-          acknowledgedByRace = true;
-          return await this.editReply(options);
-        }
-        throw err;
-      } finally {
-        this._replyInFlight = false;
+      const callerAskedWithResponse = Boolean(
+        options && typeof options === "object" && options.withResponse,
+      );
+      const canInjectWithResponse =
+        typeof this.isRepliable === "function" &&
+        options &&
+        typeof options === "object" &&
+        options.withResponse === undefined;
+      let replyOpts = options;
+      if (canInjectWithResponse) {
+        replyOpts = { ...options, withResponse: true };
+        delete replyOpts.fetchReply;
       }
+      const res = await runWith40060Fallback(originalReply, replyOpts, options);
+      lastReplyEphemeral = isEphemeralOption(options);
+      const extractedMsg =
+        res?.resource?.message ||
+        (res && res.id && typeof res.edit === "function" ? res : null);
+      if (extractedMsg) lastReplyMessage = extractedMsg;
+      if (canInjectWithResponse && !callerAskedWithResponse && extractedMsg) {
+        return extractedMsg;
+      }
+      return res;
     };
   }
   if (originalUpdate) {
     interaction.update = async function (options) {
       this._autoDeferredByGuard = false;
       options = ensureComponentsV2Flags(options);
-      if (pendingDeferPromise) {
-        await pendingDeferPromise.catch(() => {});
-      }
+      if (pendingDeferPromise) await pendingDeferPromise.catch(() => {});
       if (
         (this.deferred || this.replied || acknowledgedByRace) &&
         typeof this.editReply === "function"
       ) {
         return await this.editReply(options);
       }
-      this._replyInFlight = true;
-      try {
-        return await originalUpdate(options);
-      } catch (err) {
-        if (err?.code === 40060 && typeof this.editReply === "function") {
-          acknowledgedByRace = true;
-          return await this.editReply(options);
-        }
-        throw err;
-      } finally {
-        this._replyInFlight = false;
-      }
+      return await runWith40060Fallback(originalUpdate, options, options);
     };
   }
   if (originalEditReply) {
     interaction.editReply = async function (options) {
-      options = ensureComponentsV2Flags(options);
-      if (pendingDeferPromise) {
-        await pendingDeferPromise.catch(() => {});
-      }
+      const pendingLazy = cancelLazyDefer();
+      options = ensureComponentsV2Flags(
+        applyPendingEphemeral(options, pendingLazy),
+      );
+      if (pendingDeferPromise) await pendingDeferPromise.catch(() => {});
       if (
         !this.deferred &&
         !this.replied &&
@@ -243,6 +257,26 @@ function wrapInteractionSafe(interaction) {
         typeof this.reply === "function"
       ) {
         return await this.reply(options);
+      }
+      // Edit pesan publik melalui endpoint channel message sebelum fallback ke /webhooks/*
+      if (
+        this.replied &&
+        !this.deferred &&
+        !lastReplyEphemeral &&
+        !isEphemeralOption(options) &&
+        lastReplyMessage &&
+        typeof lastReplyMessage.edit === "function"
+      ) {
+        try {
+          const edited = await lastReplyMessage.edit(options);
+          if (edited) lastReplyMessage = edited;
+          return edited;
+        } catch (editErr) {
+          logger.debug(
+            "[interactionGuards] Channel message edit gagal, fallback ke editReply: " +
+              (editErr?.message || editErr),
+          );
+        }
       }
       const label = this.commandName
         ? `/${this.commandName}`
@@ -257,7 +291,11 @@ function wrapInteractionSafe(interaction) {
       }, 10000);
       if (stallTimer.unref) stallTimer.unref();
       try {
-        return await originalEditReply(options);
+        const res = await originalEditReply(options);
+        if (res && res.id && typeof res.edit === "function") {
+          lastReplyMessage = res;
+        }
+        return res;
       } finally {
         clearTimeout(stallTimer);
       }
@@ -265,8 +303,25 @@ function wrapInteractionSafe(interaction) {
   }
   if (originalFollowUp) {
     interaction.followUp = async function (options) {
-      options = ensureComponentsV2Flags(options);
-      return await originalFollowUp(options);
+      await flushLazyDefer();
+      return await originalFollowUp(ensureComponentsV2Flags(options));
+    };
+  }
+  if (originalFetchReply) {
+    interaction.fetchReply = async function (message) {
+      if (!message && lastReplyMessage) return lastReplyMessage;
+      await flushLazyDefer();
+      const res = await originalFetchReply(message);
+      if (!message && res && res.id && typeof res.edit === "function") {
+        lastReplyMessage = res;
+      }
+      return res;
+    };
+  }
+  if (originalDeleteReply) {
+    interaction.deleteReply = async function (message) {
+      await flushLazyDefer();
+      return await originalDeleteReply(message);
     };
   }
   return interaction;
@@ -286,7 +341,9 @@ function attachAutoAcknowledgeGuard(interaction, timeoutMs = 2200) {
       if (
         !interaction.replied &&
         !interaction.deferred &&
-        !interaction._replyInFlight
+        !interaction._replyInFlight &&
+        !interaction._deferInFlight &&
+        !interaction._lazyDeferActive
       ) {
         interaction._autoDeferredByGuard = true;
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });

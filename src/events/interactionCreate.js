@@ -115,6 +115,9 @@ module.exports = {
       }
     } finally {
       cleanupGuard();
+      if (typeof interaction._cancelLazyDefer === "function") {
+        interaction._cancelLazyDefer();
+      }
     }
   },
 };
