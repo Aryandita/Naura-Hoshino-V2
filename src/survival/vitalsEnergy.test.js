@@ -161,10 +161,20 @@ test("survivalUIHelper - Patterns A, B, and C Components V2", () => {
     survival: mockSurvival,
     profile: mockProfile,
     activeBuffs: ["Semangat Membara (+10% XP)"],
+    topBannerAttachmentName: "status_banner.png",
+    files: [{ name: "status_banner.png" }],
   });
   assert.strictEqual(typeof dashboardCard, "object");
   assert.strictEqual(dashboardCard.flags, 32768);
   assert.ok(dashboardCard.components.length > 0);
+  assert.ok(
+    JSON.stringify(dashboardCard.components).includes(
+      "attachment://status_banner.png",
+    ),
+  );
+  assert.ok(
+    dashboardCard.files.some((f) => f && f.name === "status_banner.png"),
+  );
 
   // Pattern B: Action Result Card
   const actionCard = survivalUI.buildActionResultCard({

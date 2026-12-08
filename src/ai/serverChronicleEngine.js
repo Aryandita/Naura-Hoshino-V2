@@ -321,10 +321,11 @@ async function publishMorningChronicle(client) {
         title: `📰 THE HOSHINO TIMES - Edisi Pagi ${chronicleData.date}`,
         description: `Selamat pagi warga **${guild.name}**! Edisi harian koran server telah terbit.\n\n👑 **Member of the Day:** **${chronicleData.topUser.username}** (\`${chronicleData.topUser.count} pesan\`)\n⚡ **Headline:** *${chronicleData.headline}*`,
         footerText: ui.getFooter("utility"),
-        media: attachment,
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      await channel.send({ ...payload, files: [attachment] });
+      await channel.send(payload);
     } catch (gErr) {
       logger.warn(
         `[ServerChronicleEngine] Gagal kirim chronicle ke guild ${guildId}: ${gErr.message}`,

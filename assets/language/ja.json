@@ -553,5 +553,8 @@
     "item_not_found": "アイテムなし",
     "item_not_found_desc": "このエリアでは販売されていません。",
     "purchase_failed": "購入失敗"
+  },
+  "ai": {
+    "fallbackQuotaExhausted": "メインルートが混雑している間のFreeプラン向け日次AIフォールバック枠({limit}回/日)を使い切りました。明日もう一度試すか、Premium/VIPにアップグレードして無制限のフォールバックをご利用ください。"
   }
 }

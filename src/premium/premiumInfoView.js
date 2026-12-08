@@ -81,12 +81,13 @@ function buildInfoPayload({
       `Kalau mau membandingkan semua tier sekaligus, ketik \`/premium benefits\` ya.`,
     ].join("\n"),
     bannerAttachmentName: attachment ? "premium-card.png" : null,
+    files: attachment ? [attachment] : [],
     buttonsRow: buildSelectRow(disabled),
     footerText: ui.getFooter("premium"),
   });
 }
 
-function buildDetailPayload(tierInfo, qrisName, selectRow) {
+function buildDetailPayload(tierInfo, qrisName, selectRow, detailFiles = []) {
   const btnRow = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`premium_contact_owner_${tierInfo.tier}`)
@@ -113,6 +114,7 @@ function buildDetailPayload(tierInfo, qrisName, selectRow) {
       `-# QRIS mendukung GoPay, OVO, DANA, ShopeePay, LinkAja, BCA, Mandiri, BRI, BNI, dan semua bank di Indonesia.`,
     ].join("\n"),
     bannerAttachmentName: qrisName,
+    files: detailFiles,
     buttonsRow: [selectRow, btnRow],
     footerText: ui.getFooter("premium"),
   });
@@ -178,11 +180,7 @@ async function runInfo(interaction, profile) {
     attachment,
     disabled: false,
   };
-  const files = attachment ? [attachment] : [];
-  const messageObj = await interaction.editReply({
-    ...buildInfoPayload(state),
-    files,
-  });
+  const messageObj = await interaction.editReply(buildInfoPayload(state));
 
   const collector = messageObj.createMessageComponentCollector({
     componentType: ComponentType.StringSelect,
@@ -217,8 +215,9 @@ async function runInfo(interaction, profile) {
       tierInfo,
       qrisName,
       buildSelectRow(false),
+      detailFiles,
     );
-    await i.update({ ...payload, files: detailFiles }).catch(() => {});
+    await i.update(payload).catch(() => {});
   });
 
   const btnCollector = messageObj.createMessageComponentCollector({
@@ -248,7 +247,7 @@ async function runInfo(interaction, profile) {
     // Panel dibangun ulang seutuhnya. Mengirim components saja akan
     // mengosongkan isi Container V2.
     const closing = buildInfoPayload({ ...state, disabled: true });
-    interaction.editReply({ ...closing, files: [] }).catch(() => {});
+    interaction.editReply(closing).catch(() => {});
   });
 }
 

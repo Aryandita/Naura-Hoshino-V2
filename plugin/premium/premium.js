@@ -1,4 +1,8 @@
-const { SlashCommandBuilder, MessageFlags } = require("discord.js");
+const {
+  AttachmentBuilder,
+  SlashCommandBuilder,
+  MessageFlags,
+} = require("discord.js");
 const ui = require("../../src/config/ui");
 const cacheManager = require("../../src/managers/cacheManager");
 const {
@@ -24,6 +28,10 @@ const OWNER_ONLY = ["add", "remove", "generate_voucher", "stats"];
 
 async function runBenefits(interaction) {
   const badge = ui.getEmoji("premium_badge") || "\ud83d\udc8e";
+  const vipBanner = ui.getBanner("premium");
+  const files = vipBanner
+    ? [new AttachmentBuilder(vipBanner, { name: "banner_naura_vip.jpeg" })]
+    : [];
 
   return interaction.editReply(
     buildContainerV2({
@@ -32,6 +40,9 @@ async function runBenefits(interaction) {
       title: `${badge} Perbandingan fitur V.I.P`,
       expression: "info",
       description: buildBenefitsDescription(),
+      bannerAttachmentName: vipBanner ? "banner_naura_vip.jpeg" : undefined,
+      files,
+      footerCategory: "premium",
       footerText: ui.getFooter("premium"),
     }),
   );
@@ -63,6 +74,11 @@ async function runPersona(interaction) {
     butler: "Formal Butler (Sopan & Penuh Hormat)",
   };
 
+  const vipBanner = ui.getBanner("premium");
+  const files = vipBanner
+    ? [new AttachmentBuilder(vipBanner, { name: "banner_naura_vip.jpeg" })]
+    : [];
+
   const payload = buildContainerV2({
     accentColorHex: ui.getColor("primary") || "#FFB6C1",
     authorName: "NAURA AI LIVING COMPANION",
@@ -75,6 +91,9 @@ async function runPersona(interaction) {
       "",
       "Naura akan langsung menyesuaikan nada bicara dan responnya saat kamu mengobrol dengannya!",
     ].join("\n"),
+    bannerAttachmentName: vipBanner ? "banner_naura_vip.jpeg" : undefined,
+    files,
+    footerCategory: "premium",
     footerText: ui.getFooter("premium"),
   });
   return interaction.editReply(payload);

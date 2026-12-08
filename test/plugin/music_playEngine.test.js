@@ -3,13 +3,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { Sequelize } = require("sequelize");
-const database = require("../../../src/config/database");
+const database = require("../../src/config/database");
 database.sequelize = new Sequelize({
   dialect: "sqlite",
   storage: ":memory:",
   logging: false,
 });
-const GuildSettings = require("../../../src/models/GuildSettings");
+const GuildSettings = require("../../src/models/GuildSettings");
 test.before(async () => {
   await GuildSettings.sync();
 });
@@ -18,7 +18,7 @@ test.after(async () => {
 });
 
 test("playEngine - play validates empty query", async () => {
-  const { play } = require("./playEngine");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
 
   let sentPayload = null;
   const ctx = {
@@ -48,7 +48,7 @@ test("playEngine - play validates empty query", async () => {
 });
 
 test("playEngine - play creates connection when no player exists", async () => {
-  const { play } = require("./playEngine");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
 
   let connectionCreated = false;
   const mockPlayer = {
@@ -107,7 +107,7 @@ test("playEngine - play creates connection when no player exists", async () => {
 });
 
 test("playEngine - radio creates connection if no player", async () => {
-  const { radio } = require("./playEngine");
+  const { radio } = require("../../plugin/music/subcommands/playEngine");
 
   let connectionCreated = false;
   const mockPlayer = {
@@ -145,7 +145,7 @@ test("playEngine - radio creates connection if no player", async () => {
 });
 
 test("playEngine - mengirim panel Mencari Audio sebelum resolve selesai", async () => {
-  const { play } = require("./playEngine");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
 
   const timeline = [];
   let resolveGate;
@@ -196,7 +196,9 @@ test("playEngine - mengirim panel Mencari Audio sebelum resolve selesai", async 
   };
 
   const playPromise = play(ctx);
-  await new Promise((r) => setTimeout(r, 20));
+  for (let i = 0; i < 50 && !resolveGate; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
 
   assert.deepEqual(timeline.slice(0, 2), [
     "searching_reply_sent",
@@ -223,7 +225,7 @@ test("playEngine - mengirim panel Mencari Audio sebelum resolve selesai", async 
 });
 
 test("playEngine - menolak cepat jika semua node Lavalink sedang offline tanpa memanggil createConnection", async () => {
-  const { play } = require("./playEngine");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
 
   let connectionCreated = false;
   let resolveCalled = false;
@@ -277,7 +279,7 @@ test("playEngine - menolak cepat jika semua node Lavalink sedang offline tanpa m
 });
 
 test("playEngine - pulih dengan pesan error jelas saat poru.resolve hang/timeout", async () => {
-  const { play } = require("./playEngine");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
 
   const replies = [];
   const ctx = {
@@ -319,10 +321,10 @@ test("playEngine - pulih dengan pesan error jelas saat poru.resolve hang/timeout
 });
 
 test("playEngine - tetap join VC dan memutar lagu jika AI DJ intro timeout", async () => {
-  const { play } = require("./playEngine");
-  const aiDjManager = require("../../../src/managers/aiDjManager");
-  const fishAudioService = require("../../../src/services/fishAudioService");
-  const aiDjTrackService = require("../../../src/services/aiDjTrackService");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
+  const aiDjManager = require("../../src/managers/aiDjManager");
+  const fishAudioService = require("../../src/services/fishAudioService");
+  const aiDjTrackService = require("../../src/services/aiDjTrackService");
 
   const origDjEnabled = aiDjManager.isDjEnabled;
   const origFishConfigured = fishAudioService.isConfigured;
@@ -403,7 +405,7 @@ test("playEngine - tetap join VC dan memutar lagu jika AI DJ intro timeout", asy
 });
 
 test("playEngine - mengganti stale destroyed player dan reconnect player yang terputus", async () => {
-  const { play } = require("./playEngine");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
 
   // Skenario 1: player.destroyed === true harus diganti lewat createConnection
   let replacedConnection = false;
@@ -516,7 +518,7 @@ test("playEngine - mengganti stale destroyed player dan reconnect player yang te
 });
 
 test("playEngine - mengirim error reply saat player.play() gagal (tidak langsung deleteReply)", async () => {
-  const { play } = require("./playEngine");
+  const { play } = require("../../plugin/music/subcommands/playEngine");
 
   let deleted = false;
   const replies = [];

@@ -771,5 +771,8 @@
     "dailyUnavailable": "Daily reward service is currently unavailable. Try again shortly.",
     "dailyLoginRequired": "Sign in with Discord first to claim your daily reward.",
     "workDiscordGuide": "Career shifts run via /survival work on Discord or by visiting a job location on Adisha Map (/world)."
+  },
+  "ai": {
+    "fallbackQuotaExhausted": "Your daily Free-tier AI fallback quota ({limit}x/day) has been reached while the primary route is busy. Try again tomorrow or upgrade to Premium/VIP for unlimited fallback access."
   }
 }

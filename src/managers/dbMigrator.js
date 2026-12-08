@@ -400,6 +400,14 @@ const MIGRATIONS = [
     pgSql:
       'DO $$ BEGIN CREATE TABLE IF NOT EXISTS "payment_idempotency" ("operationId" VARCHAR(64) PRIMARY KEY, "fingerprint" VARCHAR(64) NOT NULL, "status" VARCHAR(32) NOT NULL, "reference" VARCHAR(64) DEFAULT NULL, "result" JSON DEFAULT NULL, "createdAt" TIMESTAMPTZ NOT NULL, "updatedAt" TIMESTAMPTZ NOT NULL); ALTER TABLE "payment_idempotency" ENABLE ROW LEVEL SECURITY; REVOKE ALL ON TABLE "payment_idempotency" FROM PUBLIC; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'anon\') THEN REVOKE ALL ON TABLE "payment_idempotency" FROM anon; END IF; IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'authenticated\') THEN REVOKE ALL ON TABLE "payment_idempotency" FROM authenticated; END IF; CREATE INDEX IF NOT EXISTS "payment_idempotency_pending" ON "payment_idempotency" ("status", "updatedAt"); END $$;',
   },
+  {
+    id: "v58_cron_query_indexes",
+    description:
+      "Tambah index komposit dan kolom cron pada user_reminders serta UserSurvivals untuk mencegah slow query",
+    sql: "CREATE INDEX idx_user_reminders_due ON user_reminders (notified, remindAt); CREATE INDEX idx_user_survivals_updated_at ON UserSurvivals (updatedAt); CREATE INDEX idx_user_survivals_stamina ON UserSurvivals (stamina);",
+    pgSql:
+      'DO $$ BEGIN IF to_regclass(\'public.user_reminders\') IS NOT NULL THEN CREATE INDEX IF NOT EXISTS "idx_user_reminders_due" ON "user_reminders" ("notified", "remindAt"); END IF; IF to_regclass(\'public."UserSurvivals"\') IS NOT NULL THEN CREATE INDEX IF NOT EXISTS "idx_user_survivals_updated_at" ON "UserSurvivals" ("updatedAt"); CREATE INDEX IF NOT EXISTS "idx_user_survivals_stamina" ON "UserSurvivals" ("stamina"); END IF; END $$;',
+  },
 ];
 
 /**

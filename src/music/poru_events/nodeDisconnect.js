@@ -25,10 +25,26 @@ function hasHealthyPeerNode(manager, failingNodeName) {
 module.exports = {
   async execute(manager, node, reason) {
     const nodeName = node?.name || "Unknown";
+    const reasonParts =
+      reason && typeof reason === "object"
+        ? [
+            reason.code,
+            reason.reason || reason.message,
+            !reason.reason && !reason.message
+              ? reason.statusCode || reason.status
+              : null,
+          ].filter(
+            (v) => v !== undefined && v !== null && String(v).trim() !== "",
+          )
+        : [];
     const reasonText =
-      reason?.code ||
-      reason?.reason ||
-      (typeof reason === "string" ? reason : "Unknown");
+      reasonParts.length > 0
+        ? reasonParts.join(" ")
+        : typeof reason === "string" && reason.trim()
+          ? reason
+          : typeof reason === "number"
+            ? String(reason)
+            : "Unknown";
 
     const gatewayError = isUpstreamGatewayError(reasonText);
     const alreadyQuarantined =
@@ -39,7 +55,7 @@ module.exports = {
         `[Lavalink] Node "${nodeName}" terputus (${reasonText}). Karantina aktif.`,
       );
     } else {
-      console.warn(
+      logger.warn(
         `\x1b[43m\x1b[30m ⚠️ NODE DISCONNECT \x1b[0m Node ${nodeName} disconnected. Reason: ${reasonText}`,
       );
     }
@@ -58,19 +74,22 @@ module.exports = {
     // Migrasi otomatis seluruh player yang terikat ke node yang disconnect
     if (manager?.poru?.players) {
       const affectedPlayers = [...manager.poru.players.values()].filter(
-        (p) => p.node === node || p.node?.name === node?.name,
+        (p) =>
+          p && !p.destroyed && (p.node === node || p.node?.name === node?.name),
       );
 
-      for (const player of affectedPlayers) {
-        lavalinkClusterManager
-          .migratePlayer(manager.poru, player, node, reasonText)
-          .catch((err) => {
-            logger.error(
-              `[nodeDisconnect] Gagal memigrasikan player ${player.guildId}:`,
-              err,
-            );
-          });
-      }
+      await Promise.allSettled(
+        affectedPlayers.map((player) =>
+          lavalinkClusterManager
+            .migratePlayer(manager.poru, player, node, reasonText)
+            .catch((err) => {
+              logger.error(
+                `[nodeDisconnect] Gagal memigrasikan player ${player.guildId}:`,
+                err,
+              );
+            }),
+        ),
+      );
     }
   },
 };

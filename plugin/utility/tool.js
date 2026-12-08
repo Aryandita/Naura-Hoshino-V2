@@ -1,6 +1,10 @@
 "use strict";
 
-const { SlashCommandBuilder, ButtonStyle } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  ButtonStyle,
+  AttachmentBuilder,
+} = require("discord.js");
 const { buildInteractiveHubPayload } = require("../../src/utils/hubMenuHelper");
 const ui = require("../../src/config/ui");
 
@@ -12,6 +16,10 @@ module.exports = {
     ),
 
   async execute(interaction) {
+    const toolBanner = ui.getBanner("utility");
+    const files = toolBanner
+      ? [new AttachmentBuilder(toolBanner, { name: "banner_tool.jpeg" })]
+      : [];
     const payload = buildInteractiveHubPayload({
       title: "🛠️ Naura Utility and Tools Suite",
       authorName: "Naura Perkakas Harian",
@@ -22,6 +30,9 @@ module.exports = {
         `${ui.getEmoji("ui_idea")} *Klik tombol pintas atau pilih utilitas dari menu dropdown di bawah.*`,
       ].join("\n"),
       accentColorHex: "#00CED1",
+      bannerAttachmentName: toolBanner ? "banner_tool.jpeg" : undefined,
+      files,
+      footerCategory: "utility",
       quickButtons: [
         {
           id: "calc",

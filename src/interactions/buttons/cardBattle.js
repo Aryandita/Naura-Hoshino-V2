@@ -174,14 +174,12 @@ module.exports = [
           description: `Pertarungan sengit telah usai!\n\n${ui.getEmoji("crown") || `${ui.getEmoji("admin") || "👑"}`} **Pemenang:** <@${winnerId}>\n${ui.getEmoji("skull") || "💀"} **Gugur:** ${loserUser.username}\n${ui.getEmoji("book") || "📜"} **Prestasi:** ${session.isTower ? `Menaklukkan Lantai ${session.towerFloor} Tower of Babel!` : eloText}`,
           color: 0xffd700,
           authorName: "Naura TCG Arena Champion",
-          media: attachment,
+          bannerAttachmentName: attachment?.name,
+          files: attachment ? [attachment] : [],
           footerText: ui.getFooter("utility"),
         });
 
-        return interaction.editReply({
-          ...container,
-          files: [attachment],
-        });
+        return interaction.editReply(container);
       }
 
       session.turn = session.turn === 1 ? 2 : 1;
@@ -244,14 +242,12 @@ module.exports = [
             description: `Kartu Anda telah tumbang di Lantai ${session.towerFloor}.\nPerkuat deck dan tingkatkan kualitas kartu Anda untuk menantang kembali!`,
             color: 0xff0000,
             authorName: "Tower of Babel",
-            media: attachment,
+            bannerAttachmentName: attachment?.name,
+            files: attachment ? [attachment] : [],
             footerText: ui.getFooter("utility"),
           });
 
-          return interaction.editReply({
-            ...container,
-            files: [attachment],
-          });
+          return interaction.editReply(container);
         }
 
         session.turn = 1;
@@ -286,15 +282,13 @@ module.exports = [
         description: `Pilih aksi bertarung Anda untuk ronde ke-${session.roundNumber}!\n${ui.getEmoji("stamina") || "⚡"} **Energy:** ${nextCard.energy}/${nextCard.maxEnergy || 10} | ${ui.getEmoji("shield") || `${ui.getEmoji("mod_shield") || "🛡️"}`} **Shield:** ${nextCard.shield || 0}`,
         color: 0xffb6c1,
         authorName: "Naura TCG Card Clash V2",
-        media: attachment,
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
         buttonsRow: actionRow,
         footerText: ui.getFooter("utility"),
       });
 
-      return interaction.editReply({
-        ...container,
-        files: [attachment],
-      });
+      return interaction.editReply(container);
     },
   },
 ];

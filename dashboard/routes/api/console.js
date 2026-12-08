@@ -503,32 +503,25 @@ async function queryMongoSnapshot(isAuthenticated) {
 function getAiProviderStatus() {
   const providers = [
     {
+      id: "openrouter",
+      name: "OpenRouter",
+      model: env.OPENROUTER_MODEL || "openrouter/free",
+      configured: Boolean(env.OPENROUTER_API_KEY),
+      role: "Primary Ensemble & Cascade",
+    },
+    {
       id: "gemini",
       name: "Google Gemini",
       model: env.GEMINI_MODEL || "gemini-2.5-flash",
       configured: Boolean(env.GEMINI_API),
-      role: "Primary Ensemble & Vision",
+      role: "Vision & Fallback",
     },
     {
       id: "groq",
       name: "Groq Cloud",
       model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
       configured: Boolean(env.GROQ_API_KEY),
-      role: "High-Speed Failover",
-    },
-    {
-      id: "openrouter",
-      name: "OpenRouter",
-      model: env.OPENROUTER_MODEL || "openrouter/free",
-      configured: Boolean(env.OPENROUTER_API_KEY),
-      role: "Multi-Model Cascade",
-    },
-    {
-      id: "verba",
-      name: "Verba Persona API",
-      model: env.VERBA_CHARACTER_SLUG || env.VERBA_SLUG_GENERAL || "character",
-      configured: Boolean(env.VERBA_API_KEY),
-      role: "Character Roleplay",
+      role: "High-Speed Fallback",
     },
     {
       id: "fish-audio",

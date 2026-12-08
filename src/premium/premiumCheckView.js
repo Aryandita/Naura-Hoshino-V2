@@ -138,13 +138,11 @@ async function runCheck(interaction, targetUser, profile) {
           )
         : regularDescription(targetUser, profile),
     bannerAttachmentName: attachment ? "premium-status.png" : null,
+    files: attachment ? [attachment] : [],
     footerText: ui.getFooter(isPremium ? `premium_${tierKey}` : "premium"),
   });
 
-  return interaction.editReply({
-    ...payload,
-    files: attachment ? [attachment] : [],
-  });
+  return interaction.editReply(payload);
 }
 
 module.exports = { runCheck };

@@ -2,9 +2,13 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const path = require("node:path");
-const acorn = require("acorn");
+const {
+  collectJsFiles,
+  readSource,
+  parseScriptAst,
+  walkAst,
+} = require("./helpers/astRepoCache");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 
@@ -81,23 +85,6 @@ const BATCH_6_ARCADE_9_KEYS = [
 
 const CUSTOM_TAG_REGEX = /<a?:\w+:(?:\d+|ID_PLACEHOLDER)>/;
 const CONFIGURED_TAG_REGEX = /^<a?:\w+:\d{17,20}>$/;
-
-function collectJsFiles(dir, out = []) {
-  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, ent.name);
-    if (ent.isDirectory()) {
-      collectJsFiles(full, out);
-    } else if (
-      ent.isFile() &&
-      ent.name.endsWith(".js") &&
-      !ent.name.endsWith(".test.js") &&
-      !ent.name.endsWith(".spec.js")
-    ) {
-      out.push(full);
-    }
-  }
-  return out;
-}
 
 function getCalleeName(callee) {
   if (!callee) return null;
@@ -368,58 +355,36 @@ test("M2 AST Safety: plugin/ and src/interactions/ keep slash descriptions, plai
 
   for (const file of files) {
     const rel = path.relative(REPO_ROOT, file).replace(/\\/g, "/");
-    const code = fs.readFileSync(file, "utf8");
-    const ast = acorn.parse(code, {
-      ecmaVersion: 2024,
-      sourceType: "script",
-      ranges: true,
-      locations: true,
-    });
+    const code = readSource(file);
+    const ast = parseScriptAst(file);
 
     const embedVarNames = new Set();
     const modalVarNames = new Set();
-    (function collectVars(n) {
-      if (!n || typeof n !== "object") return;
-      if (
-        n.type === "VariableDeclarator" &&
-        n.id.type === "Identifier" &&
-        n.init
-      ) {
-        const initText = code.slice(n.init.start, n.init.end);
-        if (/new\s+EmbedBuilder\b/.test(initText)) embedVarNames.add(n.id.name);
-        if (/new\s+ModalBuilder\b/.test(initText)) modalVarNames.add(n.id.name);
-      }
-      for (const k of Object.keys(n)) {
-        if (
-          k === "type" ||
-          k === "start" ||
-          k === "end" ||
-          k === "loc" ||
-          k === "range"
-        )
-          continue;
-        const v = n[k];
-        if (Array.isArray(v)) v.forEach(collectVars);
-        else if (v && typeof v.type === "string") collectVars(v);
-      }
-    })(ast);
+    const pendingDescriptionChecks = [];
+    const pendingTitleChecks = [];
 
-    (function walk(node, ancestors) {
-      if (!node || typeof node !== "object") return;
+    walkAst(ast, (node, ancestors) => {
+      if (
+        node.type === "VariableDeclarator" &&
+        node.id.type === "Identifier" &&
+        node.init
+      ) {
+        const initText = code.slice(node.init.start, node.init.end);
+        if (/new\s+EmbedBuilder\b/.test(initText)) {
+          embedVarNames.add(node.id.name);
+        }
+        if (/new\s+ModalBuilder\b/.test(initText)) {
+          modalVarNames.add(node.id.name);
+        }
+      }
 
       if (node.type === "CallExpression") {
         const name = getCalleeName(node.callee);
         const rootText = getChainRootText(node, code);
 
-        if (name === "setDescription") {
-          const isEmbed =
-            /EmbedBuilder/.test(rootText) || embedVarNames.has(rootText.trim());
-          if (!isEmbed && node.arguments[0]) {
-            const hit = subtreeHasForbiddenEmoji(node.arguments[0]);
-            if (hit)
-              violations.push(
-                `${rel}:${node.loc.start.line} slash .setDescription (${hit})`,
-              );
+        if (name === "setDescription" && node.arguments[0]) {
+          if (!/EmbedBuilder/.test(rootText)) {
+            pendingDescriptionChecks.push({ node, rootText });
           }
         }
 
@@ -435,22 +400,25 @@ test("M2 AST Safety: plugin/ and src/interactions/ keep slash descriptions, plai
         ) {
           for (const arg of node.arguments) {
             const hit = subtreeHasForbiddenEmoji(arg);
-            if (hit)
+            if (hit) {
               violations.push(
                 `${rel}:${node.loc.start.line} .${name} (${hit})`,
               );
+            }
           }
         }
 
-        if (
-          name === "setTitle" &&
-          (/ModalBuilder/.test(rootText) || modalVarNames.has(rootText.trim()))
-        ) {
-          const hit = subtreeHasForbiddenEmoji(node.arguments[0]);
-          if (hit)
-            violations.push(
-              `${rel}:${node.loc.start.line} ModalBuilder.setTitle (${hit})`,
-            );
+        if (name === "setTitle" && node.arguments[0]) {
+          if (/ModalBuilder/.test(rootText)) {
+            const hit = subtreeHasForbiddenEmoji(node.arguments[0]);
+            if (hit) {
+              violations.push(
+                `${rel}:${node.loc.start.line} ModalBuilder.setTitle (${hit})`,
+              );
+            }
+          } else {
+            pendingTitleChecks.push({ node, rootText });
+          }
         }
 
         if (
@@ -503,8 +471,9 @@ test("M2 AST Safety: plugin/ and src/interactions/ keep slash descriptions, plai
         const k = getPropKeyName(node);
         if (k === "authorName" || k === "footerText" || k === "label") {
           const hit = subtreeHasForbiddenEmoji(node.value);
-          if (hit)
+          if (hit) {
             violations.push(`${rel}:${node.loc.start.line} ${k} (${hit})`);
+          }
         }
         if (k === "name") {
           const obj = ancestors[ancestors.length - 1];
@@ -516,30 +485,38 @@ test("M2 AST Safety: plugin/ and src/interactions/ keep slash descriptions, plai
               !propNames.includes("inline")
             ) {
               const hit = subtreeHasForbiddenEmoji(node.value);
-              if (hit)
+              if (hit) {
                 violations.push(
                   `${rel}:${node.loc.start.line} contextMenu.name (${hit})`,
                 );
+              }
             }
           }
         }
       }
+    });
 
-      const nextAnc = [...ancestors, node];
-      for (const k of Object.keys(node)) {
-        if (
-          k === "type" ||
-          k === "start" ||
-          k === "end" ||
-          k === "loc" ||
-          k === "range"
-        )
-          continue;
-        const v = node[k];
-        if (Array.isArray(v)) v.forEach((x) => walk(x, nextAnc));
-        else if (v && typeof v.type === "string") walk(v, nextAnc);
+    for (const { node, rootText } of pendingDescriptionChecks) {
+      if (!embedVarNames.has(rootText.trim())) {
+        const hit = subtreeHasForbiddenEmoji(node.arguments[0]);
+        if (hit) {
+          violations.push(
+            `${rel}:${node.loc.start.line} slash .setDescription (${hit})`,
+          );
+        }
       }
-    })(ast, []);
+    }
+
+    for (const { node, rootText } of pendingTitleChecks) {
+      if (modalVarNames.has(rootText.trim())) {
+        const hit = subtreeHasForbiddenEmoji(node.arguments[0]);
+        if (hit) {
+          violations.push(
+            `${rel}:${node.loc.start.line} ModalBuilder.setTitle (${hit})`,
+          );
+        }
+      }
+    }
   }
 
   assert.deepEqual(violations, []);
@@ -553,9 +530,9 @@ test("M2/M3 Docs & Em-Dash: docs/CUSTOM_EMOJI_LIST.md and customEmojis.js have z
     "src/config/ui/customEmojis.template.js",
   );
 
-  const docContent = fs.readFileSync(docPath, "utf8");
-  const ceContent = fs.readFileSync(cePath, "utf8");
-  const tplContent = fs.readFileSync(tplPath, "utf8");
+  const docContent = readSource(docPath);
+  const ceContent = readSource(cePath);
+  const tplContent = readSource(tplPath);
 
   assert.equal(
     docContent.includes("\u2014"),

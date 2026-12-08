@@ -627,7 +627,6 @@ module.exports = (containerOrClient, opts = {}) => {
     if (!message)
       return res.status(400).json({ error: "Pesannya masih kosong." });
 
-    const env = require("../src/config/env");
     const systemPrompt =
       "Kamu adalah Naura Hoshino, asisten virtual server Discord.\n" +
       `Sifat/Persona kamu: ${customPersona || "Ceria, perhatian, dan murah senyum."}\n` +
@@ -635,35 +634,31 @@ module.exports = (containerOrClient, opts = {}) => {
       "Balas pesan pengguna berikut sambil tetap setia pada sifat dan pengetahuan di atas.";
 
     try {
-      const response = await fetch("https://api.verba.ink/v1/response", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.VERBA_API_KEY}`,
-          "Content-Type": "application/json",
-          "User-Agent": "Mozilla/5.0",
-        },
-        body: JSON.stringify({
-          character: env.VERBA_CHARACTER_SLUG || "naura",
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: String(message).slice(0, 2000) },
-          ],
-        }),
-      }).catch(() => null);
+      const aiEnsembleRouter = require("../src/ai/aiEnsembleRouter");
+      const result = await aiEnsembleRouter.generate({
+        taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
+        prompt: String(message).slice(0, 2000),
+        systemInstruction: systemPrompt,
+        userId: req.user?.id || null,
+      });
 
-      if (response && response.ok) {
-        const data = await response.json();
-        const reply =
-          data?.choices?.[0]?.message?.content ||
-          data?.message?.content ||
-          data?.content;
-        if (reply) return res.json({ reply });
+      if (
+        result &&
+        result.text &&
+        result.provider !== "fallback" &&
+        result.text !== "ai_fallback"
+      ) {
+        return res.json({
+          reply: result.text,
+          provider: result.provider,
+          model: result.model,
+        });
       }
     } catch (e) {
-      logger.warn(`[SANDBOX] Verba gagal: ${e.message}`);
+      logger.warn(`[SANDBOX] AI Ensemble gagal: ${e.message}`);
     }
 
-    // Mode demo lokal bila Verba tidak tersedia.
+    // Mode demo lokal bila provider AI eksternal belum tersedia.
     let reply = `[Mode Demo] Persona kamu sudah aktif kok! Kamu bilang: "${message}". `;
     const persona = String(customPersona || "").toLowerCase();
     if (persona.includes("tsundere")) {

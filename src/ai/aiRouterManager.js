@@ -3,7 +3,6 @@ const {
   buildErrorContainerV2,
 } = require("../utils/NauraContainerBuilder");
 const { logger } = require("../managers/logger");
-const env = require("../config/env");
 const ui = require("../config/ui");
 const gemini = require("./geminiClient");
 const {
@@ -15,7 +14,7 @@ const {
   getGeminiHistory,
 } = require("./aiHelper");
 const AIMemory = require("./aiMemory");
-const { SystemError, ExternalAPIError } = require("../errors/DomainError");
+const { SystemError } = require("../errors/DomainError");
 class AIRouterManager {
   static async processMessage(
     client,
@@ -158,177 +157,71 @@ class AIRouterManager {
         return message.reply(errPayload).catch(() => {});
       }
     } else {
-      let useVerba = true;
-      let forceGeminiForTools = false;
-      let usedTools = false;
-
-      // Check intent for function calling (8 Core Tools)
       const toolKeywords =
         /saldo|uang|koin|profil|level|xp|premium|informasi|lagu|musik|putar|mainkan|jeda|pause|skip|stop|antrean|queue|tas|inventory|barang|item|peringkat|leaderboard|top|server|anggota|member|ingatkan|reminder|ingat|daily|hadiah|klaim/i;
-      if (toolKeywords.test(userMessage || "")) {
-        const redisManager = require("../managers/redisManager");
-        if (isOwner || isPremiumUser) {
-          forceGeminiForTools = true;
-        } else if (redisManager.isReady) {
-          const quotaKey = `gemini_tools_quota:${message.author.id}`;
-          const todayUsage = parseInt(
-            (await redisManager.getCache(quotaKey)) || "0",
-            10,
-          );
-          if (todayUsage < 25) {
-            // Limit 25/day for free users
-            forceGeminiForTools = true;
-          }
-        }
-      }
+      const shouldUseTools = toolKeywords.test(userMessage || "");
 
-      if (forceGeminiForTools) {
-        useVerba = false;
-      }
+      const userRole = isOwner
+        ? "Owner"
+        : isPremiumUser
+          ? "Premium User"
+          : "User";
+      logger.info(
+        `[AI Router] Pemanggilan AI Ensemble untuk ${userRole} (${message.author.username})`,
+      );
+
+      const systemInstruction = `${persona}${previousBotMessage}`;
+      const promptText = `Pesan dari ${userRole} (${message.author.username}): ${userMessage || "(Menyapa)"}`;
 
       try {
-        if (!useVerba) throw new SystemError("INTENT_TOOL_CALL");
+        const aiEnsembleRouter = require("./aiEnsembleRouter");
+        const history = await getGeminiHistory(message.author.id);
+        const { tools } = require("./functionDispatcher");
 
-        const contextPrompt = `${persona}${previousBotMessage}\n\nPesan dari User (${message.author.username}): ${userMessage || "(Menyapa)"}`;
-
-        let targetSlug =
-          env.VERBA_SLUG_GENERAL || env.VERBA_CHARACTER_SLUG || "naura";
-        if (isOwner) {
-          targetSlug =
-            env.VERBA_SLUG_OWNER || env.VERBA_CHARACTER_SLUG || "naura";
-        } else if (isPremiumUser) {
-          targetSlug =
-            env.VERBA_SLUG_PREMIUM || env.VERBA_CHARACTER_SLUG || "naura";
-        }
-
-        const requestBody = {
-          character: targetSlug,
-          messages: [{ role: "user", content: contextPrompt }],
+        const opts = {
+          taskType: shouldUseTools
+            ? aiEnsembleRouter.TASK_TYPES.CODE_LOGIC
+            : aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
+          prompt: promptText,
+          systemInstruction,
+          history,
+          message,
+          userId: message.author.id,
+          userTier: isOwner ? "owner" : isPremiumUser ? "premium" : "free",
+          isPremium: Boolean(isOwner || isPremiumUser),
         };
 
-        const redisManager = require("../managers/redisManager");
-        const sessionKey = `verba_session_${message.author.id}`;
-        const sessionId = await redisManager.getCache(sessionKey);
-        if (sessionId) {
-          requestBody.session_id = sessionId;
+        if (shouldUseTools) {
+          opts.config = { tools: [{ functionDeclarations: tools }] };
         }
 
-        const response = await fetch("https://api.verba.ink/v1/response", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.VERBA_API_KEY}`,
-            "Content-Type": "application/json",
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-          },
-          body: JSON.stringify(requestBody),
-        });
+        const ensembleRes = await aiEnsembleRouter.generate(opts);
+        replyText = ensembleRes?.text || "";
 
-        const rawText = await response.text();
-        if (!response.ok) {
-          let errorMessage = `HTTP ${response.status}`;
-          try {
-            const errorData = JSON.parse(rawText);
-            errorMessage =
-              errorData.error?.message || errorData.message || errorMessage;
-          } catch (e) {
-            errorMessage = `${errorMessage} - Non-JSON response`;
-          }
-          throw new ExternalAPIError(`Verba API error: ${errorMessage}`);
-        }
-
-        let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseError) {
-          throw new ExternalAPIError(
-            `Invalid JSON response dari Verba API (HTTP ${response.status})`,
-          );
-        }
-
-        if (data.session_id) {
-          await redisManager.setCache(sessionKey, data.session_id, 86400);
-        }
-
-        replyText =
-          data?.choices?.[0]?.message?.content ||
-          data?.message?.content ||
-          data?.content ||
-          "";
-
-        if (!replyText)
-          throw new ExternalAPIError(
-            "Balasan Verba API kosong atau formatnya tidak dikenali.",
-          );
-
-        await updateGeminiHistory(
-          message.author.id,
-          "user",
-          userMessage || "(Menyapa)",
-        );
-        await updateGeminiHistory(message.author.id, "model", replyText);
-      } catch (verbaError) {
-        logger.warn(
-          `[Verba AI] ${verbaError.message} -> Mengalihkan ke AI Ensemble Router`,
-        );
-
-        const userRole = isOwner
-          ? "Owner"
-          : isPremiumUser
-            ? "Premium User"
-            : "User";
-        logger.info(
-          `[AI Router] Pemanggilan AI Ensemble untuk ${userRole} (${message.author.username})`,
-        );
-
-        const promptText = `${persona}${previousBotMessage}\n\nPesan dari ${userRole} (${message.author.username}): ${userMessage || "(Menyapa)"}`;
-
-        try {
-          const aiEnsembleRouter = require("./aiEnsembleRouter");
-          const history = await getGeminiHistory(message.author.id);
-          const { tools } = require("./functionDispatcher");
-
-          const opts = {
-            taskType: forceGeminiForTools
-              ? aiEnsembleRouter.TASK_TYPES.CODE_LOGIC
-              : aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
-            prompt: promptText,
-            history,
-            message,
-            userId: message.author.id,
-            userTier: isOwner ? "owner" : isPremiumUser ? "premium" : "free",
-            isPremium: Boolean(isOwner || isPremiumUser),
-          };
-
-          if (forceGeminiForTools) {
-            opts.config = { tools: [{ functionDeclarations: tools }] };
-            usedTools = true;
-          }
-
-          const ensembleRes = await aiEnsembleRouter.routeTask(opts);
-          replyText = ensembleRes.text;
-
-          if (usedTools && !isOwner && !isPremiumUser) {
-            const redisManager = require("../managers/redisManager");
-            if (redisManager.isReady) {
-              const quotaKey = `gemini_tools_quota:${message.author.id}`;
-              const todayUsage = parseInt(
-                (await redisManager.getCache(quotaKey)) || "0",
-                10,
-              );
-              await redisManager.setCache(quotaKey, todayUsage + 1, 86400); // 24h expiration roughly
-            }
-          }
-
-          await updateGeminiHistory(message.author.id, "user", promptText);
-          await updateGeminiHistory(message.author.id, "model", replyText);
-        } catch (ensembleError) {
-          logger.error("[AI ENSEMBLE ROUTER ERROR]", ensembleError);
+        if (
+          !replyText ||
+          (ensembleRes?.provider === "fallback" && replyText === "ai_fallback")
+        ) {
           return ui.sendError(
             message,
             "Aduh, semua jalur berpikir Naura sedang tersendat. Naura benar-benar ingin menjawabmu, coba sapa Naura lagi sebentar lagi ya.",
           );
         }
+
+        if (!ensembleRes?.fallbackQuotaExhausted) {
+          await updateGeminiHistory(
+            message.author.id,
+            "user",
+            userMessage || "(Menyapa)",
+          );
+          await updateGeminiHistory(message.author.id, "model", replyText);
+        }
+      } catch (ensembleError) {
+        logger.error("[AI ENSEMBLE ROUTER ERROR]", ensembleError);
+        return ui.sendError(
+          message,
+          "Aduh, semua jalur berpikir Naura sedang tersendat. Naura benar-benar ingin menjawabmu, coba sapa Naura lagi sebentar lagi ya.",
+        );
       }
     }
 

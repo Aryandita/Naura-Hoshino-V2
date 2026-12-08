@@ -13,6 +13,7 @@ const {
   ButtonBuilder,
   ButtonStyle,
   StringSelectMenuBuilder,
+  AttachmentBuilder,
 } = require("discord.js");
 
 function n(num) {
@@ -217,15 +218,23 @@ module.exports = {
       "",
       "-# Gunakan `/arcade daily` untuk klaim 50 MP gratis setiap hari!",
     ].join("\n");
+    const arcadeBanner = ui.getBanner("arcade");
+    const files = arcadeBanner
+      ? [new AttachmentBuilder(arcadeBanner, { name: "banner_arcade.jpeg" })]
+      : [];
     const payload = buildContainerV2({
       accentColorHex: "#9B59B6",
       authorName: "Naura Arcade",
       title: "Selamat datang di Naura Arcade!",
       iconURL: user.displayAvatarURL(),
+      expression: "cheers",
       description: desc,
+      bannerAttachmentName: arcadeBanner ? "banner_arcade.jpeg" : undefined,
+      files,
       buttonsRow: [buttonsRow],
       components: [row],
-      footerText: "Naura Hoshino Ecosystem - Arcade System v2",
+      footerCategory: "utility",
+      footerText: ui.getFooter("utility"),
     });
     return respond(interaction, payload);
   },

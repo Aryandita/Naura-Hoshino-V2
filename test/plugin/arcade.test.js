@@ -2,7 +2,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const arcade = require("./arcade");
+const arcade = require("../../plugin/arcade/arcade");
 const contract = require("../../src/domain/contracts/arcadeContract");
 const ArcadeEngine = require("../../src/arcade/arcadeEngine");
 const cacheManager = require("../../src/managers/cacheManager");

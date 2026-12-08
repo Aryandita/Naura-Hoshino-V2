@@ -771,5 +771,8 @@
     "dailyUnavailable": "Layanan klaim harian sedang sibuk. Coba lagi sebentar lagi.",
     "dailyLoginRequired": "Masuk lewat Discord terlebih dahulu untuk klaim hadiah harian.",
     "workDiscordGuide": "Kerja karier memakai /survival work di Discord atau pilih lokasi kerja di Peta Adisha (/world)."
+  },
+  "ai": {
+    "fallbackQuotaExhausted": "Kuota fallback AI harian untuk pengguna Free ({limit}x/hari) sudah habis saat jalur utama sedang sibuk. Coba lagi besok atau upgrade ke Premium/VIP untuk akses cadangan tanpa batas."
   }
 }

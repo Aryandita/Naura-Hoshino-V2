@@ -79,11 +79,12 @@ async function forwardToTicket(message, channel, client) {
       iconURL: message.author.displayAvatarURL(),
       description: message.content || "*Hanya mengirim lampiran*",
       bannerAttachmentName: bannerAtt,
+      files,
       buttonsRow: row,
       footerText: ui.getFooter("core"),
     });
 
-    await channel.send({ ...payload, files });
+    await channel.send(payload);
     await message.react(ui.getEmoji("success") || "✅").catch(() => {});
   } catch (error) {
     logger.error("[MODMAIL ERROR]", error);
@@ -236,6 +237,25 @@ async function createTicketChannel(message, guildData, client, draft = null) {
 
     const descriptionText = `**Pengguna:** <@${authorId}> (${authorId})\n**Server:** ${guild.name}\n\n**Pesan Awal:**\n${initialContent || "*Hanya Lampiran*"}`;
 
+    const files = [];
+    let bannerAttachmentName;
+    if (attachments && attachments.length > 0) {
+      attachments.forEach((att) => {
+        files.push(new AttachmentBuilder(att.url, { name: att.name }));
+      });
+
+      // Use the first attachment as banner if it's an image
+      if (files[0].name.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
+        bannerAttachmentName = files[0].name;
+      }
+    }
+
+    const ticketBanner = ui.getBanner("ticket");
+    if (ticketBanner && files.length === 0) {
+      files.push(new AttachmentBuilder(ticketBanner, { name: "banner.png" }));
+      bannerAttachmentName = "banner.png";
+    }
+
     const welcomePayload = buildContainerV2({
       accentColorHex: "#FFB6C1",
       title: "📩 Tiket Modmail Baru",
@@ -243,6 +263,8 @@ async function createTicketChannel(message, guildData, client, draft = null) {
         ? message.author.displayAvatarURL()
         : message.user.displayAvatarURL(),
       description: descriptionText,
+      bannerAttachmentName,
+      files,
       footerText: ui.getFooter("core"),
       // Adding buttons for the admins to reply and close directly from the initial embed
       buttonsRow: new ActionRowBuilder().addComponents(
@@ -272,31 +294,7 @@ async function createTicketChannel(message, guildData, client, draft = null) {
       await channel.send({ content: tagContent }).catch(() => {});
     }
 
-    const payload = { ...welcomePayload };
-
-    const files = [];
-    if (attachments && attachments.length > 0) {
-      attachments.forEach((att) => {
-        files.push(new AttachmentBuilder(att.url, { name: att.name }));
-      });
-
-      // Use the first attachment as banner if it's an image
-      if (files[0].name.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
-        payload.bannerAttachmentName = files[0].name;
-      }
-    }
-
-    const ticketBanner = ui.getBanner("ticket");
-    if (ticketBanner && files.length === 0) {
-      files.push(new AttachmentBuilder(ticketBanner, { name: "banner.png" }));
-      payload.bannerAttachmentName = "banner.png";
-    }
-
-    if (files.length > 0) {
-      payload.files = files;
-    }
-
-    await channel.send(payload);
+    await channel.send(welcomePayload);
 
     const isInteraction = typeof message.editReply === "function";
     const successPayload = buildContainerV2({

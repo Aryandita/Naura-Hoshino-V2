@@ -68,6 +68,11 @@ function buildPassChoiceView(passes) {
       .setStyle(ButtonStyle.Secondary),
   );
 
+  const dungeonBanner = ui.getBanner ? ui.getBanner("dungeon") : null;
+  const files = dungeonBanner
+    ? [new AttachmentBuilder(dungeonBanner, { name: "banner_dungeon.png" })]
+    : [];
+
   return buildContainerV2({
     accentColorHex: ui.getColor("info"),
     authorName: "Naura Dungeon Guide",
@@ -87,6 +92,8 @@ function buildPassChoiceView(passes) {
       "",
       "*Tiket yang kamu pilih langsung terpakai, jadi pikirkan matang-matang.*",
     ].join("\n"),
+    bannerAttachmentName: dungeonBanner ? "banner_dungeon.png" : undefined,
+    files,
     buttonsRow: [row],
     footerText: ui.getFooter("survival"),
   });
@@ -165,7 +172,7 @@ function buildClosingView({
   description,
   buttonsRow,
 }) {
-  const payload = buildContainerV2({
+  return buildContainerV2({
     accentColorHex: ui.getColor(colorKey),
     authorName: "Naura Battle Log",
     expression,
@@ -174,7 +181,6 @@ function buildClosingView({
     buttonsRow,
     footerText: ui.getFooter("survival"),
   });
-  return { ...payload, files: [] };
 }
 
 module.exports = {

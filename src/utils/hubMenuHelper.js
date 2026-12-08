@@ -77,6 +77,13 @@ async function validateHubOwner(
  * @param {string} params.category - Kode kategori (minigame/fun/tool/ai)
  * @param {string} params.userId - ID pengguna pemanggil
  * @param {string} [params.lang] - Bahasa
+ * @param {string} [params.bannerAttachmentName] - Nama attachment atau URL banner
+ * @param {"top"|"bottom"} [params.bannerPosition="bottom"] - Posisi banner
+ * @param {Array} [params.files=[]] - Daftar AttachmentBuilder untuk banner/media
+ * @param {string} [params.expression] - Ekspresi Naura opsional
+ * @param {string} [params.footerCategory="default"] - Kategori footer
+ * @param {Array} [params.fields] - Field tambahan opsional
+ * @param {string} [params.iconURL] - URL ikon header opsional
  * @returns {object} Payload message untuk interaction.reply
  */
 function buildInteractiveHubPayload({
@@ -90,6 +97,13 @@ function buildInteractiveHubPayload({
   category,
   userId,
   lang,
+  bannerAttachmentName,
+  bannerPosition = "bottom",
+  files = [],
+  expression,
+  footerCategory = "default",
+  fields,
+  iconURL,
 }) {
   const rows = [];
 
@@ -135,7 +149,13 @@ function buildInteractiveHubPayload({
     accentColorHex,
     buttonsRow: rows,
     lang,
-    footerCategory: "default",
+    bannerAttachmentName,
+    bannerPosition,
+    files,
+    expression,
+    footerCategory,
+    fields,
+    iconURL,
   });
 }
 

@@ -2,8 +2,8 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const consumeSub = require("../../../plugin/survival/subcommands/consume");
-const cacheManager = require("../../managers/cacheManager");
+const consumeSub = require("../plugin/survival/subcommands/consume");
+const cacheManager = require("../src/managers/cacheManager");
 
 describe("Survival Subcommands Interaction Defer Guard", () => {
   it("otomatis memanggil deferUpdate saat menerima ButtonInteraction yang belum di-defer", async () => {
@@ -159,7 +159,7 @@ const {
   adaptSurvivalInteraction,
   stopMessageCollector,
   wrapMessageWithCollectorRegistry,
-} = require("../helpers/survivalContext");
+} = require("../src/survival/helpers/survivalContext");
 
 describe("adaptSurvivalInteraction Adapter Lifecycle & Collector Suppression", () => {
   it("mengalihkan reply ke editReply bila interaction sudah deferred pada ButtonInteraction", async () => {

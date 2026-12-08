@@ -270,6 +270,11 @@ async function handleDailyClaim(interaction) {
       totalQuests,
     });
 
+    const files = [];
+    if (cardBuf) {
+      files.push(new AttachmentBuilder(cardBuf, { name: "daily_card.png" }));
+    }
+
     const container = buildContainerV2({
       accentColorHex: accentColor,
       authorName: "Daily Rewards & Streak Hub",
@@ -278,15 +283,11 @@ async function handleDailyClaim(interaction) {
       buttonsRow: buildDailyHubRow(true, updatedShieldCount),
       expression: isMilestone ? "cheers" : "happy",
       footerText: ui.getFooter("core"),
-      imageURL: cardBuf ? "attachment://daily_card.png" : null,
+      bannerAttachmentName: cardBuf ? "daily_card.png" : null,
+      files,
     });
 
-    const files = [];
-    if (cardBuf) {
-      files.push(new AttachmentBuilder(cardBuf, { name: "daily_card.png" }));
-    }
-
-    return interaction.editReply({ ...container, files });
+    return interaction.editReply(container);
   });
 }
 

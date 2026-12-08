@@ -13,7 +13,7 @@
  * - Leaderboard damage tracking
  */
 
-const { MessageFlags } = require("discord.js");
+const { AttachmentBuilder, MessageFlags } = require("discord.js");
 const {
   buildErrorContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
@@ -112,6 +112,14 @@ module.exports = {
         const {
           buildContainerV2,
         } = require("../../../src/utils/NauraContainerBuilder");
+        const dungeonBanner = ui.getBanner("dungeon");
+        const entryFiles = dungeonBanner
+          ? [
+              new AttachmentBuilder(dungeonBanner, {
+                name: "banner_dungeon.png",
+              }),
+            ]
+          : [];
         return interaction.editReply(
           buildContainerV2({
             accentColorHex: ui.getColor("crafting") || "#228B22",
@@ -119,6 +127,10 @@ module.exports = {
             title: emptyState.title,
             description: emptyState.description,
             expression: emptyState.expression,
+            bannerAttachmentName: dungeonBanner
+              ? "banner_dungeon.png"
+              : undefined,
+            files: entryFiles,
             buttonsRow: emptyState.buttonsRow,
             footerText: ui.getFooter("survival"),
           }),

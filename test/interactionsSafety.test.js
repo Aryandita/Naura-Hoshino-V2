@@ -2,8 +2,8 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { resolve } = require("./registry");
-const { wrapInteractionSafe } = require("../events/interactionCreate");
+const { resolve } = require("../src/interactions/registry");
+const { wrapInteractionSafe } = require("../src/events/interactionCreate");
 
 describe("Interactions Registry & Safety Guards", () => {
   it("seluruh tombol dan modal baru terdaftar di registry", () => {

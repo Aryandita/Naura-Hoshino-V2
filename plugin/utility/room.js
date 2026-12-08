@@ -158,12 +158,12 @@ module.exports = {
         title: `${ui.getEmoji("life_sofa")} Cyber Pod Milik ${targetDisplayName}`,
         description: `Selamat datang di ruang santai **${targetDisplayName}**! Kamar ini tertata dengan suasana futuristik dan kenyamanan hangat.\n\n${ui.getEmoji("ui_poll")} **Statistik Kamar:**\n• Level Kamar: \`Level ${room.level || 1}\`\n• Skor Kenyamanan: \`${room.comfortScore || 120}/1000\`\n• Total Disukai: \`${room.likesCount || 0} ❤️\`\n\n${ui.getEmoji("edu_word") || "📖"} **Buku Tamu Terkini:**\n${guestEntries}`,
         mediaUrl: "attachment://cyber-room.png",
+        files: [attachment],
         footerText: ui.getFooter("survival"),
       });
 
       return interaction.editReply({
         ...payload,
-        files: [attachment],
         flags: MessageFlags.IsComponentsV2,
       });
     }
@@ -384,12 +384,12 @@ module.exports = {
           "> *Jika tata letak sudah pas, simpan pengaturan dekorasi kamarmu melalui Web Dashboard atau menu `/room decorate`.*",
         ].join("\n"),
         footerText: ui.getFooter("survival"),
-        imageURL: buffer ? "attachment://room-preview.png" : null,
+        bannerAttachmentName: buffer ? "room-preview.png" : null,
+        files,
       });
 
       return interaction.editReply({
         ...payload,
-        files,
         flags: MessageFlags.IsComponentsV2,
       });
     }

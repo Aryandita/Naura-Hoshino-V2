@@ -167,12 +167,23 @@ module.exports = {
           !Array.isArray(fallbackRes.tracks) ||
           fallbackRes.tracks.length === 0
         ) {
-          const altNodes = [...(manager.poru.nodes?.values?.() || [])].filter(
+          const connectedAltNodes = [
+            ...(manager.poru.nodes?.values?.() || []),
+          ].filter(
             (n) =>
               Boolean(n.isConnected ?? n.connected) &&
               n.name !== failedNodeName &&
-              !/hyperion/i.test(n.name),
+              !lavalinkClusterManager.isNodeQuarantined(n.name),
           );
+          const isHyperionOrBroken = (n) =>
+            /hyperion/i.test(n.name) ||
+            Boolean(
+              lavalinkClusterManager.getCapabilities(n.name)?.hasBrokenYoutube,
+            );
+          const altNodes = [
+            ...connectedAltNodes.filter((n) => !isHyperionOrBroken(n)),
+            ...connectedAltNodes.filter((n) => isHyperionOrBroken(n)),
+          ];
           for (const altNode of altNodes) {
             try {
               const altRes = await manager.poru.resolve(
@@ -284,9 +295,13 @@ module.exports = {
       }
 
       if (player.queue.length === 0 && !player.isPlaying) {
-        manager.poru.emit("queueEnd", player);
+        manager.poru?.emit?.("queueEnd", player);
       } else if (player.queue.length > 0 && !player.isPlaying) {
-        await player.stop(); // Secara native akan men-trigger `trackEnd` dan lanjut ke antrean berikutnya
+        if (typeof player.stop === "function") {
+          await player.stop(); // Secara native akan men-trigger `trackEnd` dan lanjut ke antrean berikutnya
+        } else if (typeof player.stopTrack === "function") {
+          await player.stopTrack();
+        }
       }
     } catch (err) {
       logger.error("[trackError] Gagal mengirim notifikasi ke channel:", err);

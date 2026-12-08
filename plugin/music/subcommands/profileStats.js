@@ -66,9 +66,10 @@ module.exports = {
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         title: `🎧 Profil Musik: ${target.username}`,
         bannerAttachmentName: "naura-audiophile.webp",
+        files: [attachment],
         footerText: ui.getFooter("music"),
       });
-      return sendReply({ ...profilePayload, files: [attachment] });
+      return sendReply(profilePayload);
     } catch {
       const errPayload = buildErrorContainerV2({
         title: "Gagal Render Profil",
@@ -223,9 +224,10 @@ module.exports = {
         title: `${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Naura Music Wrapped: ${target.displayName || target.username}`,
         description: `Kilas balik petualangan musik **${target.displayName || target.username}** bersama Naura!\n\n🎧 **Total Lagu Didengar:** \`${stats.tracksListened} lagu\`\n${ui.getEmoji("naura_uptime") || "⏳"} **Waktu Berputar:** \`${hours} jam\`\n${ui.getEmoji("naura_chirping") || `${ui.getEmoji("music_play") || "🎵"}`} **Lagu Teratas:** \`${stats.topTracks[0] || "Belum ada data"}\`\n${ui.getEmoji("rpg_castle")} **Server Favorit:** \`${stats.topServers[0] || guild.name}\`\n\n*Terima kasih telah mewarnai harimu bersama alunan musik Naura Hoshino~* ${ui.getEmoji("life_sakura")}`,
         bannerAttachmentName: "naura-wrapped.png",
+        files: [attachment],
         footerText: ui.getFooter("music"),
       });
-      return sendReply({ ...wrappedPayload, files: [attachment] });
+      return sendReply(wrappedPayload);
     } catch {
       const errPayload = buildErrorContainerV2({
         title: "Gagal Render Wrapped",

@@ -454,10 +454,11 @@ module.exports = {
         title: `${ui.getEmoji("ai_sparkle")} Kartu Harian Berhasil Dibuka!`,
         description: `Selamat! Kamu mendapatkan **${card.characterName}** (*${card.seriesName}*)!\n\n🏷️ **Kode:** \`${card.cardCode}\`\n${ui.getEmoji("ui_glow_star")} **Kondisi:** \`${card.quality}\`\n${ui.getEmoji("arcade_counting")} **Print:** \`#${card.printNumber}\``,
         footerText: ui.getFooter("core"),
-        media: attachment,
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      return interaction.editReply({ ...payload, files: [attachment] });
+      return interaction.editReply(payload);
     }
 
     if (subcommand === "deck") {
@@ -669,14 +670,12 @@ module.exports = {
         title: `🗼 Tower of Babel - Tantangan Lantai ${floor}`,
         description: `Penjaga Lantai: **${monsterCard.characterName}** (${monsterCard.elementEmoji} ${monsterCard.element})\nHP: \`${monsterCard.maxHp}\` | ATK: \`${monsterCard.atk}\`\n\nPilih aksi giliran Anda!`,
         footerText: ui.getFooter("core"),
-        media: attachment,
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
         buttonsRow: actionRow,
       });
 
-      return interaction.editReply({
-        ...payload,
-        files: [attachment],
-      });
+      return interaction.editReply(payload);
     }
 
     if (subcommand === "battle") {
@@ -848,14 +847,12 @@ module.exports = {
         title: `${ui.getEmoji("arcade_duel")} Duel Kartu Anime: ${interaction.user.username} vs ${p2User.username}`,
         description: `Taruhan: **${bet} Star Fragments** ${ui.getEmoji("ui_glow_star")}\nGiliran: <@${userId}>${p1SynergyText}\n\nPilih aksi serangan atau pertahanan Anda!`,
         footerText: ui.getFooter("core"),
-        media: attachment,
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
         buttonsRow: actionRow,
       });
 
-      return interaction.editReply({
-        ...payload,
-        files: [attachment],
-      });
+      return interaction.editReply(payload);
     }
 
     if (subcommand === "collection") {
@@ -931,10 +928,11 @@ module.exports = {
         title: `${ui.getEmoji("arcade_hanafuda")} ${card.characterName} (#${card.printNumber})`,
         description: `${ui.getEmoji("ui_glow_star")} **Kondisi:** \`${card.quality}\`\n🏷️ **Kode:** \`${card.cardCode}\`\n${ui.getEmoji("media_tv")} **Serial:** *${card.seriesName}*\n${ui.getEmoji("rpg_moneybag")} **Nilai Lebur:** \`${card.burnValue || 100} Star Fragments\``,
         footerText: ui.getFooter("core"),
-        media: attachment,
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      return interaction.editReply({ ...payload, files: [attachment] });
+      return interaction.editReply(payload);
     }
 
     if (subcommand === "burn") {
@@ -1174,9 +1172,11 @@ module.exports = {
           `-# ${ui.getEmoji("arcade_hanafuda")} Dua kartu bahan telah dikorbankan untuk memperkuat kartu utama ini!`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      return interaction.editReply({ ...payload, files: [attachment] });
+      return interaction.editReply(payload);
     }
 
     if (subcommand === "inscribe") {
@@ -1221,9 +1221,11 @@ module.exports = {
           `-# ${ui.getEmoji("ui_idea")} *Ukiran pesan dan tanda tangan ini akan tetap tersimpan saat kartu dibarter via \`/card trade\`!*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      return interaction.editReply({ ...payload, files: [attachment] });
+      return interaction.editReply(payload);
     }
 
     if (subcommand === "awaken") {
@@ -1273,9 +1275,11 @@ module.exports = {
           `-# ${ui.getEmoji("ui_idea")} *Kartu ini kini memancarkan aura neon keemasan dan siap mendominasi TCG Tower & Battle!*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      return interaction.editReply({ ...payload, files: [attachment] });
+      return interaction.editReply(payload);
     }
 
     if (subcommand === "frame") {
@@ -1327,9 +1331,11 @@ module.exports = {
           `-# ${ui.getEmoji("ui_idea")} *Bingkai holografik ini akan bersinar menyala saat kartu dipamerkan di \`/card view\` atau dipasang di \`/room view\`!*`,
         ].join("\n"),
         footerText: ui.getFooter("core"),
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      return interaction.editReply({ ...payload, files: [attachment] });
+      return interaction.editReply(payload);
     }
   },
 };

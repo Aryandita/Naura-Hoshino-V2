@@ -18,7 +18,7 @@ const PRIMARY_BANNER_PATH = path.join(
   process.cwd(),
   "assets",
   "naura_gallery",
-  "Girl_wearing_school_uniform_glasses_202607251632.jpeg",
+  "naura_lounge_hoodie.png",
 );
 const FALLBACK_BANNER_PATH = path.join(
   process.cwd(),
@@ -31,7 +31,7 @@ function resolveOnboardingBanner() {
   if (fs.existsSync(PRIMARY_BANNER_PATH)) {
     return {
       path: PRIMARY_BANNER_PATH,
-      name: "naura_onboarding.jpeg",
+      name: "naura_onboarding.png",
     };
   }
   if (fs.existsSync(FALLBACK_BANNER_PATH)) {

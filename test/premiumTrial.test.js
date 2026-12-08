@@ -2,9 +2,12 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const cacheManager = require("../managers/cacheManager");
-const store = require("./premiumStore");
-const { checkPremiumStatus, getUserPremiumTier } = require("./premiumHelper");
+const cacheManager = require("../src/managers/cacheManager");
+const store = require("../src/premium/premiumStore");
+const {
+  checkPremiumStatus,
+  getUserPremiumTier,
+} = require("../src/premium/premiumHelper");
 const {
   TRIAL_DURATION_DAYS,
   TRIAL_TIER,
@@ -13,13 +16,13 @@ const {
   recordTrialBonus,
   buildMissedBonusHint,
   isTrialActive,
-} = require("./premiumTrial");
-const premiumReminderService = require("../services/premiumReminderService");
-const premiumCommand = require("../../plugin/premium/premium");
-const voteRewards = require("../../dashboard/utils/voteRewards");
-const entitlementService = require("../services/entitlementService");
-const UserSurvival = require("../models/UserSurvival");
-const currency = require("../survival/engines/currency");
+} = require("../src/premium/premiumTrial");
+const premiumReminderService = require("../src/services/premiumReminderService");
+const premiumCommand = require("../plugin/premium/premium");
+const voteRewards = require("../dashboard/utils/voteRewards");
+const entitlementService = require("../src/services/entitlementService");
+const UserSurvival = require("../src/models/UserSurvival");
+const currency = require("../src/survival/engines/currency");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

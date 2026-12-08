@@ -189,13 +189,10 @@ async function handleInfo(interaction, client, lang) {
     iconURL: thumbnailURL,
     fields,
     bannerAttachmentName: petAttachment ? "pet.png" : null,
+    files: petAttachment ? [petAttachment] : [],
     buttonsRow: createNavButtons(),
     footerText: ui.getFooter("core"),
   });
-
-  if (petAttachment) {
-    payload.files = [petAttachment];
-  }
 
   // Send response
   if (interaction.deferred || (interaction.editReply && !interaction.reply)) {

@@ -7,7 +7,7 @@
  * Supports style presets, rate limiting, and premium-only access.
  *
  * Features:
- * - Multi-source image generation (Gemini → Verba → Fooocus → Pollinations)
+ * - Multi-source image generation (Gemini → Fooocus → Pollinations)
  * - 6 style presets (Kawaii Anime, Cyberpunk, Realistic, Watercolor, Fantasy, Pure)
  * - Rate limiting via Redis (3/5min normal, 10/5min premium)
  * - Premium-only feature gating
@@ -38,7 +38,6 @@ const { DomainError } = require("../../../src/errors/DomainError");
 const FILE_NAME = "naura_art.png";
 
 /** API endpoints */
-const VERBA_URL = "https://api.verba.ink/v1/image";
 const POLLINATIONS_URL = "https://image.pollinations.ai/prompt";
 
 /** Timeout for external API calls (2 minutes) */
@@ -164,60 +163,7 @@ async function generateWithGemini(prompt) {
 }
 
 /**
- * Source 2: Verba API (prioritized when API key available).
- * @param {string} prompt - Enhanced prompt
- * @returns {Promise<string>} Image URL
- * @throws {DomainError} If API call fails
- */
-async function generateWithVerba(prompt) {
-  const response = await axios.post(
-    VERBA_URL,
-    {
-      character: env.VERBA_CHARACTER_SLUG || "naura",
-      prompt,
-      size: "512x512",
-    },
-    {
-      headers: {
-        Authorization: `Bearer ${env.VERBA_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      timeout: FETCH_TIMEOUT_MS,
-      validateStatus: () => true,
-    },
-  );
-
-  if (response.status < 200 || response.status >= 300) {
-    const detail =
-      response.data?.error?.message ||
-      response.data?.message ||
-      `HTTP ${response.status}`;
-    throw new DomainError("EXTERNAL_API_ERROR", `Verba API error: ${detail}`, {
-      status: response.status,
-      detail,
-    });
-  }
-
-  const data = response.data || {};
-  const url =
-    data.url ||
-    data.image ||
-    data.imageUrl ||
-    data.image_url ||
-    data.data?.[0]?.url ||
-    data.choices?.[0]?.url;
-
-  if (!url) {
-    throw new DomainError(
-      "INVALID_RESPONSE_FORMAT",
-      "Format balasan layanan gambar tidak dikenali.",
-    );
-  }
-  return url;
-}
-
-/**
- * Source 3: Local Fooocus instance (requires env.FOOOCUS_BASE_URL).
+ * Source 2: Local Fooocus instance (requires env.FOOOCUS_BASE_URL).
  * @param {string} prompt - Enhanced prompt
  * @returns {Promise<string>} Image URL or base64 data URI
  * @throws {DomainError} If generation fails
@@ -248,7 +194,7 @@ async function generateWithFooocus(prompt) {
 }
 
 /**
- * Source 4: Pollinations AI (free fallback, always available).
+ * Source 3: Pollinations AI (free fallback, always available).
  * @param {string} prompt - Enhanced prompt
  * @returns {string} Image URL
  */
@@ -259,7 +205,7 @@ function pollinationsUrl(prompt) {
 
 /**
  * Try all image sources in order, return first successful result.
- * Pipeline: Gemini → Verba → Fooocus → Pollinations
+ * Pipeline: Gemini → Fooocus → Pollinations
  * @param {string} prompt - Enhanced prompt
  * @returns {Promise<{url: string, source: string}>} Generated image info
  */
@@ -274,17 +220,7 @@ async function tryAllSources(prompt) {
     }
   }
 
-  // Source 2: Verba API
-  if (env.VERBA_API_KEY) {
-    try {
-      const url = await generateWithVerba(prompt);
-      return { url, source: "Naura Art Studio" };
-    } catch (err) {
-      logger.warn(`[AI Imagine] Verba failed: ${err.message}`);
-    }
-  }
-
-  // Source 3: Local Fooocus
+  // Source 2: Local Fooocus
   try {
     const url = await generateWithFooocus(prompt);
     return { url, source: "Fooocus Local AI" };
@@ -292,7 +228,7 @@ async function tryAllSources(prompt) {
     logger.warn(`[AI Imagine] Fooocus failed: ${err.message}`);
   }
 
-  // Source 4: Pollinations (always works with internet)
+  // Source 3: Pollinations (always works with internet)
   return { url: pollinationsUrl(prompt), source: "Pollinations AI" };
 }
 

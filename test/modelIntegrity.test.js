@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { analyze } = require("../../scripts/inspect-3d-models");
+const { analyze } = require("../scripts/inspect-3d-models");
 
 // Latar belakang:
 // dashboard/public/models/ dulu berisi 8 berkas GLB/VRM (134 MB). Analisis
@@ -24,14 +24,7 @@ const { analyze } = require("../../scripts/inspect-3d-models");
 // Berkas yang layak tampil (skin=1 bone=20 clip=8 morph=6):
 //   naura.vrm, naura NEW.vrm (VRM) dan naura.glb, naura NEW.glb (GLB)
 
-const MODELS_DIR = path.join(
-  __dirname,
-  "..",
-  "..",
-  "dashboard",
-  "public",
-  "models",
-);
+const MODELS_DIR = path.join(__dirname, "..", "dashboard", "public", "models");
 
 function existingModels() {
   return fs.readdirSync(MODELS_DIR).filter((f) => /\.(glb|vrm)$/i.test(f));
@@ -89,7 +82,6 @@ test("loader.js tidak lagi menunjuk model yang tidak layak tampil", () => {
   const source = fs.readFileSync(
     path.join(
       __dirname,
-      "..",
       "..",
       "dashboard",
       "src",

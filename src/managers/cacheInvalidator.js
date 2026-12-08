@@ -13,6 +13,17 @@ function guildKey(guildId) {
   return `guild:settings:${guildId}`;
 }
 
+const QOTD_CACHE_KEY = "qotd:enabled_guilds";
+
+function clearCronQotdCache() {
+  try {
+    const cronManager = require("./cronManager");
+    if (cronManager && typeof cronManager.invalidateQotdCache === "function") {
+      cronManager.invalidateQotdCache();
+    }
+  } catch (_) {}
+}
+
 /**
  * Menghapus cache GuildSettings dan menyiarkannya ke seluruh shard.
  *
@@ -28,7 +39,11 @@ function guildKey(guildId) {
 async function invalidateGuild(guildId, { broadcast = true } = {}) {
   if (!guildId) return;
   try {
-    await redisManager.deleteCache(guildKey(guildId));
+    clearCronQotdCache();
+    await Promise.all([
+      redisManager.deleteCache(guildKey(guildId)),
+      redisManager.deleteCache(QOTD_CACHE_KEY),
+    ]);
     if (broadcast) {
       await redisManager.publish(CHANNEL, {
         type: "guild",
@@ -110,6 +125,7 @@ function initSubscriber(client) {
 
   redisManager.initPubSub(CHANNEL, (payload) => {
     if (!payload || payload.type !== "guild" || !payload.guildId) return;
+    clearCronQotdCache();
     refreshGuildMemoryState(client, payload.guildId).catch((error) =>
       logger.error(
         "[CacheInvalidator] Gagal menyegarkan state guild:",

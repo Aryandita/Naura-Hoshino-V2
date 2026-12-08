@@ -93,6 +93,15 @@ const parsePort = (rawVal, fallback) => {
     : fallback;
 };
 
+const parsePositiveInt = (rawVal, fallback) => {
+  const cleaned = cleanEnv(rawVal);
+  if (typeof cleaned === "string" && /^\d+$/.test(cleaned)) {
+    const parsed = parseInt(cleaned, 10);
+    if (Number.isSafeInteger(parsed) && parsed > 0) return parsed;
+  }
+  return fallback;
+};
+
 const dashboardPort =
   parsePort(allocatedServerPort, null) ??
   parsePort(allocatedPort, null) ??
@@ -268,13 +277,10 @@ const env = {
     parseInt(process.env.OPENROUTER_LONG_CONTEXT_TIMEOUT_MS, 10) || 45000,
   OPENROUTER_BASE_URL:
     cleanEnv(process.env.OPENROUTER_BASE_URL) || "https://openrouter.ai/api/v1",
-
-  // VERBA API
-  VERBA_API_KEY: cleanEnv(process.env.VERBA_API_KEY),
-  VERBA_SLUG_OWNER: cleanEnv(process.env.VERBA_SLUG_OWNER),
-  VERBA_SLUG_PREMIUM: cleanEnv(process.env.VERBA_SLUG_PREMIUM),
-  VERBA_SLUG_GENERAL: cleanEnv(process.env.VERBA_SLUG_GENERAL),
-  VERBA_CHARACTER_SLUG: cleanEnv(process.env.VERBA_CHARACTER_SLUG), // Legacy support
+  AI_FREE_FALLBACK_DAILY_LIMIT: parsePositiveInt(
+    process.env.AI_FREE_FALLBACK_DAILY_LIMIT,
+    10,
+  ),
 
   // REDIS
   REDIS_URL: cleanEnv(process.env.REDIS_URL),
@@ -420,14 +426,9 @@ function validateEnv({ fatal = false } = {}) {
   }
 
   // Peringatan opsional (tidak menghentikan bot)
-  if (!env.GEMINI_API) {
+  if (!env.GEMINI_API && !env.OPENROUTER_API_KEY) {
     console.warn(
-      "[CONFIG] GEMINI_API_KEY tidak ditemukan di .env. Fitur AI utama mungkin tidak berfungsi.",
-    );
-  }
-  if (!env.VERBA_API_KEY) {
-    console.warn(
-      "[CONFIG] VERBA_API_KEY tidak ditemukan di .env. Fallback ke Gemini akan digunakan.",
+      "[CONFIG] OPENROUTER_API_KEY dan GEMINI_API_KEY tidak ditemukan di .env. Fitur AI utama mungkin tidak berfungsi.",
     );
   }
   if (env.NODE_ENV === "production" && !env.MINECRAFT_WEBHOOK_SECRET) {

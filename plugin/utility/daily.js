@@ -318,6 +318,11 @@ module.exports = {
         );
       }
 
+      const files = [];
+      if (cardBuf) {
+        files.push(new AttachmentBuilder(cardBuf, { name: "daily_card.png" }));
+      }
+
       const container = buildContainerV2({
         accentColorHex: accentColor,
         authorName: "Daily Rewards & Streak Hub",
@@ -326,7 +331,8 @@ module.exports = {
         buttonsRow: buildDailyHubRow(true, updatedShieldCount),
         expression: isMilestone ? "cheers" : "happy",
         footerText: ui.getFooter("core"),
-        imageURL: cardBuf ? "attachment://daily_card.png" : null,
+        bannerAttachmentName: cardBuf ? "daily_card.png" : null,
+        files,
       });
 
       return { claim, container, cardBuf, newStreak, updatedShieldCount };
@@ -428,17 +434,11 @@ module.exports = {
 
     const {
       container: claimPayload,
-      cardBuf,
       newStreak,
       updatedShieldCount,
     } = claimExecution;
-    const files = [];
-    if (cardBuf) {
-      files.push(new AttachmentBuilder(cardBuf, { name: "daily_card.png" }));
-    }
     const reply = await interaction.editReply({
       ...claimPayload,
-      files,
       fetchReply: true,
     });
 

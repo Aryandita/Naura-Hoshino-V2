@@ -207,6 +207,10 @@ function pick(opts, key) {
 
 function resolveMediaUrl(ref) {
   if (!ref) return null;
+  if (typeof ref === "object" && typeof ref.name === "string") {
+    return `attachment://${ref.name}`;
+  }
+  if (typeof ref !== "string") return null;
   if (
     ref.startsWith("http://") ||
     ref.startsWith("https://") ||
@@ -239,6 +243,7 @@ function isAttachmentPresent(ref, filesList) {
 function resolveAttachmentUrl(ref, filesList, context) {
   if (!ref) return null;
   const resolved = resolveMediaUrl(ref);
+  if (!resolved) return null;
   if (!resolved.startsWith("attachment://")) return resolved;
   if (!isAttachmentPresent(resolved, filesList)) {
     const log = getLogger();
@@ -474,7 +479,8 @@ function buildContainerV2(arg1 = {}, arg2) {
     .map((ref) =>
       resolveAttachmentUrl(ref, attachedFiles, "mediaAttachmentNames"),
     )
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 10);
 
   if (bottomGalleryRefs.length > 0) {
     containerComponents.push(separatorComp(true, 1));

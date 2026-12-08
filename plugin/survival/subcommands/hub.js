@@ -1,6 +1,12 @@
 "use strict";
 
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const {
+  ActionRowBuilder,
+  AttachmentBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+} = require("discord.js");
+const designTokens = require("../../../src/config/tokens/designTokens");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
@@ -122,8 +128,17 @@ module.exports = {
           .setEmoji(ui.parseEmoji(ui.getEmoji("ui_poll"))),
       );
 
+      const survivalBanner = ui.getBanner("survival");
+      const files = survivalBanner
+        ? [
+            new AttachmentBuilder(survivalBanner, {
+              name: "banner_survival.png",
+            }),
+          ]
+        : [];
+
       const payload = buildContainerV2({
-        accentColorHex: survivalUI.getColor("emerald"),
+        accentColorHex: designTokens.PILLARS.THEME_SURVIVAL.colors.vitals.hex,
         authorName: "Naura Wilds • Pusat Petualangan",
         title: `${ui.getEmoji("rpg_fiber")} Command Center Survival: ${user.username}`,
         iconURL: user.displayAvatarURL(),
@@ -135,7 +150,12 @@ module.exports = {
           `${ui.getEmoji("health") || "❤️"} **HP**: \`${hp}/100\` • ${ui.getEmoji("ai_vip_fast")} **Stamina**: \`${stamina}/100\` • ${ui.getEmoji("hunger") || "🍖"} **Lapar**: \`${hunger}/100\` • ${ui.getEmoji("rpg_droplet")} **Haus**: \`${thirst}/100\`\n` +
           `${currencyHelper.emojiOf(currencyHelper.FRAGMENT)} \`${scBal.toLocaleString("id-ID")} SC\` • ${currencyHelper.emojiOf(currencyHelper.COIN)} \`${pdBal.toLocaleString("id-ID")} PD\` • ${currencyHelper.emojiOf(currencyHelper.COUPON)} \`${vbBal.toLocaleString("id-ID")} VB\`\n\n` +
           `*${prog.nextMilestoneHint}*`,
+        bannerAttachmentName: survivalBanner
+          ? "banner_survival.png"
+          : undefined,
+        files,
         buttonsRow: [row1, row2],
+        footerCategory: "survival",
         footerText: survivalUI.getFooter(),
       });
 

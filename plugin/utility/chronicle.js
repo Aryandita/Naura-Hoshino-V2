@@ -59,10 +59,11 @@ module.exports = {
         title: `📰 THE HOSHINO TIMES - Edisi ${chronicleData.date}`,
         description: `Berikut adalah koran rangkuman harian resmi untuk guild **${interaction.guild.name}**!\n\n${ui.getEmoji("ui_crown")} **Member of the Day:** **${chronicleData.topUser.username}** (\`${chronicleData.topUser.count} pesan\`)\n${ui.getEmoji("ai_vip_fast")} **Headline:** *${chronicleData.headline}*`,
         footerText: ui.getFooter("utility"),
-        media: attachment,
+        bannerAttachmentName: attachment?.name,
+        files: attachment ? [attachment] : [],
       });
 
-      return interaction.editReply({ ...payload, files: [attachment] });
+      return interaction.editReply(payload);
     } catch (error) {
       return interaction.editReply({
         ...buildErrorContainerV2({

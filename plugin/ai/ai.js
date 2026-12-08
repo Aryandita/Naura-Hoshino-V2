@@ -26,7 +26,11 @@
  * @module plugin/ai/ai
  */
 
-const { SlashCommandBuilder, ButtonStyle } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  ButtonStyle,
+  AttachmentBuilder,
+} = require("discord.js");
 const cacheManager = require("../../src/managers/cacheManager");
 const ui = require("../../src/config/ui");
 const chat = require("./subcommands/chat");
@@ -110,6 +114,10 @@ module.exports = {
     const {
       buildInteractiveHubPayload,
     } = require("../../src/utils/hubMenuHelper");
+    const aiBanner = ui.getBanner("ai");
+    const files = aiBanner
+      ? [new AttachmentBuilder(aiBanner, { name: "banner_ai.png" })]
+      : [];
     const payload = buildInteractiveHubPayload({
       title: `${ui.getEmoji("ai_robot")} Naura Artificial Intelligence Suite`,
       authorName: "Naura Intelligent Core",
@@ -121,6 +129,9 @@ module.exports = {
         `${ui.getEmoji("ui_idea")} *Pilih salah satu tombol cepat di bawah atau buka menu dropdown untuk melihat semua kapabilitas AI.*`,
       ].join("\n"),
       accentColorHex: "#38BDF8",
+      bannerAttachmentName: aiBanner ? "banner_ai.png" : undefined,
+      files,
+      footerCategory: "ai",
       quickButtons: [
         {
           id: "chat",

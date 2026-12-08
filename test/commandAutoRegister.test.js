@@ -4,14 +4,14 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-const { CommandRegistry } = require("./commandRegistry");
-const commandRegistry = require("./commandRegistry");
-const { buildHelpPayload } = require("../core/helpView");
-const { getCurrentState } = require("../interactions/buttons/coreHelp");
+const { CommandRegistry } = require("../src/services/commandRegistry");
+const commandRegistry = require("../src/services/commandRegistry");
+const { buildHelpPayload } = require("../src/core/helpView");
+const { getCurrentState } = require("../src/interactions/buttons/coreHelp");
 
 test("CommandAutoRegister - autoScanPluginDirectory dynamically discovers repository plugins", () => {
   const registry = new CommandRegistry();
-  const pluginDir = path.resolve(__dirname, "../../plugin/core");
+  const pluginDir = path.resolve(__dirname, "../plugin/core");
 
   registry.autoScanPluginDirectory(pluginDir);
 
@@ -38,7 +38,7 @@ test("CommandAutoRegister - autoScanPluginDirectory dynamically discovers reposi
 
 test("CommandAutoRegister - getCommandDetail introspects parameters and choices dynamically", () => {
   const registry = new CommandRegistry();
-  const pluginDir = path.resolve(__dirname, "../../plugin/core");
+  const pluginDir = path.resolve(__dirname, "../plugin/core");
   registry.autoScanPluginDirectory(pluginDir);
 
   const langDetail = registry.getCommandDetail("core language");
@@ -255,8 +255,8 @@ test("CommandAutoRegister - buildHelpPayload handles dynamic non-standard catego
 test("CommandAutoRegister - select menu and button navigation support dynamic categories", async () => {
   const [
     helpCategorySelectHandler,
-  ] = require("../interactions/selects/coreHelp");
-  const coreHelpButtons = require("../interactions/buttons/coreHelp");
+  ] = require("../src/interactions/selects/coreHelp");
+  const coreHelpButtons = require("../src/interactions/buttons/coreHelp");
   const helpLastHandler = coreHelpButtons.find((b) => b.id === "help_last");
 
   const categoryKeys = commandRegistry.getCategoryKeys();

@@ -1,6 +1,6 @@
 // Lokasi: src/adapters/aiBoundaryAdapter.js
 // Implementasi Law 3: Keep external systems behind a boundary & Law 2: Name things by meaning
-// Mengisolasi respons provider AI (Gemini, Groq, Ollama, Verba) ke dalam domain model yang seragam.
+// Mengisolasi respons provider AI (OpenRouter, Gemini, Groq, Ollama) ke dalam domain model yang seragam.
 
 "use strict";
 
@@ -8,7 +8,7 @@ const { ValidationError } = require("../errors/DomainError");
 
 /**
  * Menormalisasi respons mentah dari berbagai AI provider ke domain model AI
- * @param {string} provider Nama provider ('gemini' | 'groq' | 'ollama' | 'verba')
+ * @param {string} provider Nama provider ('openrouter' | 'gemini' | 'groq' | 'ollama')
  * @param {any} rawResponse Objek balasan dari SDK eksternal
  * @returns {{
  *   provider: string,

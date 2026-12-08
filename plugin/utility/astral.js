@@ -108,12 +108,12 @@ module.exports = {
         title: `${weather.emoji} Cuaca Astral: ${weather.name}`,
         description: `Halo, **${displayName}**! Berikut adalah kondisi pancaran energi kosmik yang menaungi server hari ini:\n\n${weather.description}\n\n**${ui.getEmoji("sparkles") || "✨"} Efek & Buff Server Aktif:**\n${buffList}${auraSection}`,
         mediaUrl: "attachment://astral-weather.png",
+        files: [attachment],
         footerText: ui.getFooter("utility"),
       });
 
       return interaction.editReply({
         ...payload,
-        files: [attachment],
         flags: MessageFlags.IsComponentsV2,
       });
     }
@@ -177,12 +177,12 @@ module.exports = {
         title: `${ui.getEmoji("hanafuda") || "🎴"} Tarot Omikuji: ${omikuji.tier?.name || "Berkah Bintang"}`,
         description: `Halo, **${displayName}**! Bintang-bintang telah berputar dan mengungkap takdirmu untuk hari ini:\n\n> *${omikuji.personalQuote}*\n\n**${ui.getEmoji("gift") || "🎁"} Hadiah Berkah Bintang:**\n• Koin: \`+${omikuji.tier?.rewardCoin?.toLocaleString("id-ID") || 0}\` Koin\n• Stamina: \`+${omikuji.tier?.rewardStamina || 0}\` Stamina`,
         mediaUrl: "attachment://tarot-omikuji.png",
+        files: [attachment],
         footerText: ui.getFooter("utility"),
       });
 
       return interaction.editReply({
         ...payload,
-        files: [attachment],
         flags: MessageFlags.IsComponentsV2,
       });
     }

@@ -2,17 +2,17 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const cache = require("../../../src/managers/cacheManager");
-const statsHelper = require("../../../src/survival/helpers/infoStats");
-const vitals = require("../../../src/survival/helpers/survivalVitals");
-const pet = require("../../../src/models/UserPet");
-const npc = require("../../../src/models/UserNPC");
-const achievement = require("../../../src/models/UserAchievement");
-const pool = require("../../../src/canvas/canvasWorkerPool");
+const cache = require("../../src/managers/cacheManager");
+const statsHelper = require("../../src/survival/helpers/infoStats");
+const vitals = require("../../src/survival/helpers/survivalVitals");
+const pet = require("../../src/models/UserPet");
+const npc = require("../../src/models/UserNPC");
+const achievement = require("../../src/models/UserAchievement");
+const pool = require("../../src/canvas/canvasWorkerPool");
 const {
   measureTextLength,
   countComponents,
-} = require("../../../src/utils/componentBudget");
+} = require("../../src/utils/componentBudget");
 
 test("info menampilkan seluruh kelompok statistik dan melampirkan gambar profil", async (t) => {
   const survival = {
@@ -79,7 +79,7 @@ test("info menampilkan seluruh kelompok statistik dan melampirkan gambar profil"
     difficultyEmoji: "⭐",
     isRegistered: true,
   }));
-  const info = require("./info");
+  const info = require("../../plugin/survival/subcommands/info");
   const user = {
     id: "123456789012345678",
     username: "Adventurer",

@@ -108,6 +108,9 @@ async function handlePartner(interaction, client, lang) {
 
   // Get banner
   const partnerBanner = ui.getBanner("about") || ui.getBanner("core");
+  const files = partnerBanner
+    ? [new AttachmentBuilder(partnerBanner, { name: "banner.png" })]
+    : [];
 
   // Build action buttons
   const partnerButtons = buildPartnerButtons();
@@ -142,16 +145,10 @@ async function handlePartner(interaction, client, lang) {
       },
     ],
     bannerAttachmentName: partnerBanner ? "banner.png" : null,
+    files,
     buttonsRow: partnerButtons,
     footerText: ui.getFooter("partner"),
   });
-
-  // Add banner attachment
-  if (partnerBanner) {
-    payload.files = [
-      new AttachmentBuilder(partnerBanner, { name: "banner.png" }),
-    ];
-  }
 
   // Send response
   if (interaction.editReply) return interaction.editReply(payload);

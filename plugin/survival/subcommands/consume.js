@@ -333,14 +333,11 @@ module.exports = {
               expression: "cheers",
               description: lines.join("\n"),
               bannerAttachmentName: petAttachment ? "pet.png" : undefined,
+              files: petAttachment ? [petAttachment] : [],
               footerText: ui.getFooter("survival"),
             });
 
-            return i.editReply({
-              ...done,
-              files: petAttachment ? [petAttachment] : [],
-              embeds: [],
-            });
+            return i.editReply(done);
           } else if (conf.effect === "max_romance") {
             lines.push(
               `${e("blowkiss", "\uD83D\uDC8D")} Kamu resmi menikah dengan **${result.npcName}**! Naura ikut menangis bahagia, sungguh...`,

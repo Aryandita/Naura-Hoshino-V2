@@ -8,7 +8,9 @@ const banners = {
   levelUp: "./assets/core/levelbg.png",
 
   // --- General & Categories ---
-  naura: "./assets/core/avatar.png",
+  naura: "./assets/core/banner_naura.png",
+  ai: "./assets/general/banner_ai.png",
+  premium: "./assets/general/banner_naura_vip.jpeg",
   qris: "./assets/general/qris.jpg",
   ticket: "./assets/general/Support & Ticket Banner.jpeg",
   ticketOld: "./assets/general/banner_ticket.png",
@@ -32,13 +34,13 @@ const banners = {
   economy: "./assets/general/Economy & Market Banner.jpeg",
   economyOld: "./assets/economy/banner_economy.png",
   wedding: "./assets/survival/banner_wedding.png",
-  error: "./assets/general/Error Banner.gif",
+  error: "./assets/general/Error Banner_compressed.gif",
   errorCompressed: "./assets/general/Error Banner_compressed.gif",
   errorWebp: "./assets/general/Error Banner.webp",
   loading: "./assets/general/Loading Banner.gif",
   loadingCompressed: "./assets/general/Loading Banner_compressed.gif",
   loadingWebp: "./assets/general/Loading Banner.webp",
-  maintenance: "./assets/general/Maintenace Banner.gif",
+  maintenance: "./assets/general/Maintenace Banner_compressed.gif",
   maintenanceCompressed: "./assets/general/Maintenace Banner_compressed.gif",
   maintenanceWebp: "./assets/general/Maintenace Banner.webp",
 };

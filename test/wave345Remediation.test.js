@@ -3,14 +3,14 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { redactSecrets } = require("./logWriter");
-const handleAutocomplete = require("../interactions/autocomplete");
-const redisManager = require("./redisManager");
-const pomodoroCommand = require("../../plugin/utility/pomodoro");
-const ownerRoutes = require("../../dashboard/routes/owner");
-const cacheManager = require("./cacheManager");
-const UserProfile = require("../models/UserProfile");
-const UserSurvival = require("../models/UserSurvival");
+const { redactSecrets } = require("../src/managers/logWriter");
+const handleAutocomplete = require("../src/interactions/autocomplete");
+const redisManager = require("../src/managers/redisManager");
+const pomodoroCommand = require("../plugin/utility/pomodoro");
+const ownerRoutes = require("../dashboard/routes/owner");
+const cacheManager = require("../src/managers/cacheManager");
+const UserProfile = require("../src/models/UserProfile");
+const UserSurvival = require("../src/models/UserSurvival");
 
 test("logWriter redactSecrets meredaksi env key berprefiks dan Authorization Bearer tanpa merusak max_tokens", () => {
   const sample = [

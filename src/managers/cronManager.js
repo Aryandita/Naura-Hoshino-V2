@@ -13,6 +13,39 @@ const { addItemsAtomic } = require("../survival/engines/inventoryHelper");
 const clusterManager = require("./clusterManager");
 
 const SNOWFLAKE_REGEX = /^\d{17,20}$/;
+const QOTD_CACHE_KEY = "qotd:enabled_guilds";
+const QOTD_CACHE_TTL_SEC = 300;
+const QOTD_L1_TTL_MS = 300 * 1000;
+const STAMINA_BATCH_SIZE = 25;
+const REMINDER_BATCH_LIMIT = 200;
+const REMINDER_CONCURRENCY = 25;
+
+const registeredTasks = [];
+let isStopped = false;
+let activeClient = null;
+let qotdL1Cache = null;
+let analyticsL1Cache = null;
+
+function parseJsonSafe(val, fallback = {}) {
+  if (val && typeof val === "object") return val;
+  if (typeof val === "string") {
+    try {
+      const parsed = JSON.parse(val);
+      return parsed && typeof parsed === "object" ? parsed : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
+function invalidateQotdCache() {
+  qotdL1Cache = null;
+}
+
+function getCachedAnalyticsOverview() {
+  return analyticsL1Cache;
+}
 
 /**
  * Membungkus task cron dengan proteksi mutex (hanya 1 eksekusi aktif bersamaan).
@@ -33,7 +66,10 @@ const SNOWFLAKE_REGEX = /^\d{17,20}$/;
 function runGuardedCronJob(name, cronExp, taskFn, options = {}) {
   const { mutex = true } = options;
   let isRunning = false;
-  return cron.schedule(cronExp, async () => {
+  const task = cron.schedule(cronExp, async () => {
+    if (isStopped || activeClient?.isShuttingDown) {
+      return;
+    }
     if (mutex && isRunning) {
       logger.debug(`[Cron] Skip ${name}: eksekusi sebelumnya masih aktif.`);
       return;
@@ -47,6 +83,324 @@ function runGuardedCronJob(name, cronExp, taskFn, options = {}) {
       if (mutex) isRunning = false;
     }
   });
+  if (task) {
+    registeredTasks.push(task);
+  }
+  return task;
+}
+
+function stopAll() {
+  isStopped = true;
+  let stoppedCount = 0;
+  while (registeredTasks.length > 0) {
+    const task = registeredTasks.pop();
+    if (!task) continue;
+    try {
+      if (typeof task.stop === "function") {
+        task.stop();
+      }
+      if (typeof task.destroy === "function") {
+        task.destroy();
+      }
+      stoppedCount += 1;
+    } catch (err) {
+      logger.warn(
+        `[Cron] Gagal menghentikan scheduled task: ${err?.message || err}`,
+      );
+    }
+  }
+  activeClient = null;
+  return { stoppedCount };
+}
+
+async function runCustomRemindersCheck(client) {
+  const UserReminder = require("../models/UserReminder");
+  const { sendNotification } = require("./notificationManager");
+  const expiredReminders = await UserReminder.findAll({
+    where: {
+      notified: false,
+      remindAt: {
+        [Op.lt]: new Date(),
+      },
+    },
+    attributes: ["id", "userId", "message", "remindAt"],
+    order: [["remindAt", "ASC"]],
+    limit: REMINDER_BATCH_LIMIT,
+    raw: true,
+  });
+
+  if (expiredReminders.length === 0) {
+    return { processedCount: 0, deletedCount: 0 };
+  }
+
+  const processedIds = [];
+  const validReminders = [];
+
+  for (const rem of expiredReminders) {
+    if (!rem.userId || !SNOWFLAKE_REGEX.test(String(rem.userId))) {
+      if (rem.id != null) processedIds.push(rem.id);
+    } else {
+      validReminders.push(rem);
+    }
+  }
+
+  for (let i = 0; i < validReminders.length; i += REMINDER_CONCURRENCY) {
+    const chunk = validReminders.slice(i, i + REMINDER_CONCURRENCY);
+    await Promise.allSettled(
+      chunk.map(async (rem) => {
+        try {
+          const payload = buildContainerV2({
+            accentColorHex: ui.getColor("primary"),
+            title: "⏰ Waktunya!",
+            description: `Ini pengingat yang kamu buat sebelumnya:\n\n**"${rem.message}"**`,
+            expression: "Happy",
+            footerText: ui.getFooter("utility"),
+          });
+          await sendNotification(
+            client,
+            rem.userId,
+            "custom_reminder",
+            payload,
+          );
+        } catch (err) {
+          logger.error(`[Cron] Gagal mengirim reminder ${rem.id}:`, err);
+        }
+      }),
+    );
+    for (const rem of chunk) {
+      if (rem.id != null) processedIds.push(rem.id);
+    }
+  }
+
+  let deletedCount = 0;
+  if (processedIds.length > 0) {
+    deletedCount = await UserReminder.destroy({
+      where: {
+        id: {
+          [Op.in]: processedIds,
+        },
+      },
+    });
+  }
+
+  return { processedCount: expiredReminders.length, deletedCount };
+}
+
+async function runStaminaFullCheck(client) {
+  const UserSurvival = require("../models/UserSurvival");
+  const UserProfile = require("../models/UserProfile");
+  const notificationCenter = require("../services/notificationCenter");
+
+  const fullStaminaUsers = await UserSurvival.findAll({
+    where: { stamina: { [Op.gte]: 100 } },
+    attributes: ["userId"],
+    raw: true,
+  });
+
+  const validUserIds = [
+    ...new Set(
+      fullStaminaUsers
+        .map((s) => (s && s.userId ? String(s.userId) : ""))
+        .filter((id) => id && SNOWFLAKE_REGEX.test(id)),
+    ),
+  ];
+
+  let dispatchedCount = 0;
+  for (let i = 0; i < validUserIds.length; i += STAMINA_BATCH_SIZE) {
+    const batchIds = validUserIds.slice(i, i + STAMINA_BATCH_SIZE);
+    const profiles = await UserProfile.findAll({
+      where: { userId: { [Op.in]: batchIds } },
+      attributes: ["userId", "notification_prefs"],
+      raw: true,
+    });
+
+    const eligibleIds = [];
+    for (const profile of profiles) {
+      const prefs = parseJsonSafe(profile?.notification_prefs, {});
+      if (prefs.stamina_full === true && prefs.adventure_digest !== false) {
+        eligibleIds.push(profile.userId);
+      }
+    }
+
+    if (eligibleIds.length > 0) {
+      dispatchedCount += eligibleIds.length;
+      await Promise.allSettled(
+        eligibleIds.map((userId) =>
+          notificationCenter
+            .checkAndDispatchAdventureDigest(userId, client, {
+              trigger: "stamina_full",
+            })
+            .catch((err) => {
+              logger.debug(
+                `[Cron:Stamina] Gagal dispatch digest: ${err.message}`,
+              );
+            }),
+        ),
+      );
+    }
+  }
+
+  return { checkedCount: validUserIds.length, dispatchedCount };
+}
+
+async function loadQotdEnabledGuilds() {
+  const now = Date.now();
+  if (qotdL1Cache && now < qotdL1Cache.expiresAt) {
+    return qotdL1Cache.entries;
+  }
+
+  const redisManager = require("./redisManager");
+  try {
+    const cached = await redisManager.getCache(QOTD_CACHE_KEY);
+    if (Array.isArray(cached)) {
+      qotdL1Cache = {
+        entries: cached,
+        expiresAt: now + QOTD_L1_TTL_MS,
+      };
+      return cached;
+    }
+  } catch (_) {}
+
+  const allSettings = await GuildSettings.findAll({
+    attributes: ["guildId", "settings"],
+    raw: true,
+  });
+
+  const entries = [];
+  for (const row of allSettings) {
+    const settings = parseJsonSafe(row?.settings, null);
+    if (settings && settings.qotd && settings.qotd.enabled) {
+      entries.push({
+        guildId: row.guildId,
+        settings,
+      });
+    }
+  }
+
+  qotdL1Cache = {
+    entries,
+    expiresAt: now + QOTD_L1_TTL_MS,
+  };
+  await redisManager
+    .setCache(QOTD_CACHE_KEY, entries, QOTD_CACHE_TTL_SEC)
+    .catch(() => {});
+
+  return entries;
+}
+
+async function runQotdScheduler(client) {
+  const now = new Date();
+  const currentHourStr = now.getHours().toString().padStart(2, "0");
+  const currentMinStr = now.getMinutes().toString().padStart(2, "0");
+  const currentTime = `${currentHourStr}:${currentMinStr}`;
+  const todayStr = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+
+  const qotdGuilds = await loadQotdEnabledGuilds();
+  let postedCount = 0;
+
+  for (const entry of qotdGuilds) {
+    const qotdConf = entry?.settings?.qotd;
+    if (!qotdConf || !qotdConf.enabled) continue;
+
+    if (
+      qotdConf.time === currentTime &&
+      qotdConf.lastAsked !== todayStr &&
+      Array.isArray(qotdConf.questions) &&
+      qotdConf.questions.length > 0
+    ) {
+      const channel = client?.channels?.cache?.get(qotdConf.channelId);
+      if (!channel) continue;
+
+      const qIndex = Math.floor(Math.random() * qotdConf.questions.length);
+      const question = qotdConf.questions[qIndex];
+
+      const qotdPayload = buildContainerV2({
+        accentColorHex: "#ff9ff3",
+        authorName: "Naura Daily Engagement",
+        title: "❓ Question of the Day",
+        description: `> ${question}\n\n-# Jawab pertanyaan ini di kolom reply! 💬`,
+        footerText: ui.getFooter("core"),
+      });
+
+      await channel
+        .send({ content: "@everyone Waktunya QOTD!" })
+        .catch(() => {});
+      await channel.send(qotdPayload).catch(() => {});
+
+      const guildData = await GuildSettings.findOne({
+        where: { guildId: entry.guildId },
+        attributes: ["guildId", "settings"],
+      });
+      if (guildData) {
+        const currentSettings = parseJsonSafe(guildData.settings, {});
+        if (!currentSettings.qotd || typeof currentSettings.qotd !== "object") {
+          currentSettings.qotd = { ...qotdConf };
+        }
+        currentSettings.qotd.lastAsked = todayStr;
+        guildData.settings = currentSettings;
+        guildData.changed("settings", true);
+        await guildData.save({ fields: ["settings"] });
+      }
+
+      qotdConf.lastAsked = todayStr;
+      invalidateQotdCache();
+      const redisManager = require("./redisManager");
+      await redisManager.deleteCache(QOTD_CACHE_KEY).catch(() => {});
+      postedCount += 1;
+    }
+  }
+
+  return { checkedCount: qotdGuilds.length, postedCount };
+}
+
+async function runAnalyticsPrecomputation(client) {
+  const redisManager = require("./redisManager");
+  const UserProfile = require("../models/UserProfile");
+  const UserSurvival = require("../models/UserSurvival");
+  const UserPet = require("../models/UserPet");
+
+  const totalGuilds = client?.guilds ? client.guilds.cache.size : 0;
+
+  const [ecoStats, survivalStats, totalPets] = await Promise.all([
+    UserProfile.findAll({
+      attributes: [
+        [fn("COUNT", col("userId")), "totalUsers"],
+        [fn("SUM", col("pratamaDollars")), "totalWallet"],
+        [fn("SUM", col("economy_bank")), "totalBank"],
+      ],
+      raw: true,
+    }),
+    UserSurvival.findAll({
+      attributes: [
+        [fn("SUM", col("scholarshipVouchers")), "totalCoupons"],
+        [fn("SUM", col("sukamajuCoins")), "totalFragments"],
+      ],
+      raw: true,
+    }),
+    UserPet.count(),
+  ]);
+
+  const overview = {
+    totalUsers: Number(ecoStats[0]?.totalUsers) || 0,
+    totalGuilds,
+    totalPets: Number(totalPets) || 0,
+    economy: {
+      totalWallet: Number(ecoStats[0]?.totalWallet) || 0,
+      totalBank: Number(ecoStats[0]?.totalBank) || 0,
+      totalCoupons: Number(survivalStats[0]?.totalCoupons) || 0,
+      totalFragments: Number(survivalStats[0]?.totalFragments) || 0,
+    },
+    timestamp: Date.now(),
+  };
+
+  analyticsL1Cache = overview;
+  await redisManager.setCache(
+    "analytics:cache:overview",
+    JSON.stringify(overview),
+    1900,
+  );
+  logger.info("[Cron Analytics] Precomputed dashboard analytics cache.");
+  return overview;
 }
 
 /**
@@ -64,6 +418,12 @@ function setNotifFlag(flagKey) {
 
 module.exports = {
   init(client) {
+    if (registeredTasks.length > 0) {
+      stopAll();
+    }
+    isStopped = false;
+    activeClient = client || null;
+
     const {
       isPrologueStagingMode,
     } = require("../config/prologueStagingIsolation");
@@ -194,78 +554,12 @@ module.exports = {
 
     // 0.8 Custom Reminders Check - Runs every minute
     runGuardedCronJob("Custom Reminders Check", "* * * * *", async () => {
-      const UserReminder = require("../models/UserReminder");
-      const { sendNotification } = require("./notificationManager");
-      const expiredReminders = await UserReminder.findAll({
-        where: {
-          remindAt: {
-            [Op.lt]: new Date(),
-          },
-        },
-      });
-
-      for (const rem of expiredReminders) {
-        if (!rem.userId || !SNOWFLAKE_REGEX.test(String(rem.userId))) {
-          await rem.destroy();
-          continue;
-        }
-        try {
-          const payload = buildContainerV2({
-            accentColorHex: ui.getColor("primary"),
-            title: "⏰ Waktunya!",
-            description: `Ini pengingat yang kamu buat sebelumnya:\n\n**"${rem.message}"**`,
-            expression: "Happy",
-            footerText: ui.getFooter("utility"),
-          });
-          await sendNotification(
-            client,
-            rem.userId,
-            "custom_reminder",
-            payload,
-          );
-        } catch (err) {
-          logger.error(`[Cron] Gagal mengirim reminder ${rem.id}:`, err);
-        }
-        await rem.destroy();
-      }
+      await runCustomRemindersCheck(client);
     });
 
     // 0.9 Stamina Full Check - Runs every 30 minutes (routed via Adventure Digest)
     runGuardedCronJob("Stamina Full Check", "*/30 * * * *", async () => {
-      const UserSurvival = require("../models/UserSurvival");
-      const UserProfile = require("../models/UserProfile");
-      const notificationCenter = require("../services/notificationCenter");
-
-      // Cari user yang staminanya >= 100
-      const fullStaminaUsers = await UserSurvival.findAll({
-        where: { stamina: { [Op.gte]: 100 } },
-        include: [
-          {
-            model: UserProfile,
-            attributes: ["userId", "notification_prefs"],
-          },
-        ],
-      });
-
-      for (const survival of fullStaminaUsers) {
-        if (!survival.userId || !SNOWFLAKE_REGEX.test(String(survival.userId)))
-          continue;
-        const profile = survival.UserProfile;
-        if (!profile) continue;
-
-        const prefs = profile.notification_prefs || {};
-        if (prefs.stamina_full === true && prefs.adventure_digest !== false) {
-          await notificationCenter
-            .checkAndDispatchAdventureDigest(survival.userId, client, {
-              trigger: "stamina_full",
-            })
-            .catch((err) => {
-              logger.debug(
-                `[Cron:Stamina] Gagal dispatch digest: ${err.message}`,
-              );
-            });
-        }
-      }
+      await runStaminaFullCheck(client);
     });
 
     // 0.77 Survival Cafe Idle Revenue Notification - Runs every 2 hours (routed via Adventure Digest)
@@ -462,64 +756,7 @@ module.exports = {
 
     // 1. QOTD Scheduler - Runs every minute to check if it's time to post
     runGuardedCronJob("QOTD Scheduler", "* * * * *", async () => {
-      const now = new Date();
-      const currentHourStr = now.getHours().toString().padStart(2, "0");
-      const currentMinStr = now.getMinutes().toString().padStart(2, "0");
-      const currentTime = `${currentHourStr}:${currentMinStr}`;
-      const todayStr = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-
-      // Find all guilds with QOTD enabled
-      // Optimized: Only fetch guilds where QOTD or Announcements might be enabled
-      const allSettings = await GuildSettings.findAll({
-        attributes: ["guildId", "settings"],
-      });
-
-      for (const guildData of allSettings) {
-        if (
-          !guildData.settings ||
-          !guildData.settings.qotd ||
-          !guildData.settings.qotd.enabled
-        )
-          continue;
-
-        const qotdConf = guildData.settings.qotd;
-
-        // If it's time, and we haven't asked today, and we have questions
-        if (
-          qotdConf.time === currentTime &&
-          qotdConf.lastAsked !== todayStr &&
-          qotdConf.questions.length > 0
-        ) {
-          const channel = client.channels.cache.get(qotdConf.channelId);
-          if (!channel) continue;
-
-          // Pilih pertanyaan secara acak
-          const qIndex = Math.floor(Math.random() * qotdConf.questions.length);
-          const question = qotdConf.questions[qIndex];
-
-          // Konversi ke Components V2 (sesuai Rule 1.6 & AGENTS.md)
-          const qotdPayload = buildContainerV2({
-            accentColorHex: "#ff9ff3",
-            authorName: "Naura Daily Engagement",
-            title: "❓ Question of the Day",
-            description: `> ${question}\n\n-# Jawab pertanyaan ini di kolom reply! 💬`,
-            footerText: ui.getFooter("core"),
-          });
-
-          await channel
-            .send({ content: "@everyone Waktunya QOTD!" })
-            .catch(() => {});
-          await channel.send(qotdPayload).catch(() => {});
-
-          // Update db
-          const currentSettings = guildData.settings;
-          currentSettings.qotd.lastAsked = todayStr;
-
-          guildData.settings = currentSettings;
-          guildData.changed("settings", true);
-          await guildData.save({ fields: ["settings"] });
-        }
-      }
+      await runQotdScheduler(client);
     });
 
     // 2. Birthday Announcer & Celebration Engine - Runs at 00:00 every day
@@ -903,50 +1140,7 @@ module.exports = {
 
     // 6. Analytics Precomputation - Runs every 30 minutes
     runGuardedCronJob("Analytics Precomputation", "*/30 * * * *", async () => {
-      const redisManager = require("./redisManager");
-      const UserProfile = require("../models/UserProfile");
-      const UserSurvival = require("../models/UserSurvival");
-      const UserPet = require("../models/UserPet");
-
-      const totalUsers = await UserProfile.count();
-      const totalGuilds = client.guilds ? client.guilds.cache.size : 0;
-      const totalPets = await UserPet.count();
-
-      const ecoStats = await UserProfile.findAll({
-        attributes: [
-          [fn("SUM", col("pratamaDollars")), "totalWallet"],
-          [fn("SUM", col("economy_bank")), "totalBank"],
-        ],
-        raw: true,
-      });
-
-      const survivalStats = await UserSurvival.findAll({
-        attributes: [
-          [fn("SUM", col("scholarshipVouchers")), "totalCoupons"],
-          [fn("SUM", col("sukamajuCoins")), "totalFragments"],
-        ],
-        raw: true,
-      });
-
-      const overview = {
-        totalUsers,
-        totalGuilds,
-        totalPets,
-        economy: {
-          totalWallet: Number(ecoStats[0]?.totalWallet) || 0,
-          totalBank: Number(ecoStats[0]?.totalBank) || 0,
-          totalCoupons: Number(survivalStats[0]?.totalCoupons) || 0,
-          totalFragments: Number(survivalStats[0]?.totalFragments) || 0,
-        },
-        timestamp: Date.now(),
-      };
-
-      await redisManager.setCache(
-        "analytics:cache:overview",
-        JSON.stringify(overview),
-        1900,
-      );
-      logger.info("[Cron Analytics] Precomputed dashboard analytics cache.");
+      await runAnalyticsPrecomputation(client);
     });
 
     // 7. World Boss Global Raid Auto-Spawn - Runs every Sunday at 15:00 WIB (08:00 UTC)
@@ -1167,4 +1361,16 @@ module.exports = {
       },
     );
   },
+  stop: stopAll,
+  stopAll,
+  invalidateQotdCache,
+  getCachedAnalyticsOverview,
+  getRegisteredTaskCount: () => registeredTasks.length,
+  isStopped: () => isStopped,
+  runGuardedCronJob,
+  runCustomRemindersCheck,
+  runStaminaFullCheck,
+  runQotdScheduler,
+  loadQotdEnabledGuilds,
+  runAnalyticsPrecomputation,
 };

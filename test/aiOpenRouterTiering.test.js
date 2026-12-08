@@ -125,32 +125,56 @@ describe("AI Tiering & OpenRouter Integration Suite", () => {
     }
   });
 
-  it("memprioritaskan Gemini/Groq untuk VIP Tier di General Chat", async () => {
-    let calledProvider = null;
-    const origCallGemini = aiEnsembleRouter._callGemini;
-    aiEnsembleRouter._callGemini = async () => {
-      calledProvider = "gemini";
+  it("memprioritaskan OpenRouter lalu fallback ke Gemini/Groq untuk VIP Tier di General Chat", async () => {
+    const router = new aiEnsembleRouter.AiEnsembleRouter();
+    const callOrder = [];
+    router.isProviderConfigured = (p) =>
+      p === "openrouter" || p === "gemini" || p === "groq";
+    router._callOpenRouter = async () => {
+      callOrder.push("openrouter");
       return {
-        text: "Balasan kilat VIP dari Google Gemini!",
+        text: "Balasan kilat VIP dari OpenRouter Primary!",
+        provider: "openrouter",
+        model: "openrouter/free",
+      };
+    };
+    router._callGemini = async () => {
+      callOrder.push("gemini");
+      return {
+        text: "Balasan VIP dari Gemini Fallback!",
         provider: "gemini",
         model: "gemini-2.5-flash",
       };
     };
 
-    try {
-      const res = await aiEnsembleRouter.generate({
-        taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
-        userTier: "vip",
-        prompt: "Halo Naura VIP!",
-      });
+    const primaryRes = await router.generate({
+      taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
+      userTier: "vip",
+      prompt: "Halo Naura VIP!",
+    });
 
-      if (aiEnsembleRouter.isProviderConfigured("gemini")) {
-        assert.strictEqual(calledProvider, "gemini");
-        assert.strictEqual(res.provider, "gemini");
-      }
-    } finally {
-      aiEnsembleRouter._callGemini = origCallGemini;
-    }
+    assert.deepStrictEqual(callOrder, ["openrouter"]);
+    assert.strictEqual(primaryRes.provider, "openrouter");
+    assert.strictEqual(
+      primaryRes.text,
+      "Balasan kilat VIP dari OpenRouter Primary!",
+    );
+
+    callOrder.length = 0;
+    router._callOpenRouter = async () => {
+      callOrder.push("openrouter");
+      throw new Error("OpenRouter 429 rate limited");
+    };
+
+    const fallbackRes = await router.generate({
+      taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
+      userTier: "vip",
+      prompt: "Halo Naura VIP fallback!",
+    });
+
+    assert.deepStrictEqual(callOrder, ["openrouter", "gemini"]);
+    assert.strictEqual(fallbackRes.provider, "gemini");
+    assert.strictEqual(fallbackRes.text, "Balasan VIP dari Gemini Fallback!");
   });
 
   it("getOpenRouterCandidateModels memilih cascade model gratis sesuai taskType dan selalu berakhir di openrouter/free", () => {

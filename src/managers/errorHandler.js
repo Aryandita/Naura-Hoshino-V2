@@ -18,7 +18,7 @@ const MILESTONE_COUNTS = [5, 25, 100]; // Milestone notifications for recurring 
 const incidentRegistry = new Map();
 
 // Periodic cleanup timer to prevent memory leaks from expired incidents
-const cleanupTimer = setInterval(() => {
+let cleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [key, incident] of incidentRegistry.entries()) {
     if (now - incident.lastSeen > ERROR_DM_TTL_MS) {
@@ -28,6 +28,13 @@ const cleanupTimer = setInterval(() => {
   }
 }, ERROR_DM_TTL_MS);
 if (cleanupTimer.unref) cleanupTimer.unref();
+
+function stopCleanupTimer() {
+  if (cleanupTimer) {
+    clearInterval(cleanupTimer);
+    cleanupTimer = null;
+  }
+}
 
 const CRASH_EXIT_DELAY_MS = 500;
 
@@ -414,7 +421,20 @@ async function dispatchCrashAlert({
       ? [rawOwnerIds]
       : [];
 
-  if (ownerIds.length > 0 && client?.users?.fetch) {
+  const clientDestroyed = Boolean(
+    isLifecycleShuttingDown() ||
+    client?.isShuttingDown ||
+    client?.destroyed ||
+    client?.destroyedAt ||
+    client?.rest?.requestManager?.destroyed ||
+    client?.ws?.destroyed,
+  );
+
+  if (clientDestroyed) {
+    logger.debug(
+      "[Anti-Crash] Skip developer DM dispatch because Discord client is destroyed or shutting down.",
+    );
+  } else if (ownerIds.length > 0 && client?.users?.fetch) {
     for (const ownerId of ownerIds) {
       const cleanId = String(ownerId || "").trim();
       if (!/^\d{17,20}$/.test(cleanId)) continue;
@@ -750,6 +770,7 @@ module.exports = {
   dispatchCrashAlert,
   flushIncident,
   clearIncidents,
+  stopCleanupTimer,
   incidentRegistry,
   ERROR_DM_COOLDOWN_MS,
   ERROR_DM_TTL_MS,

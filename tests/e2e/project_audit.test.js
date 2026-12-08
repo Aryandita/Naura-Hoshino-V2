@@ -17,6 +17,10 @@ const { describe, it, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const {
+  collectJsFiles,
+  readSource,
+} = require("../../test/helpers/astRepoCache");
 
 const ROOT_DIR = path.resolve(__dirname, "../..");
 
@@ -45,10 +49,7 @@ const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 
 describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
   it("TC-T1.ENV.1: env.js defines all required keys in REQUIRED_KEYS contract", () => {
-    const envSource = fs.readFileSync(
-      path.join(ROOT_DIR, "src/config/env.js"),
-      "utf8",
-    );
+    const envSource = readSource(path.join(ROOT_DIR, "src/config/env.js"));
     const requiredKeysMatch = envSource.match(
       /const REQUIRED_KEYS = \[([\s\S]*?)\];/,
     );
@@ -119,7 +120,7 @@ describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
     const envExamplePath = path.join(ROOT_DIR, ".env.example");
     assert.ok(fs.existsSync(envExamplePath), ".env.example file must exist");
 
-    const content = fs.readFileSync(envExamplePath, "utf8");
+    const content = readSource(envExamplePath);
 
     // Supabase connection pooler port 6543
     assert.ok(
@@ -225,7 +226,7 @@ describe("Tier 1: Feature Coverage - SSOT Version Governance", () => {
     const pkgPath = path.join(ROOT_DIR, "package.json");
     assert.ok(fs.existsSync(pkgPath), "package.json must exist");
 
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    const pkg = JSON.parse(readSource(pkgPath));
     assert.equal(
       pkg.version,
       "2.5.0",
@@ -368,27 +369,9 @@ describe("Tier 1: Feature Coverage - Slash Command Quotas & Deployment Payload",
   it("TC-T1.CMD.4: Slash command deployment payload adheres to Discord CHAT_INPUT ceiling (<= 100)", () => {
     // Scan plugin directory for slash commands the same way CommandHandler does
     const pluginDir = path.join(ROOT_DIR, "plugin");
-    const collectCommandFiles = (dir, list = []) => {
-      const entries = fs.readdirSync(dir, { withFileTypes: true });
-      for (const entry of entries) {
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          if (entry.name === "subcommands" || entry.name === "helpers")
-            continue;
-          collectCommandFiles(fullPath, list);
-        } else if (
-          entry.isFile() &&
-          entry.name.endsWith(".js") &&
-          !entry.name.endsWith(".test.js") &&
-          !entry.name.endsWith(".spec.js")
-        ) {
-          list.push(fullPath);
-        }
-      }
-      return list;
-    };
-
-    const files = collectCommandFiles(pluginDir);
+    const files = collectJsFiles(pluginDir, {
+      excludeDirs: ["node_modules", ".git", "subcommands", "helpers"],
+    });
     const chatInputCommands = [];
 
     for (const f of files) {
@@ -416,27 +399,9 @@ describe("Tier 1: Feature Coverage - Slash Command Quotas & Deployment Payload",
 
   it("TC-T1.CMD.5: Total deployed payload (slash + context menus) adheres to Discord total ceiling (<= 130)", () => {
     const pluginDir = path.join(ROOT_DIR, "plugin");
-    const collectCommandFiles = (dir, list = []) => {
-      const entries = fs.readdirSync(dir, { withFileTypes: true });
-      for (const entry of entries) {
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          if (entry.name === "subcommands" || entry.name === "helpers")
-            continue;
-          collectCommandFiles(fullPath, list);
-        } else if (
-          entry.isFile() &&
-          entry.name.endsWith(".js") &&
-          !entry.name.endsWith(".test.js") &&
-          !entry.name.endsWith(".spec.js")
-        ) {
-          list.push(fullPath);
-        }
-      }
-      return list;
-    };
-
-    const files = collectCommandFiles(pluginDir);
+    const files = collectJsFiles(pluginDir, {
+      excludeDirs: ["node_modules", ".git", "subcommands", "helpers"],
+    });
     let chatInputCount = 0;
 
     for (const f of files) {
@@ -692,27 +657,9 @@ describe("Tier 2: Boundary & Corner Cases", () => {
 
   it("TC-T2.3: Discord slash command length constraints: name <= 32 chars, description <= 100 chars, options <= 25", () => {
     const pluginDir = path.join(ROOT_DIR, "plugin");
-    const collectCommandFiles = (dir, list = []) => {
-      const entries = fs.readdirSync(dir, { withFileTypes: true });
-      for (const entry of entries) {
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          if (entry.name === "subcommands" || entry.name === "helpers")
-            continue;
-          collectCommandFiles(fullPath, list);
-        } else if (
-          entry.isFile() &&
-          entry.name.endsWith(".js") &&
-          !entry.name.endsWith(".test.js") &&
-          !entry.name.endsWith(".spec.js")
-        ) {
-          list.push(fullPath);
-        }
-      }
-      return list;
-    };
-
-    const files = collectCommandFiles(pluginDir);
+    const files = collectJsFiles(pluginDir, {
+      excludeDirs: ["node_modules", ".git", "subcommands", "helpers"],
+    });
 
     for (const f of files) {
       try {
@@ -1022,7 +969,7 @@ describe("Tier 4: Real-World Workloads & QA Gate Certification", () => {
     for (const relPath of sampleFiles) {
       const fullPath = path.join(ROOT_DIR, relPath);
       if (fs.existsSync(fullPath)) {
-        const content = fs.readFileSync(fullPath, "utf8");
+        const content = readSource(fullPath);
         assert.ok(
           !content.includes(EM_DASH),
           `File "${relPath}" must not contain forbidden em-dash (\\u2014)`,
@@ -1061,7 +1008,7 @@ describe("Tier 4: Real-World Workloads & QA Gate Certification", () => {
 
   it("TC-T4.4: Zero credential leaks in tracked repository files", () => {
     const envExamplePath = path.join(ROOT_DIR, ".env.example");
-    const envExample = fs.readFileSync(envExamplePath, "utf8");
+    const envExample = readSource(envExamplePath);
 
     // Discord Bot Token regex pattern: [A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,38}
     const tokenRegex =

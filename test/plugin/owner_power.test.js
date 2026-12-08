@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const powerCommand = require("./power");
+const powerCommand = require("../../plugin/owner/power");
 
 test("power command - metadata, subcommands, and aliases integrity", () => {
   assert.ok(powerCommand.data);

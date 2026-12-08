@@ -98,10 +98,8 @@ const attachResolutionCollector = ({
           resolutionText: `${chosenHeight}p (two-pass, pilihan kamu)`,
           extraText: `\n\n${render.e("naura_cheers", "✨")} *Ukuran akhirnya ${mb(picked.sizeBytes)} MB. Pas!*`,
           mediaNames: [finalName],
+          files: [new AttachmentBuilder(picked.path, { name: finalName })],
         });
-        payload.files = [
-          new AttachmentBuilder(picked.path, { name: finalName }),
-        ];
         await i.editReply(payload);
         return;
       }

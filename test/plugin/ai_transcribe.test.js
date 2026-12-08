@@ -6,8 +6,8 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const {
   resolveFfmpegPath,
-} = require("../../../src/downloader/downloaderCompress");
-const { toWav } = require("./transcribe");
+} = require("../../src/downloader/downloaderCompress");
+const { toWav } = require("../../plugin/ai/subcommands/transcribe");
 test("konversi transkripsi menghasilkan WAV mono 16 kHz", async (t) => {
   const folder = fs.mkdtempSync(path.join(__dirname, "transcribe-test-"));
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));

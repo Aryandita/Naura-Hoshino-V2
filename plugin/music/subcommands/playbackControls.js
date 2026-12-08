@@ -41,15 +41,7 @@ module.exports = {
     const eError = ui.getEmoji("error") || "❌";
     const divider = "-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
 
-    if (!player || !player.isPlaying) {
-      const errPayload = buildErrorContainerV2({
-        title: "Tidak Ada Musik",
-        description: `${eError} | Tidak ada lagu yang sedang diputar.`,
-        footerText: ui.getFooter("music"),
-      });
-      return sendReply(errPayload, true);
-    }
-    if (player.isPaused) {
+    if (player && !player.destroyed && player.isPaused) {
       const errPayload = buildErrorContainerV2({
         title: "Sudah Dijeda",
         description: `${eError} | Musik sudah dalam keadaan dijeda.`,
@@ -57,11 +49,17 @@ module.exports = {
       });
       return sendReply(errPayload, true);
     }
-    await player.pause(true);
-    if (!player.isPaused) {
-      player.isPaused = true;
-      player.isPlaying = false;
+    if (!player || player.destroyed || !player.isPlaying) {
+      const errPayload = buildErrorContainerV2({
+        title: "Tidak Ada Musik",
+        description: `${eError} | Tidak ada lagu yang sedang diputar.`,
+        footerText: ui.getFooter("music"),
+      });
+      return sendReply(errPayload, true);
     }
+    await player.pause(true);
+    player.isPaused = true;
+    player.isPlaying = false;
     setVoiceChannelStatus({
       client: ctx.client,
       channelId: player.voiceChannel,
@@ -83,7 +81,15 @@ module.exports = {
     const eError = ui.getEmoji("error") || "❌";
     const divider = "-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
 
-    if (!player || !player.isPlaying) {
+    const hasTrackOrSession = Boolean(
+      player &&
+      !player.destroyed &&
+      (player.currentTrack ||
+        player.isPlaying ||
+        player.isPaused ||
+        Number(player.queue?.length) > 0),
+    );
+    if (!player || !hasTrackOrSession) {
       const errPayload = buildErrorContainerV2({
         title: "Tidak Ada Musik",
         description: `${eError} | Tidak ada lagu yang sedang diputar.`,
@@ -100,10 +106,8 @@ module.exports = {
       return sendReply(errPayload, true);
     }
     await player.pause(false);
-    if (player.isPaused) {
-      player.isPaused = false;
-      player.isPlaying = true;
-    }
+    player.isPaused = false;
+    player.isPlaying = true;
     setVoiceChannelStatus({
       client: ctx.client,
       channelId: player.voiceChannel,
@@ -172,10 +176,11 @@ module.exports = {
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         title: npTitle,
         bannerAttachmentName: "nowplaying.png",
+        files: [attachment],
         footerText: ui.getFooter("music"),
       });
 
-      return sendReply({ ...npPayload, files: [attachment] });
+      return sendReply(npPayload);
     } catch {
       const fallbackPayload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",

@@ -7,6 +7,10 @@ const zlib = require("node:zlib");
 const {
   createTestEnvironment,
 } = require("../../../scripts/run-isolated-tests");
+const {
+  collectJsFiles,
+  readSource,
+} = require("../../../test/helpers/astRepoCache");
 
 const ROOT_DIR = path.resolve(__dirname, "../../..");
 
@@ -479,16 +483,8 @@ function evaluateR2Assets(scope = "all") {
 }
 
 function collectJsFilesRecursive(dirPath, out = []) {
-  if (!fs.existsSync(dirPath)) return out;
-  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
-    const full = path.join(dirPath, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === "node_modules" || entry.name === ".git") continue;
-      collectJsFilesRecursive(full, out);
-    } else if (entry.isFile() && entry.name.endsWith(".js")) {
-      out.push(full);
-    }
-  }
+  const files = collectJsFiles(dirPath, { excludeTests: false });
+  out.push(...files);
   return out;
 }
 
@@ -751,7 +747,7 @@ function findSetLabelViolations(files) {
   const violations = [];
   for (const file of files) {
     if (file.endsWith(".test.js")) continue;
-    const text = fs.readFileSync(file, "utf8");
+    const text = readSource(file);
     const calls = extractBalancedCalls(text, ".setLabel(");
     const rel = path.relative(ROOT_DIR, file);
     for (const call of calls) {

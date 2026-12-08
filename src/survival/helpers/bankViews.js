@@ -74,13 +74,16 @@ function mainView(user, snap) {
       .setStyle(ButtonStyle.Secondary),
   );
 
-  const bgPath = survivalUI.getSurvivalBackground
+  const bgInfo = survivalUI.getSurvivalBackground
     ? survivalUI.getSurvivalBackground("kota", snap.inGameHour || 12)
     : null;
   const files = [];
   let topBannerAttachmentName = undefined;
-  if (bgPath) {
-    files.push(new AttachmentBuilder(bgPath, { name: "bank_bg.jpeg" }));
+  if (bgInfo && bgInfo.attachment) {
+    files.push(bgInfo.attachment);
+    topBannerAttachmentName = bgInfo.attachmentName;
+  } else if (typeof bgInfo === "string") {
+    files.push(new AttachmentBuilder(bgInfo, { name: "bank_bg.jpeg" }));
     topBannerAttachmentName = "bank_bg.jpeg";
   } else {
     const banner = ui.getBanner ? ui.getBanner("economy") : null;
@@ -115,7 +118,6 @@ function mainView(user, snap) {
       `${e("clock")} Hari ke-**${snap.day}** di dunia Naura.`,
     ].join("\n"),
     buttonsRow: [row, navRow],
-    bannerAttachmentName: topBannerAttachmentName,
     topBannerAttachmentName,
     files,
     footerText: ui.getFooter("survival"),

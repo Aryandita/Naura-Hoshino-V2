@@ -348,13 +348,6 @@ module.exports = {
           rows: usableRows,
         });
 
-        if (
-          attachments.length > 0 &&
-          (!payload.files || payload.files.length === 0)
-        ) {
-          payload.files = attachments;
-        }
-
         const sentMessage = await interaction.editReply(payload);
 
         if (resolutionPickerSource) {

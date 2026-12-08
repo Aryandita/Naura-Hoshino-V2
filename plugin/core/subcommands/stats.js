@@ -184,6 +184,9 @@ async function handleStats(interaction, client, lang) {
 
   // Get banner
   const statsBanner = ui.getBanner("stats");
+  const files = statsBanner
+    ? [new AttachmentBuilder(statsBanner, { name: "banner.png" })]
+    : [];
 
   // Build payload
   const payload = buildContainerV2({
@@ -220,16 +223,10 @@ async function handleStats(interaction, client, lang) {
       },
     ],
     bannerAttachmentName: statsBanner ? "banner.png" : null,
+    files,
     buttonsRow: createNavButtons(),
     footerText: ui.getFooter("core"),
   });
-
-  // Add banner attachment
-  if (statsBanner) {
-    payload.files = [
-      new AttachmentBuilder(statsBanner, { name: "banner.png" }),
-    ];
-  }
 
   // Send response
   if (interaction.editReply) return interaction.editReply(payload);

@@ -13,20 +13,20 @@ test("AiEnsembleRouter - Task Types & Routing Map", () => {
 
   const router = new AiEnsembleRouter();
   assert.deepEqual(router.routingMap[TASK_TYPES.GENERAL_CHAT], [
+    "openrouter",
     "gemini",
     "groq",
-    "openrouter",
     "ollama",
   ]);
   assert.deepEqual(router.routingMap[TASK_TYPES.TACTICAL_REASONING], [
+    "openrouter",
     "groq",
     "gemini",
-    "openrouter",
     "ollama",
   ]);
   assert.deepEqual(router.routingMap[TASK_TYPES.VISION_MULTIMODAL], [
-    "gemini",
     "openrouter",
+    "gemini",
   ]);
 });
 
@@ -74,12 +74,12 @@ test("CircuitBreaker - Rate Limit Error (429) Triggers Immediate OPEN", () => {
 test("AiEnsembleRouter - Seamless Failover Logic", async () => {
   const router = new AiEnsembleRouter();
 
-  // Mock configuration: gemini & groq aktif
-  router.isProviderConfigured = (p) => p === "gemini" || p === "groq";
+  // Mock configuration: openrouter & gemini aktif
+  router.isProviderConfigured = (p) => p === "openrouter" || p === "gemini";
 
-  // Mock groq gagal (misal 500 error)
-  router._callGroq = async () => {
-    throw new Error("Groq temporary outage 500");
+  // Mock openrouter gagal (misal 500 error)
+  router._callOpenRouter = async () => {
+    throw new Error("OpenRouter temporary outage 500");
   };
 
   // Mock gemini berhasil
@@ -91,7 +91,7 @@ test("AiEnsembleRouter - Seamless Failover Logic", async () => {
     };
   };
 
-  // Jalankan TACTICAL_REASONING (prioritas: groq -> gemini)
+  // Jalankan TACTICAL_REASONING (prioritas: openrouter -> groq -> gemini)
   const result = await router.generate({
     taskType: TASK_TYPES.TACTICAL_REASONING,
     prompt: "Siapa yang bersalah dalam perkara ini?",
@@ -102,8 +102,8 @@ test("AiEnsembleRouter - Seamless Failover Logic", async () => {
   assert.equal(result.text, "Jawaban dari Gemini Fallback");
   assert.ok(typeof result.latencyMs === "number");
   assert.equal(result.toString(), "Jawaban dari Gemini Fallback");
-  assert.equal(router.breakers.groq.state, "CLOSED"); // baru 1 error belum threshold
-  assert.equal(router.breakers.groq.failureCount, 1);
+  assert.equal(router.breakers.openrouter.state, "CLOSED"); // baru 1 error belum threshold
+  assert.equal(router.breakers.openrouter.failureCount, 1);
   assert.equal(router.breakers.gemini.successCount, 1);
 });
 
@@ -131,6 +131,7 @@ test("AiEnsembleRouter - Graceful Degradation Saat Semua Provider Gagal", async 
 test("AiEnsembleRouter - Telemetry Structure", () => {
   const telemetry = ensembleRouter.getTelemetry();
   assert.ok(telemetry.providers, "Harus menyertakan status providers");
+  assert.ok(telemetry.providers.openrouter, "Status openrouter harus ada");
   assert.ok(telemetry.providers.gemini, "Status gemini harus ada");
   assert.ok(telemetry.providers.groq, "Status groq harus ada");
   assert.ok(telemetry.providers.ollama, "Status ollama harus ada");

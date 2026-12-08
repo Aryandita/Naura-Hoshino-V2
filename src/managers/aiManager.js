@@ -29,7 +29,6 @@ function loadOllama() {
 const SESSION_TTL_SECONDS = 3600;
 const QUEUE_DELAY_MS = 1500;
 const CHUNK_LIMIT = 1950;
-const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 
 class AIManager {
   constructor() {
@@ -50,7 +49,7 @@ class AIManager {
     this._defaultSystemInstruction =
       "Nama kamu adalah Naura Hoshino, sahabat virtual yang ramah, hangat, suportif, ceria, dan selalu siap menemani aktivitas harian di server Discord maupun Web Dashboard. Kamu diciptakan dan dikelola oleh Aryandita. Kamu suka menyemangati teman-teman, mendengarkan curhat, mabar, dan memberikan apresiasi dengan gaya bahasa yang santai, gaul, akrab, dan penuh kehangatan.";
 
-    // Memisahkan ruang memori: satu untuk Gemini (Gambar) dan satu untuk Verba (Teks)
+    // Mengelola antrean tugas AI dan konteks memori percakapan (OpenRouter, Gemini, Groq, Ollama)
 
     // Global AI Task Queue
     this.queue = [];
@@ -58,7 +57,7 @@ class AIManager {
 
     if (this.apiKeys.length === 0 || !this.apiKeys[0]) {
       logger.warn(
-        "[AI] GEMINI_API_KEY tidak ditemukan. Fitur Vision dan fallback Gemini dimatikan, Verba dan Ollama tetap jalan.",
+        "[AI] GEMINI_API_KEY tidak ditemukan. Fitur Vision dan fallback Gemini dimatikan, jalur OpenRouter, Groq, dan Ollama tetap jalan.",
       );
     }
   }
@@ -152,7 +151,7 @@ class AIManager {
       logger.error("[AI Queue Error]", e);
     }
 
-    // Delay antar pesan AI untuk mencegah Error 429 dari Verba maupun Gemini.
+    // Delay antar pesan AI untuk mencegah Error 429 pada provider AI.
     const timer = setTimeout(() => {
       this._processQueue();
     }, QUEUE_DELAY_MS);
@@ -324,7 +323,7 @@ class AIManager {
         }
       }
       // ==========================================
-      // LOGIKA 2: JIKA MURNI TEKS -> PAKAI OLLAMA (LOKAL UTAMA)
+      // LOGIKA 2: JIKA MURNI TEKS -> AI ENSEMBLE (OPENROUTER PRIMARY)
       // ==========================================
       else {
         let systemPrompt = baseInstruction;
@@ -358,122 +357,46 @@ Jawablah dalam bahasa Indonesia kasual.`;
           }
         }
 
-        const fallbacks = [
-          {
-            label: "[Ollama Error] Fallback ke Groq:",
-            run: async () => {
-              // 1. OLLAMA LOKAL (UTAMA)
-              const ollamaSession = (await this.getMemory(
-                userId,
-                "ollama",
-              )) || {
-                history: [],
-              };
-              const apiMessages = [
-                { role: "system", content: systemPrompt },
-                ...ollamaSession.history,
-                { role: "user", content: prompt },
-              ];
-              const ollamaResponse = await this.getOllama().chat({
-                model: env.OLLAMA_MODEL || "llama3",
-                messages: apiMessages,
-              });
-              responseText = ollamaResponse.message.content;
-              ollamaSession.history.push({ role: "user", content: prompt });
-              ollamaSession.history.push({
-                role: "assistant",
-                content: responseText,
-              });
-              if (ollamaSession.history.length > 20)
-                ollamaSession.history = ollamaSession.history.slice(-20);
-              await this.saveMemory(userId, "ollama", ollamaSession);
-            },
-          },
-          {
-            label: "[Groq Error] Fallback ke Gemini Text:",
-            run: async () => {
-              // 2. GROQ API (FALLBACK 1)
-              const groqSession = (await this.getMemory(userId, "groq")) || {
-                history: [],
-              };
-              const apiMessages = [
-                { role: "system", content: systemPrompt },
-                ...groqSession.history,
-                { role: "user", content: prompt },
-              ];
-              const response = await fetch(GROQ_ENDPOINT, {
-                method: "POST",
-                headers: {
-                  Authorization: `Bearer ${env.GROQ_API_KEY || env.VERBA_API_KEY}`,
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  model: "llama3-8b-8192",
-                  messages: apiMessages,
-                  max_tokens: 1500,
-                }),
-              });
-              const textResponse = await response.text();
-              if (!response.ok)
-                throw new ExternalAPIError(
-                  `Groq API error: HTTP ${response.status}`,
-                );
-              const data = JSON.parse(textResponse);
-              responseText = data.choices[0].message.content;
-              groqSession.history.push({ role: "user", content: prompt });
-              groqSession.history.push({
-                role: "assistant",
-                content: responseText,
-              });
-              if (groqSession.history.length > 10)
-                groqSession.history = groqSession.history.slice(-10);
-              await this.saveMemory(userId, "groq", groqSession);
-            },
-          },
-          {
-            label: "[Gemini Text Error] Semua layanan AI gagal:",
-            run: async () => {
-              // 3. GEMINI API (FALLBACK 2)
-              const geminiClient = this.getGenAI();
-              if (!geminiClient)
-                throw new ValidationError("Gemini tidak dikonfigurasi.");
-              const sessionData = (await this.getMemory(userId, "gemini")) || {
-                history: [],
-              };
-              sessionData.history.push({
-                role: "user",
-                parts: [{ text: prompt }],
-              });
-              const gemConfig = {
-                systemInstruction: systemPrompt,
-                maxOutputTokens: 1500,
-              };
-              const gemResult = await geminiClient.models.generateContent({
-                model: this._defaultModel,
-                contents: sessionData.history,
-                config: gemConfig,
-              });
-              responseText = gemResult.text;
-              sessionData.history.push({
-                role: "model",
-                parts: [{ text: responseText }],
-              });
-              if (sessionData.history.length > 10)
-                sessionData.history = sessionData.history.slice(-10);
-              await this.saveMemory(userId, "gemini", sessionData);
-            },
-          },
-        ];
+        try {
+          const aiEnsembleRouter = require("../ai/aiEnsembleRouter");
+          const sessionData = (await this.getMemory(userId, "ensemble")) || {
+            history: [],
+          };
+          const routed = await aiEnsembleRouter.generate({
+            taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
+            prompt,
+            history: sessionData.history,
+            systemInstruction: systemPrompt,
+            userId,
+            userTier: isOwner ? "owner" : isPremium ? "premium" : "free",
+            isPremium: Boolean(isOwner || isPremium),
+            message,
+          });
 
-        // Coba tiap layanan fallback berurutan; berhenti saat berhasil.
-        for (const { label, run } of fallbacks) {
-          try {
-            await run();
-            break;
-          } catch (err) {
-            logger.error(label, err);
+          if (routed && routed.fallbackQuotaExhausted && routed.text) {
+            responseText = routed.text;
+          } else if (
+            routed &&
+            routed.text &&
+            routed.provider &&
+            routed.provider !== "fallback" &&
+            routed.text !== "ai_fallback"
+          ) {
+            responseText = routed.text;
+            sessionData.history.push({ role: "user", content: prompt });
+            sessionData.history.push({
+              role: "assistant",
+              content: responseText,
+            });
+            if (sessionData.history.length > 20) {
+              sessionData.history = sessionData.history.slice(-20);
+            }
+            await this.saveMemory(userId, "ensemble", sessionData);
           }
+        } catch (err) {
+          logger.error("[AI Ensemble Error] Gagal memproses pesan teks:", err);
         }
+
         if (!responseText) {
           responseText = `${ui.emojis?.error || "\u274c"} Semua layanan AI sedang sibuk atau tidak tersedia. Coba lagi nanti ya!`;
         }
@@ -677,99 +600,83 @@ Jawablah dalam bahasa Indonesia kasual.`;
         "\n(Gunakan data ini secara santai dan natural jika temanmu membahas tentang koin, level, atau petualangannya di server!)";
     }
 
-    // 1. Coba panggil Gemini (@google/genai SDK) terlebih dahulu
+    // 1. Route utama melalui AI Ensemble Router (OpenRouter-primary + Gemini/Groq/Ollama fallback)
     try {
-      const geminiClient = this.getGenAI();
-      if (geminiClient) {
-        const contents = [];
-        if (Array.isArray(history)) {
-          for (const item of history.slice(-12)) {
-            const role =
-              item.role === "assistant" || item.role === "model"
-                ? "model"
-                : "user";
-            const text = item.content || item.text || item.message || "";
-            if (text) {
-              contents.push({
-                role,
-                parts: [{ text: String(text) }],
-              });
-            }
+      const aiEnsembleRouter = require("../ai/aiEnsembleRouter");
+      const normalizedHistory = [];
+      if (Array.isArray(history)) {
+        for (const item of history.slice(-12)) {
+          const role =
+            item.role === "assistant" || item.role === "model"
+              ? "model"
+              : "user";
+          const content = item.content || item.text || item.message || "";
+          if (content) {
+            normalizedHistory.push({ role, content: String(content) });
           }
         }
-        contents.push({
-          role: "user",
-          parts: [{ text: String(prompt) }],
-        });
-
-        const geminiResult = await geminiClient.models.generateContent({
-          model: "gemini-3.6-flash",
-          contents,
-          config: {
-            systemInstruction,
-            maxOutputTokens: 1500,
-            temperature: 0.75,
-          },
-        });
-
-        if (geminiResult && geminiResult.text) {
-          return {
-            reply: geminiResult.text.trim(),
-            source: "gemini",
-            username,
-          };
-        }
       }
-    } catch (gemErr) {
+
+      const resolvedPremium = Boolean(
+        isOwner ||
+        isPremium ||
+        (userProfile &&
+          userProfile.isPremium &&
+          userProfile.premiumUntil &&
+          new Date(userProfile.premiumUntil) > new Date()),
+      );
+      const resolvedTier = isOwner
+        ? "owner"
+        : resolvedPremium
+          ? userProfile?.premium_tier || "premium"
+          : "free";
+
+      const routed = await aiEnsembleRouter.generate({
+        taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
+        prompt: String(prompt),
+        history: normalizedHistory,
+        systemInstruction,
+        userId,
+        userTier: resolvedTier,
+        isPremium: resolvedPremium,
+        lang: userProfile?.language || null,
+        config: {
+          maxOutputTokens: 1500,
+          temperature: 0.75,
+        },
+      });
+
+      if (routed && routed.fallbackQuotaExhausted && routed.text) {
+        return {
+          reply: routed.text,
+          source: "system",
+          username,
+          fallbackQuotaExhausted: true,
+        };
+      }
+
+      if (
+        routed &&
+        routed.text &&
+        routed.provider &&
+        routed.provider !== "fallback" &&
+        routed.provider !== "system" &&
+        routed.text !== "ai_fallback"
+      ) {
+        return {
+          reply: routed.text.trim(),
+          source: routed.provider,
+          username,
+        };
+      }
+    } catch (ensembleErr) {
       logger.warn(
-        "[AI Companion] Gemini SDK gagal, mencoba fallback:",
-        gemErr.message,
+        "[AI Companion] AI Ensemble gagal, mencoba fallback lokal:",
+        ensembleErr.message,
       );
     }
 
-    // 2. Fallback ke Groq / Verba / Ollama
-    try {
-      const apiMessages = [{ role: "system", content: systemInstruction }];
-      if (Array.isArray(history)) {
-        for (const item of history.slice(-8)) {
-          const role =
-            item.role === "assistant" || item.role === "model"
-              ? "assistant"
-              : "user";
-          const content = item.content || item.text || item.message || "";
-          if (content) apiMessages.push({ role, content });
-        }
-      }
-      apiMessages.push({ role: "user", content: prompt });
-
-      if (env.GROQ_API_KEY || env.VERBA_API_KEY) {
-        const groqRes = await fetch(GROQ_ENDPOINT, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.GROQ_API_KEY || env.VERBA_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "llama3-8b-8192",
-            messages: apiMessages,
-            max_tokens: 1000,
-            temperature: 0.75,
-          }),
-        });
-
-        if (groqRes.ok) {
-          const data = await groqRes.json();
-          const reply = data?.choices?.[0]?.message?.content;
-          if (reply) {
-            return { reply: reply.trim(), source: "groq", username };
-          }
-        }
-      }
-    } catch (fallbackErr) {
-      logger.warn("[AI Companion] Groq fallback gagal:", fallbackErr.message);
-    }
-
-    // 3. Fallback ramah lokal jika offline/tanpa internet
+    // 2. Fallback ramah lokal jika offline/tanpa internet
     const friendlyReplies = [
       `Halo ${username}! ✨ Naura selalu senang mengobrol denganmu. Kamu lagi sibuk apa hari ini? Jangan lupa istirahat dan minum air yang cukup ya! 🌸`,
       `Semangat terus ya ${username}! 💖 Apapun yang sedang kamu kerjakan di server maupun di dunia nyata, Naura selalu ada di sini buat nemenin dan dukung kamu! 🌟`,

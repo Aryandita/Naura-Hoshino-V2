@@ -3,8 +3,8 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const path = require("node:path");
+const { collectJsFiles, readSource } = require("./helpers/astRepoCache");
 const ui = require("../src/config/ui");
 const customEmojisConfig = require("../src/config/ui/customEmojis");
 const emojisBase = require("../src/config/ui/emojis_base");
@@ -60,18 +60,6 @@ const OBSOLETE_SAMPLE_IDS = [
   "1523227250831392838", // old 6887gdeasy
 ];
 
-function collectJsFiles(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      collectJsFiles(fullPath, out);
-    } else if (entry.name.endsWith(".js") && !entry.name.endsWith(".test.js")) {
-      out.push(fullPath);
-    }
-  }
-  return out;
-}
-
 describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
   it("dilarang memakai emoji wajah Naura pada tombol atau opsi select menu", () => {
     const files = [
@@ -88,7 +76,7 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     );
 
     for (const filePath of files) {
-      const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+      const lines = readSource(filePath).split(/\r?\n/);
       lines.forEach((line, idx) => {
         if (!line.includes("setEmoji") && !/\bemoji\s*:/.test(line)) return;
         for (const m of line.matchAll(
@@ -165,7 +153,7 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     ];
     const foreignTags = [];
     for (const filePath of files) {
-      const content = fs.readFileSync(filePath, "utf8");
+      const content = readSource(filePath);
       for (const m of content.matchAll(/<a?:[A-Za-z0-9_]+:(\d{17,20})>/g)) {
         if (!activeIds.has(m[1]) || OBSOLETE_SAMPLE_IDS.includes(m[1])) {
           foreignTags.push(`${path.relative(ROOT_DIR, filePath)} -> ${m[0]}`);

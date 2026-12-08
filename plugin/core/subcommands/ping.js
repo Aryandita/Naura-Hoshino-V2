@@ -9,7 +9,7 @@
  * Diagnostic Categories:
  * - Core Systems: Discord WebSocket, Roundtrip API, Event Loop
  * - Memory Systems: PostgreSQL, MongoDB, Redis
- * - Intelligence Systems: Gemini AI, Verba API
+ * - Intelligence Systems: OpenRouter AI, Google Gemini AI
  * - Third-Party: Top.gg, Saweria, Trakteer
  * - Audio Systems: Lavalink cluster nodes
  *
@@ -35,8 +35,11 @@ const API_TIMEOUT_MS = 3000;
 
 /** External services to monitor */
 const EXTERNAL_SERVICES = [
-  { name: "Naura Media Engine", url: "https://api.verba.ink/" },
-  { name: "Naura AI Core", url: "https://generativelanguage.googleapis.com/" },
+  { name: "OpenRouter API", url: "https://openrouter.ai/api/v1/models" },
+  {
+    name: "Google Gemini API",
+    url: "https://generativelanguage.googleapis.com/",
+  },
   { name: "Saweria Gateway", url: "https://saweria.co" },
   { name: "Trakteer Support", url: "https://trakteer.id" },
   { name: "Top.gg Portal", url: "https://top.gg" },
@@ -302,7 +305,7 @@ async function handlePing(interaction, client, lang) {
       },
       {
         name: `${eIntellSystem} Naura Intelligent Systems`,
-        value: `${dot} **Naura AI Core:** ${externalStatuses["Naura AI Core"]}\n${dot} **Naura Media Engine:** ${externalStatuses["Naura Media Engine"]}`,
+        value: `${dot} **OpenRouter API:** ${externalStatuses["OpenRouter API"]}\n${dot} **Google Gemini API:** ${externalStatuses["Google Gemini API"]}`,
       },
       {
         name: `${eThirdPartySystem} Third-Party & Integrations`,

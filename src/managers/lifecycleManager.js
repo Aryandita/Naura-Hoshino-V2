@@ -432,6 +432,20 @@ function gracefulTeardown(
       );
     }
 
+    // 0. Hentikan seluruh cron job sebelum watchdog & flush agar tidak ada query susulan
+    // Gunakan require.cache agar tidak memicu cold-require modul berat saat teardown
+    try {
+      const cronModulePath = require.resolve("./cronManager");
+      const cronManager = require.cache[cronModulePath]?.exports;
+      if (cronManager && typeof cronManager.stopAll === "function") {
+        cronManager.stopAll();
+      }
+    } catch (err) {
+      logger.warn(
+        `[Lifecycle] Gagal menghentikan cronManager: ${err?.message || String(err)}`,
+      );
+    }
+
     const TIMEOUT_MS = 12000;
     const watchdog = setTimeout(() => {
       logger.error(
@@ -551,6 +565,37 @@ function gracefulTeardown(
       await container.dispose();
     } catch (err) {
       logger.warn(`[6/7] Gagal dispose container: ${err.message}`);
+    }
+
+    // Hentikan timer periodik layanan pendukung sebelum menutup koneksi
+    try {
+      const apiHealthPath = require.resolve("../services/apiHealthService");
+      const apiHealthService = require.cache[apiHealthPath]?.exports;
+      if (
+        apiHealthService &&
+        typeof apiHealthService.stopPeriodicCheck === "function"
+      ) {
+        apiHealthService.stopPeriodicCheck();
+      }
+    } catch (err) {
+      logger.debug(
+        `[Lifecycle] Gagal menghentikan apiHealthService: ${err?.message || String(err)}`,
+      );
+    }
+
+    try {
+      const errorHandlerPath = require.resolve("./errorHandler");
+      const errorHandler = require.cache[errorHandlerPath]?.exports;
+      if (errorHandler && typeof errorHandler.clearIncidents === "function") {
+        errorHandler.clearIncidents();
+      }
+      if (errorHandler && typeof errorHandler.stopCleanupTimer === "function") {
+        errorHandler.stopCleanupTimer();
+      }
+    } catch (err) {
+      logger.debug(
+        `[Lifecycle] Gagal membersihkan errorHandler: ${err?.message || String(err)}`,
+      );
     }
 
     // 7. Putus koneksi Database dan Discord Gateway

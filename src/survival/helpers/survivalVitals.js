@@ -14,8 +14,10 @@ const leveling = require("../engines/survivalLeveling");
 async function drainVitals(
   userId,
   { hunger = 0, thirst = 0, stamina = 0, hp = 0 } = {},
+  options = {},
 ) {
-  const survival = await cacheManager.getUserSurvival(userId);
+  const survival =
+    options?.survivalRecord || (await cacheManager.getUserSurvival(userId));
   if (!survival) return null;
 
   const currentHunger = Math.max(0, Number(survival.hunger ?? 100));
@@ -51,7 +53,7 @@ async function drainVitals(
     survival.hunger = finalHunger;
     survival.thirst = finalThirst;
     survival.stamina = finalStamina;
-    const rescue = await checkAndRescueDeadEnd(userId, survival);
+    const rescue = await checkAndRescueDeadEnd(userId, survival, options);
     return {
       hunger: rescue.survival.hunger,
       thirst: rescue.survival.thirst,
@@ -87,11 +89,21 @@ async function recoverVitals(
   userId,
   { hunger = 0, thirst = 0, stamina = 0, hp = 0 } = {},
   customMaxHp = null,
+  options = {},
 ) {
-  const survival = await cacheManager.getUserSurvival(userId);
+  let resolvedMaxHp = customMaxHp;
+  let resolvedOptions = options;
+  if (customMaxHp && typeof customMaxHp === "object") {
+    resolvedOptions = customMaxHp;
+    resolvedMaxHp = null;
+  }
+
+  const survival =
+    resolvedOptions?.survivalRecord ||
+    (await cacheManager.getUserSurvival(userId));
   if (!survival) return null;
 
-  const maxHp = customMaxHp || leveling.calculateMaxHp(survival);
+  const maxHp = resolvedMaxHp || leveling.calculateMaxHp(survival);
   const currentHunger = Number(survival.hunger ?? 100);
   const currentThirst = Number(survival.thirst ?? 100);
   const currentStamina = Number(survival.stamina ?? 100);
@@ -99,7 +111,10 @@ async function recoverVitals(
 
   let maxStamina = 100;
   try {
-    const profile = await cacheManager.getUserProfile(userId);
+    const profile =
+      resolvedOptions?.profileRecord !== undefined
+        ? resolvedOptions.profileRecord
+        : await cacheManager.getUserProfile(userId);
     const {
       getUserPremiumTier,
       getMaxEnergy,
@@ -186,13 +201,15 @@ function buildVitalsSummaryLine(survival, customMaxHp = null) {
  * @param {object} survival - Objek data survival saat ini
  * @returns {Promise<{ rescued: boolean, survival: object, reason: string|null, clinic?: string, penalty?: number, currencyType?: string }>}
  */
-async function checkAndRescueDeadEnd(userId, survival) {
-  if (!survival || !userId) return { rescued: false, survival, reason: null };
+async function checkAndRescueDeadEnd(userId, survival, options = {}) {
+  const activeSurvival = survival || options?.survivalRecord;
+  if (!activeSurvival || !userId)
+    return { rescued: false, survival: activeSurvival, reason: null };
 
-  const currentHp = Number(survival.hp ?? 100);
-  const currentHunger = Number(survival.hunger ?? 100);
-  const currentThirst = Number(survival.thirst ?? 100);
-  const currentStamina = Number(survival.stamina ?? 100);
+  const currentHp = Number(activeSurvival.hp ?? 100);
+  const currentHunger = Number(activeSurvival.hunger ?? 100);
+  const currentThirst = Number(activeSurvival.thirst ?? 100);
+  const currentStamina = Number(activeSurvival.stamina ?? 100);
 
   // Kondisi Dead-End: HP <= 0 ATAU (semua 4 status vital <= 0) ATAU (HP <= 5 dan stamina/hunger/thirst habis)
   const isDeadEnd =
@@ -207,11 +224,11 @@ async function checkAndRescueDeadEnd(userId, survival) {
       currentHp <= 10);
 
   if (!isDeadEnd) {
-    return { rescued: false, survival, reason: null };
+    return { rescued: false, survival: activeSurvival, reason: null };
   }
 
   const isCity =
-    String(survival.currentLocation || "").toLowerCase() === "kota";
+    String(activeSurvival.currentLocation || "").toLowerCase() === "kota";
   const clinicType = isCity ? "RS Kota" : "Klinik Desa";
   const targetLocation = isCity ? "kota" : "desa";
 
@@ -222,7 +239,10 @@ async function checkAndRescueDeadEnd(userId, survival) {
     currencyType = "PD";
     let walletNc = 0;
     try {
-      const profile = await cacheManager.getUserProfile(userId);
+      const profile =
+        options?.profileRecord !== undefined
+          ? options.profileRecord
+          : await cacheManager.getUserProfile(userId);
       walletNc = Math.max(0, Number(profile?.pratamaDollars || 0));
     } catch (_) {
       walletNc = 0;
@@ -233,16 +253,16 @@ async function checkAndRescueDeadEnd(userId, survival) {
     }
   } else {
     currencyType = "SC";
-    const walletNsf = Math.max(0, Number(survival.sukamajuCoins || 0));
+    const walletNsf = Math.max(0, Number(activeSurvival.sukamajuCoins || 0));
     penalty = Math.min(500, walletNsf);
     if (penalty > 0) {
       await cacheManager.debitUserSurvival(userId, "sukamajuCoins", penalty);
-      survival.sukamajuCoins = Math.max(0, walletNsf - penalty);
+      activeSurvival.sukamajuCoins = Math.max(0, walletNsf - penalty);
     }
   }
 
   // Pulihkan sedikit status vital agar pemain bisa pulih tanpa dead-end
-  const maxHp = leveling.calculateMaxHp(survival);
+  const maxHp = leveling.calculateMaxHp(activeSurvival);
   const safeHp = Math.max(25, Math.round(maxHp * 0.25));
   const safeVitals = {
     hp: safeHp,
@@ -253,11 +273,11 @@ async function checkAndRescueDeadEnd(userId, survival) {
   };
 
   await cacheManager.updateUserSurvival(userId, safeVitals);
-  Object.assign(survival, safeVitals);
+  Object.assign(activeSurvival, safeVitals);
 
   return {
     rescued: true,
-    survival,
+    survival: activeSurvival,
     reason: currentHp <= 0 ? "fainted" : "exhaustion",
     clinic: clinicType,
     penalty,
@@ -292,7 +312,11 @@ function formatResetCountdown(ms) {
  * @param {object} [existingSurvival] - Objek survival jika sudah di-fetch sebelumnya
  * @returns {Promise<{ reset: boolean, stamina: number, nextResetInMs: number, formattedCountdown: string }>}
  */
-async function checkAndApplyEnergyReset(userId, existingSurvival = null) {
+async function checkAndApplyEnergyReset(
+  userId,
+  existingSurvival = null,
+  options = {},
+) {
   if (!userId) {
     return {
       reset: false,
@@ -303,7 +327,9 @@ async function checkAndApplyEnergyReset(userId, existingSurvival = null) {
   }
 
   const survival =
-    existingSurvival || (await cacheManager.getUserSurvival(userId));
+    existingSurvival ||
+    options?.survivalRecord ||
+    (await cacheManager.getUserSurvival(userId));
   if (!survival) {
     return {
       reset: false,
@@ -327,7 +353,10 @@ async function checkAndApplyEnergyReset(userId, existingSurvival = null) {
 
   let maxStamina = 100;
   try {
-    const profile = await cacheManager.getUserProfile(userId);
+    const profile =
+      options?.profileRecord !== undefined
+        ? options.profileRecord
+        : await cacheManager.getUserProfile(userId);
     const {
       getUserPremiumTier,
       getMaxEnergy,

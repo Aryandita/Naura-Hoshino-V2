@@ -7,9 +7,9 @@ const {
   formatDuration,
   parseTimestampToMs,
   clampSeekPosition,
-} = require("../../plugin/music/helpers/musicShared");
-const MusicManager = require("../managers/musicManager");
-const playbackControls = require("../../plugin/music/subcommands/playbackControls");
+} = require("../plugin/music/helpers/musicShared");
+const MusicManager = require("../src/managers/musicManager");
+const playbackControls = require("../plugin/music/subcommands/playbackControls");
 
 describe("R1 Advanced Music System - Timestamp Parsing & Clamping", () => {
   describe("parseTimestampToMs", () => {

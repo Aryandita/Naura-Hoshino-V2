@@ -188,6 +188,7 @@ const multiPhotoPhaseCard = ({
   endIdx = 10,
   totalPhotos = 10,
   mediaNames = [],
+  files = [],
   rows = null,
 }) => {
   if (totalPhases === 1) {
@@ -204,6 +205,7 @@ const multiPhotoPhaseCard = ({
         `🖼️ **Total Foto:** \`${totalPhotos} foto\`\n\n` +
         `> ${e("naura_happy", "🌸")} *Semua foto dari album telah Naura kumpulkan dengan rapi untuk kamu!*`,
       mediaAttachmentNames: mediaNames,
+      files,
       buttonsRow: rows && rows.length > 0 ? rows : null,
       footerText: ui.getFooter("utility"),
     });
@@ -223,6 +225,7 @@ const multiPhotoPhaseCard = ({
         `🖼️ **Koleksi Album:** Menampilkan **${endIdx}** dari total **${totalPhotos} foto**\n\n` +
         `> ${e("sparkles", "✨")} *Fotonya banyak banget! Biar tidak terpotong oleh batas Discord, Naura bagi jadi 2 pengiriman ya. Sisa fotonya ada di pesan berikutnya di bawah ini~*`,
       mediaAttachmentNames: mediaNames,
+      files,
       buttonsRow: rows && rows.length > 0 ? rows : null,
       footerText: ui.getFooter("utility"),
     });
@@ -245,6 +248,7 @@ const multiPhotoPhaseCard = ({
       limitNote +
       `\n> ${e("success", "💖")} *Taraa~! Semua fotonya sudah lengkap Naura kirimkan untuk kamu. Selamat menikmati!*`,
     mediaAttachmentNames: mediaNames,
+    files,
     buttonsRow: rows && rows.length > 0 ? rows : null,
     footerText: ui.getFooter("utility"),
   });

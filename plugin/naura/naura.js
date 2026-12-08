@@ -214,6 +214,23 @@ module.exports = {
     }
 
     if (subcommand === "about") {
+      const audioFileName = isEn ? "Intro (EN).mp3" : "Intro (ID).mp3";
+      const audioFilePath = path.join(
+        __dirname,
+        "..",
+        "..",
+        "assets",
+        "audio",
+        audioFileName,
+      );
+      const aboutFiles = fs.existsSync(audioFilePath)
+        ? [
+            new AttachmentBuilder(audioFilePath, {
+              name: `Naura_Intro_${isEn ? "EN" : "ID"}.mp3`,
+            }),
+          ]
+        : [];
+
       const payload = buildContainerV2({
         lang,
         footerCategory: "naura",
@@ -243,25 +260,9 @@ module.exports = {
             `• **/naura play:** Main minigame seru 1v1 bareng Naura (Suit, Tebak Warna, Gelas Misteri, Lempar Dadu, dsb)!\n\n` +
             `**${e("ui_wave", "\uD83D\uDC4B")} Untuk Teman-Teman Komunitas:**\n` +
             `Buat semua member server, Naura selalu siap jadi teman ngobrol paling asik dan suportif kapan pun kamu butuh hiburan! Yuk ajak Naura seru-seruan bareng! ${face("happy", "\uD83E\uDD70")}`,
+        files: aboutFiles,
         footerText: ui.getFooter("naura", lang),
       });
-
-      const audioFileName = isEn ? "Intro (EN).mp3" : "Intro (ID).mp3";
-      const audioFilePath = path.join(
-        __dirname,
-        "..",
-        "..",
-        "assets",
-        "audio",
-        audioFileName,
-      );
-      if (fs.existsSync(audioFilePath)) {
-        payload.files = [
-          new AttachmentBuilder(audioFilePath, {
-            name: `Naura_Intro_${isEn ? "EN" : "ID"}.mp3`,
-          }),
-        ];
-      }
 
       await interaction.editReply(payload);
     } else if (subcommand === "room") {
@@ -321,12 +322,12 @@ module.exports = {
           `• Total Kunjungan Suka: \`${room.likesCount || 12} ❤️\`\n\n` +
           `*Naura siap menemanimu bersantai sambil mendengarkan musik lo-fi dan menikmati hidangan kafe cyberpunk~* ${ui.getEmoji("life_sakura")}`,
         mediaUrl: "attachment://naura-livingroom.png",
+        files: [attachment],
         footerText: ui.getFooter("naura"),
       });
 
       await interaction.editReply({
         ...payload,
-        files: [attachment],
         flags: MessageFlags.IsComponentsV2,
       });
     } else if (subcommand === "gallery") {

@@ -223,6 +223,8 @@ async function detailPayload(mode, id, inventory, holders, buttonsRow = []) {
       .setStyle(ButtonStyle.Secondary),
   );
 
+  const attachment = new AttachmentBuilder(buffer, { name: IMAGE_NAME });
+
   const payload = buildContainerV2({
     accentColorHex: ready ? ui.getColor("success") : ui.getColor("warning"),
     authorName: "Naura Crafting Guide",
@@ -240,13 +242,14 @@ async function detailPayload(mode, id, inventory, holders, buttonsRow = []) {
           ? actions.STAMINA_SMELT
           : actions.STAMINA_UPGRADE),
     bannerAttachmentName: IMAGE_NAME,
+    files: [attachment],
     buttonsRow: [...buttonsRow, confirmRow],
     footerText: ui.getFooter("survival"),
   });
 
   return {
     payload,
-    attachment: new AttachmentBuilder(buffer, { name: IMAGE_NAME }),
+    attachment,
     confirmRow,
   };
 }
@@ -348,10 +351,7 @@ module.exports = {
           profile = await cacheManager.getUserProfile(user.id);
           inventory = safeParseInventory(profile.inventory);
           const list = optionsFor(mode, inventory, unlocked);
-          return i.editReply({
-            ...introCard(mode, list),
-            files: [],
-          });
+          return i.editReply(introCard(mode, list));
         }
 
         if (i.customId === "craft_pick") {
@@ -368,10 +368,7 @@ module.exports = {
             [modeRow(mode), pickRow(mode, list)],
           );
           if (!detail) return;
-          return i.editReply({
-            ...detail.payload,
-            files: [detail.attachment],
-          });
+          return i.editReply(detail.payload);
         }
 
         if (i.customId === "craft_do") {
@@ -449,10 +446,7 @@ module.exports = {
             footerText: ui.getFooter("survival"),
           });
 
-          return i.editReply({
-            ...done,
-            files: [],
-          });
+          return i.editReply(done);
         }
 
         if (i.customId === "craft_cancel") {
@@ -468,7 +462,7 @@ module.exports = {
             ],
             footerText: ui.getFooter("survival"),
           });
-          await i.editReply({ ...bye, files: [] });
+          await i.editReply(bye);
           return collector.stop("done");
         }
       } catch (err) {

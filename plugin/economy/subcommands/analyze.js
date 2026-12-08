@@ -1,5 +1,6 @@
 "use strict";
 
+const { AttachmentBuilder } = require("discord.js");
 const {
   buildContainerV2,
   buildErrorContainerV2,
@@ -204,8 +205,17 @@ module.exports = {
         )
         .join("\n");
 
+      const economyBanner = ui.getBanner("economy");
+      const files = economyBanner
+        ? [
+            new AttachmentBuilder(economyBanner, {
+              name: "banner_economy.jpeg",
+            }),
+          ]
+        : [];
+
       const payload = buildContainerV2({
-        accentColorHex: ui.getColor("info") || "#38BDF8",
+        accentColorHex: ui.getColor("economy") || "#FFD700",
         authorName: "Market Trend Analyzer",
         title: `${ui.getEmoji("ui_poll")} Analisis Ekonomi Server`,
         description: [
@@ -218,6 +228,8 @@ module.exports = {
           `**${ui.getEmoji("ui_idea")} Rekomendasi Balancing:**`,
           recommendationLines,
         ].join("\n"),
+        bannerAttachmentName: economyBanner ? "banner_economy.jpeg" : undefined,
+        files,
         footerText: ui.getFooter("economy"),
       });
 

@@ -335,7 +335,7 @@ module.exports = (client) => {
           },
           aiPersona: {
             autoReply: aiPersona.autoReply !== false,
-            provider: aiPersona.provider || "gemini",
+            provider: aiPersona.provider || "openrouter",
             customPersona:
               aiPersona.customPersona || aiPersona.systemPrompt || "",
           },
@@ -519,13 +519,10 @@ module.exports = (client) => {
           (await guildSettingsService.getGuildSetting(req.guildId)) || {};
         const ai = settings.ai || {};
 
-        // Kompatibilitas: versi lama menyimpan slug & persona di akar objek,
-        // sedangkan penyimpanan menulisnya ke settings.ai. Akibatnya form
-        // selalu tampil kosong. Sekarang keduanya dibaca.
+        // Kompatibilitas: versi lama menyimpan persona di akar objek,
+        // sedangkan penyimpanan menulisnya ke settings.ai. Sekarang keduanya dibaca.
         res.json({
           prefix: settings.prefix || "",
-          verbaSlug1: ai.verbaSlug1 ?? settings.verbaSlug1 ?? "",
-          verbaSlug2: ai.verbaSlug2 ?? settings.verbaSlug2 ?? "",
           customPersona: ai.customPersona ?? settings.customPersona ?? "",
           serverKnowledge: ai.serverKnowledge ?? settings.serverKnowledge ?? "",
           automod: toBool(settings.automod),
@@ -546,8 +543,6 @@ module.exports = (client) => {
         prefix,
         automod,
         twentyFourSeven,
-        verbaSlug1,
-        verbaSlug2,
         customPersona,
         serverKnowledge,
       } = req.body;
@@ -559,8 +554,6 @@ module.exports = (client) => {
           settings.twentyFourSeven = toBool(twentyFourSeven);
 
         if (!settings.ai) settings.ai = {};
-        if (verbaSlug1 !== undefined) settings.ai.verbaSlug1 = verbaSlug1;
-        if (verbaSlug2 !== undefined) settings.ai.verbaSlug2 = verbaSlug2;
         if (customPersona !== undefined)
           settings.ai.customPersona = String(customPersona).slice(0, 500);
         if (serverKnowledge !== undefined)

@@ -1,6 +1,10 @@
 "use strict";
 
-const { SlashCommandBuilder, ButtonStyle } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  ButtonStyle,
+  AttachmentBuilder,
+} = require("discord.js");
 const { buildInteractiveHubPayload } = require("../../src/utils/hubMenuHelper");
 const ui = require("../../src/config/ui");
 
@@ -13,6 +17,10 @@ module.exports = {
     ),
 
   async execute(interaction) {
+    const funBanner = ui.getBanner("arcade");
+    const files = funBanner
+      ? [new AttachmentBuilder(funBanner, { name: "banner_fun.jpeg" })]
+      : [];
     const payload = buildInteractiveHubPayload({
       title: `${ui.getEmoji("ui_party")} Naura Fun and Casual Hub`,
       authorName: "Naura Entertainment Hub",
@@ -23,6 +31,9 @@ module.exports = {
         `${ui.getEmoji("ui_idea")} *Pilih salah satu tombol cepat di bawah atau buka menu dropdown untuk melihat semua permainan seru.*`,
       ].join("\n"),
       accentColorHex: "#F59E0B",
+      bannerAttachmentName: funBanner ? "banner_fun.jpeg" : undefined,
+      files,
+      footerCategory: "utility",
       quickButtons: [
         {
           id: "fortune",

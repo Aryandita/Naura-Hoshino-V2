@@ -28,7 +28,6 @@ const path = require("node:path");
 const PARTS_DIR = path.join(
   __dirname,
   "..",
-  "..",
   "dashboard",
   "src",
   "components",
@@ -38,7 +37,6 @@ const PARTS_DIR = path.join(
 );
 const SEQ_DIR = path.join(
   __dirname,
-  "..",
   "..",
   "dashboard",
   "src",

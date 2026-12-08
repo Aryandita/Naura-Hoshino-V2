@@ -177,6 +177,7 @@ module.exports = {
       expression,
       colorKey,
       banner,
+      files = [],
       buttonsRow,
     }) =>
       buildContainerV2({
@@ -186,6 +187,7 @@ module.exports = {
         expression: expression || "Happy",
         description,
         bannerAttachmentName: banner ? "duel.png" : undefined,
+        files,
         buttonsRow,
         footerText: ui.getFooter("survival"),
       });
@@ -303,13 +305,13 @@ module.exports = {
             `> ${e("health")} ${p2.username}: **${p2.hp}**/${p2.maxHp} \u2022 ${e("stamina")} ${p2.stamina}`,
           ].join("\n"),
           banner: Boolean(image),
+          files: image ? [image] : [],
           buttonsRow: [actionRow()],
         });
 
         return {
           content: `<@${p1.id}> vs <@${p2.id}>`,
           ...payload,
-          files: image ? [image] : [],
         };
       };
 
@@ -399,7 +401,6 @@ module.exports = {
                 expression: "Sleepy",
                 colorKey: "warning",
               }),
-              files: [],
             });
           }
 
@@ -442,12 +443,12 @@ module.exports = {
             expression: "Impressed",
             colorKey: "success",
             banner: Boolean(image),
+            files: image ? [image] : [],
           });
 
           await interaction.editReply({
             content: `<@${winner.id}>`,
             ...payload,
-            files: image ? [image] : [],
           });
         } catch (err) {
           logger.error("[DUEL END]", err);

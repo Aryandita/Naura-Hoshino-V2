@@ -130,6 +130,7 @@ ${
       prompt: actionText || `Memulai petualangan babak ${currentChapter}`,
       history: session.history.slice(-8),
       systemInstruction,
+      userId: interaction.user?.id || null,
       config: {
         maxOutputTokens: 1200,
         temperature: 0.8,
@@ -274,6 +275,7 @@ ${
       : `${ui.getEmoji("rpg_scroll")} Babak ${currentChapter}/10: Petualangan Berlanjut`,
     iconURL: interaction.client.user.displayAvatarURL(),
     bannerAttachmentName: fileAttachment ? "story_scene.png" : null,
+    files: fileAttachment ? [fileAttachment] : [],
     description: desc,
     buttonsRow,
     footerText: isFinale
@@ -281,15 +283,10 @@ ${
       : `Babak ${currentChapter}/10 - Naura Intelligent System \uD83C\uDF38`,
   });
 
-  const replyOptions = {
-    ...payload,
-    files: fileAttachment ? [fileAttachment] : [],
-  };
-
   const responseMessage =
     interaction.replied || interaction.deferred
-      ? await interaction.editReply(replyOptions)
-      : await interaction.reply(replyOptions);
+      ? await interaction.editReply(payload)
+      : await interaction.reply(payload);
 
   // Setup Button Collector (3 menit interaktivitas)
   const collector = responseMessage.createMessageComponentCollector({

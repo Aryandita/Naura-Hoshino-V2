@@ -477,15 +477,14 @@ function buildCategoryBanners() {
     core: ui.getBanner("about") || "./assets/core/banner_about.png",
     music: ui.getBanner("music") || "./assets/general/Music Banner.jpeg",
     survival:
-      ui.getBanner("economy") ||
-      "./assets/general/Economy & Market Banner.jpeg",
+      ui.getBanner("survival") || "./assets/survival/banner_survival.png",
     economy:
       ui.getBanner("economy") ||
       "./assets/general/Economy & Market Banner.jpeg",
     card:
       ui.getBanner("minigame") ||
       "./assets/general/Minigame & Arcade Banner.jpeg",
-    ai: ui.getBanner("about") || "./assets/core/banner_about.png",
+    ai: ui.getBanner("ai") || "./assets/general/banner_ai.png",
     leveling: ui.getBanner("levelUp") || "./assets/core/levelbg.png",
     arcade:
       ui.getBanner("arcade") ||
@@ -497,9 +496,8 @@ function buildCategoryBanners() {
     utility:
       ui.getBanner("utility") || "./assets/general/Utility & Tools Banner.jpeg",
     premium:
-      ui.getBanner("economy") ||
-      "./assets/general/Economy & Market Banner.jpeg",
-    naura: ui.getBanner("about") || "./assets/core/avatar.png",
+      ui.getBanner("premium") || "./assets/general/banner_naura_vip.jpeg",
+    naura: ui.getBanner("naura") || "./assets/core/banner_naura.png",
     admin:
       ui.getBanner("admin") || "./assets/general/Admin & Security Banner.jpeg",
     modmail:

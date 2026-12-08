@@ -870,6 +870,8 @@ function buildSurvivalActionRow(
  * @param {object} [params.pulseInfo] - Output dari worldPulseEngine.getWorldPulse()
  * @param {Array<string>} [params.activeBuffs=[]] - Daftar status buff aktif
  * @param {ActionRowBuilder|Array<ActionRowBuilder>} [params.buttonsRow]
+ * @param {string|null} [params.topBannerAttachmentName=null]
+ * @param {Array} [params.files=[]]
  * @returns {object} Payload Components V2 siap kirim
  */
 function buildStatusDashboardCard({
@@ -880,6 +882,7 @@ function buildStatusDashboardCard({
   activeBuffs = [],
   buttonsRow = null,
   topBannerAttachmentName = null,
+  files = [],
 } = {}) {
   const userId = user?.id || "0";
   const hud = buildSurvivalHUD(survival);
@@ -935,6 +938,7 @@ function buildStatusDashboardCard({
         : null,
     expression: "info",
     topBannerAttachmentName,
+    files,
     description: cleanDescription,
     buttonsRow: defaultButtons,
     footerText: getFooter(),

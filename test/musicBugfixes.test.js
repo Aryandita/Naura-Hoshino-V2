@@ -352,4 +352,144 @@ describe("Music Bugfixes: Intro Cutoff, Async Pause & Volume Sync", () => {
     );
     assert.match(JSON.stringify(editCalls[1]), /Query Kosong/);
   });
+
+  it("playbackControls.resume berhasil melanjutkan player yang sedang dijeda (isPaused=true, isPlaying=false)", async () => {
+    let pauseArg = null;
+    let panelUpdated = false;
+    let sentPayload = null;
+    let sentEphemeral = null;
+
+    const pausedPlayer = {
+      guildId: "g-resume-ok",
+      voiceChannel: "vc-resume",
+      isPaused: true,
+      isPlaying: false,
+      currentTrack: { info: { title: "Lagu Santai" } },
+      queue: [],
+      async pause(flag) {
+        pauseArg = flag;
+      },
+    };
+
+    await playbackControls.resume({
+      player: pausedPlayer,
+      client: {
+        musicManager: {
+          updatePanelEmbed: async () => {
+            panelUpdated = true;
+          },
+        },
+      },
+      sendReply: async (payload, ephemeral) => {
+        sentPayload = payload;
+        sentEphemeral = ephemeral;
+        return payload;
+      },
+    });
+
+    assert.equal(pauseArg, false);
+    assert.equal(pausedPlayer.isPaused, false);
+    assert.equal(pausedPlayer.isPlaying, true);
+    assert.equal(panelUpdated, true);
+    assert.equal(sentEphemeral, true);
+    assert.match(extractContainerText(sentPayload), /Transmisi Dilanjutkan/);
+  });
+
+  it("playbackControls.resume memvalidasi player tidak ada, tidak dijeda, dan pause pada player sudah dijeda", async () => {
+    const replies = [];
+    const sendReply = async (payload, ephemeral) => {
+      replies.push({ text: extractContainerText(payload), ephemeral });
+      return payload;
+    };
+
+    // 1. Player null -> Tidak Ada Musik
+    await playbackControls.resume({ player: null, sendReply });
+    assert.match(replies[0].text, /Tidak Ada Musik/);
+    assert.equal(replies[0].ephemeral, true);
+
+    // 2. Player idle tanpa lagu/sesi -> Tidak Ada Musik
+    await playbackControls.resume({
+      player: {
+        isPlaying: false,
+        isPaused: false,
+        currentTrack: null,
+        queue: [],
+      },
+      sendReply,
+    });
+    assert.match(replies[1].text, /Tidak Ada Musik/);
+
+    // 3. Player sedang bermain dan tidak dijeda -> Tidak Dijeda
+    await playbackControls.resume({
+      player: {
+        isPlaying: true,
+        isPaused: false,
+        currentTrack: { info: { title: "Playing" } },
+        queue: [],
+      },
+      sendReply,
+    });
+    assert.match(replies[2].text, /Tidak Dijeda/);
+
+    // 4. Pause pada player yang sudah dijeda -> Sudah Dijeda
+    await playbackControls.pause({
+      player: {
+        isPlaying: false,
+        isPaused: true,
+        currentTrack: { info: { title: "Paused" } },
+      },
+      sendReply,
+    });
+    assert.match(replies[3].text, /Sudah Dijeda/);
+  });
+
+  it("playbackControls.nowplaying menyertakan attachment nowplaying.png langsung di buildContainerV2 (MediaGallery tidak hilang)", async (t) => {
+    const cacheManager = require("../src/managers/cacheManager");
+    const canvasWorkerPool = require("../src/canvas/canvasWorkerPool");
+
+    t.mock.method(cacheManager, "getUserProfile", async () => ({
+      activeBanners: null,
+    }));
+    t.mock.method(canvasWorkerPool, "execute", async () =>
+      Buffer.from("fake-png-buffer"),
+    );
+
+    let sentPayload = null;
+    await playbackControls.nowplaying({
+      user: { id: "u-np-1" },
+      player: {
+        position: 30000,
+        currentTrack: {
+          info: {
+            title: "Starlight",
+            author: "Naura",
+            length: 180000,
+            uri: "https://example.com/starlight",
+            sourceName: "youtube",
+          },
+        },
+      },
+      sendReply: async (payload) => {
+        sentPayload = payload;
+        return payload;
+      },
+    });
+
+    assert.ok(sentPayload);
+    assert.ok(
+      Array.isArray(sentPayload.files) &&
+        sentPayload.files.some((f) => f?.name === "nowplaying.png"),
+      "Payload wajib memiliki attachment nowplaying.png",
+    );
+    const rootComponents = sentPayload.components?.[0]?.components || [];
+    const gallery = rootComponents.find((c) => c?.type === 12);
+    assert.ok(
+      gallery &&
+        Array.isArray(gallery.items) &&
+        gallery.items.some(
+          (item) => item?.media?.url === "attachment://nowplaying.png",
+        ),
+      "Container V2 wajib mempertahankan komponen MediaGallery attachment://nowplaying.png",
+    );
+  });
 });

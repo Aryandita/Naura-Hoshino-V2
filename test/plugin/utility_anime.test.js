@@ -1,7 +1,7 @@
 "use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const command = require("./anime");
+const command = require("../../plugin/utility/anime");
 test("anime memberikan petunjuk ketika prefix tidak menyertakan judul", async () => {
   let replied = null;
   const interaction = {

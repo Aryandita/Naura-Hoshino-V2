@@ -74,9 +74,10 @@ module.exports = {
         description: `Profil petualang untuk <@${targetUser.id}> di ekosistem Naura Hoshino.`,
         color: "#FFB6C1",
         bannerAttachmentName: "naura_id_card.png",
+        files: [attachment],
       });
 
-      await interaction.editReply({ ...container, files: [attachment] });
+      await interaction.editReply(container);
     } catch (error) {
       await interaction.editReply(
         buildErrorContainerV2({

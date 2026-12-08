@@ -232,8 +232,9 @@ module.exports = (client) => {
 
       const secrets = [
         client.token,
+        env.OPENROUTER_API_KEY,
         env.GEMINI_API,
-        env.VERBA_API_KEY,
+        env.GROQ_API_KEY,
         env.DB_PASS,
         env.SESSION_SECRET,
       ].filter(Boolean);
@@ -543,8 +544,6 @@ module.exports = (client) => {
       const allSettings = await GuildSettings.findAll();
 
       for (const setting of allSettings) {
-        // Perbaikan: versi lama memakai `verbaSlug1` sebagai ID kanal,
-        // padahal itu slug karakter AI. Kanal pengumuman dipakai lebih dulu.
         const channelId = setting.settings?.announcementChannel;
         if (!channelId) continue;
 

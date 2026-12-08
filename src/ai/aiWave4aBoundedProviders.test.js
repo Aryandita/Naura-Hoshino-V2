@@ -35,10 +35,10 @@ test("Wave4A konstanta timeout dan deadline default", () => {
 
 test("Wave4A timeout provider lambat cascade ke provider berikutnya", async () => {
   const router = new AiEnsembleRouter();
-  router.isProviderConfigured = (p) => p === "groq" || p === "gemini";
-  router._callGroq = async ({ signal }) => {
+  router.isProviderConfigured = (p) => p === "openrouter" || p === "gemini";
+  router._callOpenRouter = async ({ signal }) => {
     await slowOnSignal(signal);
-    return { text: "tidak tercapai", provider: "groq", model: "mock" };
+    return { text: "tidak tercapai", provider: "openrouter", model: "mock" };
   };
   router._callGemini = async () => ({
     text: "dari gemini",
@@ -58,7 +58,7 @@ test("Wave4A timeout provider lambat cascade ke provider berikutnya", async () =
   assert.equal(res.provider, "gemini");
   assert.equal(res.text, "dari gemini");
   assert.ok(Date.now() - started < 2000, "cascade tidak boleh menggantung");
-  assert.ok(router.breakers.groq.failureCount >= 1);
+  assert.ok(router.breakers.openrouter.failureCount >= 1);
 });
 
 test("Wave4A Groq asli timeout lewat signal fetch", async () => {
@@ -96,10 +96,10 @@ test("Wave4A Groq asli timeout lewat signal fetch", async () => {
 test("Wave4A deadline cascade tidak memulai provider berikutnya", async () => {
   const router = new AiEnsembleRouter();
   let geminiCalls = 0;
-  router.isProviderConfigured = (p) => p === "groq" || p === "gemini";
-  router._callGroq = async () => {
+  router.isProviderConfigured = (p) => p === "openrouter" || p === "gemini";
+  router._callOpenRouter = async () => {
     await sleep(80);
-    throw new Error("groq down");
+    throw new Error("openrouter down");
   };
   router._callGemini = async () => {
     geminiCalls++;

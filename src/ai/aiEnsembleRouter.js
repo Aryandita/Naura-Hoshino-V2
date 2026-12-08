@@ -171,6 +171,52 @@ const TASK_TYPES = Object.freeze({
 
 const OPENROUTER_RETIRED_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const OPENROUTER_RATELIMIT_COOLDOWN_MS = 2 * 60 * 1000;
+const CLOUD_FALLBACK_PROVIDERS = new Set(["gemini", "groq"]);
+
+function normalizeToolSchema(schema) {
+  if (!schema || typeof schema !== "object") {
+    return { type: "object", properties: {} };
+  }
+  const cloned = { ...schema };
+  if (typeof cloned.type === "string") {
+    cloned.type = cloned.type.toLowerCase();
+  }
+  if (cloned.properties && typeof cloned.properties === "object") {
+    const nextProps = {};
+    for (const [k, v] of Object.entries(cloned.properties)) {
+      nextProps[k] = normalizeToolSchema(v);
+    }
+    cloned.properties = nextProps;
+  }
+  if (cloned.items && typeof cloned.items === "object") {
+    cloned.items = normalizeToolSchema(cloned.items);
+  }
+  return cloned;
+}
+
+function normalizeOpenAiTools(rawTools) {
+  if (!Array.isArray(rawTools) || rawTools.length === 0) return null;
+  const out = [];
+  for (const entry of rawTools) {
+    if (!entry) continue;
+    if (Array.isArray(entry.functionDeclarations)) {
+      for (const fn of entry.functionDeclarations) {
+        if (!fn || !fn.name) continue;
+        out.push({
+          type: "function",
+          function: {
+            name: fn.name,
+            description: fn.description || "",
+            parameters: normalizeToolSchema(fn.parameters),
+          },
+        });
+      }
+    } else if (entry.type === "function" && entry.function) {
+      out.push(entry);
+    }
+  }
+  return out.length > 0 ? out : null;
+}
 
 const OPENROUTER_TASK_CASCADES = Object.freeze({
   fast: [
@@ -273,41 +319,41 @@ function buildOpenRouterUserContent(prompt, parts, shouldRedact) {
 }
 
 /**
- * Peta routing prioritas Premium/VIP: Gemini & Groq berada di prioritas terdepan
- * dengan OpenRouter dan Ollama sebagai failover berlapis.
+ * Peta routing prioritas Premium/VIP/Owner: OpenRouter sebagai primary
+ * dengan Gemini, Groq, dan Ollama sebagai failover berlapis.
  * @type {Object<string, string[]>}
  */
 const DEFAULT_ROUTING_MAP = {
-  [TASK_TYPES.GENERAL_CHAT]: ["gemini", "groq", "openrouter", "ollama"],
-  [TASK_TYPES.GENERAL_CONVERSATION]: ["gemini", "groq", "openrouter", "ollama"],
-  [TASK_TYPES.FAST_RESPONSE]: ["groq", "gemini", "openrouter", "ollama"],
-  [TASK_TYPES.TACTICAL_REASONING]: ["groq", "gemini", "openrouter", "ollama"],
-  [TASK_TYPES.TRIBUNAL_VERDICT]: ["groq", "gemini", "openrouter", "ollama"],
-  [TASK_TYPES.ROLEPLAY_STORY]: ["gemini", "groq", "openrouter", "ollama"],
-  [TASK_TYPES.CODE_LOGIC]: ["groq", "gemini", "openrouter", "ollama"],
-  [TASK_TYPES.VISION_MULTIMODAL]: ["gemini", "openrouter"],
-  [TASK_TYPES.LONG_CONTEXT_DIGEST]: ["gemini", "openrouter", "groq", "ollama"],
-  [TASK_TYPES.STRUCTURED_AUTHORING]: ["gemini", "openrouter", "groq", "ollama"],
-  [TASK_TYPES.OFFLINE_FALLBACK]: ["ollama", "groq", "gemini", "openrouter"],
+  [TASK_TYPES.GENERAL_CHAT]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.GENERAL_CONVERSATION]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.FAST_RESPONSE]: ["openrouter", "groq", "gemini", "ollama"],
+  [TASK_TYPES.TACTICAL_REASONING]: ["openrouter", "groq", "gemini", "ollama"],
+  [TASK_TYPES.TRIBUNAL_VERDICT]: ["openrouter", "groq", "gemini", "ollama"],
+  [TASK_TYPES.ROLEPLAY_STORY]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.CODE_LOGIC]: ["openrouter", "groq", "gemini", "ollama"],
+  [TASK_TYPES.VISION_MULTIMODAL]: ["openrouter", "gemini"],
+  [TASK_TYPES.LONG_CONTEXT_DIGEST]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.STRUCTURED_AUTHORING]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.OFFLINE_FALLBACK]: ["ollama", "openrouter", "gemini", "groq"],
 };
 
 /**
  * Peta routing Free Tier: Mengutamakan OpenRouter (model gratis & hemat)
- * dengan Ollama sebagai fallback offline.
+ * dengan Gemini/Groq fallback terkuota harian dan Ollama sebagai fallback offline.
  * @type {Object<string, string[]>}
  */
 const DEFAULT_FREE_ROUTING_MAP = {
-  [TASK_TYPES.GENERAL_CHAT]: ["openrouter", "ollama"],
-  [TASK_TYPES.GENERAL_CONVERSATION]: ["openrouter", "ollama"],
-  [TASK_TYPES.FAST_RESPONSE]: ["openrouter", "ollama"],
-  [TASK_TYPES.TACTICAL_REASONING]: ["openrouter", "ollama"],
-  [TASK_TYPES.TRIBUNAL_VERDICT]: ["openrouter", "ollama"],
-  [TASK_TYPES.ROLEPLAY_STORY]: ["openrouter", "ollama"],
-  [TASK_TYPES.CODE_LOGIC]: ["openrouter", "ollama"],
+  [TASK_TYPES.GENERAL_CHAT]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.GENERAL_CONVERSATION]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.FAST_RESPONSE]: ["openrouter", "groq", "gemini", "ollama"],
+  [TASK_TYPES.TACTICAL_REASONING]: ["openrouter", "groq", "gemini", "ollama"],
+  [TASK_TYPES.TRIBUNAL_VERDICT]: ["openrouter", "groq", "gemini", "ollama"],
+  [TASK_TYPES.ROLEPLAY_STORY]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.CODE_LOGIC]: ["openrouter", "groq", "gemini", "ollama"],
   [TASK_TYPES.VISION_MULTIMODAL]: [],
-  [TASK_TYPES.LONG_CONTEXT_DIGEST]: ["openrouter", "ollama"],
-  [TASK_TYPES.STRUCTURED_AUTHORING]: ["openrouter", "ollama"],
-  [TASK_TYPES.OFFLINE_FALLBACK]: ["ollama", "openrouter"],
+  [TASK_TYPES.LONG_CONTEXT_DIGEST]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.STRUCTURED_AUTHORING]: ["openrouter", "gemini", "groq", "ollama"],
+  [TASK_TYPES.OFFLINE_FALLBACK]: ["ollama", "openrouter", "gemini", "groq"],
 };
 
 /**
@@ -524,6 +570,7 @@ class AiEnsembleRouter {
       ollama: new CircuitBreaker("ollama"),
     };
     this.openRouterModelCooldowns = new Map();
+    this._inMemoryFallbackQuota = new Map();
   }
 
   isOpenRouterModelCoolingDown(modelId) {
@@ -665,6 +712,7 @@ class AiEnsembleRouter {
     userId = null,
     userTier = null,
     isPremium = null,
+    lang = null,
     deadlineMs,
     deadlineAt,
     signal,
@@ -683,8 +731,13 @@ class AiEnsembleRouter {
         .trim();
 
     // Resolusi status VIP/Premium untuk jalur routing
-    let isVip = false;
-    if (userTier && typeof userTier === "string") {
+    const isOwnerUser = Boolean(
+      userId &&
+      Array.isArray(env.OWNER_IDS) &&
+      env.OWNER_IDS.includes(String(userId)),
+    );
+    let isVip = isOwnerUser;
+    if (!isVip && userTier && typeof userTier === "string") {
       isVip = [
         "tier1",
         "tier2",
@@ -694,9 +747,9 @@ class AiEnsembleRouter {
         "owner",
         "premium",
       ].includes(userTier.toLowerCase());
-    } else if (typeof isPremium === "boolean") {
+    } else if (!isVip && typeof isPremium === "boolean") {
       isVip = isPremium;
-    } else if (userId) {
+    } else if (!isVip && userId) {
       const quota = await this.checkUserQuota(userId);
       isVip = quota.tier !== "free" && quota.tier !== "none";
     }
@@ -719,9 +772,17 @@ class AiEnsembleRouter {
     // Dapatkan daftar kandidat provider sesuai prioritas tier dan taskType
     const candidateMap = isVip ? this.routingMap : this.freeRoutingMap;
     const candidates = candidateMap[taskType] ||
-      candidateMap[TASK_TYPES.GENERAL_CHAT] || ["openrouter", "ollama"];
+      candidateMap[TASK_TYPES.GENERAL_CHAT] || [
+        "openrouter",
+        "gemini",
+        "groq",
+        "ollama",
+      ];
 
     let lastError = null;
+    let fallbackReservedForCall = false;
+    let fallbackQuotaExhausted = false;
+    let fallbackQuotaLimit = this._getFallbackQuotaLimit();
 
     let resolvedDeadlineAt = null;
     if (typeof deadlineAt === "number" && Number.isFinite(deadlineAt)) {
@@ -769,6 +830,29 @@ class AiEnsembleRouter {
       if (breaker && typeof breaker.tryAcquireProbe === "function") {
         if (!breaker.tryAcquireProbe()) {
           continue;
+        }
+      }
+
+      if (!isVip && userId && CLOUD_FALLBACK_PROVIDERS.has(provider)) {
+        if (fallbackQuotaExhausted) {
+          if (breaker && typeof breaker.releaseProbe === "function") {
+            breaker.releaseProbe();
+          }
+          continue;
+        }
+        if (!fallbackReservedForCall) {
+          const reservation = await this.checkAndReserveFallbackQuota(userId);
+          if (reservation && Number.isFinite(reservation.limit)) {
+            fallbackQuotaLimit = reservation.limit;
+          }
+          if (!reservation || !reservation.allowed) {
+            fallbackQuotaExhausted = true;
+            if (breaker && typeof breaker.releaseProbe === "function") {
+              breaker.releaseProbe();
+            }
+            continue;
+          }
+          fallbackReservedForCall = true;
         }
       }
 
@@ -866,6 +950,31 @@ class AiEnsembleRouter {
       }
     }
 
+    if (fallbackQuotaExhausted) {
+      const targetLang =
+        lang ||
+        message?.locale ||
+        (userId && languageManager.userCache?.get?.(String(userId))?.lang) ||
+        languageManager.default;
+      const localizedFallbackQuotaMessage = languageManager.translateSync(
+        targetLang,
+        "ai.fallbackQuotaExhausted",
+        { limit: fallbackQuotaLimit },
+      );
+      return {
+        text: localizedFallbackQuotaMessage,
+        provider: "system",
+        model: null,
+        fallbackQuotaExhausted: true,
+        isPremiumRestricted: false,
+        latencyMs: 0,
+        taskType,
+        toString() {
+          return this.text;
+        },
+      };
+    }
+
     // Jika seluruh provider di dalam kandidat gagal atau tidak tersedia,
     // degrade secara mulus dengan balasan ramah dari kamus i18n lokal.
     logger.warn(
@@ -925,9 +1034,24 @@ class AiEnsembleRouter {
     if (signal && geminiConfig.abortSignal === undefined) {
       geminiConfig.abortSignal = signal;
     }
+    const normalizedHistory = [];
+    if (Array.isArray(history)) {
+      for (const h of history) {
+        if (!h || typeof h !== "object" || !h.role) continue;
+        const role = h.role === "assistant" ? "model" : h.role;
+        if (Array.isArray(h.parts) && h.parts.length > 0) {
+          normalizedHistory.push({ ...h, role });
+        } else if (typeof h.content === "string" && h.content.length > 0) {
+          normalizedHistory.push({
+            role,
+            parts: [{ text: h.content }],
+          });
+        }
+      }
+    }
     const text = await geminiClient.generate({
       parts,
-      history,
+      history: normalizedHistory,
       model: selectedModel,
       config: geminiConfig,
       message,
@@ -1101,6 +1225,7 @@ class AiEnsembleRouter {
     history = [],
     systemInstruction,
     config = {},
+    message = null,
     signal,
     deadlineAt,
   }) {
@@ -1108,6 +1233,7 @@ class AiEnsembleRouter {
       throw new SystemError("OPENROUTER_API_KEY tidak dikonfigurasi.");
 
     const candidateModels = this.getOpenRouterCandidateModels(taskType);
+    const openAiTools = normalizeOpenAiTools(config.tools);
     let lastErr = null;
     let lastStatus = 0;
 
@@ -1142,21 +1268,24 @@ class AiEnsembleRouter {
         content: buildOpenRouterUserContent(prompt, parts, isStealth),
       });
 
-      const requestBody = {
-        model: targetModel,
-        messages,
-        temperature: config.temperature ?? 0.7,
-        max_tokens: Math.max(config.maxOutputTokens ?? 1024, 256),
-      };
-      if (config.responseFormat) {
-        requestBody.response_format = config.responseFormat;
-      }
-      if (Array.isArray(config.tools) && config.tools.length > 0) {
-        requestBody.tools = config.tools;
-        if (config.toolChoice !== undefined) {
-          requestBody.tool_choice = config.toolChoice;
+      const buildRequestBody = (includeTools) => {
+        const body = {
+          model: targetModel,
+          messages,
+          temperature: config.temperature ?? 0.7,
+          max_tokens: Math.max(config.maxOutputTokens ?? 1024, 256),
+        };
+        if (config.responseFormat) {
+          body.response_format = config.responseFormat;
         }
-      }
+        if (includeTools && openAiTools && openAiTools.length > 0) {
+          body.tools = openAiTools;
+          if (config.toolChoice !== undefined) {
+            body.tool_choice = config.toolChoice;
+          }
+        }
+        return body;
+      };
 
       const timeout = createTimeoutSignal(
         resolveProviderTimeout("openrouter", config, taskType),
@@ -1167,40 +1296,99 @@ class AiEnsembleRouter {
       try {
         const baseUrl =
           env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1";
-        const res = await fetch(`${baseUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-            "HTTP-Referer": "https://github.com/Aryandita/Naura-Hoshino-V2",
-            "X-Title": "Naura Hoshino V2",
-          },
-          signal: timeoutId,
-          body: JSON.stringify(requestBody),
-        });
+        const sendChat = (bodyPayload) =>
+          fetch(`${baseUrl}/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+              "HTTP-Referer": "https://github.com/Aryandita/Naura-Hoshino-V2",
+              "X-Title": "Naura Hoshino V2",
+            },
+            signal: timeoutId,
+            body: JSON.stringify(bodyPayload),
+          });
+
+        let res = await sendChat(buildRequestBody(true));
 
         if (!res.ok) {
           lastStatus = res.status;
           const errText = await res.text().catch(() => "");
-          if (res.status === 404 || res.status === 410) {
-            this.markOpenRouterModelCooldown(
-              targetModel,
-              OPENROUTER_RETIRED_COOLDOWN_MS,
-            );
-          } else if (res.status === 429) {
-            this.markOpenRouterModelCooldown(
-              targetModel,
-              OPENROUTER_RATELIMIT_COOLDOWN_MS,
-            );
+          if (
+            res.status === 400 &&
+            openAiTools &&
+            /tool|function/i.test(errText)
+          ) {
+            res = await sendChat(buildRequestBody(false));
           }
-          logger.warn(
-            `[AiEnsembleRouter] Model OpenRouter ${targetModel} gagal (HTTP ${res.status}): ${errText.slice(0, 100)}. Mencoba model berikutnya...`,
-          );
-          continue;
+          if (!res.ok) {
+            const prevStatus = lastStatus;
+            lastStatus = res.status;
+            const retryErrText =
+              res.status === prevStatus
+                ? errText
+                : await res.text().catch(() => "");
+            if (res.status === 404 || res.status === 410) {
+              this.markOpenRouterModelCooldown(
+                targetModel,
+                OPENROUTER_RETIRED_COOLDOWN_MS,
+              );
+            } else if (res.status === 429) {
+              this.markOpenRouterModelCooldown(
+                targetModel,
+                OPENROUTER_RATELIMIT_COOLDOWN_MS,
+              );
+            }
+            logger.warn(
+              `[AiEnsembleRouter] Model OpenRouter ${targetModel} gagal (HTTP ${res.status}): ${retryErrText.slice(0, 100)}. Mencoba model berikutnya...`,
+            );
+            continue;
+          }
         }
 
-        const rawJson = await res.json();
-        const normalized = normalizeAiResponse("openrouter", rawJson);
+        let rawJson = await res.json();
+        let normalized = normalizeAiResponse("openrouter", rawJson);
+
+        let toolRound = 0;
+        while (
+          normalized.toolCalls.length > 0 &&
+          message &&
+          toolRound < 2 &&
+          (!deadlineAt || Date.now() < deadlineAt)
+        ) {
+          toolRound++;
+          const { dispatchFunction } = require("./functionDispatcher");
+          const rawChoiceMsg = rawJson?.choices?.[0]?.message;
+          const rawToolCalls = Array.isArray(rawChoiceMsg?.tool_calls)
+            ? rawChoiceMsg.tool_calls
+            : [];
+          messages.push({
+            role: "assistant",
+            content: rawChoiceMsg?.content || null,
+            tool_calls: rawToolCalls,
+          });
+          for (let idx = 0; idx < normalized.toolCalls.length; idx++) {
+            const call = normalized.toolCalls[idx];
+            const rawCallId =
+              rawToolCalls[idx]?.id || `call_${toolRound}_${idx}`;
+            const fnResult = await dispatchFunction(
+              call.name,
+              call.args,
+              message,
+            );
+            messages.push({
+              role: "tool",
+              tool_call_id: rawCallId,
+              content: JSON.stringify(fnResult ?? {}),
+            });
+          }
+          const followUpRes = await sendChat(buildRequestBody(false));
+          if (!followUpRes.ok) {
+            break;
+          }
+          rawJson = await followUpRes.json();
+          normalized = normalizeAiResponse("openrouter", rawJson);
+        }
 
         let finalText = normalized.content ? normalized.content.trim() : "";
         if (
@@ -1444,7 +1632,8 @@ class AiEnsembleRouter {
       isUnlimited: false,
       used,
       limit,
-      tier: profile?.premium_tier || (isTier1 ? "tier1" : "free"),
+      tier:
+        isVipTier2Plus || isTier1 ? profile?.premium_tier || "tier1" : "free",
     };
   }
 
@@ -1504,6 +1693,237 @@ class AiEnsembleRouter {
       isUnlimited: false,
       used: newUsed,
       limit,
+    };
+  }
+
+  _getFallbackQuotaLimit() {
+    const parsed = Number(env.AI_FREE_FALLBACK_DAILY_LIMIT);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 10;
+  }
+
+  _pruneInMemoryFallbackQuota(dateKey) {
+    if (
+      !this._inMemoryFallbackQuota ||
+      this._inMemoryFallbackQuota.size === 0
+    ) {
+      return;
+    }
+    const suffix = `:${dateKey}`;
+    for (const key of this._inMemoryFallbackQuota.keys()) {
+      if (!String(key).endsWith(suffix)) {
+        this._inMemoryFallbackQuota.delete(key);
+      }
+    }
+  }
+
+  async _isFallbackQuotaExempt(userId) {
+    if (!userId) return { exempt: true, tier: "system" };
+    const uid = String(userId);
+    const isOwner = Array.isArray(env.OWNER_IDS) && env.OWNER_IDS.includes(uid);
+    if (isOwner) {
+      return { exempt: true, tier: "owner" };
+    }
+
+    let profile = null;
+    try {
+      const cacheManager = require("../managers/cacheManager");
+      if (typeof cacheManager.getUserProfile === "function") {
+        profile = await cacheManager.getUserProfile(uid);
+      }
+    } catch (_) {}
+
+    const hasActivePremium = Boolean(
+      profile &&
+      profile.isPremium &&
+      profile.premiumUntil &&
+      new Date(profile.premiumUntil) > new Date(),
+    );
+    if (hasActivePremium) {
+      return { exempt: true, tier: profile.premium_tier || "premium" };
+    }
+
+    return { exempt: false, tier: "free" };
+  }
+
+  /**
+   * Memeriksa sisa kuota fallback cloud AI (Gemini/Groq) harian untuk user Free.
+   * Memberikan akses unlimited untuk Owner dan member Premium/VIP.
+   *
+   * @param {string} userId
+   * @returns {Promise<{allowed: boolean, remaining: number, isUnlimited: boolean, used?: number, limit?: number, tier?: string}>}
+   */
+  async checkFallbackQuota(userId) {
+    const limit = this._getFallbackQuotaLimit();
+    if (!userId) {
+      return {
+        allowed: true,
+        remaining: Infinity,
+        isUnlimited: true,
+        used: 0,
+        limit,
+        tier: "system",
+      };
+    }
+
+    const exemption = await this._isFallbackQuotaExempt(userId);
+    if (exemption.exempt) {
+      return {
+        allowed: true,
+        remaining: Infinity,
+        isUnlimited: true,
+        tier: exemption.tier,
+      };
+    }
+
+    const uid = String(userId);
+    const dateKey = new Date().toISOString().slice(0, 10);
+    const quotaKey = `ai_fallback_quota:${uid}:${dateKey}`;
+
+    let used = 0;
+    try {
+      const redisManager = require("../managers/redisManager");
+      if (
+        redisManager &&
+        redisManager.isReady &&
+        typeof redisManager.getCache === "function"
+      ) {
+        const val = await redisManager.getCache(quotaKey);
+        used = parseInt(val || "0", 10) || 0;
+      } else if (this._inMemoryFallbackQuota) {
+        this._pruneInMemoryFallbackQuota(dateKey);
+        if (this._inMemoryFallbackQuota.has(quotaKey)) {
+          used = this._inMemoryFallbackQuota.get(quotaKey) || 0;
+        }
+      }
+    } catch (_) {}
+
+    const remaining = Math.max(0, limit - used);
+    return {
+      allowed: remaining > 0,
+      remaining,
+      isUnlimited: false,
+      used,
+      limit,
+      tier: "free",
+    };
+  }
+
+  /**
+   * Memeriksa dan mereservasi 1 unit kuota fallback cloud AI secara atomik.
+   *
+   * @param {string} userId
+   * @returns {Promise<{allowed: boolean, remaining: number, isUnlimited: boolean, used?: number, limit?: number, tier?: string}>}
+   */
+  async checkAndReserveFallbackQuota(userId) {
+    const limit = this._getFallbackQuotaLimit();
+    if (!userId) {
+      return {
+        allowed: true,
+        remaining: Infinity,
+        isUnlimited: true,
+        used: 0,
+        limit,
+        tier: "system",
+      };
+    }
+
+    const exemption = await this._isFallbackQuotaExempt(userId);
+    if (exemption.exempt) {
+      return {
+        allowed: true,
+        remaining: Infinity,
+        isUnlimited: true,
+        tier: exemption.tier,
+      };
+    }
+
+    const uid = String(userId);
+    const dateKey = new Date().toISOString().slice(0, 10);
+    const quotaKey = `ai_fallback_quota:${uid}:${dateKey}`;
+
+    let handledByRedis = false;
+    try {
+      const redisManager = require("../managers/redisManager");
+      if (
+        redisManager &&
+        redisManager.isReady &&
+        typeof redisManager.increment === "function"
+      ) {
+        const rawUsed = await redisManager.increment(quotaKey, 86400);
+        if (
+          rawUsed !== null &&
+          rawUsed !== undefined &&
+          !Number.isNaN(rawUsed)
+        ) {
+          handledByRedis = true;
+          const newUsed = Number(rawUsed);
+          if (newUsed > limit) {
+            try {
+              if (
+                redisManager.client &&
+                typeof redisManager.client.decr === "function"
+              ) {
+                await redisManager.client.decr(quotaKey);
+              } else if (typeof redisManager.setCache === "function") {
+                await redisManager.setCache(quotaKey, limit, 86400);
+              }
+            } catch (_) {}
+            return {
+              allowed: false,
+              remaining: 0,
+              isUnlimited: false,
+              used: limit,
+              limit,
+              tier: "free",
+            };
+          }
+          return {
+            allowed: true,
+            remaining: Math.max(0, limit - newUsed),
+            isUnlimited: false,
+            used: newUsed,
+            limit,
+            tier: "free",
+          };
+        }
+      }
+    } catch (_) {}
+
+    if (!handledByRedis) {
+      if (!this._inMemoryFallbackQuota) {
+        this._inMemoryFallbackQuota = new Map();
+      }
+      this._pruneInMemoryFallbackQuota(dateKey);
+      const current = this._inMemoryFallbackQuota.get(quotaKey) || 0;
+      if (current >= limit) {
+        return {
+          allowed: false,
+          remaining: 0,
+          isUnlimited: false,
+          used: current,
+          limit,
+          tier: "free",
+        };
+      }
+      const newUsed = current + 1;
+      this._inMemoryFallbackQuota.set(quotaKey, newUsed);
+      return {
+        allowed: true,
+        remaining: Math.max(0, limit - newUsed),
+        isUnlimited: false,
+        used: newUsed,
+        limit,
+        tier: "free",
+      };
+    }
+
+    return {
+      allowed: false,
+      remaining: 0,
+      isUnlimited: false,
+      used: limit,
+      limit,
+      tier: "free",
     };
   }
 
