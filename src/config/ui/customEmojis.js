@@ -1,7 +1,7 @@
 "use strict";
 
 // Lokasi: src/config/ui/customEmojis.js
-// Konfigurasi Custom Emojis Naura Hoshino V2 (67 Core + 136 Pengganti Unicode = 203 Total)
+// Konfigurasi Custom Emojis Naura Hoshino V2 (67 Core + 258 Pengganti Unicode = 325 Total)
 // Petunjuk:
 // 1. Unggah berkas emoji di assets/emojis/naura_custom/ ke Discord Developer Portal.
 // 2. Salin tag emoji yang dihasilkan Discord (<:name:id> atau <a:name:id>) ke slot di bawah ini.
@@ -186,7 +186,7 @@ const fallbackEmojis = {
 };
 
 /**
- * Pemetaan Custom Emoji Pengganti Unicode (136 item terdeduplikasi & terkelompok).
+ * Pemetaan Custom Emoji Pengganti Unicode (258 item terdeduplikasi & terkelompok).
  * Seluruh slot telah terhubung ke ID emoji Discord di Developer Portal.
  */
 const unicodeReplacementEmojis = {
@@ -457,6 +457,12 @@ const unicodeReplacementEmojis = {
   arcade_elephant: "<:arcade_elephant:1579324144351445022>",
   arcade_ant: "<:arcade_ant:1579324148222529659>",
   ui_wave: "<:ui_wave:1579335904571691031>",
+  ui_wrench: "<:ui_wrench:1580021077768405132>",
+  ui_calculator: "<:ui_calculator:1580022251191799848>",
+  ui_qr: "<:ui_qr:1580022256606642257>",
+  ui_password: "<:ui_password:1580022259437936650>",
+  arcade_8ball: "<:arcade_8ball:1580022680654979253>",
+  ui_meme: "<:ui_meme:1580023182662832178>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -712,6 +718,12 @@ const unicodeReplacementFallbacks = {
   arcade_elephant: "🐘",
   arcade_ant: "🐜",
   ui_wave: "👋",
+  ui_wrench: "🔧",
+  ui_calculator: "🧮",
+  ui_qr: "📱",
+  ui_password: "🔐",
+  arcade_8ball: "🎱",
+  ui_meme: "😂",
 };
 
 const KEY_ALIASES = {

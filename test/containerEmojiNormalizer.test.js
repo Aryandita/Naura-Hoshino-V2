@@ -14,7 +14,10 @@ const {
 const {
   getCustomEmoji,
   isCustomEmojiConfigured,
+  customEmojis,
 } = require("../src/config/ui/customEmojis");
+const fs = require("node:fs");
+const path = require("node:path");
 
 function collectTextNodes(containerComponents) {
   const texts = [];
@@ -222,5 +225,233 @@ describe("Components V2 Body Emoji Normalizer & Adventure Digest", () => {
         `Tombol ${btn.label} harus memakai custom emoji ID`,
       );
     }
+  });
+
+  it("memetakan seluruh 10 variasi Unicode E1 (🎙️/🛠️/🔧/🧮/📱/🔐/🎱/😂) ke key custom emoji objek murni", () => {
+    const e1Mappings = [
+      ["\uD83C\uDF99\uFE0F", "ai_voice"], // 🎙️
+      ["\uD83C\uDF99", "ai_voice"], // 🎙
+      ["\uD83D\uDEE0\uFE0F", "rpg_tools"], // 🛠️
+      ["\uD83D\uDEE0", "rpg_tools"], // 🛠
+      ["\uD83D\uDD27", "ui_wrench"], // 🔧
+      ["\uD83E\uDDEE", "ui_calculator"], // 🧮
+      ["\uD83D\uDCF1", "ui_qr"], // 📱
+      ["\uD83D\uDD10", "ui_password"], // 🔐
+      ["\uD83C\uDFB1", "arcade_8ball"], // 🎱
+      ["\uD83D\uDE02", "ui_meme"], // 😂
+    ];
+
+    const faceIds = new Set(
+      Object.entries(customEmojis)
+        .filter(
+          ([k]) =>
+            k.startsWith("naura_") &&
+            ![
+              "naura_core",
+              "naura_ping",
+              "naura_uptime",
+              "naura_cpu",
+              "naura_ram",
+              "naura_shard",
+              "naura_lang",
+              "naura_donate",
+            ].includes(k),
+        )
+        .map(([, tag]) => String(tag).match(/(\d{17,20})>/)?.[1])
+        .filter(Boolean),
+    );
+
+    assert.strictEqual(e1Mappings.length, 10);
+    for (const [unicode, expectedKey] of e1Mappings) {
+      assert.strictEqual(UNICODE_TO_CUSTOM_KEY[unicode], expectedKey);
+      const tag = getCustomEmoji(expectedKey);
+      assert.ok(
+        isCustomEmojiConfigured(tag),
+        `Key "${expectedKey}" untuk "${unicode}" harus memiliki Discord custom emoji ID`,
+      );
+      const id = tag.match(/(\d{17,20})>/)?.[1];
+      assert.equal(
+        faceIds.has(id),
+        false,
+        `Key "${expectedKey}" tidak boleh memakai ID ekspresi wajah Naura`,
+      );
+      assert.strictEqual(
+        replaceContainerUnicodeEmojis(`Menu ${unicode} aktif`),
+        `Menu ${tag} aktif`,
+      );
+    }
+  });
+
+  it("/tool, /fun, dan Hoshino FM memakai custom emoji objek murni di title/buttons/selects tanpa Unicode mentah", async () => {
+    const faceIds = new Set(
+      Object.entries(customEmojis)
+        .filter(
+          ([k]) =>
+            k.startsWith("naura_") &&
+            ![
+              "naura_core",
+              "naura_ping",
+              "naura_uptime",
+              "naura_cpu",
+              "naura_ram",
+              "naura_shard",
+              "naura_lang",
+              "naura_donate",
+            ].includes(k),
+        )
+        .map(([, tag]) => String(tag).match(/(\d{17,20})>/)?.[1])
+        .filter(Boolean),
+    );
+    const rawUnicodePattern = /[🎙🛠🔧🧮📱🔐🎱😂🎉✨💡🎲🪙📖💘🎭]/u;
+
+    // 1. /tool
+    const toolCmd = require("../plugin/utility/tool");
+    let toolReply = null;
+    await toolCmd.execute({
+      user: { id: "u-e2-tool" },
+      localeLang: "id",
+      reply: async (payload) => {
+        toolReply = payload;
+        return payload;
+      },
+    });
+    assert.ok(toolReply, "/tool wajib mengirim payload Components V2");
+    const toolTexts = collectTextNodes(toolReply.components[0].components);
+    assert.ok(toolTexts[0].includes(getCustomEmoji("rpg_tools")));
+    assert.ok(
+      !rawUnicodePattern.test(toolTexts[0]),
+      "Judul /tool bebas Unicode mentah",
+    );
+    assert.ok(
+      !rawUnicodePattern.test(toolTexts[1]),
+      "Deskripsi /tool bebas Unicode mentah",
+    );
+
+    const toolRows = toolReply.components[0].components.filter(
+      (c) => c.type === 1,
+    );
+    const toolButtons = toolRows[0].components;
+    assert.strictEqual(toolButtons.length, 3);
+    for (const btn of toolButtons) {
+      assert.ok(
+        /^\d{17,20}$/.test(String(btn.emoji?.id)),
+        `Tombol /tool ${btn.label} wajib memakai custom emoji ID`,
+      );
+      assert.equal(
+        faceIds.has(String(btn.emoji.id)),
+        false,
+        `Tombol /tool ${btn.label} dilarang memakai emoji wajah Naura`,
+      );
+      assert.ok(!rawUnicodePattern.test(btn.label || ""));
+    }
+    const toolSelect = toolRows[1].components[0];
+    assert.strictEqual(toolSelect.options.length, 6);
+    for (const opt of toolSelect.options) {
+      assert.ok(
+        /^\d{17,20}$/.test(String(opt.emoji?.id)),
+        `Select /tool ${opt.label} wajib memakai custom emoji ID`,
+      );
+      assert.equal(
+        faceIds.has(String(opt.emoji.id)),
+        false,
+        `Select /tool ${opt.label} dilarang memakai emoji wajah Naura`,
+      );
+      assert.ok(!rawUnicodePattern.test(opt.label || ""));
+    }
+
+    // 2. /fun
+    const funCmd = require("../plugin/utility/fun");
+    let funReply = null;
+    await funCmd.execute({
+      user: { id: "u-e2-fun" },
+      localeLang: "id",
+      reply: async (payload) => {
+        funReply = payload;
+        return payload;
+      },
+    });
+    assert.ok(funReply, "/fun wajib mengirim payload Components V2");
+    const funTexts = collectTextNodes(funReply.components[0].components);
+    assert.ok(funTexts[0].includes(getCustomEmoji("ui_party")));
+    assert.ok(
+      !rawUnicodePattern.test(funTexts[0]),
+      "Judul /fun bebas Unicode mentah",
+    );
+    assert.ok(
+      !rawUnicodePattern.test(funTexts[1]),
+      "Deskripsi /fun bebas Unicode mentah",
+    );
+
+    const funRows = funReply.components[0].components.filter(
+      (c) => c.type === 1,
+    );
+    const funButtons = funRows[0].components;
+    assert.strictEqual(funButtons.length, 3);
+    for (const btn of funButtons) {
+      assert.ok(
+        /^\d{17,20}$/.test(String(btn.emoji?.id)),
+        `Tombol /fun ${btn.label} wajib memakai custom emoji ID`,
+      );
+      assert.equal(
+        faceIds.has(String(btn.emoji.id)),
+        false,
+        `Tombol /fun ${btn.label} dilarang memakai emoji wajah Naura`,
+      );
+      assert.ok(!rawUnicodePattern.test(btn.label || ""));
+    }
+    const funSelect = funRows[1].components[0];
+    assert.strictEqual(funSelect.options.length, 8);
+    for (const opt of funSelect.options) {
+      assert.ok(
+        /^\d{17,20}$/.test(String(opt.emoji?.id)),
+        `Select /fun ${opt.label} wajib memakai custom emoji ID`,
+      );
+      assert.equal(
+        faceIds.has(String(opt.emoji.id)),
+        false,
+        `Select /fun ${opt.label} dilarang memakai emoji wajah Naura`,
+      );
+      assert.ok(!rawUnicodePattern.test(opt.label || ""));
+    }
+
+    // 3. /qr subcommand payload
+    const qrCmd = require("../plugin/utility/qr");
+    let qrReply = null;
+    await qrCmd.execute({
+      options: { getString: () => "https://naura.dev" },
+      reply: async (payload) => {
+        qrReply = payload;
+        return payload;
+      },
+    });
+    const qrTexts = collectTextNodes(qrReply.components[0].components);
+    assert.ok(qrTexts[0].includes(getCustomEmoji("ui_qr")));
+    assert.ok(!rawUnicodePattern.test(qrTexts[0]));
+
+    // 4. Hoshino FM title in container + source checks
+    const fmPayload = buildContainerV2({
+      title: `${getCustomEmoji("ai_voice")} Hoshino FM`,
+      description: '> _"Selamat menikmati musik!"_',
+      expressionImage: false,
+      expressionEmoji: false,
+      footerText: "Naura Music",
+    });
+    const fmTexts = collectTextNodes(fmPayload.components[0].components);
+    assert.ok(fmTexts[0].includes(`${getCustomEmoji("ai_voice")} Hoshino FM`));
+    assert.ok(
+      !rawUnicodePattern.test(fmTexts[0]),
+      "Judul Hoshino FM bebas Unicode mentah",
+    );
+
+    const aiDjSrc = fs.readFileSync(
+      path.resolve(__dirname, "../src/services/aiDjTrackService.js"),
+      "utf8",
+    );
+    const queueEndSrc = fs.readFileSync(
+      path.resolve(__dirname, "../src/music/poru_events/queueEnd.js"),
+      "utf8",
+    );
+    assert.ok(aiDjSrc.includes('ui.getEmoji("ai_voice")'));
+    assert.ok(queueEndSrc.includes('ui.getEmoji("ai_voice")'));
   });
 });

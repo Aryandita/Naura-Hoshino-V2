@@ -869,7 +869,8 @@ module.exports = {
           user: interaction.user,
           lang: "id",
           actionCmd: "/card daily",
-          ctaLabel: `${ui.getEmoji("arcade_hanafuda")} Buka Kartu Harian`,
+          ctaLabel: "Buka Kartu Harian",
+          ctaEmoji: ui.getEmoji("arcade_hanafuda"),
           ctaCustomId: "card_claim_daily_cta",
         });
 

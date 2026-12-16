@@ -186,7 +186,7 @@ const fallbackEmojis = {
 };
 
 /**
- * Pemetaan Custom Emoji Pengganti Unicode (136 item terdeduplikasi & terkelompok).
+ * Pemetaan Custom Emoji Pengganti Unicode (258 item terdeduplikasi & terkelompok).
  */
 const unicodeReplacementEmojis = {
   // 2.1 UI, Status & Aksi (50 items)
@@ -448,6 +448,12 @@ const unicodeReplacementEmojis = {
   arcade_elephant: "<:arcade_elephant:ID_PLACEHOLDER>",
   arcade_ant: "<:arcade_ant:ID_PLACEHOLDER>",
   ui_wave: "<:ui_wave:ID_PLACEHOLDER>",
+  ui_wrench: "<:ui_wrench:ID_PLACEHOLDER>",
+  ui_calculator: "<:ui_calculator:ID_PLACEHOLDER>",
+  ui_qr: "<:ui_qr:ID_PLACEHOLDER>",
+  ui_password: "<:ui_password:ID_PLACEHOLDER>",
+  arcade_8ball: "<:arcade_8ball:ID_PLACEHOLDER>",
+  ui_meme: "<:ui_meme:ID_PLACEHOLDER>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -703,6 +709,12 @@ const unicodeReplacementFallbacks = {
   arcade_elephant: "🐘",
   arcade_ant: "🐜",
   ui_wave: "👋",
+  ui_wrench: "🔧",
+  ui_calculator: "🧮",
+  ui_qr: "📱",
+  ui_password: "🔐",
+  arcade_8ball: "🎱",
+  ui_meme: "😂",
 };
 
 const KEY_ALIASES = {

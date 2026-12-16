@@ -260,7 +260,7 @@ Berikan 1 rekomendasi lagu selanjutnya yang populer dan memiliki vibe/genre yang
                 if (channel) {
                   const speakPayload = buildContainerV2({
                     accentColorHex: ui.getColor("primary") || "#FFB6C1",
-                    title: `🎙️ Hoshino FM`,
+                    title: `${ui.getEmoji("ai_voice") || "🎙️"} Hoshino FM`,
                     description: `> _"${script}"_`,
                     expression: "singing",
                     footerText: ui.getFooter("music"),

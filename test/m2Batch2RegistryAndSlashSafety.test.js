@@ -83,6 +83,15 @@ const BATCH_6_ARCADE_9_KEYS = [
   "ui_wave",
 ];
 
+const E1_NEW_6_KEYS = [
+  "ui_wrench",
+  "ui_calculator",
+  "ui_qr",
+  "ui_password",
+  "arcade_8ball",
+  "ui_meme",
+];
+
 const CUSTOM_TAG_REGEX = /<a?:\w+:(?:\d+|ID_PLACEHOLDER)>/;
 const CONFIGURED_TAG_REGEX = /^<a?:\w+:\d{17,20}>$/;
 
@@ -192,19 +201,19 @@ function subtreeHasParseEmoji(node) {
   return hit;
 }
 
-test("M2/M3 Registry: 67 core + 252 unicodeReplacement = 319 with template parity and wired Portal IDs", () => {
+test("M2/M3 Registry: 67 core + 258 unicodeReplacement = 325 with template parity and wired Portal IDs", () => {
   assert.equal(Object.keys(customEmojisConfig.customEmojis).length, 67);
   assert.equal(Object.keys(customEmojisConfig.fallbackEmojis).length, 67);
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementEmojis).length,
-    252,
+    258,
   );
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementFallbacks).length,
-    252,
+    258,
   );
 
-  // Template parity across all 319 entries + KEY_ALIASES
+  // Template parity across all 325 entries + KEY_ALIASES
   assert.deepEqual(
     Object.keys(templateConfig.customEmojis),
     Object.keys(customEmojisConfig.customEmojis),
@@ -223,11 +232,12 @@ test("M2/M3 Registry: 67 core + 252 unicodeReplacement = 319 with template parit
   );
   assert.deepEqual(templateConfig.KEY_ALIASES, customEmojisConfig.KEY_ALIASES);
 
-  // All 18 Batch-2 keys, 27 M3 keys, and 9 Batch-6 arcade keys present and configured in unicodeReplacement maps
+  // All 18 Batch-2 keys, 27 M3 keys, 10 Batch-6 arcade keys, and 6 E1 keys present and configured in unicodeReplacement maps
   for (const key of [
     ...BATCH_2_KEYS,
     ...M3_NEW_27_KEYS,
     ...BATCH_6_ARCADE_9_KEYS,
+    ...E1_NEW_6_KEYS,
   ]) {
     assert.ok(
       key in customEmojisConfig.unicodeReplacementEmojis,
@@ -261,14 +271,14 @@ test("M2/M3 Registry: 67 core + 252 unicodeReplacement = 319 with template parit
   assert.equal(new Set(allKeys).size, allKeys.length);
 });
 
-test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 319 keys cleanly without ID_PLACEHOLDER", () => {
-  const all319Keys = [
+test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 325 keys cleanly without ID_PLACEHOLDER", () => {
+  const all325Keys = [
     ...Object.keys(customEmojisConfig.customEmojis),
     ...Object.keys(customEmojisConfig.unicodeReplacementEmojis),
   ];
-  assert.equal(all319Keys.length, 319);
+  assert.equal(all325Keys.length, 325);
 
-  for (const key of all319Keys) {
+  for (const key of all325Keys) {
     const resolved = ui.getEmoji(key);
     assert.equal(
       typeof resolved,

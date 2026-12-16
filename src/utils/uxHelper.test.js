@@ -302,3 +302,188 @@ test("uxHelper - buildQuickNumericChips calculates instant percentage and fixed 
   });
   assert.equal(zeroResult.chips.find((c) => c.label === "MAX").value, 0);
 });
+
+test("uxHelper - buildEmptyStatePrompt strips custom emoji tags from button labels and sets structured emoji", () => {
+  const customEmojiTag = "<:ui_cart:1577432853761761544>";
+  const expectedEmoji = {
+    id: "1577432853761761544",
+    name: "ui_cart",
+    animated: false,
+  };
+
+  // Explicit ctaEmoji
+  const withExplicitEmoji = uxHelper.buildEmptyStatePrompt({
+    type: "dungeon",
+    user: "Aryandita",
+    lang: "id",
+    ctaLabel: "Kunjungi Warung Desa",
+    ctaEmoji: customEmojiTag,
+  });
+  const explicitBtnJson = withExplicitEmoji.buttonsRow.components[0].toJSON();
+  assert.equal(explicitBtnJson.label, "Kunjungi Warung Desa");
+  assert.deepEqual(explicitBtnJson.emoji, expectedEmoji);
+
+  // Legacy inline custom emoji inside ctaLabel
+  const withLegacyInline = uxHelper.buildEmptyStatePrompt({
+    type: "dungeon",
+    user: "Aryandita",
+    lang: "id",
+    ctaLabel: `${customEmojiTag} Kunjungi Warung Desa`,
+  });
+  const legacyBtnJson = withLegacyInline.buttonsRow.components[0].toJSON();
+  assert.equal(legacyBtnJson.label, "Kunjungi Warung Desa");
+  assert.deepEqual(legacyBtnJson.emoji, expectedEmoji);
+
+  // All 8 built-in templates must produce button labels free of <:...:...> tags
+  const templateTypes = [
+    "inventory",
+    "ticket",
+    "barter",
+    "dungeon",
+    "history",
+    "clan",
+    "quest",
+    "default",
+  ];
+  for (const lang of ["id", "en"]) {
+    for (const type of templateTypes) {
+      const res = uxHelper.buildEmptyStatePrompt({
+        type,
+        user: "Tester",
+        lang,
+      });
+      const btnJson = res.buttonsRow.components[0].toJSON();
+      assert.ok(btnJson.label && btnJson.label.length > 0);
+      assert.doesNotMatch(
+        btnJson.label,
+        /<a?:\w+:\d+>/,
+        `Template "${type}" (${lang}) tidak boleh menyisakan tag custom emoji di label tombol`,
+      );
+    }
+  }
+});
+
+test("uxHelper - resolveButtonEmojiAndLabel strips leading Unicode emoji when custom emoji tag is also present", () => {
+  const dualResult = uxHelper.resolveButtonEmojiAndLabel({
+    rawLabel: "🎮 <:ui_box:1576016724501733437> Both",
+  });
+  assert.equal(dualResult.cleanLabel, "Both");
+  assert.equal(dualResult.resolvedEmojiRaw, "<:ui_box:1576016724501733437>");
+
+  const reversedDualResult = uxHelper.resolveButtonEmojiAndLabel({
+    rawLabel: "<:ui_box:1576016724501733437> 🎮 Both",
+  });
+  assert.equal(reversedDualResult.cleanLabel, "Both");
+  assert.equal(
+    reversedDualResult.resolvedEmojiRaw,
+    "<:ui_box:1576016724501733437>",
+  );
+
+  const suppressedResult = uxHelper.resolveButtonEmojiAndLabel({
+    rawLabel: "🎮 <:ui_box:1576016724501733437> Both",
+    explicitEmoji: false,
+  });
+  assert.equal(suppressedResult.cleanLabel, "Both");
+  assert.equal(suppressedResult.resolvedEmojiRaw, null);
+
+  const promptResult = uxHelper.buildEmptyStatePrompt({
+    type: "default",
+    user: "Aryandita",
+    lang: "id",
+    ctaLabel: "🎮 <:ui_box:1576016724501733437> Both",
+  });
+  const btnJson = promptResult.buttonsRow.components[0].toJSON();
+  assert.equal(btnJson.label, "Both");
+  assert.deepEqual(btnJson.emoji, {
+    id: "1576016724501733437",
+    name: "ui_box",
+    animated: false,
+  });
+});
+
+test("calculator - error reply preserves MessageFlags.IsComponentsV2 with MessageFlags.Ephemeral", async () => {
+  const { MessageFlags } = require("discord.js");
+  const calculator = require("../../plugin/utility/calculator");
+
+  let capturedReply = null;
+  const mockInteraction = {
+    replied: false,
+    deferred: false,
+    options: {
+      getString: () => "invalid_expr()",
+    },
+    reply: async (payload) => {
+      capturedReply = payload;
+      return payload;
+    },
+    editReply: async (payload) => {
+      capturedReply = payload;
+      return payload;
+    },
+  };
+
+  await calculator.execute(mockInteraction);
+
+  assert.ok(
+    capturedReply,
+    "calculator.execute must reply on invalid expression",
+  );
+  assert.equal(
+    capturedReply.flags,
+    MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+  );
+  assert.ok(
+    Array.isArray(capturedReply.components) &&
+      capturedReply.components[0]?.type === 17,
+    "error payload must retain Components V2 container",
+  );
+});
+
+test("hubMenuHelper - validateHubOwner preserves MessageFlags.IsComponentsV2 with MessageFlags.Ephemeral", async () => {
+  const { MessageFlags } = require("discord.js");
+  const { validateHubOwner } = require("./hubMenuHelper");
+
+  let capturedReply = null;
+  const nonOwnerInteraction = {
+    user: { id: "user_other" },
+    localeLang: "id",
+    reply: async (payload) => {
+      capturedReply = payload;
+      return payload;
+    },
+  };
+
+  const allowed = await validateHubOwner(
+    nonOwnerInteraction,
+    "user_owner",
+    "fun",
+  );
+
+  assert.equal(allowed, false);
+  assert.ok(capturedReply, "validateHubOwner must reply for non-owner");
+  assert.equal(
+    capturedReply.flags,
+    MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+  );
+  assert.ok(
+    Array.isArray(capturedReply.components) &&
+      capturedReply.components[0]?.type === 17,
+    "owner guard reply must retain Components V2 container",
+  );
+
+  let ownerReplied = false;
+  const ownerInteraction = {
+    user: { id: "user_owner" },
+    localeLang: "id",
+    reply: async () => {
+      ownerReplied = true;
+    },
+  };
+  const ownerAllowed = await validateHubOwner(
+    ownerInteraction,
+    "user_owner",
+    "fun",
+  );
+  assert.equal(ownerAllowed, true);
+  assert.equal(ownerReplied, false);
+});

@@ -44,7 +44,7 @@ module.exports = {
         {
           id: "8ball",
           label: "Bola Ajaib",
-          emoji: ui.parseEmoji("🎱"),
+          emoji: ui.parseEmoji(ui.getEmoji("arcade_8ball") || "🎱"),
           style: ButtonStyle.Primary,
         },
         {
@@ -64,7 +64,7 @@ module.exports = {
         {
           value: "8ball",
           label: "Magic 8-Ball",
-          emoji: ui.parseEmoji("🎱"),
+          emoji: ui.parseEmoji(ui.getEmoji("arcade_8ball") || "🎱"),
           description: "Tanyakan apa saja pada bola ajaib Naura",
         },
         {
@@ -82,7 +82,7 @@ module.exports = {
         {
           value: "meme",
           label: "Meme Acak",
-          emoji: ui.parseEmoji("😂"),
+          emoji: ui.parseEmoji(ui.getEmoji("ui_meme") || "😂"),
           description: "Ambil meme kocak dari internet untuk menghibur harimu",
         },
         {

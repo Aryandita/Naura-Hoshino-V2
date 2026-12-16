@@ -55,7 +55,7 @@ const ACTION_CATEGORIES = [
     label: "Perawatan Diri",
     description: "Makan, minum, istirahat, pulihkan HP/stamina",
     value: "vitals",
-    emoji: ui.parseEmoji("❤️"),
+    emoji: ui.parseEmoji(ui.getEmoji("health") || "❤️"),
   },
   {
     label: "Petualangan",
@@ -140,7 +140,7 @@ module.exports = {
           "Pilih aksi yang ingin kamu lakukan dari menu di bawah. Naura akan membantu kamu langsung melanjutkan petualangan tanpa harus mengetik command panjang!\n\n" +
           "**Aksi Tersedia:**\n" +
           `• ${e("mc_pickaxe", "⛏️")} **Kumpul Bahan** – Tebang, tambang, atau mancing\n` +
-          "• ❤️ **Perawatan Diri** – Makan, minum, istirahat, pulihkan HP\n" +
+          `• ${ui.getEmoji("health") || "❤️"} **Perawatan Diri** – Makan, minum, istirahat, pulihkan HP\n` +
           `• ${ui.getEmoji("rpg_dagger")} **Petualangan** – Masuk dungeon, duel, atau zona bahaya\n` +
           `• ${ui.getEmoji("ui_cart")} **Ekonomi** – Toko, bank, dompet, transaksi\n` +
           `• ${ui.getEmoji("ui_box")} **Inventaris** – Buka ransel, craft, perbaiki alat\n` +

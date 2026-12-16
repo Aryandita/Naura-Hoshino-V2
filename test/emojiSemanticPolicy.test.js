@@ -143,8 +143,8 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     }
     assert.equal(
       activeIds.size,
-      322,
-      `Harus terdapat tepat 322 ID aktif, bukan ${activeIds.size}`,
+      328,
+      `Harus terdapat tepat 328 ID aktif, bukan ${activeIds.size}`,
     );
 
     const files = [
@@ -186,6 +186,40 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
         tag,
         /^<:[a-zA-Z0-9_]+:\d{17,20}>$/,
         `Brand emoji ${key} belum terkonfigurasi`,
+      );
+    }
+
+    const e1ObjectOnlyKeys = [
+      "ui_wrench",
+      "ui_calculator",
+      "ui_qr",
+      "ui_password",
+      "arcade_8ball",
+      "ui_meme",
+    ];
+    const faceIdSet = new Set(
+      Object.entries(customEmojisConfig.customEmojis)
+        .filter(([k]) => FACE_EXPRESSION_KEYS.has(k))
+        .map(([, t]) => String(t).match(/(\d{17,20})>/)?.[1])
+        .filter(Boolean),
+    );
+    for (const key of e1ObjectOnlyKeys) {
+      assert.equal(
+        FACE_EXPRESSION_KEYS.has(key),
+        false,
+        `E1 emoji ${key} harus ikon objek murni, bukan ekspresi wajah`,
+      );
+      const tag = ui.getEmoji(key);
+      assert.match(
+        tag,
+        /^<:[a-zA-Z0-9_]+:\d{17,20}>$/,
+        `E1 emoji ${key} belum terkonfigurasi dengan Discord snowflake ID`,
+      );
+      const idMatch = tag.match(/(\d{17,20})>/);
+      assert.equal(
+        faceIdSet.has(idMatch[1]),
+        false,
+        `E1 emoji ${key} tidak boleh memakai ID emoji wajah Naura`,
       );
     }
   });

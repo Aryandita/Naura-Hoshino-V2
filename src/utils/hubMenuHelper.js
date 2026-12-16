@@ -52,11 +52,11 @@ async function validateHubOwner(
     .reply({
       ...buildErrorContainerV2({
         title: "Sesi Khusus Pemilik",
-        errorMessage: `Ehh, menu interaktif ini sedang digunakan oleh <@${expectedUserId}>. Ketik \`/${commandName}\` untuk membuka sesimu sendiri ya! ✨`,
+        errorMessage: `Ehh, menu interaktif ini sedang digunakan oleh <@${expectedUserId}>. Ketik \`/${commandName}\` untuk membuka sesimu sendiri ya! ${ui.getEmoji("ai_sparkle") || "✨"}`,
         lang: interaction.localeLang,
         expression: "sleepy",
       }),
-      flags: MessageFlags.Ephemeral,
+      flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
     })
     .catch(() => {});
 
@@ -116,7 +116,9 @@ function buildInteractiveHubPayload({
           .setCustomId(`hub_btn:${category}:${btn.id}:${userId}`)
           .setLabel(btn.label)
           .setStyle(btn.style || ButtonStyle.Primary)
-          .setEmoji(normalizeEmoji(btn.emoji, "✨")),
+          .setEmoji(
+            normalizeEmoji(btn.emoji, ui.getEmoji("ai_sparkle") || "✨"),
+          ),
       );
     });
     rows.push(btnRow);

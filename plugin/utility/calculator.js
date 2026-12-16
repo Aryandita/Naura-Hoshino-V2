@@ -58,11 +58,11 @@ function buildResultContainer(expression, result) {
   const desc = `**Ekspresi:**\n\`\`\`\n${expression}\n\`\`\`\n**Hasil:**\n\`\`\`\n${result}\n\`\`\``;
   const container = buildContainerV2({
     accentColorHex: ui.getColor("primary") || "#FFB6C1",
-    title: "🧮 Hasil Perhitungan",
+    title: `${ui.getEmoji("ui_calculator") || "🧮"} Hasil Perhitungan`,
     description: desc,
     footerText: ui.getFooter("core"),
   });
-  container.title = "🧮 Hasil Perhitungan";
+  container.title = `${ui.getEmoji("ui_calculator") || "🧮"} Hasil Perhitungan`;
   container.description = desc;
   return container;
 }
@@ -71,11 +71,11 @@ function buildErrorCalcContainer(expression, errorMsg) {
   const desc = `**Ekspresi:**\n\`\`\`\n${expression}\n\`\`\`\n${ui.getEmoji("cross") || "❌"} ${errorMsg}`;
   const container = buildContainerV2({
     accentColorHex: ui.getColor("error") || "#EF4444",
-    title: "🧮 Kalkulator Galat",
+    title: `${ui.getEmoji("ui_calculator") || "🧮"} Kalkulator Galat`,
     description: desc,
     footerText: ui.getFooter("core"),
   });
-  container.title = "🧮 Kalkulator Galat";
+  container.title = `${ui.getEmoji("ui_calculator") || "🧮"} Kalkulator Galat`;
   container.description = desc;
   return container;
 }
@@ -152,7 +152,7 @@ module.exports = {
       }
       const errPayload = {
         ...buildErrorCalcContainer(inputExpr, evalRes.error),
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       };
       return interaction.replied || interaction.deferred
         ? interaction.editReply(errPayload)
@@ -164,7 +164,7 @@ module.exports = {
     const createCalcPayload = (text, buttonRows) => {
       return buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: "🧮 Kalkulator Interaktif",
+        title: `${ui.getEmoji("ui_calculator") || "🧮"} Kalkulator Interaktif`,
         description: `\`\`\`\n${text || "0"}\n\`\`\``,
         buttonsRow: buttonRows,
         footerText: ui.getFooter("core"),

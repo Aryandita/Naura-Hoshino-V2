@@ -99,6 +99,15 @@ const UNICODE_TO_CUSTOM_KEY = Object.freeze({
   "\uD83D\uDD2E": "naura_core", // 🔮
   "\uD83E\uDDE0": "ai_thinking", // 🧠
   "\uD83E\uDD16": "ai_robot", // 🤖
+  "\uD83C\uDF99\uFE0F": "ai_voice", // 🎙️
+  "\uD83C\uDF99": "ai_voice", // 🎙
+  "\uD83D\uDEE0\uFE0F": "rpg_tools", // 🛠️
+  "\uD83D\uDEE0": "rpg_tools", // 🛠
+  "\uD83D\uDD27": "ui_wrench", // 🔧
+  "\uD83E\uDDEE": "ui_calculator", // 🧮
+  "\uD83D\uDCF1": "ui_qr", // 📱
+  "\uD83D\uDD10": "ui_password", // 🔐
+  "\uD83D\uDE02": "ui_meme", // 😂
 
   // RPG, Life, Arcade, Music, Media & Moderasi
   "\uD83D\uDC8E": "rpg_gem", // 💎
@@ -143,6 +152,7 @@ const UNICODE_TO_CUSTOM_KEY = Object.freeze({
   "\uD83D\uDD79\uFE0F": "arcade_hub", // 🕹️
   "\uD83D\uDD79": "arcade_hub", // 🕹
   "\uD83C\uDFB2": "arcade_dice", // 🎲
+  "\uD83C\uDFB1": "arcade_8ball", // 🎱
   "\uD83C\uDFA1": "arcade_roulette", // 🎡
   "\uD83C\uDFB4": "arcade_hanafuda", // 🎴
   "\uD83C\uDFE6": "eco_bank", // 🏦

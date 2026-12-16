@@ -105,7 +105,8 @@ module.exports = {
           user,
           lang: "id",
           actionCmd: "/survival shop",
-          ctaLabel: `${ui.getEmoji("ui_cart")} Kunjungi Warung Desa`,
+          ctaLabel: "Kunjungi Warung Desa",
+          ctaEmoji: ui.getEmoji("ui_cart"),
           ctaCustomId: `survival_act_shop:${user.id}`,
         });
 

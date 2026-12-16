@@ -4,6 +4,7 @@ const { colors, footers, designTokens } = require("../config/ui/palette");
 const emojisBase = require("../config/ui/emojis_base");
 const emojisGame = require("../config/ui/emojis_game");
 const emojisMedia = require("../config/ui/emojis_media");
+const { parseEmoji } = require("../config/ui/helpers");
 
 const allEmojis = {
   ...emojisBase,
@@ -15,6 +16,7 @@ const ui = {
   getEmoji: (name) => allEmojis[name] || null,
   getColor: (name) => colors[name] || colors.primary || "#FFC0CB",
   getFooter: (cat = "core") => footers[cat] || footers.core || "Naura Hoshino",
+  parseEmoji,
 };
 
 /**
@@ -535,6 +537,50 @@ function buildVisualTimeline({
   };
 }
 
+const CUSTOM_EMOJI_TAG_RE = /<(a?:\w+:\d+)>/;
+const CUSTOM_EMOJI_TAG_GLOBAL_RE = /<a?:\w+:\d+>/g;
+const LEADING_UNICODE_EMOJI_RE =
+  /^((?:\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)|(?:[#*0-9]\uFE0F?\u20E3)|(?:\p{Regional_Indicator}{2}))\s*/u;
+
+function resolveButtonEmojiAndLabel({
+  rawLabel = "",
+  explicitEmoji = null,
+  fallbackEmoji = null,
+} = {}) {
+  const sourceLabel = String(rawLabel || "");
+  let extractedEmoji = null;
+
+  const customMatch = sourceLabel.match(CUSTOM_EMOJI_TAG_RE);
+  if (customMatch) {
+    extractedEmoji = `<${customMatch[1]}>`;
+  }
+
+  let cleanLabel = sourceLabel.replace(CUSTOM_EMOJI_TAG_GLOBAL_RE, "").trim();
+
+  let unicodeMatch = cleanLabel.match(LEADING_UNICODE_EMOJI_RE);
+  while (unicodeMatch) {
+    if (!extractedEmoji) {
+      extractedEmoji = unicodeMatch[1];
+    }
+    cleanLabel = cleanLabel.slice(unicodeMatch[0].length).trim();
+    unicodeMatch = cleanLabel.match(LEADING_UNICODE_EMOJI_RE);
+  }
+
+  let resolvedEmojiRaw = null;
+  if (explicitEmoji === false) {
+    resolvedEmojiRaw = null;
+  } else if (typeof explicitEmoji === "string" && explicitEmoji.trim()) {
+    resolvedEmojiRaw = explicitEmoji.trim();
+  } else {
+    resolvedEmojiRaw = extractedEmoji || fallbackEmoji || null;
+  }
+
+  return {
+    cleanLabel,
+    resolvedEmojiRaw,
+  };
+}
+
 /**
  * Empty State Prompt Builder: Menampilkan tampilan ilustrasi dan pesan kosong persona Naura
  * @param {object} options
@@ -543,6 +589,7 @@ function buildVisualTimeline({
  * @param {string} [options.lang="id"]
  * @param {string} [options.actionCmd=null]
  * @param {string} [options.ctaLabel=null]
+ * @param {string} [options.ctaEmoji=null]
  * @param {string} [options.ctaCustomId=null]
  * @param {string} [options.customTitle=null]
  * @param {string} [options.customDescription=null]
@@ -555,6 +602,7 @@ function buildEmptyStatePrompt({
   lang = "id",
   actionCmd = null,
   ctaLabel = null,
+  ctaEmoji = null,
   ctaCustomId = null,
   customTitle = null,
   customDescription = null,
@@ -586,7 +634,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `Looks like you haven't stored any items yet, ${name}. Let's explore Naura's world, gather materials, or craft tools to fill your bag! ${eSparkle}`
         : `Wah, sepertinya kamu belum menyimpan barang apa pun di tasmu, Kak ${name}. Yuk jelajahi dunia Naura, kumpulkan bahan, atau tempa alat pertamamu! ${eSparkle}`,
-      cta: isEn ? `${eGame} Start Adventure` : `${eGame} Mulai Petualangan`,
+      emoji: eGame,
+      cta: isEn ? "Start Adventure" : "Mulai Petualangan",
       defaultCmd: "/survival collect",
       customId: "empty_cta_start",
     },
@@ -596,7 +645,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `All questions and requests are resolved, ${name}! Open a new ticket anytime if you need staff assistance~ ${eNaura}`
         : `Semua pertanyaan dan bantuan sudah selesai ditangani dengan rapi, Kak ${name}! Buka tiket baru kapan saja bila kamu butuh bantuan staff~ ${eNaura}`,
-      cta: isEn ? `${eTicket} Open New Ticket` : `${eTicket} Buka Tiket Baru`,
+      emoji: eTicket,
+      cta: isEn ? "Open New Ticket" : "Buka Tiket Baru",
       defaultCmd: "/ticket open",
       customId: "ticket_open",
     },
@@ -606,9 +656,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `The trading lounge is peaceful right now, ${name}. Pick your duplicate anime cards and invite a friend to exchange your dream cards! ${eCard}${eSparkle}`
         : `Ruang barter masih hening nih, Kak ${name}. Pilih kartu anime koleksimu dan ajak teman untuk saling bertukar kartu impian! ${eCard}${eSparkle}`,
-      cta: isEn
-        ? `${eCard} View Card Collection`
-        : `${eCard} Lihat Koleksi Kartu`,
+      emoji: eCard,
+      cta: isEn ? "View Card Collection" : "Lihat Koleksi Kartu",
       defaultCmd: "/card collection",
       customId: "empty_cta_cards",
     },
@@ -618,7 +667,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `The ancient dungeon gate requires a **Dungeon Pass** or **Special Pass** to enter, ${name}! Visit the village market to prepare your battle supplies first. ${eKey}${eShield}`
         : `Pintu masuk dungeon dijaga ketat dan butuh **Dungeon Pass** atau **Special Pass**, Kak ${name}! Kunjungi warung desa dulu untuk membeli tiket masuk dan perlengkapan ya~ ${eKey}${eShield}`,
-      cta: isEn ? `${eShop} Visit Market` : `${eShop} Kunjungi Warung Desa`,
+      emoji: eShop,
+      cta: isEn ? "Visit Market" : "Kunjungi Warung Desa",
       defaultCmd: "/survival shop",
       customId: "empty_cta_shop",
     },
@@ -628,7 +678,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `Your transaction and activity log is spotless, ${name}. Start playing music or exploring features with Naura to record your journey! ${eScroll}${eSparkle}`
         : `Buku catatan riwayatmu masih bersih seperti lembaran baru, Kak ${name}. Mulai dengarkan musik atau lakukan aktivitas bersamaku untuk mencatat jejakmu! ${eScroll}${eSparkle}`,
-      cta: isEn ? `${eMusic} Play Music` : `${eMusic} Putar Musik`,
+      emoji: eMusic,
+      cta: isEn ? "Play Music" : "Putar Musik",
       defaultCmd: "/music play",
       customId: "empty_cta_music",
     },
@@ -638,7 +689,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `Adventures are more rewarding with allies, ${name}! Create your own clan or join an active guild to participate in territory wars. ${eCastle}${eSparkle}`
         : `Petualangan terasa jauh lebih seru saat dijalani bersama kawan-kawan, Kak ${name}! Buat klan barumu atau gabung dengan klan aktif di server ini yuk~ ${eCastle}${eSparkle}`,
-      cta: isEn ? `${eCastle} Explore Clans` : `${eCastle} Jelajahi Klan`,
+      emoji: eCastle,
+      cta: isEn ? "Explore Clans" : "Jelajahi Klan",
       defaultCmd: "/survival clan",
       customId: "empty_cta_clan",
     },
@@ -648,9 +700,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `Incredible! All your daily quests are finished for today, ${name}. Take a good rest, fresh quests will refresh tomorrow morning! ${eStar}`
         : `Luar biasa! Seluruh quest harianmu sudah terselesaikan dengan sempurna hari ini, Kak ${name}. Istirahatlah sejenak, misi baru akan kembali besok pagi! ${eStar}`,
-      cta: isEn
-        ? `${eGift} Claim Quest Rewards`
-        : `${eGift} Periksa Quest Harian`,
+      emoji: eGift,
+      cta: isEn ? "Claim Quest Rewards" : "Periksa Quest Harian",
       defaultCmd: "/survival quest",
       customId: "empty_cta_quest",
     },
@@ -660,7 +711,8 @@ function buildEmptyStatePrompt({
       desc: isEn
         ? `Nothing has been recorded in this section yet for ${name}. Let's get started and create your first milestone! ${eNaura}`
         : `Belum ada data yang tercatat di bagian ini untuk Kak ${name}. Yuk coba fitur ini dan buat catatan pertamamu! ${eNaura}`,
-      cta: isEn ? `${eSparkle} Try Feature` : `${eSparkle} Mulai Sekarang`,
+      emoji: eSparkle,
+      cta: isEn ? "Try Feature" : "Mulai Sekarang",
       defaultCmd: "/help",
       customId: "empty_cta_default",
     },
@@ -670,7 +722,18 @@ function buildEmptyStatePrompt({
   const title = customTitle || selected.title;
   const description = customDescription || selected.desc;
   const expression = customExpression || selected.expression;
-  const buttonLabel = ctaLabel || selected.cta;
+  const { cleanLabel, resolvedEmojiRaw } = resolveButtonEmojiAndLabel({
+    rawLabel: ctaLabel || selected.cta,
+    explicitEmoji: ctaEmoji,
+    fallbackEmoji: selected.emoji || null,
+  });
+  const buttonLabel =
+    cleanLabel ||
+    String(selected.cta || "")
+      .replace(CUSTOM_EMOJI_TAG_GLOBAL_RE, "")
+      .trim() ||
+    "Action";
+  const parsedEmoji = resolvedEmojiRaw ? ui.parseEmoji(resolvedEmojiRaw) : null;
   const buttonId = ctaCustomId || selected.customId;
   const actionSuggestion = actionCmd || selected.defaultCmd;
 
@@ -681,12 +744,16 @@ function buildEmptyStatePrompt({
       ButtonBuilder,
       ButtonStyle,
     } = require("discord.js");
-    buttonsRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId(buttonId)
-        .setLabel(buttonLabel)
-        .setStyle(ButtonStyle.Primary),
-    );
+    const btn = new ButtonBuilder()
+      .setCustomId(buttonId)
+      .setLabel(buttonLabel)
+      .setStyle(ButtonStyle.Primary);
+
+    if (parsedEmoji) {
+      btn.setEmoji(parsedEmoji);
+    }
+
+    buttonsRow = new ActionRowBuilder().addComponents(btn);
   } catch (e) {
     // Fallback if discord.js builder unavailable
     buttonsRow = null;
@@ -810,6 +877,7 @@ module.exports = {
   buildTimelineStepTracker,
   buildVisualTimeline,
   buildEmptyStatePrompt,
+  resolveButtonEmojiAndLabel,
   buildQuickNumericChips,
   getModuleCategoryColor,
   buildAdaptiveDensityView,

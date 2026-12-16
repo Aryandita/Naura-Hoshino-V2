@@ -239,7 +239,7 @@ async function prepareDjIntroTrack({
 
       const speakPayload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
-        title: "🎙️ Hoshino FM",
+        title: `${ui.getEmoji("ai_voice") || "🎙️"} Hoshino FM`,
         description: `> _"${safeScript}"_`,
         expression: "singing",
         footerText: ui.getFooter("music"),

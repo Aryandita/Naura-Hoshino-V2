@@ -21,10 +21,10 @@ module.exports = {
       ? [new AttachmentBuilder(toolBanner, { name: "banner_tool.jpeg" })]
       : [];
     const payload = buildInteractiveHubPayload({
-      title: "🛠️ Naura Utility and Tools Suite",
+      title: `${ui.getEmoji("rpg_tools") || "🛠️"} Naura Utility and Tools Suite`,
       authorName: "Naura Perkakas Harian",
       description: [
-        "Selamat datang di **Kotak Perkakas Naura**! 🔧",
+        `Selamat datang di **Kotak Perkakas Naura**! ${ui.getEmoji("ui_wrench") || "🔧"}`,
         "Gunakan berbagai alat bantu praktis untuk kebutuhan harianmu di Discord, mulai dari berhitung cepat, membuat QR code, sampai memendekkan tautan.",
         "",
         `${ui.getEmoji("ui_idea")} *Klik tombol pintas atau pilih utilitas dari menu dropdown di bawah.*`,
@@ -37,19 +37,19 @@ module.exports = {
         {
           id: "calc",
           label: "Kalkulator",
-          emoji: ui.parseEmoji("🧮"),
+          emoji: ui.parseEmoji(ui.getEmoji("ui_calculator") || "🧮"),
           style: ButtonStyle.Primary,
         },
         {
           id: "qr",
           label: "Buat QR",
-          emoji: ui.parseEmoji("📱"),
+          emoji: ui.parseEmoji(ui.getEmoji("ui_qr") || "📱"),
           style: ButtonStyle.Success,
         },
         {
           id: "password",
           label: "Acak Password",
-          emoji: ui.parseEmoji("🔐"),
+          emoji: ui.parseEmoji(ui.getEmoji("ui_password") || "🔐"),
           style: ButtonStyle.Secondary,
         },
       ],
@@ -57,19 +57,19 @@ module.exports = {
         {
           value: "calc",
           label: "Kalkulator Interaktif",
-          emoji: ui.parseEmoji("🧮"),
+          emoji: ui.parseEmoji(ui.getEmoji("ui_calculator") || "🧮"),
           description: "Buka kalkulator tombol Discord untuk berhitung cepat",
         },
         {
           value: "qr",
           label: "Generator Kode QR",
-          emoji: ui.parseEmoji("📱"),
+          emoji: ui.parseEmoji(ui.getEmoji("ui_qr") || "📱"),
           description: "Ubah teks atau tautan web menjadi gambar kode QR",
         },
         {
           value: "password",
           label: "Generator Password",
-          emoji: ui.parseEmoji("🔐"),
+          emoji: ui.parseEmoji(ui.getEmoji("ui_password") || "🔐"),
           description: "Hasilkan kombinasi kata sandi acak yang kuat & aman",
         },
         {
