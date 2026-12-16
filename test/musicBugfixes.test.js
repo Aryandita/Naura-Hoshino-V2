@@ -492,4 +492,149 @@ describe("Music Bugfixes: Intro Cutoff, Async Pause & Volume Sync", () => {
       "Container V2 wajib mempertahankan komponen MediaGallery attachment://nowplaying.png",
     );
   });
+
+  it("trackError menangani error non-source saat player.node.penalties getter-only tanpa TypeError dan menambah _extraPenalties +500", async (t) => {
+    const trackError = require("../src/music/poru_events/trackError");
+    const {
+      lavalinkClusterManager,
+    } = require("../src/managers/lavalinkClusterManager");
+
+    const recordedFailures = [];
+    t.mock.method(
+      lavalinkClusterManager,
+      "recordFailure",
+      (nodeName, reason) => {
+        recordedFailures.push({ nodeName, reason });
+      },
+    );
+
+    const node = { name: "GetterOnlyPenaltiesNode", isConnected: true };
+    Object.defineProperty(node, "penalties", {
+      get() {
+        return 5;
+      },
+    });
+
+    const player = {
+      node,
+      textChannel: null,
+      destroyed: false,
+      queue: [],
+    };
+
+    const track = {
+      info: { title: "SoundCloud Stream Test", author: "Tester" },
+    };
+    const error = {
+      exception: {
+        message: "SoundCloud track has no playable stream format.",
+      },
+    };
+    const manager = {
+      client: { user: { id: "bot-test" }, channels: { cache: new Map() } },
+    };
+
+    await trackError.execute(manager, player, track, error);
+
+    assert.equal(node.penalties, 5);
+    assert.equal(node._extraPenalties, 500);
+    assert.equal(recordedFailures.length, 1);
+    assert.equal(recordedFailures[0].nodeName, "GetterOnlyPenaltiesNode");
+
+    await trackError.execute(manager, player, track, error);
+    assert.equal(node._extraPenalties, 1000);
+  });
+
+  it("MusicManager.loadPoruEvents menangkap rejected promise handler async dan _enhancePoruClusterRouting memperhitungkan _extraPenalties", async (t) => {
+    const EventEmitter = require("node:events");
+    const { MusicManager } = require("../src/managers/musicManager");
+    const trackErrorEvent = require("../src/music/poru_events/trackError");
+    const { logger } = require("../src/managers/logger");
+
+    t.mock.method(trackErrorEvent, "execute", async () => {
+      throw new Error("Simulated async poru event rejection");
+    });
+
+    const errorLogs = [];
+    t.mock.method(logger, "error", (...args) => {
+      errorLogs.push(args);
+    });
+
+    const unhandledRejections = [];
+    const onUnhandledRejection = (reason) => {
+      unhandledRejections.push(reason);
+    };
+    process.on("unhandledRejection", onUnhandledRejection);
+
+    try {
+      const manager = new MusicManager({});
+      const penalizedNode = {
+        name: "PenalizedSortNode",
+        isConnected: true,
+        _extraPenalties: 500,
+      };
+      Object.defineProperty(penalizedNode, "penalties", {
+        get() {
+          return 5;
+        },
+      });
+
+      const healthyNode = {
+        name: "HealthySortNode",
+        isConnected: true,
+        penalties: 10,
+        _extraPenalties: 0,
+      };
+
+      const resolveOrder = [];
+      const fakePoru = new EventEmitter();
+      fakePoru.isActivated = true;
+      fakePoru.options = { defaultPlatform: "scsearch" };
+      fakePoru.nodes = new Map([
+        ["PenalizedSortNode", penalizedNode],
+        ["HealthySortNode", healthyNode],
+      ]);
+      fakePoru.resolve = async (_opts, candidateNode) => {
+        resolveOrder.push(candidateNode?.name);
+        return {
+          loadType: "search",
+          tracks: [{ info: { title: "Sorted Song", author: "Naura" } }],
+        };
+      };
+      fakePoru.createConnection = () => ({});
+
+      manager._poru = fakePoru;
+      manager._eventsLoaded = false;
+      manager._enhancePoruClusterRouting(fakePoru);
+      manager.loadPoruEvents();
+
+      fakePoru.emit("trackError", {}, {}, new Error("boom"));
+      await new Promise((r) => setImmediate(r));
+      await new Promise((r) => setTimeout(r, 15));
+
+      assert.equal(
+        unhandledRejections.length,
+        0,
+        "Async rejection di event Poru tidak boleh menjadi unhandledRejection",
+      );
+      assert.ok(
+        errorLogs.some((args) =>
+          String(args[0]).includes("[Poru Event Error] trackError:"),
+        ),
+        "Error dari async handler wajib ditangkap dan dicatat ke logger.error",
+      );
+
+      const leastUsed = fakePoru.leastUsedNodes;
+      assert.equal(leastUsed[0].name, "HealthySortNode");
+      assert.equal(leastUsed[1].name, "PenalizedSortNode");
+
+      await fakePoru.resolve({
+        query: "scsearch:test",
+        requester: { id: "u-sort" },
+      });
+      assert.equal(resolveOrder[0], "HealthySortNode");
+    } finally {
+      process.off("unhandledRejection", onUnhandledRejection);
+    }
+  });
 });

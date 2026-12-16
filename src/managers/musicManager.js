@@ -438,7 +438,8 @@ class MusicManager {
 
     const scoreNode = (node, querySource = "") => {
       if (!node || !Boolean(node.isConnected ?? node.connected)) return 1e9;
-      const rawPenalties = Number(node.penalties) || 0;
+      const rawPenalties =
+        (Number(node.penalties) || 0) + (Number(node._extraPenalties) || 0);
       // Batasi penalti bawaan CPU publik (< 500) agar node sehat seperti Millohost tidak kalah oleh node mati,
       // namun tetap hormati penalti tinggi (>= 500) yang diberikan oleh trackError saat stream gagal.
       let score =
@@ -860,7 +861,11 @@ class MusicManager {
           : [fallbackName];
         if (typeof event.execute === "function") {
           for (const eventName of eventNames) {
-            poru.on(eventName, (...args) => event.execute(this, ...args));
+            poru.on(eventName, (...args) =>
+              Promise.resolve(event.execute(this, ...args)).catch((err) =>
+                logger.error(`[Poru Event Error] ${eventName}:`, err),
+              ),
+            );
           }
         }
       } catch (err) {

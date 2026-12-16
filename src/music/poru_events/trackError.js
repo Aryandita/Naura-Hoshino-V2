@@ -74,7 +74,8 @@ module.exports = {
     }
 
     if (!isSourceFailure && player?.node) {
-      player.node.penalties = (Number(player.node.penalties) || 0) + 500;
+      player.node._extraPenalties =
+        (Number(player.node._extraPenalties) || 0) + 500;
       if (player.node.name && lavalinkClusterManager?.recordFailure) {
         lavalinkClusterManager.recordFailure(player.node.name, errorMessage);
       }
