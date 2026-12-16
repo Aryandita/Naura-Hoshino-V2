@@ -178,6 +178,7 @@ test("claimMilestoneTrial mengunci atomik, mencegah klaim ganda, dan rollback sa
   const bonusOk = await recordTrialBonus(userId, {
     bonusCoins: 450,
     worksCount: 1,
+    now,
   });
   assert.equal(bonusOk, true);
   assert.equal(
@@ -378,4 +379,192 @@ test("voteRewards memberi jembatan 7-day vote streak (24h friends + 2 kupon) tep
   assert.equal(vote8.unlockedWeekStreak, false);
   assert.equal(vote8.bonusCoupons, 0);
   assert.equal(vote8.coupons, 1);
+});
+
+test("claimMilestoneTrial meneruskan now ke store.grantPremium asli tanpa drift waktu", async (t) => {
+  const origWithLock = cacheManager.withLock;
+  const origFlush = cacheManager.flushUser;
+  const origGetProfile = cacheManager.getUserProfile;
+  const origGetSurvival = cacheManager.getUserSurvival;
+  const origMutate = cacheManager.mutateUserProfileJson;
+  const origUpdateProfile = cacheManager.updateUserProfile;
+
+  t.after(() => {
+    cacheManager.withLock = origWithLock;
+    cacheManager.flushUser = origFlush;
+    cacheManager.getUserProfile = origGetProfile;
+    cacheManager.getUserSurvival = origGetSurvival;
+    cacheManager.mutateUserProfileJson = origMutate;
+    cacheManager.updateUserProfile = origUpdateProfile;
+  });
+
+  for (const injectedNow of [
+    Date.UTC(2020, 0, 15, 8, 30, 0),
+    Date.UTC(2032, 5, 20, 18, 45, 0),
+  ]) {
+    const userId = `55555555555555555_${injectedNow}`;
+    const oldAccount = new Date(injectedNow - 30 * DAY_MS);
+    const profileState = {
+      userId,
+      isPremium: false,
+      premiumUntil: null,
+      premium_tier: "none",
+      notification_prefs: {},
+    };
+    const survivalState = {
+      userId,
+      survival_level: 6,
+      storyProgress: {},
+      rpg_state: {},
+    };
+
+    cacheManager.withLock = async (_k, _ttl, fn) => fn();
+    cacheManager.flushUser = async () => {};
+    cacheManager.getUserProfile = async () => profileState;
+    cacheManager.getUserSurvival = async () => survivalState;
+    cacheManager.mutateUserProfileJson = async (_uid, field, mutator) => {
+      const next = await mutator(profileState[field]);
+      if (next === null) return null;
+      profileState[field] = next;
+      return next;
+    };
+    cacheManager.updateUserProfile = async (_uid, patch) => {
+      Object.assign(profileState, patch);
+      return true;
+    };
+
+    const result = await claimMilestoneTrial(userId, {
+      userCreatedAt: oldAccount,
+      now: injectedNow,
+    });
+
+    const expectedExpiryMs = injectedNow + TRIAL_DURATION_DAYS * DAY_MS;
+    assert.equal(result.ok, true);
+    assert.equal(result.expiresAt.getTime(), expectedExpiryMs);
+    assert.equal(profileState.premiumUntil.getTime(), expectedExpiryMs);
+    assert.equal(
+      profileState.notification_prefs.premium_trial.expiresAt,
+      profileState.premiumUntil.toISOString(),
+    );
+  }
+});
+
+test("recordTrialBonus menghormati batas now terhadap expiresAt", async (t) => {
+  const origMutate = cacheManager.mutateUserProfileJson;
+  const userId = "666666666666666666";
+  const claimedAt = Date.UTC(2030, 2, 10, 0, 0, 0);
+  const expiresAt = claimedAt + TRIAL_DURATION_DAYS * DAY_MS;
+  const profileState = {
+    notification_prefs: {
+      premium_trial: {
+        claimedAt: new Date(claimedAt).toISOString(),
+        expiresAt: new Date(expiresAt).toISOString(),
+        stats: { bonusCoins: 0, bonusXp: 0, worksCount: 0 },
+      },
+    },
+  };
+
+  cacheManager.mutateUserProfileJson = async (_uid, field, mutator) => {
+    const next = await mutator(profileState[field]);
+    if (next === null) return null;
+    profileState[field] = next;
+    return next;
+  };
+  t.after(() => {
+    cacheManager.mutateUserProfileJson = origMutate;
+  });
+
+  const beforeExpiry = await recordTrialBonus(userId, {
+    bonusCoins: 100,
+    bonusXp: 25,
+    worksCount: 1,
+    now: expiresAt - 1,
+  });
+  assert.equal(beforeExpiry, true);
+  assert.equal(
+    profileState.notification_prefs.premium_trial.stats.bonusCoins,
+    100,
+  );
+
+  const atExpiry = await recordTrialBonus(userId, {
+    bonusCoins: 100,
+    worksCount: 1,
+    now: expiresAt,
+  });
+  assert.equal(atExpiry, false);
+
+  const afterExpiry = await recordTrialBonus(userId, {
+    bonusCoins: 100,
+    worksCount: 1,
+    now: expiresAt + 60_000,
+  });
+  assert.equal(afterExpiry, false);
+  assert.equal(
+    profileState.notification_prefs.premium_trial.stats.bonusCoins,
+    100,
+  );
+});
+
+test("store.expireIfNeeded menghormati parameter now yang disuntikkan", async (t) => {
+  const origUpdateProfile = cacheManager.updateUserProfile;
+  const updates = [];
+  cacheManager.updateUserProfile = async (_uid, patch) => {
+    updates.push(patch);
+    return true;
+  };
+  t.after(() => {
+    cacheManager.updateUserProfile = origUpdateProfile;
+  });
+
+  const expiryMs = Date.UTC(2031, 6, 1, 12, 0, 0);
+  const profile = {
+    userId: "777777777777777777",
+    isPremium: true,
+    premiumUntil: new Date(expiryMs),
+    premium_tier: "friends",
+  };
+
+  const expiredEarly = await store.expireIfNeeded(
+    profile.userId,
+    profile,
+    expiryMs - 1000,
+  );
+  assert.equal(expiredEarly, false);
+  assert.equal(profile.isPremium, true);
+  assert.equal(updates.length, 0);
+
+  const expiredAtBoundary = await store.expireIfNeeded(
+    profile.userId,
+    profile,
+    expiryMs,
+  );
+  assert.equal(expiredAtBoundary, true);
+  assert.equal(profile.isPremium, false);
+  assert.equal(profile.premiumUntil, null);
+  assert.equal(profile.premium_tier, "none");
+  assert.equal(updates.length, 1);
+});
+
+test("buildMissedBonusHint menghormati parameter now yang disuntikkan", () => {
+  const expiryMs = Date.UTC(2031, 6, 1, 12, 0, 0);
+  const profile = {
+    isPremium: true,
+    premiumUntil: new Date(expiryMs),
+    notification_prefs: {},
+  };
+
+  assert.equal(
+    buildMissedBonusHint(profile, {
+      baseSalary: 1000,
+      now: expiryMs - 5000,
+    }),
+    null,
+  );
+
+  const hintAfterExpiry = buildMissedBonusHint(profile, {
+    baseSalary: 1000,
+    now: expiryMs,
+  });
+  assert.match(hintAfterExpiry, /\+250 Koin/);
+  assert.match(hintAfterExpiry, /\/premium trial/);
 });

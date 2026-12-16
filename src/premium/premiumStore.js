@@ -35,16 +35,16 @@ function expiryOf(profile) {
   return profile ? toDate(profile.premiumUntil) : null;
 }
 
-function isActive(profile) {
+function isActive(profile, now = Date.now()) {
   if (!profile || !profile.isPremium) return false;
   const expiry = expiryOf(profile);
-  return Boolean(expiry && expiry.getTime() > Date.now());
+  return Boolean(expiry && expiry.getTime() > now);
 }
 
-function daysLeft(profile) {
+function daysLeft(profile, now = Date.now()) {
   const expiry = expiryOf(profile);
   if (!expiry) return 0;
-  const diff = expiry.getTime() - Date.now();
+  const diff = expiry.getTime() - now;
   return diff > 0 ? Math.ceil(diff / DAY_MS) : 0;
 }
 
@@ -85,10 +85,11 @@ async function persist(userId, profile, changes) {
 }
 
 // Mencabut status yang sudah lewat masa berlakunya, dipanggil saat pengecekan.
-async function expireIfNeeded(userId, profile) {
+async function expireIfNeeded(userId, profile, now = Date.now()) {
   if (!profile || !profile.isPremium) return false;
+  const effectiveNow = Number.isFinite(now) ? now : Date.now();
   const expiry = expiryOf(profile);
-  if (!expiry || expiry.getTime() > Date.now()) return false;
+  if (!expiry || expiry.getTime() > effectiveNow) return false;
 
   await persist(userId, profile, {
     isPremium: false,
@@ -119,11 +120,12 @@ async function grantPremium(userId, profile, days, options = {}) {
       const fresh = await cacheManager.getUserProfile(userId);
       const lockedProfile = fresh || profile;
 
-      const activeNow = isActive(lockedProfile);
+      const now = Number.isFinite(options?.now) ? options.now : Date.now();
+      const activeNow = isActive(lockedProfile, now);
       const current = activeNow ? expiryOf(lockedProfile) : null;
       const newExpiry = current
         ? new Date(current.getTime() + days * DAY_MS)
-        : new Date(Date.now() + days * DAY_MS);
+        : new Date(now + days * DAY_MS);
 
       const requestedTier =
         typeof options?.tier === "string" && options.tier.trim()

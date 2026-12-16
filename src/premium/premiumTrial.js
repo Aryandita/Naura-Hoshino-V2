@@ -36,7 +36,7 @@ function getTrialState(profile) {
 }
 
 function isTrialActive(profile, now = Date.now()) {
-  if (!store.isActive(profile)) return false;
+  if (!store.isActive(profile, now)) return false;
   const trial = getTrialState(profile);
   if (!trial?.claimedAt || !trial?.expiresAt) return false;
   const expiresMs = new Date(trial.expiresAt).getTime();
@@ -78,7 +78,7 @@ function evaluateTrialEligibility({
     };
   }
 
-  if (store.isActive(profile)) {
+  if (store.isActive(profile, now)) {
     return {
       eligible: false,
       reason: "already_premium",
@@ -238,7 +238,7 @@ async function claimMilestoneTrial(
           userId,
           freshProfile,
           TRIAL_DURATION_DAYS,
-          { tier: TRIAL_TIER },
+          { tier: TRIAL_TIER, now },
         );
       } catch (err) {
         await cacheManager
@@ -266,9 +266,10 @@ async function claimMilestoneTrial(
 
 async function recordTrialBonus(
   userId,
-  { bonusCoins = 0, bonusXp = 0, worksCount = 0 } = {},
+  { bonusCoins = 0, bonusXp = 0, worksCount = 0, now = Date.now() } = {},
 ) {
   if (!userId) return false;
+  const effectiveNow = Number.isFinite(now) ? now : Date.now();
   const addCoins = Math.max(0, Math.floor(Number(bonusCoins) || 0));
   const addXp = Math.max(0, Math.floor(Number(bonusXp) || 0));
   const addWorks = Math.max(0, Math.floor(Number(worksCount) || 0));
@@ -282,7 +283,7 @@ async function recordTrialBonus(
         const base = parseJsonObject(cur);
         const trial = base.premium_trial;
         if (!trial?.claimedAt || !trial?.expiresAt) return null;
-        if (new Date(trial.expiresAt).getTime() <= Date.now()) return null;
+        if (new Date(trial.expiresAt).getTime() <= effectiveNow) return null;
         const stats = parseJsonObject(trial.stats);
         return {
           ...base,
@@ -305,9 +306,14 @@ async function recordTrialBonus(
 
 function buildMissedBonusHint(
   profile,
-  { baseSalary = 0, extraPercent = 0.25, tierLabel = "Naura Supporter" } = {},
+  {
+    baseSalary = 0,
+    extraPercent = 0.25,
+    tierLabel = "Naura Supporter",
+    now = Date.now(),
+  } = {},
 ) {
-  if (store.isActive(profile) || baseSalary <= 0) return null;
+  if (store.isActive(profile, now) || baseSalary <= 0) return null;
   const extraCoins = Math.floor(baseSalary * extraPercent);
   if (extraCoins <= 0) return null;
   const formatted = extraCoins.toLocaleString("id-ID");
