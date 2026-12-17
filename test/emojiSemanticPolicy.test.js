@@ -143,8 +143,8 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     }
     assert.equal(
       activeIds.size,
-      328,
-      `Harus terdapat tepat 328 ID aktif, bukan ${activeIds.size}`,
+      344,
+      `Harus terdapat tepat 344 ID aktif, bukan ${activeIds.size}`,
     );
 
     const files = [

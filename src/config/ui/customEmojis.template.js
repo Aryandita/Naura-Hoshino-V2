@@ -454,6 +454,24 @@ const unicodeReplacementEmojis = {
   ui_password: "<:ui_password:ID_PLACEHOLDER>",
   arcade_8ball: "<:arcade_8ball:ID_PLACEHOLDER>",
   ui_meme: "<:ui_meme:ID_PLACEHOLDER>",
+
+  // 2.8 Batch V4 Canva Pure-Object Icons (16 items)
+  rpg_basket: "<:rpg_basket:ID_PLACEHOLDER>",
+  rpg_market_stall: "<:rpg_market_stall:ID_PLACEHOLDER>",
+  ui_compass: "<:ui_compass:ID_PLACEHOLDER>",
+  rpg_rest: "<:rpg_rest:ID_PLACEHOLDER>",
+  ui_vote: "<:ui_vote:ID_PLACEHOLDER>",
+  ui_door: "<:ui_door:ID_PLACEHOLDER>",
+  ui_folder: "<:ui_folder:ID_PLACEHOLDER>",
+  ui_tag: "<:ui_tag:ID_PLACEHOLDER>",
+  ui_stop_sign: "<:ui_stop_sign:ID_PLACEHOLDER>",
+  rpg_clinic: "<:rpg_clinic:ID_PLACEHOLDER>",
+  rpg_anchor: "<:rpg_anchor:ID_PLACEHOLDER>",
+  rpg_dragon: "<:rpg_dragon:ID_PLACEHOLDER>",
+  rpg_mushroom: "<:rpg_mushroom:ID_PLACEHOLDER>",
+  ui_galaxy: "<:ui_galaxy:ID_PLACEHOLDER>",
+  life_cake: "<:life_cake:ID_PLACEHOLDER>",
+  ui_radio: "<:ui_radio:ID_PLACEHOLDER>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -715,6 +733,22 @@ const unicodeReplacementFallbacks = {
   ui_password: "🔐",
   arcade_8ball: "🎱",
   ui_meme: "😂",
+  rpg_basket: "🧺",
+  rpg_market_stall: "🏪",
+  ui_compass: "🧭",
+  rpg_rest: "💤",
+  ui_vote: "🗳️",
+  ui_door: "🚪",
+  ui_folder: "📁",
+  ui_tag: "🏷️",
+  ui_stop_sign: "🛑",
+  rpg_clinic: "🚑",
+  rpg_anchor: "⚓",
+  rpg_dragon: "🐉",
+  rpg_mushroom: "🍄",
+  ui_galaxy: "🌌",
+  life_cake: "🎂",
+  ui_radio: "📻",
 };
 
 const KEY_ALIASES = {

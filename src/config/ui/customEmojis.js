@@ -463,6 +463,24 @@ const unicodeReplacementEmojis = {
   ui_password: "<:ui_password:1580022259437936650>",
   arcade_8ball: "<:arcade_8ball:1580022680654979253>",
   ui_meme: "<:ui_meme:1580023182662832178>",
+
+  // 2.8 Batch V4 Canva Pure-Object Icons (16 items)
+  rpg_basket: "<:rpg_basket:1582956636279017566>",
+  rpg_market_stall: "<:rpg_market_stall:1582956641857306785>",
+  ui_compass: "<:ui_compass:1582956646995464213>",
+  rpg_rest: "<:rpg_rest:1582956652154323015>",
+  ui_vote: "<:ui_vote:1582956657145684028>",
+  ui_door: "<:ui_door:1582956662266925178>",
+  ui_folder: "<:ui_folder:1582956668159922327>",
+  ui_tag: "<:ui_tag:1582956674359238726>",
+  ui_stop_sign: "<:ui_stop_sign:1582956679811825665>",
+  rpg_clinic: "<:rpg_clinic:1582956686774374410>",
+  rpg_anchor: "<:rpg_anchor:1582956692172312667>",
+  rpg_dragon: "<:rpg_dragon:1582956698153525374>",
+  rpg_mushroom: "<:rpg_mushroom:1582956703685812234>",
+  ui_galaxy: "<:ui_galaxy:1582956708827758713>",
+  life_cake: "<:life_cake:1582956715199045704>",
+  ui_radio: "<:ui_radio:1582956720295125103>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -724,6 +742,22 @@ const unicodeReplacementFallbacks = {
   ui_password: "🔐",
   arcade_8ball: "🎱",
   ui_meme: "😂",
+  rpg_basket: "🧺",
+  rpg_market_stall: "🏪",
+  ui_compass: "🧭",
+  rpg_rest: "💤",
+  ui_vote: "🗳️",
+  ui_door: "🚪",
+  ui_folder: "📁",
+  ui_tag: "🏷️",
+  ui_stop_sign: "🛑",
+  rpg_clinic: "🚑",
+  rpg_anchor: "⚓",
+  rpg_dragon: "🐉",
+  rpg_mushroom: "🍄",
+  ui_galaxy: "🌌",
+  life_cake: "🎂",
+  ui_radio: "📻",
 };
 
 const KEY_ALIASES = {

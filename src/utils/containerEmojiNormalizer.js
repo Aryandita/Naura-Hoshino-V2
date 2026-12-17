@@ -17,7 +17,7 @@ const UNICODE_TO_CUSTOM_KEY = Object.freeze({
   // Core, Nav & UI
   "\uD83D\uDDFA\uFE0F": "edu_map", // 🗺️
   "\uD83D\uDDFA": "edu_map", // 🗺
-  "\uD83E\uDDED": "edu_map", // 🧭
+  "\uD83E\uDDED": "ui_compass", // 🧭
   "\u26A1": "ai_vip_fast", // ⚡
   "\uD83D\uDCDC": "rpg_scroll", // 📜
   "\uD83C\uDF1F": "ui_glow_star", // 🌟
@@ -156,7 +156,7 @@ const UNICODE_TO_CUSTOM_KEY = Object.freeze({
   "\uD83C\uDFA1": "arcade_roulette", // 🎡
   "\uD83C\uDFB4": "arcade_hanafuda", // 🎴
   "\uD83C\uDFE6": "eco_bank", // 🏦
-  "\uD83C\uDFEA": "eco_shop", // 🏪
+  "\uD83C\uDFEA": "rpg_market_stall", // 🏪
   "\uD83D\uDCBC": "eco_work", // 💼
   "\uD83E\uDD1D": "eco_trade", // 🤝
   "\u26CF\uFE0F": "mc_pickaxe", // ⛏️
@@ -175,16 +175,242 @@ const UNICODE_TO_CUSTOM_KEY = Object.freeze({
   "\uD83D\uDD07": "mod_mute", // 🔇
   "\uD83D\uDD28": "mod_ban", // 🔨
   "\uD83D\uDC62": "mod_kick", // 👢
+
+  // Tambahan pemetaan ke custom emoji portal aktif
+  "\uD83C\uDF3E": "rpg_plant", // 🌾
+  "\uD83C\uDF31": "shop_seed_bag", // 🌱
+  "\uD83C\uDFAE": "arcade_hub", // 🎮
+  "\u2744\uFE0F": "weather_snow", // ❄️
+  "\u2744": "weather_snow", // ❄
+  "\uD83E\uDEB5": "rpg_log", // 🪵
+  "\uD83D\uDCD6": "edu_book_blue", // 📖
+  "\uD83D\uDCDA": "edu_book_blue", // 📚
+  "\uD83D\uDC96": "ui_heart", // 💖
+  "\uD83D\uDC9A": "ui_heart", // 💚
+  "\uD83E\uDE77": "ui_heart", // 🩷
+  "\uD83C\uDFDB\uFE0F": "eco_bank", // 🏛️
+  "\uD83C\uDFDB": "eco_bank", // 🏛
+  "\uD83C\uDFAD": "ui_mask", // 🎭
+  "\u25B6\uFE0F": "music_play", // ▶️
+  "\u25B6": "music_play", // ▶
+  "\u25C0\uFE0F": "nav_prev", // ◀️
+  "\u25C0": "nav_prev", // ◀
+  "\u23F9\uFE0F": "music_stop", // ⏹️
+  "\u23F9": "music_stop", // ⏹
+  "\u23ED\uFE0F": "music_skip", // ⏭️
+  "\u23ED": "music_skip", // ⏭
+  "\uD83E\uDEA8": "rpg_stone", // 🪨
+  "\uD83C\uDF3F": "rpg_fiber", // 🌿
+  "\uD83C\uDF43": "rpg_fiber", // 🍃
+  "\uD83D\uDDD3\uFE0F": "ui_calendar", // 🗓️
+  "\uD83D\uDDD3": "ui_calendar", // 🗓
+  "\uD83C\uDFF9": "rpg_bow_rifle", // 🏹
+  "\uD83C\uDF19": "time_moon", // 🌙
+  "\u26C8\uFE0F": "weather_thunder", // ⛈️
+  "\u26C8": "weather_thunder", // ⛈
+  "\uD83E\uDE84": "rpg_wand", // 🪄
+  "\uD83C\uDCCF": "arcade_card", // 🃏
+  "\uD83C\uDF9B\uFE0F": "music_filter", // 🎛️
+  "\uD83C\uDF9B": "music_filter", // 🎛
+  "\uD83D\uDD0A": "music_vol_up", // 🔊
+  "\uD83C\uDF56": "rpg_hunger", // 🍖
+  "\uD83C\uDF57": "rpg_hunger", // 🍗
+  "\uD83D\uDCB5": "eco_cash", // 💵
+  "\uD83C\uDFCD\uFE0F": "rpg_vehicle", // 🏍️
+  "\uD83C\uDFCD": "rpg_vehicle", // 🏍
+  "\uD83D\uDEB2": "rpg_vehicle", // 🚲
+  "\uD83D\uDE97": "rpg_vehicle", // 🚗
+  "\uD83C\uDF6F": "shop_honey", // 🍯
+  "\uD83C\uDF75": "shop_herbal_tea", // 🍵
+  "\uD83D\uDD11": "shop_golden_key", // 🔑
+  "\uD83C\uDF71": "shop_nasi_bungkus", // 🍱
+  "\uD83D\uDD31": "shop_trident", // 🔱
+  "\uD83E\uDDAA": "shop_pearl", // 🦪
+  "\uD83D\uDC4B": "ui_wave", // 👋
+  "\uD83C\uDFEE": "shop_lantern", // 🏮
+  "\uD83C\uDF5C": "shop_ramen", // 🍜
+  "\uD83E\uDD54": "shop_potato", // 🥔
+  "\uD83C\uDF3D": "shop_grilled_corn", // 🌽
+  "\uD83E\uDD65": "shop_coconut_water", // 🥥
+  "\uD83E\uDDCB": "shop_boba_tea", // 🧋
+  "\uD83C\uDF53": "shop_wild_berry", // 🍓
+  "\uD83E\uDDFC": "ui_broom", // 🧹 fallback alt
+
+  // Batch V4 Canva Pure-Object Icons (16 ikon baru)
+  "\uD83E\uDDFA": "rpg_basket", // 🧺
+  "\uD83D\uDCA4": "rpg_rest", // 💤
+  "\uD83D\uDE34": "rpg_rest", // 😴
+  "\uD83D\uDDF3\uFE0F": "ui_vote", // 🗳️
+  "\uD83D\uDDF3": "ui_vote", // 🗳
+  "\uD83D\uDEAA": "ui_door", // 🚪
+  "\uD83D\uDCC1": "ui_folder", // 📁
+  "\uD83D\uDCC2": "ui_folder", // 📂
+  "\uD83C\uDFF7\uFE0F": "ui_tag", // 🏷️
+  "\uD83C\uDFF7": "ui_tag", // 🏷
+  "\uD83D\uDED1": "ui_stop_sign", // 🛑
+  "\uD83D\uDE91": "rpg_clinic", // 🚑
+  "\uD83C\uDFE5": "rpg_clinic", // 🏥
+  "\u2693": "rpg_anchor", // ⚓
+  "\uD83D\uDC09": "rpg_dragon", // 🐉
+  "\uD83C\uDF44": "rpg_mushroom", // 🍄
+  "\uD83C\uDF0C": "ui_galaxy", // 🌌
+  "\uD83C\uDF82": "life_cake", // 🎂
+  "\uD83D\uDCFB": "ui_radio", // 📻
+});
+
+// Emoji ekspresi wajah Naura dilarang pada tombol / opsi select menu (RULES.md 1.4.2).
+const COMPONENT_ONLY_FACE_EXCLUSIONS = new Set([
+  "naura_happy",
+  "naura_thinking",
+  "naura_cry",
+  "naura_angry",
+  "naura_shy",
+  "naura_sleepy",
+  "naura_shocked",
+  "naura_eat",
+  "naura_cheers",
+  "naura_chirping",
+  "naura_annoy",
+  "naura_blow_kiss",
+  "naura_blowkiss",
+  "naura_akward",
+  "naura_confused",
+  "naura_hmph",
+  "naura_impressed",
+  "naura_read",
+]);
+
+// Override khusus komponen interaktif agar tidak memakai key wajah Naura.
+const COMPONENT_UNICODE_OVERRIDES = Object.freeze({
+  "\uD83C\uDFB5": "naura_music", // 🎵
 });
 
 function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-const SORTED_UNICODE_ALTERNATIVES = Object.keys(UNICODE_TO_CUSTOM_KEY)
-  .sort((a, b) => b.length - a.length)
-  .map(escapeRegExp)
-  .join("|");
+const SORTED_UNICODE_LIST = Object.keys(UNICODE_TO_CUSTOM_KEY).sort(
+  (a, b) => b.length - a.length,
+);
+const SORTED_UNICODE_ALTERNATIVES =
+  SORTED_UNICODE_LIST.map(escapeRegExp).join("|");
+
+const LEADING_COMPONENT_UNICODE_REGEX = new RegExp(
+  `^(?:${SORTED_UNICODE_ALTERNATIVES})\\s+`,
+);
+
+function parseCustomEmojiTag(tag) {
+  if (typeof tag !== "string") return null;
+  const match = tag.match(/^<(a)?:([a-zA-Z0-9_]+):(\d+)>$/);
+  if (!match) return null;
+  return {
+    animated: Boolean(match[1]),
+    name: match[2],
+    id: match[3],
+  };
+}
+
+/**
+ * Meng-upgrade nama Unicode emoji pada komponen (Button / Select Option) menjadi
+ * objek custom emoji `{ id, name, animated }`, tanpa pernah mengembalikan emoji wajah Naura.
+ *
+ * @param {string} unicodeName
+ * @returns {{ id: string, name: string, animated: boolean } | null}
+ */
+function resolveComponentCustomEmoji(unicodeName) {
+  if (typeof unicodeName !== "string" || unicodeName.length === 0) return null;
+  const trimmed = unicodeName.trim();
+  const bare = trimmed.replace(/\uFE0F/g, "");
+  const key =
+    COMPONENT_UNICODE_OVERRIDES[trimmed] ||
+    COMPONENT_UNICODE_OVERRIDES[bare] ||
+    UNICODE_TO_CUSTOM_KEY[trimmed] ||
+    UNICODE_TO_CUSTOM_KEY[bare];
+  if (!key || COMPONENT_ONLY_FACE_EXCLUSIONS.has(key)) {
+    return null;
+  }
+  const tag = getCustomEmoji(key);
+  if (!isCustomEmojiConfigured(tag)) return null;
+  return parseCustomEmojiTag(tag);
+}
+
+/**
+ * Menormalkan emoji pada ActionRow JSON (tombol tipe 2 & opsi select menu tipe 3).
+ * Sekaligus mengekstrak awalan Unicode emoji dari label tombol bila slot emoji belum diset.
+ *
+ * @param {object} rowJson
+ * @returns {object}
+ */
+function normalizeComponentRowEmojis(rowJson) {
+  if (!rowJson || !Array.isArray(rowJson.components)) return rowJson;
+  let rowChanged = false;
+
+  const normalizedComponents = rowJson.components.map((comp) => {
+    if (!comp || typeof comp !== "object") return comp;
+
+    // Button (type 2)
+    if (comp.type === 2) {
+      let nextComp = comp;
+      let changed = false;
+
+      if (comp.emoji && !comp.emoji.id && typeof comp.emoji.name === "string") {
+        const customEmoji = resolveComponentCustomEmoji(comp.emoji.name);
+        if (customEmoji) {
+          nextComp = { ...nextComp, emoji: customEmoji };
+          changed = true;
+        }
+      } else if (!comp.emoji && typeof comp.label === "string") {
+        const prefixMatch = comp.label.match(LEADING_COMPONENT_UNICODE_REGEX);
+        if (prefixMatch) {
+          const restLabel = comp.label.slice(prefixMatch[0].length).trimStart();
+          const leadingEmoji = prefixMatch[0].trim();
+          const customEmoji = resolveComponentCustomEmoji(leadingEmoji);
+          if (restLabel.length > 0 && customEmoji) {
+            nextComp = {
+              ...nextComp,
+              label: restLabel,
+              emoji: customEmoji,
+            };
+            changed = true;
+          }
+        }
+      }
+
+      if (changed) rowChanged = true;
+      return nextComp;
+    }
+
+    // StringSelectMenu (type 3)
+    if (comp.type === 3 && Array.isArray(comp.options)) {
+      let optsChanged = false;
+      const nextOptions = comp.options.map((opt) => {
+        if (
+          opt &&
+          opt.emoji &&
+          !opt.emoji.id &&
+          typeof opt.emoji.name === "string"
+        ) {
+          const customEmoji = resolveComponentCustomEmoji(opt.emoji.name);
+          if (customEmoji) {
+            optsChanged = true;
+            return { ...opt, emoji: customEmoji };
+          }
+        }
+        return opt;
+      });
+      if (optsChanged) {
+        rowChanged = true;
+        return { ...comp, options: nextOptions };
+      }
+    }
+
+    return comp;
+  });
+
+  return rowChanged
+    ? { ...rowJson, components: normalizedComponents }
+    : rowJson;
+}
 
 const CONTAINER_EMOJI_SCAN_REGEX = new RegExp(
   "(```[\\s\\S]*?```)|(`[^`\\n]+`)|(<a?:[a-zA-Z0-9_]{2,32}:\\d+>|<[@#t][^>\\n]{0,64}>)|(" +
@@ -225,5 +451,7 @@ function replaceContainerUnicodeEmojis(text) {
 
 module.exports = {
   replaceContainerUnicodeEmojis,
+  resolveComponentCustomEmoji,
+  normalizeComponentRowEmojis,
   UNICODE_TO_CUSTOM_KEY,
 };

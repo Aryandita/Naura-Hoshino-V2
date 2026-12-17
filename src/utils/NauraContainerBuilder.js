@@ -18,7 +18,10 @@ const {
   truncateText,
   enforceComponentBudget,
 } = require("./componentBudget");
-const { replaceContainerUnicodeEmojis } = require("./containerEmojiNormalizer");
+const {
+  replaceContainerUnicodeEmojis,
+  normalizeComponentRowEmojis,
+} = require("./containerEmojiNormalizer");
 
 // Catatan pemotongan sengaja memakai teks tetap, bukan kunci bahasa.
 // Pesan ini hanya muncul saat pemanggil salah ukuran, dan menambah kunci baru
@@ -547,7 +550,9 @@ function buildContainerV2(arg1 = {}, arg2) {
       uniqueComps.push(comp);
     }
     if (uniqueComps.length > 0) {
-      sanitizedRows.push({ ...rowJson, components: uniqueComps });
+      sanitizedRows.push(
+        normalizeComponentRowEmojis({ ...rowJson, components: uniqueComps }),
+      );
     }
   }
   rowsArray = sanitizedRows;

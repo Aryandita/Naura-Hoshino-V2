@@ -278,11 +278,17 @@ module.exports = {
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId(`info_cta_gather:${user.id}`)
-          .setLabel("🧺 Kumpul Bahan")
+          .setLabel("Kumpul Bahan")
+          .setEmoji(
+            ui.parseEmoji(
+              ui.getEmoji("rpg_basket") || ui.getEmoji("mc_pickaxe"),
+            ) || { name: "🧺" },
+          )
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
           .setCustomId(`info_cta_farm:${user.id}`)
-          .setLabel("🌾 Bertani")
+          .setLabel("Bertani")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_plant")))
           .setStyle(ButtonStyle.Secondary),
       );
 
@@ -303,7 +309,7 @@ module.exports = {
         row1,
         row2,
         survivalUI.buildSurvivalActionRow("town", user.id, {
-          exclude: ["info"],
+          exclude: ["info", "collect", "shop"],
           survival,
           profile,
         }),
@@ -323,6 +329,7 @@ module.exports = {
           `*${adaptive.focusTip}*`,
           rescueAlert,
           survivalUI.buildSurvivalHUD(survival, { customMaxHp: stats.maxHp }),
+          `-# ${e("stamina")} Reset stamina: \`${energyResetInfo.formattedCountdown}\``,
           "",
           `${e("clock")} **Waktu di dunia Naura:**`,
           timeLine,
@@ -330,12 +337,6 @@ module.exports = {
           "",
           `${e("lokasi")} **Kamu sedang di:** ${stats.locationName} \u2022 ${e("property")} **Tempat tinggal:** ${stats.propertyName}`,
           `${stats.difficultyEmoji} **Mode ${stats.difficulty}**${titleBadge}${synergyLine}`,
-          "",
-          `${e("health")} **Keadaan badanmu:**`,
-          `${e("health")} **HP:** ${stats.hp}/${stats.maxHp}\n${stats.hpBar}`,
-          `${e("hunger")} **Lapar:** ${survival.hunger || 0}/100\n${stats.hungerBar}`,
-          `${e("thirst")} **Haus:** ${survival.thirst || 0}/100\n${stats.thirstBar}`,
-          `${e("stamina")} **Stamina:** ${survival.stamina || 0}/100 \`[Reset: ${energyResetInfo.formattedCountdown}]\`\n${stats.staminaBar}`,
           "",
           gearLines,
           "",
