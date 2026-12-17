@@ -21,7 +21,6 @@ const premiumReminderService = require("../src/services/premiumReminderService")
 const premiumCommand = require("../plugin/premium/premium");
 const voteRewards = require("../dashboard/utils/voteRewards");
 const entitlementService = require("../src/services/entitlementService");
-const UserSurvival = require("../src/models/UserSurvival");
 const currency = require("../src/survival/engines/currency");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -300,7 +299,8 @@ test("plugin/premium/premium.js mengekspor subcommand trial dengan jumlah opsi r
 });
 
 test("voteRewards memberi jembatan 7-day vote streak (24h friends + 2 kupon) tepat 1x per siklus", async (t) => {
-  const origFindOrCreate = UserSurvival.findOrCreate;
+  const origWithLock = cacheManager.withLock;
+  const origGetSurvival = cacheManager.getUserSurvival;
   const origExtend = entitlementService.extendUserPremium;
   const origMutate = cacheManager.mutateUserSurvivalJson;
   const origReward = currency.reward;
@@ -323,15 +323,17 @@ test("voteRewards memberi jembatan 7-day vote streak (24h friends + 2 kupon) tep
     coupons: 0,
   };
 
-  UserSurvival.findOrCreate = async () => [survivalRecord];
+  cacheManager.withLock = async (_key, _ttl, fn) => fn();
+  cacheManager.getUserSurvival = async () => survivalRecord;
   entitlementService.extendUserPremium = async (_uid, ms, tier) => {
     extendCalls.push({ ms, tier });
     return new Date(Date.now() + ms);
   };
   cacheManager.mutateUserSurvivalJson = async (_uid, _field, mutator) => {
     const next = mutator(survivalRecord.rpg_state);
+    if (!next) return { ok: false, reason: "aborted" };
     survivalRecord.rpg_state = next;
-    return next;
+    return { ok: true, value: next };
   };
   currency.reward = async (_cur, ctx, amount) => {
     if (_cur === currency.COUPON) {
@@ -346,7 +348,8 @@ test("voteRewards memberi jembatan 7-day vote streak (24h friends + 2 kupon) tep
   cacheManager.mutateUserProfileJson = async () => ({});
 
   t.after(() => {
-    UserSurvival.findOrCreate = origFindOrCreate;
+    cacheManager.withLock = origWithLock;
+    cacheManager.getUserSurvival = origGetSurvival;
     entitlementService.extendUserPremium = origExtend;
     cacheManager.mutateUserSurvivalJson = origMutate;
     currency.reward = origReward;

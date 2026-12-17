@@ -958,39 +958,58 @@ module.exports = (client) => {
           .json({ success: false, error: "Missing key parameter." });
       }
 
-      const profile = await cacheManager.getUserProfile(req.user.id);
-      const prefs = profile?.notification_prefs || {
+      if (key === "language") {
+        await cacheManager.updateUserProfile(req.user.id, {
+          language: value === "default" ? null : value,
+        });
+        return res.json({ success: true, message: "Language updated." });
+      }
+
+      const defaultPrefs = {
         dm_authorized: false,
         stamina_full: true,
         quest_reset: true,
         event_news: true,
       };
+      let invalidKey = false;
+      const result = await cacheManager.mutateUserProfileJson(
+        req.user.id,
+        "notification_prefs",
+        (cur) => {
+          const prefs = {
+            ...defaultPrefs,
+            ...(cur && typeof cur === "object" && !Array.isArray(cur)
+              ? cur
+              : {}),
+          };
+          switch (key) {
+            case "aiChatEnabled":
+              prefs.dm_authorized = Boolean(value);
+              return prefs;
+            case "survivalNotifications":
+              prefs.stamina_full = Boolean(value);
+              prefs.quest_reset = Boolean(value);
+              return prefs;
+            case "premiumReminders":
+              prefs.event_news = Boolean(value);
+              return prefs;
+            default:
+              invalidKey = true;
+              return null;
+          }
+        },
+      );
 
-      switch (key) {
-        case "aiChatEnabled":
-          prefs.dm_authorized = Boolean(value);
-          break;
-        case "survivalNotifications":
-          prefs.stamina_full = Boolean(value);
-          prefs.quest_reset = Boolean(value);
-          break;
-        case "premiumReminders":
-          prefs.event_news = Boolean(value);
-          break;
-        case "language":
-          await cacheManager.updateUserProfile(req.user.id, {
-            language: value === "default" ? null : value,
-          });
-          return res.json({ success: true, message: "Language updated." });
-        default:
-          return res
-            .status(400)
-            .json({ success: false, error: "Unknown setting key." });
+      if (invalidKey) {
+        return res
+          .status(400)
+          .json({ success: false, error: "Unknown setting key." });
       }
-
-      await cacheManager.updateUserProfile(req.user.id, {
-        notification_prefs: prefs,
-      });
+      if (!result?.ok) {
+        return res
+          .status(500)
+          .json({ success: false, error: "Failed to update settings." });
+      }
       res.json({ success: true, message: "Settings updated." });
     } catch (e) {
       logger.error("[API USER SETTINGS POST] Error:", e);
@@ -1009,8 +1028,17 @@ module.exports = (client) => {
         event_news: true,
       };
 
+      const resetResult = await cacheManager.mutateUserProfileJson(
+        req.user.id,
+        "notification_prefs",
+        () => ({ ...defaultPrefs }),
+      );
+      if (!resetResult?.ok) {
+        return res
+          .status(500)
+          .json({ success: false, error: "Failed to reset settings." });
+      }
       await cacheManager.updateUserProfile(req.user.id, {
-        notification_prefs: defaultPrefs,
         language: null,
       });
 
