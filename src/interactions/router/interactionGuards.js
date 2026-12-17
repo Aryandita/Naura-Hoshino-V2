@@ -96,10 +96,16 @@ function wrapInteractionSafe(interaction) {
       return undefined;
     }
     if (pendingDeferPromise) return await pendingDeferPromise;
+    let cleanOptions = options;
+    if (options && typeof options === "object" && "_immediate" in options) {
+      const rest = { ...options };
+      delete rest._immediate;
+      cleanOptions = Object.keys(rest).length > 0 ? rest : undefined;
+    }
     interaction._deferInFlight = true;
     pendingDeferPromise = (async () => {
       try {
-        return await originalDeferReply(options);
+        return await originalDeferReply(cleanOptions);
       } catch (err) {
         if (err?.code === 40060) {
           acknowledgedByRace = true;

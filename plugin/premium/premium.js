@@ -238,7 +238,7 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    await interaction.deferReply();
+    await interaction.deferReply({ _immediate: true });
 
     const subcommand = interaction.options.getSubcommand(false) || "info";
 
@@ -257,22 +257,22 @@ module.exports = {
 
     const targetUser = interaction.options.getUser("user") || interaction.user;
     const profile = await cacheManager.getUserProfile(targetUser.id);
+    const getSelfProfile = () =>
+      targetUser.id === interaction.user.id
+        ? Promise.resolve(profile)
+        : cacheManager.getUserProfile(interaction.user.id);
 
     switch (subcommand) {
       case "benefits":
         return runBenefits(interaction);
       case "trial": {
-        const selfProfile = await cacheManager.getUserProfile(
-          interaction.user.id,
-        );
+        const selfProfile = await getSelfProfile();
         return runTrial(interaction, selfProfile);
       }
       case "check":
         return runCheck(interaction, targetUser, profile);
       case "redeem": {
-        const selfProfile = await cacheManager.getUserProfile(
-          interaction.user.id,
-        );
+        const selfProfile = await getSelfProfile();
         return runRedeem(interaction, selfProfile);
       }
       case "buy":
@@ -290,9 +290,7 @@ module.exports = {
       case "stats":
         return admin.runStats(interaction);
       default: {
-        const selfProfile = await cacheManager.getUserProfile(
-          interaction.user.id,
-        );
+        const selfProfile = await getSelfProfile();
         return runInfo(interaction, selfProfile);
       }
     }
