@@ -9,6 +9,7 @@ const {
   MessageFlags,
 } = require("discord.js");
 const fs = require("fs");
+const { logger } = require("../managers/logger");
 const ui = require("../config/ui");
 const env = require("../config/env");
 const {
@@ -202,6 +203,15 @@ async function runInfo(interaction, profile) {
     const tierInfo = PREMIUM_TIERS[i.values[0]];
     if (!tierInfo) return;
 
+    try {
+      await i.deferUpdate();
+    } catch (err) {
+      logger.warn(
+        `[Premium Info] Gagal deferUpdate dropdown paket: ${err?.message || err}`,
+      );
+      return;
+    }
+
     const detailFiles = [];
     let qrisName = null;
     if (fs.existsSync(QRIS_PATH)) {
@@ -217,7 +227,11 @@ async function runInfo(interaction, profile) {
       buildSelectRow(false),
       detailFiles,
     );
-    await i.update(payload).catch(() => {});
+    await i.editReply({ ...payload, attachments: [] }).catch((err) => {
+      logger.warn(
+        `[Premium Info] Gagal memperbarui rincian paket: ${err?.message || err}`,
+      );
+    });
   });
 
   const btnCollector = messageObj.createMessageComponentCollector({
@@ -240,7 +254,20 @@ async function runInfo(interaction, profile) {
       );
     }
 
-    await i.reply(ephemeral(buildConfirmPayload()));
+    try {
+      await i.deferReply({ flags: MessageFlags.Ephemeral });
+    } catch (err) {
+      logger.warn(
+        `[Premium Info] Gagal deferReply tombol konfirmasi: ${err?.message || err}`,
+      );
+      return;
+    }
+
+    await i.editReply(ephemeral(buildConfirmPayload())).catch((err) => {
+      logger.warn(
+        `[Premium Info] Gagal mengirim konfirmasi pembayaran: ${err?.message || err}`,
+      );
+    });
   });
 
   collector.on("end", () => {

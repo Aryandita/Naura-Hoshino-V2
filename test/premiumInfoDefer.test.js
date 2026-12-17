@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { MessageFlags } = require("discord.js");
+const EventEmitter = require("node:events");
+const { ComponentType, MessageFlags } = require("discord.js");
 const {
   wrapInteractionSafe,
 } = require("../src/interactions/router/interactionGuards");
@@ -145,5 +146,118 @@ describe("Premium info immediate defer & email config", () => {
     } finally {
       ui.email = originalEmail;
     }
+  });
+
+  it("runInfo memanggil deferUpdate sebelum editReply pada dropdown paket dan deferReply sebelum editReply pada tombol konfirmasi", async (t) => {
+    const cardPath = require.resolve("../src/premium/premiumCard");
+    const infoViewPath = require.resolve("../src/premium/premiumInfoView");
+    const originalCardModule = require.cache[cardPath];
+    const originalInfoViewModule = require.cache[infoViewPath];
+
+    require.cache[cardPath] = {
+      id: cardPath,
+      filename: cardPath,
+      loaded: true,
+      exports: {
+        buildTierCard: async () => null,
+        toBuffer: () => null,
+      },
+    };
+    delete require.cache[infoViewPath];
+
+    t.after(() => {
+      if (originalCardModule) {
+        require.cache[cardPath] = originalCardModule;
+      } else {
+        delete require.cache[cardPath];
+      }
+      if (originalInfoViewModule) {
+        require.cache[infoViewPath] = originalInfoViewModule;
+      } else {
+        delete require.cache[infoViewPath];
+      }
+    });
+
+    const { runInfo } = require("../src/premium/premiumInfoView");
+    const selectCollector = new EventEmitter();
+    const buttonCollector = new EventEmitter();
+
+    const messageObj = {
+      createMessageComponentCollector({ componentType }) {
+        if (componentType === ComponentType.StringSelect) {
+          return selectCollector;
+        }
+        if (componentType === ComponentType.Button) {
+          return buttonCollector;
+        }
+        return new EventEmitter();
+      },
+    };
+
+    const rootInteraction = {
+      user: { id: "user-123" },
+      async editReply() {
+        return messageObj;
+      },
+    };
+
+    await runInfo(rootInteraction, { is_premium: false });
+
+    const selectCalls = [];
+    let selectEditPayload = null;
+    const selectInteraction = {
+      user: { id: "user-123" },
+      values: ["tier_0"],
+      async deferUpdate() {
+        selectCalls.push("deferUpdate");
+      },
+      async update() {
+        selectCalls.push("update");
+      },
+      async editReply(payload) {
+        selectCalls.push("editReply");
+        selectEditPayload = payload;
+        return { ok: true };
+      },
+    };
+
+    selectCollector.emit("collect", selectInteraction);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.deepEqual(selectCalls, ["deferUpdate", "editReply"]);
+    assert.ok(selectEditPayload);
+    assert.deepEqual(selectEditPayload.attachments, []);
+    assert.match(
+      JSON.stringify(selectEditPayload),
+      /premium_contact_owner_starter/,
+    );
+
+    const btnCalls = [];
+    let btnDeferOpts = null;
+    let btnEditPayload = null;
+    const buttonInteraction = {
+      user: { id: "user-123" },
+      customId: "premium_contact_owner_starter",
+      async deferReply(opts) {
+        btnCalls.push("deferReply");
+        btnDeferOpts = opts;
+      },
+      async reply() {
+        btnCalls.push("reply");
+      },
+      async editReply(payload) {
+        btnCalls.push("editReply");
+        btnEditPayload = payload;
+        return { ok: true };
+      },
+    };
+
+    buttonCollector.emit("collect", buttonInteraction);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.deepEqual(btnCalls, ["deferReply", "editReply"]);
+    assert.deepEqual(btnDeferOpts, { flags: MessageFlags.Ephemeral });
+    assert.ok(btnEditPayload);
+    assert.match(JSON.stringify(btnEditPayload), /support@naurahoshino\.cv/);
   });
 });
