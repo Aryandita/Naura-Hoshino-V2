@@ -134,7 +134,7 @@ function buildConfirmPayload() {
       `Terima kasih telah melakukan pembayaran langganan Naura Premium! 🎉`,
       ``,
       `**Silakan hubungi Owner berikut:** ${owners}`,
-      `📧 **Atau kirimkan bukti transfer via Email Resmi:** \`naurahoshino@gmail.com\``,
+      `📧 **Atau kirimkan bukti transfer via Email Resmi:** \`${ui.links?.email || "support@naurahoshino.cv"}\``,
       ``,
       `**Mohon lampirkan informasi berikut saat konfirmasi:**`,
       `・ Username Discord kamu`,

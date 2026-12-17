@@ -362,6 +362,8 @@ const env = {
   CALLBACK_URL: cleanEnv(process.env.DISCORD_CALLBACK_URL),
   TRUST_PROXY: parseTrustProxy(process.env.TRUST_PROXY),
   HTTPS_REDIRECT: cleanEnv(process.env.HTTPS_REDIRECT) === "true",
+  CLOUDFLARE_TUNNEL_TOKEN: cleanEnv(process.env.CLOUDFLARE_TUNNEL_TOKEN),
+  CLOUDFLARED_PATH: cleanEnv(process.env.CLOUDFLARED_PATH),
   OWNER_EVAL_ENABLED: cleanEnv(process.env.OWNER_EVAL_ENABLED) === "true",
   USE_CLUSTERING: cleanEnv(process.env.USE_CLUSTERING) === "true",
 };

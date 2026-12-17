@@ -10,6 +10,10 @@ const { logger } = require("./src/managers/logger");
 const { displayClusterBootScreen } = require("./src/utils/bootScreen");
 const path = require("path");
 const { hasChildExited } = require("./src/utils/childLifecycle");
+const {
+  startCloudflareTunnel,
+  stopCloudflareTunnel,
+} = require("./src/services/cloudflareTunnelService");
 
 // Kode keluar yang dipakai index.js saat konfigurasi wajib belum lengkap.
 const EXIT_CODE_BAD_CONFIG = 78;
@@ -38,6 +42,10 @@ const useClustering = Boolean(env.USE_CLUSTERING && ClusterManager);
 displayClusterBootScreen({
   useClustering,
   totalShards: "auto",
+});
+
+startCloudflareTunnel().catch((err) => {
+  logger.warn(`[CloudflareTunnel] Gagal memulai tunnel: ${err.message}`);
 });
 
 // ==========================================
@@ -86,6 +94,7 @@ function checkAllChildrenDead(source = "unknown") {
 function handleManagerShutdown(originChildId = null) {
   if (isShuttingDown) return;
   isShuttingDown = true;
+  stopCloudflareTunnel();
   if (manager) manager.respawn = false;
   deadChildren.clear();
 

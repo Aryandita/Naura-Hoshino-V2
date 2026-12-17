@@ -70,13 +70,13 @@ const dividers = {
 };
 
 const links = {
-  dashboards: "hyperion.kythia.xyz:3070",
-  support_server: "https://dsc.gg/naura-hoshino",
+  dashboards: "https://naurahoshino.cv",
+  support_server: "https://support.naurahoshino.cv",
   invite:
     "https://discord.com/oauth2/authorize?client_id=1483665745727721543&permissions=8&scope=bot%20applications.commands",
   vote: "https://top.gg/bot/1483665745727721543?s=00487c531de33",
   saweria: "",
-  email: "naurahoshino@gmail.com",
+  email: "support@naurahoshino.cv",
 };
 
 const { FOOTERS } = require("../version");
