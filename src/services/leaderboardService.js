@@ -20,10 +20,17 @@
  * - Graceful degradation saat Redis offline
  */
 
+const { Op } = require("sequelize");
 const UserProfile = require("../models/UserProfile");
 const UserSurvival = require("../models/UserSurvival");
 const UserCardDeck = require("../models/UserCardDeck");
 const redisManager = require("../managers/redisManager");
+
+const ARCADE_SCORE_COLUMNS = new Set([
+  "minigame_mathScore",
+  "minigame_triviaScore",
+  "minigame_duelScore",
+]);
 
 /**
  * Daftar kategori papan peringkat yang didukung sistem Naura Hoshino.
@@ -388,6 +395,55 @@ async function renderLeaderboardPayload(
   });
 }
 
+/**
+ * Mengambil peringkat reputasi global teratas dari UserProfile.
+ * @param {number} [limit=10]
+ * @returns {Promise<Array<{ userId: string, reputation: number }>>}
+ */
+async function fetchTopReputation(limit = 10) {
+  const safeLimit = Math.min(50, Math.max(1, Math.floor(Number(limit) || 10)));
+  return UserProfile.findAll({
+    attributes: ["userId", "reputation"],
+    where: { reputation: { [Op.gt]: 0 } },
+    order: [["reputation", "DESC"]],
+    limit: safeLimit,
+    raw: true,
+  });
+}
+
+/**
+ * Mengambil papan peringkat skor minigame terpaginasi dengan allowlist kolom.
+ * @param {string} column
+ * @param {number} [page=1]
+ * @param {number} [perPage=10]
+ */
+async function fetchArcadeLeaderboard(column, page = 1, perPage = 10) {
+  if (!ARCADE_SCORE_COLUMNS.has(column)) {
+    throw new Error(`Kolom leaderboard arcade tidak valid: ${column}`);
+  }
+  const safePerPage = Math.min(
+    50,
+    Math.max(1, Math.floor(Number(perPage) || 10)),
+  );
+  const safePage = Math.max(1, Math.floor(Number(page) || 1));
+  const offset = (safePage - 1) * safePerPage;
+  const where = { [column]: { [Op.gt]: 0 } };
+
+  const [rows, total] = await Promise.all([
+    UserProfile.findAll({
+      attributes: ["userId", column],
+      where,
+      order: [[column, "DESC"]],
+      limit: safePerPage,
+      offset,
+      raw: true,
+    }),
+    UserProfile.count({ where }),
+  ]);
+
+  return { rows, total, page: safePage, perPage: safePerPage };
+}
+
 // ============================================================================
 // MODULE EXPORTS
 // ============================================================================
@@ -399,4 +455,6 @@ module.exports = {
   renderLeaderboardPayload,
   updateLeaderboardScore,
   getUserRank,
+  fetchTopReputation,
+  fetchArcadeLeaderboard,
 };

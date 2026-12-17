@@ -1,10 +1,9 @@
 ﻿"use strict";
-const UserProfile = require("../../../src/models/UserProfile");
+const leaderboardService = require("../../../src/services/leaderboardService");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
-const { Sequelize } = require("sequelize");
 
 module.exports = {
   name: "leaderboard",
@@ -34,17 +33,13 @@ module.exports = {
     } else return sendError("Kategori tidak dikenal.");
     let rows;
     try {
-      rows = await UserProfile.findAll({
-        attributes: ["userId", col],
-        where: { [col]: { [Sequelize.Op.gt]: 0 } },
-        order: [[col, "DESC"]],
-        limit: perPage,
-        offset,
-        raw: true,
-      });
-      const total = await UserProfile.count({
-        where: { [col]: { [Sequelize.Op.gt]: 0 } },
-      });
+      const result = await leaderboardService.fetchArcadeLeaderboard(
+        col,
+        page,
+        perPage,
+      );
+      rows = result.rows;
+      const total = result.total;
       if (!rows || rows.length === 0)
         return sendError("Belum ada yang mencetak skor di kategori kuis ini.");
       let descString =

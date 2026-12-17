@@ -17,7 +17,7 @@
  */
 
 const { AttachmentBuilder } = require("discord.js");
-const { sequelize } = require("../../../src/managers/dbManager");
+const dbManager = require("../../../src/managers/dbManager");
 const ui = require("../../../src/config/ui");
 const { logger } = require("../../../src/managers/logger");
 const {
@@ -198,7 +198,7 @@ async function handlePing(interaction, client, lang) {
   const eventLoopDelay = Date.now() - loopStart;
 
   // Check database connections
-  const dbResult = await measureLatency(() => sequelize.query("SELECT 1"));
+  const dbResult = await measureLatency(() => dbManager.pingDatabase());
   const dbPing = formatPingStatus(
     dbResult.success,
     dbResult.latency,

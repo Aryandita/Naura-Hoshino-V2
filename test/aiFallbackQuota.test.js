@@ -483,12 +483,12 @@ test("_callGemini menormalisasi history { role, content } ke format Gemini parts
 test("plugin/ai/subcommands/chat.js menyertakan client pada messageProxy untuk tool dispatch", async () => {
   const chatHandler = require("../plugin/ai/subcommands/chat");
   const AIMemory = require("../src/ai/aiMemory");
-  const GuildSettings = require("../src/models/GuildSettings");
+  const guildSettingsService = require("../src/managers/guildSettingsService");
 
   const origGenerate = ensembleRouter.generate;
   const origGetMemory = AIMemory.getMemoryContext;
   const origExtract = AIMemory.extractAndSave;
-  const origFindOrCreate = GuildSettings.findOrCreate;
+  const origGetGuildSetting = guildSettingsService.getGuildSetting;
 
   let capturedOpts = null;
   let editedPayload = null;
@@ -499,7 +499,7 @@ test("plugin/ai/subcommands/chat.js menyertakan client pada messageProxy untuk t
 
   AIMemory.getMemoryContext = async () => "";
   AIMemory.extractAndSave = async () => {};
-  GuildSettings.findOrCreate = async () => [{ settings: {} }];
+  guildSettingsService.getGuildSetting = async () => ({ settings: {} });
   ensembleRouter.generate = async (opts) => {
     capturedOpts = opts;
     return {
@@ -536,7 +536,7 @@ test("plugin/ai/subcommands/chat.js menyertakan client pada messageProxy untuk t
     ensembleRouter.generate = origGenerate;
     AIMemory.getMemoryContext = origGetMemory;
     AIMemory.extractAndSave = origExtract;
-    GuildSettings.findOrCreate = origFindOrCreate;
+    guildSettingsService.getGuildSetting = origGetGuildSetting;
   }
 });
 

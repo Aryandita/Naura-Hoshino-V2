@@ -894,30 +894,23 @@ module.exports = {
       const rconPassword = interaction.options.getString("rcon_password");
       const enabled = interaction.options.getBoolean("enabled");
 
-      const cacheManager = require("../../src/managers/cacheManager");
-      const GuildSettings = require("../../src/models/GuildSettings");
-      const [settingsModel] = await GuildSettings.findOrCreate({
-        where: { guildId: interaction.guild.id },
+      const {
+        updateGuildSetting,
+      } = require("../../src/managers/guildSettingsService");
+      let mc = {};
+      await updateGuildSetting(interaction.guild.id, (currentSettings) => {
+        const nextMc = { ...(currentSettings.minecraft || {}) };
+        nextMc.bridgeChannelId = channel.id;
+        if (rconIp !== null) nextMc.ip = rconIp;
+        if (rconPort !== null) nextMc.rconPort = rconPort;
+        if (rconPassword !== null)
+          nextMc.rconPassword = encryptRconPassword(rconPassword);
+        if (enabled !== null) nextMc.bridgeEnabled = enabled;
+        else if (enabled === null && nextMc.bridgeEnabled === undefined)
+          nextMc.bridgeEnabled = true;
+        currentSettings.minecraft = nextMc;
+        mc = nextMc;
       });
-
-      const mc = settingsModel.settings?.minecraft || {};
-
-      mc.bridgeChannelId = channel.id;
-      if (rconIp !== null) mc.ip = rconIp;
-      if (rconPort !== null) mc.rconPort = rconPort;
-      if (rconPassword !== null)
-        mc.rconPassword = encryptRconPassword(rconPassword);
-      if (enabled !== null) mc.bridgeEnabled = enabled;
-      else if (enabled === null && mc.bridgeEnabled === undefined)
-        mc.bridgeEnabled = true;
-
-      const currentSettings = settingsModel.settings || {};
-      currentSettings.minecraft = mc;
-
-      settingsModel.settings = currentSettings;
-      settingsModel.changed("settings", true);
-      await settingsModel.save({ fields: ["settings"] });
-      cacheManager.invalidateGuildSettings(interaction.guild.id);
 
       const statusEmoji = mc.bridgeEnabled
         ? ui.getEmoji("greenping") || "🟢"

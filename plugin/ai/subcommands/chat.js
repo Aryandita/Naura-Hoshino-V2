@@ -22,7 +22,7 @@ const env = require("../../../src/config/env");
 const { tools } = require("../../../src/ai/functionDispatcher");
 const AIMemory = require("../../../src/ai/aiMemory");
 const ui = require("../../../src/config/ui");
-const GuildSettings = require("../../../src/models/GuildSettings");
+const guildSettingsService = require("../../../src/managers/guildSettingsService");
 const languageManager = require("../../../src/managers/languageManager");
 const { logger } = require("../../../src/managers/logger");
 const {
@@ -77,10 +77,8 @@ async function buildInstruction(guildId, userId, username) {
 
   // Server-specific settings
   try {
-    const [row] = await GuildSettings.findOrCreate({
-      where: { guildId: guildId || "DM" },
-    });
-    const settings = row.settings || {};
+    const row = await guildSettingsService.getGuildSetting(guildId || "DM");
+    const settings = row?.settings || {};
 
     if (settings.ai?.customPersona) {
       instruction += ` Sifat khusus di server ini: ${settings.ai.customPersona}`;

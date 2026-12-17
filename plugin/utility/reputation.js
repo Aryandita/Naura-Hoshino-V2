@@ -1,13 +1,12 @@
 "use strict";
 const { SlashCommandBuilder } = require("discord.js");
-const UserProfile = require("../../src/models/UserProfile");
+const leaderboardService = require("../../src/services/leaderboardService");
 const cacheManager = require("../../src/managers/cacheManager");
 const ui = require("../../src/config/ui");
 const {
   buildContainerV2,
   buildErrorContainerV2,
 } = require("../../src/utils/NauraContainerBuilder");
-const { Op } = require("sequelize");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -75,15 +74,7 @@ module.exports = {
 
       return interaction.editReply(payload);
     } else if (subcommand === "leaderboard") {
-      const topUsers = await UserProfile.findAll({
-        order: [["reputation", "DESC"]],
-        limit: 10,
-        where: {
-          reputation: {
-            [Op.gt]: 0,
-          },
-        },
-      });
+      const topUsers = await leaderboardService.fetchTopReputation(10);
 
       if (!topUsers || topUsers.length === 0) {
         return interaction.editReply(
@@ -177,15 +168,7 @@ module.exports = {
       await interaction.editReply(payload);
 
       // Ringkasan leaderboard top 5
-      const topUsers = await UserProfile.findAll({
-        order: [["reputation", "DESC"]],
-        limit: 5,
-        where: {
-          reputation: {
-            [Op.gt]: 0,
-          },
-        },
-      });
+      const topUsers = await leaderboardService.fetchTopReputation(5);
 
       if (topUsers && topUsers.length > 0) {
         let lbText = "";

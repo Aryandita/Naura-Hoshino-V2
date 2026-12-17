@@ -606,5 +606,11 @@ function stopDatabaseHealthCheck() {
   }
 }
 
+async function pingDatabase() {
+  await sequelize.query("SELECT 1");
+  return true;
+}
+
 module.exports.healthCheckTimer = healthCheckTimer;
 module.exports.stopDatabaseHealthCheck = stopDatabaseHealthCheck;
+module.exports.pingDatabase = pingDatabase;
