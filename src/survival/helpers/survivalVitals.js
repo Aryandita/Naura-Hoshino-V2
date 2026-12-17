@@ -37,7 +37,13 @@ async function drainVitals(
   if (hpDelta !== 0) deltas.hp = hpDelta;
 
   if (Object.keys(deltas).length > 0) {
-    await cacheManager.incrementUserSurvival(userId, deltas);
+    if (options?.silent === true) {
+      await cacheManager.incrementUserSurvival(userId, deltas, {
+        silent: true,
+      });
+    } else {
+      await cacheManager.incrementUserSurvival(userId, deltas);
+    }
   }
 
   const finalHunger = currentHunger + hungerDelta;
@@ -139,7 +145,13 @@ async function recoverVitals(
   if (hpAdd > 0) deltas.hp = hpAdd;
 
   if (Object.keys(deltas).length > 0) {
-    await cacheManager.incrementUserSurvival(userId, deltas);
+    if (resolvedOptions?.silent === true) {
+      await cacheManager.incrementUserSurvival(userId, deltas, {
+        silent: true,
+      });
+    } else {
+      await cacheManager.incrementUserSurvival(userId, deltas);
+    }
   }
 
   return {
@@ -373,7 +385,11 @@ async function checkAndApplyEnergyReset(
     rpgState.last_energy_reset = new Date(now).toISOString();
     patch.rpg_state = rpgState;
 
-    await cacheManager.updateUserSurvival(userId, patch);
+    if (options?.silent === true) {
+      await cacheManager.updateUserSurvival(userId, patch, { silent: true });
+    } else {
+      await cacheManager.updateUserSurvival(userId, patch);
+    }
     survival.stamina = maxStamina;
     survival.rpg_state = rpgState;
 

@@ -130,6 +130,27 @@ function resolveAbsoluteSaldoOption(fieldOrData, maybeValue, optionsArg) {
   return false;
 }
 
+function resolveSilentOption(fieldOrData, maybeValue, optionsArg) {
+  if (
+    optionsArg &&
+    typeof optionsArg === "object" &&
+    optionsArg.silent === true
+  ) {
+    return true;
+  }
+  if (
+    typeof fieldOrData !== "string" &&
+    maybeValue &&
+    typeof maybeValue === "object" &&
+    !Array.isArray(maybeValue) &&
+    Object.prototype.hasOwnProperty.call(maybeValue, "silent") &&
+    maybeValue.silent === true
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function quoteColumn(field) {
   try {
     return sequelize.getQueryInterface().quoteIdentifier(field);
@@ -318,7 +339,7 @@ class CacheManager {
   // ✍️ ANTREAN TULIS (WRITE-BEHIND)
   // ==========================================
 
-  _enqueue(queue, rawUserId, { set = null, inc = null } = {}) {
+  _enqueue(queue, rawUserId, { set = null, inc = null, silent = false } = {}) {
     if (isPrologueStagingMode()) {
       logger.debug(
         "[CacheManager] PROLOGUE_STAGING_MODE aktif; antrean write-behind produksi diblokir.",
@@ -327,8 +348,13 @@ class CacheManager {
     }
     const userId = cleanUserId(rawUserId);
     if (!userId) return;
-    if (!queue.has(userId)) queue.set(userId, { set: {}, inc: {} });
+    if (!queue.has(userId)) {
+      queue.set(userId, { set: {}, inc: {}, silent: Boolean(silent) });
+    }
     const entry = queue.get(userId);
+    if (!silent) {
+      entry.silent = false;
+    }
 
     if (set && typeof set === "object") {
       for (const [field, value] of Object.entries(set)) {
@@ -510,6 +536,7 @@ class CacheManager {
       return;
     }
 
+    const isSilent = Boolean(entry.silent);
     const snapshotSet = {};
     for (const k of setKeys) snapshotSet[k] = entry.set[k];
     const snapshotInc = {};
@@ -539,8 +566,11 @@ class CacheManager {
         Object.keys(live.set).length === 0 &&
         Object.keys(live.inc).length === 0 &&
         queue.get(userId) === entry
-      )
+      ) {
         queue.delete(userId);
+      } else {
+        live.silent = false;
+      }
     };
 
     const canTransact = Boolean(
@@ -567,12 +597,14 @@ class CacheManager {
                 await Model.update(snapshotSet, {
                   where: { userId },
                   transaction,
+                  silent: isSilent,
                 });
               if (incKeys.length > 0) {
                 phase = "increment";
                 await Model.increment(snapshotInc, {
                   where: { userId },
                   transaction,
+                  silent: isSilent,
                 });
               }
             } catch (callbackErr) {
@@ -583,10 +615,16 @@ class CacheManager {
         );
       } else {
         if (setKeys.length > 0)
-          await Model.update(snapshotSet, { where: { userId } });
+          await Model.update(snapshotSet, {
+            where: { userId },
+            silent: isSilent,
+          });
         if (incKeys.length > 0) {
           phase = "increment";
-          await Model.increment(snapshotInc, { where: { userId } });
+          await Model.increment(snapshotInc, {
+            where: { userId },
+            silent: isSilent,
+          });
         }
       }
     } catch (error) {
@@ -655,7 +693,11 @@ class CacheManager {
   }
 
   /** Helper bersama untuk increment atomik pada model mana pun. */
-  async _increment(rawUserId, deltas, { cacheKey, ttl, loader, queue }) {
+  async _increment(
+    rawUserId,
+    deltas,
+    { cacheKey, ttl, loader, queue, silent = false },
+  ) {
     const userId = cleanUserId(rawUserId);
     if (!userId || !deltas || typeof deltas !== "object") return false;
 
@@ -697,7 +739,7 @@ class CacheManager {
     }
 
     // Database tetap menerima delta, bukan hasil hitungan lokal.
-    this._enqueue(queue, userId, { inc: canonicalDeltas });
+    this._enqueue(queue, userId, { inc: canonicalDeltas, silent });
     return true;
   }
 
@@ -2006,9 +2048,13 @@ class CacheManager {
       const survival = await this.getUserSurvival(userId);
       if (!survival) return false;
 
+      const isSilent = resolveSilentOption(fieldOrData, maybeValue, optionsArg);
       Object.assign(survival, resolvedCachePatch);
       await redisManager.setCache(cacheKey, survival, SURVIVAL_TTL);
-      this._enqueue(this.survivalQueue, userId, { set: canonicalSet });
+      this._enqueue(this.survivalQueue, userId, {
+        set: canonicalSet,
+        silent: isSilent,
+      });
 
       return true;
     } catch (error) {
@@ -2027,16 +2073,21 @@ class CacheManager {
    * @param {Object<string, number>|string} fieldOrDeltas - Contoh: { starFragments: 120, hunger: -5 } atau 'starFragments'
    * @param {number} [maybeAmount] - Nilai penambahan jika parameter kedua adalah nama kolom
    */
-  async incrementUserSurvival(userId, fieldOrDeltas, maybeAmount) {
+  async incrementUserSurvival(userId, fieldOrDeltas, maybeAmount, optionsArg) {
     let deltas = fieldOrDeltas;
+    let options = optionsArg;
     if (typeof fieldOrDeltas === "string") {
       deltas = { [fieldOrDeltas]: maybeAmount };
+    } else if (maybeAmount && typeof maybeAmount === "object" && !optionsArg) {
+      options = maybeAmount;
     }
+    const silent = Boolean(options?.silent);
     const res = await this._increment(userId, deltas, {
       cacheKey: `user:survival:${userId}`,
       ttl: SURVIVAL_TTL,
       loader: () => this.getUserSurvival(userId),
       queue: this.survivalQueue,
+      silent,
     });
 
     if (deltas && (deltas.level || deltas.xp || deltas.starFragments)) {

@@ -461,7 +461,14 @@ module.exports = {
         if (!result.ok) throw new Error("Survival vitals update rejected");
         await leveling.addPlayerXP(user.id, 1);
         if (typeof cacheManager.flushUser === "function") {
-          await cacheManager.flushUser(user.id).catch(() => {});
+          await cacheManager.flushUser(user.id).catch((flushErr) => {
+            logger.warn(
+              `[SURVIVAL CONSUME] flushUser gagal untuk ${user.id}: ${flushErr?.message || flushErr}`,
+            );
+          });
+        }
+        if (typeof cacheManager.smartInvalidateUserCanvas === "function") {
+          cacheManager.smartInvalidateUserCanvas(user.id).catch(() => {});
         }
 
         // Susun pesan kondisi setelah konsumsi

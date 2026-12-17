@@ -58,10 +58,21 @@ async function processSingleUserDecay(rawRecord, profileRecord = null) {
     return { processed: true, passedOut: true };
   }
 
-  await checkAndApplyEnergyReset(userId, record, {
+  if (
+    Number(record.hunger) <= 0 &&
+    Number(record.thirst) <= 0 &&
+    Number(record.hp) <= 1
+  ) {
+    return { processed: false, passedOut: false };
+  }
+
+  const decayOptions = {
     survivalRecord: record,
     profileRecord,
-  });
+    silent: true,
+  };
+
+  await checkAndApplyEnergyReset(userId, record, decayOptions);
 
   const location = record.currentLocation || "desa";
   const property = record.propertyId || "jalanan";
@@ -94,11 +105,6 @@ async function processSingleUserDecay(rawRecord, profileRecord = null) {
     hpDrain = Math.min(hpDrain, Math.max(0, Number(record.hp || 100) - 1));
   }
 
-  const options = {
-    survivalRecord: record,
-    profileRecord,
-  };
-
   const result = await drainVitals(
     userId,
     {
@@ -107,11 +113,11 @@ async function processSingleUserDecay(rawRecord, profileRecord = null) {
       stamina: staminaDrain,
       hp: hpDrain,
     },
-    options,
+    decayOptions,
   );
 
   if (isHome && Number(record.stamina) < 100) {
-    await recoverVitals(userId, { stamina: 10 }, null, options);
+    await recoverVitals(userId, { stamina: 10 }, null, decayOptions);
   }
 
   const passedOut = Boolean(result && result.isExhausted);

@@ -19,6 +19,61 @@ const QOTD_L1_TTL_MS = 300 * 1000;
 const STAMINA_BATCH_SIZE = 25;
 const REMINDER_BATCH_LIMIT = 200;
 const REMINDER_CONCURRENCY = 25;
+const NON_TIMESTAMP_COOLDOWN_KEYS = new Set(["daily_streak"]);
+const MIN_EPOCH_MS_THRESHOLD = 1_000_000_000_000;
+
+/**
+ * Membersihkan entri cooldown kedaluwarsa tanpa menghapus metadata non-timestamp
+ * seperti daily_streak atau counter kecil.
+ */
+function pruneStaleCooldowns(
+  cooldowns,
+  now = Date.now(),
+  maxAgeMs = 7 * 24 * 60 * 60 * 1000,
+) {
+  if (!cooldowns || typeof cooldowns !== "object" || Array.isArray(cooldowns)) {
+    return { cooldowns: {}, modified: false };
+  }
+  const nextCooldowns = { ...cooldowns };
+  let modified = false;
+
+  for (const [key, val] of Object.entries(nextCooldowns)) {
+    if (
+      NON_TIMESTAMP_COOLDOWN_KEYS.has(key) ||
+      key.endsWith("_streak") ||
+      key.endsWith("_count")
+    ) {
+      continue;
+    }
+    if (typeof val === "boolean" || (val && typeof val === "object")) {
+      continue;
+    }
+    if (typeof val === "number") {
+      if (!Number.isFinite(val)) {
+        delete nextCooldowns[key];
+        modified = true;
+        continue;
+      }
+      if (val < MIN_EPOCH_MS_THRESHOLD) {
+        continue;
+      }
+      if (now - val > maxAgeMs) {
+        delete nextCooldowns[key];
+        modified = true;
+      }
+      continue;
+    }
+    if (typeof val === "string") {
+      const parsed = Date.parse(val);
+      if (Number.isFinite(parsed) && now - parsed > maxAgeMs) {
+        delete nextCooldowns[key];
+        modified = true;
+      }
+    }
+  }
+
+  return { cooldowns: nextCooldowns, modified };
+}
 
 const registeredTasks = [];
 let isStopped = false;
@@ -987,25 +1042,21 @@ module.exports = {
         offset += BATCH_SIZE;
 
         for (const profile of profiles) {
-          if (!profile.cooldowns || typeof profile.cooldowns !== "object")
-            continue;
-          let modified = false;
-          const newCooldowns = { ...profile.cooldowns };
+          const check = pruneStaleCooldowns(
+            profile.cooldowns,
+            now,
+            SEVEN_DAYS_MS,
+          );
+          if (!check.modified) continue;
 
-          for (const [key, ts] of Object.entries(newCooldowns)) {
-            const cooldownTime = new Date(ts).getTime();
-            if (isNaN(cooldownTime) || now - cooldownTime > SEVEN_DAYS_MS) {
-              delete newCooldowns[key];
-              modified = true;
-            }
-          }
-
-          if (modified) {
-            profile.cooldowns = newCooldowns;
-            profile.changed("cooldowns", true);
-            await profile.save({ fields: ["cooldowns"] });
-            await cacheManager.invalidateUserProfile(profile.userId);
-          }
+          await cacheManager.mutateUserProfileJson(
+            profile.userId,
+            "cooldowns",
+            (cur) => {
+              const res = pruneStaleCooldowns(cur, now, SEVEN_DAYS_MS);
+              return res.modified ? res.cooldowns : null;
+            },
+          );
         }
       }
     });
@@ -1353,7 +1404,11 @@ module.exports = {
         });
         for (const u of lowStaminaUsers) {
           if (!u.userId || !SNOWFLAKE_REGEX.test(String(u.userId))) continue;
-          await cacheManager.updateUserSurvival(u.userId, { stamina: 100 });
+          await cacheManager.updateUserSurvival(
+            u.userId,
+            { stamina: 100 },
+            { silent: true },
+          );
         }
         logger.info(
           `[Cron Survival] Stamina ${lowStaminaUsers.length} petualang berhasil dipulihkan penuh via cacheManager.`,
@@ -1373,4 +1428,5 @@ module.exports = {
   runQotdScheduler,
   loadQotdEnabledGuilds,
   runAnalyticsPrecomputation,
+  pruneStaleCooldowns,
 };
