@@ -25,7 +25,6 @@ const {
 // CONSTANTS
 // ============================================================================
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const UserPet = require("../../../src/models/UserPet");
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
@@ -142,7 +141,7 @@ module.exports = {
    */
   async execute(interaction) {
     const user = interaction.user;
-    await UserSurvival.findOrCreate({ where: { userId: user.id } });
+    await cacheManager.getUserSurvival(user.id);
 
     const pets = await UserPet.findAll({ where: { userId: user.id } });
     const action = interaction.options.getString("aksi");

@@ -1055,8 +1055,7 @@ module.exports = {
 
       // Cek kecukupan star fragments pengirim
       if (starFragOffer > 0) {
-        const UserSurvival = require("../../src/models/UserSurvival");
-        const surv = await UserSurvival.findOne({ where: { userId } });
+        const surv = await cacheManager.getUserSurvival(userId);
         if (!surv || (surv.starFragments || 0) < starFragOffer) {
           return interaction.editReply({
             ...buildErrorContainerV2({

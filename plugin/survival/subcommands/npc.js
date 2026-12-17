@@ -25,7 +25,6 @@ const {
 
 const path = require("path");
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const UserNPC = require("../../../src/models/UserNPC");
 const cacheManager = require("../../../src/managers/cacheManager");
 const languageManager = require("../../../src/managers/languageManager");
@@ -65,9 +64,7 @@ module.exports = {
     const t = (key, placeholders) =>
       languageManager.translateSync(lang, key, placeholders);
 
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
+    const survival = await cacheManager.getUserSurvival(user.id);
     const profile = await cacheManager.getUserProfile(user.id);
 
     const coin = e("sc", e("nsf", "\uD83E\uDE99"));

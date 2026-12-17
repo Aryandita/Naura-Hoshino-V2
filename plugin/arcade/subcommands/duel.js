@@ -1,6 +1,5 @@
 ﻿"use strict";
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
-const UserSurvival = require("../../../src/models/UserSurvival");
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const {
@@ -33,9 +32,7 @@ module.exports = {
     if (opponent.bot) return sendError("Kamu tidak bisa menantang mesin/bot!");
     if (opponent.id === user.id)
       return sendError("Kamu tidak bisa menantang dirimu sendiri!");
-    const [opponentSurvival] = await UserSurvival.findOrCreate({
-      where: { userId: opponent.id },
-    });
+    const opponentSurvival = await cacheManager.getUserSurvival(opponent.id);
     // Escrow upfront both sides via atomic debit; refund if not accepted
     if (taruhan > 0) {
       const userNsf = Number(survival.starFragments || 0);

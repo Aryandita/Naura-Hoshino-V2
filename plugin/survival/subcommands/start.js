@@ -19,7 +19,6 @@
 
 const { MessageFlags } = require("discord.js");
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const cacheManager = require("../../../src/managers/cacheManager");
 const {
   safeParseInventory,
@@ -49,9 +48,7 @@ module.exports = {
     const user = interaction.user;
 
     const profile = await cacheManager.getUserProfile(user.id);
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
+    const survival = await cacheManager.getUserSurvival(user.id);
 
     const inventory = safeParseInventory(profile.inventory);
 

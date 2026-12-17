@@ -41,7 +41,6 @@ const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
-const UserSurvival = require("../../../src/models/UserSurvival");
 const UserPet = require("../../../src/models/UserPet");
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
@@ -235,9 +234,7 @@ module.exports = {
 
     const lokasi = lokasiOption;
 
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
+    const survival = await cacheManager.getUserSurvival(user.id);
     const profile = await cacheManager.getUserProfile(user.id);
 
     if (survival.currentLocation === "prison") {

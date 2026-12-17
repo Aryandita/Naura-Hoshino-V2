@@ -32,7 +32,6 @@ const { logger } = require("../../../src/managers/logger");
 // CONSTANTS
 // ============================================================================
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const currencyHelper = require("../../../src/survival/engines/currency");
@@ -102,12 +101,8 @@ module.exports = {
 
     const p1Profile = await cacheManager.getUserProfile(challenger.id);
     const p2Profile = await cacheManager.getUserProfile(opponent.id);
-    const [p1Survival] = await UserSurvival.findOrCreate({
-      where: { userId: challenger.id },
-    });
-    const [p2Survival] = await UserSurvival.findOrCreate({
-      where: { userId: opponent.id },
-    });
+    const p1Survival = await cacheManager.getUserSurvival(challenger.id);
+    const p2Survival = await cacheManager.getUserSurvival(opponent.id);
 
     if (!isRegistered(p1Profile))
       return ui.sendError(

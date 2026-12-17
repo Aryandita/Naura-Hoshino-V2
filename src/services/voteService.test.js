@@ -55,20 +55,34 @@ describe("Top.gg Vote Service & Taste of Premium Suite", () => {
 
     const entitlementService = require("./entitlementService");
     const origExtend = entitlementService.extendUserPremium;
-    const origFindOrCreate = UserSurvival.findOrCreate;
+    const origWithLock = cacheManager.withLock;
+    const origMutateSurvival = cacheManager.mutateUserSurvivalJson;
+    const origGetSurvival = cacheManager.getUserSurvival;
     const origReward = currency.reward;
     const origMutate = cacheManager.mutateUserProfileJson;
+    const origSmartInvalidate = cacheManager.smartInvalidateUserCanvas;
+    const origInvProfile = cacheManager.invalidateUserProfile;
+    const origInvSurvival = cacheManager.invalidateUserSurvival;
 
     const mockSurvival = {
       userId: testUserId,
       rpg_state: {},
-      changed: () => {},
-      save: async () => true,
+      coupons: 0,
     };
 
-    UserSurvival.findOrCreate = async () => [mockSurvival, true];
+    cacheManager.withLock = async (_key, _ttl, fn) => fn();
+    cacheManager.mutateUserSurvivalJson = async (_uid, _field, mutator) => {
+      const next = mutator(mockSurvival.rpg_state);
+      if (!next) return { ok: false, reason: "aborted" };
+      mockSurvival.rpg_state = next;
+      return { ok: true, value: next };
+    };
+    cacheManager.getUserSurvival = async () => mockSurvival;
     currency.reward = async () => 10;
     cacheManager.mutateUserProfileJson = async () => true;
+    cacheManager.smartInvalidateUserCanvas = () => {};
+    cacheManager.invalidateUserProfile = async () => {};
+    cacheManager.invalidateUserSurvival = async () => {};
 
     entitlementService.extendUserPremium = async (uid, ms, tier) => {
       extendedUser = { uid, ms, tier };
@@ -95,9 +109,14 @@ describe("Top.gg Vote Service & Taste of Premium Suite", () => {
       assert.strictEqual(extendedUser.tier, "vip_starter");
     } finally {
       entitlementService.extendUserPremium = origExtend;
-      UserSurvival.findOrCreate = origFindOrCreate;
+      cacheManager.withLock = origWithLock;
+      cacheManager.mutateUserSurvivalJson = origMutateSurvival;
+      cacheManager.getUserSurvival = origGetSurvival;
       currency.reward = origReward;
       cacheManager.mutateUserProfileJson = origMutate;
+      cacheManager.smartInvalidateUserCanvas = origSmartInvalidate;
+      cacheManager.invalidateUserProfile = origInvProfile;
+      cacheManager.invalidateUserSurvival = origInvSurvival;
     }
   });
 
@@ -106,18 +125,29 @@ describe("Top.gg Vote Service & Taste of Premium Suite", () => {
     let inventoryState = [];
 
     const origExtend = voteService.extendPremium;
-    const origFindOrCreate = UserSurvival.findOrCreate;
+    const origWithLock = cacheManager.withLock;
+    const origMutateSurvival = cacheManager.mutateUserSurvivalJson;
+    const origGetSurvival = cacheManager.getUserSurvival;
     const origReward = currency.reward;
     const origMutate = cacheManager.mutateUserProfileJson;
+    const origSmartInvalidate = cacheManager.smartInvalidateUserCanvas;
+    const origInvProfile = cacheManager.invalidateUserProfile;
+    const origInvSurvival = cacheManager.invalidateUserSurvival;
 
     const mockSurvival = {
       userId: testUserId,
       rpg_state: {},
-      changed: () => {},
-      save: async () => true,
+      coupons: 0,
     };
 
-    UserSurvival.findOrCreate = async () => [mockSurvival, true];
+    cacheManager.withLock = async (_key, _ttl, fn) => fn();
+    cacheManager.mutateUserSurvivalJson = async (_uid, _field, mutator) => {
+      const next = mutator(mockSurvival.rpg_state);
+      if (!next) return { ok: false, reason: "aborted" };
+      mockSurvival.rpg_state = next;
+      return { ok: true, value: next };
+    };
+    cacheManager.getUserSurvival = async () => mockSurvival;
     currency.reward = async () => 20;
     cacheManager.mutateUserProfileJson = async (uid, field, fn) => {
       if (field === "inventory") {
@@ -125,6 +155,9 @@ describe("Top.gg Vote Service & Taste of Premium Suite", () => {
       }
       return true;
     };
+    cacheManager.smartInvalidateUserCanvas = () => {};
+    cacheManager.invalidateUserProfile = async () => {};
+    cacheManager.invalidateUserSurvival = async () => {};
 
     voteService.extendPremium = async (uid, ms, tier) =>
       new Date(Date.now() + ms);
@@ -151,9 +184,14 @@ describe("Top.gg Vote Service & Taste of Premium Suite", () => {
       assert.strictEqual(voucher.type, "VOUCHER");
     } finally {
       voteService.extendPremium = origExtend;
-      UserSurvival.findOrCreate = origFindOrCreate;
+      cacheManager.withLock = origWithLock;
+      cacheManager.mutateUserSurvivalJson = origMutateSurvival;
+      cacheManager.getUserSurvival = origGetSurvival;
       currency.reward = origReward;
       cacheManager.mutateUserProfileJson = origMutate;
+      cacheManager.smartInvalidateUserCanvas = origSmartInvalidate;
+      cacheManager.invalidateUserProfile = origInvProfile;
+      cacheManager.invalidateUserSurvival = origInvSurvival;
     }
   });
 

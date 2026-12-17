@@ -21,7 +21,7 @@
 // ============================================================================
 
 const GuildClan = require("../../../src/models/GuildClan");
-const UserSurvival = require("../../../src/models/UserSurvival");
+const cacheManager = require("../../../src/managers/cacheManager");
 const guildFederationEngine = require("../../../src/survival/engines/guildFederationEngine");
 const ui = require("../../../src/config/ui");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
@@ -49,9 +49,7 @@ module.exports = {
         ? interaction.editReply(payload)
         : interaction.reply(payload);
 
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
+    const survival = await cacheManager.getUserSurvival(user.id);
 
     if (!survival.clanId) {
       const payload = buildErrorContainerV2({

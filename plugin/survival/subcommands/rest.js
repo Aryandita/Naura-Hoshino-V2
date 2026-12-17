@@ -19,7 +19,6 @@
  * - Lapar/haus berkurang lebih sedikit saat rehat siang vs tidur malam
  */
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const ui = require("../../../src/config/ui");
 const {
   advanceTime,
@@ -107,9 +106,7 @@ module.exports = {
   async execute(interaction) {
     const user = interaction.user;
     const cacheManager = require("../../../src/managers/cacheManager");
-    const survival =
-      (await cacheManager.getUserSurvival(user.id)) ||
-      (await UserSurvival.findOrCreate({ where: { userId: user.id } }))[0];
+    const survival = await cacheManager.getUserSurvival(user.id);
 
     const daytime = isDaytime(survival.inGameHour);
     const rpgState = survival.rpg_state || {};

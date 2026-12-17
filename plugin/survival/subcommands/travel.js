@@ -25,7 +25,6 @@ const {
 // CONSTANTS
 // ============================================================================
 
-const UserSurvival = require("../../../src/models/UserSurvival");
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const {
@@ -259,7 +258,8 @@ async function performTravel(interaction, user, survival, tujuan) {
   const profile = await cacheManager.getUserProfile(user.id);
   if (!timeUpdate.passedOut && Math.random() < effectiveBanditChance) {
     if (Math.random() < 0.5) {
-      await survival.reload().catch(() => {});
+      const reloadedSurvival = await cacheManager.getUserSurvival(user.id);
+      if (reloadedSurvival) Object.assign(survival, reloadedSurvival);
       const lost = Math.min(
         BANDIT_LOSS,
         currency.balanceOf(currency.FRAGMENT, { survival, profile }),
@@ -437,9 +437,7 @@ module.exports = {
   async execute(interaction) {
     const user = interaction.user;
     const tujuan = interaction.options?.getString?.("lokasi") || null;
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
+    const survival = await cacheManager.getUserSurvival(user.id);
 
     if (survival.currentLocation === "prison") {
       return ui.sendError(

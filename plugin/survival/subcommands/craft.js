@@ -29,7 +29,6 @@ const {
 // ============================================================================
 
 const survivalUI = require("../../../src/utils/survivalUIHelper");
-const UserSurvival = require("../../../src/models/UserSurvival");
 const cacheManager = require("../../../src/managers/cacheManager");
 const {
   safeParseInventory,
@@ -301,9 +300,7 @@ module.exports = {
     }
 
     const user = interaction.user;
-    const [survival] = await UserSurvival.findOrCreate({
-      where: { userId: user.id },
-    });
+    const survival = await cacheManager.getUserSurvival(user.id);
 
     if (survival.currentLocation === "prison")
       return ui.sendError(interaction, "err_sys_37", true);
@@ -374,7 +371,8 @@ module.exports = {
         if (i.customId === "craft_do") {
           if (!selected) return;
           profile = await cacheManager.getUserProfile(user.id);
-          await survival.reload();
+          const refreshedSurvival = await cacheManager.getUserSurvival(user.id);
+          if (refreshedSurvival) Object.assign(survival, refreshedSurvival);
 
           const args = {
             userId: user.id,
