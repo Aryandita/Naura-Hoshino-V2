@@ -305,4 +305,46 @@ Seluruh slot Unicode dan UI pada [emojis_base.js](file:///d:/Naura%20Hoshino%20V
 | `arcade_ant`       | `<:arcade_ant:1579324148222529659>`       | `🐜`     | `assets/emojis/naura_custom/arcade_ant.png`       |
 | `ui_wave`          | `<:ui_wave:1579335904571691031>`          | `👋`     | `assets/emojis/naura_custom/ui_wave.png`          |
 
-Total aktif: `319` key di `customEmojis.js` (`322` ID Discord termasuk currency legacy).
+### Batch 7 / V4: Canva Pure-Object UI & Survival Icons (16 Emoji Canva)
+
+| Key                | Tag Discord                               | Fallback | File                                          |
+| :----------------- | :---------------------------------------- | :------- | :-------------------------------------------- |
+| `rpg_basket`       | `<:rpg_basket:1582956636279017566>`       | `🧺`     | `assets/emojis/v4_canva/rpg_basket.png`       |
+| `rpg_market_stall` | `<:rpg_market_stall:1582956641857306785>` | `🏪`     | `assets/emojis/v4_canva/rpg_market_stall.png` |
+| `ui_compass`       | `<:ui_compass:1582956646995464213>`       | `🧭`     | `assets/emojis/v4_canva/ui_compass.png`       |
+| `rpg_rest`         | `<:rpg_rest:1582956652154323015>`         | `💤`     | `assets/emojis/v4_canva/rpg_rest.png`         |
+| `ui_vote`          | `<:ui_vote:1582956657145684028>`          | `🗳️`     | `assets/emojis/v4_canva/ui_vote.png`          |
+| `ui_door`          | `<:ui_door:1582956662266925178>`          | `🚪`     | `assets/emojis/v4_canva/ui_door.png`          |
+| `ui_folder`        | `<:ui_folder:1582956668159922327>`        | `📁`     | `assets/emojis/v4_canva/ui_folder.png`        |
+| `ui_tag`           | `<:ui_tag:1582956674359238726>`           | `🏷️`     | `assets/emojis/v4_canva/ui_tag.png`           |
+| `ui_stop_sign`     | `<:ui_stop_sign:1582956679811825665>`     | `🛑`     | `assets/emojis/v4_canva/ui_stop_sign.png`     |
+| `rpg_clinic`       | `<:rpg_clinic:1582956686774374410>`       | `🚑`     | `assets/emojis/v4_canva/rpg_clinic.png`       |
+| `rpg_anchor`       | `<:rpg_anchor:1582956692172312667>`       | `⚓`     | `assets/emojis/v4_canva/rpg_anchor.png`       |
+| `rpg_dragon`       | `<:rpg_dragon:1582956698153525374>`       | `🐉`     | `assets/emojis/v4_canva/rpg_dragon.png`       |
+| `rpg_mushroom`     | `<:rpg_mushroom:1582956703685812234>`     | `🍄`     | `assets/emojis/v4_canva/rpg_mushroom.png`     |
+| `ui_galaxy`        | `<:ui_galaxy:1582956708827758713>`        | `🌌`     | `assets/emojis/v4_canva/ui_galaxy.png`        |
+| `life_cake`        | `<:life_cake:1582956715199045704>`        | `🎂`     | `assets/emojis/v4_canva/life_cake.png`        |
+| `ui_radio`         | `<:ui_radio:1582956720295125103>`         | `📻`     | `assets/emojis/v4_canva/ui_radio.png`         |
+
+Total aktif: `341` key di `customEmojis.js` (`67` inti + `274` unicodeReplacement = `344` ID Discord termasuk 3 currency legacy).
+
+| Key                | Tag Discord                               | Fallback | File                                           |
+| :----------------- | :---------------------------------------- | :------- | :--------------------------------------------- |
+| `rpg_basket`       | `<:rpg_basket:1582956636279017566>`       | `🧺`     | `assets/emojis/v4_canva/rpg_basket.png`        |
+| `rpg_market_stall` | `<:rpg_market_stall:1582956641857306785>` | `🏪`     | `assets/emojis/v4_canva/rpg_market_stall.png`  |
+| `ui_compass`       | `<:ui_compass:1582956646995464213>`       | `🧭`     | `assets/emojis/v4_canva/ui_compass.png`        |
+| `rpg_rest`         | `<:rpg_rest:1582956652154323015>`         | `💤`     | `assets/emojis/v4_canva/rpg_rest.png`          |
+| `ui_vote`          | `<:ui_vote:1582956657145684028>`          | `🗳️`     | `assets/emojis/v4_canva/ui_vote.png`           |
+| `ui_door`          | `<:ui_door:1582956662266925178>`          | `🚪`     | `assets/emojis/v4_canva/ui_door.png`           |
+| `ui_folder`        | `<:ui_folder:1582956668159922327>`        | `📁`     | `assets/emojis/v4_canva/ui_folder.png`         |
+| `ui_tag`           | `<:ui_tag:1582956674359238726>`           | `🏷️`     | `assets/emojis/v4_canva/ui_tag.png`            |
+| `ui_stop_sign`     | `<:ui_stop_sign:1582956679811825665>`     | `🛑`     | `assets/emojis/v4_canva/ui_stop_sign.png`      |
+| `rpg_clinic`       | `<:rpg_clinic:1582956686774374410>`       | `🚑`     | `assets/emojis/v4_canva/rpg_clinic.png`        |
+| `rpg_anchor`       | `<:rpg_anchor:1582956692172312667>`       | `⚓`     | `assets/emojis/v4_canva/rpg_anchor.png`        |
+| `rpg_dragon`       | `<:rpg_dragon:1582956698153525374>`       | `🐉`     | `assets/emojis/v4_canva/rpg_dragon.png`        |
+| `rpg_mushroom`     | `<:rpg_mushroom:1582956703685812234>`     | `🍄`     | `assets/emojis/v4_canva/rpg_mushroom.png`      |
+| `ui_galaxy`        | `<:ui_galaxy:1582956708827758713>`        | `🌌`     | `assets/emojis/v4_canva/ui_galaxy.png`         |
+| `life_cake`        | `<:life_cake:1582956715199045704>`        | `🎂`     | `assets/emojis/v4_canva/life_cake.png`         |
+| `ui_radio`         | `<:ui_radio:1582956720295125103>`         | `📻`     | `assets/emojis/v4_canva/ui_radio.png`          |
+
+Total aktif: `341` key di `customEmojis.js` (`67` inti + `274` unicodeReplacement = `344` ID Discord termasuk 3 currency legacy).

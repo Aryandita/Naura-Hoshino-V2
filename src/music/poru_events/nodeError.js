@@ -72,10 +72,14 @@ module.exports = {
       return;
     }
 
-    if (
-      isTransientConnectionError(error) &&
-      hasHealthyPeerNode(manager, nodeName)
-    ) {
+    const isDnsUnreachable =
+      String(error?.code || "").toUpperCase() === "ENOTFOUND" ||
+      /ENOTFOUND/i.test(errorMessage);
+    const hasClusterPeers =
+      hasHealthyPeerNode(manager, nodeName) ||
+      (isDnsUnreachable && (manager?.poru?.nodes?.size || 0) > 1);
+
+    if (isTransientConnectionError(error) && hasClusterPeers) {
       lavalinkClusterManager.recordNodeError(nodeName, error);
 
       if (node?.reconnectAttempt) {
@@ -88,7 +92,7 @@ module.exports = {
       if (now - lastWarn >= GATEWAY_LOG_COOLDOWN_MS) {
         lastGatewayWarnByNode.set(nodeName, now);
         logger.warn(
-          `[Lavalink] Node "${nodeName}" tidak dapat dijangkau (${errorMessage}), namun node cadangan sehat tersedia. Node dikarantina sementara.`,
+          `[Lavalink] Node "${nodeName}" tidak dapat dijangkau (${errorMessage}), cluster mengalihkan ke node lain dan mengkarantina sementara node ini.`,
         );
       }
       return;

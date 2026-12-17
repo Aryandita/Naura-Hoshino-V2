@@ -33,14 +33,14 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
   const health = lifecycleManager.getSystemHealth(client);
 
   const pgStatus = health.databases.postgres
-    ? `${ui.getEmoji("tier_uncommon")} Postgres OK`
-    : `${ui.getEmoji("tier_red_dot")} Postgres Off`;
+    ? `${ui.getEmoji("tier_uncommon")} \`Postgres OK\``
+    : `${ui.getEmoji("tier_red_dot")} \`Postgres Off\``;
   const redisStatus = health.databases.redis
-    ? `${ui.getEmoji("tier_uncommon")} Redis OK`
-    : `${ui.getEmoji("tier_gold_dot")} Redis Standby`;
+    ? `${ui.getEmoji("tier_uncommon")} \`Redis OK\``
+    : `${ui.getEmoji("tier_gold_dot")} \`Redis Standby\``;
   const mongoStatus = health.databases.mongo
-    ? `${ui.getEmoji("tier_uncommon")} Mongo OK`
-    : `${ui.getEmoji("rank_unranked")} Mongo Off`;
+    ? `${ui.getEmoji("tier_uncommon")} \`Mongo OK\``
+    : `${ui.getEmoji("rank_unranked")} \`Mongo Off\``;
 
   const maintBadge = health.isMaintenance
     ? `${ui.getEmoji("tier_red_dot")} **AKTIF (Hanya Owner)**`
@@ -54,7 +54,7 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
     `${ui.getEmoji("ui_poll")} **Kesehatan Sistem Saat Ini:**`,
     `• **Waktu Aktif (Uptime):** \`${health.uptimeFormatted}\``,
     `• **Penggunaan RAM:** \`RSS: ${health.memory.rssMb} MB\` | \`Heap: ${health.memory.heapUsedMb} / ${health.memory.heapTotalMb} MB\``,
-    `• **Koneksi Database:** \`${pgStatus}\` · \`${redisStatus}\` · \`${mongoStatus}\``,
+    `• **Koneksi Database:** ${pgStatus} · ${redisStatus} · ${mongoStatus}`,
     `• **Kluster Audio Poru:** \`${health.audio.activePlayers} Pemutar Aktif\` | \`${health.audio.connectedNodes}/${health.audio.totalNodes} Nodes Terhubung\``,
     `• **Antrean Tulis Cache:** \`${health.cache.pendingWrites} antrean pending\``,
     `• **Mode Pemeliharaan:** ${maintBadge}`,

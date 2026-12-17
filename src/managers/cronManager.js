@@ -8,6 +8,7 @@ const GuildSettings = require("../models/GuildSettings");
 const UserBirthday = require("../models/UserBirthday");
 const canvasWorkerPool = require("../canvas/canvasWorkerPool");
 const cacheManager = require("./cacheManager");
+const env = require("../config/env");
 const { addItemsAtomic } = require("../survival/engines/inventoryHelper");
 
 const clusterManager = require("./clusterManager");
@@ -504,6 +505,12 @@ module.exports = {
 
     // 0. Auto Backup Database - Runs every day at 02:00 AM
     runGuardedCronJob("Auto Backup Database", "0 2 * * *", async () => {
+      if (String(env.BACKUP_PASSPHRASE || "").trim().length < 12) {
+        logger.info(
+          "[Cron] Auto Backup lokal dilewati (BACKUP_PASSPHRASE belum dikonfigurasi; cadangan utama ditangani Supabase/MongoDB).",
+        );
+        return;
+      }
       logger.info("[Cron] Running Auto Backup Database...");
       const backupManager = require("./backupManager");
       const result = await backupManager.runBackup();

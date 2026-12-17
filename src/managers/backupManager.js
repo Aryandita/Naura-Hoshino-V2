@@ -317,12 +317,14 @@ async function backupMongo(dateStr, createdFiles) {
 
 async function runBackup() {
   const createdFiles = [];
+  if (String(env.BACKUP_PASSPHRASE || "").trim().length < 12) {
+    const missingMsg =
+      "BACKUP_PASSPHRASE minimal 12 karakter diperlukan untuk backup terenkripsi.";
+    logger.warn(`[BACKUP] Backup lokal dilewati: ${missingMsg}`);
+    return { success: false, files: createdFiles, error: missingMsg };
+  }
+
   try {
-    if (String(env.BACKUP_PASSPHRASE || "").trim().length < 12) {
-      throw new Error(
-        "BACKUP_PASSPHRASE minimal 12 karakter diperlukan untuk backup terenkripsi.",
-      );
-    }
     if (!fs.existsSync(BACKUP_DIR)) {
       fs.mkdirSync(BACKUP_DIR, { recursive: true });
     }

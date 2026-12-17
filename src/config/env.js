@@ -433,7 +433,7 @@ function validateEnv({ fatal = false } = {}) {
   }
   if (env.NODE_ENV === "production" && !env.MINECRAFT_WEBHOOK_SECRET) {
     console.warn(
-      "[CONFIG] MINECRAFT_WEBHOOK_SECRET wajib di production untuk endpoint /api/minecraft/verify.",
+      "[CONFIG] MINECRAFT_WEBHOOK_SECRET belum diatur; endpoint /api/minecraft/verify ditutup (fail-closed) di production.",
     );
   }
   if (!env.SESSION_SECRET) {
