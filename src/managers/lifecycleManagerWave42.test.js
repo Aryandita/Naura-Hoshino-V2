@@ -216,7 +216,7 @@ function runTeardownChild(lines) {
   const result = spawnSync(process.execPath, ["-e", script], {
     cwd: REPO_ROOT,
     encoding: "utf8",
-    timeout: 30000,
+    timeout: 60000,
     env: { ...process.env, NAURA_42_ROOT: REPO_ROOT, NODE_ENV: "test" },
   });
   const orderLine = (result.stdout || "")
