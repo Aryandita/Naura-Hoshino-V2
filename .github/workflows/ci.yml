@@ -77,6 +77,9 @@ jobs:
       - name: Build Dashboard
         run: npm run build
 
+      - name: Verify Generated CSS Tokens
+        run: git diff --exit-code dashboard/src/css/tokens.generated.css
+
   e2e-smoke:
     name: Playwright Smoke (Chromium)
     runs-on: ubuntu-latest

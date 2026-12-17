@@ -2,15 +2,12 @@ name: OpenCodeReview PR Review
 
 on:
   workflow_dispatch:
-  pull_request:
-    types: [opened, synchronize, reopened]
 
 jobs:
   review:
     name: AI Automated Code Review
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
       contents: read
 
     steps:
@@ -25,8 +22,8 @@ jobs:
           node-version: "24"
 
       # TODO(pin): pin @alibaba-group/open-code-review ke versi eksak setelah versi rilis
-      # terverifikasi dari registry npm. Saat ini mengikuti @latest secara eksplisit;
-      # GitHub Actions di workflow ini sudah dipin ke major tag (v4).
+      # terverifikasi dari registry npm. Trigger pull_request otomatis sengaja dinonaktifkan
+      # sampai versi paket dipin; GitHub Actions di workflow ini sudah dipin ke major tag (v4).
       - name: Install OpenCodeReview
         run: |
           npm install -g @alibaba-group/open-code-review@latest || echo "Failed to install globally, will try npx"
@@ -70,11 +67,7 @@ jobs:
             ocr config set llm.auth_token "$TOKEN" || true
             ocr config set llm.model "$MODEL" || true
 
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-              ocr scan --path src,plugin,dashboard/server.js --audience agent || echo "OCR scan finished with notices."
-            else
-              ocr review --audience agent --background "Naura Hoshino V2: Discord bot and Web Dashboard ecosystem. Ensure clean code, high security, atomic DB transactions, no em-dashes, and strict syntax integrity." || echo "OCR review finished."
-            fi
+            ocr scan --path src,plugin,dashboard/server.js --audience agent || echo "OCR scan finished with notices."
           else
             echo "::notice ::ocr binary not in PATH; skipping review."
           fi

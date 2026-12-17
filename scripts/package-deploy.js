@@ -59,7 +59,6 @@ const FILES_TO_COPY = [
   "SECURITY.md",
   "shard.js",
   "TODO.md",
-  "vitest.config.js",
 ];
 
 function shouldExclude(srcPath) {

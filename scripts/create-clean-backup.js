@@ -72,7 +72,6 @@ const FILES_TO_INCLUDE = [
   "SECURITY.md",
   "shard.js",
   "TODO.md",
-  "vitest.config.js",
 ];
 
 // Ekstensi media, gambar, audio, font, dan file biner berat yang WAJIB DIBUANG

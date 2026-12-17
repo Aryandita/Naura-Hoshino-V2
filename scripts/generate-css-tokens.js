@@ -24,6 +24,20 @@ const OUTPUT_FILE = path.resolve(
 );
 
 /**
+ * Selaraskan output CSS generator dengan format Prettier agar tokens:generate idempoten.
+ * @param {string} val
+ * @returns {string}
+ */
+function formatCssValue(val) {
+  return String(val)
+    .replace(
+      /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([^)]+?)\s*\)/g,
+      "rgba($1, $2, $3, $4)",
+    )
+    .replace(/'([^']+)'/g, '"$1"');
+}
+
+/**
  * Generate CSS Custom Properties dari token object
  * @param {object} [tokensToUse] - Opsional, token object untuk diuji
  */
@@ -108,12 +122,14 @@ function generateCssVariables(tokensToUse = defaultTokens) {
     for (const [, token] of Object.entries(tokens.SEMANTIC)) {
       if (token && token.cssVar) {
         if (token.hex) {
-          lines.push(`  ${token.cssVar}: ${token.hex.toLowerCase()};`);
+          lines.push(
+            `  ${token.cssVar}: ${formatCssValue(token.hex.toLowerCase())};`,
+          );
           if (token.rgb) {
             lines.push(`  ${token.cssVar}-rgb: ${token.rgb};`);
           }
         } else if (typeof token === "object" && token.hex) {
-          lines.push(`  ${token.cssVar}: ${token.hex};`);
+          lines.push(`  ${token.cssVar}: ${formatCssValue(token.hex)};`);
         }
       }
     }
@@ -133,11 +149,13 @@ function generateCssVariables(tokensToUse = defaultTokens) {
     }
     if (tokens.SHARED_PRIMITIVES.typography) {
       lines.push(
-        `  --font-display: ${tokens.SHARED_PRIMITIVES.typography.display};`,
+        `  --font-display: ${formatCssValue(tokens.SHARED_PRIMITIVES.typography.display)};`,
       );
-      lines.push(`  --font-body: ${tokens.SHARED_PRIMITIVES.typography.body};`);
       lines.push(
-        `  --font-telemetry: ${tokens.SHARED_PRIMITIVES.typography.telemetry};`,
+        `  --font-body: ${formatCssValue(tokens.SHARED_PRIMITIVES.typography.body)};`,
+      );
+      lines.push(
+        `  --font-telemetry: ${formatCssValue(tokens.SHARED_PRIMITIVES.typography.telemetry)};`,
       );
     }
     if (tokens.SHARED_PRIMITIVES.physics) {
@@ -332,7 +350,7 @@ function generateCssVariables(tokensToUse = defaultTokens) {
 
   // Tabular nums
   lines.push("  /* -- Tabular Nums -- */");
-  lines.push("  --font-mono: 'JetBrains Mono', monospace;");
+  lines.push('  --font-mono: "JetBrains Mono", monospace;');
   lines.push("}");
   lines.push("");
 
@@ -378,9 +396,12 @@ function generateCssVariables(tokensToUse = defaultTokens) {
 
   // Pilar 1: THEME_NAURA
   lines.push("/* Pilar 1: THEME_NAURA (Senja Ruang Ekskul) */");
-  lines.push(':root[data-pillar="naura"], [data-pillar="naura"],');
-  lines.push(':root[data-pillar="theme_naura"], [data-pillar="theme_naura"],');
-  lines.push(':root[data-pillar="ekskul"], [data-pillar="ekskul"] {');
+  lines.push(':root[data-pillar="naura"],');
+  lines.push('[data-pillar="naura"],');
+  lines.push(':root[data-pillar="theme_naura"],');
+  lines.push('[data-pillar="theme_naura"],');
+  lines.push(':root[data-pillar="ekskul"],');
+  lines.push('[data-pillar="ekskul"] {');
   lines.push('  --active-pillar: "naura";');
   lines.push('  --pillar-current-id: "naura";');
   lines.push('  --pillar-current-name: "Senja Ruang Ekskul";');
@@ -412,12 +433,14 @@ function generateCssVariables(tokensToUse = defaultTokens) {
 
   // Pilar 2: THEME_SURVIVAL
   lines.push("/* Pilar 2: THEME_SURVIVAL (Jurnal Ekspedisi Dunia Adisha) */");
-  lines.push(':root[data-pillar="survival"], [data-pillar="survival"],');
-  lines.push(
-    ':root[data-pillar="theme_survival"], [data-pillar="theme_survival"],',
-  );
-  lines.push(':root[data-pillar="adisha"], [data-pillar="adisha"],');
-  lines.push(':root[data-pillar="wilds"], [data-pillar="wilds"] {');
+  lines.push(':root[data-pillar="survival"],');
+  lines.push('[data-pillar="survival"],');
+  lines.push(':root[data-pillar="theme_survival"],');
+  lines.push('[data-pillar="theme_survival"],');
+  lines.push(':root[data-pillar="adisha"],');
+  lines.push('[data-pillar="adisha"],');
+  lines.push(':root[data-pillar="wilds"],');
+  lines.push('[data-pillar="wilds"] {');
   lines.push('  --active-pillar: "survival";');
   lines.push('  --pillar-current-id: "survival";');
   lines.push('  --pillar-current-name: "Jurnal Ekspedisi Dunia Adisha";');
@@ -455,12 +478,14 @@ function generateCssVariables(tokensToUse = defaultTokens) {
 
   // Pilar 3: THEME_DASHBOARD
   lines.push("/* Pilar 3: THEME_DASHBOARD (Studio Kontrol OSIS) */");
-  lines.push(':root[data-pillar="dashboard"], [data-pillar="dashboard"],');
-  lines.push(
-    ':root[data-pillar="theme_dashboard"], [data-pillar="theme_dashboard"],',
-  );
-  lines.push(':root[data-pillar="kontrol"], [data-pillar="kontrol"],');
-  lines.push(':root[data-pillar="osis"], [data-pillar="osis"] {');
+  lines.push(':root[data-pillar="dashboard"],');
+  lines.push('[data-pillar="dashboard"],');
+  lines.push(':root[data-pillar="theme_dashboard"],');
+  lines.push('[data-pillar="theme_dashboard"],');
+  lines.push(':root[data-pillar="kontrol"],');
+  lines.push('[data-pillar="kontrol"],');
+  lines.push(':root[data-pillar="osis"],');
+  lines.push('[data-pillar="osis"] {');
   lines.push('  --active-pillar: "dashboard";');
   lines.push('  --pillar-current-id: "dashboard";');
   lines.push('  --pillar-current-name: "Studio Kontrol OSIS";');

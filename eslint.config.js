@@ -44,7 +44,6 @@ module.exports = [
       "dashboard/tests/**",
       ".cache/**",
       "Naura-Bot-Dashboard/**",
-      "vitest.config.js",
       "playwright.config.js",
       "loader.js",
     ],
@@ -92,12 +91,11 @@ module.exports = [
       "no-var": "warn",
       "prefer-const": "warn",
 
-      // Semua entri di bawah bersetelan 'warn', bukan 'error', dengan alasan
-      // yang sama: pemanggil lama di modul non-survival belum selesai
-      // diaudit, dan lint yang merah total justru berhenti dibaca orang.
-      // Naikkan ke 'error' setelah auditnya tuntas.
+      // Semua entri di bawah bersetelan 'error': audit pemanggil lama di modul
+      // plugin, survival, dan dashboard sudah selesai (Wave H1/H2/H3), sehingga
+      // pola data dan keamanan kritis wajib gagal saat lint.
       "no-restricted-syntax": [
-        "warn",
+        "error",
 
         // `ephemeral: true` sudah usang di discord.js v14.
         // Aturan ini menahan pemakaian baru (issue #10).

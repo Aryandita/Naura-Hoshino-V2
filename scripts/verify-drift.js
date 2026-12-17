@@ -16,11 +16,19 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 
-const SCAN_DIRS = ["src", "plugin"];
+const SCAN_TARGETS = [
+  "src",
+  "plugin",
+  "dashboard/routes",
+  "dashboard/middleware",
+  "dashboard/utils",
+  "dashboard/services",
+  "dashboard/sockets",
+  "dashboard/server.js",
+];
 const SKIP_DIRS = new Set([
   "node_modules",
   ".git",
-  "dashboard",
   "backups",
   "scratch",
   "dist",
@@ -104,8 +112,7 @@ function scanFile(filePath) {
       );
     }
 
-    // 5. Larangan global.client (Wave 5). Dashboard tidak dipindai oleh SCAN_DIRS,
-    //    jadi cek env dashboard tetap di luar cakupan drift ini.
+    // 5. Larangan global.client (Wave 5). Mencakup src, plugin, dan backend dashboard.
     if (line.includes("global.client") && !trimmed.startsWith("//")) {
       record(
         "GLOBAL_CLIENT",
@@ -198,11 +205,14 @@ function main() {
   console.log(
     `\n${C.bold}${C.cyan}=== PEMINDAI DRIFT & KESESUAIAN KONVENSI (BUILDOMATOR VIBEDRIFT) ===${C.reset}`,
   );
-  console.log(`Memindai direktori: ${SCAN_DIRS.join(", ")}...\n`);
+  console.log(`Memindai target: ${SCAN_TARGETS.join(", ")}...\n`);
 
-  for (const dir of SCAN_DIRS) {
-    const fullPath = path.join(ROOT, dir);
-    if (fs.existsSync(fullPath)) {
+  for (const target of SCAN_TARGETS) {
+    const fullPath = path.join(ROOT, target);
+    if (!fs.existsSync(fullPath)) continue;
+    if (fs.statSync(fullPath).isFile()) {
+      scanFile(fullPath);
+    } else {
       traverse(fullPath);
     }
   }
