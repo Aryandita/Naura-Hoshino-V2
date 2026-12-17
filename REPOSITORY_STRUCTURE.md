@@ -33,7 +33,6 @@ Naura-Hoshino-V2/
 ├── docker-compose.yml          # Konfigurasi Docker stack
 ├── Dockerfile                  # Container image definition
 ├── playwright.config.js        # Konfigurasi E2E testing
-├── vitest.config.js            # Konfigurasi unit testing
 ├── eslint.config.js            # Konfigurasi linter ESLint v10
 │
 ├── 📄 Dokumentasi (Pentalogi)
@@ -678,9 +677,8 @@ buildContainerV2()
 ### Unit Tests
 
 ```bash
-npm test                    # Run all unit tests (node:test)
-npm run test:watch         # Watch mode (vitest)
-npm run test:coverage      # Coverage report
+npm test                    # Run all unit tests (node:test terisolasi)
+npm run test:quick          # Run quick unit tests
 ```
 
 ### E2E Tests
@@ -718,7 +716,7 @@ npm run qa                 # All 6 gates sequential
 | **Canvas**     | @napi-rs/canvas                        | Image generation       |
 | **3D**         | three, @pixiv/three-vrm                | Dashboard 3D mascot    |
 | **Web**        | express v5, socket.io, vite            | Dashboard stack        |
-| **Testing**    | vitest, playwright                     | Test frameworks        |
+| **Testing**    | node:test, playwright                  | Test frameworks        |
 | **Monitoring** | @sentry/node                           | Error tracking         |
 
 ---

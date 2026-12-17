@@ -137,3 +137,15 @@ Keputusan pemilik: mulai dari verifikasi, bukan perubahan kode.
 - Fase 6 (CI): putuskan visual regression dan proyek browser non-Chromium di CI; tambahkan pemeriksaan drift `tokens.generated.css`; putuskan nasib Vitest (H8).
 
 Validasi akhir: Fase 1 hijau penuh sebelum Fase 3; tiap domain yang dimigrasi punya tes terarah jalur cache/contract; warning `no-restricted-syntax` nol untuk aturan yang sudah dinaikkan; working tree bersih sebelum commit sprint perbaikan.
+
+## Status Tindak Lanjut (17 Desember 2026)
+
+- **Pemulihan Produksi & Bug Kritis:** Akar masalah `daily_streak` terhapus cron 04:00 (`pruneStaleCooldowns` di `src/managers/cronManager.js`), loop decay vital akibat pembaruan `updatedAt` cron (`silent: true` di `cacheManager.js` + `survivalVitalDecay.js` + `survivalVitals.js`), serta log/invalidasi `consume.js` selesai diperbaiki dan data Supabase produksi terdampak sudah dipulihkan.
+- **H1 (Plugin Model Boundary): Selesai.** Seluruh 15 pemanggilan langsung `UserSurvival.findOrCreate`/`findOne` di `plugin/` dialihkan ke `cacheManager.getUserSurvival`; `GuildSettings` ke `guildSettingsService`; leaderboard & reputasi ke `leaderboardService`; `SELECT 1` ping ke `dbManager.pingDatabase`.
+- **H2 (Dashboard RMW & Model Access): Selesai.** `dashboard/utils/voteRewards.js` dimigrasikan ke `cacheManager.withLock` + `mutateUserSurvivalJson` dan `dashboard/routes/user.js` ke `mutateUserProfileJson`.
+- **H3 (Guardrail ESLint & Drift Dashboard): Selesai.** `no-restricted-syntax` pada `eslint.config.js` dinaikkan dari `warn` ke `error` dengan nol warning/error tersisa; `scripts/verify-drift.js` diperluas mencakup `dashboard/routes`, `dashboard/middleware`, `dashboard/utils`, `dashboard/services`, `dashboard/sockets`, dan `dashboard/server.js`.
+- **H4 (HTTPS Dashboard): Ditunda.** Tetap dicatat sebagai risiko yang diterima pemilik hingga domain/tunnel dipilih.
+- **H5 (Workflow AI Eksternal): Selesai.** `.github/workflows/strix.yml` dan `.github/workflows/open-code-review.yml` dibatasi hanya `workflow_dispatch` manual dengan `permissions: contents: read`.
+- **H6 (Working Tree Kotor Tanpa Diff): Selesai.** Worktree dibersihkan dan perubahan yang tertunda dipisahkan ke commit atomik.
+- **H8 (Vitest Tidak Terdaftar): Selesai.** Skrip/konfigurasi Vitest yang gagal di install bersih dihapus (`vitest.config.js`, `dashboard/tests/setup.js`, `dashboard/tests/components/naura-card.spec.js`), sehingga seluruh unit test terstandarisasi pada runner `node:test` terisolasi dan E2E pada Playwright.
+- **M1 & M4 & Advisori Vite: Selesai.** Komentar basi di `src/config/clientOptions.js` dan `src/managers/dbMigrator.js` dibersihkan; tautan & catatan `TODO.md` diselaraskan; `scripts/generate-css-tokens.js` dibuat idempoten dengan Prettier dan dijaga via `git diff --exit-code` di `.github/workflows/ci.yml`; Vite diperbarui ke `6.4.6` (`npm audit --audit-level=high` exit 0).

@@ -15,9 +15,8 @@ const { GatewayIntentBits, Options, Partials } = require("discord.js");
 //                         guildMemberUpdate, dan pencarian member pada perintah admin.
 // DirectMessages        : modmail dan notifikasi pribadi. Butuh Partials.Channel.
 //
-// GuildPresences SENGAJA tidak diaktifkan karena tidak ada fitur yang membutuhkannya.
-// Konsekuensinya src/events/presenceUpdate.js tidak pernah terpanggil. Berkas itu
-// sekarang kode mati dan sudah dicatat di TODO.md untuk dihapus atau diaktifkan sadar.
+// GuildPresences SENGAJA tidak diaktifkan karena tidak ada fitur yang membutuhkannya,
+// dan tidak ada handler presenceUpdate di src/events/.
 const intents = [
   GatewayIntentBits.Guilds,
   GatewayIntentBits.GuildVoiceStates,

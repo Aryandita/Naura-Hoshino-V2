@@ -10,7 +10,7 @@ const { SystemError } = require("../errors/DomainError");
 // Tabel catatan migrasi. Sebelum ini, setiap migrasi dijalankan ulang pada tiap
 // boot dan hanya "berhasil" karena MySQL menolaknya dengan error kolom duplikat.
 // Pola itu menyembunyikan kegagalan nyata dan membuat migrasi yang bukan ALTER
-// Tabel catatan migrasi.
+// berisiko dijalankan berulang tanpa catatan ledger.
 const LEDGER_TABLE = "schema_migrations";
 
 /**
