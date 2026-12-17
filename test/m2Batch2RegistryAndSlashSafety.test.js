@@ -201,16 +201,16 @@ function subtreeHasParseEmoji(node) {
   return hit;
 }
 
-test("M2/M3 Registry: 67 core + 258 unicodeReplacement = 325 with template parity and wired Portal IDs", () => {
+test("M2/M3/V4 Registry: 67 core + 274 unicodeReplacement = 341 with template parity and wired Portal IDs", () => {
   assert.equal(Object.keys(customEmojisConfig.customEmojis).length, 67);
   assert.equal(Object.keys(customEmojisConfig.fallbackEmojis).length, 67);
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementEmojis).length,
-    258,
+    274,
   );
   assert.equal(
     Object.keys(customEmojisConfig.unicodeReplacementFallbacks).length,
-    258,
+    274,
   );
 
   // Template parity across all 325 entries + KEY_ALIASES
@@ -271,14 +271,14 @@ test("M2/M3 Registry: 67 core + 258 unicodeReplacement = 325 with template parit
   assert.equal(new Set(allKeys).size, allKeys.length);
 });
 
-test("M2/M3 Resolution: ui.getEmoji and ui.parseEmoji resolve all 325 keys cleanly without ID_PLACEHOLDER", () => {
-  const all325Keys = [
+test("M2/M3/V4 Resolution: ui.getEmoji and ui.parseEmoji resolve all 341 keys cleanly without ID_PLACEHOLDER", () => {
+  const all341Keys = [
     ...Object.keys(customEmojisConfig.customEmojis),
     ...Object.keys(customEmojisConfig.unicodeReplacementEmojis),
   ];
-  assert.equal(all325Keys.length, 325);
+  assert.equal(all341Keys.length, 341);
 
-  for (const key of all325Keys) {
+  for (const key of all341Keys) {
     const resolved = ui.getEmoji(key);
     assert.equal(
       typeof resolved,
