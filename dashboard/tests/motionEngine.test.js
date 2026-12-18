@@ -70,6 +70,9 @@ test("motionEngine.js menggunakan GSAP, Motion, dan Lenis secara terkoordinasi d
   assert.match(engineSrc, /from\s+"motion"/);
   assert.match(engineSrc, /from\s+"lenis"/);
   assert.match(engineSrc, /TACTILE_TILT_SELECTOR/);
+  assert.match(engineSrc, /\.overview-btn-secondary/);
+  assert.match(engineSrc, /\.range-btn/);
+  assert.match(engineSrc, /\.bot-console__nav-link/);
   assert.match(engineSrc, /clearProps:\s*"transform,opacity"/);
   assert.match(engineSrc, /isReducedMotionPreferred/);
   assert.doesNotMatch(engineSrc, /\u2014/);

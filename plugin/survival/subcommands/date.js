@@ -34,6 +34,12 @@ const {
 const ui = require("../../../src/config/ui");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const npcConfig = require("../../../src/survival/data/npcs");
+const storyEngine = require("../../../src/survival/engines/storyEngine");
+const {
+  isChildNpc,
+  isRomancePhase2Unlocked,
+  resolveEffectiveRelationshipLevel,
+} = require("../../../src/survival/helpers/romancePolicy");
 const {
   findPortrait: findCharacterPortrait,
 } = require("../../../src/survival/helpers/npcHelpers");
@@ -97,7 +103,7 @@ module.exports = {
       return ui.sendError(interaction, "err_sys_41", true);
 
     const romanticNPCs = Object.values(npcConfig)
-      .filter((n) => n && n.type === "romansa")
+      .filter((n) => n && n.type === "romansa" && !isChildNpc(n.id))
       .slice(0, MAX_OPTIONS);
 
     if (romanticNPCs.length === 0) {
@@ -202,16 +208,23 @@ module.exports = {
         await takeItemsAtomic(user.id, [{ id: ticket.id, amount: 1 }]);
       }
 
-      npcData.affection = Math.min(
+      const storyProgress = await storyEngine
+        .getUserStoryProgress(user.id)
+        .catch(() => null);
+      const nextAffection = Math.min(
         100,
         (npcData.affection || 0) + BONUS_AFFECTION,
       );
-      if (npcData.affection >= 30 && npcData.relationshipLevel < 1)
-        npcData.relationshipLevel = 1;
-      if (npcData.affection >= 60 && npcData.relationshipLevel < 2)
-        npcData.relationshipLevel = 2;
-      if (npcData.affection >= 90 && npcData.relationshipLevel < 3)
-        npcData.relationshipLevel = 3;
+      npcData.affection = nextAffection;
+      npcData.relationshipLevel = resolveEffectiveRelationshipLevel({
+        affection: nextAffection,
+        currentLevel: npcData.relationshipLevel || 0,
+        storyProgress,
+        npcId: selectedNPC.id,
+        npcType: selectedNPC.type,
+      });
+      const phase2LockedHint =
+        nextAffection >= 90 && !isRomancePhase2Unlocked(storyProgress);
       npcData.lastInteraction = new Date();
       await npcData.save({
         fields: ["affection", "relationshipLevel", "lastInteraction"],
@@ -273,6 +286,11 @@ module.exports = {
           "",
           `> ${e("impressed", "\uD83D\uDC97")} Afeksi bertambah **+${BONUS_AFFECTION}** menjadi **${npcData.affection}/100**`,
           `> ${e("read", "\uD83D\uDCD6")} Status hubungan: **${levelName}**`,
+          ...(phase2LockedHint
+            ? [
+                "> Selesaikan **Chapter 3** di `/survival profile story` untuk membuka hubungan **Fase 2 (Pacar / Menikah)** pada Bab 4-6.",
+              ]
+            : []),
           "",
           `${ui.getEmoji("media_camera")} **Visual Dating CG Terbuka!** Foto kenangan kencan ini resmi tersimpan di album \`/survival gallery\`!`,
         ].join("\n"),

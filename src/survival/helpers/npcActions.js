@@ -174,10 +174,31 @@ async function gift(i, ctx) {
 async function marry(i, ctx) {
   const { npc, npcData, survival, profile, t } = ctx;
   const familyEngine = require("../engines/familyEngine");
+  const storyEngine = require("../engines/storyEngine");
+  const { isChildNpc, isRomancePhase2Unlocked } = require("./romancePolicy");
+
+  if (isChildNpc(npc.id)) {
+    return fail(
+      i,
+      `**${npc.name}** adalah tokoh anak-anak desa dan mutlak berada di luar jalur romansa atau pernikahan.`,
+      t,
+    );
+  }
 
   // Penjaga: NPC berjenis teman tidak boleh dilamar
   if (npc.type !== "romansa") {
     return fail(i, t("npc.marry_wrong_type", { name: npc.name }), t);
+  }
+
+  const storyProgress = await storyEngine
+    .getUserStoryProgress(survival.userId)
+    .catch(() => null);
+  if (!isRomancePhase2Unlocked(storyProgress)) {
+    return fail(
+      i,
+      "Cabang romansa dewasa dan lamaran pernikahan terbuka pada **Fase 2 (Bab 4-6)** setelah kamu menyelesaikan **Chapter 3** di `/survival profile story`.",
+      t,
+    );
   }
 
   // ATURAN KETAT MONOGAMI: Pemain tidak boleh menikahi lebih dari 1 wanita

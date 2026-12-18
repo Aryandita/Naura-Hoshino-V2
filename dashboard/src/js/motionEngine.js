@@ -30,7 +30,7 @@ const STAT_TILE_SELECTORS =
 const PANEL_SELECTORS =
   ".overview-panel, .console-panel, .card-stellar, .status-card, .economy-card, .leaderboard-card, .section-card";
 const PRESS_SELECTORS =
-  '.overview-hero__btn, .overview-seg__btn, .bot-console__nav-item, .btn, button[type="submit"], .home-db-refresh';
+  '.overview-hero__btn, .overview-btn-secondary, .overview-btn-primary, .overview-seg__btn, .range-btn, .bot-console__nav-item, .bot-console__nav-link, .bot-console__theme-btn, .bot-console__auth-btn, .btn, button[type="submit"], .home-db-refresh';
 const HOVER_LIFT_SELECTORS =
   ".stat-tile, .home-db-item, .home-leaderboard-row, .overview-panel__action";
 

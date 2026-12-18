@@ -8,6 +8,12 @@ const {
   getSpousePersonalityArchetype,
   getSpouseStoryProfile,
 } = require("../data/spouseStoryProfiles");
+const {
+  STRICTLY_CHILD_NPCS,
+  isChildNpc,
+  isRomancePhase2Unlocked,
+  evaluateAdultRomanceEligibility,
+} = require("../helpers/romancePolicy");
 
 /**
  * Perbarui kolom rpg_state secara atomik via cacheManager bila survival
@@ -267,12 +273,26 @@ async function getMarriageStatus(userId, survival) {
  * @param {string} targetNpcId
  * @returns {Promise<{ ok: boolean, reason?: string, spouseName?: string, vow?: string, cgId?: string }>}
  */
-async function marryNpc(userId, survival, targetNpcId) {
-  const normNpcId = String(targetNpcId || "").toLowerCase();
+async function marryNpc(userId, survival, targetNpcId, options = {}) {
+  const normNpcId = String(targetNpcId || "")
+    .toLowerCase()
+    .trim();
+
+  if (isChildNpc(normNpcId)) {
+    return { ok: false, reason: "child_npc_forbidden" };
+  }
 
   // Validasi: NPC harus termasuk dalam karakter wanita romansa
   if (!ROMANCEABLE_FEMALES.includes(normNpcId)) {
     return { ok: false, reason: "not_romanceable" };
+  }
+
+  if (
+    options &&
+    options.storyProgress !== undefined &&
+    !isRomancePhase2Unlocked(options.storyProgress)
+  ) {
+    return { ok: false, reason: "romance_phase2_locked" };
   }
 
   // ATURAN KETAT MONOGAMI: Periksa apakah pemain sudah menikah
@@ -592,8 +612,12 @@ async function unlockCg(survival, cgId) {
 }
 
 module.exports = {
+  STRICTLY_CHILD_NPCS,
   ROMANCEABLE_FEMALES,
   SPOUSAL_DATA,
+  isChildNpc,
+  isRomancePhase2Unlocked,
+  evaluateAdultRomanceEligibility,
   getMarriageStatus,
   getSpousePersonalityArchetype,
   getSpouseStoryProfile,
