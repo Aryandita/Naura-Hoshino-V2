@@ -25,6 +25,10 @@ const redisManager = require("../../../src/managers/redisManager");
 const cacheManager = require("../../../src/managers/cacheManager");
 const { logger } = require("../../../src/managers/logger");
 const { getSystemMetrics } = require("../../utils/systemMetrics");
+const {
+  isRealDiscordUserId,
+  buildRealUserIdSequelizeWhere,
+} = require("../../utils/leaderboardUserFilter");
 const pkg = require("../../../package.json");
 
 const QUERY_TIMEOUT_MS = 2500;
@@ -223,7 +227,6 @@ function sanitizeMessage(msg) {
     .slice(0, 180);
 }
 
-const DISCORD_SNOWFLAKE_RE = /^\d{17,20}$/;
 const USER_LABEL_CACHE_TTL_MS = 15 * 60 * 1000;
 const USER_LABEL_MISS_TTL_MS = 5 * 60 * 1000;
 const USER_LABEL_CACHE_MAX = 500;
@@ -274,7 +277,7 @@ async function prefetchDisplayLabels(client, userIds, isAuthenticated) {
   for (const rawId of userIds || []) {
     if (!rawId) continue;
     const uid = String(rawId);
-    if (seen.has(uid) || !DISCORD_SNOWFLAKE_RE.test(uid)) continue;
+    if (seen.has(uid) || !isRealDiscordUserId(uid)) continue;
     seen.add(uid);
 
     const cachedUser = client.users.cache?.get?.(uid);
@@ -457,6 +460,7 @@ async function queryTableSnapshot(
     limit = 5,
     sumColumns = [],
     countOnly = false,
+    filterRealUserId = false,
   } = {},
 ) {
   const seqModel =
@@ -467,13 +471,24 @@ async function queryTableSnapshot(
 
   if (postgresReady && seqModel) {
     try {
-      const totalCount = await withTimeout(seqModel.count());
+      const realUserWhere = filterRealUserId
+        ? buildRealUserIdSequelizeWhere(sequelize, "userId")
+        : null;
+      const totalCount = await withTimeout(
+        realUserWhere
+          ? seqModel.count({ where: realUserWhere })
+          : seqModel.count(),
+      );
       const sums = {};
       if (sumColumns.length > 0 && totalCount > 0) {
         await Promise.all(
           sumColumns.map(async (col) => {
             try {
-              const val = await withTimeout(seqModel.sum(col));
+              const val = await withTimeout(
+                realUserWhere
+                  ? seqModel.sum(col, { where: realUserWhere })
+                  : seqModel.sum(col),
+              );
               sums[col] = Number(val) || 0;
             } catch {
               sums[col] = 0;
@@ -487,6 +502,9 @@ async function queryTableSnapshot(
           limit,
           raw: true,
         };
+        if (realUserWhere) {
+          findOpts.where = realUserWhere;
+        }
         if (Array.isArray(selectCols)) {
           findOpts.attributes = selectCols;
         }
@@ -496,6 +514,9 @@ async function queryTableSnapshot(
           ];
         }
         rows = await withTimeout(seqModel.findAll(findOpts));
+        if (filterRealUserId) {
+          rows = rows.filter((r) => isRealDiscordUserId(r.userId));
+        }
       }
       return {
         table: tableName,
@@ -528,11 +549,17 @@ async function queryTableSnapshot(
         });
       }
       if (!headMode) {
-        query = query.limit(limit);
+        const fetchLimit = filterRealUserId ? Math.max(limit * 10, 50) : limit;
+        query = query.limit(fetchLimit);
       }
 
       const res = await withTimeout(query);
-      const rows = Array.isArray(res.data) ? res.data : [];
+      let rows = Array.isArray(res.data) ? res.data : [];
+      if (filterRealUserId) {
+        rows = rows
+          .filter((r) => isRealDiscordUserId(r.userId))
+          .slice(0, limit);
+      }
       const sums = {};
       if (sumColumns.length > 0 && rows.length > 0) {
         for (const col of sumColumns) {
@@ -869,6 +896,7 @@ async function buildConsoleSnapshot(
   ] = await Promise.all([
     queryTableSnapshot("UserProfile", "user_profiles", {
       ...dbOpts,
+      filterRealUserId: true,
       selectCols: [
         "userId",
         "pratamaDollars",
@@ -907,6 +935,7 @@ async function buildConsoleSnapshot(
     }),
     queryTableSnapshot("UserSurvival", "UserSurvivals", {
       ...dbOpts,
+      filterRealUserId: true,
       selectCols: [
         "userId",
         "sukamajuCoins",
@@ -953,6 +982,7 @@ async function buildConsoleSnapshot(
     }),
     queryTableSnapshot("UserLeveling", "user_leveling", {
       ...dbOpts,
+      filterRealUserId: true,
       selectCols: [
         "userId",
         "guildId",
@@ -967,6 +997,7 @@ async function buildConsoleSnapshot(
     }),
     queryTableSnapshot("DuelRecord", "duel_records", {
       ...dbOpts,
+      filterRealUserId: true,
       selectCols: ["userId", "mmr", "matchesPlayed", "wins", "losses"],
       orderBy: { column: "mmr", ascending: false },
       limit: 5,

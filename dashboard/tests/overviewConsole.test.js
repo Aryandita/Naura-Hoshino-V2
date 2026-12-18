@@ -204,8 +204,9 @@ test("prefetchDisplayLabels dan resolveDisplayLabel meresolusi username Discord 
     resolveDisplayLabel,
   } = require("../routes/api/console");
 
-  const validUid = "123456789012345678";
+  const validUid = "795241173009825853";
   const dummyUid = "test_03";
+  const syntheticSnowflake = "998877665544332211";
   let fetchCalls = 0;
 
   const stubClient = {
@@ -218,7 +219,11 @@ test("prefetchDisplayLabels dan resolveDisplayLabel meresolusi username Discord 
     },
   };
 
-  await prefetchDisplayLabels(stubClient, [validUid, validUid, dummyUid], true);
+  await prefetchDisplayLabels(
+    stubClient,
+    [validUid, validUid, dummyUid, syntheticSnowflake],
+    true,
+  );
   assert.equal(fetchCalls, 1);
 
   assert.equal(
@@ -230,8 +235,12 @@ test("prefetchDisplayLabels dan resolveDisplayLabel meresolusi username Discord 
     "EKO-t_03",
   );
   assert.equal(
+    resolveDisplayLabel(stubClient, syntheticSnowflake, true, "EKO"),
+    "EKO-2211",
+  );
+  assert.equal(
     resolveDisplayLabel(stubClient, validUid, false, "EKO"),
-    "EKO-5678",
+    "EKO-5853",
   );
 
   await prefetchDisplayLabels(stubClient, [validUid], true);

@@ -4,8 +4,25 @@ const express = require("express");
 const { requireApiLogin, isOwner } = require("../../middleware/auth");
 const { pushState } = require("./helpers");
 const { validate, schemas } = require("../../middleware/validation");
+const {
+  isRealDiscordUserId,
+  buildRealUserIdSequelizeWhere,
+} = require("../../utils/leaderboardUserFilter");
 
 function register(router, client) {
+  const resolveRealDiscordUser = async (userId) => {
+    if (!isRealDiscordUserId(userId)) return null;
+    const uid = String(userId);
+    let user = client.users?.cache?.get(uid);
+    if (!user && client.users?.fetch) {
+      try {
+        user = await client.users.fetch(uid);
+      } catch (_) {
+        user = null;
+      }
+    }
+    return user;
+  };
   // --- 1. Mutasi Saldo Deposit (Atomic) ---
   router.post(
     "/economy/deposit",
@@ -173,19 +190,7 @@ function register(router, client) {
       const { sequelize } = require("../../../src/config/database");
       const defaultAvatars =
         require("../dashboardAssetPaths").EXPRESSION_AVATARS;
-
-      const resolveDiscordUser = async (userId) => {
-        if (!userId) return null;
-        let user = client.users?.cache?.get(userId);
-        if (!user && client.users?.fetch) {
-          try {
-            user = await client.users.fetch(userId);
-          } catch (_) {
-            user = null;
-          }
-        }
-        return user;
-      };
+      const realUserWhere = buildRealUserIdSequelizeWhere(sequelize, "userId");
 
       const limitRaw = Number.parseInt(req.query.limit, 10);
       const offsetRaw = Number.parseInt(req.query.offset, 10);
@@ -202,20 +207,23 @@ function register(router, client) {
       let economyRows = [];
       let economyTotal = 0;
       try {
-        economyTotal = await UserProfile.count();
-        const profiles = await UserProfile.findAll({
-          order: [
-            sequelize.literal(
-              '(COALESCE("pratamaDollars", 0) + COALESCE(economy_bank, 0)) DESC',
-            ),
-          ],
-          limit,
-          offset,
-        });
+        economyTotal = await UserProfile.count({ where: realUserWhere });
+        const profiles = (
+          await UserProfile.findAll({
+            where: realUserWhere,
+            order: [
+              sequelize.literal(
+                '(COALESCE("pratamaDollars", 0) + COALESCE(economy_bank, 0)) DESC',
+              ),
+            ],
+            limit,
+            offset,
+          })
+        ).filter((p) => isRealDiscordUserId(p.userId));
 
         economyRows = await Promise.all(
           profiles.map(async (p, idx) => {
-            const discordUser = await resolveDiscordUser(p.userId);
+            const discordUser = await resolveRealDiscordUser(p.userId);
             const name =
               discordUser?.globalName ||
               discordUser?.username ||
@@ -255,15 +263,18 @@ function register(router, client) {
       let levelingRows = [];
       let levelingTotal = 0;
       try {
-        levelingTotal = await UserProfile.count();
-        const lvlProfiles = await UserProfile.findAll({
-          order: [
-            ["leveling_level", "DESC"],
-            ["leveling_xp", "DESC"],
-          ],
-          limit,
-          offset,
-        });
+        levelingTotal = await UserProfile.count({ where: realUserWhere });
+        const lvlProfiles = (
+          await UserProfile.findAll({
+            where: realUserWhere,
+            order: [
+              ["leveling_level", "DESC"],
+              ["leveling_xp", "DESC"],
+            ],
+            limit,
+            offset,
+          })
+        ).filter((p) => isRealDiscordUserId(p.userId));
         const UserLeveling = require("../../../src/models/UserLeveling");
         const { Op } = require("sequelize");
         const levelingData = await UserLeveling.findAll({
@@ -286,7 +297,7 @@ function register(router, client) {
 
         levelingRows = await Promise.all(
           lvlProfiles.map(async (p, idx) => {
-            const discordUser = await resolveDiscordUser(p.userId);
+            const discordUser = await resolveRealDiscordUser(p.userId);
             const name =
               discordUser?.globalName ||
               discordUser?.username ||
@@ -322,19 +333,22 @@ function register(router, client) {
       let survivalRows = [];
       let survivalTotal = 0;
       try {
-        survivalTotal = await UserSurvival.count();
-        const survProfiles = await UserSurvival.findAll({
-          order: [
-            ["survival_level", "DESC"],
-            ["sukamajuCoins", "DESC"],
-          ],
-          limit,
-          offset,
-        });
+        survivalTotal = await UserSurvival.count({ where: realUserWhere });
+        const survProfiles = (
+          await UserSurvival.findAll({
+            where: realUserWhere,
+            order: [
+              ["survival_level", "DESC"],
+              ["sukamajuCoins", "DESC"],
+            ],
+            limit,
+            offset,
+          })
+        ).filter((s) => isRealDiscordUserId(s.userId));
 
         survivalRows = await Promise.all(
           survProfiles.map(async (s, idx) => {
-            const discordUser = await resolveDiscordUser(s.userId);
+            const discordUser = await resolveRealDiscordUser(s.userId);
             const name =
               discordUser?.globalName ||
               discordUser?.username ||
@@ -392,6 +406,8 @@ function register(router, client) {
       const UserSurvival = require("../../../src/models/UserSurvival");
       const ServerTreasury = require("../../../src/models/ServerTreasury");
       const ServerStock = require("../../../src/models/ServerStock");
+      const { sequelize } = require("../../../src/config/database");
+      const realUserWhere = buildRealUserIdSequelizeWhere(sequelize, "userId");
 
       let totalBank = 0;
       let totalWallet = 0;
@@ -399,10 +415,18 @@ function register(router, client) {
       let dbSumsOk = false;
 
       try {
-        totalWallet = Number((await UserProfile.sum("pratamaDollars")) || 0);
-        totalBank = Number((await UserProfile.sum("economy_bank")) || 0);
+        totalWallet = Number(
+          (await UserProfile.sum("pratamaDollars", { where: realUserWhere })) ||
+            0,
+        );
+        totalBank = Number(
+          (await UserProfile.sum("economy_bank", { where: realUserWhere })) ||
+            0,
+        );
         totalCoupons = Number(
-          (await UserSurvival.sum("scholarshipVouchers")) || 0,
+          (await UserSurvival.sum("scholarshipVouchers", {
+            where: realUserWhere,
+          })) || 0,
         );
         dbSumsOk = true;
       } catch (_) {}
@@ -426,21 +450,29 @@ function register(router, client) {
 
       let topUsers = [];
       try {
-        const profiles = await UserProfile.findAll({
-          order: [["pratamaDollars", "DESC"]],
-          limit: 8,
-        });
-        topUsers = profiles.map((p) => {
-          const cachedUser = client.users?.cache?.get(p.userId);
-          return {
-            userId: p.userId,
-            name: cachedUser?.username || `Member #${p.userId.slice(-4)}`,
-            level: p.leveling_level || 1,
-            wallet: p.economy_wallet || 0,
-            bank: p.economy_bank || 0,
-            isPremium: !!p.isPremium,
-          };
-        });
+        const profiles = (
+          await UserProfile.findAll({
+            where: realUserWhere,
+            order: [["pratamaDollars", "DESC"]],
+            limit: 8,
+          })
+        ).filter((p) => isRealDiscordUserId(p.userId));
+        topUsers = await Promise.all(
+          profiles.map(async (p) => {
+            const discordUser = await resolveRealDiscordUser(p.userId);
+            return {
+              userId: p.userId,
+              name:
+                discordUser?.globalName ||
+                discordUser?.username ||
+                `Member #${p.userId.slice(-4)}`,
+              level: p.leveling_level || 1,
+              wallet: p.economy_wallet || 0,
+              bank: p.economy_bank || 0,
+              isPremium: !!p.isPremium,
+            };
+          }),
+        );
       } catch (_) {}
 
       let stocks = [];
@@ -576,42 +608,51 @@ function register(router, client) {
       const UserProfile = require("../../../src/models/UserProfile");
       const { sequelize } = require("../../../src/managers/dbManager");
 
+      const realUserWhere = buildRealUserIdSequelizeWhere(sequelize, "userId");
       let holders = [];
       try {
-        const profiles = await UserProfile.findAll({
-          order: [
-            sequelize
-              ? [
-                  sequelize.literal(
-                    'COALESCE("pratamaDollars", 0) + COALESCE(economy_bank, 0)',
-                  ),
-                  "DESC",
-                ]
-              : ["pratamaDollars", "DESC"],
-          ],
-          limit,
-        });
+        const profiles = (
+          await UserProfile.findAll({
+            where: realUserWhere,
+            order: [
+              sequelize
+                ? [
+                    sequelize.literal(
+                      'COALESCE("pratamaDollars", 0) + COALESCE(economy_bank, 0)',
+                    ),
+                    "DESC",
+                  ]
+                : ["pratamaDollars", "DESC"],
+            ],
+            limit,
+          })
+        ).filter((p) => isRealDiscordUserId(p.userId));
 
-        holders = profiles.map((p, idx) => {
-          const cachedUser = client.users?.cache?.get(p.userId);
-          const name = cachedUser?.username || `Pemain #${p.userId.slice(-4)}`;
-          const avatar =
-            cachedUser?.displayAvatarURL?.({ extension: "png" }) ||
-            "/assets/core/avatar.png";
-          const wallet = p.economy_wallet || 0;
-          const bank = p.economy_bank || 0;
-          return {
-            rank: idx + 1,
-            userId: p.userId,
-            name,
-            avatar,
-            wallet,
-            bank,
-            total: wallet + bank,
-            level: p.leveling_level || 1,
-            isPremium: !!p.isPremium,
-          };
-        });
+        holders = await Promise.all(
+          profiles.map(async (p, idx) => {
+            const discordUser = await resolveRealDiscordUser(p.userId);
+            const name =
+              discordUser?.globalName ||
+              discordUser?.username ||
+              `Pemain #${p.userId.slice(-4)}`;
+            const avatar =
+              discordUser?.displayAvatarURL?.({ extension: "png" }) ||
+              "/assets/core/avatar.png";
+            const wallet = p.economy_wallet || 0;
+            const bank = p.economy_bank || 0;
+            return {
+              rank: idx + 1,
+              userId: p.userId,
+              name,
+              avatar,
+              wallet,
+              bank,
+              total: wallet + bank,
+              level: p.leveling_level || 1,
+              isPremium: !!p.isPremium,
+            };
+          }),
+        );
       } catch (_) {}
 
       res.json({ success: true, data: holders });
