@@ -63,6 +63,9 @@ const {
 const {
   createManagedCollector,
 } = require("../../../src/utils/interactionPipeline");
+const {
+  cancelAutoDelete,
+} = require("../../../src/survival/helpers/survivalContext");
 const allItems = require("../../../src/survival/data/items");
 
 const STORY_COLLECTOR_MS = 300000;
@@ -752,6 +755,8 @@ function attachStoryCollector(
   ) {
     return null;
   }
+
+  cancelAutoDelete(message.id);
 
   let busy = false;
   return createManagedCollector(message, rootInteraction.user, {

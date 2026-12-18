@@ -223,6 +223,87 @@ function sanitizeMessage(msg) {
     .slice(0, 180);
 }
 
+const DISCORD_SNOWFLAKE_RE = /^\d{17,20}$/;
+const USER_LABEL_CACHE_TTL_MS = 15 * 60 * 1000;
+const USER_LABEL_MISS_TTL_MS = 5 * 60 * 1000;
+const USER_LABEL_CACHE_MAX = 500;
+const resolvedUserLabelCache = new Map();
+
+function getCachedUserLabel(userId) {
+  if (!userId) return { hit: false, label: null };
+  const entry = resolvedUserLabelCache.get(String(userId));
+  if (!entry) return { hit: false, label: null };
+  if (Date.now() > entry.expiresAt) {
+    resolvedUserLabelCache.delete(String(userId));
+    return { hit: false, label: null };
+  }
+  return { hit: true, label: entry.label || null };
+}
+
+function setCachedUserLabel(userId, label) {
+  if (!userId) return;
+  const uid = String(userId);
+  if (
+    !resolvedUserLabelCache.has(uid) &&
+    resolvedUserLabelCache.size >= USER_LABEL_CACHE_MAX
+  ) {
+    const oldestKey = resolvedUserLabelCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      resolvedUserLabelCache.delete(oldestKey);
+    }
+  }
+  resolvedUserLabelCache.set(uid, {
+    label: label || null,
+    expiresAt:
+      Date.now() + (label ? USER_LABEL_CACHE_TTL_MS : USER_LABEL_MISS_TTL_MS),
+  });
+}
+
+async function prefetchDisplayLabels(client, userIds, isAuthenticated) {
+  if (
+    !isAuthenticated ||
+    !client ||
+    !client.users ||
+    typeof client.users.fetch !== "function"
+  ) {
+    return;
+  }
+
+  const seen = new Set();
+  const toFetch = [];
+  for (const rawId of userIds || []) {
+    if (!rawId) continue;
+    const uid = String(rawId);
+    if (seen.has(uid) || !DISCORD_SNOWFLAKE_RE.test(uid)) continue;
+    seen.add(uid);
+
+    const cachedUser = client.users.cache?.get?.(uid);
+    if (cachedUser && (cachedUser.globalName || cachedUser.username)) {
+      continue;
+    }
+
+    const labelCacheHit = getCachedUserLabel(uid);
+    if (labelCacheHit.hit) continue;
+
+    toFetch.push(uid);
+  }
+
+  if (toFetch.length === 0) return;
+
+  await Promise.allSettled(
+    toFetch.map((uid) =>
+      withTimeout(Promise.resolve(client.users.fetch(uid)), 1500)
+        .then((u) => {
+          const name = u && (u.globalName || u.username);
+          setCachedUserLabel(uid, name || null);
+        })
+        .catch(() => {
+          setCachedUserLabel(uid, null);
+        }),
+    ),
+  );
+}
+
 function maskIdentifier(id, prefix = "USR") {
   if (!id) return `${prefix}-anon`;
   const raw = String(id);
@@ -232,13 +313,20 @@ function maskIdentifier(id, prefix = "USR") {
 
 function resolveDisplayLabel(client, userId, isAuthenticated, prefix = "USR") {
   if (!userId) return `${prefix}-anon`;
-  if (isAuthenticated && client && client.users && client.users.cache) {
-    const u = client.users.cache.get(String(userId));
-    if (u && (u.globalName || u.username)) {
-      return u.globalName || u.username;
+  const uid = String(userId);
+  if (isAuthenticated) {
+    if (client && client.users && client.users.cache) {
+      const u = client.users.cache.get(uid);
+      if (u && (u.globalName || u.username)) {
+        return u.globalName || u.username;
+      }
+    }
+    const cached = getCachedUserLabel(uid);
+    if (cached.hit && cached.label) {
+      return cached.label;
     }
   }
-  return maskIdentifier(userId, prefix);
+  return maskIdentifier(uid, prefix);
 }
 
 function resolveTableName(modelKey, fallbackTable) {
@@ -934,6 +1022,18 @@ async function buildConsoleSnapshot(
     queryMongoSnapshot(isAuthenticated),
   ]);
 
+  await prefetchDisplayLabels(
+    client,
+    [
+      ...(profilesRes.rows || []).map((u) => u.userId),
+      ...(survivalRes.rows || []).map((s) => s.userId),
+      ...(playlistsRes.rows || []).map((p) => p.userId),
+      ...(duelRes.rows || []).map((d) => d.userId),
+      ...(levelingRes.rows || []).map((l) => l.userId),
+    ],
+    isAuthenticated,
+  );
+
   const supaUrlMatch = String(env.SUPABASE_URL || "").match(
     /https?:\/\/([a-z0-9-]+)\.supabase\.co/i,
   );
@@ -1364,7 +1464,12 @@ function publicSnapshot(data, userContext) {
         source: domains.economy.source,
         profilesCount: domains.economy.profilesCount,
         topHolders: domains.economy.topHolders.map(
-          ({ label, pratamaDollars }) => ({ label, pratamaDollars }),
+          ({ label, pratamaDollars, bank, level }) => ({
+            label,
+            pratamaDollars,
+            bank,
+            level,
+          }),
         ),
       },
       music: {
@@ -1383,16 +1488,17 @@ function register(router, client) {
     async (req, res) => {
       res.set("Cache-Control", "private, no-store");
       try {
+        const loggedIn = isLoggedIn(req);
         const refresh =
           detailed &&
           (forceRefresh ||
             req.query.refresh === "1" ||
             req.query.refresh === "true");
         const data = await buildConsoleSnapshot(client, {
-          isAuthenticated: detailed,
+          isAuthenticated: detailed || loggedIn,
           refresh,
         });
-        const userContext = isLoggedIn(req)
+        const userContext = loggedIn
           ? await fetchPersonalUserContext(
               req.user.id,
               Boolean(data.connections.postgres.online),
@@ -1421,4 +1527,6 @@ module.exports = {
   buildConsoleSnapshot,
   scanPluginCatalog,
   probeSupabaseRestHealth,
+  resolveDisplayLabel,
+  prefetchDisplayLabels,
 };

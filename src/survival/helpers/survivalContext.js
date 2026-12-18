@@ -21,6 +21,7 @@ const ui = require("../../config/ui");
 const { MessageFlags } = require("discord.js");
 
 const AUTO_DELETE_MS = 90000; // 90 detik (1 menit 30 detik)
+const NO_AUTO_DELETE_ACTIONS = new Set(["story"]);
 
 const activeCollectors = new Map(); // messageId -> MessageComponentCollector
 const autoDeleteTimers = new Map(); // messageId -> NodeJS.Timeout
@@ -84,6 +85,27 @@ function scheduleAutoDelete(messageId, deleteFn, delayMs = AUTO_DELETE_MS) {
   }, delayMs);
   timer.unref?.();
   autoDeleteTimers.set(messageId, timer);
+}
+
+/**
+ * Batalkan timer penghapusan pesan otomatis apabila pesan memasuki mode interaktif panjang (misal Story Mode).
+ */
+function cancelAutoDelete(messageId) {
+  if (!messageId || !autoDeleteTimers.has(messageId)) return false;
+  clearTimeout(autoDeleteTimers.get(messageId));
+  autoDeleteTimers.delete(messageId);
+  return true;
+}
+
+/**
+ * Cek apakah interaksi berasal dari subcommand yang dikecualikan dari auto-delete 90 detik.
+ */
+function shouldSkipAutoDelete(interaction, actionName = null) {
+  if (!interaction) return false;
+  if (interaction._skipSurvivalAutoDelete) return true;
+  const resolved = actionName || interaction._survivalActionName || null;
+  if (!resolved) return false;
+  return NO_AUTO_DELETE_ACTIONS.has(String(resolved).toLowerCase());
 }
 
 /**
@@ -161,6 +183,12 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
   if (!interaction) return interaction;
 
   if (interaction._isSurvivalAdapted) {
+    if (actionName) {
+      interaction._survivalActionName = actionName;
+    }
+    if (shouldSkipAutoDelete(interaction, actionName)) {
+      cancelAutoDelete(interaction.message?.id);
+    }
     if (
       actionName &&
       interaction.options &&
@@ -170,6 +198,9 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
     }
     return interaction;
   }
+
+  interaction._survivalActionName =
+    actionName || interaction._survivalActionName || null;
 
   const origReply =
     typeof interaction.reply === "function"
@@ -228,7 +259,9 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
     const finalMsg = wrapMessageWithCollectorRegistry(res);
     const targetMsgId = finalMsg?.id || messageId;
 
-    if (
+    if (shouldSkipAutoDelete(interaction)) {
+      cancelAutoDelete(targetMsgId);
+    } else if (
       interaction.guildId &&
       !isEphemeral &&
       !interaction.ephemeral &&
@@ -260,7 +293,9 @@ function adaptSurvivalInteraction(interaction, actionName = null) {
     const finalMsg = wrapMessageWithCollectorRegistry(res);
     const targetMsgId = finalMsg?.id || messageId;
 
-    if (interaction.guildId && !interaction.ephemeral && targetMsgId) {
+    if (shouldSkipAutoDelete(interaction)) {
+      cancelAutoDelete(targetMsgId);
+    } else if (interaction.guildId && !interaction.ephemeral && targetMsgId) {
       scheduleAutoDelete(targetMsgId, () => {
         if (typeof interaction.deleteReply === "function") {
           return interaction.deleteReply();
@@ -668,6 +703,8 @@ module.exports = {
   stopMessageCollector,
   wrapMessageWithCollectorRegistry,
   scheduleAutoDelete,
+  cancelAutoDelete,
+  NO_AUTO_DELETE_ACTIONS,
   PREFIX_OPTION_DEFAULTS,
   createMockInteraction,
   AUTO_DELETE_MS,

@@ -197,3 +197,43 @@ test("probeSupabaseRestHealth memverifikasi HTTP REST dan halaman utama tidak me
   assert.match(indexJs, /conn\.postgres\?\.online/);
   assert.match(indexJs, /Primary aktif/);
 });
+
+test("prefetchDisplayLabels dan resolveDisplayLabel meresolusi username Discord valid dan melakukan fallback aman", async () => {
+  const {
+    prefetchDisplayLabels,
+    resolveDisplayLabel,
+  } = require("../routes/api/console");
+
+  const validUid = "123456789012345678";
+  const dummyUid = "test_03";
+  let fetchCalls = 0;
+
+  const stubClient = {
+    users: {
+      cache: new Map(),
+      async fetch(uid) {
+        fetchCalls += 1;
+        return { id: uid, globalName: "Aryandita", username: "aryaa_0607" };
+      },
+    },
+  };
+
+  await prefetchDisplayLabels(stubClient, [validUid, validUid, dummyUid], true);
+  assert.equal(fetchCalls, 1);
+
+  assert.equal(
+    resolveDisplayLabel(stubClient, validUid, true, "EKO"),
+    "Aryandita",
+  );
+  assert.equal(
+    resolveDisplayLabel(stubClient, dummyUid, true, "EKO"),
+    "EKO-t_03",
+  );
+  assert.equal(
+    resolveDisplayLabel(stubClient, validUid, false, "EKO"),
+    "EKO-5678",
+  );
+
+  await prefetchDisplayLabels(stubClient, [validUid], true);
+  assert.equal(fetchCalls, 1);
+});
