@@ -4,45 +4,45 @@ module.exports = {
   chapterId: "chapter3",
   order: 3,
   arc: 2,
-  arcName: "Jejak Inti Astral",
-  region: "Perbatasan Hutan Pinus, Kota Pratama & Naura Academy",
-  title: "Chapter 3: Tabir Kota Pratama & Misteri Inti Astral",
+  arcName: "Jarak yang Mulai Terasa",
+  region: "Jalur Hutan Pinus, Kota Pratama & Naura Academy",
+  title: "Chapter 3: Kota Pratama & Riset Naura Academy",
   summary:
-    "Melintasi hutan mistis bersama Ki Ageng Joyo, menembus pos perbatasan Mayor Lucy, dan meneliti resonansi Inti Astral di Naura Academy bersama Wulan dan Prof. Habibie.",
+    "Menyusuri jalur botani bersama Ki Ageng Joyo, mengurus izin lintas terminal bersama Mayor Lucy, dan membantu kalibrasi instrumen geologi serta cuaca di Naura Academy bersama Wulan dan Prof. Habibie.",
   startScene: "start",
-  nextChapter: null,
+  nextChapter: "chapter4",
   unlockRequirement: {
     completedChapters: ["chapter2"],
   },
   scenes: {
     start: {
       id: "start",
-      title: "Kabut Hutan Pinus",
+      title: "Jalur Hutan Pinus Menuju Kota",
       background: "hutan_sore",
       character: "ki_ageng_joyo",
       emotion: "neutral",
       dialog: [
         {
           speaker: "Narrator",
-          text: "Meninggalkan Lembah Adisha ke arah utara, jalur berbatu membawamu memasuki hutan pinus purba yang diselimuti kabut tipis.",
+          text: "Menuju perbatasan kota di arah utara, jalur berbatu membawamu melintasi tegakan hutan pinus yang teduh dan berkabut sejuk.",
         },
         {
           speaker: "Ki Ageng Joyo",
-          text: "Angin timur sudah lebih dulu mengabarkan kedatangan pembawa pecahan Inti Astral. Kemarilah, anak muda.",
+          text: "Angin pegunungan sore ini turun lebih cepat membawa hawa basah, nak. Aku sedang mencatat jenis lumut dan tanaman herbal di sisi jalan setapak.",
         },
         {
           speaker: "Ki Ageng Joyo",
-          text: "Kabut ungu yang merembes dari reruntuhan tua mulai mengganggu keseimbangan alam. Jika kamu ingin mengetahui asal kristalmu, temui para peneliti di Kota Pratama.",
+          text: "Jika kamu membawa catatan sampel batuan dari tambang Sukamaju, Prof. Habibie di Naura Academy Kota Pratama pasti senang mempelajarinya untuk peta geologi daerah.",
         },
       ],
       choices: [
         {
-          label: '"Apa sebenarnya Inti Astral itu, Ki?"',
+          label: '"Sampel mineral ini untuk penelitian apa di kota, Ki?"',
           nextScene: "pos_mayor_lucy",
           effects: { affection_ki_ageng_joyo: 3, flag: "asked_astral_lore" },
         },
         {
-          label: '"Terima kasih atas petunjuknya, Ki Ageng."',
+          label: '"Terima kasih petunjuk jalurnya, Ki Ageng."',
           nextScene: "pos_mayor_lucy",
           effects: { affection_ki_ageng_joyo: 2, flag: "humble_traveler" },
         },
@@ -51,26 +51,26 @@ module.exports = {
 
     pos_mayor_lucy: {
       id: "pos_mayor_lucy",
-      title: "Barikade Pos Perbatasan",
+      title: "Pos Lalu Lintas Perbatasan",
       background: "kota_pagi",
       character: "mayor_lucy",
       emotion: "neutral",
       dialog: [
         {
           speaker: "Narrator",
-          text: "Di gerbang perbatasan menuju kawasan metropolitan Kota Pratama, Mayor Lucy berdiri memeriksa laporan patroli bersama prajurit pos.",
+          text: "Di pos terpadu perbatasan kawasan Kota Pratama, Mayor Lucy berdiri memeriksa buku jadwal angkutan barang dan laporan kesiapsiagaan cuaca bersama petugas terminal.",
         },
         {
           speaker: "Mayor Lucy",
-          text: "Wajah baru dari Lembah Adisha? Pengawasan perbatasan sedang diperketat karena anomali energi di sektor gua dan akademi.",
+          text: "Pendatang dari Desa Sukamaju, ya? Pemeriksaan muatan sedang diperketat karena truk pengangkut bahan bangunan dan hasil panen mulai padat akhir pekan ini.",
         },
         {
           speaker: "Naura",
-          text: "Mayor Lucy! {player} sudah melewati ujian Gatot di gerbang gua dan membawa bukti pecahan kristal yang sedang diselidiki Prof. Habibie!",
+          text: "Mayor Lucy! {player} membantu pemeriksaan jalur di Sukamaju dan membawa surat pengantar bahan pengujian material untuk Prof. Habibie di Naura Academy!",
         },
         {
           speaker: "Mayor Lucy",
-          text: "Baik. Jika kamu memang datang untuk membantu riset stabilitas kota, silakan langsung menuju perpustakaan Naura Academy.",
+          text: "Bagus. Surat jalanmu lengkap dan rapi. Silakan lanjutkan menuju gedung perpustakaan dan laboratorium vokasi Naura Academy.",
         },
       ],
       nextScene: "perpustakaan_academy",
@@ -79,27 +79,27 @@ module.exports = {
 
     perpustakaan_academy: {
       id: "perpustakaan_academy",
-      title: "Arsip Terlarang Naura Academy",
+      title: "Ruang Arsip & Lab Naura Academy",
       background: "kota_pratama/perpustakaan_afternoon",
       character: "wulan",
       emotion: "surprised",
       dialog: [
         {
           speaker: "Narrator",
-          text: "Di ruang arsip lantai atas Naura Academy, Wulan sang pustakawati dan Prof. Habibie meneliti serpihan kristalmu di atas meja pengukur resonansi.",
+          text: "Di ruang arsip lantai atas Naura Academy, Wulan sang pustakawati dan Prof. Habibie meneliti peta topografi serta sampel mineral lokal di atas meja ukur.",
         },
         {
           speaker: "Wulan",
-          text: "I-ini... pola getarannya sama persis dengan sketsa prasasti di naskah kuno Lembah Astral yang kusimpan di rak terlarang!",
+          text: "Catatan kadar mineral dari lereng tambangmu cocok sekali dengan arsip survei wilayah pesisir dan dataran tinggi Khul'Khas yang baru kurapikan!",
         },
         {
           speaker: "Prof. Habibie",
-          text: "Menarik sekali. Secara teoretis, serpihan ini adalah fragmen penstabil **Inti Astral**. Untuk menyelaraskan kompas resonansinya menuju ekspedisi Istana Draken, kita butuh pengantar logam baja dan kristal mineral murni.",
+          text: "Tepat sekali, Wulan. Sebelum armada ekspedisi logistik berangkat ke Dermaga Lauh Than dan Pegunungan Khul'Khas, kita perlu mengkalibrasi alat ukur cuaca serta rangka instrumen pakai baja dan mineral perak murni.",
         },
       ],
       choices: [
         {
-          label: '"Bantu saya kalibrasi alatnya, Prof. Habibie dan Wulan!"',
+          label: '"Mari kita kalibrasi alat ukurnya, Prof. Habibie dan Wulan."',
           nextScene: "gate_kalibrasi_astral",
           effects: {
             affection_wulan: 3,
@@ -108,7 +108,7 @@ module.exports = {
           },
         },
         {
-          label: '"Apakah Istana Draken sumber kebocoran energi ini?"',
+          label: '"Data jalur Khul\'Khas dan Lauh Than mana yang perlu dicek?"',
           nextScene: "gate_kalibrasi_astral",
           effects: {
             affection_prof_habibie: 3,
@@ -121,23 +121,23 @@ module.exports = {
 
     gate_kalibrasi_astral: {
       id: "gate_kalibrasi_astral",
-      title: "Kalibrasi Resonansi Inti Astral",
+      title: "Kalibrasi Instrumen Vokasi Academy",
       background: "academy_siang",
       character: "prof_habibie",
       emotion: "lecturing",
       dialog: [
         {
           speaker: "Prof. Habibie",
-          text: "Untuk menyalakan alat kalibrasi Inti Astral, persiapkan dirimu hingga Level 3, tembus Dungeon Lantai 2, lalu serahkan 1 Batangan Baja dan 2 Mineral/Kristal Langka sebagai konduktor.",
+          text: "Untuk menyempurnakan alat ukur rute lintas wilayah, pastikan ketahananmu di Level 3, tuntaskan uji sektor lapangan Lantai 2, lalu bawa 1 Batangan Baja dan 2 Mineral Langka sebagai bahan kalibrasi.",
         },
         {
           speaker: "Wulan",
-          text: "Kalau batangan bajanya sudah kamu dapat dari Gatot, tinggal cari mineral perak atau kristal dari tambang atau dungeon ya, {player}!",
+          text: "Kalau batangan bajanya sudah kamu dapat dari Sukamaju, tinggal lengkapi mineral perak atau kuarsa dari tambang ya, {player}!",
         },
       ],
       objective: {
         id: "ch3_astral_calibration",
-        title: "Kalibrasi Kompas Inti Astral",
+        title: "Kalibrasi Instrumen Lintas Wilayah",
         actionRowContext: "combat",
         minLevel: 3,
         minDungeonFloor: 3,
@@ -161,8 +161,8 @@ module.exports = {
               "mythril_ore",
             ],
             amount: 2,
-            label: "Mineral/Kristal Langka (Bijih Perak / Kristal / Berlian)",
-            hint: "Gali di `/survival gather mine`, jarahan `/survival rpg combat dungeon`, atau beli `refined_aetherium` di `/survival economy shop`.",
+            label: "Mineral Langka (Bijih Perak / Kuarsa / Kristal)",
+            hint: "Gali di `/survival gather mine`, aktivitas `/survival rpg combat dungeon`, atau beli `refined_aetherium` di `/survival economy shop`.",
           },
         ],
         suggestedCommands: [
@@ -171,38 +171,38 @@ module.exports = {
           "/survival life craft",
         ],
         guidance:
-          "Capai **Level 3**, capai **Dungeon Lantai 3+** (selesaikan lantai 2 via `/survival rpg combat dungeon`), dan bawa **1 Batangan Baja** serta **2 Mineral/Kristal Langka**.",
-        submitLabel: "Kalibrasi Inti Astral",
+          "Capai **Level 3**, capai **Lantai 3+** (`/survival rpg combat dungeon`), dan bawa **1 Batangan Baja** serta **2 Mineral Langka**.",
+        submitLabel: "Kalibrasi Instrumen",
         nextScene: "complete",
       },
     },
 
     complete: {
       id: "complete",
-      title: "Resonansi Cahaya Terungkap",
+      title: "Peta Logistik Lintas Wilayah Siap",
       background: "kota_pratama/perpustakaan_evening",
       character: "naura",
-      emotion: "magical",
+      emotion: "happy",
       dialog: [
         {
           speaker: "Narrator",
-          text: "Begitu batangan baja dan kristal konduktor dipasang pada meja resonansi, serpihan batu di tanganmu melayang lembut dan memancarkan peta cahaya menuju kawah Istana Draken.",
+          text: "Setelah batangan baja penguat dan mineral konduktor dipasang pada meja uji, instrumen barometer serta peta kontur perjalanan menunjukkan pembacaan yang presisi.",
         },
         {
           speaker: "Prof. Habibie",
-          text: "Berhasil! Koordinat sumber retakan Inti Astral telah terkunci di balik Gerbang Kencana Istana Draken.",
+          text: "Berhasil! Data rute dan rekomendasi logistik menuju Dermaga Lauh Than serta lereng Pegunungan Khul'Khas kini siap digunakan.",
         },
         {
           speaker: "Naura",
-          text: "Sekarang kita tahu tujuan kita sebenarnya, {player}! Simpan Serpih Naura dan Kunci Kencana ini baik-baik. Apa pun tantangan di depan nanti, kita akan menghadapinya bersama!",
+          text: "Keren, {player}! Simpan cenderamata lencana Academy dan kunci peti logistik lintas wilayah ini. Besok kita siap mengantar suku cadang ke pesisir dan pegunungan bersama warga!",
         },
         {
           speaker: "System",
-          text: "**CHAPTER 3 SELESAI**\n\nMisteri Inti Astral Arc II telah terbuka! Teruskan peningkatan kekuatanmu di Naura Wilds dengan `/survival` untuk ekspedisi berikutnya.",
+          text: "**CHAPTER 3 SELESAI**\n\nFase 1 (Prolog s.d. Bab 3) tuntas! **Chapter 4: Pesisir Lauh Than & Puncak Khul'Khas** kini terbuka!",
         },
       ],
       end: true,
-      nextChapter: null,
+      nextChapter: "chapter4",
       reward: {
         items: [
           { id: "naura_shard", amount: 1 },
@@ -220,7 +220,7 @@ module.exports = {
           completed_arc2: true,
           unlocked_astral_core_mystery: true,
         },
-        unlockNext: null,
+        unlockNext: "chapter4",
       },
     },
   },

@@ -567,6 +567,7 @@ describe("StoryEngine Progression, Compatibility & Gates", () => {
 
     progress = await storyEngine.getUserStoryProgress(userId);
     assert.equal(storyEngine.isChapterCompleted(progress, "chapter3"), true);
+    assert.equal(storyEngine.isChapterUnlocked(progress, "chapter4"), true);
     assert.equal(progress.flags.completed_arc2, true);
 
     const summary = await storyIntegration.getChapterQuestSummary(userId, {
@@ -639,16 +640,29 @@ describe("StoryEngine Progression, Compatibility & Gates", () => {
     assert.match(progJson, /survival_act_/);
   });
 
-  test("Chapter 1 selaras dengan Story Bible slice of life realistis dan mendukung cabang Kios Luna & Dermaga Tari", async () => {
+  test("Chapter 1-6 selaras dengan Story Bible slice of life realistis, menghubungkan Chapter 3 -> Chapter 4, dan mendukung cabang Kios Luna & Dermaga Tari", async () => {
     const ch1 = storyEngine.getChapter("chapter1");
     assert.equal(ch1.title, "Chapter 1: Mengenal Ritme Sukamaju");
-    const serialized = JSON.stringify(ch1);
-    assert.equal(
-      /serpihan batu kristal|berdenyut|Inti Astral|Candi Bawah Tanah/i.test(
-        serialized,
-      ),
-      false,
-    );
+    const ch3 = storyEngine.getChapter("chapter3");
+    assert.equal(ch3.nextChapter, "chapter4");
+    for (const chId of [
+      "chapter1",
+      "chapter2",
+      "chapter3",
+      "chapter4",
+      "chapter5",
+      "chapter6",
+    ]) {
+      const ch = storyEngine.getChapter(chId);
+      const serialized = JSON.stringify(ch);
+      assert.equal(
+        /serpihan batu kristal|serpihan cahaya purba|kabut ungu|berdenyut|Inti Astral|Candi Bawah Tanah|Istana Draken/i.test(
+          serialized,
+        ),
+        false,
+        `${chId} tidak boleh mengandung istilah fantasi yang sudah dipensiunkan`,
+      );
+    }
 
     const uid = "ch1_branch_user";
     await storyEngine.syncPrologueCompletion(uid);

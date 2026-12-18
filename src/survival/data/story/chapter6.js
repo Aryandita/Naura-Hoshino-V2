@@ -84,15 +84,15 @@ module.exports = {
       dialog: [
         {
           speaker: "Mbak Rini",
-          text: "Berlian Adisha yang kamu pegang itu tidak boleh ditukar uang tunai sembarangan supaya ekonomi desa dan kota tetap seimbang. Namun nilainya sebagai simbol kehormatan sangat tinggi.",
+          text: "Berlian Adisha (BA) adalah mata uang kasta paling tinggi di seluruh dunia Naura Wilds, cadangan nilai sekaligus lambang kehormatan yang hanya bersumber dari kriya tambang Khul'Khas dan lelang resmi.",
         },
         {
           speaker: "Elsa Frost",
-          text: "Kamu bisa mempercayakan permata kriya itu untuk kurasi galeri abadi, atau mendukung proyek gotong royong dan beasiswa vokasi warga.",
+          text: "Selain untuk kurasi pameran kriya budaya dan cinderamata kehormatan, Berlian Adisha juga bisa menjadi komoditas ekspor bernilai tinggi dan modal pengembangan aset maupun properti tingkat veteran bersama Koperasi Mira serta Balai Lelang Mbak Rini.",
         },
         {
           speaker: "Prof. Habibie",
-          text: "Dan jika kamu masih ingin menabung Berlian Adisha di dompetmu untuk proyek warga berikutnya di Hub Cerita, itu juga pilihan yang sangat bijaksana.",
+          text: "Dan jika kamu masih ingin menyimpan Berlian Adisha di dompetmu sebagai cadangan kasta tertinggi untuk proyek warga berikutnya di Hub Cerita, itu juga pilihan yang sangat bijaksana.",
         },
       ],
       choices: [

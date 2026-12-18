@@ -4,11 +4,11 @@ module.exports = {
   chapterId: "chapter5",
   order: 5,
   arc: 3,
-  arcName: "Kolaborasi Hutan & Pekan Raya Kota",
+  arcName: "Kolaborasi Hutan & Pekan Pasar Raya",
   region: "Hutan Dha Mhai & Alun-Alun Kota Pratama",
-  title: "Chapter 5: Hutan Dha Mhai & Pekan Raya Gotong Royong",
+  title: "Chapter 5: Hutan Dha Mhai & Pekan Pasar Raya Lintas Kawasan",
   summary:
-    "Memperkuat koperasi Mira, jembatan relawan Bram, dan konservasi Dara Rimba di Dha Mhai, lalu menyatukan seluruh 53 NPC dan warga server dalam Pekan Raya Gotong Royong Nusantara di Alun-Alun Kota Pratama.",
+    "Memperkuat koperasi Mira, jembatan relawan Bram, dan konservasi Dara Rimba di Dha Mhai, lalu menyatukan seluruh 53 NPC dan warga server dalam Pekan Pasar Raya Lintas Kawasan lengkap dengan pameran kriya serta lelang Berlian Adisha.",
   startScene: "start",
   nextChapter: "chapter6",
   unlockRequirement: {
@@ -44,7 +44,7 @@ module.exports = {
         },
         {
           speaker: "Mira",
-          text: "Selamat datang di Koperasi Dha Mhai, {player}! Pikap panen Ningsih dari Sukamaju baru saja masuk, dan Bupati Rahmat menyetujui usulan kita untuk menggelar Pekan Raya Gotong Royong Nusantara di Alun-Alun Kota Pratama.",
+          text: "Selamat datang di Koperasi Dha Mhai, {player}! Pikap panen Ningsih dari Sukamaju baru saja masuk, dan Bupati Rahmat menyetujui usulan kita menggelar Pekan Pasar Raya Lintas Kawasan yang memadukan panen desa-hutan, kuliner Lauh Than, pameran kriya serta lelang Berlian Adisha Khul'Khas, dan stan kreatif Kota Pratama.",
         },
         {
           speaker: "Bram",
