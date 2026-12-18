@@ -17,12 +17,12 @@ const locales = {
   es: require("../../../assets/language/es.json"),
 };
 
-const rawDashboard = ui.dashboards || "http://92.118.206.166:30398";
+const rawDashboard = ui.dashboards || "https://naurahoshino.cv";
 const LINKS = {
-  SUPPORT: ui.support_server || "https://dsc.gg/naura-hoshino",
+  SUPPORT: ui.support_server || "https://support.naurahoshino.cv",
   DASHBOARD: rawDashboard.startsWith("http")
     ? rawDashboard
-    : `http://${rawDashboard}`,
+    : `https://${rawDashboard}`,
   INVITE:
     ui.invite ||
     "https://discord.com/api/oauth2/authorize?client_id=1483665745727721543&permissions=8&scope=bot%20applications.commands",

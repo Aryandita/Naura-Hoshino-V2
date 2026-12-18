@@ -171,10 +171,10 @@ function wrapInteractionSafe(interaction) {
         const delayMs =
           typeof this._lazyDeferMs === "number"
             ? Math.max(0, this._lazyDeferMs)
-            : Math.max(0, Math.min(1300, 1900 - ageMs));
+            : Math.max(0, Math.min(700, 1100 - ageMs));
         if (delayMs >= 150) {
-          // Tunda pengiriman deferReply agar perintah cepat (<1.3s) bisa membalas langsung
-          // lewat callback tanpa memicu editReply ke endpoint /webhooks/* yang rawan stall.
+          // Tunda sebentar pengiriman deferReply agar perintah cepat (<0.7s) bisa membalas
+          // langsung lewat callback dengan margin aman sebelum batas 3 detik Discord.
           this._lazyDeferActive = true;
           const timer = setTimeout(() => {
             flushLazyDefer().catch(() => {});
@@ -244,6 +244,15 @@ function wrapInteractionSafe(interaction) {
         (this.deferred || this.replied || acknowledgedByRace) &&
         typeof this.editReply === "function"
       ) {
+        return await this.editReply(options);
+      }
+      if (
+        typeof this.deferUpdate === "function" &&
+        typeof this.editReply === "function" &&
+        Array.isArray(options?.files) &&
+        options.files.length > 0
+      ) {
+        await this.deferUpdate();
         return await this.editReply(options);
       }
       return await runWith40060Fallback(originalUpdate, options, options);

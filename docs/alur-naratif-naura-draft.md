@@ -33,7 +33,7 @@ Dokumen ini merupakan sumber kebenaran resmi (Single Source of Truth) untuk pera
 1. **Sukamaju Koin (SC)**: Mata uang lokal perdesaan untuk transaksi harian, pembelian bibit, peralatan sederhana, dan makanan warung.
 2. **Pratama Dollar (PD)**: Mata uang resmi perkotaan untuk transaksi modern, suku cadang mesin, peralatan medis, dan transportasi antarwilayah.
 3. **Voucher Beasiswa (VB)**: Kupon khusus pendidikan dan pelatihan vokasi dari Balai Pelatihan atau Perpustakaan Kota.
-4. **Berlian Adisha (BA)**: Permata langka bernilai estetika tinggi yang diperoleh dari penemuan kriya khusus; pemanfaatannya dalam alur realistis diarahkan pada pameran kerajinan atau cinderamata kehormatan.
+4. **Berlian Adisha (BA)**: Mata uang kasta paling tinggi di Dunia Naura Wilds; permata alami langka asal tambang Khul'Khas yang berperan sebagai cadangan nilai tertinggi, pameran kriya budaya, piagam atau cinderamata kehormatan, sekaligus komoditas ekspor serta modal usaha/properti tingkat veteran melalui Koperasi Mira dan Balai Lelang Mbak Rini (realistis tanpa sihir dan tidak mengunci alur cerita utama).
 5. **Medali Permainan (MP)**: Poin hiburan khusus mesin dingdong / arcade di kafe dan pusat rekreasi, terpisah total dari mata uang ekonomi hidup.
 
 ---
@@ -51,11 +51,11 @@ Tabel berikut menegaskan status setiap komponen perancangan untuk menjaga transp
 | **Pemisahan Siti vs Mbak Siti** | **Disetujui (Canonical)** | `siti` adalah anak SD (teman Budi, bebas romansa). `mbak_siti` adalah pedagang jamu dewasa.                                                       | Tidak ada.                                                                                        |
 | **Persebaran Wilayah**          | **Disetujui (Canonical)** | Kuota formula 16 / 8 / 16 / 7 / 6 = 53 NPC.                                                                                                       | Penjadwalan real-time per jam pada engine roaming.                                                |
 | **Alur Prolog VN**              | **Disetujui (Canonical)** | 23 simpul adegan (node) di `prologueSliceOfLife.js` dalam 5 babak prolog dengan 4 cabang aktivitas.                                               | Integrasi migrasi tabel v55 pada server remote hosting.                                           |
-| **Peran Berlian Adisha (BA)**   | **Menunggu Keputusan**    | Mata uang bernilai tinggi pada sistem survival.                                                                                                   | Pemanfaatan spesifik dalam alur cerita realistis (misal: pameran kriya budaya vs relik keluarga). |
-| **Tujuan Akhir Pemain**         | **Menunggu Keputusan**    | Kebebasan menentukan gaya hidup tanpa akhir yang mengunci dunia.                                                                                  | Perlukah pencapaian resmi berlisensi (misal: lisensi usaha mandiri atau pembina komunitas).       |
-| **Format Kegiatan Bab 5**       | **Menunggu Keputusan**    | Kegiatan kolaborasi sukarela lintas kawasan warga.                                                                                                | Pemilihan format spesifik: Pekan Pasar Raya, Pameran Kriya Budaya, atau Festival Panen Raya.      |
-| **Toponimi Pegunungan & Hutan** | **Menunggu Keputusan**    | Nama Khul'Khas dan Dha Mhai tetap digunakan sebagai pengenal.                                                                                     | Apakah perlu diselaraskan ke penamaan lokal Nusantara yang lebih realistis.                       |
-| **Aktivasi Romansa Dewasa**     | **Menunggu Keputusan**    | Romansa bersifat opsional hanya untuk karakter dewasa.                                                                                            | Apakah romansa mulai diaktifkan pada Fase 1 atau difokuskan pada pertemanan penuh.                |
+| **Peran Berlian Adisha (BA)**   | **Disetujui (Canonical)** | Mata uang kasta tertinggi di Dunia Naura Wilds: permata alami Khul'Khas untuk pameran kriya budaya, cinderamata kehormatan, serta komoditas ekspor & modal properti tingkat veteran lewat Koperasi Mira dan Balai Lelang Mbak Rini. | Disetujui pemilik (18 Des 2026): selaras dengan ekonomi SC/PD/VB tanpa sihir dan tanpa mengunci alur utama. |
+| **Tujuan Akhir Pemain**         | **Disetujui (Canonical)** | Dunia tetap terbuka tanpa akhir yang mengunci progres, dilengkapi pencapaian resmi berupa **Lisensi/Sertifikasi Opsional** (misal: Lisensi Usaha Mandiri, Pengrajin Khul'Khas, Pembina Komunitas) di Bab 6. | Disetujui pemilik (18 Des 2026): gelar profil & akses proyek lanjut bersifat opsional.            |
+| **Format Kegiatan Bab 5**       | **Disetujui (Canonical)** | **Pekan Pasar Raya Lintas Kawasan** yang menyatukan panen Sukamaju & Dha Mhai, kuliner pesisir Lauh Than, pameran kriya & lelang Berlian Adisha dari Khul'Khas, serta stan kreatif Kota Pratama. | Disetujui pemilik (18 Des 2026): mengintegrasikan 5 wilayah sekaligus peran kriya dan dagang BA.  |
+| **Toponimi Pegunungan & Hutan** | **Disetujui (Canonical)** | Pertahankan **Khul'Khas**, **Dha Mhai**, dan **Lauh Than** sebagai nama khas dunia Naura Wilds bernuansa fiksi lokal realistis tanpa sihir.                                                                           | Disetujui pemilik (18 Des 2026): jaga konsistensi ID lokasi di engine survival.                   |
+| **Aktivasi Romansa Dewasa**     | **Disetujui (Canonical)** | **Bertahap (Fase 1 Persahabatan, Fase 2 Romansa Dewasa Opsional):** Prolog s.d. Bab 3 fokus persahabatan & kepercayaan penuh; cabang romansa dewasa opsional terbuka di Fase 2 (Bab 4-6) khusus NPC dewasa, 100% nol romansa karakter anak. | Disetujui pemilik (18 Des 2026): jaga etika usia (Budi & Siti bebas romansa).                    |
 
 ---
 
@@ -1370,17 +1370,17 @@ Alur narasi dirancang dengan struktur perkembangan bertahap yang realistis. Eksp
 - **Peran Pemain**: Pemain hadir sebagai rekan belajar yang menghormati kearifan lokal, bukan penyelamat serba bisa. Belajar membaca arus pasang surut bersama Mang Ujang dan mengamati cuaca kabut es bersama Boris.
 - **Penutup Bab**: Memahami bahwa setiap wilayah memiliki ritme iklim dan tantangan hidup unik yang membentuk karakter warganya.
 
-### 6.6 Bab 5: Hutan, Perkebunan dan Pilihan Bersama
+### 6.6 Bab 5: Pekan Pasar Raya Lintas Kawasan (Hutan, Perkebunan dan Pilihan Bersama)
 
-- **Fokus Utama**: Kolaborasi lintas kawasan warga dalam sebuah inisiatif sukarela bersama (penguatan jalur distribusi hasil panen koperasi Mira, pemeliharaan jembatan Bram, dan perlindungan koridor satwa Dara Rimba).
-- **Pilihan Peran Bebas**: Pemain bebas memilih bentuk kontribusi yang disukai: membantu pembukuan, mengangkut bahan kayu, memasak di dapur umum, atau mendokumentasikan kegiatan bersama Raka. Keberhasilan acara tidak diukur dari kekayaan material, melainkan partisipasi gotong royong warga.
-- **Refleksi Kolektif**: Melihat bagaimana kebun desa, bengkel, nelayan pesisir, pekerja kota, pengrajin gunung, dan perambah hutan bersatu dalam sebuah komunitas besar yang saling menguatkan.
+- **Fokus Utama**: Kolaborasi sukarela lintas 5 kawasan dalam **Pekan Pasar Raya Lintas Kawasan**, menyatukan panen Sukamaju dan Dha Mhai (koperasi Mira, jembatan Bram, perlindungan koridor Dara Rimba), kuliner pesisir Lauh Than, pameran kriya serta lelang Berlian Adisha dari Khul'Khas, dan stan kreatif Kota Pratama.
+- **Pilihan Peran Bebas**: Pemain bebas memilih kontribusi yang disukai: membantu pembukuan, mengangkut bahan kayu, mengoordinasikan pameran kriya dan lelang Berlian Adisha, memasak di dapur umum, atau mendokumentasikan kegiatan bersama Raka. Keberhasilan acara diukur dari partisipasi gotong royong warga.
+- **Refleksi Kolektif**: Melihat bagaimana kebun desa, bengkel, nelayan pesisir, pekerja kota, pengrajin gunung, dan relawan hutan bersatu dalam komunitas yang saling menguatkan.
 
 ### 6.7 Bab 6: Tempat untuk Kembali
 
-- **Fokus Utama**: Pemain menentukan arah kesehariannya untuk masa depan: memilih lebih banyak menetap di desa, berkarier/belajar di kota, menekuni kerajinan pegunungan, bekerja di laut pesisir, atau memadukan seluruhnya secara seimbang.
-- **Pertemuan Sederhana**: Sebuah pertemuan minum teh santai di teras balai desa bersama Naura, Tirto, dan rekan-rekan terdekat untuk merayakan perjalanan yang telah dilalui.
-- **Dunia Terbuka Tanpa Akhir Terkunci**: Tidak ada ending yang mengunci atau menghapus dunia. Seluruh 53 NPC tetap berada di jadwal rutinitas mereka, dapat dikunjungi, diajak berbincang, dan persahabatan tetap terus berjalan.
+- **Fokus Utama**: Pemain menentukan arah kesehariannya untuk masa depan: menetap di desa, berkarier di kota, menekuni kerajinan Khul'Khas, bekerja di laut Lauh Than, atau memadukan seluruhnya secara seimbang.
+- **Pertemuan Sederhana & Lisensi Opsional**: Pertemuan minum teh santai di teras balai desa bersama Naura, Tirto, dan rekan terdekat untuk merayakan perjalanan yang telah dilalui, serta opsi meraih **Lisensi/Sertifikasi Opsional** (seperti Lisensi Usaha Mandiri, Pengrajin Khul'Khas, atau Pembina Komunitas) sebagai gelar profil dan akses proyek lanjutan.
+- **Dunia Terbuka Tanpa Akhir Terkunci**: Tidak ada ending yang mengunci atau menghapus dunia. Seluruh 53 NPC tetap berada di jadwal rutinitas mereka; persahabatan berlanjut dan cabang romansa dewasa opsional (Fase 2, khusus karakter dewasa dengan kedekatan tinggi) tetap menghormati batasan masing-masing warga.
 
 ---
 

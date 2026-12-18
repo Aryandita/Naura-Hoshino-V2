@@ -364,3 +364,52 @@ test("wrapInteractionSafe editReply fallback ke webhook saat channel edit gagal 
   assert.equal(ephMsgEditCalls, 0);
   assert.equal(ephWebhookEditCalls, 1);
 });
+
+test("wrapInteractionSafe update dengan files otomatis deferUpdate lalu editReply; tanpa files langsung update", async () => {
+  const fileCalls = [];
+  const fileBtn = {
+    deferred: false,
+    replied: false,
+    isButton: () => true,
+    async deferUpdate() {
+      fileCalls.push("deferUpdate");
+      this.deferred = true;
+    },
+    async update() {
+      fileCalls.push("originalUpdate");
+    },
+    async editReply(opts) {
+      fileCalls.push("editReply");
+      return opts;
+    },
+  };
+  wrapInteractionSafe(fileBtn);
+  const resWithFile = await fileBtn.update({
+    content: "kartu",
+    files: [{ name: "qris.jpg" }],
+  });
+  assert.deepEqual(fileCalls, ["deferUpdate", "editReply"]);
+  assert.equal(resWithFile.files.length, 1);
+
+  const plainCalls = [];
+  const plainBtn = {
+    deferred: false,
+    replied: false,
+    isButton: () => true,
+    async deferUpdate() {
+      plainCalls.push("deferUpdate");
+      this.deferred = true;
+    },
+    async update(opts) {
+      plainCalls.push("originalUpdate");
+      return opts;
+    },
+    async editReply() {
+      plainCalls.push("editReply");
+    },
+  };
+  wrapInteractionSafe(plainBtn);
+  const resPlain = await plainBtn.update({ content: "teks saja" });
+  assert.deepEqual(plainCalls, ["originalUpdate"]);
+  assert.equal(resPlain.content, "teks saja");
+});
