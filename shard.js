@@ -14,6 +14,10 @@ const {
   startCloudflareTunnel,
   stopCloudflareTunnel,
 } = require("./src/services/cloudflareTunnelService");
+const {
+  scheduleDiscordRateLimitRecovery,
+  cancelDiscordRateLimitRecovery,
+} = require("./src/services/discordRateLimitRecovery");
 
 // Kode keluar yang dipakai index.js saat konfigurasi wajib belum lengkap.
 const EXIT_CODE_BAD_CONFIG = 78;
@@ -95,6 +99,7 @@ function handleManagerShutdown(originChildId = null) {
   if (isShuttingDown) return;
   isShuttingDown = true;
   stopCloudflareTunnel();
+  cancelDiscordRateLimitRecovery();
   if (manager) manager.respawn = false;
   deadChildren.clear();
 
@@ -214,9 +219,12 @@ if (useClustering) {
     });
   });
 
-  manager.spawn({ timeout: 60000 }).catch((error) => {
-    logger.error("[CLUSTERING] Failed to spawn clusters:", error);
-  });
+  const spawnClusters = () =>
+    manager.spawn({ timeout: 60000 }).catch((error) => {
+      logger.error("[CLUSTERING] Failed to spawn clusters:", error);
+      scheduleDiscordRateLimitRecovery(error, spawnClusters);
+    });
+  spawnClusters();
 } else {
   manager = new ShardingManager(path.join(__dirname, "index.js"), {
     token: env.TOKEN,
@@ -299,11 +307,14 @@ if (useClustering) {
     });
   });
 
-  manager
-    .spawn({ amount: manager.totalShards, delay: 5500, timeout: 60000 })
-    .catch((error) => {
-      logger.error("[SHARDING] Failed to spawn shards:", error);
-    });
+  const spawnShards = () =>
+    manager
+      .spawn({ amount: manager.totalShards, delay: 5500, timeout: 60000 })
+      .catch((error) => {
+        logger.error("[SHARDING] Failed to spawn shards:", error);
+        scheduleDiscordRateLimitRecovery(error, spawnShards);
+      });
+  spawnShards();
 }
 
 // Process Error Handlers on Manager

@@ -364,6 +364,8 @@ const env = {
   HTTPS_REDIRECT: cleanEnv(process.env.HTTPS_REDIRECT) === "true",
   CLOUDFLARE_TUNNEL_TOKEN: cleanEnv(process.env.CLOUDFLARE_TUNNEL_TOKEN),
   CLOUDFLARED_PATH: cleanEnv(process.env.CLOUDFLARED_PATH),
+  NAURA_ALLOW_CODE_UPDATE:
+    cleanEnv(process.env.NAURA_ALLOW_CODE_UPDATE) === "1",
   OWNER_EVAL_ENABLED: cleanEnv(process.env.OWNER_EVAL_ENABLED) === "true",
   USE_CLUSTERING: cleanEnv(process.env.USE_CLUSTERING) === "true",
 };
