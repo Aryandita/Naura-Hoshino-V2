@@ -4,11 +4,11 @@ module.exports = {
   chapterId: "chapter1",
   order: 1,
   arc: 1,
-  arcName: "Fajar di Lembah Permata",
-  region: "Desa Sukamaju & Lembah Adisha",
-  title: "Chapter 1: Api Tempaan & Kebun Adisha",
+  arcName: "Ritme Harian Sukamaju",
+  region: "Desa Sukamaju",
+  title: "Chapter 1: Mengenal Ritme Sukamaju",
   summary:
-    "Mengenal Bengkel Tempa Bagas, kebun botani Ningsih, dan balai pengobatan Bidan Sari sambil mengumpulkan bekal pertamamu.",
+    "Membangun rutinitas mandiri bersama Bengkel Tempa Bagas, kebun botani Ningsih, balai pengobatan Bidan Sari, Kios Luna, dan Dermaga Tari.",
   startScene: "start",
   nextChapter: "chapter2",
   unlockRequirement: {
@@ -17,22 +17,22 @@ module.exports = {
   scenes: {
     start: {
       id: "start",
-      title: "Pagi di Lembah Adisha",
+      title: "Pagi di Balai Desa Sukamaju",
       background: "desa_pagi",
       character: "naura",
       emotion: "happy",
       dialog: [
         {
           speaker: "Narrator",
-          text: "Mentari pagi menyinari atap-atap kayu Desa Sukamaju di Lembah Adisha. Surat pendaftaran warga baru masih terasa hangat di sakumu.",
+          text: "Mentari pagi menyinari atap-atap kayu Desa Sukamaju. Surat pendaftaran warga baru yang ditandatangani Pak Kades Tirto masih tersimpan rapi di sakumu.",
         },
         {
           speaker: "Naura",
-          text: "{player}! Selamat pagi! Serpihan batu kristal yang kamu bawa semalam ternyata terus berdenyut pelan kalau dekat dengan bukit tambang.",
+          text: "{player}, selamat pagi! Setiap warga di Sukamaju punya ritme kerjanya sendiri sejak subuh: ada yang merawat kebun, menempa perkakas, menata kios, sampai memperbaiki jaring di dermaga.",
         },
         {
           speaker: "Naura",
-          text: "Sebelum kita menyelidikinya lebih jauh, kamu butuh perkakas besi yang kokoh dan bekal obat dari warga desa. Ayo temui Bagas di bengkel tempa dulu!",
+          text: "Supaya aktivitasmu di desa berjalan lancar tanpa perkakas cepat rusak, ayo kita mampir dulu ke bengkel kerja Bagas di tepi jalan tambang.",
         },
       ],
       nextScene: "bengkel_bagas",
@@ -48,27 +48,34 @@ module.exports = {
       dialog: [
         {
           speaker: "Narrator",
-          text: "Dentingan palu dan bara tungku menyambut langkahmu di pelataran bengkel di kaki bukit tambang.",
+          text: "Dentingan palu dan hangatnya bara tungku menyambut langkahmu di pelataran bengkel di kaki bukit desa.",
         },
         {
           speaker: "Bagas",
-          text: "Oi, {player}! Jadi kamu pendatang baru yang dibicarakan Pak Kades? Lihat perkakas kayumu itu, kalau dipakai menggali urat batu cadas, sebentar saja pasti retak!",
+          text: "Oi, {player}! Kamu pendatang baru yang diceritakan Pak Kades, ya? Perkakas kayu pemula itu mudah aus kalau dipakai membelah batu cadas setiap hari.",
         },
         {
           speaker: "Bagas",
-          text: "Bawa kayu bakar dan bijih besi mentah kemari. Aku akan mengajarimu menempa beliung besi sejati supaya kamu siap menembus gua tambang.",
+          text: "Kalau kamu kumpulkan kayu bakar untuk tungku dan sedikit bijih besi mentah, nanti kuajari cara menempa beliung besi yang tahan lama untuk kerja harianmu.",
         },
       ],
       choices: [
         {
-          label: '"Ajari saya teknik menempa logam, Bang Bagas!"',
+          label:
+            "Ajari saya teknik merawat dan menempa alat logam, Bang Bagas.",
           nextScene: "kebun_ningsih_balai",
           effects: { affection_bagas: 3, flag: "asked_forge_technique" },
         },
         {
-          label: '"Di celah mana bijih besi paling mudah digali?"',
+          label: "Di mana jalur aman untuk mencari kayu dan bijih besi?",
           nextScene: "kebun_ningsih_balai",
           effects: { affection_bagas: 2, flag: "asked_ore_vein" },
+        },
+        {
+          label:
+            "Siap! Aku mau menyapa Kios Luna dan Tari dulu sebelum bekerja.",
+          nextScene: "kios_luna_pesisir",
+          effects: { affection_bagas: 2, flag: "ch1_greeted_kios_pesisir" },
         },
       ],
     },
@@ -82,27 +89,71 @@ module.exports = {
       dialog: [
         {
           speaker: "Ningsih",
-          text: "Wah, {player} dan Naura mampir ke kebun! Lihat bibit stroberi dan daun sirih pagi ini, semuanya segar sekali.",
+          text: "Wah, {player} mampir ke bedengan pagi! Bibit cabai rawit di bedengan tiga harus dipindah perlahan dari polybag supaya akar tunggangnya tidak putus.",
         },
         {
           speaker: "Bidan Sari",
-          text: "Jangan lupa jaga tenaga, ya nak. Menebang pohon dan menambang menguras Stamina, Lapar, dan Haus. Kalau terluka di ladang atau gua, segera pakai salep atau perban.",
+          text: "Jangan lupa mengatur ritme istirahat, ya nak. Menebang kayu, mencangkul, dan menggali bahan menguras Stamina, Lapar, dan Haus. Sediakan selalu air minum dan kotak P3K.",
         },
         {
           speaker: "{player}",
-          text: "Terima kasih, Ningsih dan Bidan Sari. Aku akan mengumpulkan bahan yang diminta Bagas sambil menjaga kondisiku.",
+          text: "Baik, Ningsih dan Bidan Sari. Aku jadi paham cara membagi tenaga sebelum mengumpulkan bahan untuk bengkel Bagas.",
         },
       ],
       choices: [
         {
-          label: '"Saya bantu rapikan bedengan dulu sebelum menambang."',
+          label: "Saya bantu rapikan bedengan dan siram bibit cabai dulu.",
           nextScene: "gate_alat_tempa",
           effects: { affection_ningsih: 3, flag: "helped_garden_ch1" },
         },
         {
-          label: '"Bu Sari, mohon ajari cara meracik salep darurat."',
+          label: "Bu Sari, mohon ajari cara meracik salep P3K dasar.",
           nextScene: "gate_alat_tempa",
           effects: { affection_bidan_sari: 3, flag: "learned_first_aid" },
+        },
+        {
+          label:
+            "Boleh aku singgah sebentar melihat Kios Luna dan dermaga Tari?",
+          nextScene: "kios_luna_pesisir",
+          effects: { affection_ningsih: 2, flag: "ch1_explored_village_loop" },
+        },
+      ],
+    },
+
+    kios_luna_pesisir: {
+      id: "kios_luna_pesisir",
+      title: "Kios Suvenir Luna & Dermaga Tari",
+      background: "desa_sukamaju/warung_morning",
+      character: "luna",
+      emotion: "happy",
+      dialog: [
+        {
+          speaker: "Luna",
+          character: "luna",
+          emotion: "happy",
+          text: "Selamat pagi, {player}! Aku baru selesai menata gantungan kayu dan suvenir kerang dari nelayan pesisir supaya kios tetap rapi menyambut tamu.",
+        },
+        {
+          speaker: "Tari",
+          character: "tari",
+          emotion: "happy",
+          text: "Sekalian lewat ke tepi air sini, kamu bisa melihat caraku memeriksa simpul jaring ikan sebelum pasang naik. Semua warga di sini saling bantu sesuai bidangnya!",
+        },
+        {
+          speaker: "{player}",
+          text: "Melihat kesibukan Kios Luna dan dermaga Tari membuat ritme harian Sukamaju terasa nyata dan hangat.",
+        },
+      ],
+      choices: [
+        {
+          label: "Bantu Luna menata rak suvenir lalu kembali ke bengkel.",
+          nextScene: "gate_alat_tempa",
+          effects: { affection_luna: 3, flag: "ch1_helped_luna" },
+        },
+        {
+          label: "Bantu Tari merapikan gulungan tali jaring sebelum ke Bagas.",
+          nextScene: "gate_alat_tempa",
+          effects: { affection_tari: 3, flag: "ch1_helped_tari" },
         },
       ],
     },
@@ -116,11 +167,11 @@ module.exports = {
       dialog: [
         {
           speaker: "Bagas",
-          text: "Sudah siap, {player}? Tunjukkan hasil kerja kerasmu di hutan dan kaki bukit tambang. Serahkan kayu bakar untuk tungku dan bijih besi untuk bilah beliung.",
+          text: "Sudah siap, {player}? Tunjukkan hasil kerja kerasmu di kebun tepi hutan dan kaki bukit tambang. Serahkan kayu bakar untuk tungku serta bijih besi untuk bilah beliung.",
         },
         {
           speaker: "Bidan Sari",
-          text: "Begitu tempaannya selesai, mampirlah ke balai sebentar. Ibu sudah menyiapkan salep penyembuh dan Pak Kades menitipkan kunci gerbang gua untukmu.",
+          text: "Begitu perkakasmu selesai ditempa, mampirlah ke balai. Ibu sudah menyiapkan salep penyembuh dan Pak Kades menitipkan kunci gerbang jalur tambang untukmu.",
         },
       ],
       objective: {
@@ -173,11 +224,11 @@ module.exports = {
         },
         {
           speaker: "Bidan Sari",
-          text: "Ini salep daun binahong untuk bekal lukamu. Pak Kades juga menitipkan Kunci Perunggu Candi Bawah Tanah. Katanya, Gatot menunggumu di gerbang gua!",
+          text: "Ini salep daun binahong untuk bekal kerjamu. Pak Kades juga menitipkan kunci akses logistik gerbang tambang. Katanya, Gatot menunggumu di pos penjagaan!",
         },
         {
           speaker: "System",
-          text: "**CHAPTER 1 SELESAI**\n\nHadiah diterima dan **Chapter 2: Gerbang Gua & Rahasia Tambang** kini terbuka!",
+          text: "**CHAPTER 1 SELESAI**\n\nRitme dasar warga Sukamaju mulai terasa akrab. Hadiah diterima dan **Chapter 2** kini terbuka!",
         },
       ],
       end: true,

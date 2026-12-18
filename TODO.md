@@ -41,8 +41,9 @@ Fokus pengerjaan adalah bot Discord dan dashboard web. Rujuk [laporan audit repo
   - [x] **Keputusan Desain Story Bible (`docs/alur-naratif-naura-draft.md`):** Kelima poin resmi disetujui pemilik via `/grill-me` (toponimi Khul'Khas/Dha Mhai/Lauh Than dipertahankan, Berlian Adisha sebagai kasta mata uang tertinggi untuk kriya budaya & modal usaha veteran, kegiatan Bab 5 Pekan Pasar Raya Lintas Kawasan, dunia terbuka Bab 6 + lisensi/sertifikasi opsional, dan romansa dewasa opsional bertahap mulai Fase 2 / Bab 4-6 dengan nol romansa karakter anak).
 
 - **Antrean Berurutan Berikutnya:**
+  - [x] **Implementasi & Penyelarasan Bab 1 Visual Novel (`Mengenal Ritme Sukamaju`):** `src/survival/data/story/chapter1.js` diselaraskan ke genre slice of life realistis Story Bible (4 bidang aktivitas Sukamaju termasuk cabang `kios_luna_pesisir`, bebas unsur fantasi) serta lolos tes regresi di `test/survivalStoryEngine.test.js`.
   - [ ] **Verifikasi Pasca-Recovery Meowlix:** Pastikan `shard.js` di Meowlix sukses spawn setelah cooldown `429` selesai, menarik commit terbaru (termasuk `b558f415`), dan memverifikasi `MongoDB CONNECTED` + `https://naurahoshino.cv` langsung dari hosting.
-  - [ ] **Implementasi Bab 1 Visual Novel (`Mengenal Ritme Sukamaju`):** Susun data adegan & simpul interaktif Bab 1 di engine `sliceOfLifeSession.js` beserta unit test berbasiskan 5 keputusan Story Bible yang sudah terkunci.
+  - [ ] **Implementasi Bab 2 s.d. Bab 6 Visual Novel (`docs/alur-naratif-naura-draft.md`):** Penyelarasan naskah bab lanjutan termasuk Pekan Pasar Raya Lintas Kawasan (Bab 5) dan sistem Lisensi/Sertifikasi Opsional (Bab 6).
 
 ## Serah terima Gemini dan Codex - 14 dan 15 November 2026
 

@@ -638,4 +638,36 @@ describe("StoryEngine Progression, Compatibility & Gates", () => {
     assert.match(progJson, /Buka Story Mode/);
     assert.match(progJson, /survival_act_/);
   });
+
+  test("Chapter 1 selaras dengan Story Bible slice of life realistis dan mendukung cabang Kios Luna & Dermaga Tari", async () => {
+    const ch1 = storyEngine.getChapter("chapter1");
+    assert.equal(ch1.title, "Chapter 1: Mengenal Ritme Sukamaju");
+    const serialized = JSON.stringify(ch1);
+    assert.equal(
+      /serpihan batu kristal|berdenyut|Inti Astral|Candi Bawah Tanah/i.test(
+        serialized,
+      ),
+      false,
+    );
+
+    const uid = "ch1_branch_user";
+    await storyEngine.syncPrologueCompletion(uid);
+    const startRes = await storyEngine.startChapter(uid, "chapter1");
+    assert.equal(startRes.success, true);
+    await storyEngine.advanceScene(uid, "chapter1", "start");
+    const toKios = await storyEngine.makeChoice(
+      uid,
+      "chapter1",
+      "bengkel_bagas",
+      2,
+    );
+    assert.equal(toKios.nextSceneId, "kios_luna_pesisir");
+    const toGate = await storyEngine.makeChoice(
+      uid,
+      "chapter1",
+      "kios_luna_pesisir",
+      1,
+    );
+    assert.equal(toGate.nextSceneId, "gate_alat_tempa");
+  });
 });
