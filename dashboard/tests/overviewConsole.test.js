@@ -147,3 +147,53 @@ test("scanPluginCatalog mengindeks seluruh kategori plugin dan subcommand nyata 
     );
   }
 });
+
+test("probeSupabaseRestHealth memverifikasi HTTP REST dan halaman utama tidak menampilkan Menunggu koneksi saat PostgreSQL aktif", async () => {
+  const { probeSupabaseRestHealth } = require("../routes/api/console");
+
+  let queryCount = 0;
+  const okProbe = await probeSupabaseRestHealth(true, {
+    isSupabaseAvailable: () => true,
+    getSupabaseClient: () => ({
+      from() {
+        return {
+          select() {
+            queryCount += 1;
+            return Promise.resolve({ error: null, status: 200 });
+          },
+        };
+      },
+    }),
+  });
+  assert.equal(queryCount, 1);
+  assert.deepEqual(okProbe, { reachable: true, httpStatus: 200 });
+
+  const failProbe = await probeSupabaseRestHealth(true, {
+    isSupabaseAvailable: () => true,
+    getSupabaseClient: () => ({
+      from() {
+        return {
+          select() {
+            return Promise.resolve({
+              error: { message: "down" },
+              status: 503,
+            });
+          },
+        };
+      },
+    }),
+  });
+  assert.deepEqual(failProbe, { reachable: false, httpStatus: 503 });
+
+  const disabledProbe = await probeSupabaseRestHealth(true, {
+    isSupabaseAvailable: () => false,
+  });
+  assert.deepEqual(disabledProbe, { reachable: false, httpStatus: null });
+
+  const indexJs = fs.readFileSync(
+    path.join(__dirname, "../src/js/pages/index.js"),
+    "utf8",
+  );
+  assert.match(indexJs, /conn\.postgres\?\.online/);
+  assert.match(indexJs, /Primary aktif/);
+});

@@ -30,6 +30,7 @@ const pkg = require("../../../package.json");
 const QUERY_TIMEOUT_MS = 2500;
 const SNAPSHOT_TTL_MS = 4000;
 const PLUGIN_TTL_MS = 60000;
+const SUPABASE_PROBE_TTL_MS = 60000;
 
 const PLUGIN_CATEGORY_META = {
   economy: {
@@ -149,7 +150,59 @@ const PLUGIN_CATEGORY_META = {
 
 let cachedPlugins = null;
 let cachedPluginsAt = 0;
+let cachedSupabaseProbe = null;
+let cachedSupabaseProbeAt = 0;
 const snapshotCache = { guest: null, auth: null };
+
+async function probeSupabaseRestHealth(forceRefresh = false, deps = {}) {
+  const isAvailFn = deps.isSupabaseAvailable || isSupabaseAvailable;
+  const getClientFn = deps.getSupabaseClient || getSupabaseClient;
+  const nowFn = deps.now || Date.now;
+  const useCache = !deps.isSupabaseAvailable && !deps.getSupabaseClient;
+
+  if (!isAvailFn()) {
+    return { reachable: false, httpStatus: null };
+  }
+
+  const now = nowFn();
+  if (
+    useCache &&
+    !forceRefresh &&
+    cachedSupabaseProbe &&
+    now - cachedSupabaseProbeAt < SUPABASE_PROBE_TTL_MS
+  ) {
+    return cachedSupabaseProbe;
+  }
+
+  try {
+    const supa = getClientFn();
+    if (!supa || typeof supa.from !== "function") {
+      return { reachable: false, httpStatus: null };
+    }
+    const query = supa
+      .from("user_profiles")
+      .select("userId", { count: "exact", head: true });
+    const res = await withTimeout(query);
+    const result = {
+      reachable: Boolean(
+        !res?.error && res?.status >= 200 && res?.status < 300,
+      ),
+      httpStatus: res?.status || null,
+    };
+    if (useCache) {
+      cachedSupabaseProbe = result;
+      cachedSupabaseProbeAt = nowFn();
+    }
+    return result;
+  } catch {
+    const result = { reachable: false, httpStatus: null };
+    if (useCache) {
+      cachedSupabaseProbe = result;
+      cachedSupabaseProbeAt = nowFn();
+    }
+    return result;
+  }
+}
 
 function withTimeout(promise, ms = QUERY_TIMEOUT_MS) {
   let timer = null;
@@ -885,11 +938,16 @@ async function buildConsoleSnapshot(
     /https?:\/\/([a-z0-9-]+)\.supabase\.co/i,
   );
   const supaRef = supaUrlMatch ? supaUrlMatch[1] : null;
-  const supaReachable =
-    isSupabaseAvailable() &&
-    [profilesRes, survivalRes, guildSettingsRes].some(
-      (r) => r.source === "supabase-rest" && r.reachable,
-    );
+  const supaTableHit = [profilesRes, survivalRes, guildSettingsRes].find(
+    (r) => r.source === "supabase-rest",
+  );
+  let supaReachable = Boolean(supaTableHit && supaTableHit.reachable);
+  let supaHttpStatus = supaTableHit?.httpStatus || null;
+  if (!supaTableHit && isSupabaseAvailable()) {
+    const probe = await probeSupabaseRestHealth(refresh);
+    supaReachable = probe.reachable;
+    supaHttpStatus = probe.httpStatus;
+  }
 
   const guildsCount =
     client && client.guilds && client.guilds.cache
@@ -959,7 +1017,7 @@ async function buildConsoleSnapshot(
         configured: isSupabaseAvailable(),
         reachable: supaReachable,
         projectRef: supaRef,
-        httpStatus: profilesRes.httpStatus || null,
+        httpStatus: supaHttpStatus || profilesRes.httpStatus || null,
       },
       mongodb: mongoRes,
       redis: {
@@ -1270,6 +1328,7 @@ function publicSnapshot(data, userContext) {
     connections: {
       postgres: { online: connections.postgres.online },
       supabase: {
+        configured: connections.supabase.configured,
         reachable: connections.supabase.reachable,
         httpStatus: connections.supabase.httpStatus,
       },
@@ -1361,4 +1420,5 @@ module.exports = {
   register,
   buildConsoleSnapshot,
   scanPluginCatalog,
+  probeSupabaseRestHealth,
 };

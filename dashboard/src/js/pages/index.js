@@ -541,7 +541,9 @@ export class IndexPage {
     if (dbNote) {
       dbNote.textContent = conn.supabase?.reachable
         ? `Primary ${conn.postgres?.online ? "aktif" : "off"} · Cloud HTTP ${conn.supabase.httpStatus || 200}`
-        : conn.postgres?.error || "Menunggu koneksi";
+        : conn.postgres?.online
+          ? `Primary aktif · ${conn.postgres?.dialect || "postgres"}`
+          : conn.postgres?.error || "Menunggu koneksi";
     }
 
     const shardNote = document.getElementById("statShardsNote");
@@ -804,7 +806,9 @@ export class IndexPage {
         ok: Boolean(c.supabase?.reachable),
         badge: c.supabase?.reachable
           ? `HTTP ${c.supabase.httpStatus || 200}`
-          : "Offline",
+          : c.supabase?.configured === false
+            ? "Standby"
+            : "Offline",
         meta: c.supabase?.projectRef || "Cloud REST client",
       },
       {

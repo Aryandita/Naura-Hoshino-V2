@@ -42,7 +42,7 @@ Fokus pengerjaan adalah bot Discord dan dashboard web. Rujuk [laporan audit repo
 
 - **Antrean Berurutan Berikutnya:**
   - [x] **Implementasi & Penyelarasan Bab 1 s.d. Bab 6 Visual Novel (`docs/alur-naratif-naura-draft.md`):** Seluruh `chapter1.js` s.d. `chapter6.js` diselaraskan ke genre *slice of life* realistis Story Bible (cabang `kios_luna_pesisir` di Bab 1, transisi mulus `chapter3 -> chapter4`, Pekan Pasar Raya Lintas Kawasan di Bab 5, serta peran kasta tertinggi Berlian Adisha dan Lisensi/Sertifikasi Opsional di Bab 6), terverifikasi lulus tes regresi `survivalStoryEngine.test.js` dan `wave4StoryExpansion.test.js`.
-  - [ ] **Verifikasi Pasca-Recovery Meowlix:** Pastikan `shard.js` di Meowlix sukses spawn setelah cooldown `429` selesai, menarik commit terbaru (termasuk `b558f415`), dan memverifikasi `MongoDB CONNECTED` + `https://naurahoshino.cv` langsung dari hosting.
+  - [x] **Verifikasi Pasca-Recovery Meowlix:** `shard.js` di Meowlix sukses spawn pasca cooldown `429` (`08:38Z`), menarik commit terbaru, memverifikasi `Postgres OK`, `Redis OK`, dan `Mongo OK` di `/power panel` Discord Web serta `https://naurahoshino.cv/` (`HTTP 200`, `Naura Document Store: Terhubung`, `0` console error).
 
 ## Serah terima Gemini dan Codex - 14 dan 15 November 2026
 
