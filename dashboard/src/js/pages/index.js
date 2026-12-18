@@ -1,5 +1,10 @@
 import { iconSvg } from "../icons/lucide.js";
 import { bindHomeSearch } from "../homeSearch.js";
+import {
+  initNauraMotion,
+  animateStatNumber,
+  animateListItems,
+} from "../motionEngine.js";
 
 const FORMAT_ID = new Intl.NumberFormat("id-ID");
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -105,6 +110,7 @@ export class IndexPage {
 
     this.connectSocket();
     this.loadInitialData(false);
+    initNauraMotion({ page: "home" });
   }
 
   initTheme() {
@@ -623,12 +629,19 @@ export class IndexPage {
           : formatUptime(data.uptime);
     }
     if (usersEl) {
-      usersEl.textContent =
-        data.users === null || data.users === undefined
-          ? "-"
-          : formatNumber(data.users);
+      if (data.users === null || data.users === undefined) {
+        usersEl.textContent = "-";
+      } else {
+        animateStatNumber(usersEl, data.users, formatNumber);
+      }
     }
-    if (serversEl) serversEl.textContent = data.guilds ?? "-";
+    if (serversEl) {
+      if (data.guilds === null || data.guilds === undefined) {
+        serversEl.textContent = "-";
+      } else {
+        animateStatNumber(serversEl, data.guilds, formatNumber);
+      }
+    }
     if (cpuEl && data.cpuPercent !== null && data.cpuPercent !== undefined) {
       cpuEl.textContent = String(Math.round(Number(data.cpuPercent) || 0));
     }
@@ -715,6 +728,8 @@ export class IndexPage {
       </div>`,
       )
       .join("");
+
+    animateListItems(box, ".home-leaderboard-row");
   }
 
   updateMusicFromSnapshot(mus = {}) {
@@ -851,6 +866,8 @@ export class IndexPage {
       </article>`,
       )
       .join("");
+
+    animateListItems(box, ".home-leaderboard-row");
   }
 
   renderNotifications(snap) {
@@ -884,6 +901,8 @@ export class IndexPage {
       </div>`,
       )
       .join("");
+
+    animateListItems(box, ".home-leaderboard-row");
   }
 
   getChartSeries() {

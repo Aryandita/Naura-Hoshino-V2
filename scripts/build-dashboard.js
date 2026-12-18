@@ -97,6 +97,32 @@ function publishBuild(stage) {
   }
 }
 
+function buildMotionVendorBundle() {
+  const entry = path.join(dashboardDir, "src", "js", "motionEngine.js");
+  const outfile = path.join(
+    dashboardDir,
+    "public",
+    "vendor",
+    "naura-motion.bundle.js",
+  );
+  if (!fs.existsSync(entry)) return;
+  const esbuild = require("esbuild");
+  fs.mkdirSync(path.dirname(outfile), { recursive: true });
+  esbuild.buildSync({
+    entryPoints: [entry],
+    outfile,
+    bundle: true,
+    format: "esm",
+    minify: true,
+    legalComments: "none",
+    target: ["es2020"],
+    platform: "browser",
+  });
+  console.log(
+    "[BUILD] Bundle vendor motion tersimpan di dashboard/public/vendor/naura-motion.bundle.js",
+  );
+}
+
 function main() {
   if (!fs.existsSync(dashboardDir)) {
     console.error("[BUILD] Folder dashboard tidak ditemukan.");
@@ -114,6 +140,8 @@ function main() {
     console.warn(`[BUILD] Peringatan: build:css gagal (${err.message}).`);
     throw err;
   }
+
+  buildMotionVendorBundle();
 
   // Build di staging agar dist aktif tetap utuh jika Vite atau disk gagal.
   if (!projectRoot.includes(" ")) {

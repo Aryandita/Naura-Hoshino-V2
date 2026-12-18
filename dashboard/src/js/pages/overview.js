@@ -1,4 +1,5 @@
 import { iconSvg } from "../icons/lucide.js";
+import { initNauraMotion, animateViewSwap } from "../motionEngine.js";
 
 const FORMAT_ID = new Intl.NumberFormat("id-ID");
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -150,6 +151,7 @@ class NauraStandaloneConsole {
 
     this.applyViewFromHash();
     this.syncBackend(false);
+    initNauraMotion({ page: "overview" });
   }
 
   initTheme() {
@@ -302,10 +304,12 @@ class NauraStandaloneConsole {
       if (overviewEl) overviewEl.hidden = false;
       if (domainEl) domainEl.hidden = true;
       this.renderOverview();
+      animateViewSwap(overviewEl);
     } else {
       if (overviewEl) overviewEl.hidden = true;
       if (domainEl) domainEl.hidden = false;
       this.renderDomainView(nextView);
+      animateViewSwap(domainEl);
     }
 
     if (window.innerWidth < 1024) {

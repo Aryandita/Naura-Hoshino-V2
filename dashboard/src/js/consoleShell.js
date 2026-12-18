@@ -1,6 +1,21 @@
 import { iconSvg } from "./icons/lucide.js";
 import { bindHomeSearch } from "./homeSearch.js";
 
+function bootstrapMotionRuntime() {
+  if (typeof window === "undefined") return;
+  if (
+    window.__nauraMotion &&
+    typeof window.__nauraMotion.refresh === "function"
+  ) {
+    window.__nauraMotion.refresh();
+    return;
+  }
+  const bundleUrl = "/vendor/naura-motion.bundle.js";
+  import(/* @vite-ignore */ bundleUrl)
+    .then((mod) => mod?.initNauraMotion?.())
+    .catch(() => {});
+}
+
 const STORAGE_THEME_KEY = "naura_console_theme_v1";
 
 export const CONSOLE_TOP_LINK = {
@@ -721,6 +736,7 @@ export function mountConsoleShell() {
   bindShellInteractions();
   applyRoleNavigation();
   hydrateShellState();
+  bootstrapMotionRuntime();
 }
 
 if (typeof document !== "undefined") {
