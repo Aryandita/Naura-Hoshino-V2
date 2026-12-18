@@ -1,15 +1,173 @@
 "use strict";
 
-const dns = require("dns");
 const mongoose = require("mongoose");
 const env = require("../config/env");
 const { logger } = require("./logger");
 
-// Setup fallback DNS publik untuk mencegah querySrv ECONNREFUSED di Windows/ISP tertentu
-try {
-  dns.setServers(["1.1.1.1", "8.8.8.8", "1.0.0.1", "8.8.4.4"]);
-} catch (dnsErr) {
-  // Intentional: Safe fallback
+const DOH_ENDPOINTS = [
+  "https://cloudflare-dns.com/dns-query",
+  "https://dns.google/resolve",
+];
+
+/**
+ * Menentukan apakah galat koneksi berasal dari kegagalan lookup DNS SRV/TXT.
+ * @param {*} error
+ * @returns {boolean}
+ */
+function isSrvDnsError(error) {
+  if (!error) return false;
+  const code = String(error.code || "").toUpperCase();
+  const msg = String(error.message || "");
+  if (/(querySrv|queryTxt)/i.test(msg)) return true;
+  if (
+    [
+      "ETIMEOUT",
+      "ECONNREFUSED",
+      "ESERVFAIL",
+      "ENOTFOUND",
+      "EAI_AGAIN",
+    ].includes(code) &&
+    /_mongodb\._tcp|\bmongodb\.net\b|\bsrv\b/i.test(msg)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Menyusun URI mongodb:// standar dari URI mongodb+srv:// dan hasil lookup SRV/TXT
+ * tanpa menimpa parameter kueri yang sudah tertulis di URI asli.
+ * @param {string} srvUri
+ * @param {Array<{ name: string, port?: number }>} srvRecords
+ * @param {string|string[]} [txtParams]
+ * @returns {string}
+ */
+function buildStandardMongoUriFromRecords(srvUri, srvRecords, txtParams = "") {
+  const parsed = new URL(srvUri);
+  if (parsed.protocol !== "mongodb+srv:") {
+    throw new Error("URI MongoDB harus memakai skema mongodb+srv.");
+  }
+  if (!Array.isArray(srvRecords) || srvRecords.length === 0) {
+    throw new Error("Data SRV MongoDB tidak tersedia.");
+  }
+
+  const hosts = srvRecords
+    .map((rec) => {
+      const cleanHost = String(rec?.name || "")
+        .trim()
+        .replace(/\.$/, "");
+      if (!cleanHost) return null;
+      const port = Number(rec?.port) || 27017;
+      return `${cleanHost}:${port}`;
+    })
+    .filter(Boolean);
+
+  if (hosts.length === 0) {
+    throw new Error("Host shard MongoDB SRV kosong.");
+  }
+
+  const params = new URLSearchParams();
+  const rawTxtList = Array.isArray(txtParams) ? txtParams : [txtParams];
+  for (const item of rawTxtList) {
+    const cleaned = String(item || "")
+      .replace(/"/g, "")
+      .replace(/^[?&]+/, "")
+      .trim();
+    if (!cleaned) continue;
+    const txtSearch = new URLSearchParams(cleaned);
+    for (const [k, v] of txtSearch.entries()) {
+      params.set(k, v);
+    }
+  }
+
+  for (const [k, v] of parsed.searchParams.entries()) {
+    params.set(k, v);
+  }
+
+  if (!params.has("tls") && !params.has("ssl")) {
+    params.set("tls", "true");
+  }
+
+  const auth = parsed.username
+    ? `${parsed.username}${parsed.password ? `:${parsed.password}` : ""}@`
+    : "";
+  const dbPath =
+    parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : "/";
+  const query = params.toString();
+  return `mongodb://${auth}${hosts.join(",")}${dbPath}${query ? `?${query}` : ""}`;
+}
+
+async function queryDohRecord(name, type, fetchImpl) {
+  let lastError = null;
+  for (const endpoint of DOH_ENDPOINTS) {
+    try {
+      const url = `${endpoint}?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`;
+      const signal =
+        typeof AbortSignal?.timeout === "function"
+          ? AbortSignal.timeout(8000)
+          : undefined;
+      const resp = await fetchImpl(url, {
+        headers: { accept: "application/dns-json" },
+        signal,
+      });
+      if (!resp || !resp.ok) {
+        throw new Error(`HTTP ${resp?.status || "unknown"}`);
+      }
+      const data = await resp.json();
+      if (data && data.Status === 0 && Array.isArray(data.Answer)) {
+        return data.Answer;
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (lastError) {
+    throw lastError;
+  }
+  return [];
+}
+
+/**
+ * Resolusi URI mongodb+srv:// menjadi mongodb:// standar melalui DNS-over-HTTPS.
+ * @param {string} srvUri
+ * @param {Function} [fetchImpl]
+ * @returns {Promise<string>}
+ */
+async function resolveMongoSrvViaDoh(srvUri, fetchImpl = globalThis.fetch) {
+  if (typeof fetchImpl !== "function") {
+    throw new Error("Fetch API tidak tersedia untuk resolusi DoH MongoDB.");
+  }
+  const parsed = new URL(srvUri);
+  if (parsed.protocol !== "mongodb+srv:") {
+    return srvUri;
+  }
+  const host = parsed.hostname;
+  const srvAnswers = await queryDohRecord(
+    `_mongodb._tcp.${host}`,
+    "SRV",
+    fetchImpl,
+  );
+  const srvRecords = srvAnswers
+    .map((ans) => {
+      const parts = String(ans?.data || "")
+        .trim()
+        .split(/\s+/);
+      if (parts.length < 4) return null;
+      const port = Number(parts[2]);
+      const name = parts[3].replace(/\.$/, "");
+      return name ? { name, port: Number.isFinite(port) ? port : 27017 } : null;
+    })
+    .filter(Boolean);
+
+  let txtParams = [];
+  try {
+    const txtAnswers = await queryDohRecord(host, "TXT", fetchImpl);
+    txtParams = txtAnswers.map((ans) => ans?.data || "").filter(Boolean);
+  } catch {
+    txtParams = [];
+  }
+
+  return buildStandardMongoUriFromRecords(srvUri, srvRecords, txtParams);
 }
 
 // Import model-model MongoDB
@@ -105,15 +263,28 @@ class MongoManager {
 
     if (this.isReady || this._isConnecting) return true;
 
+    const connectOpts = {
+      serverSelectionTimeoutMS: 30000,
+      socketTimeoutMS: 45000,
+      maxPoolSize: 20,
+      minPoolSize: 2,
+      autoIndex: true,
+    };
+
     try {
       this._isConnecting = true;
-      await mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 30000,
-        socketTimeoutMS: 45000,
-        maxPoolSize: 20,
-        minPoolSize: 2,
-        autoIndex: true,
-      });
+      try {
+        await mongoose.connect(uri, connectOpts);
+      } catch (primaryErr) {
+        if (!isSrvDnsError(primaryErr) || !uri.startsWith("mongodb+srv://")) {
+          throw primaryErr;
+        }
+        logger.warn(
+          "[MongoDB] DNS SRV/TXT sistem gagal; mencoba resolusi cadangan via DoH...",
+        );
+        const resolvedUri = await resolveMongoSrvViaDoh(uri);
+        await mongoose.connect(resolvedUri, connectOpts);
+      }
       this._isConnecting = false;
       return true;
     } catch (error) {
@@ -354,4 +525,10 @@ class MongoManager {
   }
 }
 
-module.exports = new MongoManager();
+const mongoManager = new MongoManager();
+mongoManager.isSrvDnsError = isSrvDnsError;
+mongoManager.buildStandardMongoUriFromRecords =
+  buildStandardMongoUriFromRecords;
+mongoManager.resolveMongoSrvViaDoh = resolveMongoSrvViaDoh;
+
+module.exports = mongoManager;

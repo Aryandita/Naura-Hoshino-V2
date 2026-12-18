@@ -71,3 +71,111 @@ test("Mongo Models - Schema Validation", () => {
   assert.equal(sampleAudit.commandName, "ping");
   assert.equal(sampleAudit.status, "SUCCESS");
 });
+
+test("MongoManager - isSrvDnsError mengenali kegagalan lookup SRV/TXT", () => {
+  assert.equal(
+    mongoManager.isSrvDnsError(
+      new Error("queryTxt ETIMEOUT naura.zxq1zxb.mongodb.net"),
+    ),
+    true,
+  );
+  assert.equal(
+    mongoManager.isSrvDnsError(
+      new Error(
+        "querySrv ECONNREFUSED _mongodb._tcp.naura.zxq1zxb.mongodb.net",
+      ),
+    ),
+    true,
+  );
+  assert.equal(
+    mongoManager.isSrvDnsError({
+      code: "ETIMEOUT",
+      message: "connect timeout naura.zxq1zxb.mongodb.net",
+    }),
+    true,
+  );
+  assert.equal(
+    mongoManager.isSrvDnsError(new Error("Authentication failed.")),
+    false,
+  );
+});
+
+test("MongoManager - buildStandardMongoUriFromRecords menggabungkan shard, TXT, dan opsi URI asli", () => {
+  const srvUri =
+    "mongodb+srv://user%40naura:p%40ss@naura.zxq1zxb.mongodb.net/naura_db?retryWrites=true&authSource=custom";
+  const result = mongoManager.buildStandardMongoUriFromRecords(
+    srvUri,
+    [
+      { name: "ac-rqrsz61-shard-00-00.zxq1zxb.mongodb.net.", port: 27017 },
+      { name: "ac-rqrsz61-shard-00-01.zxq1zxb.mongodb.net", port: 27017 },
+    ],
+    ['"authSource=admin&replicaSet=atlas-10dk66-shard-0"'],
+  );
+
+  assert.ok(result.startsWith("mongodb://user%40naura:p%40ss@"));
+  assert.match(
+    result,
+    /ac-rqrsz61-shard-00-00\.zxq1zxb\.mongodb\.net:27017,ac-rqrsz61-shard-00-01\.zxq1zxb\.mongodb\.net:27017\/naura_db\?/,
+  );
+  const queryParams = new URLSearchParams(result.split("?")[1]);
+  assert.equal(queryParams.get("replicaSet"), "atlas-10dk66-shard-0");
+  assert.equal(queryParams.get("authSource"), "custom");
+  assert.equal(queryParams.get("retryWrites"), "true");
+  assert.equal(queryParams.get("tls"), "true");
+});
+
+test("MongoManager - resolveMongoSrvViaDoh memakai DoH SRV dan TXT tanpa menyentuh jaringan asli", async () => {
+  const requested = [];
+  const fakeFetch = async (url) => {
+    requested.push(url);
+    if (url.includes("type=SRV")) {
+      return {
+        ok: true,
+        async json() {
+          return {
+            Status: 0,
+            Answer: [
+              {
+                type: 33,
+                data: "0 0 27017 shard0.zxq1zxb.mongodb.net.",
+              },
+              {
+                type: 33,
+                data: "0 0 27017 shard1.zxq1zxb.mongodb.net.",
+              },
+            ],
+          };
+        },
+      };
+    }
+    return {
+      ok: true,
+      async json() {
+        return {
+          Status: 0,
+          Answer: [
+            {
+              type: 16,
+              data: '"authSource=admin&replicaSet=atlas-test-0"',
+            },
+          ],
+        };
+      },
+    };
+  };
+
+  const resolved = await mongoManager.resolveMongoSrvViaDoh(
+    "mongodb+srv://alice:secret@cluster0.zxq1zxb.mongodb.net/?retryWrites=true",
+    fakeFetch,
+  );
+  assert.equal(requested.length, 2);
+  assert.match(
+    resolved,
+    /^mongodb:\/\/alice:secret@shard0\.zxq1zxb\.mongodb\.net:27017,shard1\.zxq1zxb\.mongodb\.net:27017\/\?/,
+  );
+  const queryParams = new URLSearchParams(resolved.split("?")[1]);
+  assert.equal(queryParams.get("replicaSet"), "atlas-test-0");
+  assert.equal(queryParams.get("authSource"), "admin");
+  assert.equal(queryParams.get("retryWrites"), "true");
+  assert.equal(queryParams.get("tls"), "true");
+});
