@@ -492,16 +492,20 @@ export class IndexPage {
       if (authIcon) authIcon.innerHTML = iconSvg("log-out", 15);
       if (authLabel) authLabel.textContent = "Keluar";
 
-      if (sidebarAvatar && user.id && user.avatar) {
-        const candidate = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
-        const cleanUrl = safeAvatarUrl(candidate);
-        if (cleanUrl) sidebarAvatar.src = cleanUrl;
+      if (sidebarAvatar) {
+        sidebarAvatar.alt = `Avatar ${displayName}`;
+        if (user.id && user.avatar) {
+          const candidate = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
+          const cleanUrl = safeAvatarUrl(candidate);
+          if (cleanUrl) sidebarAvatar.src = cleanUrl;
+        }
       }
     } else {
       if (welcomeEl) welcomeEl.textContent = "Pengunjung";
       if (sidebarName) sidebarName.textContent = "Tamu";
       if (sidebarRole) sidebarRole.textContent = "Klik untuk login Discord";
       if (sidebarUser) sidebarUser.setAttribute("href", "/login?redirect=/");
+      if (sidebarAvatar) sidebarAvatar.alt = "";
       if (authBtn) {
         authBtn.setAttribute("href", "/auth/discord");
         authBtn.setAttribute("data-authenticated", "false");

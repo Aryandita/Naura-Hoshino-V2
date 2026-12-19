@@ -3,17 +3,31 @@ import { bindHomeSearch } from "./homeSearch.js";
 
 function bootstrapMotionRuntime() {
   if (typeof window === "undefined") return;
-  if (
-    window.__nauraMotion &&
-    typeof window.__nauraMotion.refresh === "function"
-  ) {
-    window.__nauraMotion.refresh();
-    return;
+  const loadMotion = () => {
+    if (
+      window.__nauraMotion &&
+      typeof window.__nauraMotion.refresh === "function"
+    ) {
+      window.__nauraMotion.refresh();
+      return;
+    }
+    const bundleUrl = "/vendor/naura-motion.bundle.js";
+    import(/* @vite-ignore */ bundleUrl)
+      .then((mod) => mod?.initNauraMotion?.())
+      .catch(() => {});
+  };
+  const scheduleIdle = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(loadMotion, { timeout: 1200 });
+    } else {
+      window.setTimeout(loadMotion, 0);
+    }
+  };
+  if (typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(scheduleIdle);
+  } else {
+    scheduleIdle();
   }
-  const bundleUrl = "/vendor/naura-motion.bundle.js";
-  import(/* @vite-ignore */ bundleUrl)
-    .then((mod) => mod?.initNauraMotion?.())
-    .catch(() => {});
 }
 
 const STORAGE_THEME_KEY = "naura_console_theme_v1";
@@ -289,7 +303,7 @@ function renderSidebarHtml(currentPath, redirectQuery) {
           <span class="bot-console__brand-mark"><img src="/assets/discord_profile/naura_discord_avatar.png" alt="Naura Hoshino" /></span>
           <div style="min-width: 0">
             <div class="bot-console__brand-title">Naura Hoshino</div>
-            <div class="bot-console__brand-sub" id="displayQuickEngineVersion">v2.6.0</div>
+            <div class="bot-console__brand-sub" id="displayQuickEngineVersion">v2.6.1</div>
           </div>
         </a>
         <button type="button" class="bot-console__icon-btn bot-console__close-btn" id="consoleCloseBtn">

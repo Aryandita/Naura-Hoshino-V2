@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.6.1] - 2026-12-19
+
+### Performance & Accessibility
+
+- **Deferred Motion Bootstrap (`dashboard/src/js/consoleShell.js`)**:
+  - Scheduled `/vendor/naura-motion.bundle.js` initialization after initial paint via `requestAnimationFrame` + `requestIdleCallback` (with `setTimeout` fallback) to avoid blocking First Contentful Paint across MPA pages.
+- **Avatar Alt Text Accessibility (`dashboard/src/js/pages/index.js`, `dashboard/src/js/pages/profile.js`)**:
+  - Updated `#sidebarAvatar` and `#profileAvatar` to use descriptive `Avatar <displayName>` text when authenticated and keep empty `alt=""` when displaying decorative guest placeholders.
+- **Responsive Verification (`320px`, `768px`, `1440px`)**:
+  - Verified zero horizontal overflow and zero console errors on `/`, `/profile`, `/economy`, and `/overview` against the local production build preview.
+
+---
+
 ## [2.6.0] - 2026-12-19
 
 ### Added

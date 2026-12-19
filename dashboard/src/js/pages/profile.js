@@ -116,10 +116,18 @@ class ProfilePage {
       profile.username || "Petualang";
     document.getElementById("profileTag").textContent =
       `#${profile.discriminator || "0000"}`;
-    document.getElementById("profileAvatar").src =
-      window.NauraHomeSafeRender?.avatarUrl(profile.avatar) ||
-      profile.avatar ||
-      "/assets/core/avatar.png";
+    const profileAvatar = document.getElementById("profileAvatar");
+    if (profileAvatar) {
+      profileAvatar.src =
+        window.NauraHomeSafeRender?.avatarUrl(profile.avatar) ||
+        profile.avatar ||
+        "/assets/core/avatar.png";
+      profileAvatar.alt = `Avatar ${profile.username || "Petualang"}`;
+    }
+    const sidebarAvatar = document.getElementById("sidebarAvatar");
+    if (sidebarAvatar && profile.username) {
+      sidebarAvatar.alt = `Avatar ${profile.username}`;
+    }
     document.getElementById("profileLevel").textContent = profile.level || 1;
     document.getElementById("profileXp").textContent =
       `${(profile.xp ?? 0).toLocaleString("id-ID")} XP`;

@@ -57,7 +57,7 @@ Seluruh catatan serah terima 13-15 November 2026, daftar sprint lama (Sprint 0 s
 - [x] **v2.5.1 (Uji Live OAuth, Story Bab 1->2, & Integritas Data Realtime):** Login Discord OAuth terverifikasi (`aryaa_0607`), `/auth/status` diberi `Cache-Control: private, no-store` agar UI beranda tidak nyangkut mode tamu, Chapter 1 selesai menuju Chapter 2 di `#test-bot`, serta pembersihan hardcoded metrics dan penambahan filter user sintetis di `telemetry.js` dan `economy.js`.
 - [x] **v2.5.2 (Perawatan Repositori & Dependensi Aman):** Arsip `TODO.md`, penghapusan 6 branch lokal dan 22 branch remote non-main usang, serta update 5 paket minor/patch aman dari Dependabot (`@supabase/supabase-js`, `express-rate-limit`, `officeparser`, `pg`, `spotify-url-info`; `socket.io` tetap `^4.8.4`).
 - [x] **v2.6.0 (Mekanik Story Bible Bab 5-6 & Dashboard Realtime):** Konsolidasi SSOT `storyEndgameMechanics.js` (Lisensi Mandiri, Berlian Adisha, Pekan Pasar Raya Lintas Kawasan) di Discord & dashboard `/profile` + `/economy`.
-- [ ] **v2.6.1 (Optimasi Performa FCP, A11y, & Uji Responsif):** Defer motion bootstrap pasca first paint, perbaikan `alt` avatar sidebar, serta verifikasi viewport 320/768/1440px.
+- [x] **v2.6.1 (Optimasi Performa FCP, A11y, & Uji Responsif):** Defer motion bootstrap pasca first paint, perbaikan `alt` avatar sidebar, serta verifikasi viewport 320/768/1440px.
 
 ## 📌 Keputusan Arsitektur yang Sudah Ditetapkan
 
