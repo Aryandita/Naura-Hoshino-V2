@@ -866,8 +866,6 @@ export class IndexPage {
       </article>`,
       )
       .join("");
-
-    animateListItems(box, ".home-leaderboard-row");
   }
 
   renderNotifications(snap) {
@@ -901,8 +899,6 @@ export class IndexPage {
       </div>`,
       )
       .join("");
-
-    animateListItems(box, ".home-leaderboard-row");
   }
 
   getChartSeries() {

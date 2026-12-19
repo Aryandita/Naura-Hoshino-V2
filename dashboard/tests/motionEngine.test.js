@@ -64,6 +64,10 @@ test("motionEngine.js menggunakan GSAP, Motion, dan Lenis secara terkoordinasi d
     path.join(__dirname, "../../scripts/build-dashboard.js"),
     "utf8",
   );
+  const indexSrc = fs.readFileSync(
+    path.join(__dirname, "../src/js/pages/index.js"),
+    "utf8",
+  );
 
   assert.match(engineSrc, /from\s+"gsap"/);
   assert.match(engineSrc, /from\s+"gsap\/ScrollTrigger"/);
@@ -82,4 +86,9 @@ test("motionEngine.js menggunakan GSAP, Motion, dan Lenis secara terkoordinasi d
   assert.match(shellSrc, /bootstrapMotionRuntime/);
   assert.match(shellSrc, /\/vendor\/naura-motion\.bundle\.js/);
   assert.match(buildSrc, /buildMotionVendorBundle/);
+  assert.equal(
+    (indexSrc.match(/animateListItems\(box,/g) || []).length,
+    1,
+    "animateListItems(box, ...) hanya boleh dipanggil sekali di updateLeaderboard pada index.js",
+  );
 });
