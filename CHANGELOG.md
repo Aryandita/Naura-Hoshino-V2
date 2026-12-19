@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.2] - 2026-12-19
+
+### Changed
+
+- **Repository Hygiene & TODO Archive**:
+  - Archived legacy November 2026 handoff notes, sprint logs, and historical checklist items into `docs/archive/TODO-ARCHIVE-2026-11.md`, reducing `TODO.md` to the active roadmap.
+  - Pruned stale non-main local and remote branches (`codex/*`, `jules-*`, `fix/audit-remediation`, and superseded `dependabot/*` branches) while keeping `main` history intact.
+- **Safe Minor/Patch Dependency Updates**:
+  - Updated `@supabase/supabase-js` (`^2.120.0`), `express-rate-limit` (`^8.7.5`), `officeparser` (`^8.9.0`), `pg` (`^8.23.1`), and `spotify-url-info` (`^3.3.3`) while keeping `socket.io` (`^4.8.4`) and skipping breaking major bumps (`redis` 6, `vite` 8, `msedge-tts` 2, `@sentry/profiling-node` 11).
+
+---
+
 ## [2.5.1] - 2026-12-19
 
 ### Fixed

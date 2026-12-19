@@ -289,7 +289,7 @@ function renderSidebarHtml(currentPath, redirectQuery) {
           <span class="bot-console__brand-mark"><img src="/assets/discord_profile/naura_discord_avatar.png" alt="Naura Hoshino" /></span>
           <div style="min-width: 0">
             <div class="bot-console__brand-title">Naura Hoshino</div>
-            <div class="bot-console__brand-sub" id="displayQuickEngineVersion">v2.5.1</div>
+            <div class="bot-console__brand-sub" id="displayQuickEngineVersion">v2.5.2</div>
           </div>
         </a>
         <button type="button" class="bot-console__icon-btn bot-console__close-btn" id="consoleCloseBtn">

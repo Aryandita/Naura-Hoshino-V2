@@ -5,7 +5,7 @@
  * @type: Command
  * @copyright 2026 Aryandita Praftian
  * @assistant Naura Hoshino
- * @version 2.5.1
+ * @version 2.5.2
  * @description Server RAG Knowledge Base Engine (Upload PDF, DOCX, XLSX, TXT & Tanya Jawab AI)
  */
 
