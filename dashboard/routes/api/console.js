@@ -1211,6 +1211,7 @@ async function buildConsoleSnapshot(
         totalSukamajuCoins: survivalRes.sums.sukamajuCoins || 0,
         totalVouchers: survivalRes.sums.scholarshipVouchers || 0,
         totalDiamonds: survivalRes.sums.adishaDiamonds || 0,
+        totalAdishaDiamonds: survivalRes.sums.adishaDiamonds || 0,
         clansCount: clansRes.count,
         dbItemsCount: itemsDbRes.count,
         catalogItemsCount: catalogs.survivalItemsCount,

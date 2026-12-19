@@ -46,6 +46,10 @@ const survivalUI = require("../../../src/utils/survivalUIHelper");
 const skillTree = require("../../../src/survival/engines/skillTreeEngine");
 const cacheManager = require("../../../src/managers/cacheManager");
 const { buildStats } = require("../../../src/survival/helpers/infoStats");
+const {
+  extractStoryEndgameSummary,
+} = require("../../../src/survival/helpers/storyEndgameMechanics");
+const storyEngine = require("../../../src/survival/engines/storyEngine");
 
 // ============================================================================
 // CONSTANTS
@@ -204,6 +208,20 @@ module.exports = {
           ? `> ${e("sparkle")} Berkah aktif: **${perkNames.length}** (${perkNames.slice(0, 4).join(", ")})`
           : `> ${e("sparkle")} Belum ada berkah khusus. Kumpulkan Voucher Beasiswa (VB) dulu, yuk!`;
 
+      const storyProgress = await storyEngine
+        .getUserStoryProgress(user.id)
+        .catch(() => null);
+      const endgame = extractStoryEndgameSummary({
+        progress: storyProgress,
+        survival,
+      });
+      const endgameLine =
+        endgame.adishaDiamonds > 0 ||
+        endgame.licensesOwned > 0 ||
+        endgame.pekanPasarContributions > 0
+          ? `\n> ${e("berlian_adisha", "💎")} **Endgame:** \`${endgame.adishaDiamonds} BA\` \u2022 Lisensi \`${endgame.licensesOwned}/${endgame.licensesTotal}\` \u2022 Pasar Raya \`${endgame.pekanPasarContributions}\` kontribusi`
+          : "";
+
       const friendshipLines =
         stats.friendshipBuffs && stats.friendshipBuffs.length > 0
           ? `\n${ui.getEmoji("ui_heart")} **Buff Persahabatan Penduduk:**\n` +
@@ -346,7 +364,7 @@ module.exports = {
         fields: [
           {
             name: `${e("wallet")} Dompet & Kupon`,
-            value: `${balanceLines}\n${perkLine}`,
+            value: `${balanceLines}\n${perkLine}${endgameLine}`,
           },
           {
             name: `${e("experience")} Progres Level (Lv. ${stats.level})`,

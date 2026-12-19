@@ -318,6 +318,8 @@ function buildEndgameLicenseBaPayload({
     : [];
   const tracks = storyEngine.getStoryLicenseTracks();
   const sinks = storyEngine.getStoryBaSinks();
+  const pasarRoles = storyEngine.getPekanPasarRoles();
+  const endgameSummary = storyEngine.getEndgameSummary(progress, survival);
 
   const licenseLines = tracks.map((t) => {
     const owned = ownedLicenses.includes(t.id);
@@ -329,15 +331,31 @@ function buildEndgameLicenseBaPayload({
     return `${done ? "✅" : "💎"} **${s.title}** (${s.costBa} BA - ${s.patron})\n-# ${s.rewardSummary}`;
   });
 
+  const pasarStatus = endgameSummary.pekanPasarUnlocked
+    ? endgameSummary.pekanPasarRemainingMs > 0
+      ? `Cooldown (${Math.ceil(endgameSummary.pekanPasarRemainingMs / 60000)} menit tersisa)`
+      : "Siap berkontribusi"
+    : "Terkunci (selesaikan Bab 4 atau capai Bab 5)";
+  const pasarLines = [
+    `Status: **${pasarStatus}** | Total Kontribusi: \`${endgameSummary.pekanPasarContributions}\` | Milestone +1 BA berikutnya: \`${endgameSummary.pekanPasarNextMilestone}\``,
+    ...pasarRoles.map(
+      (r) =>
+        `-# **${r.label}** (${r.leadNpc}) - +${r.rewardSc} SC, +${r.rewardPd} PD`,
+    ),
+  ];
+
   const desc = [
-    `Pusat Lisensi Komunitas & Kurasi Berlian Adisha milik **${playerName}**.`,
+    `Pusat Lisensi Komunitas, Kurasi Berlian Adisha, & Pekan Pasar Raya milik **${playerName}**.`,
     `Saldo Berlian Adisha (BA) saat ini: \`${baBalance} BA\``,
     "",
-    "**3 Jalur Lisensi Dunia Terbuka:**",
+    "**3 Jalur Lisensi Dunia Terbuka (Bab 6):**",
     ...licenseLines,
     "",
     "**Pemanfaatan Berlian Adisha (BA):**",
     ...sinkLines,
+    "",
+    "**Pekan Pasar Raya Lintas Kawasan (Bab 5):**",
+    ...pasarLines,
   ];
   if (notice) desc.push("", `> ${notice}`);
 
@@ -377,15 +395,28 @@ function buildEndgameLicenseBaPayload({
       .setStyle(ButtonStyle.Secondary),
   );
 
+  const pasarRow = new ActionRowBuilder().addComponents(
+    ...pasarRoles
+      .slice(0, 4)
+      .map((r) =>
+        new ButtonBuilder()
+          .setCustomId(`${prefix}_pasar_${r.id}`)
+          .setLabel(r.label.slice(0, 80))
+          .setStyle(ButtonStyle.Primary)
+          .setDisabled(!endgameSummary.canContributePekanPasar),
+      ),
+  );
+
   return finalizeStoryPayload(
     buildContainerV2({
       accentColorHex: survivalUI.getColor("emerald"),
-      authorName: "Endgame Dunia Terbuka - Lisensi & Berlian Adisha",
-      title: "Lisensi Mandiri & Karya Berlian Adisha",
+      authorName: "Endgame Dunia Terbuka - Lisensi, BA & Pekan Pasar Raya",
+      title: "Lisensi Mandiri, Berlian Adisha & Pekan Pasar Raya",
       description: desc.join("\n"),
       buttonsRow: [
         licenseRow,
         sinkRow,
+        pasarRow,
         survivalUI.buildSurvivalActionRow("economy", userId, {
           survival,
           profile,
@@ -825,6 +856,23 @@ function attachStoryCollector(
             : baRes.reason === "insufficient_ba"
               ? `Saldo Berlian Adisha (BA) belum mencukupi (butuh ${baRes.requiredBa} BA).`
               : "Gagal memproses proyek Berlian Adisha.";
+          return await openEndgamePanel(i, userId, msg);
+        }
+
+        if (customId.startsWith(`${prefix}_pasar_`)) {
+          const roleId = customId.slice(`${prefix}_pasar_`.length);
+          const pasarRes = await storyEngine.contributePekanPasarRaya(
+            userId,
+            roleId,
+          );
+          collector.stop("navigated");
+          const msg = pasarRes.ok
+            ? `Kontribusi **${pasarRes.role.label}** tercatat (#${pasarRes.contributions})! Hadiah: +${pasarRes.rewardSc} SC, +${pasarRes.rewardPd} PD${pasarRes.rewardBa > 0 ? `, **+${pasarRes.rewardBa} BA**` : ""}.`
+            : pasarRes.reason === "cooldown"
+              ? `Pekan Pasar Raya sedang cooldown (${Math.ceil(pasarRes.remainingMs / 60000)} menit lagi).`
+              : pasarRes.reason === "chapter_locked"
+                ? "Selesaikan Chapter 4 atau capai Chapter 5 terlebih dahulu untuk mengikuti Pekan Pasar Raya."
+                : "Gagal mencatat kontribusi Pekan Pasar Raya.";
           return await openEndgamePanel(i, userId, msg);
         }
 

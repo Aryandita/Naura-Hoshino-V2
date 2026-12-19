@@ -4,6 +4,16 @@ const path = require("path");
 const fs = require("fs");
 const cacheManager = require("../../managers/cacheManager");
 const { logger } = require("../../managers/logger");
+const {
+  STORY_LICENSE_TRACKS,
+  STORY_BA_SINKS,
+  getStoryLicenseTracks,
+  getStoryBaSinks,
+  getPekanPasarRoles,
+  evaluatePekanPasarContribution,
+  applyPekanPasarContributionToRpgState,
+  extractStoryEndgameSummary,
+} = require("../helpers/storyEndgameMechanics");
 
 const CHAPTER_ORDER_FALLBACK = {
   prologue: 0,
@@ -14,69 +24,6 @@ const CHAPTER_ORDER_FALLBACK = {
   chapter5: 5,
   chapter6: 6,
 };
-
-const STORY_LICENSE_TRACKS = Object.freeze({
-  wirausaha_koperasi: {
-    id: "wirausaha_koperasi",
-    title: "Lisensi Wirausaha & Koperasi Mandiri",
-    issuer: "Koperasi Mira & Bupati Rahmat",
-    summary:
-      "Mengakui kelayakan usaha lintas desa, pengemasan mutu, dan jalur distribusi koperasi antarwilayah.",
-    bonusLabel: "Akses kontrak distribusi koperasi & reputasi dagang warga",
-  },
-  pembina_komunitas: {
-    id: "pembina_komunitas",
-    title: "Lisensi Pembina & Relawan Komunitas",
-    issuer: "Pak Kades Tirto & Naura",
-    summary:
-      "Mengakui kontribusi gotong royong lintas kawasan, pembinaan warga baru, dan proyek fasilitas umum.",
-    bonusLabel: "Penghargaan balai warga & prioritas proyek komunitas",
-  },
-  ahli_kriya_regional: {
-    id: "ahli_kriya_regional",
-    title: "Lisensi Ahli Kriya & Riset Wilayah",
-    issuer: "Prof. Habibie, Tarek & Elsa Frost",
-    summary:
-      "Mengakui keahlian terapan di bidang tempa logam dingin, kaca kuarsa, botani, serta kelautan.",
-    bonusLabel: "Sertifikat vokasi lintas wilayah & kurasi pameran kriya",
-  },
-});
-
-const STORY_BA_SINKS = Object.freeze({
-  gallery_curation: {
-    id: "gallery_curation",
-    title: "Kurasi Galeri & Bingkai Kriya Abadi",
-    costBa: 1,
-    patron: "Mbak Rini, Elsa Frost & Tarek",
-    flagKey: "ba_sink_gallery_curation",
-    rewardSummary:
-      "Membuka Bingkai Warisan Pameran Kriya di galeri serta penghargaan kolektor +250 PD.",
-    grantPratamaDollars: 250,
-    grantScholarshipVouchers: 2,
-  },
-  civic_patronage: {
-    id: "civic_patronage",
-    title: "Patron Proyek Gotong Royong Lintas Kawasan",
-    costBa: 1,
-    patron: "Pak Kades Tirto, Bram & Dara Rimba",
-    flagKey: "ba_sink_civic_patronage",
-    rewardSummary:
-      "Mendanai penerangan jalur jembatan dan pos relawan, memperoleh +1.500 SC serta Piagam Patron Warga.",
-    grantSukamajuCoins: 1500,
-    grantScholarshipVouchers: 2,
-  },
-  vocation_endowment: {
-    id: "vocation_endowment",
-    title: "Dana Abadi Beasiswa & Magang Vokasi",
-    costBa: 1,
-    patron: "Prof. Habibie, Bu Ratna & Mira",
-    flagKey: "ba_sink_vocation_endowment",
-    rewardSummary:
-      "Mencetak beasiswa pelatihan vokasi bagi warga muda serta menganugerahkan +5 Voucher Beasiswa (VB) & +250 EXP.",
-    grantScholarshipVouchers: 5,
-    grantExp: 250,
-  },
-});
 
 function resolveChapterNumericId(chapterId) {
   if (typeof chapterId === "number" && Number.isFinite(chapterId)) {
@@ -916,11 +863,68 @@ class StoryEngine {
   }
 
   getStoryLicenseTracks() {
-    return Object.values(STORY_LICENSE_TRACKS);
+    return getStoryLicenseTracks();
   }
 
   getStoryBaSinks() {
-    return Object.values(STORY_BA_SINKS);
+    return getStoryBaSinks();
+  }
+
+  getPekanPasarRoles() {
+    return getPekanPasarRoles();
+  }
+
+  getEndgameSummary(progress, survival) {
+    return extractStoryEndgameSummary({ progress, survival });
+  }
+
+  async contributePekanPasarRaya(userId, roleId, nowMs = Date.now()) {
+    return this._withUserLock(userId, async () => {
+      const [progress, survival] = await Promise.all([
+        this.getUserStoryProgress(userId),
+        cacheManager.getUserSurvival(userId),
+      ]);
+      const evaluation = evaluatePekanPasarContribution(
+        survival?.rpg_state,
+        progress,
+        roleId,
+        nowMs,
+      );
+      if (!evaluation.ok) {
+        return evaluation;
+      }
+
+      if (typeof cacheManager.mutateUserSurvivalJson !== "function") {
+        return { ok: false, reason: "storage_unavailable" };
+      }
+
+      await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (cur) =>
+        applyPekanPasarContributionToRpgState(cur, roleId, nowMs),
+      );
+
+      const survivalDeltas = { sukamajuCoins: evaluation.rewardSc };
+      if (evaluation.rewardBa > 0) {
+        survivalDeltas.adishaDiamonds = evaluation.rewardBa;
+      }
+      await cacheManager
+        .incrementUserSurvival(userId, survivalDeltas)
+        .catch(() => {});
+      await cacheManager
+        .incrementUserProfile(userId, {
+          pratamaDollars: evaluation.rewardPd,
+        })
+        .catch(() => {});
+
+      return {
+        ok: true,
+        role: evaluation.role,
+        contributions: evaluation.nextContributions,
+        rewardSc: evaluation.rewardSc,
+        rewardPd: evaluation.rewardPd,
+        rewardBa: evaluation.rewardBa,
+        nextMilestoneAt: evaluation.nextMilestoneAt,
+      };
+    });
   }
 
   async unlockStoryLicense(userId, trackId) {

@@ -17,6 +17,7 @@ class EconomyPage {
     this.loadGuilds();
     this.loadBalance();
     this.loadTreasurySummary();
+    this.loadEndgameSummary();
     this.setupEventListeners();
   }
 
@@ -128,6 +129,12 @@ class EconomyPage {
             nc: data.wallet || 0,
             bank: data.bank || 0,
           });
+          const userBaEl = document.getElementById("statUserBA");
+          if (userBaEl) {
+            userBaEl.textContent = Number(
+              data.adishaDiamonds ?? data.storyEndgame?.adishaDiamonds ?? 0,
+            ).toLocaleString("id-ID");
+          }
           if (tbody && tbody.textContent.includes("Memuat riwayat")) {
             tbody.innerHTML =
               '<tr><td colspan="7" style="text-align:center; padding:var(--space-6); color:var(--text-muted);">Belum ada transaksi tercatat pada sesi ini.</td></tr>';
@@ -175,6 +182,38 @@ class EconomyPage {
             val.textContent = `${Number(item.value || 0).toLocaleString("id-ID")} ${key === "infrastructure" ? "PD" : "SC"}`;
           if (lbl) lbl.textContent = `${item.label} (${pct}%)`;
         });
+      })
+      .catch(() => {});
+  }
+
+  loadEndgameSummary() {
+    fetch("/api/realtime/economy", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const d = json && json.data;
+        if (!d) return;
+        const totalBaEl = document.getElementById("statTotalBA");
+        const totalLicEl = document.getElementById("statTotalLicenses");
+        const totalProjEl = document.getElementById("statTotalBaProjects");
+        const totalPasarEl = document.getElementById("statTotalPasar");
+        if (totalBaEl) {
+          totalBaEl.textContent = Number(
+            d.totalAdishaDiamonds || 0,
+          ).toLocaleString("id-ID");
+        }
+        if (totalLicEl) {
+          totalLicEl.textContent = Number(
+            d.totalLicensesIssued || 0,
+          ).toLocaleString("id-ID");
+        }
+        if (totalProjEl) {
+          totalProjEl.textContent = `${Number(d.totalBaProjectsCompleted || 0).toLocaleString("id-ID")} proyek komunitas`;
+        }
+        if (totalPasarEl) {
+          totalPasarEl.textContent = Number(
+            d.totalPekanPasarContributions || 0,
+          ).toLocaleString("id-ID");
+        }
       })
       .catch(() => {});
   }

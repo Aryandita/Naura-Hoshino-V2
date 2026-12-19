@@ -99,6 +99,7 @@ class ProfilePage {
         }
         if (data.vitals) this.updateVitals(data.vitals);
         if (data.economy) this.updateCurrencies(data.economy);
+        if (data.storyEndgame) this.updateStoryEndgame(data.storyEndgame);
         if (Array.isArray(data.inventory)) this.updateInventory(data.inventory);
         if (Array.isArray(data.achievements?.list)) {
           this.updateAchievements(data.achievements.list);
@@ -184,6 +185,56 @@ class ProfilePage {
         curr.coupons ??
         0
       ).toLocaleString("id-ID");
+    }
+    const baEl = document.getElementById("profileBA");
+    if (baEl) {
+      baEl.textContent = (curr.adishaDiamonds ?? 0).toLocaleString("id-ID");
+    }
+  }
+
+  updateStoryEndgame(endgame) {
+    if (!endgame || typeof endgame !== "object") return;
+    const baEl = document.getElementById("profileBA");
+    const licEl = document.getElementById("profileLicensesCount");
+    const projEl = document.getElementById("profileBaProjectsCount");
+    const pasarEl = document.getElementById("profilePasarCount");
+    const statusEl = document.getElementById("profileEndgameStatus");
+    const detailEl = document.getElementById("profileEndgameDetail");
+
+    if (baEl) {
+      baEl.textContent = Number(endgame.adishaDiamonds || 0).toLocaleString(
+        "id-ID",
+      );
+    }
+    if (licEl) {
+      licEl.textContent = `${Number(endgame.licensesOwned || 0)} / ${Number(endgame.licensesTotal || 0)}`;
+    }
+    if (projEl) {
+      projEl.textContent = `${Number(endgame.baProjectsOwned || 0)} / ${Number(endgame.baProjectsTotal || 0)}`;
+    }
+    if (pasarEl) {
+      pasarEl.textContent = Number(
+        endgame.pekanPasarContributions || 0,
+      ).toLocaleString("id-ID");
+    }
+    if (statusEl) {
+      statusEl.textContent = endgame.pekanPasarUnlocked
+        ? endgame.canContributePekanPasar
+          ? "Pasar Raya Siap"
+          : "Pasar Raya Cooldown"
+        : "Terkunci (< Bab 5)";
+    }
+    if (detailEl) {
+      const ownedLicNames = Array.isArray(endgame.licenses)
+        ? endgame.licenses.filter((l) => l.owned).map((l) => l.title)
+        : [];
+      const licSummary = ownedLicNames.length
+        ? `Lisensi aktif: ${ownedLicNames.join(", ")}.`
+        : "Belum ada lisensi aktif. Buka lewat /survival profile story.";
+      const pasarSummary = endgame.pekanPasarUnlocked
+        ? ` Milestone +1 BA berikutnya pada kontribusi ke-${endgame.pekanPasarNextMilestone}.`
+        : " Selesaikan Bab 4 atau capai Bab 5 untuk membuka Pekan Pasar Raya.";
+      detailEl.textContent = licSummary + pasarSummary;
     }
   }
 

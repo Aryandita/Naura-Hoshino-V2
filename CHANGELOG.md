@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.6.0] - 2026-12-19
+
+### Added
+
+- **Unified Story Bible Bab 5-6 Endgame Mechanics (`src/survival/helpers/storyEndgameMechanics.js`)**:
+  - Consolidated `STORY_LICENSE_TRACKS` (Bab 6 optional licenses) and `STORY_BA_SINKS` (Berlian Adisha veteran craft & civic projects) as a single pure-function SSOT re-exported by `src/survival/engines/storyEngine.js` with zero duplication.
+  - Added **Pekan Pasar Raya Lintas Kawasan (Bab 5)** cooperative contribution system with 4 roles (`pembukuan`, `logistik`, `promosi_kriya`, `jamuan_komunitas`), 12-hour cooldown stored atomically in `rpg_state`, `+350 SC` and `+75 PD` rewards, and `+1 Berlian Adisha (BA)` milestone reward every 5 contributions.
+  - Extended Discord Story Hub endgame panel (`plugin/survival/subcommands/story.js`) and `/survival profile info` summary (`plugin/survival/subcommands/info.js`) without adding any root slash options to `/survival`.
+- **Realtime Dashboard Integration (`/profile` & `/economy`)**:
+  - Exposed `adishaDiamonds` and `storyEndgame` summary in `GET /api/profile` and `GET /api/user/economy` (`dashboard/routes/user.js`).
+  - Added live community aggregates filtered by real Discord user IDs (`totalAdishaDiamonds`, `totalLicensesIssued`, `totalBaProjectsCompleted`, `totalPekanPasarContributions`) to `GET /api/realtime/economy` (`dashboard/routes/api/economy.js`) and console snapshot.
+  - Added live endgame cards to `profile.html`/`profile.js` and `economy.html`/`economy.js`.
+- **Tests**:
+  - Added `test/storyEndgameMechanics.test.js` (including Discord API `<= 25` root option audit) and `dashboard/tests/storyEndgameDashboard.test.js`.
+
+---
+
 ## [2.5.2] - 2026-12-19
 
 ### Changed

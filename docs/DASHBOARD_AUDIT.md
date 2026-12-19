@@ -1,7 +1,7 @@
 # Dashboard Audit Report - Naura Hoshino V2
 
 **Generated:** 2026-10-23  
-**Version:** 2.5.2  
+**Version:** 2.6.0  
 **Auditor:** AI Assistant
 
 ---

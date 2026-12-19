@@ -412,9 +412,16 @@ function register(router, client) {
       let totalBank = 0;
       let totalWallet = 0;
       let totalCoupons = 0;
+      let totalAdishaDiamonds = 0;
+      let totalLicensesIssued = 0;
+      let totalBaProjectsCompleted = 0;
+      let totalPekanPasarContributions = 0;
       let dbSumsOk = false;
 
       try {
+        const {
+          extractStoryEndgameSummary,
+        } = require("../../../src/survival/helpers/storyEndgameMechanics");
         totalWallet = Number(
           (await UserProfile.sum("pratamaDollars", { where: realUserWhere })) ||
             0,
@@ -428,6 +435,38 @@ function register(router, client) {
             where: realUserWhere,
           })) || 0,
         );
+        totalAdishaDiamonds = Number(
+          (await UserSurvival.sum("adishaDiamonds", {
+            where: realUserWhere,
+          })) || 0,
+        );
+        const survivalRows = await UserSurvival.findAll({
+          where: realUserWhere,
+          attributes: ["userId", "adishaDiamonds", "rpg_state"],
+          raw: true,
+        });
+        let progressByUser = new Map();
+        try {
+          const StoryProgress = require("../../../src/models/StoryProgress");
+          const progressRows = await StoryProgress.findAll({
+            where: realUserWhere,
+            attributes: ["userId", "flags", "completedChapters"],
+            raw: true,
+          });
+          progressByUser = new Map(
+            (progressRows || []).map((r) => [String(r.userId), r]),
+          );
+        } catch (_) {}
+        for (const sRow of survivalRows || []) {
+          if (!isRealDiscordUserId(sRow.userId)) continue;
+          const summary = extractStoryEndgameSummary({
+            progress: progressByUser.get(String(sRow.userId)) || null,
+            survival: sRow,
+          });
+          totalLicensesIssued += summary.licensesOwned;
+          totalBaProjectsCompleted += summary.baProjectsOwned;
+          totalPekanPasarContributions += summary.pekanPasarContributions;
+        }
         dbSumsOk = true;
       } catch (_) {}
 
@@ -515,6 +554,10 @@ function register(router, client) {
           treasuryBalanceNsf,
           treasuryBalanceNc,
           totalCoupons,
+          totalAdishaDiamonds,
+          totalLicensesIssued,
+          totalBaProjectsCompleted,
+          totalPekanPasarContributions,
           totalBank,
           totalWallet,
           stocks,

@@ -133,16 +133,28 @@ module.exports = (client) => {
     try {
       const cacheManager = require("../../src/managers/cacheManager");
       const ServerTreasury = require("../../src/models/ServerTreasury");
-      const [profile, treasury] = await Promise.all([
+      const storyEngine = require("../../src/survival/engines/storyEngine");
+      const {
+        extractStoryEndgameSummary,
+      } = require("../../src/survival/helpers/storyEndgameMechanics");
+      const [profile, survival, storyProgress, treasury] = await Promise.all([
         cacheManager.getUserProfile(req.user.id),
+        cacheManager.getUserSurvival(req.user.id),
+        storyEngine.getUserStoryProgress(req.user.id).catch(() => null),
         ServerTreasury.findOne({ order: [["updatedAt", "DESC"]] }).catch(
           () => null,
         ),
       ]);
+      const storyEndgame = extractStoryEndgameSummary({
+        progress: storyProgress,
+        survival,
+      });
       return res.json({
         success: true,
         wallet: Number(profile?.economy_wallet || 0),
         bank: Number(profile?.economy_bank || 0),
+        adishaDiamonds: storyEndgame.adishaDiamonds,
+        storyEndgame,
         treasury: {
           infra: Number(profile?.economy_bank || 0),
           lottery: Number(treasury?.lotteryJackpot || 0),
@@ -287,16 +299,38 @@ module.exports = (client) => {
 
       const UserNPC = require("../../src/models/UserNPC");
       const UserAchievement = require("../../src/models/UserAchievement");
+      const storyEngine = require("../../src/survival/engines/storyEngine");
+      const {
+        extractStoryEndgameSummary,
+        getStoryLicenseTracks,
+        getStoryBaSinks,
+      } = require("../../src/survival/helpers/storyEndgameMechanics");
 
-      const [profile, survival] = await Promise.all([
+      const [profile, survival, storyProgress] = await Promise.all([
         cacheManager.getUserProfile(userId),
         cacheManager.getUserSurvival(userId),
+        storyEngine.getUserStoryProgress(userId).catch(() => null),
       ]);
       if (!profile || !survival) {
         return res
           .status(503)
           .json({ success: false, error: "Data profil belum bisa dimuat." });
       }
+      const storyEndgame = extractStoryEndgameSummary({
+        progress: storyProgress,
+        survival,
+      });
+      const licenseLabels = getStoryLicenseTracks().map((t) => ({
+        id: t.id,
+        title: t.title,
+        owned: storyEndgame.licensesOwnedIds.includes(t.id),
+      }));
+      const baProjectLabels = getStoryBaSinks().map((s) => ({
+        id: s.id,
+        title: s.title,
+        costBa: s.costBa,
+        owned: storyEndgame.baProjectsOwnedIds.includes(s.id),
+      }));
       const [userAch, bonds] = await Promise.all([
         UserAchievement.findByPk(userId),
         UserNPC.findAll({ where: { userId } }),
@@ -366,9 +400,15 @@ module.exports = (client) => {
           sukamajuCoins: survival.sukamajuCoins ?? survival.starFragments ?? 0,
           scholarshipVouchers:
             survival.scholarshipVouchers ?? survival.coupons ?? 0,
+          adishaDiamonds: storyEndgame.adishaDiamonds,
           starFragments: survival.sukamajuCoins ?? survival.starFragments ?? 0,
           coupons: survival.scholarshipVouchers ?? survival.coupons ?? 0,
           lotteryTickets: survival.lotteryTickets || 0,
+        },
+        storyEndgame: {
+          ...storyEndgame,
+          licenses: licenseLabels,
+          baProjects: baProjectLabels,
         },
         vitals: {
           hp: survival.hp ?? null,
