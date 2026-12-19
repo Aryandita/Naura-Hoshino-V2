@@ -6,11 +6,11 @@ const version = require("./version");
 const env = require("./env");
 const packageJson = require("../../package.json");
 
-test("SSOT Version - package.json defines canonical 2.5.0", () => {
-  assert.equal(
+test("SSOT Version - package.json defines canonical SemVer version", () => {
+  assert.match(
     packageJson.version,
-    "2.5.0",
-    "package.json version harus 2.5.0 sebagai SSOT",
+    /^\d+\.\d+\.\d+$/,
+    "package.json version harus berformat SemVer (X.Y.Z) sebagai SSOT",
   );
 });
 

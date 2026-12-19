@@ -844,14 +844,11 @@ function register(router, client) {
           let username =
             (typeof m === "object" && m.username) ||
             `Petualang_${String(mUserId).slice(0, 5)}`;
-          let isOnline = false;
+          const isCached = Boolean(client?.users?.cache?.get(mUserId));
 
-          if (client && client.users) {
+          if (isCached) {
             const u = client.users.cache.get(mUserId);
-            if (u) {
-              username = u.username;
-              isOnline = true;
-            }
+            if (u) username = u.username;
           }
 
           return {
@@ -860,7 +857,8 @@ function register(router, client) {
             role,
             level: (typeof m === "object" && m.level) || 1,
             contributionXp: xp,
-            isOnline,
+            isOnline: false,
+            cached: isCached,
           };
         }),
       );
@@ -872,17 +870,22 @@ function register(router, client) {
         )
       ) {
         let leaderName = `Ketua_${String(targetClan.leaderId).slice(0, 5)}`;
+        let leaderCached = false;
         if (client && client.users) {
           const lu = client.users.cache.get(targetClan.leaderId);
-          if (lu) leaderName = lu.username;
+          if (lu) {
+            leaderName = lu.username;
+            leaderCached = true;
+          }
         }
         enrichedMembers.unshift({
           userId: targetClan.leaderId,
           name: leaderName,
           role: "Ketua Klan",
           level: targetClan.level || 1,
-          contributionXp: 1000,
-          isOnline: true,
+          contributionXp: 0,
+          isOnline: false,
+          cached: leaderCached,
         });
       }
 

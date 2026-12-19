@@ -15,6 +15,7 @@ module.exports = (_client) => {
    * Endpoint status otentikasi sesi saat ini
    */
   router.get("/auth/status", (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
     const isAuth =
       typeof req.isAuthenticated === "function" && req.isAuthenticated();
     return res.json({

@@ -12,6 +12,10 @@ const {
   requireOwner,
 } = require("../../middleware/auth");
 const { scanPluginDirectory } = require("./helpers");
+const {
+  buildRealUserIdSequelizeWhere,
+} = require("../../utils/leaderboardUserFilter");
+const pkg = require("../../../package.json");
 
 let cachedOverviewSnapshot = null;
 let lastOverviewSnapshotTime = 0;
@@ -39,12 +43,13 @@ function register(router, client) {
       const UserProfile = require("../../../src/models/UserProfile");
       const UserSurvival = require("../../../src/models/UserSurvival");
       const ServerTreasury = require("../../../src/models/ServerTreasury");
+      const realUserWhere = buildRealUserIdSequelizeWhere(sequelize, "userId");
       const [registeredUsers, activeSurvivalPlayers, treasury, treasuryPoolNc] =
         await Promise.all([
-          UserProfile.count(),
-          UserSurvival.count(),
+          UserProfile.count({ where: realUserWhere }),
+          UserSurvival.count({ where: realUserWhere }),
           ServerTreasury.findOne({ order: [["updatedAt", "DESC"]] }),
-          UserProfile.sum("economy_bank"),
+          UserProfile.sum("economy_bank", { where: realUserWhere }),
         ]);
       const treasuryPoolNsf = treasury
         ? Number(treasury.lotteryJackpot || 0) +
@@ -263,11 +268,12 @@ function register(router, client) {
       const UserProfile = require("../../../src/models/UserProfile");
       const UserSurvival = require("../../../src/models/UserSurvival");
       const ServerTreasury = require("../../../src/models/ServerTreasury");
+      const realUserWhere = buildRealUserIdSequelizeWhere(sequelize, "userId");
 
       let registeredUsers = 0;
       let userQueryOk = false;
       try {
-        registeredUsers = await UserProfile.count();
+        registeredUsers = await UserProfile.count({ where: realUserWhere });
         userQueryOk = true;
       } catch (_) {}
       if (!userQueryOk)
@@ -278,7 +284,9 @@ function register(router, client) {
       let activeSurvivalPlayers = 0;
       let survivalQueryOk = false;
       try {
-        activeSurvivalPlayers = await UserSurvival.count();
+        activeSurvivalPlayers = await UserSurvival.count({
+          where: realUserWhere,
+        });
         survivalQueryOk = true;
       } catch (_) {}
       if (!survivalQueryOk)
@@ -304,7 +312,10 @@ function register(router, client) {
             Number(treasury.noviceAidPool || 0) +
             Number(treasury.wanderingMerchantPool || 0);
         }
-        treasuryPoolNc = Number((await UserProfile.sum("economy_bank")) || 0);
+        treasuryPoolNc = Number(
+          (await UserProfile.sum("economy_bank", { where: realUserWhere })) ||
+            0,
+        );
         treasuryQueryOk = true;
       } catch (_) {}
       if (!treasuryQueryOk) {
@@ -334,8 +345,8 @@ function register(router, client) {
           },
           plugins: pluginStats,
           architecture: {
-            engineVersion: env.ENGINE_VERSION || "v2.5.0",
-            botVersion: env.BOT_VERSION || "v2.5.0",
+            engineVersion: env.ENGINE_VERSION || `v${pkg.version}`,
+            botVersion: env.BOT_VERSION || `v${pkg.version}`,
             nodeVersion: process.version,
             redisConnected: !!(
               redisManager.client && redisManager.client.isReady
@@ -422,7 +433,7 @@ function register(router, client) {
           level: "INFO",
           color: "#22d3ee",
           message:
-            "LavalinkClusterManager: 3 node kluster siaga · Latency optimal dengan failover otomatis.",
+            "LavalinkClusterManager: 0 node audio aktif terdaftar saat ini (mode standby).",
         });
       }
 
@@ -640,6 +651,11 @@ function register(router, client) {
 
       const mem = process.memoryUsage();
       const canvasPool = require("../../../src/canvas/canvasWorkerPool");
+      const sysMetrics = getSystemMetrics();
+      const redisInfo =
+        redisManager && typeof redisManager.getStatus === "function"
+          ? redisManager.getStatus()
+          : { mode: redisStatus ? "redis_cluster" : "in_memory_fallback" };
 
       res.json({
         success: true,
@@ -666,7 +682,8 @@ function register(router, client) {
         },
         compute: {
           runtime: `Node.js ${process.version}`,
-          eventLoop: "healthy",
+          eventLoopLagMs: sysMetrics.eventLoopLag,
+          eventLoop: sysMetrics.eventLoopLag < 100 ? "healthy" : "degraded",
           workerPool: {
             service: "Dedicated Canvas Worker Pool",
             threads: canvasPool.workers.length,
@@ -685,13 +702,13 @@ function register(router, client) {
               dbStatus.connected || dbStatus.online || dbStatus.ready
                 ? "connected"
                 : "disconnected",
-            poolMax: dbStatus.poolMax || 10,
-            poolUsed: dbStatus.poolUsed || 0,
+            poolMax: dbStatus.poolMax ?? null,
+            poolUsed: dbStatus.poolUsed ?? 0,
           },
           cache: {
             engine: "Redis In-Memory Cache & Pub/Sub",
             status: redisStatus ? "connected" : "disconnected",
-            mode: "Cluster Invalidator Active",
+            mode: redisInfo.mode || "in_memory_fallback",
           },
           document: {
             engine: "MongoDB Atlas",
@@ -702,12 +719,12 @@ function register(router, client) {
           },
           emergencyFallback: {
             engine: "SQLite Local Fallback",
-            status: "ready",
-            active: false,
+            status: dbStatus.dialect === "sqlite" ? "active" : "standby",
+            active: dbStatus.dialect === "sqlite",
           },
         },
         audioCluster: {
-          manager: "Poru Audio Engine v4",
+          manager: "Poru Audio Engine v5",
           totalNodes: lavalinkNodesList.length,
           connectedNodes: lavalinkNodesList.filter((n) => n.connected).length,
           nodes: lavalinkNodesList,
@@ -723,7 +740,10 @@ function register(router, client) {
           },
           memoryService: {
             name: "Persistent AI Memory (MongoDB + Redis)",
-            status: "active",
+            status:
+              mongoStatus.readyState === 1 || redisStatus
+                ? "active"
+                : "degraded",
           },
           ensemble: require("../../../src/ai/aiEnsembleRouter").getTelemetry(),
         },
@@ -746,11 +766,13 @@ function register(router, client) {
       const UserProfile = require("../../../src/models/UserProfile");
       const UserSurvival = require("../../../src/models/UserSurvival");
       const ServerTreasury = require("../../../src/models/ServerTreasury");
+      const { sequelize } = require("../../../src/managers/dbManager");
+      const realUserWhere = buildRealUserIdSequelizeWhere(sequelize, "userId");
 
       let totalUsers = 0;
       let userQuerySuccess = false;
       try {
-        totalUsers = await UserProfile.count();
+        totalUsers = await UserProfile.count({ where: realUserWhere });
         userQuerySuccess = true;
       } catch (_) {}
       if (!userQuerySuccess)
@@ -762,7 +784,9 @@ function register(router, client) {
       let activeSurvivalPlayers = 0;
       let survivalQuerySuccess = false;
       try {
-        activeSurvivalPlayers = await UserSurvival.count();
+        activeSurvivalPlayers = await UserSurvival.count({
+          where: realUserWhere,
+        });
         survivalQuerySuccess = true;
       } catch (_) {}
       if (!survivalQuerySuccess)
@@ -795,7 +819,10 @@ function register(router, client) {
             Number(tr.noviceAidPool || 0) +
             Number(tr.wanderingMerchantPool || 0);
         }
-        treasuryNc = Number((await UserProfile.sum("economy_bank")) || 0);
+        treasuryNc = Number(
+          (await UserProfile.sum("economy_bank", { where: realUserWhere })) ||
+            0,
+        );
         treasuryQuerySuccess = true;
       } catch (_) {}
       if (!treasuryQuerySuccess) {
@@ -808,6 +835,8 @@ function register(router, client) {
         client.ws?.ping !== undefined && client.ws.ping >= 0
           ? client.ws.ping
           : null;
+      const botOnline =
+        typeof client.isReady === "function" && Boolean(client.isReady());
 
       const statsPayload = {
         success: true,
@@ -819,7 +848,13 @@ function register(router, client) {
           botUptimeSeconds: uptimeSec,
           botUptimeFormatted: `${hours}j ${mins}m`,
           ping,
-          shards: [{ id: 0, status: "online", ping }],
+          shards: [
+            {
+              id: client.shard ? client.shard.ids[0] : 0,
+              status: botOnline ? "online" : "offline",
+              ping,
+            },
+          ],
           cpuPercent: getSystemMetrics().cpuPercent,
           ramUsageMB,
           treasuryPoolNc: treasuryNc,
@@ -875,7 +910,9 @@ function register(router, client) {
     try {
       const UserProfile = require("../../../src/models/UserProfile");
       const GuildSettings = require("../../../src/models/GuildSettings");
-      const userCount = await UserProfile.count();
+      const { sequelize } = require("../../../src/managers/dbManager");
+      const realUserWhere = buildRealUserIdSequelizeWhere(sequelize, "userId");
+      const userCount = await UserProfile.count({ where: realUserWhere });
       const guildCount = await GuildSettings.count();
 
       const trend = [];

@@ -3,8 +3,8 @@
 
 /**
  * scripts/sync-version.js
- * Sinkronisasi versi dari package.json ke seluruh codebase.
- * Jalankan: node scripts/sync-version.js [--check]
+ * Sinkronisasi versi dari package.json (SSOT) ke seluruh codebase dan parity targets.
+ * Jalankan: node scripts/sync-version.js --from <oldVer> [--check]
  */
 
 const fs = require("fs");
@@ -19,11 +19,26 @@ function readPkgVersion() {
   return pkg.version;
 }
 
+function escapeRe(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseFromArg() {
+  const idx = process.argv.indexOf("--from");
+  if (idx !== -1 && process.argv[idx + 1]) {
+    return process.argv[idx + 1].replace(/^v/, "");
+  }
+  const eq = process.argv.find((a) => a.startsWith("--from="));
+  if (eq) return eq.slice("--from=".length).replace(/^v/, "");
+  return null;
+}
+
 function walk(
   dir,
   exts = [".js", ".mjs", ".json", ".html"],
   skipDirs = ["node_modules", ".git", "dist", ".kilo"],
 ) {
+  if (!fs.existsSync(dir)) return [];
   const files = [];
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const e of entries) {
@@ -39,81 +54,83 @@ function walk(
 }
 
 function replaceVersionInFile(filePath, oldVer, newVer, dryRun = false) {
+  if (!fs.existsSync(filePath)) return false;
   let content = fs.readFileSync(filePath, "utf8");
   const oldV = `v${oldVer}`;
   const newV = `v${newVer}`;
-  const oldNoV = oldVer;
-  const newNoV = newVer;
+  const oldEsc = escapeRe(oldVer);
+  const oldMinor = oldVer.slice(0, 3);
+  const newMinor = newVer.slice(0, 3);
 
   let changed = false;
 
-  // 1. Replace v2.4.0 patterns (version with v prefix) - most common in dashboard
-  if (content.includes(oldV)) {
+  if (oldVer !== newVer && content.includes(oldV)) {
     content = content.replaceAll(oldV, newV);
     changed = true;
   }
 
-  // 2. Replace bare version in known contexts
   const patterns = [
-    // User-Agent headers: NauraBot/2.4.0 or NauraHoshinoBot/2.4.0
     {
-      re: new RegExp(
-        `Naura(Bot|HoshinoBot)/${oldNoV.replace(/\./g, "\\.")}`,
-        "g",
-      ),
-      rep: `Naura$1/${newNoV}`,
+      re: new RegExp(`Naura(Bot|HoshinoBot|Engine)[/-]${oldEsc}`, "g"),
+      rep: `Naura$1-$2`.includes("$2")
+        ? (m) => m.replace(oldVer, newVer)
+        : `Naura$1/${newVer}`,
     },
-    // Manifest version field: "version": "2.4.0"
     {
-      re: new RegExp(
-        `"version"\\s*:\\s*"${oldNoV.replace(/\./g, "\\.")}"`,
-        "g",
-      ),
-      rep: `"version": "${newNoV}"`,
+      re: new RegExp(`"version"\\s*:\\s*"${oldEsc}"`, "g"),
+      rep: `"version": "${newVer}"`,
     },
-    // JSDoc @version 2.4.0
     {
-      re: new RegExp(`@version\\s+${oldNoV.replace(/\./g, "\\.")}`, "g"),
-      rep: `@version ${newNoV}`,
+      re: new RegExp(`version:\\s*"${oldEsc}"`, "g"),
+      rep: `version: "${newVer}"`,
     },
-    // query cache busting ?v=2.4.0 or &v=2.4.0
     {
-      re: new RegExp(`[?&]v=${oldNoV.replace(/\./g, "\\.")}`, "g"),
-      rep: `?v=${newNoV}`,
+      re: new RegExp(`\\*\\*Version:\\*\\*\\s*${oldEsc}`, "g"),
+      rep: `**Version:** ${newVer}`,
     },
-    // fallback: env.BOT_VERSION || "2.4.0"  -> env.BOT_VERSION
     {
-      re: new RegExp(
-        `env\\.(BOT_VERSION|ENGINE_VERSION|BASE_VERSION)\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`,
-        "g",
-      ),
-      rep: `env.$1`,
+      re: new RegExp(`@version\\s+${oldEsc}`, "g"),
+      rep: `@version ${newVer}`,
     },
-    // fallback: BOT_VERSION || "2.4.0"
     {
-      re: new RegExp(
-        `(BOT_VERSION|ENGINE_VERSION|BASE_VERSION)\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`,
-        "g",
-      ),
-      rep: `$1`,
+      re: new RegExp(`BOT_VERSION\\s*\\|\\|\\s*"${oldEsc}"`, "g"),
+      rep: `BOT_VERSION || "${newVer}"`,
     },
-    // fallback: packageJson.version || "2.4.0"
     {
-      re: new RegExp(
-        `packageJson\\.version\\s*\\|\\|\\s*["']${oldNoV.replace(/\./g, "\\.")}["']`,
-        "g",
-      ),
-      rep: `packageJson.version`,
+      re: new RegExp(`ENGINE_VERSION\\s*\\|\\|\\s*"${oldEsc}"`, "g"),
+      rep: `ENGINE_VERSION || "${newVer}"`,
     },
-    // fallback: "2.4.0" in version.js try/catch
     {
-      re: new RegExp(
-        `packageJson = \\{ version: ["']${oldNoV.replace(/\./g, "\\.")}["'] \\}`,
-        "g",
-      ),
-      rep: `packageJson = { version: "${newNoV}" }`,
+      re: new RegExp(`([?&]v=)${oldEsc}`, "g"),
+      rep: `$1${newVer}`,
+    },
+    {
+      re: new RegExp(`packageJson = \\{ version: ["']${oldEsc}["'] \\}`, "g"),
+      rep: `packageJson = { version: "${newVer}" }`,
+    },
+    {
+      re: new RegExp(`(BOT_VERSION|ENGINE_VERSION)="${oldEsc}"`, "g"),
+      rep: `$1="${newVer}"`,
+    },
+    {
+      re: new RegExp(`(SSOT[^\\n]*)${oldEsc}`, "g"),
+      rep: `$1${newVer}`,
     },
   ];
+
+  if (oldMinor !== newMinor) {
+    const oldMinEsc = escapeRe(oldMinor);
+    patterns.push(
+      {
+        re: new RegExp(`Wajib Ada di v${oldMinEsc}`, "g"),
+        rep: `Wajib Ada di v${newMinor}`,
+      },
+      {
+        re: new RegExp(`Di Luar Cakupan v${oldMinEsc}`, "g"),
+        rep: `Di Luar Cakupan v${newMinor}`,
+      },
+    );
+  }
 
   for (const p of patterns) {
     if (p.re.test(content)) {
@@ -128,26 +145,67 @@ function replaceVersionInFile(filePath, oldVer, newVer, dryRun = false) {
   return changed;
 }
 
-function syncAll(newVer, dryRun = false) {
-  const oldVer = readPkgVersion(); // will be old if package.json not yet bumped
-  // Actually, if package.json already updated, oldVer from existing files may differ.
-  // We need to find the "drift" version in files. Simpler: we know current files say 2.4.0.
-  // For safety, we detect the most common version string in codebase (excluding package.json).
-  // But for this run, we know target is 2.4.0. We'll use that as old baseline.
+function syncPackageLock(newVer, dryRun = false) {
+  const lockPath = path.join(ROOT, "package-lock.json");
+  if (!fs.existsSync(lockPath)) return false;
+  const raw = fs.readFileSync(lockPath, "utf8");
+  const lock = JSON.parse(raw);
+  let changed = false;
+  if (lock.version !== newVer) {
+    lock.version = newVer;
+    changed = true;
+  }
+  if (
+    lock.packages &&
+    lock.packages[""] &&
+    lock.packages[""].version !== newVer
+  ) {
+    lock.packages[""].version = newVer;
+    changed = true;
+  }
+  if (changed && !dryRun) {
+    const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+    fs.writeFileSync(
+      lockPath,
+      JSON.stringify(lock, null, 2).replace(/\n/g, eol) + eol,
+      "utf8",
+    );
+    console.log("[SYNC]  package-lock.json");
+  }
+  return changed;
+}
 
-  // Find version actually used in source (excluding package.json, version.js fallback)
-  const sourceFiles = [
-    ...walk(path.join(ROOT, "src"), [".js", ".mjs", ".json"]),
-    ...walk(path.join(ROOT, "plugin"), [".js"]),
-    ...walk(DASHBOARD_SRC, [".html", ".js"]),
-  ].filter(
+function syncAll(oldVer, newVer, dryRun = false) {
+  const extraTargets = [
+    path.join(ROOT, ".env.example"),
+    path.join(ROOT, "LICENSE"),
+    path.join(ROOT, "PRD.md"),
+    path.join(ROOT, "docs/DASHBOARD_AUDIT.md"),
+    path.join(ROOT, "docs/DASHBOARD_MODERNIZATION_PHASE3.md"),
+    path.join(ROOT, "scripts/view-logs.js"),
+    path.join(ROOT, "scripts/build_naura_model_new.js"),
+    path.join(ROOT, "dashboard/src/css/tokens.css"),
+  ];
+
+  const sourceFiles = Array.from(
+    new Set([
+      ...walk(path.join(ROOT, "src"), [".js", ".mjs", ".json"]),
+      ...walk(path.join(ROOT, "plugin"), [".js"]),
+      ...walk(DASHBOARD_SRC, [".html", ".js", ".css"]),
+      ...extraTargets,
+    ]),
+  ).filter(
     (f) =>
+      fs.existsSync(f) &&
       !f.includes("node_modules") &&
       !f.includes(".kilo") &&
-      !f.includes("dist"),
+      !f.includes("dist") &&
+      !f.endsWith("tokens.generated.css"),
   );
 
   let changedCount = 0;
+  if (syncPackageLock(newVer, dryRun)) changedCount++;
+
   for (const f of sourceFiles) {
     try {
       if (replaceVersionInFile(f, oldVer, newVer, dryRun)) {
@@ -169,9 +227,16 @@ function syncAll(newVer, dryRun = false) {
 
 const isCheck = process.argv.includes("--check");
 const targetVersion = readPkgVersion();
+const fromVersion = parseFromArg() || targetVersion;
 
-console.log(`Target version: ${targetVersion}`);
+console.log(`Sync version: ${fromVersion} -> ${targetVersion}`);
 console.log(`Mode: ${isCheck ? "CHECK (dry-run)" : "SYNC (write)"}\n`);
 
-const changes = syncAll(targetVersion, isCheck);
+if (fromVersion === targetVersion && !isCheck) {
+  console.log(
+    "Catatan: gunakan --from <oldVer> bila package.json sudah dinaikkan.",
+  );
+}
+
+const changes = syncAll(fromVersion, targetVersion, isCheck);
 process.exit(changes > 0 && isCheck ? 1 : 0);

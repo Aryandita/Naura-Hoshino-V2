@@ -382,14 +382,16 @@ export class IndexPage {
         ? "/api/console/snapshot?refresh=1"
         : "/api/console/snapshot";
       const [authRes, healthRes, snapRes] = await Promise.all([
-        fetch("/auth/status", { credentials: "same-origin" }).then((r) =>
-          r.ok ? r.json() : null,
-        ),
-        fetch("/api/health", { credentials: "same-origin" }).then((r) =>
-          r.ok ? r.json() : null,
-        ),
-        fetch(snapUrl, { credentials: "same-origin" }).then((r) =>
-          r.ok ? r.json() : null,
+        fetch("/auth/status", {
+          credentials: "same-origin",
+          cache: "no-store",
+        }).then((r) => (r.ok ? r.json() : null)),
+        fetch("/api/health", {
+          credentials: "same-origin",
+          cache: "no-store",
+        }).then((r) => (r.ok ? r.json() : null)),
+        fetch(snapUrl, { credentials: "same-origin", cache: "no-store" }).then(
+          (r) => (r.ok ? r.json() : null),
         ),
       ]);
 
@@ -550,6 +552,15 @@ export class IndexPage {
         : conn.postgres?.online
           ? `Primary aktif · ${conn.postgres?.dialect || "postgres"}`
           : conn.postgres?.error || "Menunggu koneksi";
+    }
+
+    const usersNote = document.getElementById("statUsersNote");
+    if (usersNote) {
+      const profilesCount =
+        eco.profilesCount != null ? formatNumber(eco.profilesCount) : null;
+      usersNote.textContent = profilesCount
+        ? `${profilesCount} profil DB · `
+        : "";
     }
 
     const shardNote = document.getElementById("statShardsNote");

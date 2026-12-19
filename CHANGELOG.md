@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.1] - 2026-12-19
+
+### Fixed
+
+- **Auth Status Cache Fix (`dashboard/routes/auth.js`, `dashboard/src/js/pages/index.js`)**:
+  - Always send `Cache-Control: private, no-store` on `GET /auth/status` and fetch with `cache: "no-store"` in `index.js` so the home sidebar and greeting reflect authenticated Discord sessions immediately after OAuth redirect.
+- **Realtime Data Integrity (`dashboard/routes/api/telemetry.js`, `dashboard/routes/api/economy.js`, `dashboard/src/pages/index.html`)**:
+  - Filtered synthetic test user IDs via `buildRealUserIdSequelizeWhere` across `telemetry.js` counts and sums (`/realtime/stream`, `/realtime/overview`, `/stats/live`, `/metrics/growth`).
+  - Removed hardcoded strings in `telemetry.js` (`"3 node kluster siaga"`, `"Poru Audio Engine v4"`, `"v2.5.0"` fallback, static shard `"online"`, static `"healthy"` event loop) and hardcoded clan leader `contributionXp: 1000` / `isOnline: true` in `economy.js`.
+  - Clarified the home KPI label to distinguish live guild members from real DB profiles (`#statUsersNote`).
+- **SSOT Version Sync (`scripts/sync-version.js`)**:
+  - Added `--from <oldVer>` flag and full parity file coverage including `package-lock.json`, `.env.example`, `LICENSE`, `PRD.md`, docs, scripts, and JSDoc `@version` headers.
+- **Regression Tests**:
+  - Added `dashboard/tests/realtimeDataIntegrity.test.js`.
+
+---
+
 ## [2.5.0] - 2026-11-06
 
 ### 🚀 Added
