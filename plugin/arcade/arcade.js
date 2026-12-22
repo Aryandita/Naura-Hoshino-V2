@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const path = require("node:path");
 const { SlashCommandBuilder } = require("discord.js");
 const arcadeContract = require("../../src/domain/contracts/arcadeContract");
@@ -80,7 +80,7 @@ module.exports = {
         .addIntegerOption((opt) =>
           opt
             .setName("taruhan")
-            .setDescription("Taruhan NSF opsional (escrow, 0 = mode MP saja)")
+            .setDescription("Taruhan SC opsional (escrow, 0 = mode MP saja)")
             .setMinValue(0)
             .setMaxValue(50000),
         )
@@ -502,8 +502,7 @@ module.exports = {
         feeCharged = true;
         const premiumTier = getUserPremiumTier(profile);
         const nsfMultiplier = getMinigameMultiplier(premiumTier);
-        const nsfEmoji =
-          ui.getEmoji("nsf") || ui.getEmoji("star_fragment") || "\u2B50";
+        const nsfEmoji = ui.getEmoji("sc") || "🪙";
         const context = {
           user,
           profile,
@@ -511,7 +510,7 @@ module.exports = {
           premiumTier,
           nsfMultiplier,
           nsfEmoji,
-          coinEmoji: nsfEmoji + " NSF",
+          coinEmoji: nsfEmoji + " SC",
           taruhan,
           kesulitan: kesulitan || "pemula",
           lawan,

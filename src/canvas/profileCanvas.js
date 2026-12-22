@@ -409,7 +409,7 @@ async function generateProfileCard(arg1, arg2, arg3, arg4) {
     const dotWidth = ctx.measureText("   •   ").width;
     // Naura Star Fragments (NSF)
     ctx.fillStyle = "#F472B6";
-    const nsfText = `✨ ${sukamajuCoins.toLocaleString("id-ID")} NSF`;
+    const nsfText = `🪙 ${sukamajuCoins.toLocaleString("id-ID")} SC`;
     ctx.fillText(nsfText, contentStartX + ncWidth + dotWidth, 178);
 
     // 8. Progress Bar XP

@@ -22,7 +22,7 @@ const QUOTES_BANK = {
       "Bintang malam bersinar terang menemani perjalanan para petualang muda.",
     ],
     medium: [
-      "Di tengah rimba belantara Naura Wilds, para penjelajah mengumpulkan Star Fragments untuk bertahan hidup dari dinginnya malam.",
+      "Di tengah rimba belantara Naura Wilds, para penjelajah mengumpulkan Sukamaju Koin untuk bertahan hidup dari dinginnya malam.",
       "Keberanian sejati bukanlah tentang ketiadaan rasa takut, melainkan tentang kemampuan melangkah maju meskipun ketakutan itu ada.",
       "Setiap baris kode yang ditulis dengan rapi mencerminkan dedikasi seorang pengembang terhadap kualitas perangkat lunak.",
       "Dunia digital menghubungkan jutaan pikiran kreatif dari seluruh penjuru bumi untuk berkolaborasi mewujudkan ide besar.",

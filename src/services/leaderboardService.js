@@ -58,13 +58,13 @@ const LEADERBOARD_CATEGORIES = [
   },
   {
     id: "fragments",
-    label: "Star Fragments (NSF)",
+    label: "Sukamaju Koin (SC)",
     emoji: "⭐",
     description: "Peringkat mata uang survival Naura Wilds",
     model: "UserSurvival",
     order: [["sukamajuCoins", "DESC"]],
     formatScore: (row) =>
-      `${(row.sukamajuCoins ?? row.starFragments ?? 0).toLocaleString("id-ID")} NSF`,
+      `${(row.sukamajuCoins ?? row.starFragments ?? 0).toLocaleString("id-ID")} SC`,
   },
   {
     id: "level",
@@ -215,7 +215,7 @@ async function fetchLeaderboard(
             if (config.id === "wallet" || config.id === "bank") {
               formattedScore = `${scoreNum.toLocaleString("id-ID")} NC`;
             } else if (config.id === "fragments") {
-              formattedScore = `${scoreNum.toLocaleString("id-ID")} NSF`;
+              formattedScore = `${scoreNum.toLocaleString("id-ID")} SC`;
             } else if (config.id === "card_elo") {
               formattedScore = `${scoreNum} ELO`;
             } else if (config.id === "reputation") {

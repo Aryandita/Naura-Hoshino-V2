@@ -36,7 +36,7 @@ function activeDescription(
   const persona = getCustomPersona(profile);
 
   const stipendSummary = stipend
-    ? `+${stipend.coupons} Kupon & +${stipend.nsf.toLocaleString("id-ID")} NSF`
+    ? `+${stipend.coupons} Kupon & +${stipend.nsf.toLocaleString("id-ID")} SC`
     : "Tidak ada";
 
   const trialLine = isTrialActive(profile)
@@ -70,7 +70,7 @@ function regularDescription(targetUser, profile) {
     `**${targetUser.username}** saat ini masih berstatus sebagai **Regular Member**.`,
     "",
     "Tingkatkan ke **Naura V.I.P** untuk membuka berbagai keistimewaan super:",
-    "・ Gaji Dividen Harian Kupon & Star Fragments Gratis (`/premium claim`)",
+    "・ Gaji Dividen Harian Kupon & Sukamaju Koin Gratis (`/premium claim`)",
     "・ Durability Shield (Ketahanan alat kerja & senjata 50% lebih awet)",
     "・ Diskon 50% Pajak Pasar Lelang & P2P Trade",
     "・ Hingga 2.0x Global XP Multiplier & Bonus Gaji Kerja Survival",

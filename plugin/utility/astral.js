@@ -264,7 +264,7 @@ module.exports = {
           obs.constellation.star +
           "**!\n\nPengamatan Berhasil:\n- Stardust Kosmik: `+" +
           stardustGain +
-          "` Star Fragments (maks 1x per 5 menit)\n- Energi Teropong: Stabil",
+          "` Sukamaju Koin (maks 1x per 5 menit)\n- Energi Teropong: Stabil",
         footerText: ui.getFooter("utility"),
       });
       return interaction.editReply({

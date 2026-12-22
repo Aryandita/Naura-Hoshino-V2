@@ -139,7 +139,7 @@ const TRIVIA_BANK = [
   },
   {
     q: "Mata uang paling langka di ekosistem Naura Hoshino adalah?",
-    options: ["Gold Coins", "Star Fragments", "Naura Coupon", "Diamond Ticket"],
+    options: ["Gold Coins", "Sukamaju Koin", "Naura Coupon", "Diamond Ticket"],
     answerIndex: 2,
     category: "Naura Lore",
   },

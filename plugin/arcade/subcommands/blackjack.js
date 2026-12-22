@@ -33,10 +33,10 @@ module.exports = {
 
     if (taruhan > 0) {
       if (taruhan < 10)
-        return sendError("Minimal taruhan untuk Blackjack adalah **10 NSF**!");
+        return sendError("Minimal taruhan untuk Blackjack adalah **10 SC**!");
       if (taruhan > 50000)
         return sendError(
-          "Maksimal taruhan untuk Blackjack adalah **50.000 NSF**!",
+          "Maksimal taruhan untuk Blackjack adalah **50.000 SC**!",
         );
       const curSurv = await cacheManager.getUserSurvival(user.id);
       const curNsf = curSurv
@@ -44,7 +44,7 @@ module.exports = {
         : Number(survival.starFragments || 0);
       if (curNsf < taruhan)
         return sendError(
-          "Saldo Star Fragments (NSF) tidak mencukupi untuk taruhan **" +
+          "Saldo Sukamaju Koin (SC) tidak mencukupi untuk taruhan **" +
             taruhan.toLocaleString() +
             "** " +
             coinEmoji +
@@ -382,7 +382,7 @@ module.exports = {
         if (!extraDebit || !extraDebit.ok)
           return i.reply({
             content:
-              "Saldo Star Fragments tidak mencukupi untuk Double Down (+" +
+              "Saldo Sukamaju Koin tidak mencukupi untuk Double Down (+" +
               curHand.bet.toLocaleString() +
               " SC)!",
             flags: MessageFlags.Ephemeral,
@@ -420,7 +420,7 @@ module.exports = {
         if (!splitDebit || !splitDebit.ok)
           return i.reply({
             content:
-              "Saldo Star Fragments tidak mencukupi untuk Split (+" +
+              "Saldo Sukamaju Koin tidak mencukupi untuk Split (+" +
               curHand.bet.toLocaleString() +
               " SC)!",
             flags: MessageFlags.Ephemeral,

@@ -114,7 +114,7 @@ module.exports = {
         .addIntegerOption((opt) =>
           opt
             .setName("bet")
-            .setDescription("Taruhan Star Fragments (Opsional)")
+            .setDescription("Taruhan Sukamaju Koin (Opsional)")
             .setMinValue(0)
             .setMaxValue(100000)
             .setRequired(false),
@@ -130,7 +130,7 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("burn")
-        .setDescription("Bakar kartu duplikat untuk mendapatkan Star Fragments")
+        .setDescription("Bakar kartu duplikat untuk mendapatkan Sukamaju Koin")
         .addStringOption((opt) =>
           opt
             .setName("code")
@@ -161,7 +161,7 @@ module.exports = {
       sub
         .setName("trade")
         .setDescription(
-          "🤝 Buka tawaran barter kartu dan Star Fragments dengan pemain lain",
+          "🤝 Buka tawaran barter kartu dan Sukamaju Koin dengan pemain lain",
         )
         .addUserOption((opt) =>
           opt
@@ -189,7 +189,7 @@ module.exports = {
           opt
             .setName("star_fragments")
             .setDescription(
-              "Tambahan Star Fragments yang ingin kamu sertakan dalam tawaran",
+              "Tambahan Sukamaju Koin yang ingin kamu sertakan dalam tawaran",
             )
             .setMinValue(0)
             .setRequired(false),
@@ -712,8 +712,8 @@ module.exports = {
         if (!canDebit) {
           return interaction.editReply({
             ...buildErrorContainerV2({
-              title: "Saldo Star Fragments Kurang",
-              description: `Anda membutuhkan **${bet} Star Fragments** untuk taruhan duel ini.`,
+              title: "Saldo Sukamaju Koin Kurang",
+              description: `Anda membutuhkan **${bet} Sukamaju Koin** untuk taruhan duel ini.`,
               footerText: ui.getFooter("core"),
             }),
           });
@@ -845,7 +845,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#F9A8D4",
         title: `${ui.getEmoji("arcade_duel")} Duel Kartu Anime: ${interaction.user.username} vs ${p2User.username}`,
-        description: `Taruhan: **${bet} Star Fragments** ${ui.getEmoji("ui_glow_star")}\nGiliran: <@${userId}>${p1SynergyText}\n\nPilih aksi serangan atau pertahanan Anda!`,
+        description: `Taruhan: **${bet} Sukamaju Koin** ${ui.getEmoji("sc")}\nGiliran: <@${userId}>${p1SynergyText}\n\nPilih aksi serangan atau pertahanan Anda!`,
         footerText: ui.getFooter("core"),
         bannerAttachmentName: attachment?.name,
         files: attachment ? [attachment] : [],
@@ -927,7 +927,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: card.dyeColor || "#FFB6C1",
         title: `${ui.getEmoji("arcade_hanafuda")} ${card.characterName} (#${card.printNumber})`,
-        description: `${ui.getEmoji("ui_glow_star")} **Kondisi:** \`${card.quality}\`\n🏷️ **Kode:** \`${card.cardCode}\`\n${ui.getEmoji("media_tv")} **Serial:** *${card.seriesName}*\n${ui.getEmoji("rpg_moneybag")} **Nilai Lebur:** \`${card.burnValue || 100} Star Fragments\``,
+        description: `${ui.getEmoji("ui_glow_star")} **Kondisi:** \`${card.quality}\`\n🏷️ **Kode:** \`${card.cardCode}\`\n${ui.getEmoji("media_tv")} **Serial:** *${card.seriesName}*\n${ui.getEmoji("rpg_moneybag")} **Nilai Lebur:** \`${card.burnValue || 100} Sukamaju Koin\``,
         footerText: ui.getFooter("core"),
         bannerAttachmentName: attachment?.name,
         files: attachment ? [attachment] : [],
@@ -964,7 +964,7 @@ module.exports = {
       const payload = buildContainerV2({
         accentColorHex: "#E74C3C",
         title: `${ui.getEmoji("ui_fire")} Kartu Berhasil Dibakar`,
-        description: `Kartu **${card.characterName}** (\`${card.cardCode}\`) telah dilebur menjadi **+${rewardFrag} Star Fragments** ${ui.getEmoji("ui_glow_star")}`,
+        description: `Kartu **${card.characterName}** (\`${card.cardCode}\`) telah dilebur menjadi **+${rewardFrag} Sukamaju Koin** ${ui.getEmoji("sc")}`,
         footerText: ui.getFooter("core"),
       });
 
@@ -1059,8 +1059,8 @@ module.exports = {
         if (!surv || (surv.starFragments || 0) < starFragOffer) {
           return interaction.editReply({
             ...buildErrorContainerV2({
-              title: "Star Fragments Tidak Cukup",
-              description: `Saldo Star Fragments milikmu tidak mencukupi untuk menawarkan ${starFragOffer} Star Fragments (NSF)!`,
+              title: "Sukamaju Koin Tidak Cukup",
+              description: `Saldo Sukamaju Koin milikmu tidak mencukupi untuk menawarkan ${starFragOffer} Sukamaju Koin (SC)!`,
             }),
           });
         }
@@ -1112,7 +1112,7 @@ module.exports = {
         accentColorHex: "#38BDF8",
         authorName: "🎴 Live P2P Card Barter",
         title: "Tawaran Barter Kartu Diajukan!",
-        description: `${timeline.timeline}\n*${timeline.message}*\n\n<@${userId}> mengajak <@${targetUser.id}> untuk melakukan pertukaran kartu:\n\n**Tawaran dari <@${userId}>:**\n- ${ui.getEmoji("arcade_hanafuda")} **${myCard.characterName}** (\`${myCard.cardCode}\` - *${myCard.rarity}*)${starFragOffer > 0 ? `\n- ${ui.getEmoji("ui_star")} **+${starFragOffer.toLocaleString()} Star Fragments**` : ""}\n\n**Permintaan Kartu:**\n- ${targetCard ? `${ui.getEmoji("arcade_hanafuda")} **${targetCard.characterName}** (\`${targetCard.cardCode}\` - *${targetCard.rarity}*)` : "*Bebas / Tanpa Kartu Tukar*"}\n\n<@${targetUser.id}>, silakan tekan tombol di bawah untuk menyetujui transaksi barter ini (berlaku 2 menit).`,
+        description: `${timeline.timeline}\n*${timeline.message}*\n\n<@${userId}> mengajak <@${targetUser.id}> untuk melakukan pertukaran kartu:\n\n**Tawaran dari <@${userId}>:**\n- ${ui.getEmoji("arcade_hanafuda")} **${myCard.characterName}** (\`${myCard.cardCode}\` - *${myCard.rarity}*)${starFragOffer > 0 ? `\n- ${ui.getEmoji("ui_star")} **+${starFragOffer.toLocaleString()} Sukamaju Koin**` : ""}\n\n**Permintaan Kartu:**\n- ${targetCard ? `${ui.getEmoji("arcade_hanafuda")} **${targetCard.characterName}** (\`${targetCard.cardCode}\` - *${targetCard.rarity}*)` : "*Bebas / Tanpa Kartu Tukar*"}\n\n<@${targetUser.id}>, silakan tekan tombol di bawah untuk menyetujui transaksi barter ini (berlaku 2 menit).`,
         footerText: ui.getFooter("core"),
         buttonsRow,
       });
@@ -1189,7 +1189,7 @@ module.exports = {
         if (result.reason === "CARD_NOT_FOUND")
           msg = `Kartu dengan kode \`${code}\` tidak ditemukan di koleksimu!`;
         if (result.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments tidak cukup (Biaya: 100 ${ui.getEmoji("ui_star")})!`;
+          msg = `Saldo Sukamaju Koin tidak cukup (Biaya: 100 ${ui.getEmoji("sc")})!`;
 
         return interaction.editReply({
           ...buildErrorContainerV2({
@@ -1270,7 +1270,7 @@ module.exports = {
           ``,
           `${ui.getEmoji("arcade_hanafuda")} **Kartu Utama:** **${result.card.characterName}** (\`${result.card.cardCode}\`)`,
           `${ui.getEmoji("ui_star")} **Tier Baru:** \`${result.card.rarity}\` (Awakening Level: +${result.card.awakeningLevel})`,
-          `${ui.getEmoji("naura_shard")} **Kekuatan Nilai:** Nilai Star Fragments berlipat ganda!`,
+          `${ui.getEmoji("sc")} **Kekuatan Nilai:** Nilai Sukamaju Koin berlipat ganda!`,
           ``,
           `-# ${ui.getEmoji("ui_idea")} *Kartu ini kini memancarkan aura neon keemasan dan siap mendominasi TCG Tower & Battle!*`,
         ].join("\n"),
@@ -1293,7 +1293,7 @@ module.exports = {
         if (result.reason === "CARD_NOT_FOUND")
           msg = `Kartu dengan kode \`${code}\` tidak ditemukan di koleksimu!`;
         if (result.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments tidak cukup (Biaya: 150 ${ui.getEmoji("ui_star")})!`;
+          msg = `Saldo Sukamaju Koin tidak cukup (Biaya: 150 ${ui.getEmoji("sc")})!`;
 
         return interaction.editReply({
           ...buildErrorContainerV2({
@@ -1326,7 +1326,7 @@ module.exports = {
           `Bingkai kartu **${result.card.characterName}** (\`${result.card.cardCode}\`) berhasil ditempa ulang!`,
           ``,
           `${ui.getEmoji("ui_palette")} **Gaya Bingkai:** **${styleNames[style] || style}**`,
-          `${ui.getEmoji("ui_star")} **Biaya:** \`150 Star Fragments\``,
+          `${ui.getEmoji("sc")} **Biaya:** \`150 Sukamaju Koin\``,
           ``,
           `-# ${ui.getEmoji("ui_idea")} *Bingkai holografik ini akan bersinar menyala saat kartu dipamerkan di \`/card view\` atau dipasang di \`/room view\`!*`,
         ].join("\n"),

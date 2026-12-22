@@ -201,7 +201,7 @@ async function notifyWorldBossSpawn({
 } = {}) {
   const payload = {
     title: "⚔️ World Boss Telah Bangkit!",
-    body: `${bossName} (Lv. ${level}) muncul di ${location}! Taklukkan bersama klanmu untuk merebut +${rewardNsf.toLocaleString("id-ID")} NSF!`,
+    body: `${bossName} (Lv. ${level}) muncul di ${location}! Taklukkan bersama klanmu untuk merebut +${rewardNsf.toLocaleString("id-ID")} SC!`,
     icon: "/naura_3d_closeup.png",
     badge: "/naura_3d_closeup.png",
     tag: "world-boss-spawn",
@@ -229,7 +229,7 @@ async function notifyDailyReset({
 } = {}) {
   const payload = {
     title: "🌅 Reset Harian Naura Wilds!",
-    body: `Misi harian baru & jatah energi telah diperbarui! Selesaikan quest hari ini untuk menjaga bonus streak +${streakBonusPercent}% NSF!`,
+    body: `Misi harian baru & jatah energi telah diperbarui! Selesaikan quest hari ini untuk menjaga bonus streak +${streakBonusPercent}% SC!`,
     icon: "/naura_3d_closeup.png",
     badge: "/naura_3d_closeup.png",
     tag: "daily-reset-alert",

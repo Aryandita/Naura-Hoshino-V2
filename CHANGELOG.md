@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.6.2] - 2026-12-22
+
+### Fixed
+
+- **Canva V5 Currency & UI Emoji Refresh (`assets/emojis/v5_canva/`, `src/config/ui/`, `src/survival/engines/currency.js`)**:
+  - Replaced legacy non-Canva currency emojis (`NauraStarFragment`, `NauraCoin`, `NauraCoupon`) and 2 blank/broken icons (`ui_wrench`, `ui_qr`) in the Discord Developer Portal (`343` active emojis, `1,657` slots available).
+  - Generated and uploaded 4 crisp `128x128` RGBA Canva icons: `NauraSukamajuCoin` (`1584869499423957022`), `NauraPratamaDollar` (`1584869504402596013`), `ui_wrench` (`1584869510702178324`), and `ui_qr` (`1584869515936796773`).
+  - Mapped Voucher Beasiswa (`VB`) / `coupon` to `shop_voucher` (`1578219594894680164`), preserving `NauraAdishaDiamond` (`BA`) and `NauraGameMedal` (`MP`).
+- **Complete Removal of User-Facing `NSF` / `Star Fragments` Labels & Swapped Icons**:
+  - Updated 34+ files across `plugin/`, `src/`, `src/canvas/`, and `assets/language/{id,en,ja,es}.json` to use `SC` / `Sukamaju Koin` and fixed misplaced diamond/star emojis in `roleShop.js`, `arcade.js`, `bossCanvas.js`, `premiumTrialView.js`, `card.js`, `predict.js`, `minecraft.js`, and `season.js`.
+  - Preserved internal database column names (`starFragments`, `coupons`, `adishaDiamonds`) and API JSON fields for zero breaking changes.
+- **Guardrail Tests (`test/emojiSemanticPolicy.test.js`)**:
+  - Blocked all 5 deleted IDs, asserted all 5 currency emojis are unique and match their official Canva names, and guarded against future `NSF`/`Star Fragment` user-facing leaks in `plugin/` and locales.
+
+---
+
 ## [2.6.1] - 2026-12-19
 
 ### Performance & Accessibility

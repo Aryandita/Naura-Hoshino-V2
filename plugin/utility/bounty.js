@@ -25,7 +25,7 @@ module.exports = {
       sub
         .setName("create")
         .setDescription(
-          "Buat sayembara baru dengan hadiah Star Fragments dari saldomu.",
+          "Buat sayembara baru dengan hadiah Sukamaju Koin dari saldomu.",
         )
         .addStringOption((opt) =>
           opt
@@ -208,7 +208,7 @@ module.exports = {
         authorName: "NAURA BOUNTY BOARD",
         title: `${ui.getEmoji("rpg_scroll")} Papan Sayembara Komunitas: ${interaction.guild.name}`,
         description: [
-          "Papan tugas dan sayembara komunitas dengan jaminan escrow Star Fragments.",
+          "Papan tugas dan sayembara komunitas dengan jaminan escrow Sukamaju Koin.",
           "",
           bountyLines,
           "",
@@ -250,7 +250,7 @@ module.exports = {
           `Sayembara baru **"${title}"** telah terdaftar di papan pengumuman.`,
           "",
           `> ${ui.getEmoji("rpg_scroll")} **ID Sayembara:** \`${res.bounty.bountyId}\``,
-          `> ${ui.getEmoji("rpg_moneybag")} **Hadiah Escrow:** \`${reward.toLocaleString("id-ID")} Star Fragments\``,
+          `> ${ui.getEmoji("rpg_moneybag")} **Hadiah Escrow:** \`${reward.toLocaleString("id-ID")} Sukamaju Koin\``,
           `> ${ui.getEmoji("ui_notes")} **Tugas:** ${desc}`,
           "",
           "Hadiah telah disimpan dengan aman di brankas escrow dan akan dicairkan saat tugas diverifikasi!",
@@ -324,7 +324,7 @@ module.exports = {
         description: [
           `Sayembara \`${bountyId}\` telah disetujui!`,
           "",
-          `> ${ui.getEmoji("rpg_moneybag")} **Imbalan Dicairkan:** \`${res.rewardNsf.toLocaleString("id-ID")} Star Fragments\``,
+          `> ${ui.getEmoji("rpg_moneybag")} **Imbalan Dicairkan:** \`${res.rewardNsf.toLocaleString("id-ID")} Sukamaju Koin\``,
           `> ${ui.getEmoji("ai_vip_fast")} Dana escrow telah ditransfer secara atomik ke saldo penerima.`,
         ].join("\n"),
         footerText: ui.getFooter("survival"),

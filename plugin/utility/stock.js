@@ -203,7 +203,7 @@ module.exports = {
         if (res.reason === "STOCK_NOT_FOUND")
           msg = `Saham dengan ticker \`${ticker}\` tidak ditemukan di bursa efek!`;
         if (res.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments tidak cukup! Butuh ${res.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")} untuk membeli ${quantity} lembar ${ticker}.`;
+          msg = `Saldo Sukamaju Koin tidak cukup! Butuh ${res.cost.toLocaleString("id-ID")} ${ui.getEmoji("ui_star")} untuk membeli ${quantity} lembar ${ticker}.`;
 
         return interaction.editReply({
           ...buildErrorContainerV2({
@@ -217,7 +217,7 @@ module.exports = {
       const eChart = ui.getEmoji("chart") || "📈";
       const eCelebrate = ui.getEmoji("celebrate") || "🎉";
       const eWallet = ui.getEmoji("wallet") || "💵";
-      const eCoin = ui.getEmoji("coin") || "💰";
+      const eCoin = ui.getEmoji("sc") || "🪙";
       const eBriefcase = ui.getEmoji("briefcase") || "💼";
       const eStar = ui.getEmoji("star") || "⭐";
 
@@ -229,7 +229,7 @@ module.exports = {
           `Kamu telah membeli **${res.quantity} Lembar** saham **${res.ticker}**!`,
           ``,
           `${eWallet} **Harga Satuan:** \`${res.unitPrice} ${eStar} / lembar\``,
-          `${eCoin} **Total Biaya Transaksi:** \`${res.totalCost.toLocaleString("id-ID")} Star Fragments\``,
+          `${eCoin} **Total Biaya Transaksi:** \`${res.totalCost.toLocaleString("id-ID")} Sukamaju Koin\``,
           `${eBriefcase} **Total Kepemilikan:** \`${res.currentShares} Lembar\``,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
@@ -269,7 +269,7 @@ module.exports = {
       const eChartDown = ui.getEmoji("chart_down") || "📉";
       const eCelebrate = ui.getEmoji("celebrate") || "🎉";
       const eWallet = ui.getEmoji("wallet") || "💵";
-      const eCoin = ui.getEmoji("coin") || "💰";
+      const eCoin = ui.getEmoji("sc") || "🪙";
       const eBriefcase = ui.getEmoji("briefcase") || "💼";
       const eStar = ui.getEmoji("star") || "⭐";
 
@@ -281,7 +281,7 @@ module.exports = {
           `Kamu telah menjual **${res.quantity} Lembar** saham **${res.ticker}**!`,
           ``,
           `${eWallet} **Harga Jual Satuan:** \`${res.unitPrice} ${eStar} / lembar\``,
-          `${eCoin} **Dana Diterima:** \`+${res.totalGained.toLocaleString("id-ID")} Star Fragments\``,
+          `${eCoin} **Dana Diterima:** \`+${res.totalGained.toLocaleString("id-ID")} Sukamaju Koin\``,
           `${eBriefcase} **Sisa Kepemilikan:** \`${res.remainingShares} Lembar\``,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
@@ -343,8 +343,8 @@ module.exports = {
         authorName: "Portofolio Investasi Bursa",
         title: `Ringkasan Portofolio: ${username}`,
         description: [
-          `**Total Valuasi:** \`${port.totalPortfolioValue.toLocaleString("id-ID")} Star Fragments\``,
-          `**Estimasi Laba/Rugi:** \`${plSign}${totalPL.toLocaleString("id-ID")} Star Fragments\` (${plStatus})`,
+          `**Total Valuasi:** \`${port.totalPortfolioValue.toLocaleString("id-ID")} Sukamaju Koin\``,
+          `**Estimasi Laba/Rugi:** \`${plSign}${totalPL.toLocaleString("id-ID")} Sukamaju Koin\` (${plStatus})`,
           "",
           "**Daftar Kepemilikan Saham:**",
           holdingsList,
@@ -412,7 +412,7 @@ module.exports = {
       const eBox = ui.getEmoji("shop_box") || "📦";
       const eChart = ui.getEmoji("chart") || "📈";
       const eFire = ui.getEmoji("fire") || "🔥";
-      const eCoin = ui.getEmoji("coin") || "💰";
+      const eCoin = ui.getEmoji("sc") || "🪙";
       const eStar = ui.getEmoji("star") || "⭐";
 
       const payload = buildContainerV2({

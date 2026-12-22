@@ -58,6 +58,11 @@ const OBSOLETE_SAMPLE_IDS = [
   "1500310258709434448", // old Youtube
   "1492696903069208627", // old SpinningBook
   "1523227250831392838", // old 6887gdeasy
+  "1534169151336222760", // deleted legacy NauraStarFragment
+  "1534169156520513677", // deleted legacy NauraCoin
+  "1534169148807053472", // deleted legacy NauraCoupon
+  "1580021077768405132", // deleted broken ui_wrench
+  "1580022256606642257", // deleted broken ui_qr
 ];
 
 describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
@@ -134,17 +139,14 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     for (const tag of [
       ...Object.values(customEmojisConfig.customEmojis),
       ...Object.values(customEmojisConfig.unicodeReplacementEmojis),
-      "<a:NauraCoin:1534169156520513677>",
-      "<:NauraStarFragment:1534169151336222760>",
-      "<:NauraCoupon:1534169148807053472>",
     ]) {
       const m = String(tag).match(/(\d{17,20})>/);
       if (m) activeIds.add(m[1]);
     }
     assert.equal(
       activeIds.size,
-      344,
-      `Harus terdapat tepat 344 ID aktif, bukan ${activeIds.size}`,
+      343,
+      `Harus terdapat tepat 343 ID aktif, bukan ${activeIds.size}`,
     );
 
     const files = [
@@ -222,5 +224,67 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
         `E1 emoji ${key} tidak boleh memakai ID emoji wajah Naura`,
       );
     }
+  });
+
+  it("ke-5 mata uang resmi memakai emoji Canva unik dan nol label user-facing NSF/Star Fragments", () => {
+    const fs = require("node:fs");
+    const currency = require("../src/survival/engines/currency");
+    const expected = [
+      [currency.FRAGMENT, "NauraSukamajuCoin"],
+      [currency.COIN, "NauraPratamaDollar"],
+      [currency.COUPON, "shop_voucher"],
+      [currency.DIAMOND, "NauraAdishaDiamond"],
+      [currency.MEDAL, "NauraGameMedal"],
+    ];
+    const seenIds = new Set();
+    for (const [kind, name] of expected) {
+      const tag = currency.emojiOf(kind);
+      const m = String(tag).match(/^<:([A-Za-z0-9_]+):(\d{17,20})>$/);
+      assert.ok(
+        m,
+        `Emoji mata uang ${kind} harus format statis valid, dapat: ${tag}`,
+      );
+      assert.equal(
+        m[1],
+        name,
+        `Emoji mata uang ${kind} harus ${name}, bukan ${m[1]}`,
+      );
+      assert.equal(
+        seenIds.has(m[2]),
+        false,
+        `ID emoji mata uang ${kind} duplikat: ${m[2]}`,
+      );
+      seenIds.add(m[2]);
+    }
+
+    const pluginFiles = collectJsFiles(path.join(ROOT_DIR, "plugin"));
+    const localeFiles = [
+      path.join(ROOT_DIR, "assets/language/id.json"),
+      path.join(ROOT_DIR, "assets/language/en.json"),
+    ];
+    const leaks = [];
+    for (const fp of [...pluginFiles, ...localeFiles]) {
+      const lines = fs.readFileSync(fp, "utf8").split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("//") || trimmed.startsWith("*")) return;
+        // Abaikan pengenal internal (opsi command, properti objek, konstanta enum, alias fallback)
+        if (
+          /CURRENCY_TYPES\.NSF|NSF:\s*"nsf"|prices\.nsf|nsf:\s*hNsf|result\.nsf|getInteger\("nsf"\)|getEmoji\("nsf"\)|e\("nsf"/.test(
+            line,
+          )
+        ) {
+          return;
+        }
+        if (/\bNSF\b|Star Fragments?/i.test(line)) {
+          leaks.push(`${path.relative(ROOT_DIR, fp)}:${idx + 1} -> ${trimmed}`);
+        }
+      });
+    }
+    assert.deepEqual(
+      leaks,
+      [],
+      `Masih ada teks user-facing NSF / Star Fragment:\n${leaks.join("\n")}`,
+    );
   });
 });

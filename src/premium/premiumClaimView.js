@@ -111,7 +111,7 @@ async function runClaim(interaction) {
       stipend.nsf,
     );
     rewardLines.push(
-      `• 💰 **+${stipend.nsf.toLocaleString("id-ID")} Star Fragments**`,
+      `• 💰 **+${stipend.nsf.toLocaleString("id-ID")} Sukamaju Koin**`,
     );
   }
 

@@ -228,7 +228,7 @@ module.exports = {
 
     const rewardText =
       picked.fragments > 0
-        ? `${ui.getEmoji("sparkles") || "✨"} **Hadiah Keberuntungan:** +${picked.fragments} Star Fragments\n${ui.getEmoji("star") || "🌟"} **Buff RPG (24 Jam):** +${Math.round(picked.expBoost * 100)}% EXP & +${Math.round(picked.goldBoost * 100)}% Gold Boost`
+        ? `${ui.getEmoji("sparkles") || "✨"} **Hadiah Keberuntungan:** +${picked.fragments} Sukamaju Koin\n${ui.getEmoji("sparkles") || "✨"} **Buff RPG (24 Jam):** +${Math.round(picked.expBoost * 100)}% EXP & +${Math.round(picked.goldBoost * 100)}% Gold Boost`
         : `${ui.getEmoji("shield") || "🛡️"} **Amulet Perlindungan Naura:** Menghalau segala energi negatif hari ini!`;
 
     const payload = buildContainerV2({

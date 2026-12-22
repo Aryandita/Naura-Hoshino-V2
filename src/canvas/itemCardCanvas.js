@@ -294,14 +294,14 @@ async function renderItemCard(item, options = {}) {
     ctx.fillText("Beli:", rightX + 12, econY + 16);
     ctx.fillStyle = "#38BDF8";
     ctx.font = "bold 13px 'Montserrat', sans-serif";
-    ctx.fillText(`${item.price || 0} NSF`, rightX + 44, econY + 16);
+    ctx.fillText(`${item.price || 0} SC`, rightX + 44, econY + 16);
 
     ctx.fillStyle = "#E2E8F0";
     ctx.font = "12px 'Montserrat', sans-serif";
     ctx.fillText("Jual:", rightX + 150, econY + 16);
     ctx.fillStyle = "#10B981";
     ctx.font = "bold 13px 'Montserrat', sans-serif";
-    ctx.fillText(`${item.sellPrice || 0} NSF`, rightX + 182, econY + 16);
+    ctx.fillText(`${item.sellPrice || 0} SC`, rightX + 182, econY + 16);
 
     // Brand Watermark
     ctx.fillStyle = "rgba(255, 255, 255, 0.25)";

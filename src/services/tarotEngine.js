@@ -315,7 +315,7 @@ const MAJOR_ARCANA_CARDS = [
       type: "nsf_boost",
       bonusPercent: 35,
       durationHours: 24,
-      description: "Bonus +35% Perolehan Star Fragments (NSF)",
+      description: "Bonus +35% Perolehan Sukamaju Koin (SC)",
     },
     reversedBuff: {
       id: "karma_rebound",
@@ -344,7 +344,7 @@ const MAJOR_ARCANA_CARDS = [
       type: "nsf_boost",
       bonusPercent: 20,
       durationHours: 24,
-      description: "Bebas Biaya Transaksi Escrow Pasar & +20% NSF",
+      description: "Bebas Biaya Transaksi Escrow Pasar & +20% SC",
     },
     reversedBuff: {
       id: "fair_valuation",
@@ -520,7 +520,7 @@ const MAJOR_ARCANA_CARDS = [
       type: "stardust_boost",
       bonusPercent: 40,
       durationHours: 24,
-      description: "Bonus +40% Perolehan Stardust & Star Fragments",
+      description: "Bonus +40% Perolehan Stardust & Sukamaju Koin",
     },
     reversedBuff: {
       id: "comforting_glow",

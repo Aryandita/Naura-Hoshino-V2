@@ -121,9 +121,9 @@ module.exports = {
 
       const row = new ActionRowBuilder();
 
-      const eNsf = ui.getEmoji("nsf") || "💠";
-      const eCoin = ui.getEmoji("coin") || "🪙";
-      const eCoupon = ui.getEmoji("coupon") || "🎫";
+      const eNsf = ui.getEmoji("sc") || "🪙";
+      const eCoin = ui.getEmoji("pd") || "💵";
+      const eCoupon = ui.getEmoji("vb") || "🎟️";
       const eShop = ui.getEmoji("shop_cart") || "🛍️";
 
       shop.forEach((item, index) => {
@@ -132,8 +132,8 @@ module.exports = {
 
         desc += `**${index + 1}. ${roleName}** (${item.days} Hari)\n`;
         desc += `> ${eNsf} ${item.prices.nsf} SC\n`;
-        desc += `> ${eCoin} ${item.prices.coin} Coin\n`;
-        desc += `> ${eCoupon} ${item.prices.coupon} Coupon\n\n`;
+        desc += `> ${eCoin} ${item.prices.coin} PD\n`;
+        desc += `> ${eCoupon} ${item.prices.coupon} VB\n\n`;
 
         if (row.components.length < 5) {
           row.addComponents(

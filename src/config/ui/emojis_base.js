@@ -179,15 +179,23 @@ module.exports = {
   announce_info: getCustomEmoji("ui_info"),
 
   // ==========================================
-  // --- Mata Uang Resmi Naura ---
+  // --- Mata Uang Resmi Naura (Canva V5) ---
   // ==========================================
-  coin: "<a:NauraCoin:1534169156520513677>",
-  naura_coin: "<a:NauraCoin:1534169156520513677>",
-  nsf: "<:NauraStarFragment:1534169151336222760>",
-  star_fragment: "<:NauraStarFragment:1534169151336222760>",
-  naura_star_fragment: "<:NauraStarFragment:1534169151336222760>",
-  coupon: "<:NauraCoupon:1534169148807053472>",
-  naura_coupon: "<:NauraCoupon:1534169148807053472>",
+  sc: getCustomEmoji("naura_sukamaju_coin"),
+  sukamaju_coin: getCustomEmoji("naura_sukamaju_coin"),
+  nsf: getCustomEmoji("naura_sukamaju_coin"),
+  star_fragment: getCustomEmoji("naura_sukamaju_coin"),
+  naura_star_fragment: getCustomEmoji("naura_sukamaju_coin"),
+  pd: getCustomEmoji("naura_pratama_dollar"),
+  pratama_dollar: getCustomEmoji("naura_pratama_dollar"),
+  coin: getCustomEmoji("naura_pratama_dollar"),
+  naura_coin: getCustomEmoji("naura_pratama_dollar"),
+  vb: getCustomEmoji("shop_voucher"),
+  voucher_beasiswa: getCustomEmoji("shop_voucher"),
+  coupon: getCustomEmoji("shop_voucher"),
+  naura_coupon: getCustomEmoji("shop_voucher"),
+  ba: getCustomEmoji("naura_adisha_diamond"),
+  mp: getCustomEmoji("naura_game_medal"),
 
   // --- Economy ---
   vip: getCustomEmoji("sys_booster"),

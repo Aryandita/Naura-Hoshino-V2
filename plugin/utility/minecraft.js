@@ -249,7 +249,7 @@ module.exports = {
       sub
         .setName("sync")
         .setDescription(
-          "🔄 Sinkronisasi waktu bermain dan klaim hadiah Star Fragments/Kupon dari server Minecraft",
+          "🔄 Sinkronisasi waktu bermain dan klaim hadiah Sukamaju Koin/Kupon dari server Minecraft",
         ),
     )
     .addSubcommand((sub) =>
@@ -553,7 +553,7 @@ module.exports = {
           authorName: "🔗 Integrasi Identitas Minecraft",
           iconURL: interaction.client.user.displayAvatarURL(),
           title: "Akun Berhasil Ditautkan!",
-          description: `Akun Discord-mu sedang ditautkan dengan Minecraft **${profileData.name}**!\n\n${ui.getEmoji("key") || "🔑"} **Kode Verifikasi Anda:** \`${code}\`\n\n> ${ui.getEmoji("naura_happy") || "✨"} *Jalankan perintah berikut di dalam server Minecraft:* \n\`\`\`/naura link ${code}\`\`\`\n*Setelah verifikasi selesai, kamu akan mendapatkan bonus +500 Star Fragments ${ui.getEmoji("star") || "🌟"} dan bisa mengklaim hadiah playtime dengan \`/minecraft sync\`!*`,
+          description: `Akun Discord-mu sedang ditautkan dengan Minecraft **${profileData.name}**!\n\n${ui.getEmoji("key") || "🔑"} **Kode Verifikasi Anda:** \`${code}\`\n\n> ${ui.getEmoji("naura_happy") || "✨"} *Jalankan perintah berikut di dalam server Minecraft:* \n\`\`\`/naura link ${code}\`\`\`\n*Setelah verifikasi selesai, kamu akan mendapatkan bonus +500 Sukamaju Koin ${ui.getEmoji("sc") || "🪙"} dan bisa mengklaim hadiah playtime dengan \`/minecraft sync\`!*`,
           footerText: "Naura Minecraft Network Sync",
         });
 
@@ -593,7 +593,7 @@ module.exports = {
         accentColorHex: "#86EFAC",
         authorName: "Naura Minecraft Realm Sync",
         title: `${ui.getEmoji("trade") || "🔄"} Sinkronisasi Berhasil!`,
-        description: `Waktu bermain di Minecraft **${syncRes.mcUsername}** berhasil dikonversi ke ekonomi Discord!\n\n${ui.getEmoji("star") || "🌟"} **Star Fragments:** \`+${syncRes.starFragments} NSF\`\n${ui.getEmoji("ticket") || "🎟️"} **Naura Coupon:** \`+${syncRes.coupons} Kupon\`\n\n> ${ui.getEmoji("naura_happy") || "✨"} *Terima kasih sudah bermain! Terus kumpulkan reward dari waktu bermainmu, ya!*`,
+        description: `Waktu bermain di Minecraft **${syncRes.mcUsername}** berhasil dikonversi ke ekonomi Discord!\n\n${ui.getEmoji("sc") || "🪙"} **Sukamaju Koin:** \`+${syncRes.starFragments} SC\`\n${ui.getEmoji("ticket") || "🎟️"} **Naura Coupon:** \`+${syncRes.coupons} Kupon\`\n\n> ${ui.getEmoji("naura_happy") || "✨"} *Terima kasih sudah bermain! Terus kumpulkan reward dari waktu bermainmu, ya!*`,
         footerText: "Naura Minecraft Realm Sync",
       });
 
@@ -650,7 +650,7 @@ module.exports = {
 
       const bonusNote =
         verified.bonusGranted !== false
-          ? `> ${ui.getEmoji("star") || "🌟"} **Bonus Penautan:** \`+500 Star Fragments\`\n`
+          ? `> ${ui.getEmoji("sc") || "🪙"} **Bonus Penautan:** \`+500 Sukamaju Koin\`\n`
           : "";
 
       const verifyPayload = buildSuccessContainerV2({
@@ -712,7 +712,7 @@ module.exports = {
           `Admin telah berhasil menautkan dan memverifikasi akun:\n\n` +
           `> 👤 **User Discord:** <@${targetUser.id}>\n` +
           `> 🎮 **Minecraft IGN:** \`${mcUsername}\`\n` +
-          `> 🌟 **Bonus:** +500 Star Fragments ditambahkan ke user.`,
+          `> ${ui.getEmoji("sc") || "🪙"} **Bonus:** +500 Sukamaju Koin ditambahkan ke user.`,
         footerText: "Naura Minecraft Admin System",
       });
       return interaction.editReply(adminPayload);

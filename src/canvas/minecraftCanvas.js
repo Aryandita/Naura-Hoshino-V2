@@ -911,10 +911,10 @@ async function renderMinecraftStats(payload) {
     );
     ctx.fillStyle = "#94a3b8";
     ctx.font = "bold 12px InterBold, sans-serif";
-    ctx.fillText("🌟 TOTAL STAR FRAGMENTS", 78, 302);
+    ctx.fillText("TOTAL SUKAMAJU KOIN", 78, 302);
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 22px MontserratBold, InterBold, sans-serif";
-    ctx.fillText(`+${fragmentsEarned} NSF`, 78, 335);
+    ctx.fillText(`+${fragmentsEarned} SC`, 78, 335);
 
     drawCardRect(
       ctx,

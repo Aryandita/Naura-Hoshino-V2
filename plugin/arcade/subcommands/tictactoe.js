@@ -37,7 +37,7 @@ module.exports = {
       : Number(survival.starFragments || 0);
     if (taruhan > 0 && curNsf < taruhan)
       return sendError(
-        "Saldo Star Fragments (NSF) tidak cukup untuk taruhan **" +
+        "Saldo Sukamaju Koin (SC) tidak cukup untuk taruhan **" +
           taruhan.toLocaleString() +
           "**! (Saldo: " +
           curNsf.toLocaleString() +

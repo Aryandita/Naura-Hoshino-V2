@@ -417,7 +417,7 @@ class VoiceCompanionService {
           const sf = (result.starFragments || 0).toLocaleString("id-ID");
           const cp = (result.coupons || 0).toLocaleString("id-ID");
           const wallet = (result.economyWallet || 0).toLocaleString("id-ID");
-          return `Saat ini Kak ${username} memiliki ${sf} Star Fragments, ${cp} Kupon, dan ${wallet} koin di dompet! ✨`;
+          return `Saat ini Kak ${username} memiliki ${sf} Sukamaju Koin, ${cp} Kupon, dan ${wallet} koin di dompet! ✨`;
         }
         case "get_user_info": {
           return `Profil Kak ${username}: Level chat ${result.chatLevel}, Level survival ${result.survivalLevel}, dan reputasi ${result.reputation}! Hebat sekali! 🌟`;
@@ -430,7 +430,7 @@ class VoiceCompanionService {
           if (result.alreadyClaimed) {
             return `Kak ${username} sudah mengambil hadiah harian hari ini. Jangan lupa kembali lagi besok ya! ✨`;
           }
-          return `Selamat Kak ${username}! Hadiah harian berhasil diklaim: ditambah ${result.fragmentsGiven || 100} Star Fragments! 🎁`;
+          return `Selamat Kak ${username}! Hadiah harian berhasil diklaim: ditambah ${result.fragmentsGiven || 100} Sukamaju Koin! 🎁`;
         }
         case "get_leaderboard": {
           return `Papan peringkat server saat ini sedang dipimpin oleh para petualang teratas! Semangat terus mengejar ranking ya, Kak ${username}! 🏆`;

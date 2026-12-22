@@ -70,7 +70,7 @@ test("uxHelper - buildPriceAnchor displays visual comparison & discount badge", 
   const anchored = uxHelper.buildPriceAnchor({
     originalPrice: 1000,
     discountedPrice: 750,
-    unit: "Star Fragments",
+    unit: "Sukamaju Koin",
   });
   assert.ok(anchored.includes("~~1,000~~"));
   assert.ok(anchored.includes("**750**"));
@@ -272,7 +272,7 @@ test("uxHelper - buildQuickNumericChips calculates instant percentage and fixed 
     totalBalance: balance,
     currentAmount: 500,
     prefix: "pay_chip",
-    unit: "NSF",
+    unit: "SC",
   });
 
   assert.ok(Array.isArray(chipsResult.chips));

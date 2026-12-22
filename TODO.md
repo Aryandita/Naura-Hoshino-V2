@@ -58,6 +58,7 @@ Seluruh catatan serah terima 13-15 November 2026, daftar sprint lama (Sprint 0 s
 - [x] **v2.5.2 (Perawatan Repositori & Dependensi Aman):** Arsip `TODO.md`, penghapusan 6 branch lokal dan 22 branch remote non-main usang, serta update 5 paket minor/patch aman dari Dependabot (`@supabase/supabase-js`, `express-rate-limit`, `officeparser`, `pg`, `spotify-url-info`; `socket.io` tetap `^4.8.4`).
 - [x] **v2.6.0 (Mekanik Story Bible Bab 5-6 & Dashboard Realtime):** Konsolidasi SSOT `storyEndgameMechanics.js` (Lisensi Mandiri, Berlian Adisha, Pekan Pasar Raya Lintas Kawasan) di Discord & dashboard `/profile` + `/economy`.
 - [x] **v2.6.1 (Optimasi Performa FCP, A11y, & Uji Responsif):** Defer motion bootstrap pasca first paint, perbaikan `alt` avatar sidebar, serta verifikasi viewport 320/768/1440px.
+- [x] **v2.6.2 (Pembaruan Emoji Mata Uang Canva V5 & Pembersihan Label NSF):** Hapus 5 emoji lama/rusak di Discord Portal, unggah 4 ikon baru (`NauraSukamajuCoin`, `NauraPratamaDollar`, `ui_wrench`, `ui_qr`), petakan `VB` ke `shop_voucher`, bersihkan seluruh teks user-facing `NSF`/`Star Fragments` ke `SC`/`Sukamaju Koin`, dan perkuat guardrail `emojiSemanticPolicy.test.js`.
 
 ## 📌 Keputusan Arsitektur yang Sudah Ditetapkan
 

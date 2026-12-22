@@ -186,7 +186,7 @@ async function drawBossCard(bossData) {
     ctx.font = 'bold 12px "Orbitron", "EmojiFont"';
     ctx.fillStyle = "#FFD700";
     ctx.fillText(
-      `💎 Pool: ${Number(pool.sukamajuCoins || 5000).toLocaleString("id-ID")} ⭐ | ${pool.scholarshipVouchers || 30} 🎟️`,
+      `Pool: ${Number(pool.sukamajuCoins || 5000).toLocaleString("id-ID")} SC | ${pool.scholarshipVouchers || 30} VB`,
       55,
       cardY + 190,
     );

@@ -162,7 +162,7 @@ module.exports = {
               ? `• 💵 **+${result.totalGold.toLocaleString("id-ID")} Gold**\n`
               : "") +
             (result.totalStarFragments
-              ? `• ${ui.getEmoji("ui_star")} **+${result.totalStarFragments.toLocaleString("id-ID")} Star Fragments**\n`
+              ? `• ${ui.getEmoji("sc")} **+${result.totalStarFragments.toLocaleString("id-ID")} Sukamaju Koin**\n`
               : "") +
             (result.totalCoupons
               ? `• ${ui.getEmoji("rpg_ticket_vip")} **+${result.totalCoupons} Naura Coupon**\n`

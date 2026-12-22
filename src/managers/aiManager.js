@@ -329,7 +329,7 @@ class AIManager {
         let systemPrompt = baseInstruction;
 
         systemPrompt += `\nPengetahuan Sistem Naura:
-- Ekonomi Naura menggunakan mode "Survival". Mata uang utamanya "Star Fragments" (⭐) dan "Coupons" (🎟️).
+- Ekonomi Naura menggunakan mode "Survival". Mata uang utamanya "Sukamaju Koin" (SC) dan "Coupons" (🎟️).
 - Fitur Tiket Naura mendukung mode "Private Thread" dan "Text Channel".
 - Musik Naura ditenagai Lavalink v4. Mendukung YouTube, Spotify, lirik, dan audio filter.
 Jawablah dalam bahasa Indonesia kasual.`;
@@ -550,7 +550,7 @@ Jawablah dalam bahasa Indonesia kasual.`;
       "- Temani saat bermain game, santai, mendengarkan curhat, menyemangati pekerjaan/tugas, dan merayakan pencapaian teman.\n" +
       "- Berikan kata-kata penyemangat yang tulus, apresiatif, dan bersahabat seperti bestie akrab.\n" +
       "- Gunakan bahasa Indonesia kasual yang santai, luwes, ekspresif, dan ceria. Sesekali gunakan emoji manis yang pas (🌸, ✨, 🎮, 💖, ☕, 🌟, 🎧).\n" +
-      "- Pahami fitur server: Musik Lofi/Lavalink, Ekonomi Survival (Star Fragments ⭐ & Coupons 🎟️), RPG Leveling, Minigame Trivia, dan Tiket Komunitas.";
+      "- Pahami fitur server: Musik Lofi/Lavalink, Ekonomi Survival (Sukamaju Koin & Coupons 🎟️), RPG Leveling, Minigame Trivia, dan Tiket Komunitas.";
 
     if (username) {
       const roleText = isOwner
@@ -590,7 +590,7 @@ Jawablah dalam bahasa Indonesia kasual.`;
           systemInstruction += `\n- Survival RPG Level: Lv. ${userSurvival.survival_level} (${(userSurvival.survival_xp || 0).toLocaleString("id-ID")} XP)`;
         }
         if (userSurvival.starFragments) {
-          systemInstruction += `\n- Star Fragments: ⭐ ${userSurvival.starFragments.toLocaleString("id-ID")}`;
+          systemInstruction += `\n- Sukamaju Koin: ${userSurvival.starFragments.toLocaleString("id-ID")}`;
         }
         if (userSurvival.coupons) {
           systemInstruction += `\n- Coupons: 🎟️ ${userSurvival.coupons.toLocaleString("id-ID")}`;

@@ -259,7 +259,7 @@ module.exports = {
             `${ui.getEmoji("ui_search")} **Bukti Kontradiksi yang Mematahkan Alibi:**`,
             `> ${res.flaw}`,
             ``,
-            `${ui.getEmoji("rpg_moneybag")} **Hadiah Penyelidik:** \`+${res.reward.toLocaleString("id-ID")} Star Fragments\``,
+            `${ui.getEmoji("rpg_moneybag")} **Hadiah Penyelidik:** \`+${res.reward.toLocaleString("id-ID")} Sukamaju Koin\``,
             ``,
             `Pelaku telah ditahan oleh Cyber-Police dan ketertiban kota Neo-Hoshino kembali terjaga!`,
           ].join("\n"),

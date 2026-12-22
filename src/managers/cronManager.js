@@ -917,7 +917,7 @@ module.exports = {
                 : "Semoga panjang umur, sehat selalu, dan petualanganmu di dunia Naura semakin luar biasa!",
               "",
               "🎁 **Spesial Birthday Gift Box dari Naura:**",
-              "• **+1.000** Star Fragments (NSF)",
+              "• **+1.000** Sukamaju Koin (SC)",
               "• **+3** Naura Coupons",
               "• **1x** Kue Ulang Tahun (Kue manis pemulih vital)",
               "",
@@ -1360,7 +1360,7 @@ module.exports = {
         const result = await recyclingPoolEngine.runWeeklyLottery();
         if (result.ok) {
           logger.info(
-            `[Cron Lottery] Jackpot drawn! Winner: ${result.winnerUserId} received ${result.prizeAmount} NSF.`,
+            `[Cron Lottery] Jackpot drawn! Winner: ${result.winnerUserId} received ${result.prizeAmount} SC.`,
           );
           // Siarkan notifikasi penghargaan ke pemenang undian
           if (
@@ -1379,7 +1379,7 @@ module.exports = {
                   `Halo <@${result.winnerUserId}>!`,
                   "",
                   `Tiket undianmu terpilih sebagai pemenang jackpot mingguan!`,
-                  `Kamu telah menerima hadiah sebesar **${Number(result.prizeAmount).toLocaleString("id-ID")} NSF** langsung ke dompet survivalmu.`,
+                  `Kamu telah menerima hadiah sebesar **${Number(result.prizeAmount).toLocaleString("id-ID")} SC** langsung ke dompet survivalmu.`,
                   "",
                   "-# 🎟️ *Terima kasih telah aktif berpartisipasi dan berkontribusi pada ekonomi sirkular Naura Wilds.*",
                 ].join("\n"),

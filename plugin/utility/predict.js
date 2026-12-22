@@ -82,7 +82,7 @@ module.exports = {
     .addSubcommand((sub) =>
       sub
         .setName("bet")
-        .setDescription("Pasang taruhan Star Fragments pada salah satu opsi")
+        .setDescription("Pasang taruhan Sukamaju Koin pada salah satu opsi")
         .addStringOption((opt) =>
           opt
             .setName("market_id")
@@ -102,7 +102,7 @@ module.exports = {
         .addIntegerOption((opt) =>
           opt
             .setName("jumlah")
-            .setDescription("Jumlah Star Fragments yang ditaruhkan")
+            .setDescription("Jumlah Sukamaju Koin yang ditaruhkan")
             .setRequired(true),
         ),
     )
@@ -204,7 +204,7 @@ module.exports = {
       const eTag = ui.getEmoji("desc") || "🏷️";
       const eFolder = ui.getEmoji("shop_box") || "📂";
       const eClock = ui.getEmoji("clock") || "⏳";
-      const eCoin = ui.getEmoji("coin") || "💰";
+      const eCoin = ui.getEmoji("sc") || "🪙";
       const eStar = ui.getEmoji("star") || "⭐";
 
       const payload = buildContainerV2({
@@ -281,8 +281,8 @@ module.exports = {
               : `${ui.getEmoji("ui_cross")} Dibatalkan`;
 
       const optionLines = [
-        `**1. ${options[0]?.label || "Opsi A"}**\n↳ Pool: \`${pool1.toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")} (${percent1}%) • Pengali: \`${odds1}x\``,
-        `**2. ${options[1]?.label || "Opsi B"}**\n↳ Pool: \`${pool2.toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")} (${percent2}%) • Pengali: \`${odds2}x\``,
+        `**1. ${options[0]?.label || "Opsi A"}**\n↳ Pool: \`${pool1.toLocaleString("id-ID")}\` ${ui.getEmoji("sc")} (${percent1}%) • Pengali: \`${odds1}x\``,
+        `**2. ${options[1]?.label || "Opsi B"}**\n↳ Pool: \`${pool2.toLocaleString("id-ID")}\` ${ui.getEmoji("sc")} (${percent2}%) • Pengali: \`${odds2}x\``,
       ];
 
       const buttonsRow = new ActionRowBuilder().addComponents(
@@ -309,7 +309,7 @@ module.exports = {
         title: market.title,
         description: [
           `**ID Pasar:** \`${market.marketId}\``,
-          `**Total Pool:** \`${totalPool.toLocaleString("id-ID")}\` Star Fragments`,
+          `**Total Pool:** \`${totalPool.toLocaleString("id-ID")}\` Sukamaju Koin`,
           `**Batas Waktu:** <t:${expTs}:R> (<t:${expTs}:T>)`,
           "",
           `**Rasio Distribusi Prediksi:**`,
@@ -350,9 +350,9 @@ module.exports = {
         if (result.reason === "MARKET_LOCKED_OR_CLOSED")
           msg = "Pasar prediksi telah dikunci atau selesai.";
         if (result.reason === "INSUFFICIENT_FUNDS")
-          msg = `Saldo Star Fragments kamu tidak mencukupi! (Saldumu: \`${(result.balance || 0).toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")})`;
+          msg = `Saldo Sukamaju Koin kamu tidak mencukupi! (Saldumu: \`${(result.balance || 0).toLocaleString("id-ID")}\` ${ui.getEmoji("sc")})`;
         if (result.reason === "EXCEEDS_MAX_BET")
-          msg = `Jumlah taruhan melebihi batas maksimal (\`${result.maxBet.toLocaleString("id-ID")}\` ${ui.getEmoji("ui_star")}).`;
+          msg = `Jumlah taruhan melebihi batas maksimal (\`${result.maxBet.toLocaleString("id-ID")}\` ${ui.getEmoji("sc")}).`;
 
         return interaction.reply({
           ...buildErrorContainerV2({
@@ -374,7 +374,7 @@ module.exports = {
         accentColorHex: "#22C55E",
         title: `${eTicket} Taruhan Berhasil Dipasang!`,
         description: [
-          `Kamu bertaruh **${result.amount.toLocaleString("id-ID")}** Star Fragments ${eStar} untuk opsi **"${result.chosenOption}"**.`,
+          `Kamu bertaruh **${result.amount.toLocaleString("id-ID")}** Sukamaju Koin ${eStar} untuk opsi **"${result.chosenOption}"**.`,
           ``,
           `${eTag} **ID Tiket:** \`${result.betId}\``,
           `${ePoll} **Total Pool Saat Ini:** \`${result.totalPool.toLocaleString("id-ID")}\` ${eStar}`,
@@ -532,7 +532,7 @@ module.exports = {
 
       const eTrophy = ui.getEmoji("trophy") || "🏆";
       const eCrown = ui.getEmoji("badge_master") || "👑";
-      const eCoin = ui.getEmoji("coin") || "💰";
+      const eCoin = ui.getEmoji("sc") || "🪙";
       const eBank = ui.getEmoji("bank") || "🏛️";
       const eStar = ui.getEmoji("star") || "⭐";
 
@@ -546,7 +546,7 @@ module.exports = {
           `${eCoin} **Total Payout Dibagikan:** \`${res.payoutDistributed.toLocaleString("id-ID")}\` ${eStar}`,
           `${eBank} **Fee ke World Boss Vault (5%):** \`${res.houseFee.toLocaleString("id-ID")}\` ${eStar}`,
           ``,
-          `*Seluruh saldo Star Fragments pemenang telah ditransfer secara otomatis!*`,
+          `*Seluruh saldo Sukamaju Koin pemenang telah ditransfer secara otomatis!*`,
         ].join("\n"),
         footerText: ui.getFooter("utility"),
       });

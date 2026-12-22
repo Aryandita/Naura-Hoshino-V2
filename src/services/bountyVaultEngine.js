@@ -201,7 +201,7 @@ class BountyVaultEngine {
     if (!isDebitSuccess) {
       return {
         success: false,
-        error: `Saldo Star Fragments kamu tidak mencukupi untuk imbalan ${rewardNsf.toLocaleString("id-ID")} NSF.`,
+        error: `Saldo Sukamaju Koin kamu tidak mencukupi untuk imbalan ${rewardNsf.toLocaleString("id-ID")} SC.`,
       };
     }
 
@@ -238,7 +238,7 @@ class BountyVaultEngine {
     }
 
     logger.info(
-      `[BountyVaultEngine] Sayembara baru "${title}" (${rewardNsf} NSF) dibuat oleh ${creatorId}.`,
+      `[BountyVaultEngine] Sayembara baru "${title}" (${rewardNsf} SC) dibuat oleh ${creatorId}.`,
     );
     return { success: true, bounty };
   }
@@ -354,7 +354,7 @@ class BountyVaultEngine {
     }
 
     logger.info(
-      `[BountyVaultEngine] Sayembara ${bountyId} selesai. ${bounty.rewardNsf} NSF dicairkan ke ${bounty.claimantId}.`,
+      `[BountyVaultEngine] Sayembara ${bountyId} selesai. ${bounty.rewardNsf} SC dicairkan ke ${bounty.claimantId}.`,
     );
     return { success: true, rewardNsf: bounty.rewardNsf };
   }

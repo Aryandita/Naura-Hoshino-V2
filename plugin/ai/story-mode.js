@@ -192,7 +192,7 @@ ${
   let desc = `${genreIcon} **Genre:** ${genre} \u2022 **Progress:** ${progress.bar} (${currentChapter}/10)\n\n`;
   desc += `${narrative}\n\n`;
   desc += `─────────\n`;
-  desc += `${ui.getEmoji("ui_gift")} **Hadiah Babak Ini:** +${rewards.fragments} Star Fragments ${ui.getEmoji("ui_star")}, +${rewards.xp} XP ${ui.getEmoji("ui_glow_star")}${
+  desc += `${ui.getEmoji("ui_gift")} **Hadiah Babak Ini:** +${rewards.fragments} Sukamaju Koin ${ui.getEmoji("sc")}, +${rewards.xp} XP ${ui.getEmoji("ui_glow_star")}${
     rewards.coupons > 0
       ? `, +${rewards.coupons} Naura Coupon ${ui.getEmoji("rpg_ticket_vip")}`
       : ""

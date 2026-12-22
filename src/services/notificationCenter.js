@@ -514,7 +514,7 @@ function buildAdventureDigestContainer({
   // Field 2: Daily Quest
   let questDesc = `• Status: ${eGlowStar} Misi Harian Baru Siap Dimulai!\n• Buka papan quest untuk melihat tugas hari ini`;
   if (readiness.quest?.status === "READY_TO_CLAIM") {
-    questDesc = `• Status: ${eGift} Siap Diklaim! (${readiness.quest.progress}/${readiness.quest.target} Selesai)\n• Hadiah: +Star Fragments & Bonus XP menunggumu!`;
+    questDesc = `• Status: ${eGift} Siap Diklaim! (${readiness.quest.progress}/${readiness.quest.target} Selesai)\n• Hadiah: +Sukamaju Koin & Bonus XP menunggumu!`;
   } else if (readiness.quest?.status === "IN_PROGRESS") {
     questDesc = `• Status: ${eSword} Sedang Berlangsung (${readiness.quest.progress}/${readiness.quest.target})\n• Misi: ${readiness.quest.questTitle || "Tugas Petualangan"}`;
   } else if (readiness.quest?.status === "COMPLETED") {

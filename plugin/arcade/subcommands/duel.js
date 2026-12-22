@@ -39,7 +39,7 @@ module.exports = {
       const oppNsf = Number(opponentSurvival.starFragments || 0);
       if (userNsf < taruhan)
         return sendError(
-          "Saldo Star Fragments (NSF) kamu tidak cukup untuk bertaruh sebesar **" +
+          "Saldo Sukamaju Koin (SC) kamu tidak cukup untuk bertaruh sebesar **" +
             taruhan.toLocaleString() +
             "** " +
             coinEmoji +
@@ -51,7 +51,7 @@ module.exports = {
         );
       if (oppNsf < taruhan)
         return sendError(
-          "Saldo Star Fragments <@" +
+          "Saldo Sukamaju Koin <@" +
             opponent.id +
             "> tidak cukup untuk taruhan ini!",
         );

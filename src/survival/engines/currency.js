@@ -24,21 +24,21 @@ const SC_PER_PD = 1000;
 // Kalau nanti ID emojinya diubah di ui.js, nilai di sana yang dipakai lebih dulu.
 const EMOJI = {
   [FRAGMENT]: {
-    raw: "<:NauraStarFragment:1534169151336222760>",
-    id: "1534169151336222760",
-    name: "NauraStarFragment",
+    raw: "<:NauraSukamajuCoin:1584869499423957022>",
+    id: "1584869499423957022",
+    name: "NauraSukamajuCoin",
     animated: false,
   },
   [COIN]: {
-    raw: "<a:NauraCoin:1534169156520513677>",
-    id: "1534169156520513677",
-    name: "NauraCoin",
-    animated: true,
+    raw: "<:NauraPratamaDollar:1584869504402596013>",
+    id: "1584869504402596013",
+    name: "NauraPratamaDollar",
+    animated: false,
   },
   [COUPON]: {
-    raw: "<:NauraCoupon:1534169148807053472>",
-    id: "1534169148807053472",
-    name: "NauraCoupon",
+    raw: "<:shop_voucher:1578219594894680164>",
+    id: "1578219594894680164",
+    name: "shop_voucher",
     animated: false,
   },
   [DIAMOND]: {

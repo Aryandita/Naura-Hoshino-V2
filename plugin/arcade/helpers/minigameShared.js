@@ -310,7 +310,7 @@ const MINIGAME_INFOS = {
       "> 2. Baca teks kutipan target yang diberikan.\n" +
       "> 3. Tekan tombol **Mulai Ketik 🏁** untuk membuka jendela modal input.\n" +
       "> 4. Ketik teks secepat dan seakurat mungkin sebelum batas waktu 90 detik habis!",
-    tip: "Akurasi minimal 85% wajib dipenuhi agar kecepatan WPM menghasilkan hadiah Star Fragments!",
+    tip: "Akurasi minimal 85% wajib dipenuhi agar kecepatan WPM menghasilkan hadiah Sukamaju Koin!",
   },
 };
 

@@ -74,7 +74,7 @@ module.exports = {
               { name: "? Level Global Server", value: "level" },
               { name: "?? Level Survival Wilds", value: "survival_level" },
               { name: "?? Kekayaan (Total Naura Coins)", value: "wealth" },
-              { name: "? Star Fragments Survival", value: "fragments" },
+              { name: "🪙 Sukamaju Koin Survival", value: "fragments" },
             ),
         )
         .addIntegerOption((opt) =>

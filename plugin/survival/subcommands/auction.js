@@ -141,7 +141,7 @@ function makeEphemeral(payload) {
  */
 function getCurrencyEmoji(currency) {
   return currency === CURRENCY_TYPES.NSF
-    ? getEmoji("nsf", "⭐")
+    ? getEmoji("sc", "🪙")
     : getEmoji("coin", "🪙");
 }
 

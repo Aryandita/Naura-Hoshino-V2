@@ -5,7 +5,7 @@
  * @type: Command
  * @copyright 2026 Aryandita Praftian
  * @assistant Naura Hoshino
- * @version 2.6.1
+ * @version 2.6.2
  * @description Omni-Search & Interactive Command Palette (/search / /quick)
  */
 
