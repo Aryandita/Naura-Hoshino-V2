@@ -84,26 +84,10 @@ function register(router, client) {
         });
       } catch (_) {}
 
-      if (!territories || territories.length === 0) {
-        const guildFederationEngine = require("../../../src/survival/engines/guildFederationEngine");
-        const towers = guildFederationEngine.getRelicTowers();
-        territories = towers.map((t, idx) => ({
-          territoryId: t.id,
-          name: t.name,
-          clanName: t.controllerFedTag || "Aliansi Teritori",
-          controlPoints: Math.floor((t.defenseHp / t.maxHp) * 1000),
-          maxControlPoints: 1000,
-          defenseLevel: idx + 1,
-          infrastructurePoints: 250 * (idx + 1),
-          taxYield: 1500,
-          buffEffect: t.buffDescription || "+15% Resource Yield",
-        }));
-      }
-
       res.json({
         success: true,
-        territories,
-        totalControlled: territories.length,
+        territories: Array.isArray(territories) ? territories : [],
+        totalControlled: Array.isArray(territories) ? territories.length : 0,
         timestamp: Date.now(),
       });
     } catch (err) {
@@ -202,7 +186,7 @@ function register(router, client) {
           return res.status(400).json({
             success: false,
             error:
-              "Saldo Star Fragments kamu tidak mencukupi untuk melakukan kontribusi (butuh 50 NSF).",
+              "Saldo Sukamaju Koin (SC) kamu tidak mencukupi untuk melakukan kontribusi (butuh 50 SC).",
           });
         }
 
@@ -426,9 +410,20 @@ function register(router, client) {
       let currentUserData = null;
 
       if (currentUserId) {
-        const s = await UserSurvival.findOne({
-          where: { userId: currentUserId },
-        });
+        const cacheManager = require("../../../src/managers/cacheManager");
+        const {
+          calculateMaxHp,
+        } = require("../../../src/survival/engines/survivalLeveling");
+        const {
+          getMaxEnergy,
+          getUserPremiumTier,
+        } = require("../../../src/premium/premiumHelper");
+        const [s, p] = await Promise.all([
+          UserSurvival.findOne({
+            where: { userId: currentUserId },
+          }),
+          cacheManager.getUserProfile(currentUserId).catch(() => null),
+        ]);
         if (s) {
           currentUserData = {
             id: s.userId,
@@ -439,10 +434,12 @@ function register(router, client) {
             starFragments: s.starFragments || 0,
             coupons: s.coupons || 0,
             stats: {
-              hp: s.hp || 100,
-              stamina: s.stamina || 100,
-              hunger: s.hunger || 100,
-              thirst: s.thirst || 100,
+              hp: Number(s.hp ?? 100),
+              maxHp: calculateMaxHp(s),
+              stamina: Number(s.stamina ?? 100),
+              maxStamina: getMaxEnergy(getUserPremiumTier(p)),
+              hunger: Number(s.hunger ?? 100),
+              thirst: Number(s.thirst ?? 100),
             },
             attributes: {
               strength: s.strength || 1,
@@ -456,7 +453,7 @@ function register(router, client) {
             },
             world: {
               location: s.currentLocation || "desa_sukamaju",
-              day: s.day || 1,
+              day: s.inGameDay || 1,
             },
           };
         }
@@ -480,10 +477,10 @@ function register(router, client) {
         starFragments: s.starFragments || 0,
         coupons: s.coupons || 0,
         stats: {
-          hp: s.hp || 100,
-          stamina: s.stamina || 100,
-          hunger: s.hunger || 100,
-          thirst: s.thirst || 100,
+          hp: Number(s.hp ?? 100),
+          stamina: Number(s.stamina ?? 100),
+          hunger: Number(s.hunger ?? 100),
+          thirst: Number(s.thirst ?? 100),
         },
         attributes: {
           strength: s.strength || 1,
@@ -497,7 +494,7 @@ function register(router, client) {
         },
         world: {
           location: s.currentLocation || "desa_sukamaju",
-          day: s.day || 1,
+          day: s.inGameDay || 1,
         },
       }));
 
@@ -534,7 +531,8 @@ function register(router, client) {
             limit: 2,
           });
           auctions.forEach((auc) => {
-            const cur = auc.currency === "coin" ? "NC" : "NSF";
+            const cur =
+              auc.currency === "coin" || auc.currency === "pd" ? "PD" : "SC";
             const price = auc.currentBid || auc.startingPrice || 100;
             feeds.push({
               type: "economy",
@@ -556,7 +554,7 @@ function register(router, client) {
             feeds.push({
               type: "survival",
               title: `Eksplorasi Wilds: ${name}`,
-              desc: `${name} aktif di ${s.currentLocation || "hutan"} dengan ${(s.starFragments || 0).toLocaleString("id-ID")} NSF.`,
+              desc: `${name} aktif di ${s.currentLocation || "hutan"} dengan ${(s.starFragments || 0).toLocaleString("id-ID")} SC.`,
               time: "Baru saja",
               badge: `Lv. ${s.survival_level || 1}`,
             });
@@ -713,7 +711,7 @@ function register(router, client) {
           isGuest: true,
           reward,
           score: numScore,
-          message: `Skor ${numScore.toLocaleString("id-ID")} dicatat! Masuk dengan Discord untuk menyimpan +${reward} NSF ke petualanganmu.`,
+          message: `Skor ${numScore.toLocaleString("id-ID")} dicatat! Masuk dengan Discord untuk menyimpan +${reward} SC ke petualanganmu.`,
         });
       }
 
@@ -750,7 +748,7 @@ function register(router, client) {
             return res.status(400).json({
               success: false,
               error:
-                "Batas klaim hadiah arcade harian (500 NSF) sudah tercapai untuk hari ini. Silakan coba lagi besok!",
+                "Batas klaim hadiah arcade harian (500 SC) sudah tercapai untuk hari ini. Silakan coba lagi besok!",
             });
           }
 
@@ -775,7 +773,7 @@ function register(router, client) {
             dailyClaimed: userDaily.claimed,
             dailyCap: arcadeState.DAILY_CAP,
             score: numScore,
-            message: `Luar biasa! Skor ${numScore.toLocaleString("id-ID")} berhasil ditukarkan dengan +${actualReward} Star Fragments!`,
+            message: `Luar biasa! Skor ${numScore.toLocaleString("id-ID")} berhasil ditukarkan dengan +${actualReward} Sukamaju Koin (SC)!`,
           });
         },
       );
@@ -785,9 +783,19 @@ function register(router, client) {
   });
 
   router.get("/arcade/leaderboard", async (req, res) => {
-    return res
-      .status(503)
-      .json({ success: false, error: "Papan skor arcade belum tersedia." });
+    try {
+      const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
+      const entries = await arcadeContract.getGlobalLeaderboard(20);
+      return res.json({
+        success: true,
+        leaderboard: entries || [],
+        entries: entries || [],
+      });
+    } catch (err) {
+      return res
+        .status(503)
+        .json({ success: false, error: "Papan skor arcade belum tersedia." });
+    }
   });
 }
 

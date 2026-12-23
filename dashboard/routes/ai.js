@@ -282,24 +282,25 @@ module.exports = () => {
       logger.warn(`[AI Route] Gagal membaca telemetri AI: ${err.message}`);
     }
 
+    const envCfg = require("../../src/config/env");
     return res.json({
       success: true,
       providers: {
         gemini: {
-          configured: true,
-          state: "CLOSED",
-          successCount: 140,
+          configured: Boolean(envCfg.GEMINI_API_KEY),
+          state: "UNKNOWN",
+          successCount: 0,
           failureCount: 0,
         },
         groq: {
-          configured: true,
-          state: "CLOSED",
-          successCount: 88,
+          configured: Boolean(envCfg.GROQ_API_KEY),
+          state: "UNKNOWN",
+          successCount: 0,
           failureCount: 0,
         },
         ollama: {
-          configured: false,
-          state: "CLOSED",
+          configured: Boolean(envCfg.OLLAMA_BASE_URL),
+          state: "UNKNOWN",
           successCount: 0,
           failureCount: 0,
         },

@@ -86,7 +86,7 @@ const PAGE_TEMPLATE = `<!doctype html>
             <button type="button" class="btn btn-icon-only btn-ghost tooltip" id="densityToggle" data-tooltip="Ganti Densitas" aria-label="Ganti Densitas">
               <i class="fa-solid fa-grip-lines" aria-hidden="true"></i>
             </button>
-            <div class="wallet-badge" id="headerWallet" title="Naura Coins" role="status" aria-live="polite">
+            <div class="wallet-badge" id="headerWallet" title="Pratama Dollar (PD)" role="status" aria-live="polite">
               <i class="fa-solid fa-coins" aria-hidden="true"></i>
               <span id="walletAmount">0</span>
             </div>

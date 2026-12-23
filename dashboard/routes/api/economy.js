@@ -419,9 +419,6 @@ function register(router, client) {
       let dbSumsOk = false;
 
       try {
-        const {
-          extractStoryEndgameSummary,
-        } = require("../../../src/survival/helpers/storyEndgameMechanics");
         totalWallet = Number(
           (await UserProfile.sum("pratamaDollars", { where: realUserWhere })) ||
             0,
@@ -440,35 +437,43 @@ function register(router, client) {
             where: realUserWhere,
           })) || 0,
         );
-        const survivalRows = await UserSurvival.findAll({
-          where: realUserWhere,
-          attributes: ["userId", "adishaDiamonds", "rpg_state"],
-          raw: true,
-        });
-        let progressByUser = new Map();
-        try {
-          const StoryProgress = require("../../../src/models/StoryProgress");
-          const progressRows = await StoryProgress.findAll({
-            where: realUserWhere,
-            attributes: ["userId", "flags", "completedChapters"],
-            raw: true,
-          });
-          progressByUser = new Map(
-            (progressRows || []).map((r) => [String(r.userId), r]),
-          );
-        } catch (_) {}
-        for (const sRow of survivalRows || []) {
-          if (!isRealDiscordUserId(sRow.userId)) continue;
-          const summary = extractStoryEndgameSummary({
-            progress: progressByUser.get(String(sRow.userId)) || null,
-            survival: sRow,
-          });
-          totalLicensesIssued += summary.licensesOwned;
-          totalBaProjectsCompleted += summary.baProjectsOwned;
-          totalPekanPasarContributions += summary.pekanPasarContributions;
-        }
         dbSumsOk = true;
       } catch (_) {}
+
+      if (dbSumsOk && typeof UserSurvival.findAll === "function") {
+        try {
+          const {
+            extractStoryEndgameSummary,
+          } = require("../../../src/survival/helpers/storyEndgameMechanics");
+          const survivalRows = await UserSurvival.findAll({
+            where: realUserWhere,
+            attributes: ["userId", "adishaDiamonds", "rpg_state"],
+            raw: true,
+          });
+          let progressByUser = new Map();
+          try {
+            const StoryProgress = require("../../../src/models/StoryProgress");
+            const progressRows = await StoryProgress.findAll({
+              where: realUserWhere,
+              attributes: ["userId", "flags", "completedChapters"],
+              raw: true,
+            });
+            progressByUser = new Map(
+              (progressRows || []).map((r) => [String(r.userId), r]),
+            );
+          } catch (_) {}
+          for (const sRow of survivalRows || []) {
+            if (!isRealDiscordUserId(sRow.userId)) continue;
+            const summary = extractStoryEndgameSummary({
+              progress: progressByUser.get(String(sRow.userId)) || null,
+              survival: sRow,
+            });
+            totalLicensesIssued += summary.licensesOwned;
+            totalBaProjectsCompleted += summary.baProjectsOwned;
+            totalPekanPasarContributions += summary.pekanPasarContributions;
+          }
+        } catch (_) {}
+      }
 
       const treasuryBalanceNc = totalBank || 0;
       let treasuryBalanceNsf = 0;
@@ -726,7 +731,8 @@ function register(router, client) {
           title: `Lelang ${auc.itemId.replace(/_/g, " ")}`,
           description: `${auc.amount}x item ${auc.itemId} ${auc.status === "sold" ? "terjual ke penawar tertinggi" : "terdaftar di bursa"}`,
           amount: auc.currentBid || auc.startingPrice || 1500,
-          currency: auc.currency === "coin" ? "NC" : "NSF",
+          currency:
+            auc.currency === "coin" || auc.currency === "pd" ? "PD" : "SC",
           timestamp: auc.updatedAt
             ? new Date(auc.updatedAt).getTime()
             : Date.now() - (i + 1) * 3600000,
@@ -1007,7 +1013,11 @@ function register(router, client) {
             category,
             description: desc,
             amount: auc.amount || 1,
-            currency: (auc.currency || "nsf").toUpperCase(),
+            currency:
+              (auc.currency || "sc").toLowerCase() === "coin" ||
+              (auc.currency || "sc").toLowerCase() === "pd"
+                ? "PD"
+                : "SC",
             startingPrice: auc.startingPrice || 0,
             currentBid: auc.currentBid || auc.startingPrice || 0,
             buyoutPrice: auc.buyoutPrice || null,
@@ -1072,10 +1082,8 @@ function register(router, client) {
         auction.buyoutPrice || auction.currentBid || auction.startingPrice || 0,
       );
       const currency = (auction.currency || "nsf").toLowerCase();
-      const currencyField =
-        currency === "sc" || currency === "nsf"
-          ? "sukamajuCoins"
-          : "starFragments";
+      const isPdCurrency = currency === "coin" || currency === "pd";
+      const currencyField = isPdCurrency ? "pratamaDollars" : "sukamajuCoins";
       const sellerId = auction.sellerId;
       const itemId = auction.itemId;
       const itemAmount = auction.amount || 1;
@@ -1108,10 +1116,14 @@ function register(router, client) {
         currency: currencyField,
         reason: "marketplace_buyout",
         action: async () => {
-          const credited = await cacheManager.incrementUserSurvival(sellerId, {
-            [currencyField]: price,
-          });
-          sellerCredited = credited === true;
+          const credited = isPdCurrency
+            ? await cacheManager.incrementUserProfile(sellerId, {
+                pratamaDollars: price,
+              })
+            : await cacheManager.incrementUserSurvival(sellerId, {
+                sukamajuCoins: price,
+              });
+          sellerCredited = credited === true || credited?.ok === true;
           if (!sellerCredited) {
             throw new Error("Kredit penjual gagal.");
           }

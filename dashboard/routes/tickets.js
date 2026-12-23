@@ -144,12 +144,15 @@ module.exports = (client) => {
         // 2. Ambil tiket dari basis data relasional UserTicket (Sequelize)
         try {
           const { Op } = require("sequelize");
+          const { sequelize } = require("../../src/config/database");
+          const likeOp =
+            sequelize.getDialect() === "postgres" ? Op.iLike : Op.like;
           const whereClause = { ...scope };
           if (q) {
             whereClause[Op.or] = [
-              { ticketId: { [Op.like]: `%${q}%` } },
-              { topic: { [Op.like]: `%${q}%` } },
-              { userId: { [Op.like]: `%${q}%` } },
+              { ticketId: { [likeOp]: `%${q}%` } },
+              { topic: { [likeOp]: `%${q}%` } },
+              { userId: { [likeOp]: `%${q}%` } },
             ];
           }
           if (statusFilter === "open" || statusFilter === "closed") {

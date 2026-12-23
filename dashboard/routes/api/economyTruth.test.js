@@ -44,6 +44,7 @@ test("ekonomi membaca kolom mata uang aktual dan tidak membuat saham contoh", as
     "pratamaDollars",
     "economy_bank",
     "scholarshipVouchers",
+    "adishaDiamonds",
   ]);
   assert.equal(response.body.data.totalWallet, 123);
   assert.deepEqual(response.body.data.stocks, []);

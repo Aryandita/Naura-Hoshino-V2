@@ -606,7 +606,7 @@ module.exports = function (client) {
           } = require("../../src/utils/NauraContainerBuilder");
           const bonusLine =
             rewardGranted > 0
-              ? `> 🌟 **Bonus:** +${rewardGranted} Star Fragments telah ditambahkan ke akunmu!\n`
+              ? `> 🌟 **Bonus:** +${rewardGranted} Sukamaju Koin (SC) telah ditambahkan ke akunmu!\n`
               : "";
           const dmPayload = buildSuccessContainerV2({
             title: "Akun Minecraft Berhasil Diverifikasi!",

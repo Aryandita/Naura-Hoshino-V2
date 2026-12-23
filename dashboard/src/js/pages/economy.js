@@ -23,7 +23,7 @@ class EconomyPage {
 
   connectSocket() {
     if (typeof io !== "function") return;
-    this.socket = io("/dashboard", {
+    this.socket = io({
       transports: ["websocket", "polling"],
       reconnection: true,
     });
@@ -129,10 +129,29 @@ class EconomyPage {
             nc: data.wallet || 0,
             bank: data.bank || 0,
           });
+          const userScEl = document.getElementById("statUserSC");
+          if (userScEl) {
+            userScEl.textContent = Number(
+              data.sukamajuCoins || 0,
+            ).toLocaleString("id-ID");
+          }
+          const userVbEl = document.getElementById("statUserVB");
+          if (userVbEl) {
+            userVbEl.textContent = Number(
+              data.scholarshipVouchers || 0,
+            ).toLocaleString("id-ID");
+          }
+          const userBaVal = Number(
+            data.adishaDiamonds ?? data.storyEndgame?.adishaDiamonds ?? 0,
+          ).toLocaleString("id-ID");
           const userBaEl = document.getElementById("statUserBA");
-          if (userBaEl) {
-            userBaEl.textContent = Number(
-              data.adishaDiamonds ?? data.storyEndgame?.adishaDiamonds ?? 0,
+          if (userBaEl) userBaEl.textContent = userBaVal;
+          const userBaCardEl = document.getElementById("statUserBACard");
+          if (userBaCardEl) userBaCardEl.textContent = userBaVal;
+          const userMpEl = document.getElementById("statUserMP");
+          if (userMpEl) {
+            userMpEl.textContent = Number(
+              data.medaliPermainan || 0,
             ).toLocaleString("id-ID");
           }
           if (tbody && tbody.textContent.includes("Memuat riwayat")) {
@@ -370,10 +389,14 @@ class EconomyPage {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        guildId: this.currentGuild,
-        to: user,
+        target: user,
         amount,
-        note: document.getElementById("modalTransferNote")?.value,
+        note: document.getElementById("modalTransferNote")?.value || "",
+        requestId:
+          typeof crypto !== "undefined" &&
+          typeof crypto.randomUUID === "function"
+            ? crypto.randomUUID()
+            : `tx-${Date.now()}-${Math.random().toString(16).slice(2)}`,
       }),
     })
       .then((r) => r.json())

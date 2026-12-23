@@ -443,17 +443,60 @@ module.exports = (client) => {
           selfRank = selfIdx + 1;
           selfEntry = entries[selfIdx];
         } else {
-          selfRank = 99;
+          let realLevel = 1;
+          let realVal = 0;
+          let computedRank = null;
+          try {
+            const { Op } = require("sequelize");
+            const [selfProf, selfSurv] = await Promise.all([
+              UserProfile.findByPk(sessionUserId, { raw: true }),
+              UserSurvival.findByPk(sessionUserId, { raw: true }),
+            ]);
+            if (selfProf || selfSurv) {
+              realLevel =
+                selfProf?.leveling_level || selfSurv?.survival_level || 1;
+              if (type === "nsf") {
+                realVal = Number(selfSurv?.sukamajuCoins || 0);
+                computedRank =
+                  (await UserSurvival.count({
+                    where: { sukamajuCoins: { [Op.gt]: realVal } },
+                  })) + 1;
+              } else if (type === "xp") {
+                realVal = Number(
+                  selfProf?.leveling_xp || selfSurv?.survival_xp || 0,
+                );
+                computedRank =
+                  (await UserProfile.count({
+                    where: { leveling_xp: { [Op.gt]: realVal } },
+                  })) + 1;
+              } else if (type === "quest") {
+                realVal = Number(selfSurv?.survival_level || 1);
+                computedRank =
+                  (await UserSurvival.count({
+                    where: { survival_level: { [Op.gt]: realVal } },
+                  })) + 1;
+              } else {
+                const wallet = Number(selfProf?.pratamaDollars || 0);
+                const bank = Number(selfProf?.economy_bank || 0);
+                realVal = wallet + bank;
+                computedRank =
+                  (await UserProfile.count({
+                    where: { pratamaDollars: { [Op.gt]: wallet } },
+                  })) + 1;
+              }
+            }
+          } catch (_) {}
+          selfRank = computedRank;
           selfEntry = {
-            rank: 99,
+            rank: computedRank,
             userId: sessionUserId,
             username: req.user?.username || "Kamu",
             displayName: req.user?.displayName || "Kamu",
             avatar: req.user?.avatar
               ? `https://cdn.discordapp.com/avatars/${sessionUserId}/${req.user.avatar}.png`
               : fallbackAvatar,
-            level: 1,
-            value: 0,
+            level: realLevel,
+            value: realVal,
           };
         }
       }

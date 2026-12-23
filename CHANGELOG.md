@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.8.1] - 2026-12-23
+
+### Fixed
+
+- **Web Dashboard Multi-DB Sync (Supabase PostgreSQL / MongoDB / SQLite)**:
+  - Fixed Supabase REST fallback queries (`console.js` paranoid `deletedAt IS NULL` filter and full-table `sumQuery`), dialect-aware `Op.iLike`/`Op.like` in `tickets.js`, and isolated `UserSurvival` read failures from corrupting `dbSumsOk` in `economy.js`.
+  - Removed synthetic/hardcoded fallbacks across `analytics.js`, `ai.js`, `public.js` (real `selfRank` lookup), `portfolio.js`, and `activity.js` (real `arcadeContract` leaderboard, honest empty territory fallback, `inGameDay`, `?? 100` zero vitals, dynamic `maxHp`/`maxStamina`).
+  - Fixed `sockets/index.js` virtual column ordering (`sukamajuCoins`), `survival.js` (`hp`, `inventory`, `mutateUserSurvivalJson`), and marketplace buyout PD vs SC debit/credit separation.
+- **Frontend Contracts & 5 Official Currencies (`SC`, `PD`, `VB`, `BA`, `MP`)**:
+  - Fixed `settings.js` POST payload (`JSON.stringify(updates)`), `feed.html` (`/api/feed`), `economy.js` (default Socket.IO namespace `io()`, transfer `target` + `requestId` UUID), and `leaderboard.js` (`io()`, `/u/${userId}`).
+  - Replaced phantom currencies (`VP`, `BP`, `AC`, `Premium Tokens`) on `economy.html` and `leaderboard.html` with live `/api/user/economy` balances across all 5 official currencies, and updated legacy `Naura Coins` / `NC` / `NSF` / `Star Fragments` labels across dashboard pages and widgets.
+
+---
+
 ## [2.8.0] - 2026-12-23
 
 ### Added

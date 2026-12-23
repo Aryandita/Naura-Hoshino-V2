@@ -153,6 +153,13 @@ module.exports = (client) => {
         success: true,
         wallet: Number(profile?.economy_wallet || 0),
         bank: Number(profile?.economy_bank || 0),
+        sukamajuCoins: Number(
+          survival?.sukamajuCoins ?? survival?.starFragments ?? 0,
+        ),
+        scholarshipVouchers: Number(
+          survival?.scholarshipVouchers ?? survival?.coupons ?? 0,
+        ),
+        medaliPermainan: Number(profile?.medaliPermainan ?? 0),
         adishaDiamonds: storyEndgame.adishaDiamonds,
         storyEndgame,
         treasury: {
@@ -635,7 +642,7 @@ module.exports = (client) => {
             rarity,
             durability: entry?.durability ?? null,
             value: Number.isFinite(value)
-              ? `${value.toLocaleString("id-ID")} NSF`
+              ? `${value.toLocaleString("id-ID")} SC`
               : null,
             count,
             desc,
@@ -792,7 +799,7 @@ module.exports = (client) => {
 
       let message = "";
       if (action === "sell") {
-        message = `Berhasil! 1x **${targetItemName}** terjual seharga ✨ **${sellPrice.toLocaleString("id-ID")} NSF**.`;
+        message = `Berhasil! 1x **${targetItemName}** terjual seharga ✨ **${sellPrice.toLocaleString("id-ID")} SC**.`;
       } else {
         message = `Oke, 1x **${targetItemName}** sudah Naura buang dari tasmu.`;
       }

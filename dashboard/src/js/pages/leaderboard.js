@@ -22,7 +22,7 @@ class LeaderboardPage {
 
   connectSocket() {
     if (typeof io !== "function") return;
-    this.socket = io("/dashboard", {
+    this.socket = io({
       transports: ["websocket", "polling"],
       reconnection: true,
     });
@@ -188,7 +188,7 @@ class LeaderboardPage {
     // Add view handlers
     tbody.querySelectorAll('[data-action="view"]').forEach((btn) => {
       btn.addEventListener("click", () => {
-        window.location.href = `/profile/${btn.dataset.userId}`;
+        window.location.href = `/u/${btn.dataset.userId}`;
       });
     });
   }

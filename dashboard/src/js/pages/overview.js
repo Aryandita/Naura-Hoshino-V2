@@ -1624,7 +1624,7 @@ class NauraStandaloneConsole {
         <article class="stat-tile stat-tile--neutral">
           <div class="stat-tile__icon-row"><span class="stat-tile__icon">${iconSvg("coins", 18)}</span></div>
           <div class="stat-tile__body">
-            <span class="stat-tile__label">Sukamaju Coins</span>
+            <span class="stat-tile__label">Sukamaju Koin (SC)</span>
             <strong class="stat-tile__value">${formatNumber(srv.totalSukamajuCoins)}</strong>
             <span class="stat-tile__meta"><span class="stat-tile__note">${formatNumber(srv.totalDiamonds)} Adisha Diamonds</span></span>
           </div>

@@ -534,6 +534,13 @@ async function queryTableSnapshot(
 
   if (isSupabaseAvailable()) {
     const supa = getSupabaseClient();
+    const PARANOID_TABLES = new Set([
+      "user_profiles",
+      "UserSurvivals",
+      "market_auctions",
+      "guild_settings",
+      "trade_caravans",
+    ]);
     try {
       const cols = Array.isArray(selectCols)
         ? selectCols.join(",")
@@ -543,6 +550,9 @@ async function queryTableSnapshot(
         .from(tableName)
         .select(cols, { count: "exact", head: headMode });
 
+      if (PARANOID_TABLES.has(tableName)) {
+        query = query.is("deletedAt", null);
+      }
       if (!headMode && orderBy && orderBy.column) {
         query = query.order(orderBy.column, {
           ascending: Boolean(orderBy.ascending),
@@ -561,9 +571,24 @@ async function queryTableSnapshot(
           .slice(0, limit);
       }
       const sums = {};
-      if (sumColumns.length > 0 && rows.length > 0) {
+      if (sumColumns.length > 0) {
+        const sumSelect = filterRealUserId
+          ? [...new Set(["userId", ...sumColumns])].join(",")
+          : sumColumns.join(",");
+        let sumQuery = supa.from(tableName).select(sumSelect);
+        if (PARANOID_TABLES.has(tableName)) {
+          sumQuery = sumQuery.is("deletedAt", null);
+        }
+        const sumRes = await withTimeout(sumQuery);
+        let sumRows = Array.isArray(sumRes.data) ? sumRes.data : [];
+        if (filterRealUserId) {
+          sumRows = sumRows.filter((r) => isRealDiscordUserId(r.userId));
+        }
         for (const col of sumColumns) {
-          sums[col] = rows.reduce((acc, r) => acc + (Number(r[col]) || 0), 0);
+          sums[col] = sumRows.reduce(
+            (acc, r) => acc + (Number(r[col]) || 0),
+            0,
+          );
         }
       }
 

@@ -88,12 +88,34 @@ module.exports = (client) => {
           (p.pratamaDollars ?? p.economy_wallet ?? 0) + (p.economy_bank || 0),
       }));
 
+      const allProfiles = await UserProfile.findAll({
+        attributes: ["pratamaDollars", "economy_bank"],
+        raw: true,
+      });
+      const totalUsers = allProfiles.length || 1;
+      let whales = 0;
+      let middle = 0;
+      let starter = 0;
+      for (const p of allProfiles) {
+        const w =
+          (Number(p.pratamaDollars) || 0) + (Number(p.economy_bank) || 0);
+        if (w >= 25000) whales++;
+        else if (w >= 1000) middle++;
+        else starter++;
+      }
+
       res.json({
         topHolders,
+        totalUsers: allProfiles.length,
         tiers: {
-          tier1_whale: 5,
-          tier2_middle: 45,
-          tier3_starter: 50,
+          tier1_whale: Math.round((whales / totalUsers) * 100),
+          tier2_middle: Math.round((middle / totalUsers) * 100),
+          tier3_starter: Math.round((starter / totalUsers) * 100),
+        },
+        tierCounts: {
+          tier1_whale: whales,
+          tier2_middle: middle,
+          tier3_starter: starter,
         },
       });
     } catch (e) {

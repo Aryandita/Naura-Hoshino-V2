@@ -47,16 +47,35 @@ module.exports = () => {
 
       return res.json({
         success: true,
-        health: Number(survival?.health ?? 100),
+        hp: Number(survival?.hp ?? 100),
+        health: Number(survival?.hp ?? 100),
+        maxHp: calculateMaxHp(survival),
         hunger: Number(survival?.hunger ?? 100),
+        thirst: Number(survival?.thirst ?? 100),
         stamina: Number(survival?.stamina ?? 100),
-        starFragments: Number(survival?.starFragments ?? 0),
-        wallet: Number(profile?.economy_wallet ?? 0),
-        coupons: Number(survival?.coupons ?? 0),
+        maxStamina: getMaxEnergy(getUserPremiumTier(profile)),
+        sukamajuCoins: Number(
+          survival?.sukamajuCoins ?? survival?.starFragments ?? 0,
+        ),
+        starFragments: Number(
+          survival?.sukamajuCoins ?? survival?.starFragments ?? 0,
+        ),
+        pratamaDollars: Number(
+          profile?.pratamaDollars ?? profile?.economy_wallet ?? 0,
+        ),
+        wallet: Number(profile?.pratamaDollars ?? profile?.economy_wallet ?? 0),
+        scholarshipVouchers: Number(
+          survival?.scholarshipVouchers ?? survival?.coupons ?? 0,
+        ),
+        coupons: Number(
+          survival?.scholarshipVouchers ?? survival?.coupons ?? 0,
+        ),
+        adishaDiamonds: Number(survival?.adishaDiamonds ?? 0),
+        medaliPermainan: Number(profile?.medaliPermainan ?? 0),
         level: Number(survival?.survival_level || survival?.level || 1),
         xp: Number(survival?.survival_xp || survival?.xp || 0),
         weather,
-        inventory: Array.isArray(survival?.inventory) ? survival.inventory : [],
+        inventory: Array.isArray(profile?.inventory) ? profile.inventory : [],
         activeQuest: survival?.activeQuest || null,
       });
     } catch (err) {
@@ -226,7 +245,7 @@ module.exports = () => {
         ]);
         if (!survival || !profile) return { isLoggedIn: false };
         const currentAreaId = survival.currentLocation || "desa_sukamaju";
-        const currentLocId = survival.currentSubLocation || "warung";
+        const currentLocId = survival.rpg_state?.currentSubLocation || "warung";
         const vehicleId = survival.vehicle || null;
         return {
           isLoggedIn: true,
@@ -388,8 +407,15 @@ module.exports = () => {
         await cacheManager.updateUserSurvival(player.userId, {
           stamina: newStamina,
           currentLocation: targetAreaId,
-          currentSubLocation: targetLocationId,
         });
+        await cacheManager.mutateUserSurvivalJson(
+          player.userId,
+          "rpg_state",
+          (state) => ({
+            ...(state && typeof state === "object" ? state : {}),
+            currentSubLocation: targetLocationId,
+          }),
+        );
 
         return { status: 200, body: { roamCost, newStamina, player } };
       });
@@ -552,13 +578,15 @@ module.exports = () => {
         }
 
         const restores = item.restores || {};
+        const maxStamina = Number(player.maxStamina) || 100;
+        const maxHp = Number(player.maxHp) || 100;
         const newStamina = Math.min(
-          100,
+          maxStamina,
           player.stamina + (restores.stamina || 0),
         );
         const newHunger = Math.min(100, player.hunger + (restores.hunger || 0));
         const newThirst = Math.min(100, player.thirst + (restores.thirst || 0));
-        const newHp = Math.min(100, player.hp + (restores.hp || 0));
+        const newHp = Math.min(maxHp, player.hp + (restores.hp || 0));
 
         const payment = await runPaidMutation({
           player,

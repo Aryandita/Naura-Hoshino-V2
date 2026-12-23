@@ -54,11 +54,7 @@ async function aggregateUserData(userId, client) {
       limit: 10,
       order: [["createdAt", "DESC"]],
     }).catch(() => []),
-    UserAchievement.findAll({
-      where: { userId },
-      limit: 6,
-      order: [["createdAt", "DESC"]],
-    }).catch(() => []),
+    UserAchievement.findByPk(userId).catch(() => null),
   ]);
 
   // Ambil info klan jika bergabung
@@ -201,18 +197,36 @@ function formatPortfolioPayload(userId, portfolio, aggregated, discordUser) {
       imageUrl: card.imageUrl,
       frame: card.frame,
     })),
-    achievements: achievements.map((ach) => ({
-      id: ach.id,
-      achievementId: ach.achievementId,
-      earnedAt: ach.createdAt,
-    })),
+    achievements: (() => {
+      const achievementsPool = require("../../src/survival/data/achievementsData");
+      const rawUnlocked = Array.isArray(achievements?.unlockedAchievements)
+        ? achievements.unlockedAchievements
+        : [];
+      const validIds = new Set(achievementsPool.map((a) => a.id));
+      return [...new Set(rawUnlocked.filter((id) => validIds.has(id)))].map(
+        (id) => {
+          const meta = achievementsPool.getById(id);
+          return {
+            id,
+            achievementId: id,
+            title: meta?.title || id,
+            description: meta?.description || "",
+            category: meta?.category || null,
+            tier: meta?.tier || "bronze",
+            rewardLabel: meta?.rewardLabel || "",
+            emoji: meta?.emoji || null,
+            unlocked: true,
+          };
+        },
+      );
+    })(),
     clan: clan
       ? {
           id: clan.id,
           name: clan.name,
-          tag: clan.tag,
           level: clan.level,
-          description: clan.description,
+          leaderId: clan.leaderId || null,
+          treasury: Number(clan.treasury || 0),
         }
       : null,
   };
@@ -510,8 +524,8 @@ module.exports = (client) => {
       );
       const username =
         discordUser?.globalName || discordUser?.username || "Petualang Naura";
-      const level = profile?.level || 1;
-      const exp = profile?.exp || 0;
+      const level = profile?.leveling_level || 1;
+      const exp = profile?.leveling_xp || 0;
       const avatarUrl = discordUser
         ? discordUser.displayAvatarURL({ extension: "png", size: 512 })
         : "/assets/core/avatar.png";

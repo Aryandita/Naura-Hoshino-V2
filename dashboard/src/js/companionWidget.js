@@ -377,10 +377,10 @@
   const PAGE_CONTEXT_CONFIG = {
     "/economy": {
       greeting:
-        "Selamat datang di Bank & Pasar NC! Mau cek kurs saham atau strategi cuan hari ini? 📈🌸",
+        "Selamat datang di Bank & Pasar PD! Mau cek kurs saham atau strategi cuan hari ini? 📈🌸",
       chips: [
         {
-          label: "📈 Prediksi Saham NC",
+          label: "📈 Prediksi Saham PD",
           msg: "Bagaimana tren pasar saham dan bursa valuta hari ini?",
         },
         {

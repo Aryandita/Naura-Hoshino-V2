@@ -58,7 +58,7 @@
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ updates }),
+        body: JSON.stringify(updates),
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error);
