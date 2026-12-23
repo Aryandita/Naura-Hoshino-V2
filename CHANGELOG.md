@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.7.1] - 2026-12-23
+
+### Fixed
+
+- **Arcade Interpolation Bugs & Missing Locale Keys (`plugin/arcade/`, `assets/language/{id,en,es,ja}.json`)**:
+  - Fixed uninterpolated `{amount}` and `{balance}` placeholders on Arcade daily claim and insufficient-balance notices.
+  - Added 4 missing locale keys (`failed`, `invalid_user`, `claim_unavailable`, `no_data`) across all 4 language dictionaries.
+
+### Changed
+
+- **100% MP-Only Arcade Economy & V2 Container Polish (`src/arcade/arcadeEngine.js`, `plugin/arcade/`, `src/interactions/modals/typeRaceModal.js`)**:
+  - Removed remaining `starFragments` / `SC` / `NSF` payouts across Arcade subcommands and modals so all Arcade rewards exclusively use Medali Permainan (`MP`).
+  - Deduplicated educational quiz runners into `plugin/arcade/helpers/eduQuizRunner.js` and polished `claimDaily`, `showHub`, `showProfile`, and `showLeaderboard` Components V2 layouts.
+
+---
+
 ## [2.7.0] - 2026-12-23
 
 ### Added

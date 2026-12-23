@@ -80,7 +80,9 @@ module.exports = {
         .addIntegerOption((opt) =>
           opt
             .setName("taruhan")
-            .setDescription("Taruhan SC opsional (escrow, 0 = mode MP saja)")
+            .setDescription(
+              "Taruhan MP opsional (escrow, 0 = mode standar 5 MP)",
+            )
             .setMinValue(0)
             .setMaxValue(50000),
         )
@@ -174,14 +176,18 @@ module.exports = {
     const mp = await arcadeContract.getBalance(user.id);
     const hasClaimed = await arcadeContract.hasClaimedDaily(user.id);
     const emoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
-    const gameOptions = Object.entries(ALL_GAMES)
-      .filter(([k]) => k !== "leaderboard")
-      .map(([key, game]) => ({
-        label: game.label,
-        value: key,
-        emoji: ui.parseEmoji(game.emoji),
-        description: game.desc,
-      }));
+    const giftIcon =
+      ui.getEmoji("gift") || ui.getEmoji("ui_gift") || "\uD83C\uDF81";
+    const gameEntries = Object.entries(ALL_GAMES).filter(
+      ([k]) => k !== "leaderboard",
+    );
+    const roundsAvailable = Math.floor((Number(mp) || 0) / 5);
+    const gameOptions = gameEntries.map(([key, game]) => ({
+      label: game.label,
+      value: key,
+      emoji: ui.parseEmoji(game.emoji),
+      description: game.desc,
+    }));
     const selectMenu = new StringSelectMenuBuilder()
       .setCustomId("arcade_select_game")
       .setPlaceholder("Pilih game untuk dimainkan...")
@@ -206,17 +212,27 @@ module.exports = {
         .setEmoji(ui.parseEmoji(ui.getEmoji("badge_gold"))),
     );
     const desc = [
-      "### Naura Arcade Hub",
+      "Halo **" +
+        (user.displayName || user.username) +
+        "**! Pilih permainan dari **" +
+        gameEntries.length +
+        " minigame** yang tersedia di bawah.",
       "",
-      emoji + " **Saldo MP:** `" + n(mp) + "`",
-      "**Daily:** " + (hasClaimed ? "Sudah Diklaim" : "Tersedia (+50 MP)"),
+      emoji +
+        " **Saldo MP:** `" +
+        n(mp) +
+        " MP` (" +
+        roundsAvailable +
+        " ronde)",
+      giftIcon +
+        " **Tiket Harian:** " +
+        (hasClaimed ? "Sudah Diklaim" : "Tersedia (+50 MP)"),
       "",
-      "**Cara Bermain:**",
-      "1. Pilih game dari menu dropdown di bawah",
-      "2. Biaya **5 MP** dipotong otomatis",
-      "3. Menang: **+25 MP** | Seri: **+5 MP** | Kalah: **0 MP**",
+      "**Skema Hadiah Arcade (100% MP):**",
+      "> Biaya Main: **5 MP** per ronde",
+      "> Menang: **+25 MP** (Tiered: hingga **+75 MP**) | Seri: **+5 MP** | Kalah: **0 MP**",
       "",
-      "-# Gunakan `/arcade daily` untuk klaim 50 MP gratis setiap hari!",
+      "-# Reset tiket harian setiap 07:00 UTC | Gunakan `/arcade daily` untuk klaim cepat.",
     ].join("\n");
     const arcadeBanner = ui.getBanner("arcade");
     const files = arcadeBanner
@@ -225,7 +241,7 @@ module.exports = {
     const payload = buildContainerV2({
       accentColorHex: "#9B59B6",
       authorName: "Naura Arcade",
-      title: "Selamat datang di Naura Arcade!",
+      title: "Selamat Datang di Naura Arcade!",
       iconURL: user.displayAvatarURL(),
       expression: "cheers",
       description: desc,
@@ -243,21 +259,31 @@ module.exports = {
     const mp = await arcadeContract.getBalance(user.id);
     const hasClaimed = await arcadeContract.hasClaimedDaily(user.id);
     const emoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
+    const giftIcon =
+      ui.getEmoji("gift") || ui.getEmoji("ui_gift") || "\uD83C\uDF81";
+    const gameEntries = Object.entries(ALL_GAMES).filter(
+      ([k]) => k !== "leaderboard",
+    );
+    const roundsAvailable = Math.floor((Number(mp) || 0) / 5);
     const desc = [
-      "### Profil Arcade: " + (user.displayName || user.username),
-      "",
-      emoji + " **Medali Permainan (MP):** `" + n(mp) + "`",
-      "",
-      "**Hadiah Harian:** " +
+      "**Pemain:** " + (user.displayName || user.username),
+      emoji + " **Medali Permainan (MP):** `" + n(mp) + " MP`",
+      "> Kapasitas Main: cukup untuk **" +
+        roundsAvailable +
+        " ronde** (5 MP/ronde)",
+      giftIcon +
+        " **Tiket Harian:** " +
         (hasClaimed ? "Sudah Diklaim" : "Tersedia (+50 MP)"),
       "",
-      "**Game Tersedia (" + Object.keys(ALL_GAMES).length + "):**",
-      ...Object.entries(ALL_GAMES)
+      "**Game Tersedia (" + gameEntries.length + "):**",
+      ...gameEntries
         .slice(0, 8)
         .map(([k, g]) => "> " + g.emoji + " **" + g.label + "** - " + g.desc),
-      "> ...dan " + (Object.keys(ALL_GAMES).length - 8) + " game lainnya!",
+      "> ...dan **" +
+        Math.max(0, gameEntries.length - 8) +
+        "** game lainnya di `/arcade hub`!",
       "",
-      "-# Setiap game: Biaya 5 MP | Menang +25 MP | Seri +5 MP | Kalah 0 MP",
+      "-# Seluruh hadiah dan taruhan Arcade menggunakan Medali Permainan (MP).",
     ].join("\n");
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
@@ -282,6 +308,7 @@ module.exports = {
       authorName: "Naura Arcade",
       title: "Profil Arcade & Medali Permainan",
       iconURL: user.displayAvatarURL(),
+      expression: "happy",
       description: desc,
       buttonsRow: [row],
       footerText: "Naura Hoshino Ecosystem - Arcade System",
@@ -291,36 +318,109 @@ module.exports = {
 
   async claimDaily(interaction, user, lang) {
     const result = await arcadeContract.claimDaily(user.id);
+    const mpEmoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
+    const giftEmoji =
+      ui.getEmoji("gift") || ui.getEmoji("ui_gift") || "\uD83C\uDF81";
+    const displayName = user.displayName || user.username || "Pemain";
+
     if (!result.ok) {
       const messages = {
         ALREADY_CLAIMED: t(lang, "arcade.daily.already_claimed"),
         INVALID_USER: t(lang, "arcade.daily.invalid_user"),
+        CLAIM_UNAVAILABLE: t(lang, "arcade.daily.claim_unavailable"),
       };
+      const isAlreadyClaimed = result.reason === "ALREADY_CLAIMED";
+      const currentBalance =
+        result.balance !== undefined
+          ? Number(result.balance) || 0
+          : await arcadeContract.getBalance(user.id);
+      const roundsAvailable = Math.floor(currentBalance / 5);
+      const navRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId("arcade_hub")
+          .setLabel("Main Game")
+          .setStyle(ButtonStyle.Primary)
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade"))),
+        new ButtonBuilder()
+          .setCustomId("arcade_profile")
+          .setLabel("Profil & Saldo")
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji(ui.parseEmoji(ui.getEmoji("users"))),
+      );
+      const descLines = [
+        messages[result.reason] || t(lang, "arcade.daily.error"),
+      ];
+      if (isAlreadyClaimed) {
+        descLines.push(
+          "",
+          mpEmoji + " **Saldo Saat Ini:** `" + n(currentBalance) + " MP`",
+          "> Kapasitas Main: cukup untuk **" +
+            roundsAvailable +
+            " ronde** (5 MP/ronde)",
+          "",
+          "-# Reset tiket harian setiap 07:00 UTC | Gunakan `/arcade hub` untuk mulai bermain.",
+        );
+      }
       return respond(interaction, {
         ...buildContainerV2({
-          accentColorHex: ui.getColor("error") || "#EF4444",
-          authorName: "Naura Arcade",
-          title: t(lang, "arcade.daily.failed"),
-          description: messages[result.reason] || t(lang, "arcade.daily.error"),
+          accentColorHex: isAlreadyClaimed
+            ? ui.getColor("warning") || "#F59E0B"
+            : ui.getColor("error") || "#EF4444",
+          authorName: "Naura Arcade - Tiket Harian",
+          title: isAlreadyClaimed
+            ? "Tiket Harian Sudah Diklaim"
+            : t(lang, "arcade.daily.failed"),
+          iconURL: user.displayAvatarURL?.(),
+          expression: isAlreadyClaimed ? "happy" : "sad",
+          description: descLines.join("\n"),
+          buttonsRow: [navRow],
           footerText: "Naura Hoshino Ecosystem - Arcade System",
         }),
         flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       });
     }
-    const emoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
+
+    const amount = Number(result.amount) || 50;
+    const balance = Number(result.balance) || 0;
+    const prevBalance = Math.max(0, balance - amount);
+    const roundsAvailable = Math.floor(balance / 5);
+    const navRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId("arcade_hub")
+        .setLabel("Main Game")
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("arcade"))),
+      new ButtonBuilder()
+        .setCustomId("arcade_profile")
+        .setLabel("Profil & Saldo")
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("users"))),
+      new ButtonBuilder()
+        .setCustomId("arcade_leaderboard")
+        .setLabel("Leaderboard")
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("badge_gold"))),
+    );
     return respond(interaction, {
       ...buildContainerV2({
-        accentColorHex: ui.getColor("success") || "#22c55e",
-        authorName: "Naura Arcade",
-        title: t(lang, "arcade.daily.success"),
+        accentColorHex: ui.getColor("success") || "#22C55E",
+        authorName: "Naura Arcade - Tiket Harian",
+        title: giftEmoji + " Klaim Harian Arcade Berhasil!",
+        iconURL: user.displayAvatarURL?.(),
+        expression: "cheers",
         description: [
-          emoji + " **Berhasil klaim hadiah harian!**",
+          "Halo **" + displayName + "**, tiket harianmu sudah cair!",
           "",
-          "> **+" + n(result.amount) + " MP** ditambahkan ke saldo",
-          "> **Saldo sekarang:** `" + n(result.balance) + "` MP",
+          mpEmoji + " **Ringkasan Hadiah:**",
+          "> **+" + n(amount) + " MP** ditambahkan ke dompet Arcade",
+          "> **Saldo MP:** `" + n(prevBalance) + "` -> `" + n(balance) + "` MP",
+          "> **Kapasitas Main:** cukup untuk **" +
+            roundsAvailable +
+            " ronde** (5 MP/ronde)",
           "",
-          "-# Hadiah harian: 50 MP",
+          "-# Reset harian setiap 07:00 UTC | Gunakan `/arcade hub` untuk mulai bermain.",
         ].join("\n"),
+        buttonsRow: [navRow],
         footerText: "Naura Hoshino Ecosystem - Arcade System",
       }),
     });
@@ -338,35 +438,93 @@ module.exports = {
     const leaderboard = isGlobal
       ? await arcadeContract.getGlobalLeaderboard(10)
       : await arcadeContract.getLeaderboard(interaction.guildId, 10);
+    const navRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId("arcade_hub")
+        .setLabel("Main Game")
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("arcade"))),
+      new ButtonBuilder()
+        .setCustomId("arcade_profile")
+        .setLabel("Profil & Saldo")
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("users"))),
+      new ButtonBuilder()
+        .setCustomId("arcade_daily")
+        .setLabel("Klaim Harian (+50 MP)")
+        .setStyle(ButtonStyle.Success)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("gift"))),
+    );
     if (!leaderboard || leaderboard.length === 0) {
       return respond(interaction, {
         ...buildContainerV2({
           accentColorHex: ui.getColor("warning") || "#F59E0B",
           authorName: "Naura Arcade",
           title: t(lang, "arcade.leaderboard.empty"),
+          iconURL: user.displayAvatarURL?.(),
+          expression: "happy",
           description: t(lang, "arcade.leaderboard.no_data"),
+          buttonsRow: [
+            new ActionRowBuilder().addComponents(navRow.components[0]),
+          ],
           footerText: "Naura Hoshino Ecosystem - Arcade System",
         }),
       });
     }
-    const lines = leaderboard.map((entry, i) => {
-      const medal =
-        i === 0
-          ? "\uD83E\uDD47"
-          : i === 1
-            ? "\uD83E\uDD48"
-            : i === 2
-              ? "\uD83E\uDD49"
-              : i + 1 + ".";
-      return medal + " <@" + entry.userId + ">, `" + n(entry.mp) + "` MP";
-    });
     const emoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
+    const goldBadge = ui.getEmoji("badge_gold") || "\uD83E\uDD47";
+    const silverBadge = ui.getEmoji("badge_silver") || "\uD83E\uDD48";
+    const bronzeBadge = ui.getEmoji("badge_bronze") || "\uD83E\uDD49";
+    const podium = [];
+    const others = [];
+    leaderboard.forEach((entry, i) => {
+      if (i < 3) {
+        const rankIcon =
+          i === 0 ? goldBadge : i === 1 ? silverBadge : bronzeBadge;
+        podium.push(
+          "> " +
+            rankIcon +
+            " **#" +
+            (i + 1) +
+            "** <@" +
+            entry.userId +
+            "> - `" +
+            n(entry.mp) +
+            " MP`",
+        );
+      } else {
+        others.push(
+          "`#" +
+            String(i + 1).padStart(2, "0") +
+            "` <@" +
+            entry.userId +
+            "> - `" +
+            n(entry.mp) +
+            " MP`",
+        );
+      }
+    });
+    const descLines = ["**Podium Teratas:**", ...podium];
+    if (others.length > 0) {
+      descLines.push(
+        "",
+        "**Peringkat 4-" + leaderboard.length + ":**",
+        ...others,
+      );
+    }
+    descLines.push(
+      "",
+      "-# Peringkat dihitung berdasarkan saldo Medali Permainan (MP).",
+    );
     return respond(interaction, {
       ...buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Arcade",
         title: emoji + " Leaderboard " + (isGlobal ? "Global" : "Server"),
-        description: lines.join("\n"),
+        iconURL: user.displayAvatarURL?.(),
+        expression: "cheers",
+        description: descLines.join("\n"),
+        buttonsRow: [navRow],
         footerText: "Naura Hoshino Ecosystem - Arcade System",
       }),
     });
@@ -490,27 +648,46 @@ module.exports = {
           throw new Error("Profil permainan tidak tersedia");
         const preGame = await ArcadeEngine.preGame(user.id, gameType);
         if (!preGame.ok) {
+          const ctaRow = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+              .setCustomId("arcade_daily")
+              .setLabel("Klaim Harian (+50 MP)")
+              .setStyle(ButtonStyle.Success)
+              .setEmoji(ui.parseEmoji(ui.getEmoji("gift"))),
+            new ButtonBuilder()
+              .setCustomId("arcade_hub")
+              .setLabel("Arcade Hub")
+              .setStyle(ButtonStyle.Secondary)
+              .setEmoji(ui.parseEmoji(ui.getEmoji("arcade"))),
+          );
           return respond(interaction, {
             ...buildContainerV2({
               accentColorHex: ui.getColor("error") || "#EF4444",
               authorName: "Naura Arcade",
-              title: t(lang, "arcade.play.insufficient"),
-              description: "Saldo MP tidak cukup untuk memulai permainan.",
+              title: "Saldo MP Tidak Cukup",
+              iconURL: user.displayAvatarURL?.(),
+              expression: "sad",
+              description: t(lang, "arcade.play.insufficient", {
+                balance: n(preGame.balance),
+              }),
+              buttonsRow: [ctaRow],
+              footerText: "Naura Hoshino Ecosystem - Arcade System",
             }),
           });
         }
         feeCharged = true;
         const premiumTier = getUserPremiumTier(profile);
         const nsfMultiplier = getMinigameMultiplier(premiumTier);
-        const nsfEmoji = ui.getEmoji("sc") || "🪙";
+        const mpEmoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
         const context = {
           user,
           profile,
           survival,
           premiumTier,
           nsfMultiplier,
-          nsfEmoji,
-          coinEmoji: nsfEmoji + " SC",
+          mpEmoji,
+          nsfEmoji: mpEmoji,
+          coinEmoji: mpEmoji + " MP",
           taruhan,
           kesulitan: kesulitan || "pemula",
           lawan,

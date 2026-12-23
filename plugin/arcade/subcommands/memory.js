@@ -1,11 +1,10 @@
-﻿"use strict";
+"use strict";
 const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
   ComponentType,
 } = require("discord.js");
-const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
@@ -24,7 +23,7 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "memory",
   async execute(interaction, context) {
-    const { user, profile, coinEmoji } = context;
+    const { user, coinEmoji } = context;
     const gameId = genGameId("memory", user.id);
     setState(gameId, States.WAITING_INPUT);
     const emojis = ["APEL", "PISANG", "ANGGUR", "SEMANGKA", "STROBERI", "CERI"];
@@ -100,26 +99,23 @@ module.exports = {
           if (isWin) {
             finished = true;
             setState(gameId, States.FINISHED);
-            const rewardNsf = profile.isPremium ? 500 : 250;
-            await cacheManager.incrementUserSurvival(
-              user.id,
-              "starFragments",
-              rewardNsf,
-            );
             await rewardOnce(gameId, () =>
               ArcadeEngine.postGame(user.id, "memory", "win"),
             );
             await interaction.editReply(
-              renderMemory(
-                "Berhasil mencocokkan semua dalam **" +
+              buildContainerV2({
+                accentColorHex: "#22c55e",
+                expression: "cheers",
+                title: "Memory Match Selesai!",
+                description:
+                  "Berhasil mencocokkan semua dalam **" +
                   attempts +
-                  "** percobaan!\nKamu mendapat **" +
-                  rewardNsf +
-                  "** " +
+                  "** percobaan!\n> Hadiah: **+25** " +
                   coinEmoji +
                   "!",
-                true,
-              ),
+                buttonsRow: buildMemoryBoard(true),
+                footerText: ui.getFooter("core"),
+              }),
             );
             collector.stop("win");
           } else {

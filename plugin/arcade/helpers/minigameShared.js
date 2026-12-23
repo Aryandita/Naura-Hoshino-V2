@@ -13,10 +13,16 @@ const {
 } = require("../../../src/utils/NauraContainerBuilder");
 
 const rewards = {
-  pemula: { coin: 50, score: 10, time: 20000, color: "#00FF00" },
-  lanjut: { coin: 150, score: 30, time: 15000, color: "#00FFFF" },
-  master: { coin: 300, score: 50, time: 10000, color: "#FF00FF" },
-  grandmaster: { coin: 1000, score: 100, time: 15000, color: "#FFD700" },
+  pemula: { coin: 25, mpBonus: 0, score: 10, time: 20000, color: "#22C55E" },
+  lanjut: { coin: 35, mpBonus: 10, score: 30, time: 15000, color: "#06B6D4" },
+  master: { coin: 50, mpBonus: 25, score: 50, time: 10000, color: "#A855F7" },
+  grandmaster: {
+    coin: 75,
+    mpBonus: 50,
+    score: 100,
+    time: 15000,
+    color: "#FFD700",
+  },
 };
 
 const triviaDBFallback = require("../../../src/arcade/triviaQuestions");
@@ -163,7 +169,7 @@ const MINIGAME_INFOS = {
       "Uji seberapa cepat otakmu berhitung di bawah tekanan waktu!\n\n" +
       "**Cara Bermain:**\n" +
       "> 1. Jawab soal hitungan yang Naura berikan secepat mungkin.\n" +
-      "> 2. Semakin tinggi tingkat kesulitan, semakin besar hadiah SC yang bisa kamu raih!\n" +
+      "> 2. Semakin tinggi tingkat kesulitan, semakin besar hadiah MP yang bisa kamu raih!\n" +
       "> 3. Hati-hati, jika waktu habis kamu dianggap salah lho ya~",
     tip: "Fokus dan jangan panik ya! Naura yakin kamu jago berhitung!",
   },
@@ -175,7 +181,7 @@ const MINIGAME_INFOS = {
       "**Cara Bermain:**\n" +
       "> 1. Naura akan memberikan pertanyaan pilihan ganda dari berbagai topik dunia.\n" +
       "> 2. Pilih salah satu tombol opsi jawaban yang menurutmu paling tepat.\n" +
-      "> 3. Jawaban benar akan memberimu hadiah SC dan tambahan XP!",
+      "> 3. Jawaban benar akan memberimu hadiah MP dan tambahan skor!",
     tip: "Baca soalnya pelan-pelan yaa, jangan sampai terjebak opsi tipuan!",
   },
   rps: {
@@ -184,9 +190,9 @@ const MINIGAME_INFOS = {
     description:
       "Permainan klasik adu insting dan keberuntungan!\n\n" +
       "**Cara Bermain:**\n" +
-      "> 1. Pasang taruhan SC dan pilih lawan bermain (AI Naura atau temanmu).\n" +
+      "> 1. Pasang taruhan MP dan pilih lawan bermain (AI Naura atau temanmu).\n" +
       "> 2. Pilih antara Batu 🪨, Gunting ✂️, atau Kertas 📄.\n" +
-      "> 3. Pemenang berhak membawa pulang seluruh taruhan SC!",
+      "> 3. Pemenang berhak membawa pulang seluruh taruhan MP!",
     tip: "Batu mengalahkan gunting, gunting memotong kertas, kertas membungkus batu!",
   },
   tictactoe: {
@@ -252,7 +258,7 @@ const MINIGAME_INFOS = {
       "**Cara Bermain:**\n" +
       "> 1. Perhatikan susunan huruf yang diacak oleh Naura.\n" +
       "> 2. Ketik kata asli yang benar sebelum batas waktu habis.\n" +
-      "> 3. Raih hadiah SC dan kebanggaan jika tebakanmu tepat!",
+      "> 3. Raih hadiah MP dan kebanggaan jika tebakanmu tepat!",
     tip: "Coba bunyikan rangkaian hurufnya di dalam hati untuk menemukan polanya!",
   },
   tebakgambar: {
@@ -294,7 +300,7 @@ const MINIGAME_INFOS = {
     description:
       "Tantang dealer Naura dalam permainan kartu Blackjack 21 standar!\n\n" +
       "**Cara Bermain:**\n" +
-      "> 1. Pasang taruhan Sukamaju Koin (SC) dan dapatkan 2 kartu awal.\n" +
+      "> 1. Pasang taruhan Medali Permainan (MP) dan dapatkan 2 kartu awal.\n" +
       "> 2. Pilih **Hit** untuk menambah kartu, **Stand** untuk bertahan, **Double** untuk menggandakan taruhan, atau **Split** jika kartumu kembar.\n" +
       "> 3. Dapatkan nilai sedekat mungkin dengan 21 tanpa melebihi 21 (Bust)!\n" +
       "> 4. Dealer wajib stand pada semua nilai 17 (Hard & Soft). Natural Blackjack membayar 3:2!",
@@ -310,7 +316,7 @@ const MINIGAME_INFOS = {
       "> 2. Baca teks kutipan target yang diberikan.\n" +
       "> 3. Tekan tombol **Mulai Ketik 🏁** untuk membuka jendela modal input.\n" +
       "> 4. Ketik teks secepat dan seakurat mungkin sebelum batas waktu 90 detik habis!",
-    tip: "Akurasi minimal 85% wajib dipenuhi agar kecepatan WPM menghasilkan hadiah Sukamaju Koin!",
+    tip: "Akurasi minimal 85% wajib dipenuhi agar kecepatan WPM menghasilkan hadiah Medali Permainan (MP)!",
   },
 };
 

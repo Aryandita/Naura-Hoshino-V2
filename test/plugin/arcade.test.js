@@ -2,6 +2,8 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const arcade = require("../../plugin/arcade/arcade");
 const contract = require("../../src/domain/contracts/arcadeContract");
 const ArcadeEngine = require("../../src/arcade/arcadeEngine");
@@ -142,4 +144,147 @@ test("kegagalan memuat konteks sebelum permainan tidak memotong MP", async (t) =
     JSON.stringify(payload.components),
     /Tidak ada MP yang dipotong/,
   );
+});
+
+test("claimDaily sukses tidak memuat placeholder mentah dan menampilkan 3 tombol navigasi", async (t) => {
+  t.mock.method(contract, "claimDaily", async () => ({
+    ok: true,
+    amount: 50,
+    balance: 1970,
+  }));
+  let payload;
+  await arcade.claimDaily(
+    {
+      deferred: true,
+      editReply(value) {
+        payload = value;
+      },
+    },
+    {
+      id: "123",
+      displayName: "Ryaa",
+      username: "Ryaa",
+      displayAvatarURL: () => "https://cdn.discordapp.com/embed/avatars/0.png",
+    },
+    "id",
+  );
+  const json = JSON.stringify(payload.components);
+  assert.doesNotMatch(json, /\{amount\}|\{balance\}/);
+  assert.match(json, /\+50 MP/);
+  assert.match(json, /1\.970/);
+  assert.match(json, /<:NauraGameMedal:1577871538676564110>/);
+  const rows = payload.components[0].components.filter(
+    (item) => item.type === 1,
+  );
+  const buttons = rows.flatMap((row) =>
+    typeof row.toJSON === "function" ? row.toJSON().components : row.components,
+  );
+  assert.equal(buttons.length, 3);
+  assert.deepEqual(
+    buttons.map((b) => b.custom_id),
+    ["arcade_hub", "arcade_profile", "arcade_leaderboard"],
+  );
+  assert.ok(
+    buttons.every((button) => /^\d{17,20}$/.test(button.emoji?.id || "")),
+  );
+});
+
+test("claimDaily gagal tidak membocorkan raw locale key", async (t) => {
+  for (const reason of [
+    "ALREADY_CLAIMED",
+    "INVALID_USER",
+    "CLAIM_UNAVAILABLE",
+  ]) {
+    t.mock.method(contract, "claimDaily", async () => ({
+      ok: false,
+      reason,
+      balance: 120,
+    }));
+    let payload;
+    await arcade.claimDaily(
+      {
+        deferred: true,
+        editReply(value) {
+          payload = value;
+        },
+      },
+      {
+        id: "123",
+        displayName: "Ryaa",
+        displayAvatarURL: () =>
+          "https://cdn.discordapp.com/embed/avatars/0.png",
+      },
+      "id",
+    );
+    const json = JSON.stringify(payload.components);
+    assert.doesNotMatch(
+      json,
+      /arcade\.daily\.(failed|invalid_user|claim_unavailable|already_claimed)/,
+    );
+    t.mock.restoreAll();
+  }
+});
+
+test("playGame dengan saldo MP kurang menginterpolasi nilai saldo", async (t) => {
+  t.mock.method(cacheManager, "getUserProfile", async () => ({
+    userId: "123",
+    medaliPermainan: 2,
+  }));
+  t.mock.method(cacheManager, "getUserSurvival", async () => ({
+    userId: "123",
+  }));
+  t.mock.method(ArcadeEngine, "preGame", async () => ({
+    ok: false,
+    balance: 2,
+    reason: "INSUFFICIENT_MP",
+  }));
+  let payload;
+  await arcade.playGame(
+    {
+      deferred: true,
+      options: { getString: () => "trivia" },
+      editReply(value) {
+        payload = value;
+      },
+    },
+    {
+      id: "123",
+      displayAvatarURL: () => "https://cdn.discordapp.com/embed/avatars/0.png",
+    },
+    "id",
+  );
+  const json = JSON.stringify(payload.components);
+  assert.doesNotMatch(json, /\{balance\}/);
+  assert.match(json, /2 MP/);
+});
+
+test("seluruh file plugin/arcade dan typeRaceModal bersih dari starFragments dan Sukamaju Koin", () => {
+  const arcadeDir = path.join(__dirname, "..", "..", "plugin", "arcade");
+  const files = [
+    path.join(
+      __dirname,
+      "..",
+      "..",
+      "src",
+      "interactions",
+      "modals",
+      "typeRaceModal.js",
+    ),
+  ];
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".js")) files.push(full);
+    }
+  }
+  walk(arcadeDir);
+  for (const file of files) {
+    const src = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(
+      src,
+      /starFragments|Sukamaju Koin/,
+      `Found legacy SC reference in ${file}`,
+    );
+  }
 });

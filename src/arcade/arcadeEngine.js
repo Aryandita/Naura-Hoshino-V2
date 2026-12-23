@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 // src/arcade/arcadeEngine.js - Single unified engine (MP primary, NSF escrow only)
 // Legacy root/trivia/roulette helpers retained for backward compat.
@@ -139,7 +139,12 @@ const TRIVIA_BANK = [
   },
   {
     q: "Mata uang paling langka di ekosistem Naura Hoshino adalah?",
-    options: ["Gold Coins", "Sukamaju Koin", "Naura Coupon", "Diamond Ticket"],
+    options: [
+      "Pratama Dollar",
+      "Sukamaju Koin",
+      "Voucher Beasiswa",
+      "Berlian Adisha",
+    ],
     answerIndex: 2,
     category: "Naura Lore",
   },

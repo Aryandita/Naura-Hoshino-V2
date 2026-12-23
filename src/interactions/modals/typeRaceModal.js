@@ -1,5 +1,6 @@
 "use strict";
 
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const typeRaceEngine = require("../../services/typeRaceEngine");
 const cacheManager = require("../../managers/cacheManager");
 const ui = require("../../config/ui");
@@ -58,8 +59,20 @@ module.exports = [
       const netWPM = typeRaceEngine.calculateNetWPM(wpm, accuracy);
       const isWithinTime = typeRaceEngine.isWithinTimeLimit(elapsedSeconds, 90);
 
-      const nsfEmoji =
-        ui.getEmoji("nsf") || ui.getEmoji("star_fragment") || "⭐";
+      const mpEmoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
+
+      const navRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId("arcade_hub")
+          .setLabel("Main Lagi")
+          .setStyle(ButtonStyle.Primary)
+          .setEmoji(ui.parseEmoji(ui.getEmoji("arcade"))),
+        new ButtonBuilder()
+          .setCustomId("arcade_profile")
+          .setLabel("Profil & Saldo")
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji(ui.parseEmoji(ui.getEmoji("users"))),
+      );
 
       // Case: Time exceeded
       if (!isWithinTime) {
@@ -71,9 +84,10 @@ module.exports = [
             `Waktu pengetikanmu adalah **${elapsedSeconds} detik** (melebihi batas maksimal **90 detik**).`,
             "",
             session.bet > 0
-              ? `Taruhan sebesar **${session.bet.toLocaleString()} ${nsfEmoji}** hangus.`
+              ? `Taruhan sebesar **${session.bet.toLocaleString()} ${mpEmoji} MP** hangus.`
               : "Coba lagi dan ketik lebih cepat pada putaran berikutnya!",
           ].join("\n"),
+          buttonsRow: [navRow],
           footerText: ui.getFooter("core"),
         });
         return interaction.editReply(timeoutPayload);
@@ -91,11 +105,9 @@ module.exports = [
       let payoutReceived = 0;
       if (reward.success && reward.payout > 0) {
         payoutReceived = reward.payout;
-        await cacheManager.incrementUserSurvival(
-          session.userId,
-          "starFragments",
-          payoutReceived,
-        );
+        await cacheManager.incrementUserProfile(session.userId, {
+          medaliPermainan: payoutReceived,
+        });
       }
 
       const isWin =
@@ -138,24 +150,24 @@ module.exports = [
         if (payoutReceived > session.bet) {
           const profit = payoutReceived - session.bet;
           descriptionLines.push(
-            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Menang! Mendapatkan **+${payoutReceived.toLocaleString()} ${nsfEmoji}** (Profit: +${profit.toLocaleString()})`,
+            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Menang! Mendapatkan **+${payoutReceived.toLocaleString()} ${mpEmoji} MP** (Profit: +${profit.toLocaleString()} MP)`,
           );
         } else if (payoutReceived === session.bet) {
           descriptionLines.push(
-            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Balik modal. Taruhan **${session.bet.toLocaleString()} ${nsfEmoji}** dikembalikan.`,
+            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Balik modal. Taruhan **${session.bet.toLocaleString()} ${mpEmoji} MP** dikembalikan.`,
           );
         } else {
           descriptionLines.push(
-            `💸 **Hasil Taruhan:** Kalah. Kehilangan taruhan **${session.bet.toLocaleString()} ${nsfEmoji}**.`,
+            `💸 **Hasil Taruhan:** Kalah. Kehilangan taruhan **${session.bet.toLocaleString()} ${mpEmoji} MP**.`,
           );
         }
       } else if (payoutReceived > 0) {
         descriptionLines.push(
-          `${ui.getEmoji("ui_gift")} **Hadiah NSF:** Kamu mendapatkan **+${payoutReceived.toLocaleString()} ${nsfEmoji}**!`,
+          `${ui.getEmoji("ui_gift")} **Hadiah MP:** Kamu mendapatkan **+${payoutReceived.toLocaleString()} ${mpEmoji} MP**!`,
         );
       } else {
         descriptionLines.push(
-          `${ui.getEmoji("ui_idea")} *Tips: Capai minimal akurasi 85% untuk membawa pulang hadiah Star Fragments.*`,
+          `${ui.getEmoji("ui_idea")} *Tips: Capai minimal akurasi 85% untuk membawa pulang hadiah Medali Permainan (MP).*`,
         );
       }
 
@@ -164,6 +176,7 @@ module.exports = [
         title: statusTitle,
         expression,
         description: descriptionLines.join("\n"),
+        buttonsRow: [navRow],
         footerText: ui.getFooter("core"),
       });
 

@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -27,7 +27,7 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "trivia",
   async execute(interaction, context) {
-    const { user, profile, nsfMultiplier, coinEmoji } = context;
+    const { user, profile, coinEmoji } = context;
     const diff =
       context.kesulitan ||
       interaction.options?.getString?.("kesulitan") ||
@@ -83,6 +83,7 @@ module.exports = {
       accentColorHex: conf.color,
       authorName: "Kuis Trivia AI [" + diff.toUpperCase() + "]",
       iconURL: user.displayAvatarURL(),
+      expression: "happy",
       title: qData.q,
       description:
         "Pilih jawaban yang benar di bawah! Waktu: **" +
@@ -127,7 +128,7 @@ module.exports = {
       );
       await i.deferUpdate().catch(() => {});
       if (selectedIndex === correctIndex) {
-        const rewardNsf = Math.floor(conf.coin * nsfMultiplier);
+        const totalRewardMp = conf.coin;
         if (profile)
           profile.minigame_triviaScore =
             (profile.minigame_triviaScore || 0) + conf.score;
@@ -136,11 +137,11 @@ module.exports = {
           "minigame_triviaScore",
           conf.score,
         );
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          rewardNsf,
-        );
+        if (conf.mpBonus > 0) {
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: conf.mpBonus,
+          });
+        }
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "trivia", "win"),
         );
@@ -149,12 +150,13 @@ module.exports = {
           accentColorHex: "#22c55e",
           authorName: "Kuis Trivia AI [" + diff.toUpperCase() + "]",
           iconURL: user.displayAvatarURL(),
+          expression: "cheers",
           title: "JAWABAN TEPAT SEKALI!",
           description:
             "Hebat! Jawabanmu **" +
             qData.a +
             "** adalah benar!\n\n> Hadiah: +" +
-            rewardNsf +
+            totalRewardMp +
             " " +
             coinEmoji +
             "\n> Skor: +" +
@@ -173,6 +175,7 @@ module.exports = {
           accentColorHex: "#ef4444",
           authorName: "Kuis Trivia AI [" + diff.toUpperCase() + "]",
           iconURL: user.displayAvatarURL(),
+          expression: "sad",
           title: "JAWABAN KURANG TEPAT",
           description:
             "Sayang sekali! Jawaban yang benar adalah **" +

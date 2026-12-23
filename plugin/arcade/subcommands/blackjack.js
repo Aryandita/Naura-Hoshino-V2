@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -7,6 +7,7 @@ const {
   MessageFlags,
 } = require("discord.js");
 const cacheManager = require("../../../src/managers/cacheManager");
+const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
 const blackjackEngine = require("../../../src/services/blackjackEngine");
 const ui = require("../../../src/config/ui");
 const {
@@ -25,7 +26,7 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "blackjack",
   async execute(interaction, context) {
-    const { user, survival, coinEmoji, nsfEmoji, sendError } = context;
+    const { user, coinEmoji, mpEmoji, sendError } = context;
     const taruhan =
       context.taruhan || interaction.options?.getInteger?.("taruhan") || 0;
     const gameId = genGameId("blackjack", user.id);
@@ -33,35 +34,32 @@ module.exports = {
 
     if (taruhan > 0) {
       if (taruhan < 10)
-        return sendError("Minimal taruhan untuk Blackjack adalah **10 SC**!");
+        return sendError("Minimal taruhan untuk Blackjack adalah **10 MP**!");
       if (taruhan > 50000)
         return sendError(
-          "Maksimal taruhan untuk Blackjack adalah **50.000 SC**!",
+          "Maksimal taruhan untuk Blackjack adalah **50.000 MP**!",
         );
-      const curSurv = await cacheManager.getUserSurvival(user.id);
-      const curNsf = curSurv
-        ? Number(curSurv.starFragments || 0)
-        : Number(survival.starFragments || 0);
-      if (curNsf < taruhan)
+      const curMp = await arcadeContract.getBalance(user.id);
+      if (curMp < taruhan)
         return sendError(
-          "Saldo Sukamaju Koin (SC) tidak mencukupi untuk taruhan **" +
+          "Saldo Medali Permainan (MP) tidak mencukupi untuk taruhan **" +
             taruhan.toLocaleString() +
             "** " +
             coinEmoji +
             "! (Saldo: " +
-            curNsf.toLocaleString() +
+            curMp.toLocaleString() +
             " " +
-            nsfEmoji +
+            (mpEmoji || coinEmoji) +
             ")",
         );
-      const debitRes = await cacheManager.debitUserSurvival(
+      const debitRes = await cacheManager.debitUserProfile(
         user.id,
-        "starFragments",
+        "medaliPermainan",
         taruhan,
       );
       if (!debitRes || !debitRes.ok)
         return sendError(
-          "Gagal memotong saldo taruhan di muka. Silakan coba lagi.",
+          "Gagal memotong saldo taruhan MP di muka. Silakan coba lagi.",
         );
     }
 
@@ -165,11 +163,9 @@ module.exports = {
       );
       let mpResult = "win";
       if (res.payout > 0)
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          res.payout,
-        );
+        await cacheManager.incrementUserProfile(user.id, {
+          medaliPermainan: res.payout,
+        });
       if (res.outcome === "PUSH") mpResult = "draw";
       else if (res.payout === 0) mpResult = "loss";
       await rewardOnce(gameId, () =>
@@ -239,37 +235,35 @@ module.exports = {
             handLabel +
               "Natural Blackjack (+" +
               payoutInfo.payout.toLocaleString() +
-              " SC)",
+              " MP)",
           );
         else if (payoutInfo.outcome === "WIN")
           roundSummaries.push(
             handLabel +
               "Menang (+" +
               payoutInfo.payout.toLocaleString() +
-              " SC)",
+              " MP)",
           );
         else if (payoutInfo.outcome === "PUSH")
           roundSummaries.push(
             handLabel +
               "Seri (+" +
               payoutInfo.payout.toLocaleString() +
-              " SC refund)",
+              " MP refund)",
           );
         else if (payoutInfo.outcome === "BUST")
           roundSummaries.push(
-            handLabel + "Bust (-" + hand.bet.toLocaleString() + " SC)",
+            handLabel + "Bust (-" + hand.bet.toLocaleString() + " MP)",
           );
         else
           roundSummaries.push(
-            handLabel + "Kalah (-" + hand.bet.toLocaleString() + " SC)",
+            handLabel + "Kalah (-" + hand.bet.toLocaleString() + " MP)",
           );
       }
       if (totalPayout > 0)
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          totalPayout,
-        );
+        await cacheManager.incrementUserProfile(user.id, {
+          medaliPermainan: totalPayout,
+        });
       const netProfit = totalPayout - totalBet;
       let accentColor = "#EF4444";
       let summaryText = "";
@@ -374,17 +368,17 @@ module.exports = {
             content: "Double Down hanya dapat dilakukan pada 2 kartu pertama!",
             flags: MessageFlags.Ephemeral,
           });
-        const extraDebit = await cacheManager.debitUserSurvival(
+        const extraDebit = await cacheManager.debitUserProfile(
           user.id,
-          "starFragments",
+          "medaliPermainan",
           curHand.bet,
         );
         if (!extraDebit || !extraDebit.ok)
           return i.reply({
             content:
-              "Saldo Sukamaju Koin tidak mencukupi untuk Double Down (+" +
+              "Saldo Medali Permainan (MP) tidak mencukupi untuk Double Down (+" +
               curHand.bet.toLocaleString() +
-              " SC)!",
+              " MP)!",
             flags: MessageFlags.Ephemeral,
           });
         curHand.bet *= 2;
@@ -412,17 +406,17 @@ module.exports = {
             content: "Kartu tidak memenuhi syarat untuk di-split!",
             flags: MessageFlags.Ephemeral,
           });
-        const splitDebit = await cacheManager.debitUserSurvival(
+        const splitDebit = await cacheManager.debitUserProfile(
           user.id,
-          "starFragments",
+          "medaliPermainan",
           curHand.bet,
         );
         if (!splitDebit || !splitDebit.ok)
           return i.reply({
             content:
-              "Saldo Sukamaju Koin tidak mencukupi untuk Split (+" +
+              "Saldo Medali Permainan (MP) tidak mencukupi untuk Split (+" +
               curHand.bet.toLocaleString() +
-              " SC)!",
+              " MP)!",
             flags: MessageFlags.Ephemeral,
           });
         const secondCard = curHand.cards.pop();

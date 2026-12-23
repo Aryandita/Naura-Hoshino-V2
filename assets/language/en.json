@@ -638,7 +638,10 @@
     "daily": {
       "success": "🎁 Daily reward claimed! +{amount} MP (Balance: {balance} MP)",
       "already_claimed": "You've already claimed today's daily reward. Come back at 07:00 UTC tomorrow!",
-      "error": "Failed to claim daily reward. Try again later."
+      "error": "Failed to claim daily reward. Try again later.",
+      "failed": "Daily Claim Unavailable",
+      "invalid_user": "Invalid user account for daily claim.",
+      "claim_unavailable": "Daily claim service is temporarily busy. Please try again shortly."
     },
     "daily_reminder": {
       "body": "Time for your daily Arcade reward! 🎮\n\nYou haven't claimed **50 MP** today. Don't miss out!",
@@ -655,6 +658,7 @@
     "leaderboard": {
       "title": "🏆 Arcade Leaderboard",
       "empty": "No leaderboard data yet. Play some games first!",
+      "no_data": "No players recorded on the leaderboard yet. Play a game in /arcade hub to start earning MP!",
       "guild": "Server",
       "global": "Global"
     },

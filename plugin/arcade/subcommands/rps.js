@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -7,6 +7,7 @@ const {
   MessageFlags,
 } = require("discord.js");
 const cacheManager = require("../../../src/managers/cacheManager");
+const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
@@ -24,47 +25,50 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "rps",
   async execute(interaction, context) {
-    const { user, profile, survival, coinEmoji, nsfEmoji, sendError } = context;
+    const { user, profile, coinEmoji, mpEmoji, sendError } = context;
     const taruhan =
       context.taruhan || interaction.options?.getInteger?.("taruhan") || 0;
     const opponent =
       context.lawan || interaction.options?.getUser?.("lawan") || null;
     const gameId = genGameId("rps", user.id);
     setState(gameId, States.WAITING_INPUT);
-    const curSurv = await cacheManager.getUserSurvival(user.id);
-    const curNsf = curSurv
-      ? Number(curSurv.starFragments || 0)
-      : Number(survival.starFragments || 0);
-    if (taruhan > 0 && curNsf < taruhan)
+    const curMp = await arcadeContract.getBalance(user.id);
+    if (taruhan > 0 && curMp < taruhan)
       return sendError(
-        "Saldo Sukamaju Koin (SC) tidak cukup untuk taruhan **" +
+        "Saldo Medali Permainan (MP) tidak cukup untuk taruhan **" +
           taruhan.toLocaleString() +
           "**! (Saldo: " +
-          curNsf.toLocaleString() +
+          curMp.toLocaleString() +
           " " +
-          nsfEmoji +
+          (mpEmoji || coinEmoji) +
           ")",
       );
     if (taruhan > 0) {
-      const debitRes = await cacheManager.debitUserSurvival(
+      const debitRes = await cacheManager.debitUserProfile(
         user.id,
-        "starFragments",
+        "medaliPermainan",
         taruhan,
       );
       if (!debitRes || !debitRes.ok)
-        return sendError("Gagal memotong taruhan di muka.");
+        return sendError("Gagal memotong taruhan MP di muka.");
     }
     if (opponent && !opponent.bot && opponent.id !== user.id) {
       if (taruhan > 0)
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          taruhan,
-        );
+        await cacheManager.incrementUserProfile(user.id, {
+          medaliPermainan: taruhan,
+        });
       return interaction.editReply({
-        content:
-          "Fitur PvP RPS melawan pemain nyata sedang dalam pengembangan! Untuk sementara, silakan bermain melawan AI.",
-        flags: MessageFlags.Ephemeral,
+        ...buildContainerV2({
+          accentColorHex: "#F59E0B",
+          authorName: "Naura Arcade - Batu Gunting Kertas",
+          title: "Mode PvP Belum Tersedia",
+          expression: "happy",
+          description:
+            "Fitur PvP RPS melawan pemain nyata sedang dalam pengembangan! Untuk sementara, silakan bermain melawan AI." +
+            (taruhan > 0 ? " Taruhan MP dikembalikan." : ""),
+          footerText: ui.getFooter("core"),
+        }),
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       });
     }
     const row = new ActionRowBuilder().addComponents(
@@ -119,11 +123,9 @@ module.exports = {
           ArcadeEngine.postGame(user.id, "rps", "draw"),
         );
         if (taruhan > 0)
-          await cacheManager.incrementUserSurvival(
-            user.id,
-            "starFragments",
-            taruhan,
-          );
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: taruhan,
+          });
         result =
           "SERI! Kalian berdua memilih **" +
           userChoice +
@@ -141,12 +143,9 @@ module.exports = {
           profile.minigame_rpsWin = (profile.minigame_rpsWin || 0) + 1;
         await cacheManager.incrementUserProfile(user.id, "minigame_rpsWin", 1);
         if (taruhan > 0) {
-          const winNsf = profile.isPremium ? taruhan * 2 : taruhan;
-          await cacheManager.incrementUserSurvival(
-            user.id,
-            "starFragments",
-            winNsf,
-          );
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: taruhan * 2,
+          });
         }
         result =
           "MENANG! Bot memilih **" +
@@ -195,20 +194,25 @@ module.exports = {
       if (reason === "time" && !finished) {
         setState(gameId, States.EXPIRED);
         if (taruhan > 0)
-          await cacheManager.incrementUserSurvival(
-            user.id,
-            "starFragments",
-            taruhan,
-          );
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: taruhan,
+          });
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "rps", "loss"),
         );
         try {
-          await interaction.editReply({
-            content: "Waktu memilih habis! Taruhan dikembalikan.",
-            embeds: [],
-            components: [],
-          });
+          await interaction.editReply(
+            buildContainerV2({
+              accentColorHex: "#F59E0B",
+              authorName: "Naura Arcade - Batu Gunting Kertas",
+              title: "Waktu Memilih Habis",
+              expression: "sad",
+              description:
+                "Waktu memilih habis!" +
+                (taruhan > 0 ? " Taruhan MP dikembalikan." : ""),
+              footerText: ui.getFooter("core"),
+            }),
+          );
         } catch (e) {}
       }
     });

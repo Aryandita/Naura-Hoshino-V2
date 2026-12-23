@@ -1,9 +1,8 @@
-﻿"use strict";
+"use strict";
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
-const cacheManager = require("../../../src/managers/cacheManager");
 const { tebakGambarDB } = require("../helpers/minigameShared");
 const {
   genGameId,
@@ -16,24 +15,25 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "tebakgambar",
   async execute(interaction, context) {
-    const { user, nsfMultiplier, coinEmoji, sendError } = context;
+    const { user, coinEmoji, sendError } = context;
     const gameId = genGameId("tebakgambar", user.id);
     setState(gameId, States.WAITING_INPUT);
     if (!interaction.channel) return sendError("Channel tidak tersedia.");
     const gameData =
       tebakGambarDB[Math.floor(Math.random() * tebakGambarDB.length)];
-    const rewardCoin = 250;
+    const rewardMp = 25;
     let attemptsLeft = 3;
     let finished = false;
     await interaction.editReply(
       buildContainerV2({
         accentColorHex: ui.getColor ? ui.getColor("primary") : "#00FFFF",
+        expression: "happy",
         title: "Tebak Gambar Objek",
         description:
           "Ketik apa objek yang ada pada gambar di atas!\n\nKlu: " +
           gameData.clue +
           "\n\nWaktu: **20 detik**, 3 kesempatan.\n> Hadiah: **" +
-          rewardCoin +
+          rewardMp +
           "** " +
           coinEmoji,
         footerText: ui.getFooter("core"),
@@ -73,12 +73,6 @@ module.exports = {
           );
           return collector.stop("cheat");
         }
-        const rewardNsf = Math.floor(rewardCoin * nsfMultiplier);
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          rewardNsf,
-        );
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "tebakgambar", "win"),
         );
@@ -87,12 +81,13 @@ module.exports = {
             accentColorHex: "#22c55e",
             authorName: "Tebak Gambar Objek",
             iconURL: user.displayAvatarURL(),
+            expression: "cheers",
             title: "TEBAKAN OBJEK BENAR!",
             description:
               "Hebat! Objek pada gambar tersebut memang **" +
               gameData.answer +
               "**.\n\n> Hadiah: +" +
-              rewardNsf +
+              rewardMp +
               " " +
               coinEmoji,
             footerText: ui.getFooter("core"),
@@ -123,6 +118,7 @@ module.exports = {
           accentColorHex: "#ef4444",
           authorName: "Tebak Gambar Objek",
           iconURL: user.displayAvatarURL(),
+          expression: "sad",
           title: "TEBAKAN SALAH",
           description:
             "Bukan itu objeknya!\nJawaban yang benar adalah **" +

@@ -1,5 +1,6 @@
-﻿"use strict";
+"use strict";
 const cacheManager = require("../../../src/managers/cacheManager");
+const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
@@ -17,34 +18,31 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "wordle",
   async execute(interaction, context) {
-    const { user, profile, survival, coinEmoji, nsfEmoji, sendError } = context;
+    const { user, profile, coinEmoji, mpEmoji, sendError } = context;
     const taruhan =
       context.taruhan || interaction.options?.getInteger?.("taruhan") || 0;
     const gameId = genGameId("wordle", user.id);
     setState(gameId, States.WAITING_INPUT);
     if (!interaction.channel) return sendError("Channel tidak tersedia.");
-    const curSurv = await cacheManager.getUserSurvival(user.id);
-    const curNsf = curSurv
-      ? Number(curSurv.starFragments || 0)
-      : Number(survival.starFragments || 0);
+    const curMp = await arcadeContract.getBalance(user.id);
     if (taruhan > 0) {
-      if (curNsf < taruhan)
+      if (curMp < taruhan)
         return sendError(
-          "Saldo Sukamaju Koin (SC) tidak cukup untuk taruhan **" +
+          "Saldo Medali Permainan (MP) tidak cukup untuk taruhan **" +
             taruhan.toLocaleString() +
             "**! (Saldo: " +
-            curNsf.toLocaleString() +
+            curMp.toLocaleString() +
             " " +
-            nsfEmoji +
+            (mpEmoji || coinEmoji) +
             ")",
         );
-      const debitRes = await cacheManager.debitUserSurvival(
+      const debitRes = await cacheManager.debitUserProfile(
         user.id,
-        "starFragments",
+        "medaliPermainan",
         taruhan,
       );
       if (!debitRes || !debitRes.ok)
-        return sendError("Gagal memotong taruhan di muka.");
+        return sendError("Gagal memotong taruhan MP di muka.");
     }
     const targetWord =
       wordleWords[Math.floor(Math.random() * wordleWords.length)];
@@ -110,22 +108,21 @@ module.exports = {
           1,
         );
         if (taruhan > 0) {
-          const winMultiplier = profile.isPremium ? 6 : 3;
-          const winNsf = taruhan * winMultiplier;
-          await cacheManager.incrementUserSurvival(
-            user.id,
-            "starFragments",
-            winNsf,
-          );
+          const winMultiplier = profile?.isPremium ? 6 : 3;
+          const winMp = taruhan * winMultiplier;
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: winMp,
+          });
           rewardDesc +=
             " | Menang taruhan **+" +
-            winNsf.toLocaleString() +
+            winMp.toLocaleString() +
             "** " +
             coinEmoji +
             "!";
         }
         const winPayload = buildContainerV2({
           accentColorHex: "#22c55e",
+          expression: "cheers",
           title: "TEPAT SEKALI!",
           description:
             "Target Kata: **" +

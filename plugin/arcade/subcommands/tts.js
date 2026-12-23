@@ -1,9 +1,8 @@
-﻿"use strict";
+"use strict";
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
-const cacheManager = require("../../../src/managers/cacheManager");
 const { ttsDB } = require("../helpers/minigameShared");
 const {
   genGameId,
@@ -16,23 +15,24 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "tts",
   async execute(interaction, context) {
-    const { user, nsfMultiplier, coinEmoji, sendError } = context;
+    const { user, coinEmoji, sendError } = context;
     const gameId = genGameId("tts", user.id);
     setState(gameId, States.WAITING_INPUT);
     if (!interaction.channel) return sendError("Channel tidak tersedia.");
     const gameData = ttsDB[Math.floor(Math.random() * ttsDB.length)];
-    const rewardCoin = 400;
+    const rewardMp = 25;
     let attemptsLeft = 3;
     let finished = false;
     await interaction.editReply(
       buildContainerV2({
         accentColorHex: "#FF00FF",
+        expression: "happy",
         title: "Teka Teki Silang Mini",
         description:
           "Jawablah kedua klu di bawah ini secara berurutan, pisahkan dengan **spasi**.\n(Contoh jawaban: `buku pensil`)\n\n" +
           gameData.clue +
           "\n\nWaktu: **25 detik**, 3 kesempatan.\n> Hadiah: **" +
-          rewardCoin +
+          rewardMp +
           "** " +
           coinEmoji,
         footerText: ui.getFooter("core"),
@@ -72,12 +72,6 @@ module.exports = {
           );
           return collector.stop("cheat");
         }
-        const rewardNsf = Math.floor(rewardCoin * nsfMultiplier);
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          rewardNsf,
-        );
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "tts", "win"),
         );
@@ -86,12 +80,13 @@ module.exports = {
             accentColorHex: "#22c55e",
             authorName: "Teka Teki Silang Mini",
             iconURL: user.displayAvatarURL(),
+            expression: "cheers",
             title: "JAWABAN TTS TEPAT!",
             description:
               "Luar biasa! Kamu berhasil memecahkan TTS ini dengan sempurna.\n\n> Kunci: `" +
               gameData.answer +
               "`\n> Hadiah: +" +
-              rewardNsf +
+              rewardMp +
               " " +
               coinEmoji,
             footerText: ui.getFooter("core"),
@@ -122,6 +117,7 @@ module.exports = {
           accentColorHex: "#ef4444",
           authorName: "Teka Teki Silang Mini",
           iconURL: user.displayAvatarURL(),
+          expression: "sad",
           title: "JAWABAN TTS SALAH",
           description:
             "Jawabanmu belum sesuai dengan kedua klu.\nJawaban yang tepat adalah: **" +

@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const {
@@ -16,7 +16,7 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "math",
   async execute(interaction, context) {
-    const { user, profile, nsfMultiplier, coinEmoji, sendError } = context;
+    const { user, profile, coinEmoji, sendError } = context;
     const diff =
       context.kesulitan ||
       interaction.options?.getString?.("kesulitan") ||
@@ -30,6 +30,7 @@ module.exports = {
       accentColorHex: conf.color,
       authorName: "Kuis Matematika [" + diff.toUpperCase() + "]",
       iconURL: user.displayAvatarURL(),
+      expression: "happy",
       title: "Berapa hasil dari: **" + mathData.question + "** ?",
       description:
         "Ketik jawabanmu di chat ini! Waktumu hanya **" +
@@ -76,7 +77,7 @@ module.exports = {
           );
           return collector.stop("cheat");
         }
-        const rewardNsf = Math.floor(conf.coin * nsfMultiplier);
+        const totalRewardMp = conf.coin;
         if (profile)
           profile.minigame_mathScore =
             (profile.minigame_mathScore || 0) + conf.score;
@@ -85,11 +86,11 @@ module.exports = {
           "minigame_mathScore",
           conf.score,
         );
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          rewardNsf,
-        );
+        if (conf.mpBonus > 0) {
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: conf.mpBonus,
+          });
+        }
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "math", "win"),
         );
@@ -98,6 +99,7 @@ module.exports = {
             accentColorHex: "#22c55e",
             authorName: "Kuis Matematika [" + diff.toUpperCase() + "]",
             iconURL: user.displayAvatarURL(),
+            expression: "cheers",
             title: "HITUNGAN BENAR!",
             description:
               "Luar biasa! Hasil hitungan dari **" +
@@ -105,7 +107,7 @@ module.exports = {
               "** memang **" +
               mathData.answer +
               "**.\n\n> Hadiah: +" +
-              rewardNsf +
+              totalRewardMp +
               " " +
               coinEmoji +
               "\n> Skor: +" +
@@ -140,6 +142,7 @@ module.exports = {
           accentColorHex: "#ef4444",
           authorName: "Kuis Matematika [" + diff.toUpperCase() + "]",
           iconURL: user.displayAvatarURL(),
+          expression: "sad",
           title: "HITUNGAN SALAH",
           description:
             "Jawabanmu belum tepat!\nHasil yang benar dari **" +

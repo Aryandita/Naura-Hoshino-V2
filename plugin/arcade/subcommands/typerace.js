@@ -1,5 +1,6 @@
-﻿"use strict";
+"use strict";
 const cacheManager = require("../../../src/managers/cacheManager");
+const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
 const { randomBytes } = require("node:crypto");
 const ui = require("../../../src/config/ui");
 const {
@@ -14,7 +15,7 @@ const {
 module.exports = {
   name: "typerace",
   async execute(interaction, context) {
-    const { user, profile, survival, coinEmoji, nsfEmoji, sendError } = context;
+    const { user, profile, coinEmoji, mpEmoji, sendError } = context;
     const kesulitan =
       context.kesulitan ||
       interaction.options?.getString?.("kesulitan") ||
@@ -23,36 +24,33 @@ module.exports = {
       context.taruhan || interaction.options?.getInteger?.("taruhan") || 0;
     const gameId = genGameId("typerace", user.id);
     setState(gameId, States.WAITING_INPUT);
-    const curSurv = await cacheManager.getUserSurvival(user.id);
-    const curNsf = curSurv
-      ? Number(curSurv.starFragments || 0)
-      : Number(survival.starFragments || 0);
+    const curMp = await arcadeContract.getBalance(user.id);
     if (taruhan > 0) {
       if (taruhan < 10)
-        return sendError("Minimal taruhan untuk TypeRacer adalah **10 SC**!");
+        return sendError("Minimal taruhan untuk TypeRacer adalah **10 MP**!");
       if (taruhan > 10000)
         return sendError(
-          "Maksimal taruhan untuk TypeRacer adalah **10.000 SC**!",
+          "Maksimal taruhan untuk TypeRacer adalah **10.000 MP**!",
         );
-      if (curNsf < taruhan)
+      if (curMp < taruhan)
         return sendError(
-          "Saldo Sukamaju Koin (SC) tidak mencukupi untuk taruhan **" +
+          "Saldo Medali Permainan (MP) tidak mencukupi untuk taruhan **" +
             taruhan.toLocaleString() +
             "** " +
             coinEmoji +
             "! (Saldo saat ini: " +
-            curNsf.toLocaleString() +
+            curMp.toLocaleString() +
             " " +
-            nsfEmoji +
+            (mpEmoji || coinEmoji) +
             ")",
         );
-      const debitRes = await cacheManager.debitUserSurvival(
+      const debitRes = await cacheManager.debitUserProfile(
         user.id,
-        "starFragments",
+        "medaliPermainan",
         taruhan,
       );
       if (!debitRes || !debitRes.ok)
-        return sendError("Gagal memotong saldo taruhan. Silakan coba lagi.");
+        return sendError("Gagal memotong saldo taruhan MP. Silakan coba lagi.");
     }
     const typeRaceEngine = require("../../../src/services/typeRaceEngine");
     const lang = interaction.localeLang === "en" ? "en" : "id";

@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
@@ -15,7 +15,7 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "tebakkata",
   async execute(interaction, context) {
-    const { user, nsfMultiplier, coinEmoji, sendError } = context;
+    const { user, coinEmoji, sendError } = context;
     const gameId = genGameId("tebakkata", user.id);
     setState(gameId, States.WAITING_INPUT);
     if (!interaction.channel) return sendError("Channel tidak tersedia.");
@@ -30,12 +30,13 @@ module.exports = {
         .sort(() => Math.random() - 0.5)
         .join(" ");
     const conf = diff === "mudah" ? rewards.pemula : rewards.lanjut;
-    const rewardCoin = Math.floor(conf.coin * 1.5);
+    const rewardMp = conf.coin;
     let attemptsLeft = 3;
     let finished = false;
     await interaction.editReply(
       buildContainerV2({
         accentColorHex: conf.color,
+        expression: "happy",
         title: "Tebak Kata [" + diff.toUpperCase() + "]",
         description:
           "Susun kembali huruf-huruf berikut menjadi kata yang benar:\n\n**" +
@@ -43,7 +44,7 @@ module.exports = {
           "**\n\nKetik jawabanmu dalam waktu **" +
           conf.time / 1000 +
           " detik**! Kamu punya 3 kesempatan.\n> Hadiah: **" +
-          rewardCoin +
+          rewardMp +
           "** " +
           coinEmoji,
         footerText: ui.getFooter("core"),
@@ -84,12 +85,11 @@ module.exports = {
           );
           return collector.stop("cheat");
         }
-        const rewardNsf = Math.floor(rewardCoin * nsfMultiplier);
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          rewardNsf,
-        );
+        if (conf.mpBonus > 0) {
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: conf.mpBonus,
+          });
+        }
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "tebakkata", "win"),
         );
@@ -98,12 +98,13 @@ module.exports = {
             accentColorHex: "#22c55e",
             authorName: "Tebak Kata [" + diff.toUpperCase() + "]",
             iconURL: user.displayAvatarURL(),
+            expression: "cheers",
             title: "SUSUNAN KATA BENAR!",
             description:
               "Pintar sekali! Kata yang tepat adalah **" +
               targetWord +
               "**.\n\n> Hadiah: +" +
-              rewardNsf +
+              rewardMp +
               " " +
               coinEmoji,
             footerText: ui.getFooter("core"),
@@ -134,6 +135,7 @@ module.exports = {
           accentColorHex: "#ef4444",
           authorName: "Tebak Kata [" + diff.toUpperCase() + "]",
           iconURL: user.displayAvatarURL(),
+          expression: "sad",
           title: "TEBAKAN SALAH",
           description:
             "Kata yang benar adalah **" +

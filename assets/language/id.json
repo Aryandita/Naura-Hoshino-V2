@@ -638,7 +638,10 @@
     "daily": {
       "success": "🎁 Berhasil klaim hadiah harian! +{amount} MP (Saldo: {balance} MP)",
       "already_claimed": "Kamu sudah klaim hadiah harian hari ini. Besok jam 07:00 UTC bisa klaim lagi!",
-      "error": "Gagal klaim hadiah harian. Coba lagi nanti ya."
+      "error": "Gagal klaim hadiah harian. Coba lagi nanti ya.",
+      "failed": "Klaim Harian Belum Tersedia",
+      "invalid_user": "Akun pengguna tidak valid untuk klaim harian.",
+      "claim_unavailable": "Layanan klaim harian sedang sibuk. Coba beberapa saat lagi."
     },
     "daily_reminder": {
       "body": "Waktunya klaim hadiah harian Arcade! 🎮\n\nKamu belum klaim **50 MP** hari ini. Jangan sampai kelewatan ya!",
@@ -655,6 +658,7 @@
     "leaderboard": {
       "title": "🏆 Leaderboard Arcade",
       "empty": "Belum ada data leaderboard. Main dulu yuk!",
+      "no_data": "Belum ada pemain yang tercatat di leaderboard. Mainkan game di /arcade hub untuk mulai mengumpulkan MP!",
       "guild": "Server",
       "global": "Global"
     },

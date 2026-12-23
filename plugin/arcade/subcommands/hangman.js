@@ -1,6 +1,5 @@
-﻿"use strict";
+"use strict";
 const { MessageFlags } = require("discord.js");
-const cacheManager = require("../../../src/managers/cacheManager");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
@@ -17,7 +16,7 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "hangman",
   async execute(interaction, context) {
-    const { user, nsfMultiplier, coinEmoji, sendError } = context;
+    const { user, coinEmoji, sendError } = context;
     const gameId = genGameId("hangman", user.id);
     setState(gameId, States.WAITING_INPUT);
     if (!interaction.channel) return sendError("Channel tidak tersedia.");
@@ -91,25 +90,18 @@ module.exports = {
       if (isWin) {
         finished = true;
         setState(gameId, States.FINISHED);
-        const rewardNsf = Math.floor(250 * nsfMultiplier);
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          rewardNsf,
-        );
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "hangman", "win"),
         );
         await interaction.editReply(
           buildContainerV2({
             accentColorHex: "#22c55e",
+            expression: "cheers",
             title: "TEPAT SEKALI!",
             description:
               "Kata yang benar adalah: **" +
               word +
-              "**\n\nKamu berhasil menyelamatkannya!\nKamu mendapatkan **" +
-              rewardNsf +
-              "** " +
+              "**\n\nKamu berhasil menyelamatkannya!\n> Hadiah: **+25** " +
               coinEmoji +
               "!",
             footerText: ui.getFooter("core"),
@@ -127,6 +119,7 @@ module.exports = {
         await interaction.editReply(
           buildContainerV2({
             accentColorHex: "#ef4444",
+            expression: "sad",
             title: "GAME OVER",
             description:
               "Kata yang benar adalah: **" +

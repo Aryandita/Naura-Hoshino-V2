@@ -1,6 +1,7 @@
-﻿"use strict";
+"use strict";
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const cacheManager = require("../../../src/managers/cacheManager");
+const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
@@ -18,7 +19,7 @@ const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 module.exports = {
   name: "duel",
   async execute(interaction, context) {
-    const { user, survival, coinEmoji, nsfEmoji, sendError } = context;
+    const { user, coinEmoji, mpEmoji, sendError } = context;
     const opponent =
       context.lawan || interaction.options?.getUser?.("lawan") || null;
     const taruhan =
@@ -32,48 +33,45 @@ module.exports = {
     if (opponent.bot) return sendError("Kamu tidak bisa menantang mesin/bot!");
     if (opponent.id === user.id)
       return sendError("Kamu tidak bisa menantang dirimu sendiri!");
-    const opponentSurvival = await cacheManager.getUserSurvival(opponent.id);
     // Escrow upfront both sides via atomic debit; refund if not accepted
     if (taruhan > 0) {
-      const userNsf = Number(survival.starFragments || 0);
-      const oppNsf = Number(opponentSurvival.starFragments || 0);
-      if (userNsf < taruhan)
+      const userMp = await arcadeContract.getBalance(user.id);
+      const oppMp = await arcadeContract.getBalance(opponent.id);
+      if (userMp < taruhan)
         return sendError(
-          "Saldo Sukamaju Koin (SC) kamu tidak cukup untuk bertaruh sebesar **" +
+          "Saldo Medali Permainan (MP) kamu tidak cukup untuk bertaruh sebesar **" +
             taruhan.toLocaleString() +
             "** " +
             coinEmoji +
             "! (Saldo: " +
-            userNsf.toLocaleString() +
+            userMp.toLocaleString() +
             " " +
-            nsfEmoji +
+            (mpEmoji || coinEmoji) +
             ")",
         );
-      if (oppNsf < taruhan)
+      if (oppMp < taruhan)
         return sendError(
-          "Saldo Sukamaju Koin <@" +
+          "Saldo Medali Permainan (MP) <@" +
             opponent.id +
             "> tidak cukup untuk taruhan ini!",
         );
-      const debitRes = await cacheManager.debitUserSurvival(
+      const debitRes = await cacheManager.debitUserProfile(
         user.id,
-        "starFragments",
+        "medaliPermainan",
         taruhan,
       );
       if (!debitRes || !debitRes.ok)
-        return sendError("Gagal memotong taruhan di muka.");
+        return sendError("Gagal memotong taruhan MP di muka.");
       // Opponent escrow will be debited on accept; to keep atomic we debit opponent now too and refund on decline/timeout
-      const oppDebit = await cacheManager.debitUserSurvival(
+      const oppDebit = await cacheManager.debitUserProfile(
         opponent.id,
-        "starFragments",
+        "medaliPermainan",
         taruhan,
       );
       if (!oppDebit || !oppDebit.ok) {
-        await cacheManager.incrementUserSurvival(
-          user.id,
-          "starFragments",
-          taruhan,
-        );
+        await cacheManager.incrementUserProfile(user.id, {
+          medaliPermainan: taruhan,
+        });
         return sendError("Gagal memotong saldo lawan. Taruhan dikembalikan.");
       }
     }
@@ -123,25 +121,27 @@ module.exports = {
       if (parsed.action === "duel_decline") {
         invited = true;
         if (taruhan > 0) {
-          await cacheManager.incrementUserSurvival(
-            user.id,
-            "starFragments",
-            taruhan,
-          );
-          await cacheManager.incrementUserSurvival(
-            opponent.id,
-            "starFragments",
-            taruhan,
-          );
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: taruhan,
+          });
+          await cacheManager.incrementUserProfile(opponent.id, {
+            medaliPermainan: taruhan,
+          });
         }
-        await i.update({
-          content:
-            "<@" +
-            opponent.id +
-            "> menolak tantangan duel. Taruhan dikembalikan.",
-          embeds: [],
-          components: [],
-        });
+        await i.update(
+          buildContainerV2({
+            accentColorHex: "#F59E0B",
+            authorName: "Naura Arcade - Duel PvP",
+            title: "Tantangan Duel Ditolak",
+            expression: "sad",
+            description:
+              "<@" +
+              opponent.id +
+              "> menolak tantangan duel." +
+              (taruhan > 0 ? " Taruhan MP dikembalikan." : ""),
+            footerText: ui.getFooter("core"),
+          }),
+        );
         collectorInvite.stop("declined");
         return;
       }
@@ -208,13 +208,12 @@ module.exports = {
             ArcadeEngine.postGame(winner.id, "duel", "win"),
           );
           if (taruhan > 0)
-            await cacheManager.incrementUserSurvival(
-              winner.id,
-              "starFragments",
-              taruhan * 2,
-            );
+            await cacheManager.incrementUserProfile(winner.id, {
+              medaliPermainan: taruhan * 2,
+            });
           const winPayload = buildContainerV2({
             accentColorHex: "#22c55e",
+            expression: "cheers",
             title: "PEMENANG DUEL",
             description:
               "Tembakan cepat dari <@" +
@@ -236,27 +235,29 @@ module.exports = {
         if (reason === "time" && !gameDone) {
           setState(gameId, States.EXPIRED);
           if (taruhan > 0) {
-            await cacheManager.incrementUserSurvival(
-              user.id,
-              "starFragments",
-              taruhan,
-            );
-            await cacheManager.incrementUserSurvival(
-              opponent.id,
-              "starFragments",
-              taruhan,
-            );
+            await cacheManager.incrementUserProfile(user.id, {
+              medaliPermainan: taruhan,
+            });
+            await cacheManager.incrementUserProfile(opponent.id, {
+              medaliPermainan: taruhan,
+            });
           }
           await rewardOnce(gameId, () =>
             ArcadeEngine.postGame(user.id, "duel", "loss"),
           );
           await interaction
-            .editReply({
-              content:
-                "Pertandingan dibatalkan karena waktu habis, tidak ada yang menjawab. Taruhan dikembalikan.",
-              embeds: [],
-              components: [],
-            })
+            .editReply(
+              buildContainerV2({
+                accentColorHex: "#F59E0B",
+                authorName: "Naura Arcade - Duel PvP",
+                title: "Pertandingan Dibatalkan",
+                expression: "sad",
+                description:
+                  "Pertandingan dibatalkan karena waktu habis, tidak ada yang menjawab." +
+                  (taruhan > 0 ? " Taruhan MP dikembalikan." : ""),
+                footerText: ui.getFooter("core"),
+              }),
+            )
             .catch(() => {});
         }
       });
@@ -264,26 +265,28 @@ module.exports = {
     collectorInvite.on("end", async (collected, reason) => {
       if (reason === "time") {
         if (taruhan > 0) {
-          await cacheManager.incrementUserSurvival(
-            user.id,
-            "starFragments",
-            taruhan,
-          );
-          await cacheManager.incrementUserSurvival(
-            opponent.id,
-            "starFragments",
-            taruhan,
-          );
+          await cacheManager.incrementUserProfile(user.id, {
+            medaliPermainan: taruhan,
+          });
+          await cacheManager.incrementUserProfile(opponent.id, {
+            medaliPermainan: taruhan,
+          });
         }
         await interaction
-          .editReply({
-            content:
-              "<@" +
-              opponent.id +
-              "> terlalu lama merespons. Tantangan dibatalkan. Taruhan dikembalikan.",
-            embeds: [],
-            components: [],
-          })
+          .editReply(
+            buildContainerV2({
+              accentColorHex: "#F59E0B",
+              authorName: "Naura Arcade - Duel PvP",
+              title: "Tantangan Kadaluarsa",
+              expression: "sad",
+              description:
+                "<@" +
+                opponent.id +
+                "> terlalu lama merespons. Tantangan dibatalkan." +
+                (taruhan > 0 ? " Taruhan MP dikembalikan." : ""),
+              footerText: ui.getFooter("core"),
+            }),
+          )
           .catch(() => {});
       }
     });

@@ -433,7 +433,10 @@
     "daily": {
       "success": "🎁 ¡Recompensa diaria! +{amount} MP (Saldo: {balance} MP)",
       "already_claimed": "Ya reclamaste hoy. ¡Vuelve a las 07:00 UTC!",
-      "error": "Error al reclamar. Intenta luego."
+      "error": "Error al reclamar. Intenta luego.",
+      "failed": "Recompensa Diaria No Disponible",
+      "invalid_user": "Cuenta de usuario no valida para reclamar.",
+      "claim_unavailable": "El servicio de reclamo diario esta ocupado. Intenta de nuevo pronto."
     },
     "daily_reminder": {
       "body": "Time for your daily Arcade reward! 🎮\n\nYou haven't claimed **50 MP** today. Don't miss out!",
@@ -450,6 +453,7 @@
     "leaderboard": {
       "title": "🏆 Ranking Arcade",
       "empty": "Sin datos aún. ¡Juega primero!",
+      "no_data": "Aun no hay jugadores en el ranking. Juega en /arcade hub para empezar a ganar MP!",
       "guild": "Servidor",
       "global": "Global"
     },
