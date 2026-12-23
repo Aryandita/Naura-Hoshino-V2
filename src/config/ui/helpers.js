@@ -91,6 +91,63 @@ function progressBar(current, max, length, filledEmoji, emptyEmoji) {
   );
 }
 
+// Bilah kemajuan seamless Batch V7 (0px gap, bulat mulus termasuk saat 1 segmen terisi).
+function buildProgressEmojiBar(
+  {
+    current = 0,
+    target = 100,
+    length = 8,
+    tone = "gold",
+    fullTone = null,
+  } = {},
+  getEmojiFn = null,
+) {
+  const safeTarget = Math.max(1, Number(target) || 100);
+  const safeCurrent = Math.max(0, Number(current) || 0);
+  const safeLength = Math.max(2, Math.floor(Number(length) || 8));
+
+  let filled;
+  if (safeCurrent <= 0) {
+    filled = 0;
+  } else if (safeCurrent >= safeTarget) {
+    filled = safeLength;
+  } else {
+    filled = Math.max(
+      1,
+      Math.min(
+        safeLength - 1,
+        Math.round((safeCurrent / safeTarget) * safeLength),
+      ),
+    );
+  }
+
+  const normalizeTone = (t) => (t === "sakura" ? "sakura" : "gold");
+  const activeTone =
+    filled >= safeLength && fullTone
+      ? normalizeTone(fullTone)
+      : normalizeTone(tone);
+  const filledFallback = activeTone === "sakura" ? "🟪" : "🟨";
+  const resolve = typeof getEmojiFn === "function" ? getEmojiFn : () => null;
+
+  const segments = [];
+  for (let i = 0; i < safeLength; i++) {
+    if (i >= filled) {
+      const side = i === 0 ? "l" : i === safeLength - 1 ? "r" : "m";
+      segments.push(resolve(`pbar_empty_${side}`) || "⬛");
+    } else if (filled === 1) {
+      segments.push(resolve(`pbar_${activeTone}_s`) || filledFallback);
+    } else if (i === 0) {
+      segments.push(resolve(`pbar_${activeTone}_l`) || filledFallback);
+    } else if (i === filled - 1) {
+      const endKey = filled >= safeLength ? "r" : "e";
+      segments.push(resolve(`pbar_${activeTone}_${endKey}`) || filledFallback);
+    } else {
+      segments.push(resolve(`pbar_${activeTone}_m`) || filledFallback);
+    }
+  }
+  return segments.join("");
+}
+
 // Tentukan kunci latar survival dari lokasi dan jam dalam game.
 function survivalBackgroundKey(lokasi, hour) {
   const loc = String(lokasi || "village").toLowerCase();
@@ -295,6 +352,7 @@ module.exports = {
   hybrid,
   getLangText,
   progressBar,
+  buildProgressEmojiBar,
   survivalBackgroundKey,
   characterImagePath,
   sendError,

@@ -491,6 +491,19 @@ const unicodeReplacementEmojis = {
   vital_prima: "<:vital_prima:ID_PLACEHOLDER>",
   vital_bugar: "<:vital_bugar:ID_PLACEHOLDER>",
   vital_lelah: "<:vital_lelah:ID_PLACEHOLDER>",
+  pbar_empty_l: "<:pbar_empty_l:ID_PLACEHOLDER>",
+  pbar_empty_m: "<:pbar_empty_m:ID_PLACEHOLDER>",
+  pbar_empty_r: "<:pbar_empty_r:ID_PLACEHOLDER>",
+  pbar_gold_e: "<:pbar_gold_e:ID_PLACEHOLDER>",
+  pbar_gold_l: "<:pbar_gold_l:ID_PLACEHOLDER>",
+  pbar_gold_m: "<:pbar_gold_m:ID_PLACEHOLDER>",
+  pbar_gold_r: "<:pbar_gold_r:ID_PLACEHOLDER>",
+  pbar_gold_s: "<:pbar_gold_s:ID_PLACEHOLDER>",
+  pbar_sakura_e: "<:pbar_sakura_e:ID_PLACEHOLDER>",
+  pbar_sakura_l: "<:pbar_sakura_l:ID_PLACEHOLDER>",
+  pbar_sakura_m: "<:pbar_sakura_m:ID_PLACEHOLDER>",
+  pbar_sakura_r: "<:pbar_sakura_r:ID_PLACEHOLDER>",
+  pbar_sakura_s: "<:pbar_sakura_s:ID_PLACEHOLDER>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -785,6 +798,19 @@ const unicodeReplacementFallbacks = {
   vital_prima: "🌟",
   vital_bugar: "🌿",
   vital_lelah: "⏳",
+  pbar_empty_l: "⬛",
+  pbar_empty_m: "⬛",
+  pbar_empty_r: "⬛",
+  pbar_gold_e: "🟨",
+  pbar_gold_l: "🟨",
+  pbar_gold_m: "🟨",
+  pbar_gold_r: "🟨",
+  pbar_gold_s: "🟨",
+  pbar_sakura_e: "🟪",
+  pbar_sakura_l: "🟪",
+  pbar_sakura_m: "🟪",
+  pbar_sakura_r: "🟪",
+  pbar_sakura_s: "🟪",
 };
 
 const KEY_ALIASES = {

@@ -128,3 +128,60 @@ test("buildSeamlessEmojiBar memakai threshold red/orange/green tanpa spasi antar
   assert.ok(hud.includes("Prima"));
   assert.ok(hud.includes("140/140"));
 });
+
+test("ui.buildProgressEmojiBar merender 0px gap, single pill s, transisi e, dan fullTone gold", () => {
+  const ui = require("../config/ui");
+
+  const empty = ui.buildProgressEmojiBar({
+    current: 0,
+    target: 400,
+    length: 8,
+    tone: "gold",
+  });
+  assert.equal(empty.includes(" "), false);
+  assert.ok(empty.includes("<:pbar_empty_l:"));
+  assert.ok(empty.includes("<:pbar_empty_r:"));
+  assert.ok(!empty.includes("<:pbar_gold_"));
+
+  const tiny = ui.buildProgressEmojiBar({
+    current: 5,
+    target: 400,
+    length: 8,
+    tone: "gold",
+  });
+  assert.ok(tiny.includes("<:pbar_gold_s:"));
+  assert.ok(tiny.includes("<:pbar_empty_r:"));
+
+  const mid = ui.buildProgressEmojiBar({
+    current: 4,
+    target: 7,
+    length: 7,
+    tone: "sakura",
+    fullTone: "gold",
+  });
+  assert.ok(mid.includes("<:pbar_sakura_l:"));
+  assert.ok(mid.includes("<:pbar_sakura_m:"));
+  assert.ok(mid.includes("<:pbar_sakura_e:"));
+  assert.ok(mid.includes("<:pbar_empty_r:"));
+
+  const almostFull = ui.buildProgressEmojiBar({
+    current: 399,
+    target: 400,
+    length: 8,
+    tone: "gold",
+  });
+  assert.ok(almostFull.includes("<:pbar_gold_e:"));
+  assert.ok(almostFull.includes("<:pbar_empty_r:"));
+
+  const fullDaily = ui.buildProgressEmojiBar({
+    current: 7,
+    target: 7,
+    length: 7,
+    tone: "sakura",
+    fullTone: "gold",
+  });
+  assert.ok(fullDaily.includes("<:pbar_gold_l:"));
+  assert.ok(fullDaily.includes("<:pbar_gold_r:"));
+  assert.ok(!fullDaily.includes("<:pbar_sakura_"));
+  assert.ok(!fullDaily.includes("<:pbar_empty_"));
+});

@@ -103,8 +103,13 @@ function getStreakCalendarCard(currentDay) {
   const stampRow2 = formatCalendarStampRow(days.slice(4), activeIndex);
 
   const progressPercent = Math.round((activeIndex / 7) * 100);
-  const filledBars = Math.round(progressPercent / 10);
-  const progressBar = "🟩".repeat(filledBars) + "⬜".repeat(10 - filledBars);
+  const progressBar = ui.buildProgressEmojiBar({
+    current: activeIndex,
+    target: 7,
+    length: 7,
+    tone: "sakura",
+    fullTone: "gold",
+  });
 
   return [
     `${ui.getEmoji("ui_calendar")} **KALENDER STAMP LOGIN 7 HARI:**`,

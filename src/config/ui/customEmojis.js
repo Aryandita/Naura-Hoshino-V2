@@ -500,6 +500,19 @@ const unicodeReplacementEmojis = {
   vital_prima: "<:vital_prima:1585136510640857209>",
   vital_bugar: "<:vital_bugar:1585136504836194365>",
   vital_lelah: "<:vital_lelah:1585136507365228637>",
+  pbar_empty_l: "<:pbar_empty_l:1585166343303331971>",
+  pbar_empty_m: "<:pbar_empty_m:1585166345694085284>",
+  pbar_empty_r: "<:pbar_empty_r:1585166348693020764>",
+  pbar_gold_e: "<:pbar_gold_e:1585166351839006823>",
+  pbar_gold_l: "<:pbar_gold_l:1585166354279833621>",
+  pbar_gold_m: "<:pbar_gold_m:1585166356813189290>",
+  pbar_gold_r: "<:pbar_gold_r:1585166359401336942>",
+  pbar_gold_s: "<:pbar_gold_s:1585166362077302954>",
+  pbar_sakura_e: "<:pbar_sakura_e:1585166364476440658>",
+  pbar_sakura_l: "<:pbar_sakura_l:1585166367160537250>",
+  pbar_sakura_m: "<:pbar_sakura_m:1585166369911996466>",
+  pbar_sakura_r: "<:pbar_sakura_r:1585166372827041872>",
+  pbar_sakura_s: "<:pbar_sakura_s:1585166375503003809>",
 };
 
 const unicodeReplacementFallbacks = {
@@ -794,6 +807,19 @@ const unicodeReplacementFallbacks = {
   vital_prima: "🌟",
   vital_bugar: "🌿",
   vital_lelah: "⏳",
+  pbar_empty_l: "⬛",
+  pbar_empty_m: "⬛",
+  pbar_empty_r: "⬛",
+  pbar_gold_e: "🟨",
+  pbar_gold_l: "🟨",
+  pbar_gold_m: "🟨",
+  pbar_gold_r: "🟨",
+  pbar_gold_s: "🟨",
+  pbar_sakura_e: "🟪",
+  pbar_sakura_l: "🟪",
+  pbar_sakura_m: "🟪",
+  pbar_sakura_r: "🟪",
+  pbar_sakura_s: "🟪",
 };
 
 const KEY_ALIASES = {

@@ -944,7 +944,12 @@ function buildStatusDashboardCard({
   const level = survival?.survival_level || 1;
   const xp = survival?.survival_xp || 0;
   const nextXp = level * 100;
-  const xpBar = buildVitalsBar({ current: xp, target: nextXp, length: 8 }).bar;
+  const xpBar = ui.buildProgressEmojiBar({
+    current: xp,
+    target: nextXp,
+    length: 8,
+    tone: "gold",
+  });
 
   const sc = Number(survival?.sukamajuCoins || 0).toLocaleString("id-ID");
   const vb = Number(survival?.scholarshipVouchers || 0).toLocaleString("id-ID");

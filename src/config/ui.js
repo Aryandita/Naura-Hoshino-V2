@@ -228,6 +228,14 @@ module.exports = {
     );
   },
 
+  buildProgressEmojiBar(options = {}) {
+    return helpers.buildProgressEmojiBar(options, (key) => this.getEmoji(key));
+  },
+
+  createProgressEmojiBar(options = {}) {
+    return this.buildProgressEmojiBar(options);
+  },
+
   async sendError(interaction, errorMessage, ephemeral = false, opts = {}) {
     return helpers.sendError(interaction, errorMessage, ephemeral, opts);
   },

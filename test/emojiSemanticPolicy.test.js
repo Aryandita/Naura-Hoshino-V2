@@ -145,8 +145,8 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     }
     assert.equal(
       activeIds.size,
-      358,
-      `Harus terdapat tepat 358 ID aktif, bukan ${activeIds.size}`,
+      371,
+      `Harus terdapat tepat 371 ID aktif, bukan ${activeIds.size}`,
     );
 
     const files = [
@@ -213,6 +213,19 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
       "vital_prima",
       "vital_bugar",
       "vital_lelah",
+      "pbar_empty_l",
+      "pbar_empty_m",
+      "pbar_empty_r",
+      "pbar_gold_e",
+      "pbar_gold_l",
+      "pbar_gold_m",
+      "pbar_gold_r",
+      "pbar_gold_s",
+      "pbar_sakura_e",
+      "pbar_sakura_l",
+      "pbar_sakura_m",
+      "pbar_sakura_r",
+      "pbar_sakura_s",
     ];
     const faceIdSet = new Set(
       Object.entries(customEmojisConfig.customEmojis)

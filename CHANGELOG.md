@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.7.3] - 2026-12-23
+
+### Added
+
+- **Batch V7 Seamless Progress Bar Emojis (`assets/emojis/v7_progress/`, `src/config/ui/`)**:
+  - Added and activated 13 full-bleed `0px`-gap custom progress bar emojis (`pbar_*`) uploaded to Discord Developer Portal (`371` active emojis: `67` core + `304` `unicodeReplacement`).
+  - Added `ui.buildProgressEmojiBar()` and wired seamless bars into `/survival profile info` XP progression (8 segments Gold) and `/daily` streak tracker (7 segments Sakura to Gold).
+
+### Changed
+
+- **Emoji & Registry Guardrails (`test/emojiSemanticPolicy.test.js`, `test/m2Batch2RegistryAndSlashSafety.test.js`)**:
+  - Updated registry parity checks to validate all `371` active Discord emoji IDs with zero placeholders.
+
+---
+
 ## [2.7.2] - 2026-12-23
 
 ### Removed

@@ -246,7 +246,12 @@ async function buildStats({ userId, profile, survival, activePets }) {
     xp: lvl.xp,
     reqXP: lvl.reqXP,
     maxStat: lvl.maxStat,
-    xpBar: xpVital.bar,
+    xpBar: ui.buildProgressEmojiBar({
+      current: lvl.xp,
+      target: lvl.reqXP,
+      length: 8,
+      tone: "gold",
+    }),
     xpVital,
     hp,
     maxHp,
