@@ -378,7 +378,7 @@ test("M2 AST Safety: plugin/ and src/interactions/ keep slash descriptions, plai
     ...collectJsFiles(path.join(REPO_ROOT, "plugin")),
     ...collectJsFiles(path.join(REPO_ROOT, "src/interactions")),
   ];
-  assert.ok(files.length >= 300);
+  assert.ok(files.length >= 280);
 
   const violations = [];
 

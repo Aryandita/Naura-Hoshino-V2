@@ -248,16 +248,15 @@ async function isFeatureEnabled(guildId, featureId) {
 
 const COMMAND_FEATURE_MAP = {
   survival: "survival",
+  rpg: "survival",
   rank: "leveling",
-  leveling: "leveling",
   music: "music",
-  play: "music",
   setup: "setup",
-  ticket: "ticket",
   modmail: "modmail",
   tempvoice: "tempVoice",
   ai: "ai",
-  ask: "ai",
+  arcade: "core",
+  moderation: "automod",
   core: "core",
 };
 

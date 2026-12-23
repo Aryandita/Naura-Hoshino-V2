@@ -1291,8 +1291,7 @@ const SLASH_DEPLOY_EXCLUDE = new Map([
   ["steal", "subcommand:/moderation"],
   ["lockdown", "subcommand:/moderation"],
   ["voicemod", "subcommand:/moderation"],
-  // Duplikat fungsi atau dikonsolidasikan ke command induk (4)
-  ["language", "subcommand:/core"],
+  // Duplikat fungsi atau dikonsolidasikan ke command induk (3)
   ["user", "subcommand:/whois"],
   ["worldclock", "subcommand:/time"],
   ["minigame", "subcommand:/arcade"],
@@ -1452,7 +1451,6 @@ class CommandHandler {
                 // Apps Anywhere (User-Installable Apps): Izinkan perintah personal dijalankan di mana saja
                 const USER_INSTALLABLE_COMMANDS = new Set([
                   "profile",
-                  "ask",
                   "weather",
                   "card",
                   "translate",
@@ -1532,9 +1530,8 @@ class CommandHandler {
         ],
         rank: ["r", "level", "lvl"],
         leaderboard: ["lb", "top"],
-        ai: ["chat", "img", "imagine"],
+        ai: ["chat"],
         daily: ["claim"],
-        pay: ["transfer"],
         setup: ["settings", "config"],
       };
 

@@ -23,12 +23,10 @@
 | `sticky.js`           | Pesan sticky yang auto-repost di channel                | ManageMessages          |
 | `voicemod.js`         | Moderasi voice channel (mute/deafen massal)             | ModerateMembers         |
 | `qotd.js`             | Question of the Day otomatis                            | ManageMessages          |
-| `report.js`           | Sistem pelaporan pengguna ke moderator                  | -                       |
 | `appeal.js`           | Banding hukuman moderasi                                | -                       |
 | `audit.js`            | Audit log aktivitas moderator                           | ViewAuditLog            |
 | `modnote.js`          | Catatan internal moderator per-pengguna                 | ModerateMembers         |
-| `adminCosmetic.js`    | Kosmetik admin (badge, title dekoratif)                 | Administrator           |
-| `ownerOps.js`         | Operasi khusus owner bot (eval, reload, debug)          | BotOwnerOnly            |
+| `ownerOps.js`         | Operasi khusus owner bot (eval, reload, cosmetic, VIP)  | BotOwnerOnly            |
 
 ### Subcommands (`subcommands/`)
 

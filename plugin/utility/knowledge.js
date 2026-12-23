@@ -5,7 +5,7 @@
  * @type: Command
  * @copyright 2026 Aryandita Praftian
  * @assistant Naura Hoshino
- * @version 2.7.1
+ * @version 2.7.2
  * @description Server RAG Knowledge Base Engine (Upload PDF, DOCX, XLSX, TXT & Tanya Jawab AI)
  */
 
@@ -18,6 +18,7 @@ const { parseDocument } = require("../../src/ai/documentParser");
 const {
   service: semanticMemoryService,
 } = require("../../src/ai/semanticMemoryService");
+const cacheManager = require("../../src/managers/cacheManager");
 const geminiClient = require("../../src/ai/geminiClient");
 const ui = require("../../src/config/ui");
 const {
@@ -170,7 +171,7 @@ module.exports = {
             `📂 **Tipe Format:** \`${parsed.fileType.toUpperCase()}\`\n` +
             `🏷️ **Kategori:** \`${kategori}\`\n` +
             `🧩 **Jumlah Potongan:** \`${ingestRes.chunksIngested} chunks terindeks\`\n\n` +
-            `${ui.getEmoji("ui_idea")} *Warga server sekarang bisa menanyakan isi dokumen ini via* \`/knowledge ask\` *atau* \`/faq ask\`!`,
+            `${ui.getEmoji("ui_idea")} *Warga server sekarang bisa menanyakan isi dokumen ini via* \`/knowledge ask\`!`,
           footerText: ui.getFooter("utility"),
         });
 
@@ -186,38 +187,54 @@ module.exports = {
       }
     }
 
-    // Subcommand: LIST
+    // Subcommand: LIST (Dokumen RAG + FAQ manual dari /setup faq)
     if (subcommand === "list") {
       await interaction.deferReply();
 
       const docs = await semanticMemoryService.listDocuments(guildId);
-      if (docs.length === 0) {
+      const settingsData = await cacheManager.getGuildSettings(guildId);
+      const serverFaqs = settingsData?.settings?.faq || [];
+
+      if (docs.length === 0 && serverFaqs.length === 0) {
         const payload = buildContainerV2({
           accentColorHex: ui.getColor("primary") || "#FFB6C1",
           authorName: "Naura Knowledge Hub",
-          title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Dokumen Pengetahuan Server`,
+          title: `${ui.getEmoji("book") || "📚"} Dokumen & FAQ Server`,
           description:
-            `Belum ada dokumen yang diunggah di server ini.\n` +
-            `Admin dapat mengunggah buku aturan (PDF/Word/Excel) via \`/knowledge upload\`!`,
+            `Belum ada dokumen maupun FAQ resmi di server ini.\n` +
+            `Admin dapat mengunggah buku aturan via \`/knowledge upload\` atau menambah FAQ via \`/setup faq\`!`,
           footerText: ui.getFooter("utility"),
         });
         return interaction.editReply(payload);
       }
 
-      const docList = docs
-        .map(
-          (d, idx) =>
-            `**${idx + 1}.** 📄 **${d.fileName}** (\`${d.fileType.toUpperCase()}\`) - \`${d.chunkCount} chunks\``,
-        )
-        .join("\n");
+      const sections = [];
+      if (docs.length > 0) {
+        const docList = docs
+          .map(
+            (d, idx) =>
+              `**${idx + 1}.** 📄 **${d.fileName}** (\`${d.fileType.toUpperCase()}\`) - \`${d.chunkCount} chunks\``,
+          )
+          .join("\n");
+        sections.push(`**Dokumen Terindeks (${docs.length}):**\n${docList}`);
+      }
+      if (serverFaqs.length > 0) {
+        const faqList = serverFaqs
+          .slice(0, 10)
+          .map((item, idx) => `**${idx + 1}.** ${item.question}`)
+          .join("\n");
+        sections.push(
+          `**FAQ Resmi Server (${serverFaqs.length}):**\n${faqList}`,
+        );
+      }
 
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("primary") || "#FFB6C1",
         authorName: "Naura Knowledge Hub",
-        title: `${ui.getEmoji("book") || `${ui.getEmoji("book") || "📚"}`} Dokumen Pengetahuan ${interaction.guild.name}`,
+        title: `${ui.getEmoji("book") || "📚"} Pengetahuan & FAQ ${interaction.guild.name}`,
         description:
-          `Berikut adalah daftar berkas yang telah dipelajari Naura di server ini:\n\n${docList}\n\n` +
-          `*Gunakan \`/knowledge ask <pertanyaan>\` untuk bertanya berdasarkan dokumen di atas.*`,
+          `${sections.join("\n\n")}\n\n` +
+          `*Gunakan \`/knowledge ask <pertanyaan>\` untuk bertanya berdasarkan dokumen dan FAQ di atas.*`,
         footerText: ui.getFooter("utility"),
       });
 
@@ -269,7 +286,9 @@ module.exports = {
       await interaction.deferReply();
       const query = interaction.options.getString("pertanyaan");
 
-      // Cari memori dokumen yang relevan di server ini
+      // Cari memori dokumen dan FAQ resmi yang relevan di server ini
+      const settingsData = await cacheManager.getGuildSettings(guildId);
+      const serverFaqs = settingsData?.settings?.faq || [];
       const relevantMemories = await semanticMemoryService.searchMemories(
         query,
         {
@@ -279,19 +298,32 @@ module.exports = {
         },
       );
 
-      let contextBlock = "";
+      const contextParts = [];
       const citedFiles = new Set();
 
-      if (relevantMemories.length > 0) {
-        contextBlock = relevantMemories
-          .map((m, i) => {
-            const meta = m.metadata || {};
-            if (meta.fileName) citedFiles.add(meta.fileName);
-            const src = meta.fileName ? ` (Sumber: ${meta.fileName})` : "";
-            return `[Bagian ${i + 1}${src}]:\n${m.content}`;
-          })
-          .join("\n\n");
+      if (serverFaqs.length > 0) {
+        contextParts.push(
+          serverFaqs
+            .map(
+              (f, i) =>
+                `[FAQ ${i + 1}]: Pertanyaan: ${f.question}\nJawaban: ${f.answer}`,
+            )
+            .join("\n\n"),
+        );
       }
+      if (relevantMemories.length > 0) {
+        contextParts.push(
+          relevantMemories
+            .map((m, i) => {
+              const meta = m.metadata || {};
+              if (meta.fileName) citedFiles.add(meta.fileName);
+              const src = meta.fileName ? ` (Sumber: ${meta.fileName})` : "";
+              return `[Bagian ${i + 1}${src}]:\n${m.content}`;
+            })
+            .join("\n\n"),
+        );
+      }
+      const contextBlock = contextParts.join("\n\n");
 
       const prompt = [
         "Kamu adalah Naura Hoshino, asisten anime AI cerdas, ramah, dan teliti di Discord.",

@@ -78,9 +78,8 @@
 
 | File                     | Deskripsi                   |
 | ------------------------ | --------------------------- |
-| `inventory.js`           | Inventory management        |
-| `inventorySortFilter.js` | Sort & filter helpers       |
-| `consume.js`             | Use consumable items        |
+| `inventory.js` | Inventory management      |
+| `consume.js`   | Use consumable items      |
 | `gallery.js`             | Collection/cosmetic gallery |
 | `gacha.js`               | Gacha/loot box system       |
 

@@ -69,7 +69,7 @@ async function handleShop(interaction, userId) {
   const options = assets.map((asset) => {
     const isOwned = ownedAssetIds.includes(asset.id);
     const label = `[${asset.type.toUpperCase()}] ${asset.name}`;
-    let description = `Harga: ${asset.price} NC ${asset.isPremiumOnly ? `| ${ui.getEmoji("ui_crown")} VIP Only` : ""}`;
+    let description = `Harga: ${asset.price} PD ${asset.isPremiumOnly ? `| ${ui.getEmoji("ui_crown")} VIP Only` : ""}`;
 
     if (isOwned) {
       description = `${ui.getEmoji("ui_check")} Sudah Dimiliki`;
@@ -97,7 +97,7 @@ async function handleShop(interaction, userId) {
   const shopPayload = buildContainerV2({
     accentColorHex: "#00d9ff",
     title: `${ui.getEmoji("ui_cart")} Toko Kosmetik Naura`,
-    description: `Uang kamu: **${userProfile.economy_wallet} Naura Coins**\n\nGunakan menu di bawah ini untuk memilih aset yang ingin dibeli. Aset yang sudah dibeli akan otomatis masuk ke inventori kamu.`,
+    description: `Uang kamu: **${userProfile.economy_wallet} Pratama Dollar (PD)**\n\nGunakan menu di bawah ini untuk memilih aset yang ingin dibeli. Aset yang sudah dibeli akan otomatis masuk ke inventori kamu.`,
     buttonsRow: [row],
     footerText: "Naura Cosmetic System",
   });
@@ -131,7 +131,7 @@ async function handleShop(interaction, userId) {
 
     if (userProfile.economy_wallet < asset.price) {
       return i.reply({
-        content: `${ui.getEmoji("ui_cross")} Uangmu tidak cukup. Kosmetik ini harganya **${asset.price} NC**, tapi kamu hanya punya **${userProfile.economy_wallet} NC**.`,
+        content: `${ui.getEmoji("ui_cross")} Uangmu tidak cukup. Kosmetik ini harganya **${asset.price} PD**, tapi kamu hanya punya **${userProfile.economy_wallet} PD**.`,
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -157,7 +157,7 @@ async function handleShop(interaction, userId) {
     ownedAssetIds.push(asset.id);
 
     await i.reply({
-      content: `${ui.getEmoji("ui_check")} Berhasil membeli **${asset.name}** seharga **${asset.price} NC**. Gunakan \`/cosmetic equip\` untuk menggunakannya.`,
+      content: `${ui.getEmoji("ui_check")} Berhasil membeli **${asset.name}** seharga **${asset.price} PD**. Gunakan \`/cosmetic equip\` untuk menggunakannya.`,
       flags: MessageFlags.Ephemeral,
     });
   });

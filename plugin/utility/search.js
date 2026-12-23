@@ -5,7 +5,7 @@
  * @type: Command
  * @copyright 2026 Aryandita Praftian
  * @assistant Naura Hoshino
- * @version 2.7.1
+ * @version 2.7.2
  * @description Omni-Search & Interactive Command Palette (/search / /quick)
  */
 
@@ -121,7 +121,7 @@ const SYSTEM_COMMANDS = [
   },
   {
     id: "cmd_history",
-    name: "/history",
+    name: "/survival economy history",
     desc: "Lihat 10 riwayat transaksi dan aktivitas akun terakhir",
     category: "Command",
   },
@@ -133,8 +133,8 @@ const SYSTEM_COMMANDS = [
   },
   {
     id: "cmd_faq",
-    name: "/faq",
-    desc: "Tanya panduan dan aturan server kepada asisten AI",
+    name: "/knowledge",
+    desc: "Tanya panduan, dokumen, dan aturan server kepada asisten AI",
     category: "Command",
   },
 ];
@@ -177,14 +177,14 @@ const SYSTEM_FAQS = [
   },
   {
     id: "faq_nc",
-    name: "FAQ: Apa itu NC (Naura Coins)?",
-    desc: "Mata uang ekonomi server global untuk transfer antar pemain dan pasar saham.",
+    name: "FAQ: Apa itu PD (Pratama Dollar)?",
+    desc: "Mata uang ekonomi Kota Pratama untuk gaji, properti, transfer antar pemain, dan pasar saham.",
     category: "FAQ",
   },
   {
     id: "faq_coupons",
-    name: "FAQ: Bagaimana cara mendapat Naura Coupon?",
-    desc: "Kupon didapat dari reward Battle Pass, dungeon boss, dan event server khusus.",
+    name: "FAQ: Bagaimana cara mendapat Voucher Beasiswa (VB)?",
+    desc: "Voucher didapat dari reward Battle Pass, dungeon boss, dan event server khusus.",
     category: "FAQ",
   },
   {
@@ -519,7 +519,7 @@ module.exports = {
         "",
         `• **Kategori Panduan:** \`${detail.category}\``,
         "",
-        `-# ${ui.getEmoji("ui_idea")} *Ingin bertanya pertanyaan spesifik? Gunakan \`/faq ask pertanyaan:...\`*`,
+        `-# ${ui.getEmoji("ui_idea")} *Ingin bertanya pertanyaan spesifik? Gunakan \`/knowledge ask pertanyaan:...\`*`,
       ];
     }
 

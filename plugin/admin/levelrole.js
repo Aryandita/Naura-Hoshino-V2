@@ -1,5 +1,5 @@
 /**
- * ??? LevelRole Command - Role Reward Manager - Naura Hoshino V2
+ * LevelRole Command - Role Reward Manager - Naura Hoshino V2
  * -----------------------------------------------------------------
  * Manages automatic role rewards based on level and achievement milestones.
  * Requires ManageRoles permission.
@@ -71,10 +71,10 @@ module.exports = {
             .setDescription("Kategori milestone yang ingin dihadiahi")
             .setRequired(true)
             .addChoices(
-              { name: "? Level Global Server", value: "level" },
-              { name: "?? Level Survival Wilds", value: "survival_level" },
-              { name: "?? Kekayaan (Total Naura Coins)", value: "wealth" },
-              { name: "🪙 Sukamaju Koin Survival", value: "fragments" },
+              { name: "Level Global Server", value: "level" },
+              { name: "Level Survival Wilds", value: "survival_level" },
+              { name: "Kekayaan (Total Pratama Dollar PD)", value: "wealth" },
+              { name: "Sukamaju Koin (SC) Survival", value: "fragments" },
             ),
         )
         .addIntegerOption((opt) =>
@@ -137,8 +137,12 @@ module.exports = {
 
     if (!guildId) {
       return interaction.reply({
-        content: "Perintah ini hanya dapat dijalankan di dalam server.",
-        flags: MessageFlags.Ephemeral,
+        ...buildErrorContainerV2({
+          title: "Khusus Server",
+          errorMessage: "Perintah ini hanya dapat dijalankan di dalam server.",
+          footerText: ui.getFooter("admin"),
+        }),
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       });
     }
 
@@ -157,7 +161,7 @@ module.exports = {
             `> Kategori: **${type.toUpperCase()}**`,
             `> Ambang Batas: **${threshold.toLocaleString("id-ID")}**`,
             "",
-            "- # *Anggota yang mencapai batas ini akan menerima role secara otomatis saat naik level atau melalui `/levelrole sync`.*",
+            "-# *Anggota yang mencapai batas ini akan menerima role secara otomatis saat naik level atau melalui `/levelrole sync`.*",
           ].join("\n"),
           footerText: ui.getFooter("admin"),
         });
@@ -192,7 +196,7 @@ module.exports = {
           const emptyPayload = buildContainerV2({
             accentColorHex: ui.getColor("info") || INFO_COLOR,
             authorName: "NAURA ROLE REWARD MANAGER",
-            title: "?? Daftar Hadiah Role Server",
+            title: `${ui.getEmoji("badge_gold") || "🏆"} Daftar Hadiah Role Server`,
             description: [
               "Server ini belum memiliki konfigurasi hadiah role otomatis.",
               "",
@@ -205,13 +209,13 @@ module.exports = {
         }
 
         const lines = rules.map((r, idx) => {
-          return `${idx + 1}. <@&${r.roleId}> ? Syarat: **${r.threshold.toLocaleString("id-ID")}** (${r.type})`;
+          return `${idx + 1}. <@&${r.roleId}> - Syarat: **${r.threshold.toLocaleString("id-ID")}** (${r.type})`;
         });
 
         const listPayload = buildContainerV2({
           accentColorHex: SUCCESS_COLOR,
           authorName: "NAURA ROLE REWARD MANAGER",
-          title: `?? Konfigurasi Hadiah Role (${rules.length} Aturan)`,
+          title: `${ui.getEmoji("ui_gear") || "⚙️"} Konfigurasi Hadiah Role (${rules.length} Aturan)`,
           description: [
             "Berikut adalah role yang akan disematkan secara otomatis:",
             "",
@@ -231,8 +235,12 @@ module.exports = {
 
         if (!member) {
           return interaction.reply({
-            content: "Anggota tidak ditemukan di server ini.",
-            flags: MessageFlags.Ephemeral,
+            ...buildErrorContainerV2({
+              title: "Anggota Tidak Ditemukan",
+              errorMessage: "Anggota tidak ditemukan di server ini.",
+              footerText: ui.getFooter("admin"),
+            }),
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
           });
         }
 

@@ -38,13 +38,20 @@ const ui = require("../../src/config/ui");
 const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 const incidentService = require("../../src/services/incidentService");
 const accessKeyService = require("../../src/services/accessKeyService");
+const CanvasAsset = require("../../src/models/CanvasAsset");
 
 // ============================================================================
 // SECTION 1: KONSTANTA & HELPER KEAMANAN
 // ============================================================================
 
 /** @constant {Array<string>} SUBCOMMANDS_ALLOWED_IN_GUILD - Subcommand yang boleh dijalankan di server */
-const SUBCOMMANDS_ALLOWED_IN_GUILD = ["heal", "repair", "panel", "premium"];
+const SUBCOMMANDS_ALLOWED_IN_GUILD = [
+  "heal",
+  "repair",
+  "panel",
+  "premium",
+  "cosmetic",
+];
 
 /** @constant {number} DEFAULT_LOG_LIMIT - Jumlah default baris log yang ditampilkan */
 const DEFAULT_LOG_LIMIT = 15;
@@ -298,6 +305,57 @@ module.exports = {
             .setRequired(false)
             .setMinValue(1)
             .setMaxValue(3650),
+        ),
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName("cosmetic")
+        .setDescription(
+          "Kelola aset kosmetik toko canvas (add, delete, atau list)",
+        )
+        .addStringOption((opt) =>
+          opt
+            .setName("aksi")
+            .setDescription("Tindakan manajemen aset kosmetik")
+            .setRequired(true)
+            .addChoices(
+              { name: "Tambah Aset (Add)", value: "add" },
+              { name: "Hapus Aset (Delete)", value: "delete" },
+              { name: "Daftar Aset (List)", value: "list" },
+            ),
+        )
+        .addStringOption((opt) =>
+          opt.setName("nama").setDescription("Nama aset (untuk add)"),
+        )
+        .addStringOption((opt) =>
+          opt
+            .setName("tipe")
+            .setDescription("Tipe aset (untuk add)")
+            .addChoices(
+              { name: "Background", value: "background" },
+              { name: "Border", value: "border" },
+            ),
+        )
+        .addStringOption((opt) =>
+          opt
+            .setName("url")
+            .setDescription("URL gambar aset jpg/png (untuk add)"),
+        )
+        .addIntegerOption((opt) =>
+          opt
+            .setName("harga")
+            .setDescription("Harga di toko dalam PD (untuk add)")
+            .setMinValue(0),
+        )
+        .addBooleanOption((opt) =>
+          opt
+            .setName("premium_only")
+            .setDescription("Apakah eksklusif VIP? (untuk add)"),
+        )
+        .addIntegerOption((opt) =>
+          opt
+            .setName("id")
+            .setDescription("ID aset dari CanvasAsset (untuk delete)"),
         ),
     )
     .addSubcommand((sub) =>
@@ -833,6 +891,116 @@ module.exports = {
         }),
         flags: interaction.guildId ? MessageFlags.Ephemeral : undefined,
       });
+    }
+
+    // =========================================================================
+    // SECTION 14: COSMETIC - MANAJEMEN ASET TOKO CANVAS
+    // =========================================================================
+    if (sub === "cosmetic") {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const action = interaction.options.getString("aksi");
+
+      if (action === "add") {
+        const name = interaction.options.getString("nama");
+        const type = interaction.options.getString("tipe");
+        const url = interaction.options.getString("url");
+        const price = interaction.options.getInteger("harga");
+        const premiumOnly =
+          interaction.options.getBoolean("premium_only") || false;
+
+        if (!name || !type || !url || price === null) {
+          return interaction.editReply(
+            buildContainerV2({
+              accentColorHex: "#EF4444",
+              authorName: "Naura Cosmetic Admin",
+              title: "Parameter Belum Lengkap",
+              description:
+                "Untuk menambah aset, isi `nama`, `tipe`, `url`, dan `harga` (PD).",
+              footerText: ui.getFooter("core"),
+            }),
+          );
+        }
+
+        const newAsset = await CanvasAsset.create({
+          name,
+          type,
+          url,
+          price,
+          isPremiumOnly: premiumOnly,
+        });
+
+        return interaction.editReply(
+          buildContainerV2({
+            accentColorHex: "#10B981",
+            authorName: "Naura Cosmetic Admin",
+            title: `${ui.getEmoji("ui_check")} Aset Kosmetik Ditambahkan`,
+            description: [
+              `**ID:** \`${newAsset.id}\``,
+              `**Nama:** ${newAsset.name}`,
+              `**Tipe:** ${newAsset.type}`,
+              `**Harga:** \`${Number(newAsset.price).toLocaleString("id-ID")} PD\``,
+              `**Eksklusif VIP:** ${newAsset.isPremiumOnly ? "Ya" : "Tidak"}`,
+            ].join("\n"),
+            footerText: ui.getFooter("core"),
+          }),
+        );
+      }
+
+      if (action === "delete") {
+        const id = interaction.options.getInteger("id");
+        if (!id) {
+          return interaction.editReply(
+            buildContainerV2({
+              accentColorHex: "#EF4444",
+              authorName: "Naura Cosmetic Admin",
+              title: "ID Belum Diisi",
+              description: "Isi opsi `id` aset kosmetik yang ingin dihapus.",
+              footerText: ui.getFooter("core"),
+            }),
+          );
+        }
+        const deleted = await CanvasAsset.destroy({ where: { id } });
+        return interaction.editReply(
+          buildContainerV2({
+            accentColorHex: deleted ? "#10B981" : "#F59E0B",
+            authorName: "Naura Cosmetic Admin",
+            title: deleted ? "Aset Kosmetik Dihapus" : "Aset Tidak Ditemukan",
+            description: deleted
+              ? `Aset kosmetik dengan ID \`${id}\` berhasil dihapus.`
+              : `Tidak ada aset kosmetik dengan ID \`${id}\`.`,
+            footerText: ui.getFooter("core"),
+          }),
+        );
+      }
+
+      const assets = await CanvasAsset.findAll({
+        order: [["id", "DESC"]],
+        limit: 25,
+      });
+      if (!assets || assets.length === 0) {
+        return interaction.editReply(
+          buildContainerV2({
+            accentColorHex: "#F59E0B",
+            authorName: "Naura Cosmetic Admin",
+            title: "Daftar Aset Kosmetik Kosong",
+            description: "Belum ada aset kosmetik yang terdaftar.",
+            footerText: ui.getFooter("core"),
+          }),
+        );
+      }
+      const lines = assets.map(
+        (a) =>
+          `- \`#${a.id}\` **${a.name}** (${a.type}) - \`${Number(a.price || 0).toLocaleString("id-ID")} PD\`${a.isPremiumOnly ? " [VIP]" : ""}`,
+      );
+      return interaction.editReply(
+        buildContainerV2({
+          accentColorHex: "#3B82F6",
+          authorName: "Naura Cosmetic Admin",
+          title: `Daftar Aset Kosmetik (${assets.length})`,
+          description: lines.join("\n"),
+          footerText: ui.getFooter("core"),
+        }),
+      );
     }
   },
 };

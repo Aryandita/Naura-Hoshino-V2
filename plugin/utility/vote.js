@@ -49,12 +49,12 @@ module.exports = {
       `Halo Kak **${displayName}**! Bantu Naura untuk terus berkembang dan menjangkau lebih banyak teman baru dengan memberikan **Vote** di Top.gg setiap 12 Jam sekali!\n\n` +
       `${eGift} **HADIAH INSTAN SETIAP VOTE:**\n` +
       `• **🗳️ Paket Premium Voter 12 Jam** (1.15x XP Boost, +10% Gaji Survival, 1.15x Minigame Reward)\n` +
-      `• **1-2 Naura Coupons** & **+1.500 Naura Coins**\n` +
+      `• **1-2 Voucher Beasiswa (VB)** & **+1.500 Pratama Dollar (PD)**\n` +
       `• ${eFire} **Weekend Multiplier:** 2x Kupon & 24 Jam Durasi setiap Jumat s/d Minggu!\n\n` +
       `${eTrophy} **PENCAPAIAN EKSKLUSIF 30 HARI:**\n` +
       `• **30 Hari Vote Berturut-turut:** Dapatkan Achievement **"Naura Biggest Fan"** + Gratis **🌱 Starter Plan (7 Hari)**!\n\n` +
       `${eMail} **Pertanyaan / Kendala Vote:** Hubungi kami via Email Resmi \`naurahoshino@gmail.com\` atau join [Support Server](https://dsc.gg/naura-hoshino).\n` +
-      `- # *Tips: Aktifkan pengingat vote DM di \`/notifications\` agar kamu tidak lupa vote setiap 12 jam.*`;
+      `-# *Tips: Aktifkan pengingat vote DM di \`/notifications\` agar kamu tidak lupa vote setiap 12 jam.*`;
 
     const container = buildContainerV2({
       accentColorHex: ui.getColor("premium_voter") || "#F43F5E",
@@ -102,12 +102,12 @@ module.exports = {
       `Halo Kak **${displayName}**! Bantu Naura untuk terus berkembang dan menjangkau lebih banyak teman baru dengan memberikan **Vote** di Top.gg setiap 12 Jam sekali!\n\n` +
       `${eGift} **HADIAH INSTAN SETIAP VOTE:**\n` +
       `• **🗳️ Paket Premium Voter 12 Jam** (1.15x XP Boost, +10% Gaji Survival, 1.15x Minigame Reward)\n` +
-      `• **1-2 Naura Coupons** & **+1.500 Naura Coins**\n` +
+      `• **1-2 Voucher Beasiswa (VB)** & **+1.500 Pratama Dollar (PD)**\n` +
       `• ${eFire} **Weekend Multiplier:** 2x Kupon & 24 Jam Durasi setiap Jumat s/d Minggu!\n\n` +
       `${eTrophy} **PENCAPAIAN EKSKLUSIF 30 HARI:**\n` +
       `• **30 Hari Vote Berturut-turut:** Dapatkan Achievement **"Naura Biggest Fan"** + Gratis **🌱 Starter Plan (7 Hari)**!\n\n` +
       `${eMail} **Pertanyaan / Kendala Vote:** Hubungi kami via Email Resmi \`naurahoshino@gmail.com\` atau join [Support Server](https://dsc.gg/naura-hoshino).\n` +
-      `- # *Tips: Aktifkan pengingat vote DM di \`/notifications\` agar kamu tidak lupa vote setiap 12 jam.*`;
+      `-# *Tips: Aktifkan pengingat vote DM di \`/notifications\` agar kamu tidak lupa vote setiap 12 jam.*`;
 
     const container = buildContainerV2({
       accentColorHex: ui.getColor("premium_voter") || "#F43F5E",

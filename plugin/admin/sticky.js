@@ -1,5 +1,5 @@
 /**
- * ?? Sticky Command - Sticky Message Manager - Naura Hoshino V2
+ * Sticky Command - Sticky Message Manager - Naura Hoshino V2
  * ---------------------------------------------------------------
  * Manages sticky messages that automatically repost in a channel.
  * Requires ManageMessages permission.
@@ -23,6 +23,9 @@ const {
   MessageFlags,
 } = require("discord.js");
 const guildSettingsService = require("../../src/managers/guildSettingsService");
+const {
+  buildSuccessContainerV2,
+} = require("../../src/utils/NauraContainerBuilder");
 const ui = require("../../src/config/ui");
 
 // ============================================================================
@@ -75,7 +78,12 @@ module.exports = {
         },
       );
       return interaction.editReply(
-        `${ui.getEmoji("success") || "?"} Sticky message berhasil dipasang di channel ini!`,
+        buildSuccessContainerV2({
+          authorName: "Naura Sticky Manager",
+          title: "Sticky Message Dipasang",
+          message: `Sticky message berhasil dipasang di <#${interaction.channel.id}>.`,
+          footerText: ui.getFooter("admin"),
+        }),
       );
     } else {
       await guildSettingsService.updateGuildSetting(
@@ -89,7 +97,12 @@ module.exports = {
         },
       );
       return interaction.editReply(
-        `${ui.getEmoji("success") || "?"} Sticky message berhasil dihapus.`,
+        buildSuccessContainerV2({
+          authorName: "Naura Sticky Manager",
+          title: "Sticky Message Dihapus",
+          message: "Sticky message berhasil dihapus dari server ini.",
+          footerText: ui.getFooter("admin"),
+        }),
       );
     }
   },

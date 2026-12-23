@@ -10,6 +10,7 @@ const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
 const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
 const UserRoom = require("../../src/models/mongo/UserRoom");
 const cacheManager = require("../../src/managers/cacheManager");
+const env = require("../../src/config/env");
 const ui = require("../../src/config/ui");
 
 module.exports = {
@@ -267,10 +268,13 @@ module.exports = {
 
     if (subcommand === "decorate") {
       await interaction.deferReply();
+      const dashboardBase = (
+        env.DASHBOARD_URL || "https://naura.web.id"
+      ).replace(/\/+$/, "");
       const payload = buildContainerV2({
         authorName: "NAURA LIVING ROOM 2.5D",
         title: "🛠️ Studio Dekorasi Kamar",
-        description: `Halo, **${authorDisplayName}**! Kamu bisa mengatur dan membeli furnitur kamar baru melalui Web Dashboard di **http://localhost:19130/portfolio** atau gunakan koin RPG untuk memperluas luas grid kamarmu!\n\n${ui.getEmoji("ai_sparkle") || `${ui.getEmoji("ai_sparkle") || "✨"}`} *Setiap furnitur baru yang kamu pasang akan meningkatkan skor kenyamanan dan regenerasi staminamu.*`,
+        description: `Halo, **${authorDisplayName}**! Kamu bisa mengatur dan membeli furnitur kamar baru melalui Web Dashboard di **${dashboardBase}/portfolio** atau gunakan koin RPG untuk memperluas luas grid kamarmu!\n\n${ui.getEmoji("ai_sparkle") || "✨"} *Setiap furnitur baru yang kamu pasang akan meningkatkan skor kenyamanan dan regenerasi staminamu.*`,
         footerText: ui.getFooter("survival"),
       });
       return interaction.editReply({

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.7.2] - 2026-12-23
+
+### Removed
+
+- **Outdated Command Cleanup (`plugin/`, `test/plugin/ai_transcribe.test.js`)**:
+  - Removed 17 dead, orphan, or duplicate command/helper modules (plus obsolete `ai_transcribe.test.js`), freeing slash command quota from `98/100` to `93/100`.
+  - Consolidated `/faq` into `/knowledge`, `/admincosmetic` into `/owner cosmetic`, and `plugin/admin/report.js` into `reportMessage.js`.
+
+### Fixed
+
+- **Dead Buttons, Routing & Help Sync (`src/interactions/buttons/utilityQuickButtons.js`, `plugin/utility/`, `assets/language/{id,en}.json`)**:
+  - Wired 8 previously dead utility quick buttons (registry `120 -> 128`), moved `tarot.js` to `plugin/utility/subcommands/tarot.js` with V2 image fix, and fixed `/rpg custom-dungeon` kebab-case routing.
+  - Fixed `levelrole.js`, `sticky.js`, `room.js`, pruned stale references in `CommandHandler.js`, `prefixCommand.js`, and `features.js`, and synced `/core help` entries.
+
+---
+
 ## [2.7.1] - 2026-12-23
 
 ### Fixed

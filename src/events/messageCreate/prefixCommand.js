@@ -73,8 +73,6 @@ const SUBCOMMAND_ALIAS_MAP = Object.freeze({
 
   // AI
   chat: "chat",
-  img: "imagine",
-  imagine: "imagine",
 });
 
 /**

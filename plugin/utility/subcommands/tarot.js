@@ -7,11 +7,13 @@ const {
   MessageFlags,
   AttachmentBuilder,
 } = require("discord.js");
-const { logger } = require("../../src/managers/logger");
-const canvasWorkerPool = require("../../src/canvas/canvasWorkerPool");
-const tarotEngine = require("../../src/services/tarotEngine");
-const { buildContainerV2 } = require("../../src/utils/NauraContainerBuilder");
-const ui = require("../../src/config/ui");
+const { logger } = require("../../../src/managers/logger");
+const canvasWorkerPool = require("../../../src/canvas/canvasWorkerPool");
+const tarotEngine = require("../../../src/services/tarotEngine");
+const {
+  buildContainerV2,
+} = require("../../../src/utils/NauraContainerBuilder");
+const ui = require("../../../src/config/ui");
 
 module.exports = {
   /**
@@ -32,7 +34,7 @@ module.exports = {
     if (!spread.canDraw) {
       const payload = buildContainerV2({
         accentColorHex: ui.getColor("warning") || "#F59E0B",
-        authorName: "HOSHINO ASTRAL SANCTUARY • TAROT SPREAD",
+        authorName: "HOSHINO ASTRAL SANCTUARY - TAROT SPREAD",
         title: `${ui.getEmoji("naura_uptime") || "⏳"} Energi Bintang Masih Menyelaraskan`,
         description: spread.message,
         footerText: ui.getFooter("utility"),
@@ -46,11 +48,11 @@ module.exports = {
 
     const cardFields = spread.cards
       .map((c) => {
-        return `• **${c.card.emoji} ${c.position.label}: ${c.card.title}** (${c.orientation})\n> *"${c.meaning}"*`;
+        return `- **${c.card.emoji} ${c.position.label}: ${c.card.title}** (${c.orientation})\n> *"${c.meaning}"*`;
       })
       .join("\n\n");
 
-    const buffText = `• **${spread.activeBuff.name}**: \`+${spread.activeBuff.bonusPercent}%\` (${spread.activeBuff.durationHours} jam)\n> *${spread.activeBuff.description}*`;
+    const buffText = `- **${spread.activeBuff.name}**: \`+${spread.activeBuff.bonusPercent}%\` (${spread.activeBuff.durationHours} jam)\n> *${spread.activeBuff.description}*`;
 
     const description = [
       `Halo, **${displayName}**! Tiga kartu takdir telah terbuka di hadapanmu:\n`,
@@ -69,16 +71,8 @@ module.exports = {
         .setStyle(ButtonStyle.Secondary),
     );
 
-    const payload = buildContainerV2({
-      accentColorHex: ui.getColor("primary") || "#A855F7",
-      authorName: "HOSHINO ASTRAL SANCTUARY • TAROT SPREAD",
-      title: `${ui.getEmoji("arcade_hanafuda")} Tebaran Tiga Bintang: Masa Lalu, Kini, & Depan`,
-      description,
-      buttonsRow: [actionRow],
-      footerText: ui.getFooter("utility"),
-    });
-
     const files = [];
+    let imageAttachmentName;
     if (spread.cards && spread.cards.length > 0) {
       try {
         const primary = spread.cards[0];
@@ -95,7 +89,7 @@ module.exports = {
           files.push(
             new AttachmentBuilder(cardBuf, { name: "tarot_card.png" }),
           );
-          payload.image = { url: "attachment://tarot_card.png" };
+          imageAttachmentName = "tarot_card.png";
         }
       } catch (err) {
         logger.warn(
@@ -105,9 +99,19 @@ module.exports = {
       }
     }
 
+    const payload = buildContainerV2({
+      accentColorHex: ui.getColor("primary") || "#A855F7",
+      authorName: "HOSHINO ASTRAL SANCTUARY - TAROT SPREAD",
+      title: `${ui.getEmoji("arcade_hanafuda")} Tebaran Tiga Bintang: Masa Lalu, Kini, & Depan`,
+      description,
+      imageAttachmentName,
+      files,
+      buttonsRow: [actionRow],
+      footerText: ui.getFooter("utility"),
+    });
+
     return interaction.editReply({
       ...payload,
-      files,
       flags: MessageFlags.IsComponentsV2,
     });
   },

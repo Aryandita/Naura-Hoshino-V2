@@ -188,7 +188,7 @@ module.exports = {
     }
 
     if (subcommand === "spread") {
-      const tarotHandler = require("./tarot");
+      const tarotHandler = require("./subcommands/tarot");
       return tarotHandler.execute(interaction);
     }
 

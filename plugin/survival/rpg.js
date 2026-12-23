@@ -45,7 +45,12 @@ const subCommandFiles = fs
 
 for (const file of subCommandFiles) {
   const subCmd = require(`./subcommands/${file}`);
-  subcommands.set(file.replace(".js", ""), subCmd);
+  const baseName = file.replace(".js", "");
+  subcommands.set(baseName, subCmd);
+  const kebabName = baseName.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+  if (kebabName !== baseName) {
+    subcommands.set(kebabName, subCmd);
+  }
 }
 
 // ============================================================================

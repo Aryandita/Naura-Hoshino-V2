@@ -49,13 +49,13 @@ module.exports = {
         .addIntegerOption((opt) =>
           opt
             .setName("harga_coin")
-            .setDescription("Harga dalam Naura Coin")
+            .setDescription("Harga dalam Pratama Dollar (PD)")
             .setRequired(true),
         )
         .addIntegerOption((opt) =>
           opt
             .setName("harga_coupon")
-            .setDescription("Harga dalam Naura Coupon")
+            .setDescription("Harga dalam Voucher Beasiswa (VB)")
             .setRequired(true),
         ),
     )

@@ -2,6 +2,8 @@
 
 const ui = require("../../config/ui");
 const { logger } = require("../../managers/logger");
+const cacheManager = require("../../managers/cacheManager");
+const { analyzeMessageWithAI } = require("../../utils/aiAutomodHelper");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 
 module.exports = [
@@ -72,6 +74,49 @@ module.exports = [
       logger.info(
         `[ReportMessage] Pesan ${messageId} dilaporkan oleh ${interaction.user.tag} di guild ${guild?.name || "DM"}: ${reason}`,
       );
+
+      // Opsional: Picu analisis AI Automod jika diaktifkan pada /setup AI Automod
+      if (guild && targetMsg) {
+        try {
+          const guildSettings = await cacheManager.getGuildSettings(guild.id);
+          const aiAutomod = guildSettings?.settings?.aiAutomod;
+          if (aiAutomod?.enabled) {
+            const analysis = await analyzeMessageWithAI(targetMsg, aiAutomod);
+            const auditChannel = aiAutomod.auditChannelId
+              ? guild.channels.cache.get(aiAutomod.auditChannelId)
+              : staffChannel;
+            if (analysis && auditChannel) {
+              await auditChannel
+                .send(
+                  buildContainerV2({
+                    accentColorHex:
+                      analysis.score >= 70
+                        ? "#EF4444"
+                        : analysis.score >= 30
+                          ? "#F59E0B"
+                          : "#10B981",
+                    authorName: "Naura AI Automod Analysis",
+                    title: `Hasil Analisis Pesan (${analysis.score}/100)`,
+                    description: [
+                      `**Kategori:** \`${analysis.category}\` (${analysis.subcategory || "none"})`,
+                      `**Rekomendasi:** \`${analysis.recommended_action}\` (Keyakinan: \`${analysis.confidence}\`)`,
+                      `**Alasan AI:** ${analysis.reason}`,
+                      targetMsg.url ? `**Tautan:** ${targetMsg.url}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join("\n"),
+                    footerText: ui.getFooter("core"),
+                  }),
+                )
+                .catch(() => {});
+            }
+          }
+        } catch (err) {
+          logger.warn(
+            `[ReportMessage] Analisis AI Automod gagal: ${err?.message || err}`,
+          );
+        }
+      }
 
       const reporterPayload = buildContainerV2({
         accentColorHex: ui.getColor("success") || "#10B981",
