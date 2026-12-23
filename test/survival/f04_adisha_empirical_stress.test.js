@@ -378,8 +378,8 @@ test.describe("F04 Empirical Stress - Database & Non-Destructive Invariants", ()
     );
     assert.equal(
       desa.name,
-      "Desa Adisha",
-      "Display name must be updated to 'Desa Adisha'",
+      "Desa Sukamaju",
+      "Display name must be canonical 'Desa Sukamaju'",
     );
 
     // Test vehicle invariance
@@ -411,7 +411,7 @@ test.describe("F04 Empirical Stress - Database & Non-Destructive Invariants", ()
     assert.ok(desa, "REGIONS.desa_sukamaju must exist");
     assert.equal(desa.id, "desa_sukamaju");
     assert.equal(desa.currencyCode, "sukamajuCoins");
-    assert.equal(desa.name, "Desa Adisha");
+    assert.equal(desa.name, "Desa Sukamaju");
 
     // Check aliases contain backward-compatible and new names
     assert.ok(

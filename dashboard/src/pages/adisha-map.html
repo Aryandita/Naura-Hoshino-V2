@@ -23,6 +23,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/vendor/fontawesome.min.css" />
+    <script
+      type="module"
+      src="/src/components/AdishaMap3D/browserBridge.js"
+    ></script>
     <link rel="stylesheet" href="/src/css/naura-os.css" />
     <style>
       /* Layout Grid Khusus Peta Adisha */
@@ -875,7 +879,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.9.0</div>
+            <div class="sidebar-brand-sub">v2.10.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -1044,7 +1048,7 @@
                       class="fa-solid fa-location-dot"
                       style="color: #38bdf8"
                     ></i>
-                    <span id="hudCurrentLoc">Desa Adisha · Balai Desa</span>
+                    <span id="hudCurrentLoc">Desa Sukamaju · Balai Desa</span>
                   </div>
                 </div>
               </div>
@@ -1193,7 +1197,7 @@
                   </button>
                   <button class="region-pill-btn" data-filter="desa_sukamaju">
                     <i class="fa-solid fa-seedling" style="color: #10b981"></i>
-                    Desa Adisha
+                    Desa Sukamaju
                   </button>
                   <button class="region-pill-btn" data-filter="kota_pratama">
                     <i class="fa-solid fa-city" style="color: #38bdf8"></i> Kota
@@ -1238,10 +1242,57 @@
                 >
                   <i class="fa-solid fa-compass"></i>
                   <span>Pilih sub-daerah untuk jelajah / beli motor</span>
+                  <button
+                    type="button"
+                    class="adisha3d-mode-toggle"
+                    id="btnToggleRenderMode"
+                    title="Ganti antara Peta 3D dan Mode Ringan 2.5D"
+                  >
+                    <i class="fa-solid fa-cube"></i>
+                    <span id="labelRenderMode">Mode 3D</span>
+                  </button>
                 </div>
               </div>
 
-              <!-- Kontainer SVG Peta -->
+              <!-- Filter Kategori Lokasi -->
+              <div class="adisha3d-cat-bar" id="categoryFilterBar">
+                <button
+                  type="button"
+                  class="adisha3d-cat-pill active"
+                  data-cat="all"
+                >
+                  <i class="fa-solid fa-layer-group"></i> Semua
+                </button>
+                <button type="button" class="adisha3d-cat-pill" data-cat="work">
+                  <i class="fa-solid fa-briefcase" style="color: #38bdf8"></i>
+                  Kerja &amp; Karier
+                </button>
+                <button type="button" class="adisha3d-cat-pill" data-cat="shop">
+                  <i class="fa-solid fa-shop" style="color: #fbbf24"></i> Toko
+                  &amp; Niaga
+                </button>
+                <button
+                  type="button"
+                  class="adisha3d-cat-pill"
+                  data-cat="quest_npc"
+                >
+                  <i class="fa-solid fa-landmark" style="color: #a855f7"></i>
+                  Misi &amp; NPC
+                </button>
+                <button
+                  type="button"
+                  class="adisha3d-cat-pill"
+                  data-cat="danger_nature"
+                >
+                  <i class="fa-solid fa-mountain" style="color: #34d399"></i>
+                  Bahaya &amp; Alam
+                </button>
+              </div>
+
+              <!-- Host Peta 3D Stylized (default saat WebGL tersedia) -->
+              <div class="adisha3d-host is-hidden" id="adisha3dMount"></div>
+
+              <!-- Kontainer SVG Peta 2.5D (fallback ringan) -->
               <div class="map-svg-container" id="mapSvgContainer">
                 <svg
                   class="adisha-svg"
@@ -1400,7 +1451,7 @@
                       KOTA PRATAMA
                     </text>
 
-                    <!-- Desa Adisha (Barat Daya) -->
+                    <!-- Desa Sukamaju (Barat Daya) -->
                     <path
                       d="M 150 400 Q 340 380 370 490 T 280 610 Q 130 620 120 490 Z"
                       fill="url(#gradSukamaju)"
@@ -1417,7 +1468,7 @@
                       font-weight="700"
                       letter-spacing="2"
                     >
-                      DESA ADISHA
+                      DESA SUKAMAJU
                     </text>
 
                     <!-- Desa Lauh Than (Pesisir Selatan) -->
@@ -1941,7 +1992,152 @@
           });
         });
 
-        // Setup Filter Wilayah
+        // Setup Filter Wilayah + Sinkronisasi Kamera 3D
+        const MODE_STORAGE_KEY = "naura_map_render_mode";
+        const adisha3dMount = document.getElementById("adisha3dMount");
+        const btnToggleRenderMode = document.getElementById(
+          "btnToggleRenderMode",
+        );
+        const labelRenderMode = document.getElementById("labelRenderMode");
+        let map3d = null;
+        let is3dActive = false;
+        let currentCategory = "all";
+
+        function canUse3d() {
+          return Boolean(
+            window.NauraAdishaMap3D &&
+            window.NauraAdishaMap3D.isWebGLSupported(),
+          );
+        }
+
+        function setRenderMode(mode) {
+          const want3d = mode === "3d" && canUse3d();
+          is3dActive = want3d;
+          try {
+            localStorage.setItem(MODE_STORAGE_KEY, want3d ? "3d" : "2d");
+          } catch (_) {}
+          if (want3d) {
+            adisha3dMount?.classList.remove("is-hidden");
+            mapSvgContainer?.classList.add("is-hidden");
+            mapSvgContainer && (mapSvgContainer.style.display = "none");
+            if (!map3d && adisha3dMount) {
+              map3d = new window.NauraAdishaMap3D.AdishaMap3D(adisha3dMount, {
+                onSelectRegion: (rid) => {
+                  currentFilter = rid || "all";
+                  filterPills.forEach((p) =>
+                    p.classList.toggle(
+                      "active",
+                      p.dataset.filter === currentFilter,
+                    ),
+                  );
+                  renderPoiNodes();
+                },
+                onSelectLocation: (entry) => {
+                  selectedAreaId = entry.regionId;
+                  if (entry.locationId) {
+                    selectedLocationId = entry.locationId;
+                    renderSelectedLocationDetail();
+                  } else if (entry.poiData) {
+                    renderExternalPoiDetail(entry);
+                  }
+                  renderPoiNodes();
+                },
+                onToggle2D: () => setRenderMode("2d"),
+              });
+              if (adishaData) {
+                map3d.setData({
+                  regions: adishaData.regions,
+                  worldPois: adishaData.worldPois,
+                  inGameHour: adishaData.inGameHour,
+                });
+              }
+              if (playerData) {
+                map3d.setPlayerLocation(
+                  playerData.currentAreaId,
+                  playerData.currentLocationId,
+                );
+              }
+              map3d.setCategoryFilter(currentCategory);
+              if (currentFilter && currentFilter !== "all") {
+                map3d.focusRegion(currentFilter);
+              }
+            } else if (map3d) {
+              map3d.setPaused(false);
+              map3d.resize();
+            }
+            if (btnToggleRenderMode) {
+              btnToggleRenderMode.classList.add("is-hidden-3d");
+            }
+            if (labelRenderMode)
+              labelRenderMode.textContent = "Mode Ringan (2.5D)";
+          } else {
+            adisha3dMount?.classList.add("is-hidden");
+            if (mapSvgContainer) {
+              mapSvgContainer.classList.remove("is-hidden");
+              mapSvgContainer.style.display = "";
+            }
+            if (map3d) map3d.setPaused(true);
+            if (btnToggleRenderMode) {
+              btnToggleRenderMode.classList.remove("is-hidden-3d");
+            }
+            if (labelRenderMode) {
+              labelRenderMode.textContent = canUse3d()
+                ? "Mode 3D"
+                : "2.5D (No WebGL)";
+            }
+          }
+        }
+
+        function renderExternalPoiDetail(entry) {
+          const titleEl = document.getElementById("locTitle");
+          const regionEl = document.getElementById("locRegionName");
+          const catEl = document.getElementById("locCatTag");
+          const descEl = document.getElementById("locDesc");
+          const coordsEl = document.getElementById("locCoordsLabel");
+          if (titleEl) titleEl.textContent = entry.name;
+          if (regionEl) regionEl.textContent = entry.regionName;
+          if (catEl) {
+            catEl.textContent = entry.categoryMeta?.label || "POI Dunia";
+            catEl.style.color = entry.categoryMeta?.color || "#38bdf8";
+          }
+          if (descEl) descEl.textContent = entry.description || "";
+          if (coordsEl) {
+            coordsEl.textContent = `[X: ${entry.position.x.toFixed(1)}, Z: ${entry.position.z.toFixed(1)}]`;
+          }
+        }
+
+        function init3dIfReady() {
+          if (!canUse3d()) {
+            setRenderMode("2d");
+            return;
+          }
+          let saved = "3d";
+          try {
+            saved = localStorage.getItem(MODE_STORAGE_KEY) || "3d";
+          } catch (_) {}
+          setRenderMode(saved === "2d" ? "2d" : "3d");
+        }
+
+        if (btnToggleRenderMode) {
+          btnToggleRenderMode.addEventListener("click", () => {
+            setRenderMode(is3dActive ? "2d" : "3d");
+          });
+        }
+
+        const catPills = document.querySelectorAll(".adisha3d-cat-pill");
+        catPills.forEach((pill) => {
+          pill.addEventListener("click", () => {
+            catPills.forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            currentCategory = pill.dataset.cat || "all";
+            if (map3d) map3d.setCategoryFilter(currentCategory);
+          });
+        });
+
+        window.addEventListener("naura:adisha-map3d-ready", init3dIfReady, {
+          once: true,
+        });
+
         const filterPills = document.querySelectorAll(".region-pill-btn");
         filterPills.forEach((pill) => {
           pill.addEventListener("click", () => {
@@ -1949,6 +2145,10 @@
             pill.classList.add("active");
             currentFilter = pill.dataset.filter;
             renderPoiNodes();
+            if (map3d && is3dActive) {
+              map3d.focusRegion(currentFilter);
+              return;
+            }
             const REGION_ZOOM_TARGETS = {
               all: { zoom: 1.0, panX: 0, panY: 0 },
               desa_sukamaju: { zoom: 1.55, panX: 220, panY: -80 },
@@ -2003,19 +2203,27 @@
         }
 
         if (btnZoomIn) {
-          btnZoomIn.addEventListener("click", () =>
-            setAdishaMapTransform(mapZoom + 0.25, mapPanX, mapPanY),
-          );
+          btnZoomIn.addEventListener("click", () => {
+            if (map3d && is3dActive) map3d.zoomIn();
+            else setAdishaMapTransform(mapZoom + 0.25, mapPanX, mapPanY);
+          });
         }
         if (btnZoomOut) {
-          btnZoomOut.addEventListener("click", () =>
-            setAdishaMapTransform(mapZoom - 0.25, mapPanX * 0.8, mapPanY * 0.8),
-          );
+          btnZoomOut.addEventListener("click", () => {
+            if (map3d && is3dActive) map3d.zoomOut();
+            else
+              setAdishaMapTransform(
+                mapZoom - 0.25,
+                mapPanX * 0.8,
+                mapPanY * 0.8,
+              );
+          });
         }
         if (btnZoomReset) {
-          btnZoomReset.addEventListener("click", () =>
-            setAdishaMapTransform(1.0, 0, 0),
-          );
+          btnZoomReset.addEventListener("click", () => {
+            if (map3d && is3dActive) map3d.resetView();
+            else setAdishaMapTransform(1.0, 0, 0);
+          });
         }
 
         if (mapSvgContainer) {
@@ -2112,6 +2320,20 @@
 
             renderPoiNodes();
             renderSelectedLocationDetail();
+            init3dIfReady();
+            if (map3d && adishaData) {
+              map3d.setData({
+                regions: adishaData.regions,
+                worldPois: adishaData.worldPois,
+                inGameHour: adishaData.inGameHour,
+              });
+              if (playerData) {
+                map3d.setPlayerLocation(
+                  playerData.currentAreaId,
+                  playerData.currentLocationId,
+                );
+              }
+            }
           } catch (err) {
             console.error("Gagal memuat data Adisha:", err);
             showToast(

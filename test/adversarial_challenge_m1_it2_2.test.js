@@ -395,7 +395,7 @@ test.describe("Adversarial Challenge 2 - World, Roam, and Story Region Invariant
     );
     assert.equal(ADISHA_REGIONS.desa_sukamaju.id, "desa_sukamaju");
     assert.equal(ADISHA_REGIONS.desa_sukamaju.currencyCode, "sukamajuCoins");
-    assert.equal(ADISHA_REGIONS.desa_sukamaju.name, "Desa Adisha");
+    assert.equal(ADISHA_REGIONS.desa_sukamaju.name, "Desa Sukamaju");
 
     assert.ok(
       ADISHA_VEHICLES.motor_bebek_sukamaju,
@@ -437,8 +437,8 @@ test.describe("Adversarial Challenge 2 - World, Roam, and Story Region Invariant
       );
       assert.equal(
         region.name,
-        "Desa Adisha",
-        `getRegion('${alias}') name must be 'Desa Adisha'`,
+        "Desa Sukamaju",
+        `getRegion('${alias}') name must be 'Desa Sukamaju'`,
       );
     }
 

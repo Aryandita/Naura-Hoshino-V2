@@ -1,0 +1,494 @@
+/* AdishaMap3D - Stylized Procedural 3D Continent Map & HUD Overlay */
+
+.adisha3d-host {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 50% 35%,
+    #163759 0%,
+    #0a192c 70%,
+    #06101e 100%
+  );
+  touch-action: none;
+  user-select: none;
+}
+
+.adisha3d-host--compact {
+  height: 540px;
+}
+
+.adisha3d-host.is-hidden {
+  display: none !important;
+}
+
+.adisha3d-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.adisha3d-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+  outline: none;
+}
+
+.adisha3d-canvas:active {
+  cursor: grabbing;
+}
+
+/* Projected HTML Overlay Layer (Zero Radar / Crisp Typography) */
+.adisha3d-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 12;
+}
+
+.adisha3d-region-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(9, 17, 30, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--region-color, rgba(255, 255, 255, 0.25));
+  color: #f8fafc;
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+  transition:
+    opacity 0.22s ease,
+    transform 0.16s ease,
+    background 0.16s ease;
+}
+
+.adisha3d-region-label:hover {
+  background: rgba(18, 30, 50, 0.96);
+}
+
+.adisha3d-region-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--region-color, #38bdf8);
+  box-shadow: 0 0 8px var(--region-color, #38bdf8);
+  flex-shrink: 0;
+}
+
+.adisha3d-region-label.is-player-here {
+  box-shadow:
+    0 0 0 2px rgba(244, 114, 182, 0.6),
+    0 8px 22px rgba(0, 0, 0, 0.42);
+}
+
+.adisha3d-region-label.is-dimmed,
+.adisha3d-pin-label.is-dimmed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.adisha3d-region-player-tag {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(244, 114, 182, 0.25);
+  color: #f9a8d4;
+}
+
+.adisha3d-pin-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -115%);
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(11, 20, 35, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pin-color, rgba(148, 163, 184, 0.35));
+  color: #e2e8f0;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+  transition:
+    opacity 0.2s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.adisha3d-pin-label:not(.is-compact) {
+  z-index: 20;
+}
+
+.adisha3d-pin-label:hover,
+.adisha3d-pin-label.is-active {
+  background: rgba(22, 36, 58, 0.98);
+  border-color: #ffffff;
+  color: #ffffff;
+  z-index: 34;
+}
+
+.adisha3d-pin-label.is-compact {
+  padding: 5px;
+  min-width: 24px;
+  min-height: 24px;
+  justify-content: center;
+  gap: 0;
+  border-radius: 50%;
+  z-index: 14;
+}
+
+.adisha3d-pin-label.is-compact .adisha3d-pin-text {
+  display: none;
+}
+
+.adisha3d-pin-label.is-compact:hover,
+.adisha3d-pin-label.is-compact.is-active {
+  padding: 4px 10px;
+  border-radius: 999px;
+  gap: 5px;
+  z-index: 35;
+}
+
+.adisha3d-pin-label.is-compact:hover .adisha3d-pin-text,
+.adisha3d-pin-label.is-compact.is-active .adisha3d-pin-text {
+  display: inline;
+}
+
+.adisha3d-pin-label.is-player-here {
+  border-color: #f472b6;
+  box-shadow: 0 0 12px rgba(244, 114, 182, 0.55);
+}
+
+.adisha3d-pin-icon {
+  font-size: 10px;
+  color: var(--pin-color, #38bdf8);
+}
+
+/* Floating Compact Tooltip Card above active 3D Pin */
+.adisha3d-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, calc(-100% - 34px));
+  min-width: 205px;
+  max-width: 250px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 18, 32, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f1f5f9;
+  font-family: "Inter", system-ui, sans-serif;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
+  pointer-events: auto;
+  z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    visibility 0.18s ease;
+}
+
+.adisha3d-tooltip.is-flipped-below {
+  transform: translate(-50%, 18px);
+}
+
+.adisha3d-tooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.adisha3d-tooltip__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.adisha3d-tooltip__cat {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.adisha3d-tooltip__close {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.adisha3d-tooltip__close:hover {
+  color: #ffffff;
+}
+
+.adisha3d-tooltip__title {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.adisha3d-tooltip__region {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.adisha3d-tooltip__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.adisha3d-tooltip__chip {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.adisha3d-tooltip__hint {
+  margin-top: 6px;
+  font-size: 9.5px;
+  color: #7dd3fc;
+}
+
+/* Multiplayer Avatar Markers */
+.adisha3d-mp-avatar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -135%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #22d3ee;
+  background: rgba(14, 116, 144, 0.8);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #ffffff;
+  pointer-events: auto;
+  z-index: 22;
+}
+
+.adisha3d-mp-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Glass HUD Controls */
+.adisha3d-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 28;
+}
+
+.adisha3d-hud-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(9, 17, 30, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: auto;
+}
+
+.adisha3d-hud-btn {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+  white-space: nowrap;
+}
+
+.adisha3d-hud-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.adisha3d-hud-btn.is-active {
+  background: rgba(56, 189, 248, 0.25);
+  color: #7dd3fc;
+}
+
+.adisha3d-bottom-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(9, 17, 30, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 10.5px;
+  pointer-events: none;
+  z-index: 28;
+}
+
+.adisha3d-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.adisha3d-mode-toggle.is-hidden-3d {
+  display: none !important;
+}
+
+.adisha3d-mode-toggle:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  color: #ffffff;
+}
+
+.adisha3d-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(8, 14, 26, 0.45);
+}
+
+.adisha3d-cat-pill {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.adisha3d-cat-pill:hover {
+  border-color: rgba(125, 211, 252, 0.55);
+  color: #ffffff;
+}
+
+.adisha3d-cat-pill.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+
+@media (max-width: 768px) {
+  .adisha3d-host {
+    height: 440px;
+  }
+
+  .adisha3d-host--compact {
+    height: 420px;
+  }
+
+  .adisha3d-region-label {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+
+  .adisha3d-pin-label {
+    font-size: 9.5px;
+    padding: 2px 7px;
+  }
+
+  .adisha3d-hud-btn {
+    font-size: 9.5px;
+    padding: 3px 7px;
+  }
+
+  .adisha3d-bottom-bar {
+    display: none;
+  }
+
+  .adisha3d-tooltip {
+    min-width: 180px;
+    max-width: 215px;
+  }
+}

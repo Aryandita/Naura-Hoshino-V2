@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.10.0] - 2026-12-23
+
+### Added
+
+- **Interactive 3D Continent Map of Benua Adisha (`dashboard/src/components/AdishaMap3D/`)**:
+  - Added 7 full-quality headless Blender 4.2 full-island `.glb` dioramas (`assets/maps/adisha_3d/island_*.glb`, `1.54 MB` total) with beveled PBR materials and zero compression loss.
+  - Implemented precision shore-to-shore architectural bridges (`BRIDGE_SHORE_FACTOR = 0.88`, `computeBridgeSpan`, `getRegionBridgeGates`) eliminating island-interior collisions and relocating Desa Lauh Than's lighthouse onto a dedicated Southwest coastal headland.
+  - Added dynamic time-of-day lighting (`Pagi`/`Siang`/`Sore`/`Malam`) with soft radial-gradient particles, live Blender-pivoted node animations (windmill blades, bobbing sailboat, roundabout city cars, rotating lighthouse beam), category filter bar, 2-stage LOD collision-culled pins with auto-flipping tooltips, and 2.5D fallback toggle (`Mode Ringan (2.5D)`), shared across `/adisha-map` and `/survival-map`.
+  - Added unit tests in `dashboard/tests/adishaMap3dData.test.js` verifying canonical `Desa Sukamaju` naming, non-overlapping unified catalog coordinates, shore-to-shore bridge geometry, and `.glb` asset integrity/budgets.
+
+### Changed
+
+- **Canonical Region Rename (`Desa Adisha` -> `Desa Sukamaju`) & Live API Sync**:
+  - Renamed `Desa Adisha` and `Balai Desa Adisha` to **Desa Sukamaju** and **Balai Desa Sukamaju** across `src/survival/data/adishaWorldData.js`, `src/survival/data/worldMapData.js`, `dashboard/src/pages/adisha-map.html`, and `dashboard/src/pages/survival-map.html` while keeping `Adisha` as the continent name.
+  - Enriched `GET /world/adisha-map` (`dashboard/routes/survival.js`) with `worldPois` and `weather`, and rebuilt production dashboard assets at `v2.10.0`.
+
+---
+
 ## [2.9.0] - 2026-12-23
 
 ### Added

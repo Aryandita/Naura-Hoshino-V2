@@ -300,6 +300,18 @@ module.exports = () => {
         (now.getHours() * 60 + now.getMinutes()) / 60,
       );
       const timeState = getTimeState(inGameHour);
+      let weather = "sunny";
+      try {
+        const seasonEngine = require("../../src/services/seasonEngine");
+        weather = seasonEngine.getCurrentWeather?.()?.id || "sunny";
+      } catch (_) {}
+      let worldPois = null;
+      try {
+        const {
+          REGIONS: WORLD_REGIONS,
+        } = require("../../src/survival/data/worldMapData");
+        worldPois = WORLD_REGIONS;
+      } catch (_) {}
 
       return res.json({
         success: true,
@@ -307,7 +319,9 @@ module.exports = () => {
         tagline: "Ekosistem Kehidupan & Petualangan Naura Wilds",
         inGameHour,
         timeState,
+        weather,
         regions: ADISHA_REGIONS,
+        worldPois,
         vehicles: ADISHA_VEHICLES,
       });
     } catch (err) {

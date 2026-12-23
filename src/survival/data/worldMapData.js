@@ -3,7 +3,7 @@
 /**
  * Data Struktur Peta Dunia & Sub-Zona (POIs) Naura Wilds
  * 7 Wilayah Kanonik Benua Adisha (5 Mata Uang: SC, PD, VB, BA, MP):
- * 1. Desa Adisha (Pemukiman Awal & Ekosistem Desa) - Mata uang: SC
+ * 1. Desa Sukamaju (Pemukiman Awal & Ekosistem Desa) - Mata uang: SC
  * 2. Hutan Dha Mhai (Kanopi Purba & Kabut Mistik) - Mata uang: SC
  * 3. Kota Pratama (Pusat Megapolitan & Ekonomi PD) - Mata uang: PD
  * 4. Desa Lauh Than (Pesisir Samudra Selatan) - Mata uang: SC
@@ -23,7 +23,7 @@ const REGIONS = {
       "adisha",
       "desa_adisha",
     ],
-    name: "Desa Adisha",
+    name: "Desa Sukamaju",
     title: "Lembah Permata & Ekosistem Awal Terpadu",
     primaryCurrency: "SC (Adisha Koin)",
     currencyCode: "sukamajuCoins",
@@ -33,7 +33,7 @@ const REGIONS = {
     pois: [
       {
         id: "balai_desa",
-        name: "Balai Desa Adisha",
+        name: "Balai Desa Sukamaju",
         category: "government",
         residentNpcIds: ["kades_tirto"],
         operatingHours: { start: 6, end: 22 },

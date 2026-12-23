@@ -214,7 +214,7 @@ const ADISHA_REGIONS = {
       "adisha",
       "desa_adisha",
     ],
-    name: "Desa Adisha",
+    name: "Desa Sukamaju",
     title: "Lembah Permata & Ekosistem Awal Terpadu",
     currency: "SC",
     currencyName: "Adisha Koin (SC)",
@@ -442,7 +442,7 @@ const ADISHA_REGIONS = {
       },
       balai_desa: {
         id: "balai_desa",
-        name: "Balai Desa Adisha",
+        name: "Balai Desa Sukamaju",
         category: "social",
         icon: "fa-solid fa-landmark",
         coords: { x: 18, y: 49 },

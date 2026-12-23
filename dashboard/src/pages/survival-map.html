@@ -26,6 +26,10 @@
     <link rel="stylesheet" href="/src/css/naura-os.css" />
     <script src="/socket.io/socket.io.js"></script>
     <script src="/src/js/homeSafeRender.js"></script>
+    <script
+      type="module"
+      src="/src/components/AdishaMap3D/browserBridge.js"
+    ></script>
     <style>
       .survival-grid-layout {
         display: grid;
@@ -467,7 +471,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.9.0</div>
+            <div class="sidebar-brand-sub">v2.10.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -647,13 +651,16 @@
                     border: 1px solid rgba(16, 185, 129, 0.3);
                   "
                 >
-                  <i class="fa-solid fa-crosshairs" style="color: #10b981"></i>
+                  <i
+                    class="fa-solid fa-map-location-dot"
+                    style="color: #10b981"
+                  ></i>
                 </span>
-                Tactical Territory Radar (Naura Wilds)
+                Peta Eksplorasi Benua Adisha
               </h1>
               <p class="page-sub">
-                Pantau titik sumber daya hutan, pergerakan hewan buas, pemukiman
-                warga, dan distrik 4 wilayah dunia.
+                Jelajahi 7 wilayah dunia Benua Adisha dalam peta 3D interaktif
+                atau mode ringan 2.5D dengan posisi pemain realtime.
               </p>
             </div>
           </div>
@@ -666,7 +673,7 @@
               id="tabSukamaju"
             >
               <i class="fa-solid fa-tree" style="color: #10b981"></i>
-              <span>Desa Adisha</span>
+              <span>Desa Sukamaju</span>
               <span
                 class="badge"
                 style="
@@ -838,8 +845,22 @@
                   >
                     <i class="fa-solid fa-paw"></i>
                   </button>
+                  <button
+                    type="button"
+                    class="adisha3d-mode-toggle"
+                    id="btnSurvivalToggleMode"
+                    title="Ganti antara Peta 3D dan Mode Ringan 2.5D"
+                  >
+                    <i class="fa-solid fa-cube"></i>
+                    <span id="labelSurvivalMode">Mode 3D</span>
+                  </button>
                 </div>
               </div>
+
+              <div
+                class="adisha3d-host adisha3d-host--compact is-hidden"
+                id="survival3dMount"
+              ></div>
 
               <div class="radar-scope-container" id="radarScope">
                 <!-- Satellite Telemetry Overlays -->
@@ -994,7 +1015,7 @@
                       class="fa-solid fa-location-dot"
                       style="color: #10b981"
                     ></i>
-                    Desa Adisha</span
+                    Desa Sukamaju</span
                   >
                   <span
                     style="
@@ -1577,7 +1598,7 @@
           desa_sukamaju: {
             title: "Bab 1: Awal Kedatangan di Adisha",
             desc: "Kunjungi Balai Desa dan temui Kepala Desa Tirto untuk mendapatkan bimbingan awal bertahan hidup di alam liar serta mengumpulkan Sukamaju Koin (SC).",
-            loc: '<i class="fa-solid fa-location-dot" style="color:#10b981;"></i> Desa Adisha',
+            loc: '<i class="fa-solid fa-location-dot" style="color:#10b981;"></i> Desa Sukamaju',
             reward: "Reward: 500 SC + 150 EXP",
           },
           kota_pratama: {
@@ -1699,7 +1720,7 @@
             gradient:
               "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
             accent: "#10b981",
-            coords: "DESA ADISHA · SC",
+            coords: "DESA SUKAMAJU · SC",
             biome: "Lembah Agraris & Sungai Jernih",
             sweepGradient: "none",
           },
@@ -1840,7 +1861,7 @@
             });
           } else {
             locEls.forEach((el) => {
-              el.textContent = `📡 Surveilans Satelit · ${poiCount} POI di ${region.name} · Posisi Anda: ${worldRegions[playerCanonicalRegion]?.name || playerCanonicalRegion}`;
+              el.textContent = `Peta Eksplorasi · ${poiCount} POI di ${region.name} · Posisi Anda: ${worldRegions[playerCanonicalRegion]?.name || playerCanonicalRegion}`;
             });
           }
         } else {
@@ -1946,12 +1967,127 @@
         if (blipDetailCard) blipDetailCard.style.display = "block";
       }
 
+      // Shared AdishaMap3D integration (compact tactical mode with 2.5D fallback)
+      const SURV_MODE_KEY = "naura_map_render_mode";
+      const survival3dMount = document.getElementById("survival3dMount");
+      const btnSurvivalToggleMode = document.getElementById(
+        "btnSurvivalToggleMode",
+      );
+      const labelSurvivalMode = document.getElementById("labelSurvivalMode");
+      let survivalMap3d = null;
+      let survival3dActive = false;
+      let survivalAdishaMapPayload = null;
+      const mpAvatarState = new Map();
+
+      function canUseSurvival3d() {
+        return Boolean(
+          window.NauraAdishaMap3D && window.NauraAdishaMap3D.isWebGLSupported(),
+        );
+      }
+
+      function syncSurvival3dData() {
+        if (!survivalMap3d) return;
+        survivalMap3d.setData({
+          regions: survivalAdishaMapPayload?.regions || {},
+          worldPois: worldRegions || survivalAdishaMapPayload?.worldPois || {},
+          inGameHour: survivalAdishaMapPayload?.inGameHour,
+        });
+        survivalMap3d.setPlayerLocation(playerCanonicalRegion, null);
+        survivalMap3d.setMultiplayerAvatars([...mpAvatarState.values()]);
+        if (currentRegionId) survivalMap3d.focusRegion(currentRegionId);
+      }
+
+      function setSurvivalRenderMode(mode) {
+        const want3d = mode === "3d" && canUseSurvival3d();
+        survival3dActive = want3d;
+        try {
+          localStorage.setItem(SURV_MODE_KEY, want3d ? "3d" : "2d");
+        } catch (_) {}
+        if (want3d) {
+          survival3dMount?.classList.remove("is-hidden");
+          if (radarScope) radarScope.style.display = "none";
+          if (!survivalMap3d && survival3dMount) {
+            survivalMap3d = new window.NauraAdishaMap3D.AdishaMap3D(
+              survival3dMount,
+              {
+                compact: true,
+                onSelectRegion: (rid) => {
+                  if (rid && rid !== "all") renderRegion(rid);
+                },
+                onSelectLocation: (entry) => {
+                  const poi = entry.poiData || {
+                    id: entry.locationId || entry.uid,
+                    name: entry.name,
+                    category: entry.categoryKey || "location",
+                    emoji: entry.emoji,
+                    operatingHours: entry.operatingHours,
+                    atmosphere: entry.atmosphere || entry.description,
+                    residentNpcIds: entry.residentNpcIds || [],
+                  };
+                  showPoiDetails(poi);
+                },
+                onToggle2D: () => setSurvivalRenderMode("2d"),
+              },
+            );
+            syncSurvival3dData();
+          } else if (survivalMap3d) {
+            survivalMap3d.setPaused(false);
+            survivalMap3d.resize();
+          }
+          if (btnSurvivalToggleMode) {
+            btnSurvivalToggleMode.classList.add("is-hidden-3d");
+          }
+          if (labelSurvivalMode)
+            labelSurvivalMode.textContent = "Mode Ringan (2.5D)";
+        } else {
+          survival3dMount?.classList.add("is-hidden");
+          if (radarScope) radarScope.style.display = "";
+          if (survivalMap3d) survivalMap3d.setPaused(true);
+          if (btnSurvivalToggleMode) {
+            btnSurvivalToggleMode.classList.remove("is-hidden-3d");
+          }
+          if (labelSurvivalMode) {
+            labelSurvivalMode.textContent = canUseSurvival3d()
+              ? "Mode 3D"
+              : "2.5D (No WebGL)";
+          }
+        }
+      }
+
+      function initSurvival3dIfReady() {
+        if (!canUseSurvival3d()) {
+          setSurvivalRenderMode("2d");
+          return;
+        }
+        let saved = "3d";
+        try {
+          saved = localStorage.getItem(SURV_MODE_KEY) || "3d";
+        } catch (_) {}
+        setSurvivalRenderMode(saved === "2d" ? "2d" : "3d");
+      }
+
+      if (btnSurvivalToggleMode) {
+        btnSurvivalToggleMode.addEventListener("click", () => {
+          setSurvivalRenderMode(survival3dActive ? "2d" : "3d");
+        });
+      }
+      window.addEventListener(
+        "naura:adisha-map3d-ready",
+        initSurvival3dIfReady,
+        {
+          once: true,
+        },
+      );
+
       // Region Tabs Event Listeners
       document.querySelectorAll(".region-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
           const regionId = tab.getAttribute("data-region");
           playTone(480, "sine", 0.08, 0.2);
           renderRegion(regionId);
+          if (survivalMap3d && survival3dActive) {
+            survivalMap3d.focusRegion(regionId);
+          }
         });
       });
 
@@ -1970,11 +2106,18 @@
       // Fetch World POIs and Live Survival
       (async () => {
         try {
-          const res = await fetch("/api/survival/world-pois");
-          const json = await res.json();
+          const [poiRes, adishaRes] = await Promise.all([
+            fetch("/api/survival/world-pois"),
+            fetch("/api/survival/world/adisha-map"),
+          ]);
+          const json = await poiRes.json();
           if (json.success) {
             worldRegions = json.regions;
             allNpcs = json.npcs;
+          }
+          const adishaJson = await adishaRes.json().catch(() => null);
+          if (adishaJson?.success) {
+            survivalAdishaMapPayload = adishaJson;
           }
         } catch (e) {
           console.warn("[SurvivalMap] POI Fetch error:", e.message);
@@ -2120,6 +2263,8 @@
         if (worldRegions) {
           renderRegion(currentRegionId);
         }
+        initSurvival3dIfReady();
+        syncSurvival3dData();
 
         // Feature #12: Town Square Live Multiplayer Avatar Radar
         try {
@@ -2139,6 +2284,14 @@
             const activeAvatars = new Map();
 
             function renderAvatarBlip(data) {
+              if (data?.userId && typeof mpAvatarState !== "undefined") {
+                mpAvatarState.set(String(data.userId), data);
+                if (typeof survivalMap3d !== "undefined" && survivalMap3d) {
+                  survivalMap3d.setMultiplayerAvatars([
+                    ...mpAvatarState.values(),
+                  ]);
+                }
+              }
               let el = activeAvatars.get(data.userId);
               if (!el) {
                 el = document.createElement("div");
@@ -2170,6 +2323,14 @@
             socket.on("town:avatar_appear", renderAvatarBlip);
             socket.on("town:avatar_move", renderAvatarBlip);
             socket.on("town:avatar_leave", (data) => {
+              if (data?.userId) {
+                mpAvatarState.delete(String(data.userId));
+                if (survivalMap3d) {
+                  survivalMap3d.setMultiplayerAvatars([
+                    ...mpAvatarState.values(),
+                  ]);
+                }
+              }
               const el = activeAvatars.get(data.userId);
               if (el) {
                 el.remove();
