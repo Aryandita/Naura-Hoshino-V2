@@ -109,12 +109,19 @@ module.exports = {
 
     const survival = await cacheManager.getUserSurvival(user.id);
     const profile = await cacheManager.getUserProfile(user.id);
+    const preRpgState = survival.rpg_state || {};
+    const preDiffConfig = diffHelper.getDifficultyConfig(
+      preRpgState.difficulty || "Normal",
+    );
 
     if (survival.currentLocation === "prison")
       return ui.sendError(interaction, "err_sys_68", true);
     if (!CITY_LOCATIONS.includes(survival.currentLocation))
       return ui.sendError(interaction, "err_sys_69", true);
-    if ((survival.hunger || 0) <= 25 || (survival.thirst || 0) <= 25)
+    if (
+      preDiffConfig.canPassOut &&
+      ((survival.hunger || 0) <= 25 || (survival.thirst || 0) <= 25)
+    )
       return ui.sendError(interaction, "err_sys_70", true);
 
     const job = JOBS[pekerjaan] || JOBS.janitor;
@@ -166,10 +173,19 @@ module.exports = {
       rpgState.difficulty || "Normal",
     );
 
+    const {
+      calculateVitalRewardBonus,
+      applyWorkStudyZeroVitalStamina,
+    } = require("../../../src/survival/helpers/survivalVitals");
+
     const intBonus = int * 5;
-    let salary = Math.floor(
-      (job.baseSalary + intBonus) * diffConfig.coinMultiplier,
-    );
+    const baseSalaryWithInt = job.baseSalary + intBonus;
+    const rewardCalc = calculateVitalRewardBonus(baseSalaryWithInt, survival, {
+      type: "coin",
+      currencyKind: currency.COIN,
+      includeDifficulty: true,
+    });
+    let salary = rewardCalc.finalAmount;
 
     let bestMultiplier = 1;
     let activeBoosterName = null;
@@ -242,6 +258,11 @@ module.exports = {
     }
     await cacheManager.updateUserSurvival(user.id, floored);
 
+    const zeroVitalStamina = await applyWorkStudyZeroVitalStamina(
+      user.id,
+      survival,
+    );
+
     const xpData = await leveling.addPlayerXP(user.id, job.time * 15);
 
     try {
@@ -293,6 +314,15 @@ module.exports = {
       lines.push(
         `> ${e("happy", "\uD83D\uDE80")} Booster aktif: **${activeBoosterName}** (gaji x${bestMultiplier})`,
       );
+    if (rewardCalc.wellFed && rewardCalc.wellFed.coinBonus > 0) {
+      lines.push(
+        `> ${e(rewardCalc.wellFed.emojiKey, "🌟")} Status **${rewardCalc.wellFed.label}**: bonus +${Math.round(rewardCalc.wellFed.coinBonus * 100)}% gaji PD & +${Math.round(rewardCalc.wellFed.xpBonus * 100)}% XP`,
+      );
+    } else if (zeroVitalStamina.applied) {
+      lines.push(
+        `> ${e("vital_lelah", "⏳")} Status **Lelah**: menarik stamina darurat **-${zeroVitalStamina.spent}** (hasil gaji tetap utuh 100%)`,
+      );
+    }
 
     if (xpData && xpData.hasLeveledUp) {
       lines.push(

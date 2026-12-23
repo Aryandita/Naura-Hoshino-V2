@@ -51,6 +51,8 @@ test("survivalLeveling - addPlayerXP logic", async (t) => {
     cacheManager.getUserSurvival = async () => ({
       survival_xp: 10,
       survival_level: 1,
+      hunger: 40,
+      thirst: 40,
       rpg_state: { difficulty: "Normal" },
     });
 
@@ -69,6 +71,8 @@ test("survivalLeveling - addPlayerXP logic", async (t) => {
     cacheManager.getUserSurvival = async () => ({
       survival_xp: 0,
       survival_level: 1,
+      hunger: 40,
+      thirst: 40,
       rpg_state: { difficulty: "Normal" },
     });
 
@@ -90,6 +94,8 @@ test("survivalLeveling - addPlayerXP logic", async (t) => {
     cacheManager.getUserSurvival = async () => ({
       survival_xp: 0,
       survival_level: 1,
+      hunger: 40,
+      thirst: 40,
       rpg_state: { difficulty: "Normal" },
     });
 

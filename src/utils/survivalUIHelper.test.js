@@ -13,7 +13,10 @@ const {
   getColor,
   getRarityColor,
   getVitalColor,
+  getVitalColorKey,
+  buildSeamlessEmojiBar,
   buildVitalsBar,
+  buildSurvivalHUD,
   getFooter,
   formatStat,
 } = require("./survivalUIHelper");
@@ -91,4 +94,37 @@ test("formatStat aman terhadap nilai non-numerik", () => {
   assert.equal(formatStat("abc"), "0");
   assert.equal(formatStat(NaN), "0");
   assert.equal(formatStat(undefined), "0");
+});
+
+test("buildSeamlessEmojiBar memakai threshold red/orange/green tanpa spasi antar segmen", () => {
+  assert.equal(getVitalColorKey(0), "red");
+  assert.equal(getVitalColorKey(30), "red");
+  assert.equal(getVitalColorKey(31), "orange");
+  assert.equal(getVitalColorKey(74), "orange");
+  assert.equal(getVitalColorKey(75), "green");
+  assert.equal(getVitalColorKey(100), "green");
+
+  const empty = buildSeamlessEmojiBar({ current: 0, target: 100, length: 5 });
+  const red = buildSeamlessEmojiBar({ current: 20, target: 100, length: 5 });
+  const orange = buildSeamlessEmojiBar({ current: 60, target: 100, length: 5 });
+  const green = buildSeamlessEmojiBar({ current: 100, target: 100, length: 5 });
+
+  for (const bar of [empty, red, orange, green]) {
+    assert.ok(bar.length > 0);
+    assert.equal(bar.includes(" "), false, "bar emoji tidak boleh ada spasi");
+  }
+  assert.ok(red.includes("<:vbar_red_l:"));
+  assert.ok(red.includes("<:vbar_empty_r:"));
+  assert.ok(orange.includes("<:vbar_orange_l:"));
+  assert.ok(green.includes("<:vbar_green_l:"));
+  assert.ok(empty.includes("<:vbar_empty_l:"));
+  const hud = buildSurvivalHUD({
+    survival_level: 2,
+    hp: 140,
+    stamina: 100,
+    hunger: 90,
+    thirst: 85,
+  });
+  assert.ok(hud.includes("Prima"));
+  assert.ok(hud.includes("140/140"));
 });

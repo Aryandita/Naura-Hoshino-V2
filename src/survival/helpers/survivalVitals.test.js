@@ -143,23 +143,23 @@ test("survivalVitals - checkAndRescueDeadEnd rescues player in total dead-end st
   );
   assert.strictEqual(rescueRes.rescued, true);
   assert.strictEqual(rescueRes.clinic, "Klinik Desa");
-  assert.strictEqual(rescueRes.penalty, 500);
+  assert.strictEqual(rescueRes.penalty, 250);
   assert.strictEqual(rescueRes.currencyType, "SC");
   assert.strictEqual(deadEndSurvival.hp >= 25, true);
   assert.strictEqual(deadEndSurvival.hunger, 30);
   assert.strictEqual(deadEndSurvival.thirst, 30);
   assert.strictEqual(deadEndSurvival.stamina, 30);
   assert.strictEqual(deadEndSurvival.currentLocation, "desa");
-  assert.strictEqual(deadEndSurvival.sukamajuCoins, 500);
+  assert.strictEqual(deadEndSurvival.sukamajuCoins, 750);
   assert.ok(updatedData);
   assert.strictEqual(updatedData.currentLocation, "desa");
   assert.deepStrictEqual(debitedSurvival, {
     userId: "deadUser",
     field: "sukamajuCoins",
-    amount: 500,
+    amount: 250,
   });
 
-  // Kasus penyelamatan di Kota (potong 50 NC)
+  // Kasus penyelamatan di Kota (potong 25 PD)
   const deadEndCity = {
     survival_level: 1,
     hp: 0,
@@ -175,13 +175,13 @@ test("survivalVitals - checkAndRescueDeadEnd rescues player in total dead-end st
   );
   assert.strictEqual(cityRescueRes.rescued, true);
   assert.strictEqual(cityRescueRes.clinic, "RS Kota");
-  assert.strictEqual(cityRescueRes.penalty, 50);
+  assert.strictEqual(cityRescueRes.penalty, 25);
   assert.strictEqual(cityRescueRes.currencyType, "PD");
   assert.strictEqual(deadEndCity.currentLocation, "kota");
   assert.deepStrictEqual(debitedProfile, {
     userId: "cityUser",
     field: "pratamaDollars",
-    amount: 50,
+    amount: 25,
   });
 
   // Kasus pemain sehat tidak di-rescue
@@ -430,4 +430,71 @@ test("survivalVitals - fallback menulis lewat debit bersyarat bukan absolut", as
   );
   assert.strictEqual(failedDebitRes.ok, false);
   assert.strictEqual(failedDebitRes.reason, "vital_debit_failed");
+});
+
+test("survivalVitals - getWellFedStatus, calculateVitalRewardBonus, dan getEffectiveStaminaCost", () => {
+  // Status Prima (>= 80)
+  const prima = survivalVitals.getWellFedStatus({ hunger: 90, thirst: 80 });
+  assert.strictEqual(prima.id, "prima");
+  assert.strictEqual(prima.xpBonus, 0.15);
+  assert.strictEqual(prima.coinBonus, 0.1);
+  assert.strictEqual(prima.emojiKey, "vital_prima");
+
+  // Status Bugar (>= 50)
+  const bugar = survivalVitals.getWellFedStatus({ hunger: 75, thirst: 50 });
+  assert.strictEqual(bugar.id, "bugar");
+  assert.strictEqual(bugar.xpBonus, 0.05);
+  assert.strictEqual(bugar.coinBonus, 0.05);
+
+  // Status Lelah (salah satu / keduanya 0)
+  const lelahOne = survivalVitals.getWellFedStatus({ hunger: 0, thirst: 90 });
+  assert.strictEqual(lelahOne.id, "lelah");
+  assert.strictEqual(lelahOne.zeroCount, 1);
+
+  const lelahBoth = survivalVitals.getWellFedStatus({ hunger: 0, thirst: 0 });
+  assert.strictEqual(lelahBoth.id, "lelah");
+  assert.strictEqual(lelahBoth.zeroCount, 2);
+
+  // Additive stacking pada SC & PD (Ekstrim + Prima: +25% + 10% = +35%)
+  const scRes = survivalVitals.calculateVitalRewardBonus(
+    100,
+    { hunger: 100, thirst: 100, rpg_state: { difficulty: "Ekstrim" } },
+    { type: "coin", currencyKind: "fragment", includeDifficulty: true },
+  );
+  assert.strictEqual(scRes.finalAmount, 135);
+
+  // PD nominal kecil (10 PD, Normal + Bugar: +5% + 5% = +10% -> +1)
+  const pdSmall = survivalVitals.calculateVitalRewardBonus(
+    10,
+    { hunger: 60, thirst: 60, rpg_state: { difficulty: "Normal" } },
+    { type: "coin", currencyKind: "coin", includeDifficulty: true },
+  );
+  assert.strictEqual(pdSmall.finalAmount, 11);
+
+  // Mata uang langka/arcade (VB, BA, MP) tidak ikut terpengaruh
+  for (const kind of ["coupon", "diamond", "medal"]) {
+    const res = survivalVitals.calculateVitalRewardBonus(
+      100,
+      { hunger: 100, thirst: 100, rpg_state: { difficulty: "Ekstrim" } },
+      { type: "coin", currencyKind: kind, includeDifficulty: true },
+    );
+    assert.strictEqual(res.finalAmount, 100);
+  }
+
+  // Pengali stamina saat Lapar/Haus = 0 per difficulty
+  const mudahOne = survivalVitals.getEffectiveStaminaCost(20, {
+    hunger: 0,
+    thirst: 50,
+    rpg_state: { difficulty: "Mudah" },
+  });
+  assert.strictEqual(mudahOne.multiplier, 1.25);
+  assert.strictEqual(mudahOne.effectiveCost, 25);
+
+  const ekstrimBoth = survivalVitals.getEffectiveStaminaCost(20, {
+    hunger: 0,
+    thirst: 0,
+    rpg_state: { difficulty: "Ekstrim" },
+  });
+  assert.strictEqual(ekstrimBoth.multiplier, 2.5);
+  assert.strictEqual(ekstrimBoth.effectiveCost, 50);
 });

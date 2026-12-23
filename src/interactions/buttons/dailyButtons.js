@@ -192,6 +192,7 @@ async function handleDailyClaim(interaction) {
           userId,
           "sukamajuCoins",
           reward.sukamajuCoins,
+          { silent: true },
         ),
       () => cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
     ];
@@ -201,6 +202,7 @@ async function handleDailyClaim(interaction) {
           userId,
           "scholarshipVouchers",
           reward.scholarshipVouchers,
+          { silent: true },
         ),
       );
     }

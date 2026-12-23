@@ -295,6 +295,9 @@ module.exports = {
         }
       }
 
+      const mineWarning = [energyRes.staminaMultiplierNote, energyRes.warning]
+        .filter(Boolean)
+        .join("\n");
       const successPayload = survivalUI.buildActionResultCard({
         user,
         action: "mine",
@@ -307,7 +310,7 @@ module.exports = {
           emoji: it.id === ore.id ? ore.emoji : e("cheers", "\uD83C\uDF81"),
         })),
         weatherBonus: pulse.pulseHeader,
-        warning: energyRes.warning || "",
+        warning: mineWarning,
         topBannerAttachmentName: bg?.attachmentName,
         files,
         buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],

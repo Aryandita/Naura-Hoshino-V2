@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * @module chop
@@ -309,6 +309,9 @@ module.exports = {
       const bg = survivalUI.getSurvivalBackground("hutan", inGameHour);
       const files = bg ? [bg.attachment] : [];
 
+      const chopWarning = [energyRes.staminaMultiplierNote, energyRes.warning]
+        .filter(Boolean)
+        .join("\n");
       const successPayload = survivalUI.buildActionResultCard({
         user,
         action: "chop",
@@ -321,7 +324,7 @@ module.exports = {
           emoji: it.id === rewardId ? rewardEmoji : e("cheers", "\uD83C\uDF81"),
         })),
         weatherBonus: pulse.pulseHeader,
-        warning: energyRes.warning || "",
+        warning: chopWarning,
         topBannerAttachmentName: bg?.attachmentName,
         files,
         buttonsRow: [survivalUI.buildSurvivalActionRow("gathering", user.id)],

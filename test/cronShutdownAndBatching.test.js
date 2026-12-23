@@ -248,6 +248,7 @@ describe("M4: Cron Lifecycle, Shutdown Guard, Batching, Caching & Schema v58", (
       sukamajuCoins: 500,
       survival_level: 1,
       rpg_state: JSON.stringify({
+        difficulty: "Sulit",
         weather: "cerah",
         sick: false,
         last_energy_reset: nowIso,
@@ -382,7 +383,7 @@ describe("M4: Cron Lifecycle, Shutdown Guard, Batching, Caching & Schema v58", (
         { profileRecord },
       );
       assert.equal(rescueRes.rescued, true);
-      assert.equal(rescueRes.penalty, 50);
+      assert.equal(rescueRes.penalty, 25);
 
       assert.equal(getProfileCalls, 0);
       assert.equal(getSurvivalCalls, 0);

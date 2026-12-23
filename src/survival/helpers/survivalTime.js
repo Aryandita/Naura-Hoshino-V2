@@ -16,6 +16,10 @@
 const cacheManager = require("../../managers/cacheManager");
 const { safeParseInventory } = require("../engines/inventoryHelper");
 const weatherModule = require("./survivalWeather");
+const { getDifficultyConfig } = require("./difficultyHelper");
+
+const CLINIC_PENALTY_SC = 250;
+const CLINIC_PENALTY_PD = 25;
 
 const HOME_LOCATION = "desa";
 const TAX_RATES = { gudang: 100, kos: 250, rumah: 500 };
@@ -108,7 +112,9 @@ async function advanceTime(userId, hoursAdded) {
   rollWeather(rpgState, previousHour, newHour);
   await rollSickness(userId, rpgState);
 
-  const exhausted = survival.stamina <= 0 || survival.hunger <= 0;
+  const diffConfig = getDifficultyConfig(rpgState.difficulty || "Normal");
+  const exhausted =
+    diffConfig.canPassOut && (survival.stamina <= 0 || survival.hunger <= 0);
   const passedOut = newHour >= 24 || exhausted;
 
   // Hitung berapa hari yang benar-benar terlewat, satu kali saja.
@@ -145,7 +151,7 @@ async function advanceTime(userId, hoursAdded) {
       } catch (_) {
         walletNc = 0;
       }
-      penaltyAmt = Math.min(50, walletNc);
+      penaltyAmt = Math.min(CLINIC_PENALTY_PD, walletNc);
       if (penaltyAmt > 0) {
         await cacheManager.debitUserProfile(
           userId,
@@ -156,7 +162,7 @@ async function advanceTime(userId, hoursAdded) {
     } else {
       currencyType = "SC";
       const walletNsf = survival.sukamajuCoins || 0;
-      penaltyAmt = Math.min(500, walletNsf);
+      penaltyAmt = Math.min(CLINIC_PENALTY_SC, walletNsf);
       if (penaltyAmt > 0) {
         await cacheManager.debitUserSurvival(
           userId,

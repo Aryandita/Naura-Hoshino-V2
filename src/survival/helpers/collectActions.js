@@ -185,6 +185,13 @@ async function grantLoot({ userId, lokasi, bareHands, activePets }) {
     cost.stamina = Math.max(0, cost.stamina - 5);
   }
 
+  const {
+    calculateVitalRewardBonus,
+    getEffectiveStaminaCost,
+  } = require("./survivalVitals");
+  const staminaCalc = getEffectiveStaminaCost(cost.stamina, survival);
+  cost.stamina = staminaCalc.effectiveCost;
+
   const hours = bare ? bare.hours : table.hours;
   const xp = bare ? bare.xp : table.xp;
 
@@ -193,14 +200,19 @@ async function grantLoot({ userId, lokasi, bareHands, activePets }) {
   const stored = await addItemsAtomic(userId, gained);
   if (!stored.ok) return { ok: false, reason: "write_failed" };
 
-  // Upah NSF lewat modul mata uang agar buff klan dan sinkronisasi cache
-  // diterapkan sama seperti sumber pendapatan lainnya.
+  // Upah SC lewat modul mata uang + bonus additive Difficulty & Well-Fed
+  const baseScReward = NSF_REWARD[lokasi] || 10;
+  const rewardCalc = calculateVitalRewardBonus(baseScReward, survival, {
+    type: "coin",
+    currencyKind: currency.FRAGMENT,
+    includeDifficulty: true,
+  });
   let nsf = 0;
   try {
     nsf = await currency.reward(
       currency.FRAGMENT,
       { survival, profile },
-      NSF_REWARD[lokasi] || 10,
+      rewardCalc.finalAmount,
     );
   } catch (e) {
     logger.error(
@@ -274,6 +286,14 @@ async function grantLoot({ userId, lokasi, bareHands, activePets }) {
     hours,
     xp,
     nsf,
+    wellFedNote:
+      rewardCalc.wellFed && rewardCalc.wellFed.coinBonus > 0
+        ? `Status **${rewardCalc.wellFed.label}**: bonus +${Math.round(rewardCalc.wellFed.coinBonus * 100)}% SC & +${Math.round(rewardCalc.wellFed.xpBonus * 100)}% XP`
+        : "",
+    staminaMultiplierNote:
+      staminaCalc.multiplier > 1
+        ? `Status **Lelah**: biaya stamina **${staminaCalc.multiplier}x** karena Lapar/Haus 0`
+        : "",
     bareStory: bare ? bare.story : null,
     day: timeUpdate.day,
     hour: timeUpdate.hour,

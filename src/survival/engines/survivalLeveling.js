@@ -55,10 +55,7 @@ async function addPlayerXP(userId, xpAmount) {
   const cacheManager = require("../../managers/cacheManager");
   const survival = await cacheManager.getUserSurvival(userId);
 
-  const diffHelper = require("../helpers/difficultyHelper");
-  const diffConfig = diffHelper.getDifficultyConfig(
-    survival?.rpg_state?.difficulty || "Normal",
-  );
+  const { calculateVitalRewardBonus } = require("../helpers/survivalVitals");
 
   const oldLevel = parseInt(survival?.survival_level, 10) || 1;
   let currentLevel = oldLevel;
@@ -66,7 +63,10 @@ async function addPlayerXP(userId, xpAmount) {
 
   let totalXpAdded = parseInt(xpAmount, 10);
   if (xpAmount > 0) {
-    totalXpAdded = Math.floor(totalXpAdded * diffConfig.expMultiplier);
+    totalXpAdded = calculateVitalRewardBonus(totalXpAdded, survival, {
+      type: "xp",
+      includeDifficulty: true,
+    }).finalAmount;
 
     // Buff Kolaboratif Klan
     if (survival && survival.clanId) {

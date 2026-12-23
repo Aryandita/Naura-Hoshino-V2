@@ -261,7 +261,19 @@ function evaluateQuizAnswers(answers = {}) {
  * @param {string} [lang='id']
  * @returns {object}
  */
-function renderOnboardingPrompt(user, lang = "id") {
+function renderOnboardingPrompt(
+  user,
+  lang = "id",
+  selectedDifficulty = "Normal",
+) {
+  const {
+    DIFFICULTY_ORDER,
+    DIFFICULTY_CONFIGS,
+  } = require("../helpers/difficultyHelper");
+  const safeDiff = DIFFICULTY_CONFIGS[selectedDifficulty]
+    ? selectedDifficulty
+    : "Normal";
+
   const selectMenu = new StringSelectMenuBuilder()
     .setCustomId("sel_onboard_archetype")
     .setPlaceholder("Atau pilih langsung Jalur Keahlian Awal...")
@@ -276,21 +288,38 @@ function renderOnboardingPrompt(user, lang = "id") {
 
   const selectRow = new ActionRowBuilder().addComponents(selectMenu);
 
+  const difficultyRow = new ActionRowBuilder().addComponents(
+    DIFFICULTY_ORDER.map((diffKey) => {
+      const cfg = DIFFICULTY_CONFIGS[diffKey];
+      return new ButtonBuilder()
+        .setCustomId(`btn_onboard_diff_${diffKey}`)
+        .setLabel(cfg.label)
+        .setEmoji(ui.parseEmoji(ui.getEmoji(cfg.emojiKey)) || undefined)
+        .setStyle(
+          diffKey === safeDiff ? ButtonStyle.Primary : ButtonStyle.Secondary,
+        );
+    }),
+  );
+
   const buttonRow = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("btn_onboard_quiz_1")
-      .setLabel("🔮 Mulai Kuis Takdir (Cerita)")
+      .setLabel("Mulai Kuis Takdir (Cerita)")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_orb")) || { name: "🔮" })
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId("btn_onboard_claim_default")
-      .setLabel("🎒 Klaim Cepat Starter Kit")
+      .setLabel("Klaim Cepat Starter Kit")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("rpg_backpack")) || { name: "🎒" })
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId("btn_onboard_guide")
-      .setLabel("📖 Panduan Singkat")
+      .setLabel("Panduan Singkat")
+      .setEmoji(ui.parseEmoji(ui.getEmoji("edu_word")) || { name: "📖" })
       .setStyle(ButtonStyle.Secondary),
   );
 
+  const activeCfg = DIFFICULTY_CONFIGS[safeDiff];
   return buildContainerV2({
     accentColorHex: "#10B981",
     authorName: "NAURA WILDS ONBOARDING",
@@ -304,10 +333,12 @@ function renderOnboardingPrompt(user, lang = "id") {
       "• ⛏️ **Penambang Gua**: Keahlian geologi, bonus bijih tembaga & perban darurat.",
       "• ⚔️ **Pendekar Tempur**: Keahlian perang, bonus isotonik & umpan monster.",
       "",
-      "- # *Klik tombol 'Mulai Kuis Takdir' untuk dipandu Naura, atau pilih arketipe langsung di bawah.*",
+      `${ui.getEmoji(activeCfg.emojiKey)} **Mode Kesulitan Pilihan:** **${activeCfg.label}** - *${activeCfg.description}*`,
+      "",
+      "-# *Klik tombol mode kesulitan untuk mengganti tingkat tantangan sebelum klaim, atau mulai Kuis Takdir di bawah.*",
     ].join("\n"),
     selectMenu: selectRow,
-    buttonsRow: [buttonRow],
+    buttonsRow: [difficultyRow, buttonRow],
     footerText: ui.getFooter("survival"),
   });
 }
@@ -437,8 +468,12 @@ async function claimOnboardingKit(
   userId,
   archetypeKey = "farmer",
   startingLocation = "balai_desa",
+  difficulty = "Normal",
 ) {
   if (!userId) return { success: false, message: "User ID diperlukan." };
+
+  const { DIFFICULTY_CONFIGS } = require("../helpers/difficultyHelper");
+  const safeDifficulty = DIFFICULTY_CONFIGS[difficulty] ? difficulty : "Normal";
 
   const profile = await cacheManager.getUserProfile(userId);
   const inventory = safeParseInventory(profile.inventory);
@@ -472,19 +507,27 @@ async function claimOnboardingKit(
     });
   }
 
+  await cacheManager.mutateUserSurvivalJson(userId, "rpg_state", (raw) => {
+    const state = raw && typeof raw === "object" ? { ...raw } : {};
+    state.difficulty = safeDifficulty;
+    return state;
+  });
+
   // Update profil dengan spesialisasi dan lokasi awal
   await cacheManager.mutateUserProfileJson(userId, "rpg_state", (state) => {
     state.archetype = selectedArch.id;
     state.startingLocation = selectedLoc.id;
+    state.difficulty = safeDifficulty;
     state.onboardingCompletedAt = new Date();
     return state;
   });
 
   return {
     success: true,
-    message: `Selamat! Kakak resmi memulai petualangan sebagai **${selectedArch.name}** di **${selectedLoc.name}**!`,
+    message: `Selamat! Kakak resmi memulai petualangan sebagai **${selectedArch.name}** di **${selectedLoc.name}** (Mode **${safeDifficulty}**)!`,
     archetype: selectedArch,
     location: selectedLoc,
+    difficulty: safeDifficulty,
     items: fullKit,
   };
 }

@@ -51,19 +51,9 @@ module.exports = {
         return interaction.editReply(onboardingPayload);
       }
 
-      // 2. Ambil data survival, progres, & vitals
+      // 2. Ambil data survival & progres
       const survival = (await cacheManager.getUserSurvival(userId)) || {};
       const prog = inspectPlayerProgression(survival, profile);
-      const hp = Math.max(
-        0,
-        Math.min(100, survival.hp ?? survival.health ?? 100),
-      );
-      const stamina = Math.max(
-        0,
-        Math.min(100, survival.stamina ?? survival.energy ?? 100),
-      );
-      const hunger = Math.max(0, Math.min(100, survival.hunger ?? 100));
-      const thirst = Math.max(0, Math.min(100, survival.thirst ?? 100));
       const holders = { profile, survival };
       const scBal = currencyHelper.balanceOf(currencyHelper.FRAGMENT, holders);
       const pdBal = currencyHelper.balanceOf(currencyHelper.COIN, holders);
@@ -147,7 +137,7 @@ module.exports = {
           `Selamat datang di **Naura Wilds**, Kak **${user.displayName || user.username}**! ${ui.getEmoji("ai_sparkle") || "✨"}\n` +
           `Pilih langsung aktivitas petualanganmu melalui tombol di bawah.\n\n` +
           `${prog.statusBannerLine}\n` +
-          `${ui.getEmoji("health") || "❤️"} **HP**: \`${hp}/100\` • ${ui.getEmoji("ai_vip_fast")} **Stamina**: \`${stamina}/100\` • ${ui.getEmoji("hunger") || "🍖"} **Lapar**: \`${hunger}/100\` • ${ui.getEmoji("rpg_droplet")} **Haus**: \`${thirst}/100\`\n` +
+          `${survivalUI.buildSurvivalHUD(survival)}\n` +
           `${currencyHelper.emojiOf(currencyHelper.FRAGMENT)} \`${scBal.toLocaleString("id-ID")} SC\` • ${currencyHelper.emojiOf(currencyHelper.COIN)} \`${pdBal.toLocaleString("id-ID")} PD\` • ${currencyHelper.emojiOf(currencyHelper.COUPON)} \`${vbBal.toLocaleString("id-ID")} VB\`\n\n` +
           `*${prog.nextMilestoneHint}*`,
         bannerAttachmentName: survivalBanner

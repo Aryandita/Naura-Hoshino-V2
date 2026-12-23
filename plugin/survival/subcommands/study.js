@@ -66,12 +66,19 @@ module.exports = {
   async execute(interaction) {
     const user = interaction.user;
     const survival = await cacheManager.getUserSurvival(user.id);
+    const preRpgState = survival.rpg_state || {};
+    const preDiffConfig = diffHelper.getDifficultyConfig(
+      preRpgState.difficulty || "Normal",
+    );
 
     if (survival.currentLocation === "prison")
       return ui.sendError(interaction, "err_sys_63", true);
     if (survival.currentLocation !== "academy")
       return ui.sendError(interaction, "err_sys_64", true);
-    if ((survival.hunger || 0) <= 15 || (survival.thirst || 0) <= 15)
+    if (
+      preDiffConfig.canPassOut &&
+      ((survival.hunger || 0) <= 15 || (survival.thirst || 0) <= 15)
+    )
       return ui.sendError(interaction, "err_sys_65", true);
 
     const profile = await cacheManager.getUserProfile(user.id);
@@ -157,6 +164,14 @@ module.exports = {
           intelligence: newInt,
         });
 
+        const {
+          applyWorkStudyZeroVitalStamina,
+        } = require("../../../src/survival/helpers/survivalVitals");
+        const zeroVitalStamina = await applyWorkStudyZeroVitalStamina(
+          user.id,
+          survival,
+        );
+
         const timeUpdate = await advanceTime(user.id, STUDY_HOURS);
         const timeState = getTimeState(timeUpdate.hour);
 
@@ -176,6 +191,11 @@ module.exports = {
           `> ${e("eat", "\uD83C\uDF56")} Lapar **-${drainHunger}** \u2022 ${e("chirping", "\uD83D\uDCA7")} Haus **-${drainThirst}**`,
           `> ${timeState.emoji} Sekarang hari ke-**${timeUpdate.day}**, jam ${String(timeUpdate.hour).padStart(2, "0")}:00 (${timeState.label})`,
         ];
+        if (zeroVitalStamina.applied) {
+          lines.push(
+            `> ${e("vital_lelah", "⏳")} Status **Lelah**: menarik stamina darurat **-${zeroVitalStamina.spent}** (hasil belajar tetap utuh 100%)`,
+          );
+        }
 
         if (timeUpdate.passedOut) {
           lines.push(

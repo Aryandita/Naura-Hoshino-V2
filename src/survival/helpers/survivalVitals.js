@@ -2,6 +2,214 @@
 
 const cacheManager = require("../../managers/cacheManager");
 const leveling = require("../engines/survivalLeveling");
+const difficultyHelper = require("./difficultyHelper");
+
+const CLINIC_PENALTY_SC = 250;
+const CLINIC_PENALTY_PD = 25;
+
+/**
+ * Hitung status Well-Fed (Buff-First) berdasarkan tingkat Lapar & Haus pemain.
+ * - Prima (Lapar >= 80 & Haus >= 80): +15% XP, +10% SC/PD
+ * - Bugar (Lapar >= 50 & Haus >= 50): +5% XP, +5% SC/PD
+ * - Lelah (Lapar <= 0 || Haus <= 0): 0% bonus, pengali stamina sesuai difficulty
+ * - Normal (lainnya): 0% bonus
+ *
+ * @param {object} survival
+ * @returns {{ id: string, label: string, emojiKey: string, xpBonus: number, coinBonus: number, zeroCount: number, badgeText: string }}
+ */
+function getWellFedStatus(survival) {
+  const hunger = Math.max(0, Number(survival?.hunger ?? 100));
+  const thirst = Math.max(0, Number(survival?.thirst ?? 100));
+  const zeroCount = (hunger <= 0 ? 1 : 0) + (thirst <= 0 ? 1 : 0);
+
+  if (zeroCount > 0) {
+    return {
+      id: "lelah",
+      label: "Lelah",
+      emojiKey: "vital_lelah",
+      xpBonus: 0,
+      coinBonus: 0,
+      zeroCount,
+      badgeText: zeroCount >= 2 ? "Lelah Berat" : "Lelah",
+    };
+  }
+  if (hunger >= 80 && thirst >= 80) {
+    return {
+      id: "prima",
+      label: "Prima",
+      emojiKey: "vital_prima",
+      xpBonus: 0.15,
+      coinBonus: 0.1,
+      zeroCount: 0,
+      badgeText: "Prima (+15% XP / +10% SC&PD)",
+    };
+  }
+  if (hunger >= 50 && thirst >= 50) {
+    return {
+      id: "bugar",
+      label: "Bugar",
+      emojiKey: "vital_bugar",
+      xpBonus: 0.05,
+      coinBonus: 0.05,
+      zeroCount: 0,
+      badgeText: "Bugar (+5% XP / +5% SC&PD)",
+    };
+  }
+  return {
+    id: "normal",
+    label: "Normal",
+    emojiKey: "rpg_fiber",
+    xpBonus: 0,
+    coinBonus: 0,
+    zeroCount: 0,
+    badgeText: "Normal",
+  };
+}
+
+/**
+ * Hitung bonus hadiah (XP atau SC/PD) secara additive antara mode kesulitan & Well-Fed.
+ * Hanya berlaku pada mata uang SC ("fragment") dan PD ("coin") untuk type === "coin".
+ * VB, BA, dan MP tidak pernah mendapat pengali buff vital maupun difficulty.
+ *
+ * @param {number} baseAmount
+ * @param {object} survival
+ * @param {object} [options]
+ * @param {'coin'|'xp'} [options.type='coin']
+ * @param {string} [options.currencyKind='fragment']
+ * @param {boolean} [options.includeDifficulty=true]
+ */
+function calculateVitalRewardBonus(
+  baseAmount,
+  survival,
+  { type = "coin", currencyKind = "fragment", includeDifficulty = true } = {},
+) {
+  const base = Math.max(0, Math.floor(Number(baseAmount) || 0));
+  const diffConfig = difficultyHelper.getDifficultyConfig(
+    survival?.rpg_state?.difficulty || "Normal",
+  );
+  const wellFed = getWellFedStatus(survival);
+
+  if (base <= 0) {
+    return {
+      finalAmount: 0,
+      bonusAmount: 0,
+      totalBonusRate: 0,
+      wellFed,
+      diffConfig,
+    };
+  }
+
+  const normalizedKind = String(currencyKind || "fragment").toLowerCase();
+  const isEligibleCurrency =
+    type === "xp" ||
+    normalizedKind === "fragment" ||
+    normalizedKind === "coin" ||
+    normalizedKind === "sc" ||
+    normalizedKind === "pd";
+
+  if (!isEligibleCurrency) {
+    return {
+      finalAmount: base,
+      bonusAmount: 0,
+      totalBonusRate: 0,
+      wellFed,
+      diffConfig,
+    };
+  }
+
+  const diffRate = includeDifficulty
+    ? Math.max(
+        0,
+        (type === "xp" ? diffConfig.expMultiplier : diffConfig.coinMultiplier) -
+          1,
+      )
+    : 0;
+  const wellFedRate = type === "xp" ? wellFed.xpBonus : wellFed.coinBonus;
+  const totalBonusRate = Number((diffRate + wellFedRate).toFixed(4));
+
+  if (totalBonusRate <= 0) {
+    return {
+      finalAmount: base,
+      bonusAmount: 0,
+      totalBonusRate: 0,
+      wellFed,
+      diffConfig,
+    };
+  }
+
+  let finalAmount = Math.round(base * (1 + totalBonusRate));
+  if (base >= 10 && finalAmount <= base) {
+    finalAmount = base + 1;
+  }
+
+  return {
+    finalAmount,
+    bonusAmount: Math.max(0, finalAmount - base),
+    totalBonusRate,
+    wellFed,
+    diffConfig,
+  };
+}
+
+/**
+ * Hitung biaya stamina efektif berdasarkan status Lapar/Haus = 0 dan mode kesulitan.
+ */
+function getEffectiveStaminaCost(baseCost, survival) {
+  const safeBase = Math.max(0, Math.floor(Number(baseCost) || 0));
+  const diffConfig = difficultyHelper.getDifficultyConfig(
+    survival?.rpg_state?.difficulty || "Normal",
+  );
+  const wellFed = getWellFedStatus(survival);
+
+  let multiplier = 1;
+  if (wellFed.zeroCount === 1) {
+    multiplier = diffConfig.zeroVitalStaminaMultOne || 1.5;
+  } else if (wellFed.zeroCount >= 2) {
+    multiplier = diffConfig.zeroVitalStaminaMultBoth || 2.0;
+  }
+
+  const effectiveCost =
+    safeBase > 0 ? Math.ceil(safeBase * multiplier) : safeBase;
+
+  return {
+    baseCost: safeBase,
+    effectiveCost,
+    multiplier,
+    zeroCount: wellFed.zeroCount,
+    diffConfig,
+    wellFed,
+  };
+}
+
+/**
+ * Debit stamina darurat ringan pada aksi work/study ketika lapar atau haus = 0.
+ * Tidak pernah memblokir aksi jika stamina lebih kecil dari biaya.
+ */
+async function applyWorkStudyZeroVitalStamina(userId, survival) {
+  if (!userId || !survival) return { spent: 0, cost: 0, applied: false };
+  const wellFed = getWellFedStatus(survival);
+  if (wellFed.zeroCount === 0) {
+    return { spent: 0, cost: 0, applied: false };
+  }
+  const diffConfig = difficultyHelper.getDifficultyConfig(
+    survival?.rpg_state?.difficulty || "Normal",
+  );
+  const targetCost = Math.max(
+    0,
+    Math.floor(Number(diffConfig.zeroVitalWorkStaminaCost) || 0),
+  );
+  const currentStamina = Math.max(0, Number(survival.stamina ?? 0));
+  const spend = Math.min(currentStamina, targetCost);
+  if (spend <= 0) {
+    return { spent: 0, cost: targetCost, applied: true };
+  }
+  const debit = await cacheManager.debitUserSurvival(userId, "stamina", spend);
+  if (debit && debit.ok) {
+    survival.stamina = Math.max(0, currentStamina - spend);
+    return { spent: spend, cost: targetCost, applied: true };
+  }
+  return { spent: 0, cost: targetCost, applied: false };
+}
 
 /**
  * Kurangi nilai vital (hunger, thirst, stamina, hp) pemain secara aman dan terpusat.
@@ -259,14 +467,14 @@ async function checkAndRescueDeadEnd(userId, survival, options = {}) {
     } catch (_) {
       walletNc = 0;
     }
-    penalty = Math.min(50, walletNc);
+    penalty = Math.min(CLINIC_PENALTY_PD, walletNc);
     if (penalty > 0) {
       await cacheManager.debitUserProfile(userId, "pratamaDollars", penalty);
     }
   } else {
     currencyType = "SC";
     const walletNsf = Math.max(0, Number(activeSurvival.sukamajuCoins || 0));
-    penalty = Math.min(500, walletNsf);
+    penalty = Math.min(CLINIC_PENALTY_SC, walletNsf);
     if (penalty > 0) {
       await cacheManager.debitUserSurvival(userId, "sukamajuCoins", penalty);
       activeSurvival.sukamajuCoins = Math.max(0, walletNsf - penalty);
@@ -284,7 +492,13 @@ async function checkAndRescueDeadEnd(userId, survival, options = {}) {
     currentLocation: targetLocation,
   };
 
-  await cacheManager.updateUserSurvival(userId, safeVitals);
+  if (options?.silent === true) {
+    await cacheManager.updateUserSurvival(userId, safeVitals, {
+      silent: true,
+    });
+  } else {
+    await cacheManager.updateUserSurvival(userId, safeVitals);
+  }
   Object.assign(activeSurvival, safeVitals);
 
   return {
@@ -462,14 +676,16 @@ function calculateFoodEnergyBonus(item) {
  * }>}
  */
 async function consumeEnergyOrVitals(userId, staminaCost) {
-  const cost = Math.max(0, Math.floor(Number(staminaCost) || 0));
-  if (cost === 0) {
+  const baseCost = Math.max(0, Math.floor(Number(staminaCost) || 0));
+  if (baseCost === 0) {
     return {
       ok: true,
       usedVitalsFallback: false,
       staminaSpent: 0,
       hungerSpent: 0,
       thirstSpent: 0,
+      staminaMultiplier: 1,
+      staminaMultiplierNote: "",
     };
   }
 
@@ -483,6 +699,13 @@ async function consumeEnergyOrVitals(userId, staminaCost) {
       message: "Data survival tidak ditemukan.",
     };
   }
+
+  const staminaInfo = getEffectiveStaminaCost(baseCost, survival);
+  const cost = staminaInfo.effectiveCost;
+  const staminaMultiplierNote =
+    staminaInfo.multiplier > 1
+      ? `Status **Lelah**: biaya stamina aksi dikalikan **${staminaInfo.multiplier}x** (${baseCost} -> ${cost}) karena Lapar/Haus di angka 0 (hasil tetap utuh 100%).`
+      : "";
 
   const currentStamina = Math.max(0, Number(survival.stamina ?? 0));
   const currentHunger = Math.max(0, Number(survival.hunger ?? 0));
@@ -500,6 +723,8 @@ async function consumeEnergyOrVitals(userId, staminaCost) {
         finalStamina: currentStamina - cost,
         finalHunger: currentHunger,
         finalThirst: currentThirst,
+        staminaMultiplier: staminaInfo.multiplier,
+        staminaMultiplierNote,
       };
     }
   }
@@ -624,15 +849,23 @@ async function consumeEnergyOrVitals(userId, staminaCost) {
     finalStamina,
     finalHunger,
     finalThirst,
+    staminaMultiplier: staminaInfo.multiplier,
+    staminaMultiplierNote,
     warning: warningNote,
   };
 }
 
 module.exports = {
   ENERGY_RESET_INTERVAL_MS,
+  CLINIC_PENALTY_SC,
+  CLINIC_PENALTY_PD,
   formatResetCountdown,
   checkAndApplyEnergyReset,
   calculateFoodEnergyBonus,
+  getWellFedStatus,
+  calculateVitalRewardBonus,
+  getEffectiveStaminaCost,
+  applyWorkStudyZeroVitalStamina,
   consumeEnergyOrVitals,
   drainVitals,
   recoverVitals,

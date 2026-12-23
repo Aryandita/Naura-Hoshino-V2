@@ -157,7 +157,13 @@ async function grantVictory({
     // Intentional: Lingkungan atau modul opsional dilewati
   }
 
-  const finalMoney = Math.floor(reward.money * weatherMoneyBonus);
+  const { calculateVitalRewardBonus } = require("../helpers/survivalVitals");
+  const wellFedReward = calculateVitalRewardBonus(reward.money, survival, {
+    type: "coin",
+    currencyKind: currency.FRAGMENT,
+    includeDifficulty: false,
+  });
+  const finalMoney = Math.floor(wellFedReward.finalAmount * weatherMoneyBonus);
   const balance = await currency.reward(
     currency.FRAGMENT,
     { survival, profile },

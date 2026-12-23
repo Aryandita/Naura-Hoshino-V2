@@ -500,6 +500,8 @@ module.exports = {
             );
           }
 
+          if (energyRes.staminaMultiplierNote)
+            lines.push("", energyRes.staminaMultiplierNote);
           if (energyRes.warning) lines.push("", energyRes.warning);
 
           const inGameHour = (new Date().getUTCHours() * 2) % 24;

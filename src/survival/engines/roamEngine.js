@@ -56,7 +56,10 @@ class RoamEngine {
 
     // Time cost: 1-5 minutes in-game
     const timeCost = Math.floor(Math.random() * 5) + 1;
-    const staminaCost = Math.floor(Math.random() * 4) + 2;
+    const baseStaminaCost = Math.floor(Math.random() * 4) + 2;
+    const { getEffectiveStaminaCost } = require("../helpers/survivalVitals");
+    const staminaCalc = getEffectiveStaminaCost(baseStaminaCost, survival);
+    const staminaCost = staminaCalc.effectiveCost;
 
     // Check stamina
     if (survival.stamina < staminaCost) {
@@ -1037,7 +1040,14 @@ class RoamEngine {
 
     // Execute work
     const reward = location.workReward;
-    const { field, owner } = currency.resolve(reward.currency);
+    const { field, owner, kind } = currency.resolve(reward.currency);
+    const { calculateVitalRewardBonus } = require("../helpers/survivalVitals");
+    const rewardCalc = calculateVitalRewardBonus(reward.amount, survival, {
+      type: "coin",
+      currencyKind: kind,
+      includeDifficulty: true,
+    });
+    const payoutAmount = rewardCalc.finalAmount;
     return cacheManager.withLock(
       `survival:roam-work:${userId}`,
       10000,
@@ -1047,12 +1057,12 @@ class RoamEngine {
             ? await cacheManager.incrementUserProfile(
                 userId,
                 field,
-                reward.amount,
+                payoutAmount,
               )
             : await cacheManager.incrementUserSurvival(
                 userId,
                 field,
-                reward.amount,
+                payoutAmount,
               );
         if (!credit) {
           return { success: false, error: "survival_sys_error" };
@@ -1069,7 +1079,10 @@ class RoamEngine {
             exp = 0;
           }
         }
-        return { success: true, reward: { ...reward, exp } };
+        return {
+          success: true,
+          reward: { ...reward, amount: payoutAmount, exp },
+        };
       },
     );
   }

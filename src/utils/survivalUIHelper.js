@@ -139,6 +139,45 @@ function getVitalEmoji(percent) {
   return "🟢";
 }
 
+function getVitalColorKey(percent) {
+  const safePercent = Number.isFinite(percent)
+    ? Math.max(0, Math.min(100, percent))
+    : 0;
+  if (safePercent <= 30) return "red";
+  if (safePercent <= 74) return "orange";
+  return "green";
+}
+
+/**
+ * Membangun bar vital berbasis custom emoji penuh tanpa gap antar segmen.
+ * Threshold warna:
+ * - <= 30% : red (kritis)
+ * - 31-74% : orange (normal/waspada)
+ * - >= 75% : green (sehat/maksimal)
+ *
+ * @param {object} options
+ * @param {number} [options.current=0]
+ * @param {number} [options.target=100]
+ * @param {number} [options.length=5]
+ * @returns {string}
+ */
+function buildSeamlessEmojiBar({ current = 0, target = 100, length = 5 } = {}) {
+  const safeTarget = Math.max(1, Number(target) || 100);
+  const safeCurrent = Math.max(0, Number(current) || 0);
+  const safeLength = Math.max(2, Math.floor(Number(length) || 5));
+  const percent = Math.max(0, Math.min(100, (safeCurrent / safeTarget) * 100));
+  const filledCount = Math.round((percent / 100) * safeLength);
+  const tone = getVitalColorKey(percent);
+
+  const segments = [];
+  for (let i = 0; i < safeLength; i++) {
+    const side = i === 0 ? "l" : i === safeLength - 1 ? "r" : "m";
+    const key = i < filledCount ? `vbar_${tone}_${side}` : `vbar_empty_${side}`;
+    segments.push(ui.getEmoji(key) || (i < filledCount ? "🟩" : "⬛"));
+  }
+  return segments.join("");
+}
+
 /**
  * Membangun bar vital bertema Naura Wilds (HP/Stamina/Hunger/XP).
  * Mendelegasikan rendering bar ke uxHelper.buildGoalGradientBar() agar visual
@@ -195,12 +234,14 @@ function buildVitalsBar({
 
   const color = getVitalColor(result.percent);
   const vitalEmoji = getVitalEmoji(result.percent);
+  const emojiBar = buildSeamlessEmojiBar({ current, target, length });
   const statusLabel =
     safePercent <= 20 ? "Kritik" : safePercent <= 50 ? "Waspada" : "Sehat";
 
   return {
     ...result,
     bar: visualBar,
+    emojiBar,
     color,
     vitalEmoji,
     statusLabel,
@@ -251,34 +292,46 @@ function buildSurvivalHUD(
   survival,
   { customMaxHp = null, barLength = 5 } = {},
 ) {
+  const { getWellFedStatus } = require("../survival/helpers/survivalVitals");
   const maxHp = customMaxHp || 100 + Number(survival?.survival_level || 1) * 20;
-  const hp = Math.min(maxHp, Number(survival?.hp ?? maxHp));
-  const stamina = Number(survival?.stamina ?? 100);
-  const hunger = Number(survival?.hunger ?? 100);
-  const thirst = Number(survival?.thirst ?? 100);
+  const hp = Math.min(maxHp, Math.max(0, Number(survival?.hp ?? maxHp)));
+  const stamina = Math.max(0, Number(survival?.stamina ?? 100));
+  const hunger = Math.max(0, Number(survival?.hunger ?? 100));
+  const thirst = Math.max(0, Number(survival?.thirst ?? 100));
 
-  const hpBar = buildVitalsBar({
+  const hpBar = buildSeamlessEmojiBar({
     current: hp,
     target: maxHp,
     length: barLength,
-  }).bar;
-  const staBar = buildVitalsBar({
+  });
+  const staBar = buildSeamlessEmojiBar({
     current: stamina,
     target: 100,
     length: barLength,
-  }).bar;
-  const hunBar = buildVitalsBar({
+  });
+  const hunBar = buildSeamlessEmojiBar({
     current: hunger,
     target: 100,
     length: barLength,
-  }).bar;
-  const thiBar = buildVitalsBar({
+  });
+  const thiBar = buildSeamlessEmojiBar({
     current: thirst,
     target: 100,
     length: barLength,
-  }).bar;
+  });
 
-  return `❤️ HP ${hpBar} \`${hp}/${maxHp}\` \u2022 ⚡ ${staBar} \`${stamina}%\` \u2022 🍖 ${hunBar} \`${hunger}%\` \u2022 💧 ${thiBar} \`${thirst}%\``;
+  const hpIcon = ui.getEmoji("health") || "❤️";
+  const staIcon = ui.getEmoji("stamina") || "⚡";
+  const hunIcon = ui.getEmoji("hunger") || "🍖";
+  const thiIcon = ui.getEmoji("thirst") || "💧";
+
+  const wellFed = getWellFedStatus(survival);
+  const wellFedIcon = ui.getEmoji(wellFed.emojiKey) || "🌿";
+
+  return [
+    `${hpIcon} HP ${hpBar} \`${hp}/${maxHp}\` \u2022 ${staIcon} ${staBar} \`${stamina}%\``,
+    `${hunIcon} ${hunBar} \`${hunger}%\` \u2022 ${thiIcon} ${thiBar} \`${thirst}%\` \u2022 ${wellFedIcon} **${wellFed.badgeText}**`,
+  ].join("\n");
 }
 
 /**
@@ -1539,7 +1592,9 @@ module.exports = {
   getColor,
   getRarityColor,
   getVitalColor,
+  getVitalColorKey,
   getVitalEmoji,
+  buildSeamlessEmojiBar,
   buildVitalsBar,
   getFooter,
   formatStat,

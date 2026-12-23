@@ -106,6 +106,7 @@ module.exports = {
       const energyResetInfo = await survivalVitals.checkAndApplyEnergyReset(
         user.id,
         survival,
+        { silent: true },
       );
 
       const stats = await buildStats({

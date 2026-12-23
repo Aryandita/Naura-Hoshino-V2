@@ -14,19 +14,35 @@ const {
 const survivalUI = require("../../utils/survivalUIHelper");
 const ui = require("../../config/ui");
 
-// Sesi kuis sementara di memori
+// Sesi kuis & pilihan mode kesulitan sementara di memori
 const quizSessions = new Map();
+const difficultySelections = new Map();
 
 module.exports = [
+  {
+    prefix: "btn_onboard_diff_",
+    label: "player-onboard-difficulty",
+    onError: "Gagal memilih mode kesulitan.",
+    async handler(interaction) {
+      const diffKey = interaction.customId.replace("btn_onboard_diff_", "");
+      difficultySelections.set(interaction.user.id, diffKey);
+      const payload = renderOnboardingPrompt(interaction.user, "id", diffKey);
+      return interaction.update(payload);
+    },
+  },
   {
     id: "btn_onboard_claim_default",
     label: "player-onboard-claim-default",
     onError: "Gagal mengklaim starter pack.",
     async handler(interaction) {
+      const chosenDiff =
+        difficultySelections.get(interaction.user.id) || "Normal";
+      difficultySelections.delete(interaction.user.id);
       const result = await claimOnboardingKit(
         interaction.user.id,
         "farmer",
         "balai_desa",
+        chosenDiff,
       );
 
       if (!result.success) {
@@ -151,11 +167,15 @@ module.exports = [
       const archetypeKey = parts[0] || "farmer";
       const locationKey = parts.slice(1).join("_") || "balai_desa";
 
+      const chosenDiff =
+        difficultySelections.get(interaction.user.id) || "Normal";
       quizSessions.delete(interaction.user.id);
+      difficultySelections.delete(interaction.user.id);
       const result = await claimOnboardingKit(
         interaction.user.id,
         archetypeKey,
         locationKey,
+        chosenDiff,
       );
 
       if (!result.success) {
@@ -207,7 +227,13 @@ module.exports = [
     onError: "Gagal membatalkan kuis.",
     async handler(interaction) {
       quizSessions.delete(interaction.user.id);
-      const payload = renderOnboardingPrompt(interaction.user);
+      const chosenDiff =
+        difficultySelections.get(interaction.user.id) || "Normal";
+      const payload = renderOnboardingPrompt(
+        interaction.user,
+        "id",
+        chosenDiff,
+      );
       return interaction.update(payload);
     },
   },

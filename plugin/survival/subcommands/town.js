@@ -38,6 +38,14 @@ const townEngine = require("../../../src/survival/engines/townEngine");
 const {
   inspectPlayerProgression,
 } = require("../../../src/survival/helpers/playerProgression");
+const {
+  DIFFICULTY_ORDER,
+  DIFFICULTY_CONFIGS,
+  canChangeDifficulty,
+} = require("../../../src/survival/helpers/difficultyHelper");
+const {
+  formatResetCountdown,
+} = require("../../../src/survival/helpers/survivalVitals");
 
 const COLLECTOR_MS = 90000;
 
@@ -184,17 +192,31 @@ module.exports = {
         );
       }
 
+      const actionRowButtons = [];
       if (region.id === "kota_pratama") {
-        rows.push(
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-              .setCustomId("town_exchange_sc")
-              .setLabel("Tukar SC -> PD (Bank Pratama)")
-              .setEmoji(ui.parseEmoji(ui.getEmoji("eco_bank") || "🏦"))
-              .setStyle(ButtonStyle.Success),
-          ),
+        actionRowButtons.push(
+          new ButtonBuilder()
+            .setCustomId("town_exchange_sc")
+            .setLabel("Tukar SC -> PD (Bank Pratama)")
+            .setEmoji(ui.parseEmoji(ui.getEmoji("eco_bank") || "🏦"))
+            .setStyle(ButtonStyle.Success),
         );
       }
+      actionRowButtons.push(
+        new ButtonBuilder()
+          .setCustomId("town_difficulty_menu")
+          .setLabel("Mode Kesulitan")
+          .setEmoji(
+            ui.parseEmoji(
+              ui.getEmoji(
+                DIFFICULTY_CONFIGS[survival?.rpg_state?.difficulty || "Normal"]
+                  ?.emojiKey || "diff_normal",
+              ),
+            ) || { name: "⚙️" },
+          )
+          .setStyle(ButtonStyle.Secondary),
+      );
+      rows.push(new ActionRowBuilder().addComponents(actionRowButtons));
 
       rows.push(
         survivalUI.buildSurvivalActionRow("town", user.id, {
@@ -330,6 +352,104 @@ module.exports = {
 
         const successSnippet = `${ui.getEmoji("eco_bank") || "🏦"} **Transaksi Sukses:** Kamu menukarkan **${result.spent.toLocaleString("id-ID")} SC** menjadi **${result.received.toLocaleString("id-ID")} Pratama Dollar (PD)** di Bank Sentral Pratama!\n*(Biaya Spread: ${result.feeNsf.toLocaleString("id-ID")} SC dialirkan ke Server Treasury & Kas Kota)*`;
         currentPayload = buildPayload(successSnippet);
+        await i.editReply(currentPayload).catch(() => {});
+      } else if (i.customId === "town_difficulty_menu") {
+        await i.deferUpdate().catch(() => {});
+        const currentDiff = survival?.rpg_state?.difficulty || "Normal";
+        const diffMenu = new StringSelectMenuBuilder()
+          .setCustomId("town_set_difficulty")
+          .setPlaceholder("Pilih mode kesulitan baru di Balai Desa...")
+          .addOptions(
+            DIFFICULTY_ORDER.map((diffKey) => {
+              const cfg = DIFFICULTY_CONFIGS[diffKey];
+              return {
+                label: `${cfg.label}${diffKey === currentDiff ? " (Aktif)" : ""}`,
+                value: diffKey,
+                description: cfg.description.substring(0, 100),
+                emoji: ui.parseEmoji(ui.getEmoji(cfg.emojiKey)) || undefined,
+              };
+            }),
+          );
+        const backBtn = new ButtonBuilder()
+          .setCustomId("town_back_main")
+          .setLabel("Kembali ke Kota")
+          .setEmoji(ui.parseEmoji(ui.getEmoji("nav_prev")) || { name: "◀️" })
+          .setStyle(ButtonStyle.Secondary);
+
+        const diffLines = [
+          `Mode aktif saat ini: ${ui.getEmoji(DIFFICULTY_CONFIGS[currentDiff]?.emojiKey || "diff_normal")} **${currentDiff}**`,
+          "",
+          ...DIFFICULTY_ORDER.map((diffKey) => {
+            const cfg = DIFFICULTY_CONFIGS[diffKey];
+            return `• ${ui.getEmoji(cfg.emojiKey)} **${cfg.label}**: ${cfg.description}`;
+          }),
+          "",
+          "-# *Pindah Mudah <-> Normal bebas kapan saja. Masuk/keluar Sulit atau Ekstrim memiliki cooldown 24 jam.*",
+        ];
+
+        currentPayload = buildContainerV2({
+          accentColorHex: survivalUI.getColor("emerald"),
+          authorName: "Balai Desa - Pengaturan Mode Kesulitan",
+          title: `${ui.getEmoji("ui_gear") || "⚙️"} Pilih Tingkat Tantangan`,
+          description: diffLines.join("\n"),
+          selectMenu: new ActionRowBuilder().addComponents(diffMenu),
+          buttonsRow: [new ActionRowBuilder().addComponents(backBtn)],
+          footerText: ui.getFooter("survival"),
+        });
+        await i.editReply(currentPayload).catch(() => {});
+      } else if (i.customId === "town_set_difficulty") {
+        await i.deferUpdate().catch(() => {});
+        const targetDiff = i.values[0];
+        if (survival.currentLocation === "prison") {
+          currentPayload = buildPayload(
+            `${ui.getEmoji("mod_warn") || "⚠️"} Kamu tidak dapat mengganti mode kesulitan saat berada di penjara.`,
+          );
+          return i.editReply(currentPayload).catch(() => {});
+        }
+        const check = canChangeDifficulty(survival.rpg_state, targetDiff);
+        if (!check.ok) {
+          let msg = "Mode kesulitan tidak valid.";
+          if (check.reason === "same") {
+            msg = `Kamu sudah berada di mode **${targetDiff}**.`;
+          } else if (check.reason === "cooldown") {
+            msg = `Pergantian mode melibatkan **Sulit/Ekstrim** sedang cooldown. Coba lagi dalam **${formatResetCountdown(check.remainingMs)}**.`;
+          }
+          currentPayload = buildPayload(
+            `${ui.getEmoji("mod_warn") || "⚠️"} **Balai Desa:** ${msg}`,
+          );
+          return i.editReply(currentPayload).catch(() => {});
+        }
+
+        const nowIso = new Date().toISOString();
+        const mutRes = await cacheManager.mutateUserSurvivalJson(
+          user.id,
+          "rpg_state",
+          (raw) => {
+            const state = raw && typeof raw === "object" ? { ...raw } : {};
+            const liveCheck = canChangeDifficulty(state, targetDiff);
+            if (!liveCheck.ok) return null;
+            state.difficulty = targetDiff;
+            if (liveCheck.requiresCooldown) {
+              state.last_difficulty_change_at = nowIso;
+            }
+            return state;
+          },
+        );
+        if (!mutRes.ok) {
+          currentPayload = buildPayload(
+            `${ui.getEmoji("mod_warn") || "⚠️"} **Balai Desa:** Gagal menyimpan perubahan mode kesulitan. Coba sebentar lagi.`,
+          );
+          return i.editReply(currentPayload).catch(() => {});
+        }
+        survival.rpg_state = mutRes.value;
+        const cfg = DIFFICULTY_CONFIGS[targetDiff];
+        currentPayload = buildPayload(
+          `${ui.getEmoji(cfg.emojiKey)} **Balai Desa:** Mode kesulitan berhasil diubah menjadi **${cfg.label}**! *${cfg.description}*`,
+        );
+        await i.editReply(currentPayload).catch(() => {});
+      } else if (i.customId === "town_back_main") {
+        await i.deferUpdate().catch(() => {});
+        currentPayload = buildPayload();
         await i.editReply(currentPayload).catch(() => {});
       }
     });

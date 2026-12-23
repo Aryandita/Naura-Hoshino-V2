@@ -145,8 +145,8 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
     }
     assert.equal(
       activeIds.size,
-      343,
-      `Harus terdapat tepat 343 ID aktif, bukan ${activeIds.size}`,
+      358,
+      `Harus terdapat tepat 358 ID aktif, bukan ${activeIds.size}`,
     );
 
     const files = [
@@ -198,6 +198,21 @@ describe("Emoji Semantic Policy Guardrail (RULES.md 1.4.2)", () => {
       "ui_password",
       "arcade_8ball",
       "ui_meme",
+      "vbar_red_l",
+      "vbar_red_m",
+      "vbar_red_r",
+      "vbar_orange_l",
+      "vbar_orange_m",
+      "vbar_orange_r",
+      "vbar_green_l",
+      "vbar_green_m",
+      "vbar_green_r",
+      "vbar_empty_l",
+      "vbar_empty_m",
+      "vbar_empty_r",
+      "vital_prima",
+      "vital_bugar",
+      "vital_lelah",
     ];
     const faceIdSet = new Set(
       Object.entries(customEmojisConfig.customEmojis)

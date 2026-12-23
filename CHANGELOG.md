@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.7.0] - 2026-12-23
+
+### Added
+
+- **Survival Vitals Rebalance: Action-Only / Buff-First / Opt-In Difficulty (`difficultyHelper.js`, `survivalVitals.js`, `survivalVitalDecay.js`, `survivalTime.js`)**:
+  - Updated 4 difficulty modes to balanced Risk-vs-Reward: `Mudah` (`1.0x` XP/SC/PD, `0` passive decay, no pass-out/block, `1.25x/1.5x` stamina at 0), `Normal` (`1.05x` XP/SC/PD, `0` passive decay, no pass-out/block, `1.5x/2.0x` stamina at 0), `Sulit` (`1.15x` XP/SC/PD, light decay floor `20`, `1.75x/2.25x` stamina at 0, clinic `250 SC / 25 PD`), and `Ekstrim` (`1.30x` XP / `1.25x` SC/PD, active decay floor `10`, `1.5x` shop prices, `2.0x/2.5x` stamina at 0, clinic `250 SC / 25 PD`).
+  - Added `0` passive HP and stamina drain offline across all modes (including `Ekstrim`), plus tiered silent shelter recovery (`gudang`/`kos`: `+10 stamina / +5 HP`, `rumah`/`mansion`: `+15 stamina / +10 HP`).
+  - Added Buff-First Well-Fed status helpers (`getWellFedStatus`, `calculateVitalRewardBonus`, `getEffectiveStaminaCost`, `applyWorkStudyZeroVitalStamina`): `Prima` (`>= 80`: `+15% XP`, `+10% SC/PD`), `Bugar` (`>= 50`: `+5% XP`, `+5% SC/PD`), `Normal`, and `Lelah` (`0`: no output penalty, scaled stamina cost).
+  - Applied additive stacking (`1 + difficulty + wellFed`) with `Math.round` (min `+1` when `baseAmount >= 10` and bonus `> 0`) exclusively to `SC` and `PD` across active survival rewards (`VB`, `BA`, and `MP` remain untouched).
+- **Difficulty Selector in Balai Desa & Onboarding (`plugin/survival/subcommands/town.js`, `playerOnboardingEngine.js`, `onboardingButton.js`)**:
+  - Added `Mode Kesulitan` button and `town_set_difficulty` select menu in `/survival town` (`Mudah <-> Normal` free switch; `24h` cooldown for entering/leaving `Sulit`/`Ekstrim`, blocked in prison) and initial difficulty picker during `/survival start`.
+- **Canva V6 Seamless Vital Bars & Status Badge Emojis (`assets/emojis/v6_canva/`, `src/config/ui/`, `src/utils/survivalUIHelper.js`)**:
+  - Added and activated 15 pure-object custom emojis in Discord Developer Portal (`358` active IDs, `0` face icons on buttons/selects): 12 full-bleed `0px`-gap bar segments (`vbar_red_{l,m,r}`, `vbar_orange_{l,m,r}`, `vbar_green_{l,m,r}`, `vbar_empty_{l,m,r}`) and 3 Canva icons (`vital_prima`, `vital_bugar`, `vital_lelah`).
+  - Added `buildSeamlessEmojiBar()` (`<= 30%` red, `31-74%` orange, `>= 75%` green) and updated `buildSurvivalHUD()` across `/survival info` and `/survival hub`.
+
+### Fixed
+
+- **Root Cause of Continuous Passive Vital Drain**:
+  - Passed `{ silent: true }` in non-survival/read-side `UserSurvival` updates (`src/services/voiceRewards.js`, `src/domain/dailyClaim.js`, `src/interactions/buttons/dailyButtons.js`, `plugin/survival/subcommands/info.js`, and `checkAndRescueDeadEnd` in `src/survival/helpers/survivalVitals.js`) so `UserSurvivals.updatedAt` no longer self-feeds the 30-minute decay cron.
+  - Tightened `ACTIVE_WINDOW_MS` to `1 hour` and lowered clinic rescue penalty from `500 SC / 50 PD` to `250 SC / 25 PD`.
+  - Restored affected production survival row in Supabase and updated unit/guardrail tests across `test/emojiSemanticPolicy.test.js`, `test/survivalCronAndVoteFix.test.js`, `test/cronShutdownAndBatching.test.js`, `src/survival/helpers/survivalVitals.test.js`, `src/survival/engines/survivalLeveling.test.js`, and `src/utils/survivalUIHelper.test.js`.
+
+---
+
 ## [2.6.2] - 2026-12-22
 
 ### Fixed

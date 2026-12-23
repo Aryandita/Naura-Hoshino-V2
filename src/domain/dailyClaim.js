@@ -200,6 +200,7 @@ async function claimGlobalDaily(userId, now = Date.now()) {
           userId,
           "sukamajuCoins",
           reward.sukamajuCoins,
+          { silent: true },
         ),
       () => cacheManager.incrementUserProfile(userId, "leveling_xp", reward.xp),
     ];
@@ -209,6 +210,7 @@ async function claimGlobalDaily(userId, now = Date.now()) {
           userId,
           "scholarshipVouchers",
           reward.scholarshipVouchers,
+          { silent: true },
         ),
       );
     }

@@ -227,6 +227,7 @@ describe("Regresi: Cooldown Cleanup, Silent Decay, VoteRewards, & User Settings"
         currentLocation: "desa",
         propertyId: "jalanan",
         rpg_state: {
+          difficulty: "Sulit",
           weather: "cerah",
           sick: false,
           last_energy_reset: new Date().toISOString(),
@@ -372,5 +373,238 @@ describe("Regresi: Cooldown Cleanup, Silent Decay, VoteRewards, & User Settings"
     assert.equal(persistedPrefs.dm_authorized, true);
     assert.equal(persistedPrefs.last_digest_at, "2026-12-16T20:30:01.964Z");
     assert.equal(persistedPrefs.sent_vote_reminder, true);
+  });
+
+  it("survivalVitalDecay mematuhi mode kesulitan: Mudah/Normal 0 drain + shelter recovery, Sulit lantai 20, Ekstrim lantai 10, 0 HP drain", async () => {
+    const origUpdate = cacheManager.updateUserSurvival;
+    const origIncrement = cacheManager.incrementUserSurvival;
+    const origGetProfile = cacheManager.getUserProfile;
+
+    const incCalls = [];
+    const updateCalls = [];
+
+    cacheManager.incrementUserSurvival = async (uid, deltas, opts) => {
+      incCalls.push({ uid, deltas, opts });
+      return true;
+    };
+    cacheManager.updateUserSurvival = async (uid, patch, opts) => {
+      updateCalls.push({ uid, patch, opts });
+      return true;
+    };
+    cacheManager.getUserProfile = async () => ({ isPremium: false });
+
+    restores.push(() => {
+      cacheManager.updateUserSurvival = origUpdate;
+      cacheManager.incrementUserSurvival = origIncrement;
+      cacheManager.getUserProfile = origGetProfile;
+    });
+
+    const nowIso = new Date().toISOString();
+
+    // Mudah/Normal di jalanan: 0 passive drain meski badai & sakit
+    const normalRes = await survivalVitalDecay.processSingleUserDecay(
+      {
+        userId: "707070707070707070",
+        hp: 100,
+        hunger: 60,
+        thirst: 60,
+        stamina: 50,
+        currentLocation: "tambang",
+        propertyId: "jalanan",
+        rpg_state: {
+          difficulty: "Normal",
+          weather: "badai",
+          sick: true,
+          last_energy_reset: nowIso,
+        },
+      },
+      { isPremium: false },
+    );
+    assert.equal(normalRes.processed, false);
+    assert.equal(incCalls.length, 0);
+
+    // Normal di rumah: 0 drain + shelter recovery (+15 stamina, +10 hp)
+    const homeRes = await survivalVitalDecay.processSingleUserDecay(
+      {
+        userId: "707070707070707071",
+        hp: 80,
+        hunger: 60,
+        thirst: 60,
+        stamina: 50,
+        survival_level: 1,
+        currentLocation: "desa",
+        propertyId: "rumah",
+        rpg_state: { difficulty: "Normal", last_energy_reset: nowIso },
+      },
+      { isPremium: false },
+    );
+    assert.equal(homeRes.processed, true);
+    assert.deepEqual(incCalls[0].deltas, { stamina: 15, hp: 10 });
+    assert.equal(incCalls[0].opts?.silent, true);
+
+    // Sulit dekat lantai 20 -> clamp tepat di 20, 0 hp/stamina drain
+    incCalls.length = 0;
+    const hardClamp = await survivalVitalDecay.processSingleUserDecay(
+      {
+        userId: "717171717171717171",
+        hp: 100,
+        hunger: 21,
+        thirst: 22,
+        stamina: 60,
+        currentLocation: "hutan",
+        propertyId: "jalanan",
+        rpg_state: {
+          difficulty: "Sulit",
+          weather: "badai",
+          sick: true,
+          last_energy_reset: nowIso,
+        },
+      },
+      { isPremium: false },
+    );
+    assert.equal(hardClamp.processed, true);
+    assert.deepEqual(incCalls[0].deltas, { hunger: -1, thirst: -2 });
+    assert.equal(incCalls[0].opts?.silent, true);
+
+    // Ekstrim di lantai 10 -> 0 drain lebih lanjut, 0 hp drain
+    incCalls.length = 0;
+    const extremeFloor = await survivalVitalDecay.processSingleUserDecay(
+      {
+        userId: "717171717171717172",
+        hp: 50,
+        hunger: 10,
+        thirst: 10,
+        stamina: 60,
+        currentLocation: "tambang",
+        propertyId: "jalanan",
+        rpg_state: {
+          difficulty: "Ekstrim",
+          weather: "badai",
+          sick: true,
+          last_energy_reset: nowIso,
+        },
+      },
+      { isPremium: false },
+    );
+    assert.equal(extremeFloor.processed, false);
+    assert.equal(incCalls.length, 0);
+
+    // Shelter gudang & kos di mode Sulit hanya drain -1 / -1 + recovery jika kurang
+    incCalls.length = 0;
+    for (const propertyId of ["gudang", "kos"]) {
+      const shelterRes = await survivalVitalDecay.processSingleUserDecay(
+        {
+          userId: `7272727272727272${propertyId === "gudang" ? "01" : "02"}`,
+          hp: 120,
+          hunger: 80,
+          thirst: 80,
+          stamina: 100,
+          survival_level: 1,
+          currentLocation: "kota_pratama",
+          propertyId,
+          rpg_state: {
+            difficulty: "Sulit",
+            weather: "badai",
+            sick: true,
+            last_energy_reset: nowIso,
+          },
+        },
+        { isPremium: false },
+      );
+      assert.equal(shelterRes.processed, true);
+    }
+    assert.equal(incCalls.length, 2);
+    assert.deepEqual(incCalls[0].deltas, { hunger: -1, thirst: -1 });
+    assert.deepEqual(incCalls[1].deltas, { hunger: -1, thirst: -1 });
+    assert.equal(incCalls[0].opts?.silent, true);
+    assert.equal(incCalls[1].opts?.silent, true);
+  });
+
+  it("canChangeDifficulty: Mudah<->Normal bebas, Sulit/Ekstrim cooldown 24 jam", () => {
+    const {
+      canChangeDifficulty,
+      DIFFICULTY_SWITCH_COOLDOWN_MS,
+    } = require("../src/survival/helpers/difficultyHelper");
+    const now = Date.UTC(2026, 11, 23, 3, 0, 0);
+
+    // Mudah <-> Normal bebas bahkan jika baru saja ganti
+    const freeRes = canChangeDifficulty(
+      {
+        difficulty: "Mudah",
+        last_difficulty_change_at: new Date(now - 60_000).toISOString(),
+      },
+      "Normal",
+      now,
+    );
+    assert.equal(freeRes.ok, true);
+    assert.equal(freeRes.requiresCooldown, false);
+
+    // Masuk Sulit saat baru ganti 1 jam lalu -> ditolak cooldown
+    const blockedRes = canChangeDifficulty(
+      {
+        difficulty: "Normal",
+        last_difficulty_change_at: new Date(now - 3600_000).toISOString(),
+      },
+      "Sulit",
+      now,
+    );
+    assert.equal(blockedRes.ok, false);
+    assert.equal(blockedRes.reason, "cooldown");
+    assert.ok(blockedRes.remainingMs > 0);
+
+    // Keluar Ekstrim setelah >= 24 jam -> diizinkan
+    const allowedRes = canChangeDifficulty(
+      {
+        difficulty: "Ekstrim",
+        last_difficulty_change_at: new Date(
+          now - DIFFICULTY_SWITCH_COOLDOWN_MS - 1000,
+        ).toISOString(),
+      },
+      "Normal",
+      now,
+    );
+    assert.equal(allowedRes.ok, true);
+    assert.equal(allowedRes.requiresCooldown, true);
+  });
+
+  it("survivalVitalDecay meneruskan { silent: true } saat memicu checkAndRescueDeadEnd", async () => {
+    const origUpdate = cacheManager.updateUserSurvival;
+    const origDebitSurvival = cacheManager.debitUserSurvival;
+    const origDebitProfile = cacheManager.debitUserProfile;
+
+    const updateCalls = [];
+    cacheManager.updateUserSurvival = async (uid, patch, opts) => {
+      updateCalls.push({ uid, patch, opts });
+      return true;
+    };
+    cacheManager.debitUserSurvival = async () => ({ ok: true, amount: 0 });
+    cacheManager.debitUserProfile = async () => ({ ok: true, amount: 0 });
+
+    restores.push(() => {
+      cacheManager.updateUserSurvival = origUpdate;
+      cacheManager.debitUserSurvival = origDebitSurvival;
+      cacheManager.debitUserProfile = origDebitProfile;
+    });
+
+    const res = await survivalVitalDecay.processSingleUserDecay(
+      {
+        userId: "737373737373737373",
+        hp: 0,
+        hunger: 0,
+        thirst: 0,
+        stamina: 0,
+        sukamajuCoins: 0,
+        survival_level: 1,
+        currentLocation: "desa",
+        propertyId: "jalanan",
+        rpg_state: { weather: "cerah", sick: false },
+      },
+      { isPremium: false, pratamaDollars: 0 },
+    );
+
+    assert.equal(res.processed, true);
+    assert.equal(res.passedOut, true);
+    assert.equal(updateCalls.length, 1);
+    assert.equal(updateCalls[0].opts?.silent, true);
   });
 });

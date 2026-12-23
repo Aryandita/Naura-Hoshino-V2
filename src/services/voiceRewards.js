@@ -50,6 +50,7 @@ async function handleVoiceState(oldState, newState) {
           userId,
           "starFragments",
           minutes * NSF_PER_MINUTE,
+          { silent: true },
         );
       }
     }

@@ -245,10 +245,18 @@ module.exports = {
       );
     }
 
+    const {
+      getDifficultyConfig,
+    } = require("../../../src/survival/helpers/difficultyHelper");
+    const diffConfig = getDifficultyConfig(
+      survival?.rpg_state?.difficulty || "Normal",
+    );
+
     if (
-      survival.hunger <= VITALS_MIN_THRESHOLD ||
-      survival.thirst <= VITALS_MIN_THRESHOLD ||
-      survival.stamina <= VITALS_MIN_THRESHOLD
+      diffConfig.canPassOut &&
+      (survival.hunger <= VITALS_MIN_THRESHOLD ||
+        survival.thirst <= VITALS_MIN_THRESHOLD ||
+        survival.stamina <= VITALS_MIN_THRESHOLD)
     ) {
       return ui.sendError(
         interaction,
@@ -398,6 +406,10 @@ module.exports = {
             "",
             `**Upah eksplorasi:**`,
             `> ${currency.format(currency.FRAGMENT, result.nsf || 0)}`,
+            result.wellFedNote ? `> ${result.wellFedNote}` : "",
+            result.staminaMultiplierNote
+              ? `> ${result.staminaMultiplierNote}`
+              : "",
             "",
             `${result.timeState.emoji} Sekarang hari ke-**${result.day}**, pukul ${String(result.hour).padStart(2, "0")}:00 (${result.timeState.label}).`,
             result.passedOut
