@@ -8,6 +8,7 @@ const path = require("node:path");
 const {
   EXPRESSION_AVATARS,
   MODEL_3D,
+  NAURA_3D_MAINTENANCE,
 } = require("../../dashboard/routes/dashboardAssetPaths");
 
 // Latar belakang bug:
@@ -80,6 +81,14 @@ test("avatar ekspresi memakai nama file yang memang ada (regresi Surprised/Salut
 });
 
 test("setiap model 3D yang dirujuk benar-benar ada di disk", () => {
+  if (NAURA_3D_MAINTENANCE) {
+    assert.deepEqual(
+      MODEL_3D,
+      [],
+      "MODEL_3D harus kosong saat NAURA_3D_MAINTENANCE aktif",
+    );
+    return;
+  }
   assert.ok(MODEL_3D.length > 0, "Daftar model tidak boleh kosong");
 
   for (const url of MODEL_3D) {

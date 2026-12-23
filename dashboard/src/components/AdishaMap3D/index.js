@@ -9,6 +9,7 @@ import { loadHybridLandmarks } from "./landmarkLoader.js";
 import { createAtmosphere, resolveTimePresetFromHour } from "./atmosphere.js";
 import { createCameraRig } from "./cameraRig.js";
 import { createMarkersSystem } from "./markers.js";
+import { createNpcSystem } from "./npcSystem.js";
 import {
   buildUnifiedAdishaCatalog,
   normalizeRegionKey,
@@ -35,6 +36,7 @@ export class AdishaMap3D {
       onSelectRegion: options.onSelectRegion || null,
       onSelectLocation: options.onSelectLocation || null,
       onToggle2D: options.onToggle2D || null,
+      onBalanceChange: options.onBalanceChange || null,
     };
 
     this.isMobile =
@@ -164,6 +166,20 @@ export class AdishaMap3D {
         }
       },
     });
+
+    this.npcs = createNpcSystem({
+      scene: this.scene,
+      overlayEl: this.overlayEl,
+      continent: this.continent,
+      onFocusPoint: (x, y, z, dist) => {
+        this.cameraRig.flyToPoint(x, y, z, dist || 7.2);
+      },
+      onBalanceChange: (payload) => {
+        if (typeof this.options.onBalanceChange === "function") {
+          this.options.onBalanceChange(payload);
+        }
+      },
+    });
   }
 
   _bindEvents() {
@@ -200,6 +216,15 @@ export class AdishaMap3D {
         -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
 
       this.raycaster.setFromCamera(this.pointer, this.cameraRig.camera);
+      const npcHits = this.raycaster.intersectObjects(
+        this.npcs ? this.npcs.getRaycastTargets() : [],
+        false,
+      );
+      if (npcHits.length > 0) {
+        this.markers.setHoveredPin(null);
+        this.canvas.style.cursor = "pointer";
+        return;
+      }
       const pinHits = this.raycaster.intersectObjects(
         this.markers.getRaycastTargets(),
         false,
@@ -225,6 +250,17 @@ export class AdishaMap3D {
         -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
 
       this.raycaster.setFromCamera(this.pointer, this.cameraRig.camera);
+      const npcHits = this.raycaster.intersectObjects(
+        this.npcs ? this.npcs.getRaycastTargets() : [],
+        false,
+      );
+      if (npcHits.length > 0) {
+        this.npcs.selectNpc(
+          npcHits[0].object.userData.npcId,
+          this.cameraRig.camera,
+        );
+        return;
+      }
       const pinHits = this.raycaster.intersectObjects(
         this.markers.getRaycastTargets(),
         false,
@@ -273,6 +309,7 @@ export class AdishaMap3D {
 
       this.continent.update(this.elapsed);
       this.atmosphere.update(delta, this.elapsed);
+      this.npcs?.update(delta, this.cameraRig.camera);
       this.cameraRig.update();
 
       const w = this.mountEl.clientWidth || 800;
@@ -289,17 +326,19 @@ export class AdishaMap3D {
     this.rafId = requestAnimationFrame(tick);
   }
 
-  setData({ regions, worldPois, inGameHour } = {}) {
+  setData({ regions, worldPois, inGameHour, mapNpcs } = {}) {
     if (Number.isFinite(Number(inGameHour))) {
       this.apiHour = Number(inGameHour);
     }
     this.catalog = buildUnifiedAdishaCatalog({ regions, worldPois });
     this.markers.setCatalog(this.catalog);
     if (this.timeOverride === "auto") {
-      this.atmosphere.setTimePreset(
-        resolveTimePresetFromHour(this.apiHour),
-        true,
-      );
+      const preset = resolveTimePresetFromHour(this.apiHour);
+      this.atmosphere.setTimePreset(preset, true);
+      this.npcs?.setTimePreset(preset);
+    }
+    if (Array.isArray(mapNpcs)) {
+      this.npcs?.setNpcs(mapNpcs);
     }
     return this.catalog;
   }
@@ -360,6 +399,7 @@ export class AdishaMap3D {
         ? resolveTimePresetFromHour(this.apiHour)
         : this.timeOverride;
     this.atmosphere.setTimePreset(preset, false);
+    this.npcs?.setTimePreset(preset);
   }
 
   setPlayerLocation(regionId, locationId) {
@@ -394,6 +434,7 @@ export class AdishaMap3D {
     this.canvas.removeEventListener("pointermove", this._onPointerMove);
     this.canvas.removeEventListener("pointerup", this._onPointerUp);
     this.markers.dispose();
+    this.npcs?.dispose();
     this.landmarks?.dispose();
     this.atmosphere.dispose();
     this.continent.dispose();

@@ -75,6 +75,7 @@ assets/3D Model Naura/**/*.obj
 assets/3D Model Naura/extracted/
 scratch/
 *.glb.bak
+*.blend1
 naura_NEW_fixed*.glb
 # Build & archive artefak
 *.zip
@@ -123,3 +124,9 @@ message.txt
 # Sertifikat TLS lokal (jangan pernah di-commit)
 *.crt
 *.pem
+
+# Isolated 3D Naura assets (maintained on branch wip/naura-3d-maintenance)
+assets/3D Model Naura/
+dashboard/public/models/*.glb
+dashboard/public/models/*.vrm
+assets/maps/adisha_3d/source/

@@ -2,6 +2,7 @@
 
 const { logger } = require("../managers/logger");
 const aiManager = require("../managers/aiManager");
+const geminiClient = require("../ai/geminiClient");
 const canvasWorkerPool = require("../canvas/canvasWorkerPool");
 
 // Preset aura fallback jika AI offline / rate-limited
@@ -99,12 +100,16 @@ Balas HANYA dalam format JSON valid tanpa markdown tambahan dengan struktur beri
   "tempo": 120
 }`;
 
+      const modelName = aiManager._defaultModel || "gemini-2.5-flash";
       const aiResponse = await genAI.models.generateContent({
-        model: aiManager._defaultModel || "gemini-2.5-flash",
+        model: modelName,
         contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: geminiClient.supportsThinkingConfig(modelName)
+          ? { thinkingConfig: { includeThoughts: false } }
+          : {},
       });
 
-      const rawText = aiResponse.text ? aiResponse.text.trim() : "";
+      const rawText = geminiClient.extractText(aiResponse);
       const cleanedJson = rawText
         .replace(/```json/g, "")
         .replace(/```/g, "")

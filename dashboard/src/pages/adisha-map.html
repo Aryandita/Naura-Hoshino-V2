@@ -2043,12 +2043,22 @@
                   renderPoiNodes();
                 },
                 onToggle2D: () => setRenderMode("2d"),
+                onBalanceChange: ({ currency, newBalance }) => {
+                  if (!playerData) return;
+                  if (currency === "SC") playerData.sukamajuCoins = newBalance;
+                  else if (currency === "PD")
+                    playerData.pratamaDollars = newBalance;
+                  else if (currency === "VB")
+                    playerData.scholarshipVouchers = newBalance;
+                  updateHudView();
+                },
               });
               if (adishaData) {
                 map3d.setData({
                   regions: adishaData.regions,
                   worldPois: adishaData.worldPois,
                   inGameHour: adishaData.inGameHour,
+                  mapNpcs: adishaData.mapNpcs,
                 });
               }
               if (playerData) {
@@ -2326,6 +2336,7 @@
                 regions: adishaData.regions,
                 worldPois: adishaData.worldPois,
                 inGameHour: adishaData.inGameHour,
+                mapNpcs: adishaData.mapNpcs,
               });
               if (playerData) {
                 map3d.setPlayerLocation(

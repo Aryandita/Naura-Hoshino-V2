@@ -11,6 +11,8 @@ const { randomUUID } = require("node:crypto");
 const { logger } = require("../../src/managers/logger");
 const { requireApiLogin } = require("../middleware/auth");
 const { registerWarRoom } = require("./warRoom");
+const { buildMapNpcs } = require("./adishaMapNpcs");
+const { registerAdishaNpcRoutes } = require("./adishaNpcInteractions");
 const { executeAtomicPayment } = require("../../src/utils/transactionHelper");
 
 module.exports = () => {
@@ -323,6 +325,7 @@ module.exports = () => {
         regions: ADISHA_REGIONS,
         worldPois,
         vehicles: ADISHA_VEHICLES,
+        mapNpcs: buildMapNpcs(),
       });
     } catch (err) {
       return res.status(500).json({ success: false, error: err.message });
@@ -833,6 +836,17 @@ module.exports = () => {
     } catch (err) {
       return res.status(500).json({ success: false, error: err.message });
     }
+  });
+
+  registerAdishaNpcRoutes(router, {
+    cacheManager,
+    requireApiLogin,
+    runPlayerMutation,
+    runPaidMutation,
+    paymentFailure,
+    balanceOf,
+    freshBalance,
+    strictKeyOf,
   });
 
   return router;

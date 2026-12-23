@@ -239,12 +239,6 @@
           desc: "Mini-games retro ritme & serpihan bintang",
         },
         {
-          path: "/lounge",
-          label: "Cyber Lounge Naura",
-          icon: "fa-solid fa-wand-magic-sparkles",
-          desc: "Ruang interaksi komunitas 3D & AI companion",
-        },
-        {
           path: "/portfolio",
           label: "Portofolio Kreator",
           icon: "fa-solid fa-id-badge",

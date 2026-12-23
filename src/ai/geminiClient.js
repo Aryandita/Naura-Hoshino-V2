@@ -15,6 +15,7 @@
 
 const env = require("../config/env");
 const { logger } = require("../managers/logger");
+const { stripThinkingArtifacts } = require("../adapters/aiBoundaryAdapter");
 const {
   SystemError,
   ExternalAPIError,
@@ -22,6 +23,16 @@ const {
 } = require("../errors/DomainError");
 
 const DEFAULT_MODEL = env.GEMINI_MODEL || "gemini-2.5-flash";
+
+/**
+ * Cek apakah model Gemini mendukung parameter `thinkingConfig`.
+ * Model lama (mis. gemini-2.0-flash, gemini-1.5-flash) menolak field ini dengan HTTP 400.
+ * @param {string} model
+ * @returns {boolean}
+ */
+function supportsThinkingConfig(model) {
+  return /gemini-2\.5|gemini-3|-thinking/i.test(String(model || ""));
+}
 
 const GEMINI_TIMEOUT_MS = 15000;
 const GROQ_FALLBACK_TIMEOUT_MS = 12000;
@@ -135,24 +146,27 @@ function isAvailable() {
 function extractText(response) {
   if (!response) return "";
 
+  const parts = response?.candidates?.[0]?.content?.parts;
+  if (Array.isArray(parts) && parts.length > 0) {
+    const joined = parts
+      .map((p) =>
+        p && typeof p.text === "string" && p.thought !== true ? p.text : "",
+      )
+      .join("");
+    return stripThinkingArtifacts(joined);
+  }
+
   const value = response.text;
-  if (typeof value === "string") return value;
+  if (typeof value === "string") return stripThinkingArtifacts(value);
   if (typeof value === "function") {
     try {
-      return String(value.call(response) || "");
+      return stripThinkingArtifacts(String(value.call(response) || ""));
     } catch (err) {
       logger.debug(
         "[geminiClient:extractText] Galat pada rutinitas aplikasi: " +
           (err?.message || err),
       );
     }
-  }
-
-  const parts = response?.candidates?.[0]?.content?.parts;
-  if (Array.isArray(parts)) {
-    return parts
-      .map((p) => (p && typeof p.text === "string" ? p.text : ""))
-      .join("");
   }
 
   return "";
@@ -215,6 +229,12 @@ async function generate({
   delete effectiveConfig.cascadeDeadlineMs;
   if (effectiveSystemInstruction) {
     effectiveConfig.systemInstruction = effectiveSystemInstruction;
+  }
+  if (
+    supportsThinkingConfig(model) &&
+    effectiveConfig.thinkingConfig === undefined
+  ) {
+    effectiveConfig.thinkingConfig = { includeThoughts: false };
   }
   effectiveConfig.abortSignal = timeout.signal;
 
@@ -387,7 +407,9 @@ async function generateGroqFallback({
     }
 
     const data = await res.json();
-    const text = data.choices?.[0]?.message?.content?.trim() || "";
+    const text = stripThinkingArtifacts(
+      data.choices?.[0]?.message?.content || "",
+    );
     if (!text) throw new ExternalAPIError("Respons Groq kosong.");
     return text;
   } finally {
@@ -420,6 +442,7 @@ module.exports = {
   getClient,
   isAvailable,
   extractText,
+  supportsThinkingConfig,
   generate,
   generateText,
   generateGroqFallback,

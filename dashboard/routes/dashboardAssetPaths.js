@@ -23,22 +23,21 @@ const EXPRESSION_AVATARS = Object.freeze([
 ]);
 
 /**
- * Model 3D yang sudah lolos uji struktur biner (skin, bone, animasi, morph).
- * Hanya model dengan rig sungguhan yang dipertahankan. Berkas seperti
- * naura_pbr.glb pernah ada di sini, tetapi isinya geometri diam tanpa rig
- * sehingga animasi dan ekspresi tidak pernah bisa bergerak.
- * Nama file aslinya memuat SPASI ("naura NEW.vrm"), jadi URL harus memakai
- * %20 agar tidak ditafsirkan salah oleh browser.
+ * Flag maintenance sementara: seluruh aset 3D Naura diisolasi dari branch main
+ * (tersimpan aman di branch wip/naura-3d-maintenance) sampai re-rigging dan
+ * animasi berbasis referensi selesai.
+ */
+const NAURA_3D_MAINTENANCE = true;
+
+/**
+ * Daftar model 3D aktif di branch main. Sengaja dikosongkan selama mode
+ * maintenance agar halaman dashboard & CI tidak memuat file .glb/.vrm Naura.
  * @type {readonly string[]}
  */
-const MODEL_3D = Object.freeze([
-  "/models/naura%20NEW.vrm",
-  "/models/naura.vrm",
-  "/models/naura%20NEW.glb",
-  "/models/naura.glb",
-]);
+const MODEL_3D = Object.freeze([]);
 
 module.exports = {
   EXPRESSION_AVATARS,
   MODEL_3D,
+  NAURA_3D_MAINTENANCE,
 };

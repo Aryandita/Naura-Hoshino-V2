@@ -12,7 +12,10 @@ const {
   ensureGuildContext,
 } = require("./interactionBoundaryAdapter");
 
-const { normalizeAiResponse } = require("./aiBoundaryAdapter");
+const {
+  normalizeAiResponse,
+  stripThinkingArtifacts,
+} = require("./aiBoundaryAdapter");
 const { normalizePaymentWebhook } = require("./paymentBoundaryAdapter");
 const { ValidationError } = require("../errors/DomainError");
 
@@ -125,6 +128,37 @@ describe("Law 3: AI Boundary Adapter", () => {
     assert.strictEqual(normalized.content, "Halo dunia!");
     assert.strictEqual(normalized.reasoning, "Berpikir sejenak...");
     assert.strictEqual(normalized.tokenUsage.totalTokens, 15);
+  });
+
+  it("memisahkan part.thought Gemini ke reasoning dan membersihkan tag think/thought", () => {
+    const geminiWithThought = {
+      candidates: [
+        {
+          finishReason: "STOP",
+          content: {
+            parts: [
+              { text: "Menganalisis maksud pengguna...", thought: true },
+              {
+                text: "<think>Rencana jawaban singkat.</think>Halo! Ada yang bisa kubantu?",
+              },
+            ],
+          },
+        },
+      ],
+    };
+
+    const normalized = normalizeAiResponse("gemini", geminiWithThought);
+    assert.strictEqual(normalized.content, "Halo! Ada yang bisa kubantu?");
+    assert.strictEqual(normalized.reasoning, "Menganalisis maksud pengguna...");
+
+    assert.strictEqual(
+      stripThinkingArtifacts("<thought>internal saja</thought>Jawaban akhir"),
+      "Jawaban akhir",
+    );
+    assert.strictEqual(
+      stripThinkingArtifacts("Pembuka <thinking>terpotong tanpa penutup"),
+      "Pembuka",
+    );
   });
 });
 

@@ -215,7 +215,16 @@ module.exports = (containerOrClient, opts = {}) => {
       );
       return next();
     }
+    const rawHost = String(req.headers.host || "").toLowerCase();
+    const reqHostname = rawHost.startsWith("[")
+      ? rawHost.slice(0, rawHost.indexOf("]") + 1)
+      : rawHost.split(":")[0];
+    const isLoopbackHost =
+      reqHostname === "localhost" ||
+      reqHostname === "127.0.0.1" ||
+      reqHostname === "[::1]";
     if (
+      !isLoopbackHost &&
       env.HTTPS_REDIRECT &&
       env.TRUST_PROXY &&
       req.path !== "/api/health" &&

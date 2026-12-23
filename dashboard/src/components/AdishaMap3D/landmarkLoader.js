@@ -22,6 +22,7 @@ const ISLAND_FILES = Object.freeze({
 export function loadHybridLandmarks({ continent, isMobile = false } = {}) {
   const loader = new GLTFLoader();
   const loadedWrappers = [];
+  const activeMixers = [];
   const extraDisposables = [];
   let cancelled = false;
 
@@ -38,6 +39,35 @@ export function loadHybridLandmarks({ continent, isMobile = false } = {}) {
       }
 
       const model = gltf.scene;
+      // Collect nodes driven by embedded GLB animations so JS does not double-animate them
+      const animatedNodeNames = new Set();
+      if (Array.isArray(gltf.animations) && gltf.animations.length > 0) {
+        for (const clip of gltf.animations) {
+          for (const track of clip.tracks || []) {
+            const targetName = String(track.name || "").split(".")[0];
+            if (targetName) animatedNodeNames.add(targetName);
+          }
+        }
+
+        const mixer = new THREE.AnimationMixer(model);
+        for (const clip of gltf.animations) {
+          const action = mixer.clipAction(clip);
+          action.setLoop(THREE.LoopRepeat, Infinity);
+          action.play();
+        }
+        activeMixers.push({ mixer, model });
+
+        let lastElapsed = null;
+        continent.registerAnimator?.((elapsed) => {
+          const dt =
+            lastElapsed === null
+              ? 0
+              : Math.min(0.1, Math.max(0, elapsed - lastElapsed));
+          lastElapsed = elapsed;
+          if (dt > 0) mixer.update(dt);
+        });
+      }
+
       // Preserve exact 1:1 Blender coordinates & origins for shore-to-bridge alignment
       model.traverse((node) => {
         if (node.isMesh) {
@@ -64,18 +94,27 @@ export function loadHybridLandmarks({ continent, isMobile = false } = {}) {
           }
         }
 
-        // Wire named animated objects exported directly with exact Blender pivots
-        if (node.name === "Anim_WindmillBlades") {
+        // Fallback JS animations only for nodes not already driven by embedded GLB clips
+        if (
+          node.name === "Anim_WindmillBlades" &&
+          !animatedNodeNames.has(node.name)
+        ) {
           continent.registerAnimator?.((elapsed) => {
             node.rotation.z = elapsed * 0.95;
           });
-        } else if (node.name === "Anim_Sailboat") {
+        } else if (
+          node.name === "Anim_Sailboat" &&
+          !animatedNodeNames.has(node.name)
+        ) {
           const baseY = node.position.y;
           continent.registerAnimator?.((elapsed) => {
             node.position.y = baseY + Math.sin(elapsed * 1.9) * 0.065;
             node.rotation.z = Math.sin(elapsed * 1.4) * 0.055;
           });
-        } else if (node.name.startsWith("Anim_CityCar_")) {
+        } else if (
+          node.name.startsWith("Anim_CityCar_") &&
+          !animatedNodeNames.has(node.name)
+        ) {
           const radius = 2.05;
           const phase = Math.atan2(node.position.z, node.position.x);
           const baseY = node.position.y;
@@ -103,9 +142,11 @@ export function loadHybridLandmarks({ continent, isMobile = false } = {}) {
           node.add(beamPivot);
           extraDisposables.push(coneGeo, coneMat);
 
-          continent.registerAnimator?.((elapsed) => {
-            beamPivot.rotation.y = elapsed * 0.65;
-          });
+          if (!animatedNodeNames.has(node.name)) {
+            continent.registerAnimator?.((elapsed) => {
+              beamPivot.rotation.y = elapsed * 0.65;
+            });
+          }
         }
       });
 
@@ -162,6 +203,11 @@ export function loadHybridLandmarks({ continent, isMobile = false } = {}) {
   function dispose() {
     cancelled = true;
     continent?.clearAnimators?.();
+    for (const { mixer, model } of activeMixers) {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(model);
+    }
+    activeMixers.length = 0;
     for (const d of extraDisposables) d?.dispose?.();
     extraDisposables.length = 0;
     for (const wrapper of loadedWrappers) {

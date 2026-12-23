@@ -222,30 +222,36 @@ const OPENROUTER_TASK_CASCADES = Object.freeze({
   fast: [
     "google/gemma-4-26b-a4b-it:free",
     "nvidia/nemotron-3.5-lightning:free",
+    "z-ai/glm-5.3:free",
     "google/gemma-4-31b-it:free",
+    "liquid/lfm-3-1.7b:free",
     "openrouter/free",
   ],
   vision: [
     "nvidia/nemotron-3.5-super-vl:free",
     "google/gemma-4-31b-it:free",
     "google/gemma-4-26b-a4b-it:free",
+    "particle-ai/particle-1:free",
     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "openrouter/free",
   ],
   reasoning: [
     "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "prime-intellect/intellect-4:free",
+    "z-ai/glm-5.3:free",
     "google/gemma-4-31b-it:free",
-    "baidu/ernie-5.5-flash-preview:free",
     "openrouter/free",
   ],
   code: [
     "particle-ai/particle-1:free",
     "recursive/flint-v1.1:free",
+    "z-ai/glm-5.3:free",
     "google/gemma-4-31b-it:free",
     "openrouter/free",
   ],
   longContext: [
     "nvidia/nemotron-3.5-lightning:free",
+    "z-ai/glm-5.3:free",
     "nvidia/nemotron-3.5-super-vl:free",
     "particle-ai/particle-1:free",
     "openrouter/free",
@@ -1390,18 +1396,15 @@ class AiEnsembleRouter {
           normalized = normalizeAiResponse("openrouter", rawJson);
         }
 
-        let finalText = normalized.content ? normalized.content.trim() : "";
-        if (
-          !finalText &&
-          normalized.reasoning &&
-          normalized.reasoning.trim().length > 0
-        ) {
-          finalText = normalized.reasoning.trim();
-        }
+        const finalText = normalized.content ? normalized.content.trim() : "";
 
         if (!finalText) {
+          const reasonHint =
+            normalized.reasoning && normalized.reasoning.trim().length > 0
+              ? "hanya mengembalikan reasoning tanpa konten final"
+              : "mengembalikan konten kosong";
           logger.warn(
-            `[AiEnsembleRouter] Model OpenRouter ${targetModel} mengembalikan konten kosong. Mencoba model berikutnya...`,
+            `[AiEnsembleRouter] Model OpenRouter ${targetModel} ${reasonHint}. Mencoba model berikutnya...`,
           );
           continue;
         }

@@ -8,6 +8,7 @@ const {
 const ui = require("../../src/config/ui");
 const VoiceManager = require("../../src/managers/voiceManager");
 const aiManager = require("../../src/managers/aiManager");
+const geminiClient = require("../../src/ai/geminiClient");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -116,8 +117,9 @@ module.exports = {
           "Halo! Senang bisa mengobrol denganmu di voice channel.";
 
         if (aiClient) {
+          const modelName = aiManager._defaultModel;
           const res = await aiClient.models.generateContent({
-            model: aiManager._defaultModel,
+            model: modelName,
             contents: [
               {
                 role: "user",
@@ -128,8 +130,11 @@ module.exports = {
                 ],
               },
             ],
+            config: geminiClient.supportsThinkingConfig(modelName)
+              ? { thinkingConfig: { includeThoughts: false } }
+              : {},
           });
-          replyText = res.text || replyText;
+          replyText = geminiClient.extractText(res) || replyText;
         }
 
         await VoiceManager.speak(replyText, member);

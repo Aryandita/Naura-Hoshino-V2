@@ -6,6 +6,39 @@
 
 const { ValidationError } = require("../errors/DomainError");
 
+const PAIRED_THINK_RE = /<(think|thought|thinking)\b[^>]*>[\s\S]*?<\/\1>/gi;
+const UNCLOSED_THINK_RE = /<(think|thought|thinking)\b[^>]*>[\s\S]*$/gi;
+
+/**
+ * Hapus blok reasoning/thought inline dari teks keluaran AI (berpasangan maupun terpotong).
+ * @param {string} text
+ * @returns {string}
+ */
+function stripThinkingArtifacts(text) {
+  if (typeof text !== "string" || text.length === 0) return "";
+  return text
+    .replace(PAIRED_THINK_RE, "")
+    .replace(UNCLOSED_THINK_RE, "")
+    .trim();
+}
+
+function extractInlineThinking(text) {
+  if (typeof text !== "string" || text.length === 0) return null;
+  const matches = [];
+  const paired = /<(think|thought|thinking)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+  let m;
+  while ((m = paired.exec(text)) !== null) {
+    if (m[2] && m[2].trim()) matches.push(m[2].trim());
+  }
+  if (matches.length === 0) {
+    const unclosed = /<(think|thought|thinking)\b[^>]*>([\s\S]*)$/i.exec(text);
+    if (unclosed && unclosed[2] && unclosed[2].trim()) {
+      matches.push(unclosed[2].trim());
+    }
+  }
+  return matches.length > 0 ? matches.join("\n") : null;
+}
+
 /**
  * Menormalisasi respons mentah dari berbagai AI provider ke domain model AI
  * @param {string} provider Nama provider ('openrouter' | 'gemini' | 'groq' | 'ollama')
@@ -29,6 +62,7 @@ function normalizeAiResponse(provider, rawResponse) {
 
   let content = "";
   let reasoning = null;
+  const thoughtParts = [];
   const toolCalls = [];
   let finishReason = "STOP";
   let promptTokens = 0;
@@ -44,15 +78,22 @@ function normalizeAiResponse(provider, rawResponse) {
         finishReason = candidate.finishReason || "STOP";
         const parts = candidate.content?.parts || [];
         for (const part of parts) {
-          if (typeof part.text === "string") {
-            content += part.text;
+          if (part && typeof part.text === "string") {
+            if (part.thought === true) {
+              if (part.text.trim()) thoughtParts.push(part.text.trim());
+            } else {
+              content += part.text;
+            }
           }
-          if (part.functionCall) {
+          if (part?.functionCall) {
             toolCalls.push({
               name: part.functionCall.name,
               args: part.functionCall.args || {},
             });
           }
+        }
+        if (thoughtParts.length > 0) {
+          reasoning = thoughtParts.join("\n");
         }
       }
       if (rawResponse.usageMetadata) {
@@ -115,9 +156,14 @@ function normalizeAiResponse(provider, rawResponse) {
     }
   }
 
+  if (!reasoning) {
+    reasoning = extractInlineThinking(content);
+  }
+  content = stripThinkingArtifacts(content);
+
   return Object.freeze({
     provider: normalizedProvider,
-    content: content.trim(),
+    content,
     reasoning,
     toolCalls: Object.freeze(toolCalls),
     finishReason,
@@ -131,4 +177,5 @@ function normalizeAiResponse(provider, rawResponse) {
 
 module.exports = {
   normalizeAiResponse,
+  stripThinkingArtifacts,
 };

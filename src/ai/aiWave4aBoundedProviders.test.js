@@ -336,6 +336,48 @@ test("Wave4A geminiClient systemInstruction dan timeout via require.cache", asyn
     assert.ok(
       !JSON.stringify(fakeState.captured.contents).includes("INSTRUKSI SISTEM"),
     );
+    assert.deepEqual(fakeState.captured.config.thinkingConfig, {
+      includeThoughts: false,
+    });
+
+    // Model lama tidak boleh menerima thinkingConfig agar tidak HTTP 400
+    await client.generate({
+      model: "gemini-2.0-flash",
+      parts: [{ text: "halo" }],
+      timeoutMs: 1000,
+    });
+    assert.equal(fakeState.captured.config.thinkingConfig, undefined);
+
+    // extractText wajib menyaring part thought: true dan tag <think>
+    assert.equal(
+      client.extractText({
+        text: "Bocor thought",
+        candidates: [
+          {
+            content: {
+              parts: [
+                { text: "Pemikiran internal", thought: true },
+                { text: "<think>Catatan rahasia</think>Jawaban bersih" },
+              ],
+            },
+          },
+        ],
+      }),
+      "Jawaban bersih",
+    );
+    assert.equal(
+      client.extractText({
+        text: "Jangan dipakai",
+        candidates: [
+          {
+            content: {
+              parts: [{ text: "Hanya thought", thought: true }],
+            },
+          },
+        ],
+      }),
+      "",
+    );
 
     fakeState.behavior = "slow";
     const started = Date.now();

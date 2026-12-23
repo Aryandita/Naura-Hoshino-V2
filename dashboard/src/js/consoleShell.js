@@ -51,12 +51,6 @@ export const CONSOLE_NAV_GROUPS = [
     id: "studio",
     heading: "Studio",
     items: [
-      {
-        path: "/lounge",
-        label: "3D AI Lounge",
-        icon: "box",
-        search: "avatar karakter animasi 3d",
-      },
       { path: "/chat", label: "Obrolan Naura", icon: "sparkles" },
       {
         path: "/music",

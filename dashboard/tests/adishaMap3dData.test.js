@@ -151,14 +151,82 @@ test("All 7 full-island Blender .glb dioramas exist and stay within lightweight 
   }
 
   assert.ok(
-    totalBytes < 2.5 * 1024 * 1024,
-    `Total island GLB bundle exceeds 2.5 MB budget (${totalBytes} bytes)`,
+    totalBytes < 7 * 1024 * 1024,
+    `Total island GLB bundle exceeds 7 MB textured diorama budget (${totalBytes} bytes)`,
   );
 
-  // Ensure no stale hero-only GLB files remain
+  // Ensure no stale hero-only GLB files remain (allow npc_pack.glb alongside the 7 islands)
+  const npcPackPath = path.join(glbDir, "npc_pack.glb");
+  assert.ok(fs.existsSync(npcPackPath), "Missing npc_pack.glb");
+  const npcStat = fs.statSync(npcPackPath);
+  assert.ok(
+    npcStat.size > 10 * 1024 && npcStat.size < 1024 * 1024,
+    `npc_pack.glb size out of bounds: ${npcStat.size} bytes`,
+  );
+
   const filesOnDisk = fs
     .readdirSync(glbDir)
     .filter((f) => f.endsWith(".glb"))
     .sort();
-  assert.deepEqual(filesOnDisk, [...expected].sort());
+  assert.deepEqual(filesOnDisk, [...expected, "npc_pack.glb"].sort());
+});
+
+test("Adisha map NPC catalog provides 27 curated NPCs, 5 Easter Eggs, and all 7 shopkeepers", () => {
+  const { buildMapNpcs } = require("../routes/adishaMapNpcs");
+  const { SHOPS } = require("../../src/survival/data/shopkeepers");
+  const list = buildMapNpcs();
+  assert.equal(list.length, 32, "Expected 27 curated NPCs + 5 Easter Eggs");
+
+  const eggs = list.filter((n) => n.isEasterEgg);
+  assert.equal(eggs.length, 5, "Expected exactly 5 secret Easter Egg NPCs");
+
+  for (const nonRelId of ["hoshino_neko", "kitsune_roh", "golem_kristal"]) {
+    const npc = list.find((n) => n.id === nonRelId);
+    assert.ok(npc, `Missing Easter Egg NPC: ${nonRelId}`);
+    assert.equal(npc.canGift, false, `${nonRelId} must not be giftable`);
+    assert.equal(
+      npc.canBuildRelationship,
+      false,
+      `${nonRelId} must not support relationship`,
+    );
+  }
+
+  const byId = new Map(list.map((n) => [n.id, n]));
+  for (const shop of Object.values(SHOPS)) {
+    const keeper = byId.get(shop.npcId);
+    assert.ok(keeper, `Missing shopkeeper NPC on map: ${shop.npcId}`);
+    assert.equal(
+      keeper.shopKey,
+      shop.key,
+      `Expected ${shop.npcId}.shopKey to be ${shop.key}`,
+    );
+  }
+
+  const seenIds = new Set();
+  for (const npc of list) {
+    assert.ok(!seenIds.has(npc.id), `Duplicate NPC id: ${npc.id}`);
+    seenIds.add(npc.id);
+    assert.ok(npc.name && npc.title && npc.regionId && npc.archetype);
+    assert.ok(Array.isArray(npc.greetings) && npc.greetings.length > 0);
+    if (npc.canGift) {
+      assert.ok(
+        npc.npcType === "teman" || npc.npcType === "romansa",
+        `Non-relationship NPC must not be giftable: ${npc.id} (${npc.npcType})`,
+      );
+      assert.equal(npc.canBuildRelationship, true);
+    } else {
+      assert.equal(npc.canBuildRelationship, false);
+    }
+    if (npc.portraitUrl) {
+      const diskPath = path.join(
+        __dirname,
+        "../..",
+        npc.portraitUrl.replace(/^\//, ""),
+      );
+      assert.ok(
+        fs.existsSync(diskPath),
+        `Missing portrait on disk for ${npc.id}: ${npc.portraitUrl}`,
+      );
+    }
+  }
 });

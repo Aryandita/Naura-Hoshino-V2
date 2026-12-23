@@ -199,6 +199,69 @@ describe("AI Tiering & OpenRouter Integration Suite", () => {
 
     const code = router.getOpenRouterCandidateModels(TASK_TYPES.CODE_LOGIC);
     assert.ok(code.includes("particle-ai/particle-1:free"));
+    assert.ok(code.includes("z-ai/glm-5.3:free"));
+
+    const reasoning = router.getOpenRouterCandidateModels(
+      TASK_TYPES.TACTICAL_REASONING,
+    );
+    assert.ok(reasoning.includes("prime-intellect/intellect-4:free"));
+    assert.ok(reasoning.includes("z-ai/glm-5.3:free"));
+    assert.ok(!reasoning.includes("baidu/ernie-5.5-flash-preview:free"));
+  });
+
+  it("_callOpenRouter tidak pernah menampilkan reasoning_content saat content kosong", async () => {
+    const router = new aiEnsembleRouter.AiEnsembleRouter();
+    const env = require("../src/config/env");
+    const origKey = env.OPENROUTER_API_KEY;
+    const origFetch = globalThis.fetch;
+    let calls = 0;
+
+    try {
+      env.OPENROUTER_API_KEY = "test-or-key";
+      globalThis.fetch = async () => {
+        calls++;
+        if (calls === 1) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              choices: [
+                {
+                  message: {
+                    content: "",
+                    reasoning_content: "Internal reasoning tidak boleh bocor!",
+                  },
+                },
+              ],
+            }),
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            choices: [
+              {
+                message: {
+                  content: "Jawaban bersih dari model kedua.",
+                },
+              },
+            ],
+          }),
+        };
+      };
+
+      const res = await router._callOpenRouter({
+        taskType: aiEnsembleRouter.TASK_TYPES.GENERAL_CHAT,
+        prompt: "Halo!",
+      });
+
+      assert.strictEqual(calls, 2);
+      assert.strictEqual(res.text, "Jawaban bersih dari model kedua.");
+    } finally {
+      env.OPENROUTER_API_KEY = origKey;
+      globalThis.fetch = origFetch;
+    }
   });
 
   it("_callOpenRouter menempatkan model HTTP 404 ke cooldown dan langsung failover ke model berikutnya", async () => {

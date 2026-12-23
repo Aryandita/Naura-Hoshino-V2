@@ -3,6 +3,7 @@ const ui = require("../config/ui");
 const env = require("../config/env");
 const redisManager = require("./redisManager");
 const cacheManager = require("./cacheManager");
+const geminiClient = require("../ai/geminiClient");
 const { ExternalAPIError, ValidationError } = require("../errors/DomainError");
 
 // @google/genai dan ollama keduanya berat dan keduanya hanya terpakai ketika ada
@@ -281,6 +282,9 @@ class AIManager {
               systemInstruction: baseInstruction,
               maxOutputTokens: 1500,
               tools: [{ functionDeclarations: tools }],
+              ...(geminiClient.supportsThinkingConfig(this._defaultModel)
+                ? { thinkingConfig: { includeThoughts: false } }
+                : {}),
             };
 
             let result = await visionClient.models.generateContent({
@@ -315,7 +319,7 @@ class AIManager {
                 config: gemConfig,
               });
             }
-            responseText = result.text;
+            responseText = geminiClient.extractText(result);
           } catch (e) {
             logger.error("Gagal memproses gambar untuk Vision:", e);
             responseText = `${ui.emojis?.error || "\u274c"} Aduh, Naura gagal melihat gambarnya. Coba kirim ulang ya!`;
@@ -786,12 +790,13 @@ Jawablah dalam bahasa Indonesia kasual.`;
               systemInstruction,
               maxOutputTokens: 1200,
               temperature: 0.7,
+              ...(geminiClient.supportsThinkingConfig(modelName)
+                ? { thinkingConfig: { includeThoughts: false } }
+                : {}),
             },
           });
 
-          const textOutput = response?.text;
-          const resolvedText =
-            typeof textOutput === "function" ? textOutput() : textOutput;
+          const resolvedText = geminiClient.extractText(response);
           if (resolvedText && resolvedText.trim().length > 0) {
             return resolvedText.trim();
           }

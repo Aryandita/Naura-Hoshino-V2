@@ -335,8 +335,8 @@
           <a href="/chat" class="naura-btn-icon" title="Buka AI Chat Terminal" target="_self">
             <i class="fa-solid fa-comments"></i>
           </a>
-          <a href="/lounge" class="naura-btn-icon" title="Buka Panggung 3D Lounge" target="_self">
-            <i class="fa-solid fa-cube"></i>
+          <a href="/adisha-map" class="naura-btn-icon" title="Buka Peta Dunia Adisha 3D" target="_self">
+            <i class="fa-solid fa-map"></i>
           </a>
           <button type="button" class="naura-btn-icon" id="nauraVoiceToggle" title="Toggle Suara Audio TTS">
             <i class="fa-solid fa-volume-high"></i>
@@ -359,7 +359,7 @@
         <button type="button" class="naura-chip" data-msg="👋 Halo Naura!">👋 Sapa Naura</button>
         <button type="button" class="naura-chip" data-msg="⚡ Cek status bot dan sistem">⚡ Status Bot</button>
         <button type="button" class="naura-chip" data-msg="🎵 Rekomendasi lagu hari ini">🎵 Musik Santai</button>
-        <a href="/lounge" class="naura-chip" style="text-decoration:none;">🎭 Buka 3D Lounge</a>
+        <a href="/adisha-map" class="naura-chip" style="text-decoration:none;">🗺️ Peta Adisha 3D</a>
         <button type="button" class="naura-chip" data-msg="🎲 Lempar dadu hoki dong!">🎲 Dadu Hoki</button>
       </div>
 
@@ -513,7 +513,7 @@
         cfg.chips.forEach((c) => {
           chipsHtml += `<button type="button" class="naura-chip" data-msg="${c.msg}">${c.label}</button>`;
         });
-        chipsHtml += `<a href="/lounge" class="naura-chip" style="text-decoration:none;">🎭 Buka 3D Lounge</a>`;
+        chipsHtml += `<a href="/adisha-map" class="naura-chip" style="text-decoration:none;">🗺️ Peta Adisha 3D</a>`;
         cardChips.innerHTML = chipsHtml;
         bindChipEvents();
       }
