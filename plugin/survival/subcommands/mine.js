@@ -30,7 +30,6 @@ const {
 } = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const questGen = require("../../../src/survival/engines/questGenerator");
-const achievementHelper = require("../../../src/survival/helpers/achievementHelper");
 
 const STAMINA_COST = 20;
 const REACTION_MS = 6000;
@@ -333,7 +332,9 @@ module.exports = {
         ore.id === "diamond" &&
         countStack(stored.inventory, "diamond") >= DIAMOND_TARGET
       ) {
-        await achievementHelper.unlockAchievement(interaction, "miner_dwarf");
+        await require("../../../src/survival/helpers/achievementTracker")
+          .checkAndUnlock(interaction.user.id)
+          .catch(() => {});
       }
 
       await checkNauraBirthdayEncounter(interaction, user.id);

@@ -326,11 +326,23 @@
           <button type="button" class="filter-pill" data-filter="locked">
             Terkunci
           </button>
+          <button type="button" class="filter-pill" data-filter="cat:survival">
+            Survival
+          </button>
+          <button type="button" class="filter-pill" data-filter="cat:combat">
+            Tempur
+          </button>
+          <button type="button" class="filter-pill" data-filter="cat:economy">
+            Ekonomi
+          </button>
+          <button type="button" class="filter-pill" data-filter="cat:social">
+            Arcade &amp; Sosial
+          </button>
           <button type="button" class="filter-pill" data-filter="mythic">
             Mitos
           </button>
-          <button type="button" class="filter-pill" data-filter="rare">
-            Langka
+          <button type="button" class="filter-pill" data-filter="gold">
+            Emas
           </button>
         </div>
 
@@ -449,15 +461,22 @@
           const filtered = allAchievements.filter((ach) => {
             if (activeFilter === "unlocked" && !ach.unlocked) return false;
             if (activeFilter === "locked" && ach.unlocked) return false;
-            if (activeFilter === "mythic" && ach.rarity !== "Mythic")
+            if (
+              activeFilter.startsWith("cat:") &&
+              ach.category !== activeFilter.slice(4)
+            )
               return false;
-            if (activeFilter === "rare" && ach.rarity !== "Rare") return false;
+            if (activeFilter === "mythic" && ach.tier !== "mythic")
+              return false;
+            if (activeFilter === "gold" && ach.tier !== "gold") return false;
 
             if (searchQuery) {
               const q = searchQuery.toLowerCase();
               return (
                 (ach.title || "").toLowerCase().includes(q) ||
-                (ach.description || "").toLowerCase().includes(q)
+                (ach.description || "").toLowerCase().includes(q) ||
+                (ach.categoryLabel || "").toLowerCase().includes(q) ||
+                (ach.rewardLabel || "").toLowerCase().includes(q)
               );
             }
             return true;
@@ -476,33 +495,37 @@
           container.innerHTML = filtered
             .map((ach) => {
               const isLocked = !ach.unlocked;
-              const rarityKey = String(ach.rarity || "common").toLowerCase();
+              const tierKey = String(ach.tier || "bronze").toLowerCase();
               const rarityClass =
-                rarityKey === "mythic"
+                tierKey === "mythic"
                   ? "rarity-mythic"
-                  : rarityKey === "rare"
+                  : tierKey === "gold" || tierKey === "silver"
                     ? "rarity-rare"
                     : "rarity-common";
               const rarityLabel =
-                ach.rarity === "Mythic"
+                ach.tierLabel ||
+                (tierKey === "mythic"
                   ? "Mitos"
-                  : ach.rarity === "Rare"
-                    ? "Langka"
-                    : "Umum";
+                  : tierKey === "gold"
+                    ? "Emas"
+                    : tierKey === "silver"
+                      ? "Perak"
+                      : "Perunggu");
               const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(
                 String(ach.color || ""),
               )
                 ? ach.color
                 : "#e8368f";
-
-              let rewardHtml = "";
-              if (ach.rarity === "Mythic") {
-                rewardHtml =
-                  '<span class="trophy-reward"><i class="fa-solid fa-ticket" aria-hidden="true"></i> +3 Kupon</span>';
-              } else if (ach.rarity === "Rare") {
-                rewardHtml =
-                  '<span class="trophy-reward"><i class="fa-solid fa-ticket" aria-hidden="true"></i> +1 Kupon</span>';
-              }
+              const rewardHtml = ach.rewardLabel
+                ? '<span class="trophy-reward"><i class="fa-solid fa-gift" aria-hidden="true"></i> ' +
+                  escapeHtml(ach.rewardLabel) +
+                  "</span>"
+                : "";
+              const catHtml = ach.categoryLabel
+                ? '<div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;font-weight:600;letter-spacing:0.02em;">' +
+                  escapeHtml(ach.categoryLabel) +
+                  "</div>"
+                : "";
 
               return `
               <div class="trophy-card ${isLocked ? "locked" : ""}">
@@ -513,6 +536,7 @@
                   <span class="trophy-rarity ${rarityClass}">${escapeHtml(rarityLabel)}</span>
                 </div>
                 <div>
+                  ${catHtml}
                   <h3 class="trophy-title">${escapeHtml(ach.title)}</h3>
                   <p class="trophy-desc">${escapeHtml(ach.description)}</p>
                 </div>

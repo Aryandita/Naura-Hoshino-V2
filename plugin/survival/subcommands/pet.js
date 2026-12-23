@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * @module pet
@@ -626,7 +626,7 @@ module.exports = {
           ``,
           `📦 **Temuan Eksklusif Satwa:**`,
           `• ${foundItem ? foundItem.emoji : "📦"} **${foundItem ? foundItem.name : foraged.itemId}** x${foraged.qty} (\`Tier ${foraged.tier.badge} - ${foraged.tier.rarity}\`)`,
-          `• 🪙 **Koin Ditemukan:** \`+${foraged.bonusCoins.toLocaleString("id-ID")} Coin\``,
+          `• 🪙 **Koin Ditemukan:** \`+${foraged.bonusCoins.toLocaleString("id-ID")} PD\``,
           `• ⭐ **Pertumbuhan Pet:** \`+${foraged.earnedXp} XP\`, \`+5 Kasih Sayang\`${naikLevel ? `\n• 🎉 **Naik ke Level ${pet.petLevel}!**` : ""}`,
           `• 🍖 **Kondisi:** \`-15 Kenyang\` (Sisa: ${pet.hunger}/100)`,
         ].join("\n"),
@@ -700,7 +700,7 @@ module.exports = {
         if ((profile.economy_wallet || 0) < BREED_FEE) {
           return i.followUp(
             ephemeral(
-              `${e("cry", "\u274C")} **Ki Prawiro:** "Jasa breeding butuh ${BREED_FEE.toLocaleString("id-ID")} Coin. Uangmu belum cukup."`,
+              `${e("cry", "\u274C")} **Ki Prawiro:** "Jasa breeding butuh ${BREED_FEE.toLocaleString("id-ID")} PD. Uangmu belum cukup."`,
             ),
           );
         }
@@ -715,7 +715,7 @@ module.exports = {
         if (!breedDebit.ok) {
           return i.followUp(
             ephemeral(
-              `${e("cry", "\u274C")} **Ki Prawiro:** "Jasa breeding butuh ${BREED_FEE.toLocaleString("id-ID")} Coin. Uangmu belum cukup."`,
+              `${e("cry", "\u274C")} **Ki Prawiro:** "Jasa breeding butuh ${BREED_FEE.toLocaleString("id-ID")} PD. Uangmu belum cukup."`,
             ),
           );
         }

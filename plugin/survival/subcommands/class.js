@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * @module class
@@ -217,7 +217,7 @@ module.exports = {
     });
 
     const biaya = isSwitching
-      ? `*Biaya administrasi ganti kelas ${coinEmoji} **${SWITCH_FEE.toLocaleString("id-ID")} Coin** sudah Naura potong, dan bonus kelas lamamu Naura cabut biar adil.*`
+      ? `*Biaya administrasi ganti kelas ${coinEmoji} **${SWITCH_FEE.toLocaleString("id-ID")} PD** sudah Naura potong, dan bonus kelas lamamu Naura cabut biar adil.*`
       : "*Inisiasi kelas pertama ini gratis, hadiah kecil dari Naura!*";
 
     const payload = buildContainerV2({

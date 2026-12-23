@@ -33,7 +33,6 @@ const {
 } = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const questGen = require("../../../src/survival/engines/questGenerator");
-const achievementHelper = require("../../../src/survival/helpers/achievementHelper");
 
 const STAMINA_COST = 10;
 const REACTION_MS = 7000;
@@ -537,10 +536,9 @@ module.exports = {
           await advanceTime(user.id, 2).catch(() => {});
 
           if (catchResult.id === "golden_fish") {
-            await achievementHelper.unlockAchievement(
-              interaction,
-              "master_angler",
-            );
+            await require("../../../src/survival/helpers/achievementTracker")
+              .checkAndUnlock(interaction.user.id)
+              .catch(() => {});
           }
 
           await checkNauraBirthdayEncounter(interaction, user.id);

@@ -2,13 +2,12 @@
 
 const { AttachmentBuilder, MessageFlags } = require("discord.js");
 const UserAchievement = require("../../models/UserAchievement");
-const UserSurvival = require("../../models/UserSurvival");
+const cacheManager = require("../../managers/cacheManager");
 const achievementsPool = require("../data/achievementsData");
 const canvasWorkerPool = require("../../canvas/canvasWorkerPool");
 const { logger } = require("../../managers/logger");
 const ui = require("../../config/ui");
 const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
-const { rollCouponDrop, dropLine } = require("./couponRewards");
 
 const IMAGE_NAME = "achievement.png";
 
@@ -16,84 +15,107 @@ function e(name, fallback) {
   return ui.getEmoji(name) || fallback;
 }
 
-// Tingkat kelangkaan pencapaian. Ditaruh di sini, bukan di achievementsData,
-// supaya data pencapaian tetap utuh dan penyetelan hadiah cukup diubah di satu
-// tempat saja.
-const MYTHIC_IDS = new Set([
-  "god_slayer",
-  "elf_evolution",
-  "magic_creator",
-  "billionaire",
-]);
+const MYTHIC_IDS = new Set(
+  achievementsPool.filter((a) => a.tier === "mythic").map((a) => a.id),
+);
+const GOLD_IDS = new Set(
+  achievementsPool.filter((a) => a.tier === "gold").map((a) => a.id),
+);
 
-const RARE_IDS = new Set([
-  "high_mage",
-  "weapon_manifest",
-  "blacksmith_master",
-  "demon_contract",
-  "yinyang_light",
-  "cat_beast_friend",
-  "gambler",
-]);
-
-function couponSourceFor(achievementId) {
+function tierSourceFor(achievementId) {
   if (MYTHIC_IDS.has(achievementId)) return "achievement_mythic";
-  if (RARE_IDS.has(achievementId)) return "achievement_rare";
+  if (GOLD_IDS.has(achievementId)) return "achievement_gold";
   return null;
 }
 
 /**
- * Membuka achievement untuk user, mengirim notifikasi canvas, dan menjatuhkan
- * Naura Coupon bila pencapaiannya tergolong langka atau mitos.
+ * Mencairkan hadiah one-time achievement secara atomik ke dompet user.
+ * Penulisan survival memakai `{ silent: true }` agar tidak memicu decay updatedAt.
+ *
+ * @param {string} userId
+ * @param {object} achievement
+ * @returns {Promise<{ granted: boolean, rewards: object, label: string }>}
+ */
+async function grantAchievementRewards(userId, achievement) {
+  const rewards = achievement?.rewards || {};
+  if (!userId || Object.keys(rewards).length === 0) {
+    return { granted: false, rewards: {}, label: "" };
+  }
+
+  try {
+    const survivalIncrements = {};
+    if (rewards.sc > 0) survivalIncrements.sukamajuCoins = Number(rewards.sc);
+    if (rewards.vb > 0)
+      survivalIncrements.scholarshipVouchers = Number(rewards.vb);
+    if (rewards.ba > 0) survivalIncrements.adishaDiamonds = Number(rewards.ba);
+
+    if (Object.keys(survivalIncrements).length > 0) {
+      await cacheManager.incrementUserSurvival(userId, survivalIncrements, {
+        silent: true,
+      });
+    }
+
+    const profileIncrements = {};
+    if (rewards.pd > 0) profileIncrements.pratamaDollars = Number(rewards.pd);
+    if (rewards.mp > 0) profileIncrements.medaliPermainan = Number(rewards.mp);
+
+    if (Object.keys(profileIncrements).length > 0) {
+      await cacheManager.incrementUserProfile(userId, profileIncrements);
+    }
+
+    return {
+      granted: true,
+      rewards,
+      label:
+        achievement.rewardLabel || achievementsPool.formatRewardLabel(rewards),
+    };
+  } catch (err) {
+    logger.error(
+      `[AchievementHelper] Gagal mencairkan hadiah ${achievement?.id} untuk ${userId}:`,
+      err?.message || err,
+    );
+    return { granted: false, rewards: {}, label: "" };
+  }
+}
+
+/**
+ * Membuka achievement untuk user, mencairkan hadiah atomik sekali-dapat,
+ * dan mengirim notifikasi kartu Canvas Components V2.
  *
  * @param {Object} interaction - Discord Interaction object
- * @param {String} achievementId - ID achievement dari pool
+ * @param {String} achievementId - ID achievement dari SSOT achievementsData
  */
 async function unlockAchievement(interaction, achievementId) {
   try {
-    const achievement = achievementsPool.find((a) => a.id === achievementId);
+    const achievement = achievementsPool.getById(achievementId);
     if (!achievement) return;
 
     const [userAch] = await UserAchievement.findOrCreate({
       where: { userId: interaction.user.id },
     });
 
-    const unlocked = userAch.unlockedAchievements || [];
+    const unlocked = Array.isArray(userAch.unlockedAchievements)
+      ? [...userAch.unlockedAchievements]
+      : [];
     if (unlocked.includes(achievementId)) {
-      // Sudah terbuka, abaikan supaya hadiahnya tidak bisa dipanen ulang.
       return;
     }
 
     unlocked.push(achievementId);
     userAch.unlockedAchievements = unlocked;
-    userAch.changed("unlockedAchievements", true);
-    await userAch.save({ fields: ["unlockedAchievements"] });
-
-    // Hadiah kupon hanya untuk pencapaian berat. Bila datanya belum ada,
-    // pencapaian tetap terbuka tanpa kupon.
-    let couponText = "";
-    const source = couponSourceFor(achievementId);
-
-    if (source) {
-      try {
-        const survival = await UserSurvival.findOne({
-          where: { userId: interaction.user.id },
-        });
-        if (survival) {
-          const drop = await rollCouponDrop(source, { survival });
-          couponText = dropLine(drop);
-        }
-      } catch (err) {
-        logger.error(
-          "[AchievementHelper] Gagal menjatuhkan Naura Coupon:",
-          err,
-        );
-      }
+    if (!userAch.activeTitle) {
+      userAch.activeTitle = achievementId;
     }
+    userAch.changed?.("unlockedAchievements", true);
+    await userAch.save({ fields: ["unlockedAchievements", "activeTitle"] });
+
+    const rewardResult = await grantAchievementRewards(
+      interaction.user.id,
+      achievement,
+    );
 
     const files = [];
     let bannerName;
-
     try {
       const buffer = await canvasWorkerPool.execute({
         task: "renderAchievement",
@@ -108,47 +130,37 @@ async function unlockAchievement(interaction, achievementId) {
       files.push(new AttachmentBuilder(buffer, { name: IMAGE_NAME }));
       bannerName = IMAGE_NAME;
     } catch (err) {
-      // Pencapaiannya tetap tersimpan walaupun kartu gambarnya gagal dirender.
       logger.error("[AchievementHelper] Gagal merender kartu pencapaian:", err);
     }
 
+    const tierMeta =
+      achievementsPool.TIERS[achievement.tier] || achievementsPool.TIERS.bronze;
     const lines = [
-      `Yaay, selamat <@${interaction.user.id}>! Naura ikut bangga banget lihat kamu berhasil membuka pencapaian baru.`,
+      `Selamat <@${interaction.user.id}>! Kamu berhasil membuka pencapaian baru.`,
       "",
-      `${achievement.emoji || e("impressed", "\uD83C\uDFC6")} **${achievement.title}**`,
+      `${achievement.emoji || e("trophy", "🏆")} **${achievement.title}** (${tierMeta.label})`,
       `*${achievement.description}*`,
     ];
 
-    if (source === "achievement_mythic") {
+    if (rewardResult.label) {
       lines.push(
         "",
-        `${e("shocked", "\uD83D\uDE32")} Ini pencapaian tingkat **Mitos**, lho! Jarang ada yang sampai sini.`,
+        `${e("gift", "🎁")} **Hadiah Dicairkan:** \`${rewardResult.label}\``,
       );
-    } else if (source === "achievement_rare") {
-      lines.push(
-        "",
-        `${e("impressed", "\u2728")} Pencapaian **Langka**, Naura simpan baik-baik di lemari piala kamu.`,
-      );
-    }
-
-    if (couponText) {
-      lines.push("", couponText);
     }
 
     const payload = buildContainerV2({
       accentColorHex: achievement.color || ui.getColor("primary") || "#FFD700",
       authorName: "Naura Hall of Fame",
-      title: `${e("cheers", "\uD83C\uDFC6")} Pencapaian terbuka!`,
+      title: `${e("trophy", "🏆")} Pencapaian Terbuka!`,
       iconURL: interaction.user.displayAvatarURL(),
-      expression: "achievement",
+      expression: "cheers",
       description: lines.join("\n"),
       bannerAttachmentName: bannerName,
       files,
       footerText: ui.getFooter("survival"),
     });
 
-    // Pesan Components V2 tidak boleh kehilangan flag builder-nya, jadi flag
-    // ephemeral digabung, bukan ditumpuk lewat opsi `ephemeral` lama.
     const notice = {
       ...payload,
       flags: (payload.flags || 0) | MessageFlags.Ephemeral,
@@ -164,4 +176,12 @@ async function unlockAchievement(interaction, achievementId) {
   }
 }
 
-module.exports = { unlockAchievement, couponSourceFor, MYTHIC_IDS, RARE_IDS };
+module.exports = {
+  unlockAchievement,
+  grantAchievementRewards,
+  couponSourceFor: tierSourceFor,
+  tierSourceFor,
+  MYTHIC_IDS,
+  GOLD_IDS,
+  RARE_IDS: GOLD_IDS,
+};

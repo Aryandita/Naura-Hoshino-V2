@@ -280,23 +280,6 @@ module.exports = (client) => {
       const userId = req.targetUserId;
       const achievementsPool = require("../../src/survival/data/achievementsData");
 
-      const MYTHIC_IDS = new Set([
-        "god_slayer",
-        "elf_evolution",
-        "magic_creator",
-        "billionaire",
-      ]);
-
-      const RARE_IDS = new Set([
-        "high_mage",
-        "weapon_manifest",
-        "blacksmith_master",
-        "demon_contract",
-        "yinyang_light",
-        "cat_beast_friend",
-        "gambler",
-      ]);
-
       const UserNPC = require("../../src/models/UserNPC");
       const UserAchievement = require("../../src/models/UserAchievement");
       const storyEngine = require("../../src/survival/engines/storyEngine");
@@ -348,24 +331,33 @@ module.exports = (client) => {
         "Menikah",
       ];
 
-      const unlockedIds = Array.isArray(userAch?.unlockedAchievements)
+      const validAchIds = new Set(achievementsPool.map((a) => a.id));
+      const rawUnlockedIds = Array.isArray(userAch?.unlockedAchievements)
         ? userAch.unlockedAchievements
         : [];
+      const unlockedIds = [
+        ...new Set(rawUnlockedIds.filter((id) => validAchIds.has(id))),
+      ];
+      const unlockedSet = new Set(unlockedIds);
       const activeTitle = userAch?.activeTitle ?? null;
 
       const achievementList = achievementsPool.map((ach) => {
-        let rarity = "Common";
-        if (MYTHIC_IDS.has(ach.id)) rarity = "Mythic";
-        else if (RARE_IDS.has(ach.id)) rarity = "Rare";
-
+        const isUnlocked = unlockedSet.has(ach.id);
         return {
           id: ach.id,
           title: ach.title,
           description: ach.description,
           emoji: ach.emoji,
           color: ach.color,
-          rarity,
-          unlocked: unlockedIds.includes(ach.id),
+          category: ach.category,
+          categoryLabel: ach.categoryLabel,
+          tier: ach.tier,
+          tierLabel: ach.tierLabel,
+          rarity: ach.rarity,
+          rewards: ach.rewards,
+          rewardLabel: ach.rewardLabel,
+          unlocked: isUnlocked,
+          status: isUnlocked ? "unlocked" : "locked",
         };
       });
 

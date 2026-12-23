@@ -361,8 +361,13 @@ class ProfilePage {
     const filter = document.getElementById("achFilter")?.value || "all";
     let filtered = achievements || [];
 
-    if (filter !== "all") {
-      filtered = filtered.filter((a) => a.status === filter);
+    if (filter === "unlocked") {
+      filtered = filtered.filter((a) => a.unlocked);
+    } else if (filter === "locked") {
+      filtered = filtered.filter((a) => !a.unlocked);
+    } else if (filter.startsWith("cat:")) {
+      const cat = filter.slice(4);
+      filtered = filtered.filter((a) => a.category === cat);
     }
 
     if (!filtered.length) {
@@ -371,27 +376,34 @@ class ProfilePage {
       return;
     }
 
+    const renderAchIcon = (ach) => {
+      const raw = String(ach.emoji || "");
+      const m = raw.match(/<a?:([a-zA-Z0-9_]+):(\d+)>/);
+      if (m) {
+        const ext = raw.startsWith("<a:") ? "gif" : "webp";
+        return `<img src="https://cdn.discordapp.com/emojis/${encodeURIComponent(m[2])}.${ext}?size=64&quality=lossless" alt="${this.escapeHtml(m[1])}" style="width:28px;height:28px;object-fit:contain;" />`;
+      }
+      if (raw) return this.escapeHtml(raw);
+      return `<i class="${ach.icon || "fa-solid fa-trophy"}" aria-hidden="true"></i>`;
+    };
+
     grid.innerHTML = filtered
       .map(
         (ach) => `
       <article class="card" style="padding:var(--space-4);">
         <div style="display:flex; gap:var(--space-3); align-items:flex-start;">
           <div style="width:56px; height:56px; border-radius:var(--radius-xl); background:${ach.unlocked ? "var(--ui-primary-glow)" : "var(--surface-glass)"}; border:1px solid ${ach.unlocked ? "var(--hairline-brand)" : "var(--hairline)"}; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:${ach.unlocked ? "var(--ui-primary)" : "var(--text-faint)"}; flex-shrink:0;">
-            <i class="${ach.icon || "fa-solid fa-trophy"}" aria-hidden="true"></i>
+            ${renderAchIcon(ach)}
           </div>
           <div style="flex:1; min-width:0;">
+            ${ach.categoryLabel ? `<div style="font-size:var(--text-xs); color:var(--text-muted); font-weight:600;">${this.escapeHtml(ach.categoryLabel)}${ach.tierLabel ? ` · ${this.escapeHtml(ach.tierLabel)}` : ""}</div>` : ""}
             <div style="font-weight:600; color:${ach.unlocked ? "var(--ink)" : "var(--text-muted)"}; font-size:var(--text-sm);">${this.escapeHtml(ach.title)}</div>
             <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:2px;">${this.escapeHtml(ach.description)}</div>
+            ${ach.rewardLabel ? `<div style="font-size:var(--text-xs); color:var(--ui-primary); margin-top:4px; font-weight:600;">${this.escapeHtml(ach.rewardLabel)}</div>` : ""}
             ${
-              ach.unlocked
+              ach.unlocked && ach.unlockedAt
                 ? `<div style="font-size:var(--text-xs); color:var(--color-success); margin-top:4px;">${new Date(ach.unlockedAt).toLocaleDateString("id-ID")}</div>`
-                : ach.progress !== undefined
-                  ? `
-              <div style="margin-top:var(--space-2);">
-                <div class="progress-bar" style="height:6px;"><div class="progress-fill" style="width:${((ach.progress / ach.target) * 100).toFixed(0)}%;"></div></div>
-                <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:2px;">${ach.progress}/${ach.target}</div>
-              </div>`
-                  : ""
+                : ""
             }
           </div>
           <span class="badge ${ach.unlocked ? "badge-success" : "badge-neutral"}" style="font-size:var(--text-xs);">${ach.unlocked ? "Terbuka" : "Terkunci"}</span>

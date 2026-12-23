@@ -576,10 +576,10 @@ async function handleInvestSell(i, user, id, showMain) {
       [
         `**${result.asset.name}** sudah dijual seluruhnya.`,
         "",
-        `> Modal awal: **${views.n(result.principal)} Coin**`,
+        `> Modal awal: **${views.n(result.principal)} PD**`,
         `> Lama investasi: **${result.elapsed}** hari`,
-        `> Hasil pencairan: **${views.n(result.value)} Coin**`,
-        `> ${result.profit >= 0 ? getEmoji("dungeon_win") : getEmoji("naura_akward")} Selisih: **${sign}${views.n(result.profit)} Coin** (${sign}${result.roi.toFixed(2)}%)`,
+        `> Hasil pencairan: **${views.n(result.value)} PD**`,
+        `> ${result.profit >= 0 ? getEmoji("dungeon_win") : getEmoji("naura_akward")} Selisih: **${sign}${views.n(result.profit)} PD** (${sign}${result.roi.toFixed(2)}%)`,
       ].join("\n"),
     ),
     flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,

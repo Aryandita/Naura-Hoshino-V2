@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.8.0] - 2026-12-23
+
+### Added
+
+- **Achievement System V2 Overhaul (`src/survival/data/achievementsData.js`, `achievementEngine.js`, `achievementTracker.js`, `plugin/survival/subcommands/achievements.js`)**:
+  - Rebuilt the single source of truth catalog to **32 achievements** across 4 balanced categories (`Survival & Adisha`, `Tempur & RPG`, `Ekonomi 5 Mata Uang`, `Arcade, Daily & Sosial`; 8 tiers per category) with pure-object icons and atomic one-time tier rewards.
+  - Upgraded `/survival profile achievements` into an interactive Hall of Fame featuring Batch V7 seamless progress bars and category filters.
+  - Updated Dashboard achievement surfaces (`achievements.html`, `profile.html`, `profile.js`, `dashboard/routes/public.js`, `dashboard/routes/user.js`) to read directly from the 32-item SSOT catalog with zero legacy ID drift.
+
+### Fixed
+
+- **Atomic Silent Unlock Guard (`achievementHelper.js`, `achievementTracker.js`)**:
+  - Enforced `{ silent: true }` when awarding achievements from read/background paths so `UserSurvivals.updatedAt` stays accurate, and cleaned unused `achievementHelper` imports in `chop.js`, `fish.js`, and `mine.js`.
+
+---
+
 ## [2.7.3] - 2026-12-23
 
 ### Added

@@ -40,7 +40,6 @@ const {
 } = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const questGen = require("../../../src/survival/engines/questGenerator");
-const achievementHelper = require("../../../src/survival/helpers/achievementHelper");
 
 // ============================================================================
 // CONSTANTS
@@ -347,10 +346,9 @@ module.exports = {
         rewardId === "wood" &&
         countStack(stored.inventory, "wood") >= WOOD_TARGET
       ) {
-        await achievementHelper.unlockAchievement(
-          interaction,
-          "forest_guardian",
-        );
+        await require("../../../src/survival/helpers/achievementTracker")
+          .checkAndUnlock(interaction.user.id)
+          .catch(() => {});
       }
 
       await checkNauraBirthdayEncounter(interaction, user.id);

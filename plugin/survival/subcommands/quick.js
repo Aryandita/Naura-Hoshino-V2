@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * @module quick
@@ -76,7 +76,7 @@ const ACTION_CATEGORIES = [
     emoji: ui.parseEmoji(ui.getEmoji("ui_box") || "📦"),
   },
   {
-    label: "Desa Sukamaju",
+    label: "Desa Adisha",
     description: "Kafe, bank, sapa warga, peta wilayah",
     value: "town",
     emoji: ui.parseEmoji("🏘️"),

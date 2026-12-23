@@ -219,7 +219,7 @@ module.exports = {
           ``,
           `${ui.getEmoji("ui_stopwatch")} **Waktu Tumbuh:** \`${seed.growTimeMinutes} menit\``,
           `${ui.getEmoji("rpg_droplet")} **Status Awal:** Kelembaban 100% (Subur)`,
-          `${ui.getEmoji("rpg_moneybag")} **Modal Benih:** \`${seed.seedPrice}\` Koin`,
+          `${ui.getEmoji("rpg_moneybag")} **Modal Benih:** \`${seed.seedPrice}\` SC`,
           ``,
           `> *Gunakan pupuk atau siram secara berkala agar panen lebih melimpah!*`,
         ].join("\n"),

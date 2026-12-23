@@ -1116,13 +1116,13 @@ const sliceSession = createSliceOfLifeSession({
   },
   buildComplete: (description) =>
     buildContainerV2({
-      title: "Cerita Sukamaju",
+      title: "Cerita Adisha",
       description,
       footerText: ui.getFooter("survival"),
     }),
   buildError: (description) =>
     buildErrorContainerV2({
-      title: "Cerita Sukamaju",
+      title: "Cerita Adisha",
       description,
       footerText: ui.getFooter("survival"),
     }),
@@ -1131,7 +1131,7 @@ const sliceSession = createSliceOfLifeSession({
       return targetInteraction.editReply(
         finalizeStoryPayload(
           buildContainerV2({
-            title: "Cerita Sukamaju",
+            title: "Cerita Adisha",
             description: "Prolog sudah selesai.",
             footerText: ui.getFooter("survival"),
           }),

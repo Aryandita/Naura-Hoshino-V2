@@ -1,247 +1,495 @@
-// Lokasi: plugin/survival/achievementsData.js
+"use strict";
+
+// SSOT Achievement System V2 (32 pencapaian: 4 kategori x 8).
+// Seluruh emoji memakai ikon objek murni (tanpa wajah Naura) agar aman untuk
+// Select Menu, tombol, dan Dashboard Web (RULES.md 1.4.2).
 const ui = require("../../config/ui");
 
-const achievementsPool = [
+const CATEGORIES = Object.freeze([
   {
-    id: "swallowtail_citizen",
-    title: "Warga Swallowtail",
-    description: "Mencapai hari ke-30 (Awakening awal).",
-    emoji: ui.getEmoji("medal") || "🏅",
-    color: "#4ade80",
+    id: "survival",
+    label: "Survival & Adisha",
+    shortLabel: "Survival",
+    emojiKey: "ui_compass",
+    emojiFallback: "🧭",
+    color: "#34D399",
   },
   {
-    id: "high_mage",
-    title: "Penyihir Kelas Atas",
-    description: "Mencapai Level Survival 50.",
-    emoji: ui.getEmoji("crystal_ball") || "🔮",
-    color: "#c084fc",
+    id: "combat",
+    label: "Tempur & RPG",
+    shortLabel: "Tempur",
+    emojiKey: "arcade_duel",
+    emojiFallback: "⚔️",
+    color: "#F87171",
   },
   {
-    id: "elf_evolution",
-    title: "Evolusi Ras Elf",
-    description: "Melakukan Reinkarnasi (Rebirth) pertama.",
-    emoji: ui.getEmoji("elf") || "🧝",
-    color: "#22d3ee",
+    id: "economy",
+    label: "Ekonomi 5 Mata Uang",
+    shortLabel: "Ekonomi",
+    emojiKey: "pd",
+    emojiFallback: "🪙",
+    color: "#FBBF24",
   },
   {
-    id: "weapon_manifest",
-    title: "Manifestasi Senjata",
-    description: "Merakit (Craft) Pedang Api Neraka.",
-    emoji: ui.getEmoji("dagger") || "🗡️",
-    color: "#f87171",
+    id: "social",
+    label: "Arcade, Daily & Sosial",
+    shortLabel: "Arcade & Sosial",
+    emojiKey: "arcade",
+    emojiFallback: "🎮",
+    color: "#F472B6",
+  },
+]);
+
+const CATEGORY_MAP = Object.freeze(
+  Object.fromEntries(CATEGORIES.map((c) => [c.id, c])),
+);
+
+const TIERS = Object.freeze({
+  bronze: {
+    id: "bronze",
+    label: "Perunggu",
+    rarity: "Bronze",
+    color: "#CD7F32",
+    badgeEmojiKey: "badge_bronze",
+    badgeFallback: "🥉",
+  },
+  silver: {
+    id: "silver",
+    label: "Perak",
+    rarity: "Silver",
+    color: "#C0C0C0",
+    badgeEmojiKey: "badge_silver",
+    badgeFallback: "🥈",
+  },
+  gold: {
+    id: "gold",
+    label: "Emas",
+    rarity: "Gold",
+    color: "#FFD700",
+    badgeEmojiKey: "badge_gold",
+    badgeFallback: "🥇",
+  },
+  mythic: {
+    id: "mythic",
+    label: "Mitos",
+    rarity: "Mythic",
+    color: "#F472B6",
+    badgeEmojiKey: "ui_crown",
+    badgeFallback: "👑",
+  },
+});
+
+const TIER_REWARDS = Object.freeze({
+  standard: {
+    bronze: Object.freeze({ sc: 250 }),
+    silver: Object.freeze({ sc: 1000, pd: 2 }),
+    gold: Object.freeze({ vb: 2, pd: 5 }),
+    mythic: Object.freeze({ ba: 1, vb: 5 }),
+  },
+  arcade: {
+    bronze: Object.freeze({ mp: 15 }),
+    silver: Object.freeze({ mp: 35 }),
+    gold: Object.freeze({ mp: 75, vb: 1 }),
+    mythic: Object.freeze({ ba: 1, vb: 5 }),
+  },
+});
+
+function formatRewardLabel(rewards = {}) {
+  const parts = [];
+  if (rewards.sc)
+    parts.push(`+${Number(rewards.sc).toLocaleString("id-ID")} SC`);
+  if (rewards.pd)
+    parts.push(`+${Number(rewards.pd).toLocaleString("id-ID")} PD`);
+  if (rewards.mp)
+    parts.push(`+${Number(rewards.mp).toLocaleString("id-ID")} MP`);
+  if (rewards.vb)
+    parts.push(`+${Number(rewards.vb).toLocaleString("id-ID")} VB`);
+  if (rewards.ba)
+    parts.push(`+${Number(rewards.ba).toLocaleString("id-ID")} BA`);
+  return parts.join(" + ") || "Gelar Profil";
+}
+
+function getEmojiSafe(key, fallback) {
+  return ui.getEmoji(key) || fallback;
+}
+
+const RAW_ACHIEVEMENTS = [
+  // 1. Survival & Adisha (8)
+  {
+    id: "adisha_newcomer",
+    title: "Langkah Awal Adisha",
+    description: "Capai Level Survival 5 di Dunia Adisha.",
+    category: "survival",
+    tier: "bronze",
+    emojiKey: "ui_star",
+    emojiFallback: "⭐",
+    color: "#4ADE80",
   },
   {
-    id: "frostsnow_explorer",
-    title: "Penjelajah Frostsnow",
-    description: "Bertahan hidup di cuaca badai salju.",
-    emoji: ui.getEmoji("snow") || "❄️",
-    color: "#93c5fd",
+    id: "well_fed_prima",
+    title: "Kondisi Prima",
+    description: "Capai status Well-Fed Prima (Lapar & Haus minimal 80%).",
+    category: "survival",
+    tier: "bronze",
+    emojiKey: "vital_prima",
+    emojiFallback: "🌟",
+    color: "#34D399",
   },
   {
-    id: "cat_beast_friend",
-    title: "Sahabat Siluman Kucing",
-    description: "Meningkatkan afeksi penuh dengan pet Kucing.",
-    emoji: ui.getEmoji("cat") || "🐈",
-    color: "#fcd34d",
+    id: "shelter_owner",
+    title: "Punya Tempat Teduh",
+    description: "Pindah dari jalanan dan miliki tempat tinggal pertama.",
+    category: "survival",
+    tier: "bronze",
+    emojiKey: "ui_home",
+    emojiFallback: "🏠",
+    color: "#60A5FA",
   },
   {
-    id: "god_slayer",
-    title: "God Slayer",
-    description: "Mengalahkan Boss Tertinggi di Dungeon Ekstrim.",
-    emoji: ui.getEmoji("skull") || "💀",
-    color: "#ef4444",
+    id: "veteran_adisha",
+    title: "Penyintas Veteran",
+    description: "Capai Level Survival 25.",
+    category: "survival",
+    tier: "silver",
+    emojiKey: "badge_silver",
+    emojiFallback: "🥈",
+    color: "#86EFAC",
   },
   {
-    id: "demon_contract",
-    title: "Kontrak Iblis",
-    description: "Menggunakan sihir Kegelapan (Class Assassin) 100 kali.",
-    emoji: ui.getEmoji("moon") || "🌑",
-    color: "#a8a29e",
+    id: "month_explorer",
+    title: "Bulan Pertama di Adisha",
+    description: "Bertahan hidup hingga Hari ke-30 di Dunia Adisha.",
+    category: "survival",
+    tier: "silver",
+    emojiKey: "ui_calendar",
+    emojiFallback: "📅",
+    color: "#38BDF8",
   },
   {
-    id: "yinyang_light",
-    title: "Cahaya Yin-Yang",
-    description: "Menemukan flora magis legendaris di Taman Bunga.",
-    emoji: ui.getEmoji("sparkle") || "✨",
-    color: "#fef08a",
-  },
-  {
-    id: "master_angler",
-    title: "Master Angler",
-    description: "Menangkap ikan langka Ikan Mas Koki di Pantai Utara.",
-    emoji: ui.getEmoji("fish") || "🎣",
-    color: "#60a5fa",
-  },
-  {
-    id: "miner_dwarf",
-    title: "Kurcaci Penambang",
-    description: "Dapatkan 100 Diamond dari tambang.",
-    emoji: ui.getEmoji("pickaxe") || "⛏️",
-    color: "#d6d3d1",
-  },
-  {
-    id: "forest_guardian",
-    title: "Penjaga Hutan",
-    description: "Dapatkan 500 Kayu Mahoni.",
-    emoji: ui.getEmoji("tree") || "🌳",
-    color: "#16a34a",
-  },
-  {
-    id: "masochist",
-    title: "Masokis",
-    description: "Mati kelaparan/kehausan sebanyak 10 kali.",
-    emoji: ui.getEmoji("skull") || "💀",
-    color: "#9ca3af",
-  },
-  {
-    id: "cassanova",
-    title: "Cassanova",
-    description: "Melakukan kencan romantis dengan NPC di Amusement Park.",
-    emoji: ui.getEmoji("heart") || "💖",
-    color: "#f472b6",
-  },
-  {
-    id: "billionaire",
-    title: "Sultan Naura",
-    description: "Memiliki kekayaan luar biasa (1 Juta Koin) di Bank.",
-    emoji: ui.getEmoji("gem") || "💎",
-    color: "#fbbf24",
-  },
-  {
-    id: "magic_creator",
-    title: "Pencipta Kehidupan",
+    id: "iron_will_hardcore",
+    title: "Jiwa Baja Adisha",
     description:
-      "Berhasil menetaskan Telur Misterius (Pet Egg) menjadi makhluk buatan.",
-    emoji: ui.getEmoji("dna") || "🧬",
-    color: "#a78bfa",
+      "Capai Level Survival 15+ di Mode Kesulitan Sulit atau Ekstrim.",
+    category: "survival",
+    tier: "gold",
+    emojiKey: "rpg_shield",
+    emojiFallback: "🛡️",
+    color: "#F59E0B",
   },
   {
-    id: "gambler",
-    title: "Raja Gacha",
-    description: "Melakukan 50x tarikan di mesin Gacha Premium.",
-    emoji: ui.getEmoji("slot_machine") || "🎰",
-    color: "#fb923c",
+    id: "mansion_lord",
+    title: "Tuan Tanah Adisha",
+    description: "Tinggal di Rumah/Mansion dan miliki kendaraan pribadi.",
+    category: "survival",
+    tier: "gold",
+    emojiKey: "rpg_castle",
+    emojiFallback: "🏰",
+    color: "#FFD700",
+  },
+  {
+    id: "adisha_legend",
+    title: "Legenda Hidup Adisha",
+    description:
+      "Capai Level Survival 75 atau stat dasar (STR/AGI/INT/LUK) 50.",
+    category: "survival",
+    tier: "mythic",
+    emojiKey: "ui_crown",
+    emojiFallback: "👑",
+    color: "#F472B6",
+  },
+
+  // 2. Tempur & RPG (8)
+  {
+    id: "first_expedition",
+    title: "Ekspedisi Pertama",
+    description: "Tembus Lantai 5 Dungeon di Dunia Adisha.",
+    category: "combat",
+    tier: "bronze",
+    emojiKey: "rpg_dagger",
+    emojiFallback: "🗡️",
+    color: "#FB923C",
+  },
+  {
+    id: "craftsman_apprentice",
+    title: "Perajin Pemula",
+    description: "Upgrade perkakas atau senjata pertama di atas Level 1.",
+    category: "combat",
+    tier: "bronze",
+    emojiKey: "rpg_tools",
+    emojiFallback: "🛠️",
+    color: "#94A3B8",
+  },
+  {
+    id: "dungeon_delver",
+    title: "Penjelajah Labirin",
+    description: "Tembus Lantai 25 Dungeon.",
+    category: "combat",
+    tier: "silver",
+    emojiKey: "arcade_duel",
+    emojiFallback: "⚔️",
+    color: "#60A5FA",
   },
   {
     id: "blacksmith_master",
-    title: "Dewa Tempa",
-    description: "Melakukan Upgrade Senjata hingga level maksimal (+5).",
-    emoji: ui.getEmoji("hammer") || "⚒️",
-    color: "#9ca3af",
+    title: "Empu Tempa Adisha",
+    description: "Tempa senjata utama hingga mencapai Level +5.",
+    category: "combat",
+    tier: "silver",
+    emojiKey: "rpg_forge",
+    emojiFallback: "⚒️",
+    color: "#CBD5E1",
+  },
+  {
+    id: "gem_enchanter",
+    title: "Ahli Permata Kosmik",
+    description: "Sematkan permata kosmik (enchant) pertama ke peralatanmu.",
+    category: "combat",
+    tier: "silver",
+    emojiKey: "rpg_gem",
+    emojiFallback: "💎",
+    color: "#A78BFA",
+  },
+  {
+    id: "abyss_champion",
+    title: "Juara Samudera Gelap",
+    description: "Tembus Lantai 50 Infinite Dungeon.",
+    category: "combat",
+    tier: "gold",
+    emojiKey: "rpg_boss_crown",
+    emojiFallback: "👑",
+    color: "#3B82F6",
+  },
+  {
+    id: "rebirth_awakened",
+    title: "Kebangkitan Reinkarnasi",
+    description: "Lakukan Rebirth pertama untuk membuka aura prestise.",
+    category: "combat",
+    tier: "gold",
+    emojiKey: "ui_recycle",
+    emojiFallback: "♻️",
+    color: "#22D3EE",
+  },
+  {
+    id: "dungeon_sovereign",
+    title: "Penguasa Labirin Abadi",
+    description:
+      "Taklukkan Lantai 100 Dungeon atau kalahkan Boss Dungeon Ekstrim.",
+    category: "combat",
+    tier: "mythic",
+    emojiKey: "rpg_skull",
+    emojiFallback: "💀",
+    color: "#EF4444",
+  },
+
+  // 3. Ekonomi 5 Mata Uang (8)
+  {
+    id: "first_savings",
+    title: "Penabung Cerdas",
+    description: "Kumpulkan saldo 5.000 SC (Sukamaju Koin).",
+    category: "economy",
+    tier: "bronze",
+    emojiKey: "sc",
+    emojiFallback: "🪙",
+    color: "#FBBF24",
+  },
+  {
+    id: "city_earner",
+    title: "Pekerja Kota Pratama",
+    description: "Kumpulkan 100 PD (Pratama Dollar) di dompet atau bank.",
+    category: "economy",
+    tier: "bronze",
+    emojiKey: "pd",
+    emojiFallback: "💵",
+    color: "#4ADE80",
+  },
+  {
+    id: "bank_investor",
+    title: "Investor Bank Sentral",
+    description:
+      "Simpan 1.000 PD di Bank atau miliki deposito/investasi aktif.",
+    category: "economy",
+    tier: "silver",
+    emojiKey: "eco_bank",
+    emojiFallback: "🏦",
+    color: "#38BDF8",
+  },
+  {
+    id: "village_tycoon",
+    title: "Saudagar Desa Adisha",
+    description: "Kumpulkan saldo 50.000 SC (Sukamaju Koin).",
+    category: "economy",
+    tier: "silver",
+    emojiKey: "eco_shop",
+    emojiFallback: "🏪",
+    color: "#F59E0B",
+  },
+  {
+    id: "scholarship_scholar",
+    title: "Peraih Beasiswa Draken",
+    description: "Kumpulkan 10 VB (Voucher Beasiswa).",
+    category: "economy",
+    tier: "silver",
+    emojiKey: "vb",
+    emojiFallback: "🎟️",
+    color: "#C084FC",
+  },
+  {
+    id: "pratama_magnate",
+    title: "Konglomerat Pratama",
+    description: "Capai total kekayaan 25.000 PD (Dompet + Bank).",
+    category: "economy",
+    tier: "gold",
+    emojiKey: "ui_briefcase",
+    emojiFallback: "💼",
+    color: "#FFD700",
+  },
+  {
+    id: "adisha_diamond_keeper",
+    title: "Penjaga Berlian Adisha",
+    description: "Miliki Berlian Adisha (BA) pertamamu.",
+    category: "economy",
+    tier: "gold",
+    emojiKey: "berlian_adisha",
+    emojiFallback: "💎",
+    color: "#67E8F9",
+  },
+  {
+    id: "sultan_adisha",
+    title: "Sultan Dunia Adisha",
+    description: "Capai total kekayaan 100.000 PD (Dompet + Bank).",
+    category: "economy",
+    tier: "mythic",
+    emojiKey: "ui_trophy",
+    emojiFallback: "🏆",
+    color: "#FBBF24",
+  },
+
+  // 4. Arcade, Daily & Sosial (8)
+  {
+    id: "arcade_rookie",
+    title: "Pendatang Arcade",
+    description: "Menangkan game Arcade pertamamu atau kumpulkan 150 MP.",
+    category: "social",
+    tier: "bronze",
+    rewardTrack: "arcade",
+    emojiKey: "arcade",
+    emojiFallback: "🎮",
+    color: "#A78BFA",
+  },
+  {
+    id: "daily_week_streak",
+    title: "Rajin Absen 7 Hari",
+    description: "Capai streak Daily Login 7 hari berturut-turut.",
+    category: "social",
+    tier: "bronze",
+    rewardTrack: "arcade",
+    emojiKey: "ui_fire",
+    emojiFallback: "🔥",
+    color: "#F97316",
+  },
+  {
+    id: "arcade_collector",
+    title: "Kolektor Medali Permainan",
+    description: "Kumpulkan 500 MP (Medali Permainan).",
+    category: "social",
+    tier: "silver",
+    rewardTrack: "arcade",
+    emojiKey: "medali_permainan",
+    emojiFallback: "🏅",
+    color: "#38BDF8",
+  },
+  {
+    id: "pet_companion",
+    title: "Sahabat Satwa Adisha",
+    description: "Rawat peliharaan aktif di Dunia Adisha.",
+    category: "social",
+    tier: "silver",
+    emojiKey: "rpg_paw",
+    emojiFallback: "🐾",
+    color: "#FCD34D",
+  },
+  {
+    id: "clan_pioneer",
+    title: "Pilar Komunitas",
+    description: "Bergabung atau mendirikan Klan di Dunia Adisha.",
+    category: "social",
+    tier: "silver",
+    emojiKey: "npc_group",
+    emojiFallback: "👥",
+    color: "#60A5FA",
+  },
+  {
+    id: "eternal_vow",
+    title: "Janji Suci Abadi",
+    description: "Menikah dan membangun keluarga di Dunia Adisha.",
+    category: "social",
+    tier: "gold",
+    emojiKey: "ui_heart",
+    emojiFallback: "💖",
+    color: "#EC4899",
+  },
+  {
+    id: "arcade_champion",
+    title: "Juara Hall of Arcade",
+    description: "Kumpulkan 2.000 MP atau raih 25 kemenangan/skor minigame.",
+    category: "social",
+    tier: "gold",
+    rewardTrack: "arcade",
+    emojiKey: "badge_gold",
+    emojiFallback: "🥇",
+    color: "#FFD700",
   },
   {
     id: "naura_biggest_fan",
     title: "Naura Biggest Fan",
     description:
-      "Memberikan dukungan vote di Top.gg selama 30 hari berturut-turut tanpa terputus.",
-    emoji: ui.getEmoji("star_sparkle") || "🌟",
+      "Raih 30 hari streak vote Top.gg atau 30 hari streak Daily Login.",
+    category: "social",
+    tier: "mythic",
+    emojiKey: "ui_vote",
+    emojiFallback: "🗳️",
     color: "#F43F5E",
   },
-  {
-    id: "veteran_survivor",
-    title: "Penyintas Veteran",
-    description: "Mencapai Level Survival 25.",
-    emoji: ui.getEmoji("medal") || "🎖️",
-    color: "#86efac",
-  },
-  {
-    id: "legendary_survivor",
-    title: "Legenda Hidup",
-    description: "Mencapai Level Survival 75.",
-    emoji: ui.getEmoji("crown") || "👑",
-    color: "#ffd700",
-  },
-  {
-    id: "ascended_god",
-    title: "Ascended God",
-    description: "Mencapai puncak tertinggi Level Survival 100.",
-    emoji: ui.getEmoji("sparkle") || "✨",
-    color: "#f9a8d4",
-  },
-  {
-    id: "month_survivor",
-    title: "Satu Bulan Menembus Batas",
-    description: "Bertahan hidup hingga hari ke-30 di dunia Naura.",
-    emoji: ui.getEmoji("clock") || "⏰",
-    color: "#60a5fa",
-  },
-  {
-    id: "centennial_pioneer",
-    title: "Pionir Seabad",
-    description: "Bertahan hidup hingga hari ke-100 di dunia Naura.",
-    emoji: ui.getEmoji("trophy") || "🏆",
-    color: "#c084fc",
-  },
-  {
-    id: "titan_strength",
-    title: "Kekuatan Titan",
-    description: "Mencapai 50 Strength murni dari petualangan.",
-    emoji: ui.getEmoji("strength") || "💪",
-    color: "#ef4444",
-  },
-  {
-    id: "sage_wisdom",
-    title: "Kebijaksanaan Mahaguru",
-    description: "Mencapai 50 Intelligence melalui studi tekun.",
-    emoji: ui.getEmoji("read") || "📖",
-    color: "#a855f7",
-  },
-  {
-    id: "wind_strider",
-    title: "Penjelajah Angin",
-    description: "Mencapai 50 Agility dengan kelincahan sempurna.",
-    emoji: ui.getEmoji("agility") || ui.getEmoji("rpg_dodge") || "🏃",
-    color: "#06b6d4",
-  },
-  {
-    id: "blessed_by_fortune",
-    title: "Diberkahi Dewi Keberuntungan",
-    description: "Mencapai 50 Luck dari berkah semesta.",
-    emoji: ui.getEmoji("luck") || "🍀",
-    color: "#10b981",
-  },
-  {
-    id: "abyssal_champion",
-    title: "Juara Samudera Gelap",
-    description: "Menaklukkan Lantai 50 Infinite Dungeon.",
-    emoji: ui.getEmoji("swords") || "⚔️",
-    color: "#3b82f6",
-  },
-  {
-    id: "dungeon_conqueror",
-    title: "Penakluk Labirin Abadi",
-    description: "Menaklukkan Lantai 100 Infinite Dungeon.",
-    emoji: ui.getEmoji("skull") || "💀",
-    color: "#dc2626",
-  },
-  {
-    id: "arena_gladiator",
-    title: "Gladiator Tak Terkalahkan",
-    description: "Meraih 10 kemenangan di Ranked Duel Season.",
-    emoji: ui.getEmoji("shield") || "🛡️",
-    color: "#f59e0b",
-  },
-  {
-    id: "master_barista",
-    title: "Master Barista Cyber-Cafe",
-    description: "Mengembangkan Kafe hingga Level 5.",
-    emoji: ui.getEmoji("coffee") || "☕",
-    color: "#78350f",
-  },
-  {
-    id: "eternal_vow",
-    title: "Janji Suci Abadi",
-    description: "Menikah dengan penduduk kota/desa pilihan hatimu.",
-    emoji: ui.getEmoji("wedding_ring") || "💍",
-    color: "#ec4899",
-  },
-  {
-    id: "gem_master",
-    title: "Ahli Permata Kosmik",
-    description: "Menyematkan socket permata kosmik pertama ke peralatanmu.",
-    emoji: ui.getEmoji("gem") || "💎",
-    color: "#8b5cf6",
-  },
 ];
+
+const achievementsPool = RAW_ACHIEVEMENTS.map((item) => {
+  const tierMeta = TIERS[item.tier] || TIERS.bronze;
+  const catMeta = CATEGORY_MAP[item.category] || CATEGORY_MAP.survival;
+  const track = item.rewardTrack === "arcade" ? "arcade" : "standard";
+  const rewards =
+    TIER_REWARDS[track][item.tier] || TIER_REWARDS.standard.bronze;
+  return {
+    id: item.id,
+    title: item.title,
+    description: item.description,
+    category: item.category,
+    categoryLabel: catMeta.label,
+    categoryShortLabel: catMeta.shortLabel,
+    tier: item.tier,
+    tierLabel: tierMeta.label,
+    rarity: tierMeta.rarity,
+    emojiKey: item.emojiKey,
+    emoji: getEmojiSafe(item.emojiKey, item.emojiFallback),
+    color: item.color || tierMeta.color,
+    rewards,
+    rewardLabel: formatRewardLabel(rewards),
+  };
+});
+
+function getById(id) {
+  return achievementsPool.find((a) => a.id === id) || null;
+}
+
+function getByCategory(category) {
+  return achievementsPool.filter((a) => a.category === category);
+}
+
+achievementsPool.CATEGORIES = CATEGORIES;
+achievementsPool.CATEGORY_MAP = CATEGORY_MAP;
+achievementsPool.TIERS = TIERS;
+achievementsPool.TIER_REWARDS = TIER_REWARDS;
+achievementsPool.formatRewardLabel = formatRewardLabel;
+achievementsPool.getById = getById;
+achievementsPool.getByCategory = getByCategory;
 
 module.exports = achievementsPool;

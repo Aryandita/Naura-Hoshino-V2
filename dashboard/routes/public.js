@@ -484,31 +484,14 @@ module.exports = (client) => {
   });
 
   // ------------------------------------------------------------------
-  // Katalog 34 Pencapaian & Progres Trofi (Publik & Terautentikasi)
+  // Katalog 32 Pencapaian & Progres Trofi SSOT (Publik & Terautentikasi)
   // ------------------------------------------------------------------
   router.get("/api/achievements", async (req, res) => {
     try {
       const achievementsPool = require("../../src/survival/data/achievementsData");
       const UserAchievement = require("../../src/models/UserAchievement");
 
-      const MYTHIC_IDS = new Set([
-        "god_slayer",
-        "elf_evolution",
-        "magic_creator",
-        "billionaire",
-      ]);
-
-      const RARE_IDS = new Set([
-        "high_mage",
-        "weapon_manifest",
-        "blacksmith_master",
-        "demon_contract",
-        "yinyang_light",
-        "cat_beast_friend",
-        "gambler",
-      ]);
-
-      let unlockedIds = [];
+      let rawUnlockedIds = [];
       let activeTitle = null;
 
       if (
@@ -518,26 +501,47 @@ module.exports = (client) => {
       ) {
         const userAch = await UserAchievement.findByPk(req.user.id);
         if (userAch) {
-          unlockedIds = Array.isArray(userAch.unlockedAchievements)
+          rawUnlockedIds = Array.isArray(userAch.unlockedAchievements)
             ? userAch.unlockedAchievements
             : [];
           activeTitle = userAch.activeTitle || null;
         }
       }
 
-      const list = achievementsPool.map((ach) => {
-        let rarity = "Common";
-        if (MYTHIC_IDS.has(ach.id)) rarity = "Mythic";
-        else if (RARE_IDS.has(ach.id)) rarity = "Rare";
+      const validIds = new Set(achievementsPool.map((a) => a.id));
+      const unlockedIds = [
+        ...new Set(rawUnlockedIds.filter((id) => validIds.has(id))),
+      ];
+      const unlockedSet = new Set(unlockedIds);
 
+      const list = achievementsPool.map((ach) => {
+        const isUnlocked = unlockedSet.has(ach.id);
         return {
           id: ach.id,
           title: ach.title,
           description: ach.description,
           emoji: ach.emoji,
           color: ach.color,
-          rarity,
-          unlocked: unlockedIds.includes(ach.id),
+          category: ach.category,
+          categoryLabel: ach.categoryLabel,
+          tier: ach.tier,
+          tierLabel: ach.tierLabel,
+          rarity: ach.rarity,
+          rewards: ach.rewards,
+          rewardLabel: ach.rewardLabel,
+          unlocked: isUnlocked,
+          status: isUnlocked ? "unlocked" : "locked",
+        };
+      });
+
+      const categories = (achievementsPool.CATEGORIES || []).map((cat) => {
+        const items = list.filter((a) => a.category === cat.id);
+        return {
+          id: cat.id,
+          label: cat.label,
+          shortLabel: cat.shortLabel,
+          total: items.length,
+          unlocked: items.filter((a) => a.unlocked).length,
         };
       });
 
@@ -552,6 +556,7 @@ module.exports = (client) => {
         unlockedCount,
         percentage,
         activeTitle,
+        categories,
         achievements: list,
       });
     } catch (e) {
