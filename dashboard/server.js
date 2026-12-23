@@ -784,8 +784,8 @@ module.exports = (containerOrClient, opts = {}) => {
   webApp.get("/world", view("adisha-map.html"));
   webApp.get("/adisha-map", view("adisha-map.html"));
   webApp.get("/adisha", view("adisha-map.html"));
-  webApp.get("/room", view("world.html"));
-  webApp.get("/realm", view("world.html"));
+  webApp.get("/room", (req, res) => res.redirect(302, "/adisha-map"));
+  webApp.get("/realm", (req, res) => res.redirect(302, "/adisha-map"));
   webApp.get("/karaoke", view("karaoke.html"));
   webApp.get("/feed", view("feed.html"));
   webApp.get("/portfolio", view("portfolio.html"));

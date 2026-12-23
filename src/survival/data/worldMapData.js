@@ -2,11 +2,14 @@
 
 /**
  * Data Struktur Peta Dunia & Sub-Zona (POIs) Naura Wilds
- * 4 Wilayah Resmi:
- * 1. Desa Adisha (Pemukiman, Tambang, Hutan, Pantai) - Mata uang: NSF
- * 2. Kota Pratama (Pusat Megapolitan & Ekonomi NC) - Mata uang: NC & Konversi NSF
- * 3. Desa Khul'Khas (Wilayah Mistis Tersembunyi - Self Exploration)
- * 4. Istana Draken (Benteng Kegelapan & Multi-Floor Dungeon)
+ * 7 Wilayah Kanonik Benua Adisha (5 Mata Uang: SC, PD, VB, BA, MP):
+ * 1. Desa Adisha (Pemukiman Awal & Ekosistem Desa) - Mata uang: SC
+ * 2. Hutan Dha Mhai (Kanopi Purba & Kabut Mistik) - Mata uang: SC
+ * 3. Kota Pratama (Pusat Megapolitan & Ekonomi PD) - Mata uang: PD
+ * 4. Desa Lauh Than (Pesisir Samudra Selatan) - Mata uang: SC
+ * 5. Desa Khul'Khas (Pegunungan Salju Abadi) - Mata uang: SC
+ * 6. Kampus Universitas Draken (Riset Astral & Beasiswa; alias istana_draken) - Mata uang: VB
+ * 7. Kawasan Tambang Raksasa (Galian Mineral & Peleburan Emas; wajib kendaraan) - Mata uang: SC
  */
 
 const REGIONS = {
@@ -788,12 +791,18 @@ const REGIONS = {
 
   istana_draken: {
     id: "istana_draken",
-    aliases: ["draken", "istana_draken", "kastil_draken", "dungeon_draken"],
-    name: "Istana Draken",
-    title: "Benteng Kegelapan & Multi-Floor Dungeon Iblis",
-    primaryCurrency: "Permata Terkutuk & Hadiah Mythic",
-    currencyCode: "coupons",
-    themeColor: "#EF4444",
+    aliases: [
+      "kampus_draken",
+      "draken",
+      "istana_draken",
+      "kastil_draken",
+      "dungeon_draken",
+    ],
+    name: "Kampus Universitas Draken",
+    title: "Kampus Riset Astral, Beasiswa & Portal Labirin",
+    primaryCurrency: "VB (Voucher Beasiswa)",
+    currencyCode: "scholarshipVouchers",
+    themeColor: "#7C3AED",
     description:
       "Kastil iblis purba yang diselimuti kabut jurang The Neo-Abyss. Menampung labirin dungeon bertingkat tinggi (Lantai 1 - 50+) dengan hadiah kelas Mythic.",
     pois: [
@@ -877,6 +886,72 @@ const REGIONS = {
       { name: "Pecahan Jiwa Draken Purba", emoji: "🔮", rarity: "Mythic" },
       { name: "Tameng Tulang Gargoyle", emoji: "🛡️", rarity: "Legendaris" },
       { name: "Gulungan Sihir Kiamat Abyss", emoji: "📜", rarity: "Mythic" },
+    ],
+  },
+
+  tambang_raksasa: {
+    id: "tambang_raksasa",
+    aliases: ["tambang_raksasa", "tambang", "kawasan_tambang"],
+    name: "Kawasan Tambang Raksasa",
+    title: "Lembah Galian Mineral & Peleburan Emas (Wajib Motor)",
+    primaryCurrency: "SC (Sukamaju Koin)",
+    currencyCode: "sukamajuCoins",
+    themeColor: "#F59E0B",
+    description:
+      "Lembah galian terbuka berwarna amber dengan terowongan kristal berharga, pabrik peleburan bijih logam, dan jalur kendaraan bermotor.",
+    pois: [
+      {
+        id: "mulut_tambang",
+        name: "Mulut Tambang Utama",
+        category: "resource",
+        residentNpcIds: ["bagas"],
+        operatingHours: { start: 0, end: 24 },
+        coordinates: { x: 40, y: 45 },
+        icon: "fa-solid fa-gem",
+        emoji: "⛏️",
+        atmosphere:
+          "Gerbang kayu kokoh menuju terowongan bawah tanah dengan gerobak tambang berlapis emas.",
+        facilities: ["tambang_bijih_besi", "cari_batu_bara", "sewa_lentera"],
+      },
+      {
+        id: "pabrik_peleburan",
+        name: "Pabrik Peleburan Bijih",
+        category: "craft",
+        residentNpcIds: ["bagas"],
+        operatingHours: { start: 6, end: 22 },
+        coordinates: { x: 65, y: 40 },
+        icon: "fa-solid fa-fire",
+        emoji: "🔥",
+        atmosphere:
+          "Tungku peleburan berpijar hangat tempat bijih mentah ditempa menjadi ingot bernilai tinggi.",
+        facilities: ["lebur_bijih", "jual_ingot", "perbaikan_alat"],
+      },
+      {
+        id: "terowongan_kristal",
+        name: "Terowongan Kristal Amber",
+        category: "resource",
+        residentNpcIds: [],
+        operatingHours: { start: 0, end: 24 },
+        coordinates: { x: 70, y: 70 },
+        icon: "fa-solid fa-diamond",
+        emoji: "💎",
+        atmosphere:
+          "Dinding gua memancarkan cahaya kuning kristal purba yang dicari para kolektor dan perajin.",
+        facilities: ["tambang_kristal", "ekspedisi_mineral"],
+      },
+      {
+        id: "dealer_tambang",
+        name: "Pos Logistik & Bengkel Motor",
+        category: "travel",
+        residentNpcIds: [],
+        operatingHours: { start: 6, end: 22 },
+        coordinates: { x: 25, y: 70 },
+        icon: "fa-solid fa-motorcycle",
+        emoji: "🏍️",
+        atmosphere:
+          "Bengkel transit khusus kendaraan tambang yang melayani pengisian bahan bakar dan perawatan.",
+        facilities: ["servis_kendaraan", "beli_bensin", "peta_tambang"],
+      },
     ],
   },
 };

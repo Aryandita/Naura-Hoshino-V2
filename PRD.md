@@ -262,7 +262,7 @@ Untuk menjamin kualitas dan stabilitas rilis, fitur diklasifikasikan ke dalam 4 
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                           PRIORITAS FITUR (MoSCoW)                          │
 ├──────────────────────────────────────┬──────────────────────────────────────┤
-│ 🔴 MUST-HAVE (Wajib Ada di v2.8)     │ 🟡 SHOULD-HAVE (Sangat Dianjurkan)   │
+│ 🔴 MUST-HAVE (Wajib Ada di v2.9)     │ 🟡 SHOULD-HAVE (Sangat Dianjurkan)   │
 │ • Engine Discord Components V2       │ • Web Soundboard Studio              │
 │ • Transaksi atomik saldo & item      │ • Town Square Living City NPC        │
 │ • Currency V2 Closed-Loop Pool       │ • Co-Op The Neo-Abyss Celestial Raid │
@@ -272,7 +272,7 @@ Untuk menjamin kualitas dan stabilitas rilis, fitur diklasifikasikan ke dalam 4 
 │   (Mode Terang & Mode Malam)         │ • Global Guild Federation Hub        │
 │ • Total Canvas Worker Offloading     │ • Cross-Server Caravan Cartel PvP    │
 ├──────────────────────────────────────┼──────────────────────────────────────┤
-│ 🟢 COULD-HAVE (Penyempurnaan Nanti)  │ ⚪ WON'T-HAVE (Di Luar Cakupan v2.8) │
+│ 🟢 COULD-HAVE (Penyempurnaan Nanti)  │ ⚪ WON'T-HAVE (Di Luar Cakupan v2.9) │
 │ • Integrasi 3D Mascot VRM pada Shell │ • Integrasi Blockchain / Web3 / NFT  │
 │   Bot Console Terbaru                │ • Transaksi uang nyata antar pemain  │
 │ • Galactic Caravan Live Radar Web    │ • Self-hosted LLM on-premise lokal   │

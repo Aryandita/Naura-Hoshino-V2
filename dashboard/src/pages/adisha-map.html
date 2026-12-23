@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Peta dunia Adisha, lihat wilayah, POI, dan sumber daya dalam satu radar interaktif."
+      content="Peta dunia Adisha, jelajahi tujuh wilayah, POI, dan sumber daya dalam peta isometrik interaktif."
     />
     <meta property="og:title" content="Naura OS" />
     <meta
       property="og:description"
-      content="Peta dunia Adisha, lihat wilayah, POI, dan sumber daya dalam satu radar interaktif."
+      content="Peta dunia Adisha, jelajahi tujuh wilayah, POI, dan sumber daya dalam peta isometrik interaktif."
     />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
@@ -278,11 +278,11 @@
         background:
           linear-gradient(
             180deg,
-            rgba(4, 10, 22, 0.45) 0%,
-            rgba(4, 10, 22, 0.65) 100%
+            rgba(4, 10, 22, 0.14) 0%,
+            rgba(4, 10, 22, 0.24) 100%
           ),
-          url("/assets/maps/adisha_satellite_wide.jpg") center / cover no-repeat,
-          #050a16;
+          url("/assets/maps/adisha_isometric_25d.png") center / cover no-repeat,
+          #0c1a2e;
         overflow: hidden;
         cursor: grab;
         touch-action: none;
@@ -334,23 +334,9 @@
         color: #fff;
         transform: translateY(-1px);
       }
+      #territoryLayer,
       .adisha-sat-telemetry {
-        position: absolute;
-        bottom: 16px;
-        left: 16px;
-        background: rgba(8, 13, 26, 0.86);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(56, 189, 248, 0.28);
-        border-radius: 10px;
-        padding: 7px 12px;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: #94a3b8;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        z-index: 25;
-        pointer-events: none;
+        display: none !important;
       }
 
       /* Compact Pill Badge for Sub-Locations (Zero Clutter) */
@@ -400,18 +386,7 @@
         filter: drop-shadow(0 0 16px #38bdf8);
       }
       .pulse-player-beacon {
-        animation: beaconRing 2s cubic-bezier(0.1, 0.7, 0.3, 1) infinite;
-        transform-origin: center;
-      }
-      @keyframes beaconRing {
-        0% {
-          r: 12;
-          opacity: 0.9;
-        }
-        100% {
-          r: 36;
-          opacity: 0;
-        }
+        display: none !important;
       }
 
       /* Intel & Action Panel Kanan */
@@ -900,7 +875,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.8.1</div>
+            <div class="sidebar-brand-sub">v2.9.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -1977,9 +1952,9 @@
             const REGION_ZOOM_TARGETS = {
               all: { zoom: 1.0, panX: 0, panY: 0 },
               desa_sukamaju: { zoom: 1.55, panX: 220, panY: -80 },
-              hutan_dhamhai: { zoom: 1.55, panX: 220, panY: 160 },
+              hutan_dha_mhai: { zoom: 1.55, panX: 220, panY: 160 },
               kota_pratama: { zoom: 1.5, panX: 0, panY: 30 },
-              desa_lauhthan: { zoom: 1.55, panX: 0, panY: -170 },
+              desa_lauh_than: { zoom: 1.55, panX: 0, panY: -170 },
               desa_khulkhas: { zoom: 1.55, panX: -230, panY: 160 },
               kampus_draken: { zoom: 1.55, panX: -220, panY: -20 },
               tambang_raksasa: { zoom: 1.65, panX: -250, panY: -180 },
@@ -1996,10 +1971,8 @@
         const btnZoomIn = document.getElementById("btnAdishaZoomIn");
         const btnZoomOut = document.getElementById("btnAdishaZoomOut");
         const btnZoomReset = document.getElementById("btnAdishaZoomReset");
-        const zoomLevelBadge = document.getElementById("adishaZoomLevelBadge");
-        const satCoordsTelemetry = document.getElementById(
-          "adishaSatCoordsTelemetry",
-        );
+        const zoomLevelBadge = document.getElementById("adishaZoomIndicator");
+        const satCoordsTelemetry = null;
 
         let mapZoom = 1.0;
         let mapPanX = 0;
@@ -2019,20 +1992,13 @@
             adishaSvgMap.style.transformOrigin = "center center";
             adishaSvgMap.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapZoom})`;
             if (mapZoom >= 1.32) {
-              adishaSvgMap.classList.add("zoomed-labels-visible");
+              adishaSvgMap.classList.add("zoom-detailed");
             } else {
-              adishaSvgMap.classList.remove("zoomed-labels-visible");
+              adishaSvgMap.classList.remove("zoom-detailed");
             }
           }
-          if (mapSvgContainer) {
-            const bgScale = 100 * (1 + (mapZoom - 1) * 0.35);
-            const bgOffX = 50 + mapPanX / 15;
-            const bgOffY = 50 + mapPanY / 12;
-            mapSvgContainer.style.backgroundSize = `100% 100%, 40px 40px, ${bgScale}% ${bgScale}%`;
-            mapSvgContainer.style.backgroundPosition = `center, center, ${bgOffX}% ${bgOffY}%`;
-          }
           if (zoomLevelBadge) {
-            zoomLevelBadge.textContent = `${Math.round(mapZoom * 100)}%`;
+            zoomLevelBadge.textContent = `ZOOM ${mapZoom.toFixed(1)}x`;
           }
         }
 

@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Radar fasilitas survival, posisi pemain dan titik sumber daya realtime."
+      content="Peta eksplorasi Benua Adisha, lokasi pemain, dan fasilitas tujuh wilayah realtime."
     />
     <meta property="og:title" content="Naura OS" />
     <meta
       property="og:description"
-      content="Radar fasilitas survival, posisi pemain dan titik sumber daya realtime."
+      content="Peta eksplorasi Benua Adisha, lokasi pemain, dan fasilitas tujuh wilayah realtime."
     />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="manifest" href="/manifest.json" />
-    <title>Tactical Survival Radar | Naura OS</title>
+    <title>Peta Eksplorasi Adisha | Naura OS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,6 +24,7 @@
     />
     <link rel="stylesheet" href="/vendor/fontawesome.min.css" />
     <link rel="stylesheet" href="/src/css/naura-os.css" />
+    <script src="/socket.io/socket.io.js"></script>
     <script src="/src/js/homeSafeRender.js"></script>
     <style>
       .survival-grid-layout {
@@ -70,38 +71,28 @@
         background:
           radial-gradient(
             circle at center,
-            rgba(6, 46, 32, 0.28) 0%,
-            rgba(4, 9, 20, 0.88) 84%
+            rgba(15, 23, 42, 0.02) 55%,
+            rgba(15, 23, 42, 0.28) 100%
           ),
-          url("/assets/maps/adisha_satellite_radar.png") center / cover
-            no-repeat;
+          url("/assets/maps/adisha_isometric_25d.png") center / cover no-repeat;
         overflow: hidden;
         transition:
           background 0.4s ease,
           transform 0.3s ease;
       }
 
-      /* Satellite Topographic Scanline & Grid Overlay */
+      /* Bersihkan efek scanline/grid/radar agar peta isometrik 2.5D tampil jernih */
       .radar-scope-container::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background-image:
-          linear-gradient(rgba(34, 211, 238, 0.09) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(34, 211, 238, 0.09) 1px, transparent 1px),
-          repeating-linear-gradient(
-            0deg,
-            rgba(16, 185, 129, 0.03) 0px,
-            rgba(16, 185, 129, 0.03) 2px,
-            transparent 2px,
-            transparent 6px
-          );
-        background-size:
-          36px 36px,
-          36px 36px,
-          100% 6px;
-        pointer-events: none;
-        z-index: 1;
+        content: none;
+      }
+
+      .radar-sat-corner,
+      .radar-rings,
+      .radar-crosshair-h,
+      .radar-crosshair-v,
+      .radar-sweep,
+      .sonar-pulse {
+        display: none !important;
       }
 
       /* Satellite Corner Telemetry HUD */
@@ -476,7 +467,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">Naura Hoshino</div>
-            <div class="sidebar-brand-sub">v2.8.1</div>
+            <div class="sidebar-brand-sub">v2.9.0</div>
           </div>
           <button
             class="sidebar-close-btn"
@@ -630,7 +621,7 @@
               <i class="fa-solid fa-bars"></i>
             </button>
             <div>
-              <div class="page-title">Tactical Survival Radar</div>
+              <div class="page-title">Peta Eksplorasi Benua Adisha</div>
               <div class="breadcrumb">
                 <span>Naura Wilds RPG</span><span class="breadcrumb-sep">/</span
                 ><span>Territory Grid</span>
@@ -725,20 +716,74 @@
             </button>
             <button
               class="region-tab"
-              data-region="istana_draken"
-              id="tabDraken"
+              data-region="hutan_dha_mhai"
+              id="tabDhaMhai"
             >
-              <i class="fa-solid fa-dungeon" style="color: #ef4444"></i>
-              <span>Istana Draken</span>
+              <i class="fa-solid fa-leaf" style="color: #8b5cf6"></i>
+              <span>Hutan Dha Mhai</span>
               <span
                 class="badge"
                 style="
-                  background: rgba(239, 68, 68, 0.2);
-                  color: #ef4444;
+                  background: rgba(139, 92, 246, 0.2);
+                  color: #a78bfa;
                   font-size: 10px;
                   padding: 2px 6px;
                 "
-                >Dungeon Lv.50+</span
+                >SC</span
+              >
+            </button>
+            <button
+              class="region-tab"
+              data-region="desa_lauh_than"
+              id="tabLauhThan"
+            >
+              <i class="fa-solid fa-anchor" style="color: #0ea5e9"></i>
+              <span>Desa Lauh Than</span>
+              <span
+                class="badge"
+                style="
+                  background: rgba(14, 165, 233, 0.2);
+                  color: #38bdf8;
+                  font-size: 10px;
+                  padding: 2px 6px;
+                "
+                >SC</span
+              >
+            </button>
+            <button
+              class="region-tab"
+              data-region="istana_draken"
+              id="tabDraken"
+            >
+              <i class="fa-solid fa-graduation-cap" style="color: #a855f7"></i>
+              <span>Kampus Draken</span>
+              <span
+                class="badge"
+                style="
+                  background: rgba(168, 85, 247, 0.2);
+                  color: #c084fc;
+                  font-size: 10px;
+                  padding: 2px 6px;
+                "
+                >VB</span
+              >
+            </button>
+            <button
+              class="region-tab"
+              data-region="tambang_raksasa"
+              id="tabTambang"
+            >
+              <i class="fa-solid fa-gem" style="color: #f59e0b"></i>
+              <span>Tambang Raksasa</span>
+              <span
+                class="badge"
+                style="
+                  background: rgba(245, 158, 11, 0.2);
+                  color: #fbbf24;
+                  font-size: 10px;
+                  padding: 2px 6px;
+                "
+                >Wajib Motor</span
               >
             </button>
           </div>
@@ -1531,7 +1576,7 @@
         const campaigns = {
           desa_sukamaju: {
             title: "Bab 1: Awal Kedatangan di Adisha",
-            desc: "Kunjungi Balai Desa dan temui Kepala Desa Tirto untuk mendapatkan bimbingan awal bertahan hidup di alam liar serta mengumpulkan Sukamaju Coin (SC).",
+            desc: "Kunjungi Balai Desa dan temui Kepala Desa Tirto untuk mendapatkan bimbingan awal bertahan hidup di alam liar serta mengumpulkan Sukamaju Koin (SC).",
             loc: '<i class="fa-solid fa-location-dot" style="color:#10b981;"></i> Desa Adisha',
             reward: "Reward: 500 SC + 150 EXP",
           },
@@ -1645,56 +1690,84 @@
         const region = worldRegions[regionId];
         const isHere = regionId === playerCanonicalRegion;
 
-        // Top-Down Satellite Radar POV per Region (using Adisha Satellite Radar Imagery + Biome Spectral Filter)
+        // Peta Isometrik 2.5D Benua Adisha (fokus per wilayah tanpa efek radar)
         const REGION_RADAR_CONFIGS = {
           desa_sukamaju: {
-            bg: "/assets/maps/adisha_satellite_radar.png",
-            bgPos: "28% 58%",
-            bgSize: "135%",
+            bg: "/assets/maps/adisha_isometric_25d.png",
+            bgPos: "22% 60%",
+            bgSize: "155%",
             gradient:
-              "radial-gradient(circle at center, rgba(6, 46, 32, 0.22) 0%, rgba(4, 9, 20, 0.86) 86%)",
+              "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
             accent: "#10b981",
-            coords: "LAT 06°14'S · LON 106°49'E · SEKTOR LEMBAH ADISHA",
-            biome: "BIOME: LEMBAH AGRARIS, HUTAN PINUS & SUNGAI JERNIH",
-            sweepGradient:
-              "conic-gradient(from 0deg, rgba(16, 185, 129, 0.38) 0deg, rgba(16, 185, 129, 0) 65deg, transparent 70deg)",
+            coords: "DESA ADISHA · SC",
+            biome: "Lembah Agraris & Sungai Jernih",
+            sweepGradient: "none",
+          },
+          hutan_dha_mhai: {
+            bg: "/assets/maps/adisha_isometric_25d.png",
+            bgPos: "20% 28%",
+            bgSize: "155%",
+            gradient:
+              "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
+            accent: "#8b5cf6",
+            coords: "HUTAN DHA MHAI · SC",
+            biome: "Kanopi Purba & Kabut Mistik",
+            sweepGradient: "none",
           },
           kota_pratama: {
-            bg: "/assets/maps/adisha_satellite_radar.png",
-            bgPos: "50% 48%",
-            bgSize: "145%",
+            bg: "/assets/maps/adisha_isometric_25d.png",
+            bgPos: "55% 42%",
+            bgSize: "150%",
             gradient:
-              "radial-gradient(circle at center, rgba(12, 42, 78, 0.25) 0%, rgba(4, 9, 22, 0.88) 86%)",
+              "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
             accent: "#38bdf8",
-            coords: "LAT 06°11'S · LON 106°52'E · SEKTOR METROPOLITAN PRATAMA",
-            biome: "BIOME: GRID DISTRIK URBAN, BANK SENTRAL & DERMAGA SELATAN",
-            sweepGradient:
-              "conic-gradient(from 0deg, rgba(56, 189, 248, 0.42) 0deg, rgba(56, 189, 248, 0) 65deg, transparent 70deg)",
+            coords: "KOTA PRATAMA · PD",
+            biome: "Metropolis Modern & Bank Sentral",
+            sweepGradient: "none",
+          },
+          desa_lauh_than: {
+            bg: "/assets/maps/adisha_isometric_25d.png",
+            bgPos: "52% 76%",
+            bgSize: "155%",
+            gradient:
+              "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
+            accent: "#0ea5e9",
+            coords: "DESA LAUH THAN · SC",
+            biome: "Pesisir Samudra & Dermaga Bahari",
+            sweepGradient: "none",
           },
           desa_khulkhas: {
-            bg: "/assets/maps/adisha_satellite_radar.png",
+            bg: "/assets/maps/adisha_isometric_25d.png",
             bgPos: "78% 22%",
-            bgSize: "150%",
+            bgSize: "155%",
             gradient:
-              "radial-gradient(circle at center, rgba(14, 65, 98, 0.30) 0%, rgba(4, 10, 24, 0.88) 86%)",
+              "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
             accent: "#7dd3fc",
-            coords: "LAT 05°58'S · LON 107°04'E · SEKTOR PUNCAK KHUL'KHAS",
-            biome: "BIOME: KALDERA ES ALPIN, HUTAN SALJU & MATA AIR PANAS",
-            sweepGradient:
-              "conic-gradient(from 0deg, rgba(125, 211, 252, 0.45) 0deg, rgba(125, 211, 252, 0) 65deg, transparent 70deg)",
+            coords: "DESA KHUL'KHAS · SC",
+            biome: "Pegunungan Salju & Mata Air Panas",
+            sweepGradient: "none",
           },
           istana_draken: {
-            bg: "/assets/maps/adisha_satellite_radar.png",
-            bgPos: "78% 72%",
-            bgSize: "150%",
+            bg: "/assets/maps/adisha_isometric_25d.png",
+            bgPos: "74% 55%",
+            bgSize: "155%",
             gradient:
-              "radial-gradient(circle at center, rgba(68, 12, 26, 0.35) 0%, rgba(6, 8, 19, 0.90) 86%)",
-            accent: "#ef4444",
-            coords:
-              "LAT 06°21'S · LON 107°08'E · SEKTOR KAMPUS & BENTENG DRAKEN",
-            biome: "BIOME: ZONA ANOMALI HEXTECH, LABORATORIUM & KAWAH TAMBANG",
-            sweepGradient:
-              "conic-gradient(from 0deg, rgba(239, 68, 68, 0.45) 0deg, rgba(239, 68, 68, 0) 65deg, transparent 70deg)",
+              "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
+            accent: "#a855f7",
+            coords: "KAMPUS UNIVERSITAS DRAKEN · VB",
+            biome: "Riset Astral & Portal Labirin",
+            sweepGradient: "none",
+          },
+          tambang_raksasa: {
+            bg: "/assets/maps/adisha_isometric_25d.png",
+            bgPos: "82% 72%",
+            bgSize: "160%",
+            gradient:
+              "radial-gradient(circle at center, rgba(15, 23, 42, 0.02) 55%, rgba(15, 23, 42, 0.28) 100%)",
+            accent: "#f59e0b",
+            coords: "KAWASAN TAMBANG RAKSASA · SC",
+            biome: "Tambang Amber & Peleburan Emas",
+            sweepGradient: "none",
           },
         };
 
@@ -1828,18 +1901,22 @@
         if (blipDetailSub)
           blipDetailSub.textContent = `POI [${poi.category.toUpperCase()}]`;
         if (blipDetailBadge)
-          blipDetailBadge.textContent = poi.symbol || "LOKASI";
+          blipDetailBadge.textContent = poi.emoji || poi.symbol || "LOKASI";
         if (blipDetailTitle) blipDetailTitle.textContent = poi.name;
         if (blipDetailDist) {
-          blipDetailDist.textContent = `Operasional: ${poi.hours?.open || "00:00"} - ${poi.hours?.close || "24:00"} (${poi.hours?.days || "Setiap Hari"})`;
+          const opStart = poi.operatingHours?.start ?? poi.hours?.open ?? "00";
+          const opEnd = poi.operatingHours?.end ?? poi.hours?.close ?? "24";
+          blipDetailDist.textContent = `Operasional: ${String(opStart).padStart(2, "0")}:00 - ${String(opEnd).padStart(2, "0")}:00`;
         }
         if (blipDetailDesc) {
-          blipDetailDesc.textContent = poi.description;
+          blipDetailDesc.textContent =
+            poi.atmosphere || poi.description || "Lokasi di Benua Adisha.";
         }
 
         if (blipResidentNpcs) {
           blipResidentNpcs.innerHTML = "";
-          if (Array.isArray(poi.residentNpcs) && poi.residentNpcs.length > 0) {
+          const residentList = poi.residentNpcIds || poi.residentNpcs || [];
+          if (Array.isArray(residentList) && residentList.length > 0) {
             const label = document.createElement("div");
             label.style.fontSize = "11px";
             label.style.color = "var(--text-muted)";
@@ -1847,7 +1924,7 @@
             label.textContent = "Warga / NPC Menetap:";
             blipResidentNpcs.appendChild(label);
 
-            poi.residentNpcs.forEach((npcId) => {
+            residentList.forEach((npcId) => {
               const npc = allNpcs ? allNpcs[npcId] : null;
               if (npc) {
                 const chip = document.createElement("div");
@@ -1919,7 +1996,7 @@
             }
             if (radarStatusBadge) {
               radarStatusBadge.innerHTML =
-                '<i class="fa-solid fa-satellite-dish"></i> MODE PETA TAMU';
+                '<i class="fa-solid fa-map"></i> MODE PETA TAMU';
             }
           } else {
             const res = await fetch("/api/realtime/survival", {
@@ -1961,15 +2038,34 @@
               );
               const vitalFills = document.querySelectorAll(".vital-fill");
               const vitalData = [
-                { value: stats?.hp ?? 100, max: 100, color: "#10b981" },
-                { value: stats?.stamina ?? 100, max: 100, color: "#f59e0b" },
-                { value: stats?.hunger ?? 100, max: 100, color: "#34d399" },
-                { value: stats?.thirst ?? 100, max: 100, color: "#3b82f6" },
+                {
+                  value: Number(stats?.hp ?? 100),
+                  max: Number(stats?.maxHp || 100),
+                  color: "#10b981",
+                },
+                {
+                  value: Number(stats?.stamina ?? 100),
+                  max: Number(stats?.maxStamina || 100),
+                  color: "#f59e0b",
+                },
+                {
+                  value: Number(stats?.hunger ?? 100),
+                  max: 100,
+                  color: "#34d399",
+                },
+                {
+                  value: Number(stats?.thirst ?? 100),
+                  max: 100,
+                  color: "#3b82f6",
+                },
               ];
 
               vitalData.forEach((v, i) => {
                 if (vitalFills[i]) {
-                  const pct = Math.max(0, Math.min(100, v.value));
+                  const pct = Math.max(
+                    0,
+                    Math.min(100, (v.value / Math.max(1, v.max)) * 100),
+                  );
                   vitalFills[i].style.width = pct + "%";
                   vitalFills[i].style.background =
                     pct > 50 ? v.color : pct > 20 ? "#f59e0b" : "#ef4444";
@@ -2010,7 +2106,7 @@
               if (radarStatusBadge) {
                 radarStatusBadge.className = "badge badge-success";
                 radarStatusBadge.innerHTML =
-                  '<i class="fa-solid fa-radar"></i> TELEMETRI AKTIF';
+                  '<i class="fa-solid fa-map-location-dot"></i> PETA AKTIF';
               }
 
               currentRegionId = playerCanonicalRegion;
@@ -2089,7 +2185,6 @@
         }
       })();
     </script>
-    <script src="/socket.io/socket.io.js"></script>
     <script src="/src/js/naura-os.js"></script>
   </body>
 </html>

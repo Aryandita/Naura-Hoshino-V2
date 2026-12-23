@@ -1390,7 +1390,7 @@ const ADISHA_REGIONS = {
     currencyCode: "scholarshipVouchers",
     themeColor: "#7C3AED",
     glowColor: "rgba(124, 58, 237, 0.4)",
-    bgImage: "/assets/survival/background/sekolah_siang.jpeg",
+    bgImage: "/assets/survival/background/academy_siang.jpeg",
     dangerLevel: "Aman Terpelajar (Lv. 15 - 45)",
     description:
       "Kompleks kampus universitas megah nan prestisius yang menaungi aula wisuda agung, gedung rektorat, laboratorium hextech, perpustakaan naskah kuno, dan pusat mobilitas mahasiswa berhadiah Voucher Beasiswa (VB).",

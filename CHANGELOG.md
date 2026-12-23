@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.9.0] - 2026-12-23
+
+### Added
+
+- **2.5D Isometric Continent Map of Benua Adisha (`assets/maps/adisha_isometric_25d.png`)**:
+  - Added a text-free, zero-radar `1344x756` lossless PNG isometric diorama map served directly at `/assets/maps/adisha_isometric_25d.png`.
+  - Aligned all 7 canonical regions across `src/survival/data/worldMapData.js` and `adishaWorldData.js`, updating `istana_draken` display to **Kampus Universitas Draken** (with alias support) and adding **Kawasan Tambang Raksasa** (`tambang_raksasa`).
+
+### Changed
+
+- **Radar-Free Map Pages & Route Cleanup (`dashboard/src/pages/survival-map.html`, `adisha-map.html`, `dashboard/server.js`)**:
+  - Replaced legacy satellite/radar backgrounds, scanlines, rings, crosshairs, sweeps, and sonar pulses with clean isometric map framing across all 7 regions.
+  - Fixed POI detail bindings, dynamic `maxHp`/`maxStamina` vital percentages, `hutan_dha_mhai`/`desa_lauh_than` typos, `#adishaZoomIndicator`, `.zoom-detailed`, and redirected obsolete `/room` and `/realm` routes to `/adisha-map`.
+  - Rebuilt production dashboard bundle (`dashboard/dist` and `dashboard/public/vendor/tailwind-built.css`) at `v2.9.0`.
+
+---
+
 ## [2.8.1] - 2026-12-23
 
 ### Fixed

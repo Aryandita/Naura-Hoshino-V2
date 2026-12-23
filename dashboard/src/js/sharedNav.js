@@ -734,7 +734,7 @@
                     </div>
                     <div class="sidebar-brand-text">
                         <div class="sidebar-brand-name">Naura Hoshino</div>
-                        <div class="sidebar-brand-sub">v2.8.1</div>
+                        <div class="sidebar-brand-sub">v2.9.0</div>
                     </div>
                     <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu">
                         <i class="fa-solid fa-xmark"></i>
@@ -746,7 +746,7 @@
                         <img src="/assets/core/avatar.png" alt="User" class="sidebar-user-avatar" id="sidebarUserAvatar" />
                         <div class="sidebar-user-info">
                             <div class="sidebar-user-name" id="sidebarUserName">Petualang Adisha</div>
-                            <div class="sidebar-user-role" id="sidebarUserRole">Naura OS v2.8.1</div>
+                            <div class="sidebar-user-role" id="sidebarUserRole">Naura OS v2.9.0</div>
                         </div>
                     </div>
                 </div>
@@ -2229,7 +2229,7 @@
   if (!document.getElementById("naura-session-presenter-script")) {
     const presenterScript = document.createElement("script");
     presenterScript.id = "naura-session-presenter-script";
-    presenterScript.src = "/src/js/sessionPresenter.js?v=2.8.1";
+    presenterScript.src = "/src/js/sessionPresenter.js?v=2.9.0";
     presenterScript.async = false;
     document.body.appendChild(presenterScript);
   }
@@ -2238,7 +2238,7 @@
   if (!document.getElementById("naura-auth-script")) {
     const authScript = document.createElement("script");
     authScript.id = "naura-auth-script";
-    authScript.src = "/src/js/authManager.js?v=2.8.1";
+    authScript.src = "/src/js/authManager.js?v=2.9.0";
     authScript.async = false;
     document.body.appendChild(authScript);
   }
