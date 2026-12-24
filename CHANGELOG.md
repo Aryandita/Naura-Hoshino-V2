@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.11.0] - 2026-12-24
+
+### Added
+
+- **Kios Hadiah Arcade (MP) (`src/arcade/arcadeShop.js`, `/arcade shop`)**:
+  - Added 14 anti-inflation MP prizes (`40 MP` to `1.800 MP`, including `1x VB` voucher exchange at `400 MP`, dungeon keys, dating tickets, streak shields, skill books, and 3 unique profile banners) with atomic `executeAtomicPayment` and duplicate banner protection.
+  - Wired **Tukar Hadiah MP** buttons into `/arcade hub`, `/arcade profile`, and `src/interactions/buttons/arcade.js`.
+- **30-Day Daily Login Calendar (`src/domain/dailyClaim.js`, `plugin/utility/daily.js`)**:
+  - Expanded daily login rewards from 7 to 30 varied days (`SC`, `PD`, `VB`, `MP`, `BA` on Day 30, real items via `addItemsAtomic`, and `2x streak_shield`) with a 10-day active window, `Progres Bulanan` bar, and ephemeral `Kalender 30 Hari` full view.
+- **4-Currency Gacha Banner (`src/survival/data/gachaBanners.js`, `plugin/survival/subcommands/gacha.js`)**:
+  - Added `adisha` banner (`1 BA`, pity `5`, Legendary 65% / Mythic 35%) and ID/EN rarity alias pools so no rarity bucket is ever empty.
+- **Regression Tests (`test/economyPriceCalibration.test.js`, `test/daily30Calendar.test.js`)**:
+  - Added automated coverage for zero buy-to-sell arbitrage across all 7 regional shops and market (including Midas 1.5x), bulk market buy/sell, 4-currency gacha pools, atomic arcade shop redemption, and RoleShop currency normalization.
+
+### Changed
+
+- **Unified Paginated Catalog, Bulk Quantity & Confirmation UX (`src/survival/helpers/shopCatalogView.js`)**:
+  - Upgraded `/survival consume`, `/survival shop`, `/survival market` (buy & sell), `/survival gacha`, `/arcade shop`, `/cosmetic shop`, `/roleshop buy`, and `/survival roam` shops to share numbered 6-item paginated catalogs with uncut descriptions, chat number/qty input (`1 5` / `1x5`), **Pilih Nomor** & **Atur Jumlah** modals, and confirmation screens before atomic execution.
+- **Anti-Inflation 5-Currency Calibration & Zero Arbitrage (`src/survival/helpers/marketStock.js`, `src/survival/data/shopStock.js`, `src/survival/data/achievementsData.js`)**:
+  - Eliminated all 113 buy-to-sell arbitrage loops in `marketStock.baseSellPrice()` against all 7 regional SC shops, Kota PD items, and VB coupon items (safe even with Midas Gloves 1.5x).
+  - Added full uncut descriptions for all 4 Kota properties/vehicles and calibrated achievement `TIER_REWARDS` across all 5 currencies.
+  - Added bulk quantity support in `marketStock.buy()`/`sell()`, `shopPurchase.buy()`, and `consumeItem()`.
+
+### Fixed
+
+- **RoleShop & Gacha Currency Bugs (`src/interactions/buttons/roleshop.js`, `src/survival/data/gachaBanners.js`)**:
+  - Fixed RoleShop SC payment mismatch (`"nsf"` vs `"SC"`) via `normalizeRoleShopCurrency()` accepting `sc`/`nsf`, `coin`/`pd`, and `coupon`/`vb`.
+  - Fixed Gacha `gold` banner currency key (`starFragments` -> `fragment`) and stray markdown asterisks on `/survival consume` stamina tier bonus.
+- **Emoji Alignment & Missing Alias Cleanup (`src/config/ui/emojis_*.js`, `src/utils/containerEmojiNormalizer.js`)**:
+  - Repaired all 38 missing `ui.getEmoji` aliases (`MISSING_GETEMOJI_COUNT=0`), expanded pure-object Unicode normalizer mappings (`371` active Discord emoji IDs intact), and aligned `Desa Sukamaju` naming in `shopkeepers.js` and `wallet.js`.
+
+---
+
 ## [2.10.0] - 2026-12-23
 
 ### Added

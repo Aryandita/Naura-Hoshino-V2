@@ -606,7 +606,7 @@ function buildSurvivalActionRow(
           {
             id: "town",
             label: "Alun-Alun",
-            emoji: "🏛️",
+            emoji: "🏰",
             style: ButtonStyle.Secondary,
           },
         ]

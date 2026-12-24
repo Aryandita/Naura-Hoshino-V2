@@ -5,7 +5,7 @@
  * @type: Canvas Renderer
  * @copyright 2026 Aryandita Praftian
  * @assistant Naura Hoshino
- * @version 2.10.0
+ * @version 2.11.0
  * @description AI Dynamic Story Scene Visualizer Canvas (800x400)
  */
 

@@ -9,7 +9,7 @@ const SHOPS = {
   desa: {
     key: "desa",
     npcId: "pak_damar",
-    shopName: "Warung & Koperasi Pak Damar (Desa Adisha)",
+    shopName: "Warung & Koperasi Pak Damar (Desa Sukamaju)",
     currency: FRAGMENT,
     accentColorHex: "#A3E635",
     categories: {

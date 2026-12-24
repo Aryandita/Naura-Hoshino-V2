@@ -81,16 +81,16 @@ const TIERS = Object.freeze({
 
 const TIER_REWARDS = Object.freeze({
   standard: {
-    bronze: Object.freeze({ sc: 250 }),
-    silver: Object.freeze({ sc: 1000, pd: 2 }),
-    gold: Object.freeze({ vb: 2, pd: 5 }),
-    mythic: Object.freeze({ ba: 1, vb: 5 }),
+    bronze: Object.freeze({ sc: 350 }),
+    silver: Object.freeze({ sc: 1200, pd: 250 }),
+    gold: Object.freeze({ pd: 1000, vb: 2 }),
+    mythic: Object.freeze({ pd: 2500, vb: 4, ba: 1 }),
   },
   arcade: {
-    bronze: Object.freeze({ mp: 15 }),
-    silver: Object.freeze({ mp: 35 }),
-    gold: Object.freeze({ mp: 75, vb: 1 }),
-    mythic: Object.freeze({ ba: 1, vb: 5 }),
+    bronze: Object.freeze({ mp: 25 }),
+    silver: Object.freeze({ mp: 75 }),
+    gold: Object.freeze({ mp: 150, vb: 1 }),
+    mythic: Object.freeze({ mp: 300, vb: 3, ba: 1 }),
   },
 });
 

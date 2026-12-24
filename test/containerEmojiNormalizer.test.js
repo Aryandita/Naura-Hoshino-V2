@@ -454,4 +454,115 @@ describe("Components V2 Body Emoji Normalizer & Adventure Digest", () => {
     assert.ok(aiDjSrc.includes('ui.getEmoji("ai_voice")'));
     assert.ok(queueEndSrc.includes('ui.getEmoji("ai_voice")'));
   });
+
+  it("menormalkan seluruh emoji Unicode survival/cuaca yang sebelumnya bocor dan bebas wajah Naura pada vital/cuaca", () => {
+    const ui = require("../src/config/ui");
+    const weather = require("../src/survival/helpers/survivalWeather");
+    const survivalUI = require("../src/utils/survivalUIHelper");
+
+    const faceIds = new Set(
+      Object.entries(customEmojis)
+        .filter(
+          ([k]) =>
+            k.startsWith("naura_") &&
+            ![
+              "naura_core",
+              "naura_ping",
+              "naura_uptime",
+              "naura_cpu",
+              "naura_ram",
+              "naura_shard",
+              "naura_lang",
+              "naura_donate",
+            ].includes(k),
+        )
+        .map(([, tag]) => String(tag).match(/(\d{17,20})>/)?.[1])
+        .filter(Boolean),
+    );
+
+    const leakedSamples = [
+      ["🍔", "rpg_hunger"],
+      ["👛", "rpg_wallet"],
+      ["🥤", "rpg_thirst"],
+      ["🛏️", "rpg_bed"],
+      ["🌦️", "weather_rain"],
+      ["🌤️", "weather_sun"],
+      ["☁️", "weather_wind"],
+      ["🌅", "weather_sun"],
+      ["🌇", "weather_sun"],
+    ];
+
+    for (const [unicode, expectedKey] of leakedSamples) {
+      assert.strictEqual(UNICODE_TO_CUSTOM_KEY[unicode], expectedKey);
+      const tag = getCustomEmoji(expectedKey);
+      assert.ok(isCustomEmojiConfigured(tag));
+      assert.strictEqual(
+        replaceContainerUnicodeEmojis(`Cek ${unicode} ok`),
+        `Cek ${tag} ok`,
+      );
+      const id = tag.match(/(\d{17,20})>/)?.[1];
+      assert.equal(faceIds.has(id), false);
+    }
+
+    for (const key of [
+      "eco_work",
+      "wallet",
+      "vip",
+      "rocket",
+      "hunger",
+      "thirst",
+    ]) {
+      const tag = ui.getEmoji(key);
+      assert.ok(
+        isCustomEmojiConfigured(tag),
+        `Key work.js "${key}" wajib mengembalikan custom emoji valid`,
+      );
+      const id = tag.match(/(\d{17,20})>/)?.[1];
+      assert.equal(
+        faceIds.has(id),
+        false,
+        `Key stat "${key}" tidak boleh memakai wajah Naura`,
+      );
+    }
+
+    for (const h of [6, 12, 17, 21]) {
+      const ts = weather.getTimeState(h);
+      assert.ok(
+        isCustomEmojiConfigured(ts.emoji),
+        `getTimeState(${h}) harus custom emoji`,
+      );
+    }
+    for (const d of [1, 7, 20]) {
+      const s = weather.getSeason(d);
+      assert.ok(
+        isCustomEmojiConfigured(s.emoji),
+        `getSeason(${d}) harus custom emoji`,
+      );
+      for (let h = 0; h < 24; h += 3) {
+        const w = weather.getWeather(d, h);
+        assert.ok(
+          isCustomEmojiConfigured(w.emoji),
+          `getWeather(${d}, ${h}) harus custom emoji, dapat: ${w.emoji}`,
+        );
+      }
+    }
+
+    // Kemarau berbeda dari ikon siang/pagi (weather_sun)
+    assert.notStrictEqual(
+      weather.getSeason(7).emoji,
+      weather.getTimeState(10).emoji,
+    );
+
+    // Alun-Alun dan Bank Sentral pada action row kota memakai ikon berbeda
+    const row = survivalUI
+      .buildSurvivalActionRow("economy", "123456789012345678", {
+        exclude: ["work"],
+        survival: { currentLocation: "kota", inGameDay: 7 },
+      })
+      .toJSON();
+    const bankBtn = row.components.find((b) => b.label === "Bank Sentral");
+    const townBtn = row.components.find((b) => b.label === "Alun-Alun");
+    assert.ok(bankBtn && townBtn);
+    assert.notStrictEqual(bankBtn.emoji?.name, townBtn.emoji?.name);
+  });
 });

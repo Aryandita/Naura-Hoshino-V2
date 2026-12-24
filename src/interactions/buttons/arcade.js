@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const { MessageFlags } = require("discord.js");
 
 const redisManager = require("../../managers/redisManager");
@@ -68,6 +68,16 @@ module.exports = [
       const arcade = require("../../../plugin/arcade/arcade");
       const lang = interaction.localeLang || "id";
       return arcade.showLeaderboard(interaction, interaction.user, lang);
+    },
+  },
+  {
+    id: "arcade_shop",
+    label: "arcade-shop",
+    defer: "update",
+    async handler(interaction) {
+      const arcade = require("../../../plugin/arcade/arcade");
+      const lang = interaction.localeLang || "id";
+      return arcade.showShop(interaction, interaction.user, lang);
     },
   },
 

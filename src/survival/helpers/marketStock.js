@@ -7,6 +7,9 @@
 
 const cacheManager = require("../../managers/cacheManager");
 const items = require("../data/items");
+const shopStock = require("../data/shopStock");
+const { SHOPS } = require("../data/shopkeepers");
+const { COUPON_ITEMS } = require("../data/items_coupon");
 const currencyHelper = require("../engines/currency");
 const { sellMultiplier } = require("./specialEffects");
 const { getDifficultyConfig } = require("./difficultyHelper");
@@ -112,12 +115,76 @@ function findItem(id) {
   return items.find((it) => it && it.id === id) || null;
 }
 
+// Peta harga beli terendah dari seluruh toko resmi untuk mencegah arbitrase beli->jual.
+const MIN_SC_BUY_PRICE = new Map();
+const KOTA_PD_BUY_PRICE = new Map();
+const COUPON_VB_BUY_PRICE = new Map();
+
+function recordMinPrice(map, id, price) {
+  const value = Number(price) || 0;
+  if (!id || value <= 0) return;
+  if (!map.has(id) || value < map.get(id)) map.set(id, value);
+}
+
+for (const [loc, shopCfg] of Object.entries(shopStock.REGIONAL_STOCK || {})) {
+  const shopMeta = SHOPS[loc] || { currency: currencyHelper.FRAGMENT };
+  const isScShop = shopMeta.currency === currencyHelper.FRAGMENT;
+  const isKotaPdShop =
+    loc === "kota" && shopMeta.currency === currencyHelper.COIN;
+  for (const list of Object.values(shopCfg || {})) {
+    for (const spec of list || []) {
+      if (isScShop) recordMinPrice(MIN_SC_BUY_PRICE, spec.id, spec.price);
+      else if (isKotaPdShop)
+        recordMinPrice(KOTA_PD_BUY_PRICE, spec.id, spec.price);
+    }
+  }
+}
+for (const [id, price] of Object.entries(MARKET_PRICE_OVERRIDES)) {
+  recordMinPrice(MIN_SC_BUY_PRICE, id, price);
+}
+for (const list of Object.values(EXTRA_STOCK)) {
+  for (const entry of list) {
+    recordMinPrice(MIN_SC_BUY_PRICE, entry.id, entry.price);
+  }
+}
+for (const couponItem of COUPON_ITEMS || []) {
+  if (couponItem && couponItem.id && Number(couponItem.couponPrice) > 0) {
+    recordMinPrice(COUPON_VB_BUY_PRICE, couponItem.id, couponItem.couponPrice);
+  }
+}
+
 /** Harga dasar penjualan sebuah barang, sebelum berkah apa pun. */
 function baseSellPrice(item) {
   if (!item) return 0;
-  if (Number(item.sellPrice) > 0) return Number(item.sellPrice);
-  if (Number(item.price) > 0) return Math.floor(Number(item.price) * 0.5);
-  return 0;
+  const rawSell =
+    Number(item.sellPrice) > 0
+      ? Number(item.sellPrice)
+      : Number(item.price) > 0
+        ? Math.floor(Number(item.price) * 0.5)
+        : 0;
+  if (rawSell <= 0) return 0;
+
+  if (MIN_SC_BUY_PRICE.has(item.id)) {
+    const minBuy = MIN_SC_BUY_PRICE.get(item.id);
+    // Pastikan bahkan dengan bonus Sarung Tangan Midas (1.5x), harga jual < harga beli.
+    const maxSafeBase = Math.max(
+      1,
+      Math.min(Math.floor(minBuy * 0.55), Math.floor((minBuy - 1) / 1.5)),
+    );
+    return Math.min(rawSell, maxSafeBase);
+  }
+
+  if (COUPON_VB_BUY_PRICE.has(item.id)) {
+    const vbPrice = COUPON_VB_BUY_PRICE.get(item.id);
+    return Math.min(rawSell, Math.max(50, Math.floor(vbPrice * 250)));
+  }
+
+  if (KOTA_PD_BUY_PRICE.has(item.id)) {
+    const pdPrice = KOTA_PD_BUY_PRICE.get(item.id);
+    return Math.min(rawSell, Math.max(25, Math.floor(pdPrice * 3)));
+  }
+
+  return rawSell;
 }
 
 /** Dagangan yang dijual pasar untuk satu kategori. */
@@ -165,7 +232,14 @@ function sellableFrom(inventory, survival) {
       const item = findItem(id);
       const unitPrice = Math.floor(baseSellPrice(item) * multiplier);
       if (!item || unitPrice <= 0) return null;
-      return { id, name: item.name, amount, unitPrice, multiplier };
+      return {
+        ...item,
+        id,
+        name: item.name,
+        amount,
+        unitPrice,
+        multiplier,
+      };
     })
     .filter(Boolean);
 }
@@ -184,7 +258,7 @@ function decode(value) {
 }
 
 /** Jual barang dari tas. Uangnya benar-benar masuk ke dompet kali ini. */
-async function sell(userId, itemId, sellAll) {
+async function sell(userId, itemId, sellAllOrQty) {
   const profile = await cacheManager.getUserProfile(userId);
   const survival = await cacheManager.getUserSurvival(userId);
   if (!profile || !survival) return { ok: false, reason: "no_profile" };
@@ -219,7 +293,11 @@ async function sell(userId, itemId, sellAll) {
         return inventory;
       }
 
-      qty = sellAll ? owned : 1;
+      if (typeof sellAllOrQty === "number" && Number.isFinite(sellAllOrQty)) {
+        qty = Math.max(1, Math.min(owned, Math.floor(sellAllOrQty)));
+      } else {
+        qty = sellAllOrQty ? owned : 1;
+      }
       earned = unitPrice * qty;
       left = owned - qty;
 
@@ -252,7 +330,7 @@ async function sell(userId, itemId, sellAll) {
 }
 
 /** Beli barang dari pasar, termasuk gudang tua dan sepeda. */
-async function buy(userId, itemId, price) {
+async function buy(userId, itemId, price, quantity = 1) {
   const profile = await cacheManager.getUserProfile(userId);
   const survival = await cacheManager.getUserSurvival(userId);
   if (!profile || !survival) return { ok: false, reason: "no_profile" };
@@ -273,32 +351,56 @@ async function buy(userId, itemId, price) {
   ) {
     return { ok: false, reason: "price_changed" };
   }
+  const nonBulk = itemId === "prop_gudang" || itemId === "veh_bicycle";
+  const qty = nonBulk
+    ? 1
+    : Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
+  const totalPrice = catalogPrice * qty;
+  if (!Number.isSafeInteger(totalPrice) || totalPrice <= 0) {
+    return { ok: false, reason: "price_changed" };
+  }
   const holders = { survival, profile };
   const balanceBefore = currencyHelper.balanceOf(FRAGMENT, holders);
-  if (balanceBefore < price) {
+  if (balanceBefore < totalPrice) {
     return {
       ok: false,
       reason: "insufficient",
-      shortage: price - balanceBefore,
+      shortage: totalPrice - balanceBefore,
+      quantity: qty,
     };
   }
 
-  const balance = await currencyHelper.charge(FRAGMENT, holders, price);
+  const balance = await currencyHelper.charge(FRAGMENT, holders, totalPrice);
   if (balance === null)
     return {
       ok: false,
       reason: "insufficient",
-      shortage: price - balanceBefore,
+      shortage: Math.max(0, totalPrice - balanceBefore),
+      quantity: qty,
     };
 
   if (itemId === "prop_gudang") {
     await cacheManager.updateUserSurvival(userId, { propertyId: "gudang" });
-    return { ok: true, itemName: "Pondok Bambu / Gudang Desa", price, balance };
+    return {
+      ok: true,
+      itemName: "Pondok Bambu / Gudang Desa",
+      unitPrice: catalogPrice,
+      price: totalPrice,
+      quantity: 1,
+      balance,
+    };
   }
 
   if (itemId === "veh_bicycle") {
     await cacheManager.updateUserSurvival(userId, { vehicle: "bicycle" });
-    return { ok: true, itemName: "Sepeda Onthel / Harian", price, balance };
+    return {
+      ok: true,
+      itemName: "Sepeda Onthel / Harian",
+      unitPrice: catalogPrice,
+      price: totalPrice,
+      quantity: 1,
+      balance,
+    };
   }
 
   const item = findItem(itemId);
@@ -307,11 +409,18 @@ async function buy(userId, itemId, price) {
     addOrStackItem(safeParseInventory(curInv), {
       id: itemId,
       name: itemName,
-      amount: 1,
+      amount: qty,
     }),
   );
 
-  return { ok: true, itemName, price, balance };
+  return {
+    ok: true,
+    itemName,
+    unitPrice: catalogPrice,
+    price: totalPrice,
+    quantity: qty,
+    balance,
+  };
 }
 
 module.exports = {

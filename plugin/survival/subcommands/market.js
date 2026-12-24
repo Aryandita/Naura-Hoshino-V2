@@ -54,13 +54,16 @@ const {
   paginateCatalog,
   resolveTypedSelection,
   formatCatalogPageBody,
+  formatSellCatalogBody,
   buildCatalogPaginationRow,
   buildPickNumberModal,
+  buildQuantityModal,
+  buildQuantityRow,
   buildPurchaseConfirmPayload,
+  buildSellConfirmPayload,
 } = require("../../../src/survival/helpers/shopCatalogView");
 
 const COLLECTOR_MS = 120000;
-const MAX_OPTIONS = 25;
 const ITEMS_PER_PAGE = 6;
 const FRAGMENT = currencyHelper.byKind(currencyHelper.FRAGMENT);
 
@@ -168,9 +171,9 @@ module.exports = {
       };
     };
 
-    async function processBuy(responder, encodedValue) {
+    async function processBuy(responder, encodedValue, quantity = 1) {
       const { itemId, value } = market.decode(encodedValue);
-      const result = await market.buy(user.id, itemId, value);
+      const result = await market.buy(user.id, itemId, value, quantity);
 
       if (!result.ok) {
         const kurang = `${n(result.shortage || 0)} ${FRAGMENT.name}`;
@@ -195,6 +198,9 @@ module.exports = {
         freshData.profile,
       );
       const portrait = createFreshPortraitAttachment(npc);
+      const boughtQty = Number(result.quantity) || 1;
+      const boughtLabel =
+        boughtQty > 1 ? `${boughtQty}x ${result.itemName}` : result.itemName;
 
       return responder.followUp(
         hidden(
@@ -204,9 +210,9 @@ module.exports = {
             title: `${e("ui_check", "✅")} Belanja selesai!`,
             iconURL: portrait.iconURL,
             description: [
-              `> *"${say(vendor.dialog.bought, { ...vars, barang: result.itemName })}"*`,
+              `> *"${say(vendor.dialog.bought, { ...vars, barang: boughtLabel })}"*`,
               "",
-              `Kamu membayar ${currencyHelper.format(FRAGMENT, result.price)} untuk **${result.itemName}**.`,
+              `Kamu membayar ${currencyHelper.format(FRAGMENT, result.price)} untuk **${boughtLabel}**.`,
               `${currencyHelper.emojiOf(FRAGMENT)} Sisa dompet: \`${n(result.balance)}\``,
               "",
               prog.statusBannerLine,
@@ -253,8 +259,10 @@ module.exports = {
     const catKeys = Object.keys(market.CATEGORIES);
     let activeCategory = catKeys[0] || "consumable";
     let activePage = 0;
-    let viewMode = "buy"; // "buy" | "sell" | "confirm"
+    let sellPage = 0;
+    let viewMode = "buy"; // "buy" | "sell" | "confirm" | "sell_confirm"
     let pendingConfirm = null;
+    let pendingSellConfirm = null;
 
     const categoryRow = () =>
       new ActionRowBuilder().addComponents(
@@ -305,9 +313,21 @@ module.exports = {
       return { pool, paged };
     }
 
+    async function currentSellState() {
+      const fresh = await walletNow();
+      const sellable = market.sellableFrom(
+        fresh.profile.inventory,
+        fresh.survival,
+      );
+      const paged = paginateCatalog(sellable, sellPage, ITEMS_PER_PAGE);
+      sellPage = paged.page;
+      return { ...fresh, sellable, paged };
+    }
+
     const renderBuyCatalogCard = async ({ withBanner = true } = {}) => {
       viewMode = "buy";
       pendingConfirm = null;
+      pendingSellConfirm = null;
       const { balance, survival: latestSurvival, profile } = await walletNow();
       const prog = inspectPlayerProgression(latestSurvival, profile);
       const meta = market.CATEGORIES[activeCategory];
@@ -351,14 +371,30 @@ module.exports = {
       });
     };
 
-    const renderConfirmCard = async (entry) => {
+    const renderConfirmCard = async (entry, quantity = 1) => {
       viewMode = "confirm";
+      pendingSellConfirm = null;
       const { balance } = await walletNow();
+      const nonBulk = entry.id === "prop_gudang" || entry.id === "veh_bicycle";
+      const safeQty = nonBulk
+        ? 1
+        : Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
       pendingConfirm = {
         item: entry,
         price: entry.finalPrice,
+        quantity: safeQty,
+        nonBulk,
         encodedValue: market.encode(entry.id, entry.finalPrice, 1),
       };
+
+      const qtyRow = nonBulk
+        ? null
+        : buildQuantityRow({
+            prefix: "market_buy",
+            currentQty: safeQty,
+            presets: [1, 5, 10],
+            maxQty: 99,
+          });
 
       return buildPurchaseConfirmPayload({
         accentColorHex: vendor.accentColorHex,
@@ -369,8 +405,62 @@ module.exports = {
         price: entry.finalPrice,
         currency: FRAGMENT,
         balance,
+        quantity: safeQty,
+        qtyRow,
         confirmCustomId: "market_confirm_buy",
         backCustomId: "market_confirm_back",
+        closeCustomId: "market_close",
+        footerText: ui.getFooter("survival"),
+      });
+    };
+
+    const renderSellConfirmCard = async (entry, quantity = 1) => {
+      viewMode = "sell_confirm";
+      pendingConfirm = null;
+      const { balance } = await walletNow();
+      const ownedCount = Math.max(1, Math.floor(Number(entry.amount) || 1));
+      const safeQty = Math.max(
+        1,
+        Math.min(ownedCount, Math.floor(Number(quantity) || 1)),
+      );
+      pendingSellConfirm = {
+        item: entry,
+        unitPrice: entry.unitPrice,
+        ownedCount,
+        quantity: safeQty,
+      };
+
+      const bonusNote =
+        entry.multiplier > 1
+          ? `${e("sparkle")} *Sarung Tangan Midas aktif - harga jual naik ${Math.round((entry.multiplier - 1) * 100)}%!*\n`
+          : "";
+
+      const qtyRow =
+        ownedCount > 1
+          ? buildQuantityRow({
+              prefix: "market_sell",
+              currentQty: safeQty,
+              presets: [1, 5],
+              maxQty: ownedCount,
+              allowAll: true,
+            })
+          : null;
+
+      return buildSellConfirmPayload({
+        accentColorHex: vendor.accentColorHex,
+        npc,
+        authorLabel: `Pasar Tradisional Desa - ${npc ? npc.name : vendor.shopName}`,
+        shopName: vendor.shopName,
+        item: entry,
+        unitPrice: entry.unitPrice,
+        ownedCount,
+        quantity: safeQty,
+        currency: FRAGMENT,
+        balance,
+        bonusNote,
+        qtyRow,
+        confirmCustomId: "market_sell_confirm",
+        backCustomId: "market_sell_init",
         closeCustomId: "market_close",
         footerText: ui.getFooter("survival"),
       });
@@ -379,8 +469,8 @@ module.exports = {
     const sellCard = async () => {
       viewMode = "sell";
       pendingConfirm = null;
-      const { profile, balance } = await walletNow();
-      const sellable = market.sellableFrom(profile.inventory, survival);
+      pendingSellConfirm = null;
+      const { balance, sellable, paged } = await currentSellState();
 
       if (sellable.length === 0) {
         return card({
@@ -399,33 +489,32 @@ module.exports = {
         ? `\n${e("sparkle")} *Sarung Tangan Midas aktif - harga jual naik ${Math.round((sellable[0].multiplier - 1) * 100)}%!*\n`
         : "";
 
-      const sellMenu = new StringSelectMenuBuilder()
-        .setCustomId("market_sell_pick")
-        .setPlaceholder("Pilih hasil yang mau dijual...")
-        .addOptions(
-          sellable.slice(0, MAX_OPTIONS).map((it) => ({
-            label: `${it.name} (${it.amount}x)`.substring(0, 100),
-            description:
-              `${n(it.unitPrice)} ${FRAGMENT.short} per unit`.substring(0, 100),
-            value: market.encode(it.id, it.unitPrice, it.amount),
-          })),
-        );
+      const body = formatSellCatalogBody({
+        pageItems: paged.items,
+        currencyShort: FRAGMENT.short,
+        page: paged.page,
+        totalPages: paged.totalPages,
+      });
+
+      const pageRow = buildCatalogPaginationRow({
+        prefix: "market_sell",
+        page: paged.page,
+        totalPages: paged.totalPages,
+        itemCount: paged.items.length,
+      });
 
       return card({
         title: `${currencyHelper.emojiOf(FRAGMENT)} Jual Hasil Panen`,
         description: [
           `> *"${say(vendor.dialog.browse, vars)}"*`,
           bonusNote,
-          "",
           `${currencyHelper.emojiOf(FRAGMENT)} **Dompetmu:** \`${n(balance)}\` ${FRAGMENT.name}`,
+          "",
+          body,
         ]
           .filter(Boolean)
           .join("\n"),
-        rows: [
-          modeActionRow("sell"),
-          new ActionRowBuilder().addComponents(sellMenu),
-          backRow(),
-        ],
+        rows: [modeActionRow("sell"), pageRow],
       });
     };
 
@@ -457,30 +546,58 @@ module.exports = {
           msg.author &&
           msg.author.id === user.id &&
           !msg.author.bot &&
-          /^\d{1,3}$/.test(String(msg.content || "").trim()),
+          /^\d{1,3}(?:[\sxX*]+\d{1,2})?$/.test(
+            String(msg.content || "").trim(),
+          ),
         time: COLLECTOR_MS,
       });
 
       chatCollector.on("collect", async (msg) => {
-        if (viewMode !== "buy") return;
-        const { paged } = currentPoolState();
-        const picked = resolveTypedSelection(msg.content, paged.items);
-        msg.delete().catch(() => {});
+        if (viewMode === "buy") {
+          const { paged } = currentPoolState();
+          const picked = resolveTypedSelection(msg.content, paged.items);
+          msg.delete().catch(() => {});
 
-        if (!picked.ok) {
-          const warn = await interaction.channel
-            .send({
-              content: `<@${user.id}> Angka harus antara **1** sampai **${Math.max(1, paged.items.length)}** sesuai daftar pasar di halaman ini.`,
-            })
-            .catch(() => null);
-          if (warn) {
-            setTimeout(() => warn.delete().catch(() => {}), 4000);
+          if (!picked.ok) {
+            const warn = await interaction.channel
+              .send({
+                content: `<@${user.id}> Angka harus antara **1** sampai **${Math.max(1, paged.items.length)}** sesuai daftar pasar di halaman ini.`,
+              })
+              .catch(() => null);
+            if (warn) {
+              setTimeout(() => warn.delete().catch(() => {}), 4000);
+            }
+            return;
           }
+
+          activeCard = await renderConfirmCard(picked.item, picked.quantity);
+          await interaction.editReply(activeCard).catch(() => {});
           return;
         }
 
-        activeCard = await renderConfirmCard(picked.item);
-        await interaction.editReply(activeCard).catch(() => {});
+        if (viewMode === "sell") {
+          const { paged } = await currentSellState();
+          const picked = resolveTypedSelection(msg.content, paged.items);
+          msg.delete().catch(() => {});
+
+          if (!picked.ok) {
+            const warn = await interaction.channel
+              .send({
+                content: `<@${user.id}> Angka harus antara **1** sampai **${Math.max(1, paged.items.length)}** sesuai daftar barang jual di halaman ini.`,
+              })
+              .catch(() => null);
+            if (warn) {
+              setTimeout(() => warn.delete().catch(() => {}), 4000);
+            }
+            return;
+          }
+
+          activeCard = await renderSellConfirmCard(
+            picked.item,
+            picked.quantity,
+          );
+          await interaction.editReply(activeCard).catch(() => {});
+        }
       });
     }
 
@@ -519,13 +636,137 @@ module.exports = {
             ),
           );
         }
-        activeCard = await renderConfirmCard(picked.item);
+        activeCard = await renderConfirmCard(picked.item, picked.quantity);
+        return submitted.editReply(activeCard).catch(() => {});
+      }
+
+      if (i.customId === "market_sell_pick_modal") {
+        const { paged } = await currentSellState();
+        if (paged.items.length === 0) {
+          return i.deferUpdate().catch(() => {});
+        }
+        const modal = buildPickNumberModal({
+          customId: `market_sell_modal_${i.id}`,
+          maxNumber: paged.items.length,
+        });
+        await i.showModal(modal);
+        const submitted = await i
+          .awaitModalSubmit({
+            filter: (m) =>
+              m.customId === `market_sell_modal_${i.id}` &&
+              m.user.id === user.id,
+            time: 45000,
+          })
+          .catch(() => null);
+        if (!submitted) return;
+
+        await submitted.deferUpdate().catch(() => {});
+        const rawNumber = submitted.fields.getTextInputValue("item_number");
+        const { paged: freshPaged } = await currentSellState();
+        const picked = resolveTypedSelection(rawNumber, freshPaged.items);
+        if (!picked.ok) {
+          return submitted.followUp(
+            hidden(
+              buildErrorContainerV2({
+                title: "Nomor Tidak Valid",
+                description: `Masukkan angka antara **1** sampai **${Math.max(1, freshPaged.items.length)}** sesuai daftar barang jual di halaman aktif.`,
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
+        activeCard = await renderSellConfirmCard(picked.item, picked.quantity);
+        return submitted.editReply(activeCard).catch(() => {});
+      }
+
+      if (i.customId === "market_buy_qty_modal") {
+        if (!pendingConfirm || pendingConfirm.nonBulk) {
+          return i.deferUpdate().catch(() => {});
+        }
+        const modal = buildQuantityModal({
+          customId: `market_buy_qty_${i.id}`,
+          title: "Atur Jumlah Beli",
+          label: "Masukkan jumlah pembelian (1 - 99)",
+          currentQty: pendingConfirm.quantity,
+          maxQty: 99,
+        });
+        await i.showModal(modal);
+        const submitted = await i
+          .awaitModalSubmit({
+            filter: (m) =>
+              m.customId === `market_buy_qty_${i.id}` && m.user.id === user.id,
+            time: 45000,
+          })
+          .catch(() => null);
+        if (!submitted) return;
+        await submitted.deferUpdate().catch(() => {});
+        const rawQty = Number.parseInt(
+          submitted.fields.getTextInputValue("item_qty"),
+          10,
+        );
+        if (!Number.isSafeInteger(rawQty) || rawQty < 1 || rawQty > 99) {
+          return submitted.followUp(
+            hidden(
+              buildErrorContainerV2({
+                title: "Jumlah Tidak Valid",
+                description:
+                  "Masukkan angka jumlah antara **1** sampai **99**.",
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
+        activeCard = await renderConfirmCard(pendingConfirm.item, rawQty);
+        return submitted.editReply(activeCard).catch(() => {});
+      }
+
+      if (i.customId === "market_sell_qty_modal") {
+        if (!pendingSellConfirm) {
+          return i.deferUpdate().catch(() => {});
+        }
+        const maxQty = pendingSellConfirm.ownedCount;
+        const modal = buildQuantityModal({
+          customId: `market_sell_qty_${i.id}`,
+          title: "Atur Jumlah Jual",
+          label: `Masukkan jumlah jual (1 - ${Math.min(99, maxQty)})`,
+          currentQty: pendingSellConfirm.quantity,
+          maxQty: Math.min(99, maxQty),
+        });
+        await i.showModal(modal);
+        const submitted = await i
+          .awaitModalSubmit({
+            filter: (m) =>
+              m.customId === `market_sell_qty_${i.id}` && m.user.id === user.id,
+            time: 45000,
+          })
+          .catch(() => null);
+        if (!submitted) return;
+        await submitted.deferUpdate().catch(() => {});
+        const rawQty = Number.parseInt(
+          submitted.fields.getTextInputValue("item_qty"),
+          10,
+        );
+        if (!Number.isSafeInteger(rawQty) || rawQty < 1 || rawQty > maxQty) {
+          return submitted.followUp(
+            hidden(
+              buildErrorContainerV2({
+                title: "Jumlah Tidak Valid",
+                description: `Masukkan angka jumlah antara **1** sampai **${maxQty}** sesuai stok di ranselmu.`,
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
+        activeCard = await renderSellConfirmCard(
+          pendingSellConfirm.item,
+          rawQty,
+        );
         return submitted.editReply(activeCard).catch(() => {});
       }
 
       await i.deferUpdate();
 
-      if (i.customId === "market_close") {
+      if (i.customId === "market_close" || i.customId === "market_sell_close") {
         stopChatCollector("closed");
         collector.stop("closed");
         return i.editReply(disableContainerV2(activeCard)).catch(() => {});
@@ -552,6 +793,18 @@ module.exports = {
         return i.editReply(activeCard);
       }
 
+      if (i.customId === "market_sell_page_prev") {
+        sellPage = Math.max(0, sellPage - 1);
+        activeCard = await sellCard();
+        return i.editReply(activeCard);
+      }
+
+      if (i.customId === "market_sell_page_next") {
+        sellPage += 1;
+        activeCard = await sellCard();
+        return i.editReply(activeCard);
+      }
+
       if (i.customId === "market_sell_init") {
         activeCard = await sellCard();
         return i.editReply(activeCard);
@@ -564,6 +817,36 @@ module.exports = {
         return i.editReply(activeCard);
       }
 
+      if (
+        i.customId.startsWith("market_buy_qty_") &&
+        pendingConfirm &&
+        !pendingConfirm.nonBulk
+      ) {
+        const nextQty = Number.parseInt(
+          i.customId.replace("market_buy_qty_", ""),
+          10,
+        );
+        if (Number.isSafeInteger(nextQty) && nextQty >= 1) {
+          activeCard = await renderConfirmCard(pendingConfirm.item, nextQty);
+          return i.editReply(activeCard);
+        }
+      }
+
+      if (i.customId.startsWith("market_sell_qty_") && pendingSellConfirm) {
+        const suffix = i.customId.replace("market_sell_qty_", "");
+        const nextQty =
+          suffix === "all"
+            ? pendingSellConfirm.ownedCount
+            : Number.parseInt(suffix, 10);
+        if (Number.isSafeInteger(nextQty) && nextQty >= 1) {
+          activeCard = await renderSellConfirmCard(
+            pendingSellConfirm.item,
+            nextQty,
+          );
+          return i.editReply(activeCard);
+        }
+      }
+
       if (i.customId === "market_confirm_buy") {
         if (!pendingConfirm) {
           activeCard = await renderBuyCatalogCard({ withBanner: false });
@@ -571,41 +854,76 @@ module.exports = {
         }
         const chosen = pendingConfirm;
         pendingConfirm = null;
-        await processBuy(i, chosen.encodedValue);
+        await processBuy(i, chosen.encodedValue, chosen.quantity);
         activeCard = await renderBuyCatalogCard({ withBanner: false });
+        return i.editReply(activeCard);
+      }
+
+      if (i.customId === "market_sell_confirm") {
+        if (!pendingSellConfirm) {
+          activeCard = await sellCard();
+          return i.editReply(activeCard);
+        }
+        const chosen = pendingSellConfirm;
+        pendingSellConfirm = null;
+        const result = await market.sell(
+          user.id,
+          chosen.item.id,
+          chosen.quantity,
+        );
+
+        if (!result.ok) {
+          return i.followUp(
+            hidden(
+              buildErrorContainerV2({
+                title: `${e("akward", "😅")} Belum bisa dijual`,
+                description:
+                  result.reason === "inventory_unconfirmed"
+                    ? "Status penjualan belum dapat dipastikan. Jangan ulangi transaksi; hubungi pengelola untuk pemeriksaan."
+                    : "Barangnya sudah tidak ada di tasmu, atau memang tidak ada yang mau membelinya.",
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
+
+        const bonusNote =
+          result.multiplier > 1
+            ? `\n${e("sparkle")} Berkah Sarung Tangan Midas menambah nilai jualnya!`
+            : "";
+
+        await i.followUp(
+          hidden(
+            buildContainerV2({
+              accentColorHex: ui.getColor("success") || "#22c55e",
+              title: `${e("ui_check", "✅")} Terjual!`,
+              description: [
+                `Kamu menjual **${result.qty}x ${result.itemName}** dan menerima ${currencyHelper.format(FRAGMENT, result.earned)}.${bonusNote}`,
+                "",
+                `${currencyHelper.emojiOf(FRAGMENT)} Dompet sekarang: \`${n(result.balance)}\``,
+                result.left > 0
+                  ? `${e("shop_box")} Sisa di tas: **${result.left} unit**`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join("\n"),
+              footerText: ui.getFooter("survival"),
+            }),
+          ),
+        );
+
+        activeCard = await sellCard();
         return i.editReply(activeCard);
       }
 
       if (i.customId === "market_sell_pick") {
         const { itemId, value, amount } = market.decode(i.values[0]);
         const item = market.findItem(itemId);
-
-        const confirmRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`market_sell_one|${itemId}`)
-            .setLabel("Jual 1")
-            .setStyle(ButtonStyle.Primary),
-          new ButtonBuilder()
-            .setCustomId(`market_sell_all|${itemId}`)
-            .setLabel("Jual semua")
-            .setStyle(ButtonStyle.Danger),
-          new ButtonBuilder()
-            .setCustomId("market_sell_init")
-            .setLabel("Kembali")
-            .setStyle(ButtonStyle.Secondary),
+        if (!item) return i.editReply(await sellCard());
+        activeCard = await renderSellConfirmCard(
+          { ...item, amount, unitPrice: value, multiplier: 1 },
+          1,
         );
-
-        activeCard = card({
-          title: `${currencyHelper.emojiOf(FRAGMENT)} Yakin mau dijual?`,
-          description: [
-            `Barang: **${item ? item.name : itemId}**`,
-            `Jumlah di tas: **${amount} unit**`,
-            `Harga per unit: ${currencyHelper.format(FRAGMENT, value)}`,
-            "",
-            `> *"Pak Damar bayar tunai, kok. Mau dijual satu dulu atau semuanya sekalian?"*`,
-          ].join("\n"),
-          rows: [confirmRow],
-        });
         return i.editReply(activeCard);
       }
 

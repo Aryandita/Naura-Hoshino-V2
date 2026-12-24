@@ -115,10 +115,23 @@ function verifyChoice({
  * Selalu membaca ulang data terbaru supaya saldo tidak bisa dipakai dua kali
  * lewat dua kolektor yang terbuka bersamaan.
  */
-async function buy({ userId, value, currency, requestId }) {
+async function buy({ userId, value, currency, requestId, quantity = 1 }) {
   const { itemId, price, isCoupon } = decodeChoice(value);
   if (!itemId || !Number.isFinite(price))
     return { ok: false, reason: "invalid" };
+
+  const couponItem = isCoupon ? coupons.getCouponItem(itemId) : null;
+  const nonBulk =
+    itemId.startsWith("prop_") ||
+    itemId.startsWith("veh_") ||
+    Boolean(couponItem && couponItem.effect);
+  const qty = nonBulk
+    ? 1
+    : Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
+  const totalPrice = price * qty;
+  if (!Number.isSafeInteger(totalPrice) || totalPrice <= 0) {
+    return { ok: false, reason: "invalid" };
+  }
 
   const profile = await cacheManager.getUserProfile(userId);
   const survival = await cacheManager.getUserSurvival(userId);
@@ -127,8 +140,13 @@ async function buy({ userId, value, currency, requestId }) {
   const c = currencyHelper.resolve(currency);
   const holders = { survival, profile };
   const balance = currencyHelper.balanceOf(c, holders);
-  if (balance < price) {
-    return { ok: false, reason: "broke", shortage: price - balance };
+  if (balance < totalPrice) {
+    return {
+      ok: false,
+      reason: "broke",
+      shortage: totalPrice - balance,
+      quantity: qty,
+    };
   }
 
   const itemName = catalogNameOf(itemId, isCoupon);
@@ -136,7 +154,7 @@ async function buy({ userId, value, currency, requestId }) {
 
   const payment = await executeAtomicPayment({
     userId,
-    amount: price,
+    amount: totalPrice,
     currency: c.field,
     requestId,
     idempotency: "required",
@@ -152,23 +170,20 @@ async function buy({ userId, value, currency, requestId }) {
           vehicle: itemId === "veh_motor" ? "motorcycle" : "bicycle",
         });
         if (!updated) throw new Error("Gagal menyimpan kepemilikan kendaraan");
-      } else {
-        const couponItem = isCoupon ? coupons.getCouponItem(itemId) : null;
-        if (couponItem && couponItem.effect) {
-          const applied = await applyItemEffect(couponItem.effect, {
-            survival,
-            userId,
-          });
-          if (applied && applied.ok) {
-            effectNote = applied.message || "Khasiatnya langsung terpasang!";
-          } else {
-            effectNote =
-              "Khasiatnya belum bisa dipasang sekarang, jadi barangnya Naura simpan di tas dulu.";
-            await storeItem(userId, profile, itemId, itemName);
-          }
+      } else if (couponItem && couponItem.effect) {
+        const applied = await applyItemEffect(couponItem.effect, {
+          survival,
+          userId,
+        });
+        if (applied && applied.ok) {
+          effectNote = applied.message || "Khasiatnya langsung terpasang!";
         } else {
-          await storeItem(userId, profile, itemId, itemName);
+          effectNote =
+            "Khasiatnya belum bisa dipasang sekarang, jadi barangnya Naura simpan di tas dulu.";
+          await storeItem(userId, profile, itemId, itemName, 1);
         }
+      } else {
+        await storeItem(userId, profile, itemId, itemName, qty);
       }
     },
   });
@@ -192,20 +207,31 @@ async function buy({ userId, value, currency, requestId }) {
     return {
       ok: false,
       reason: "broke",
-      shortage: Math.max(0, price - balance),
+      shortage: Math.max(0, totalPrice - balance),
+      quantity: qty,
     };
   }
 
-  return { ok: true, itemId, itemName, price, isCoupon, effectNote };
+  return {
+    ok: true,
+    itemId,
+    itemName,
+    unitPrice: price,
+    price: totalPrice,
+    quantity: qty,
+    isCoupon,
+    effectNote,
+  };
 }
 
 // Barang masuk tas lewat transaksi berkunci, bukan tulis-ulang seluruh array.
 // Dua pembelian yang tiba bersamaan dulu bisa membuat salah satu barang hilang.
-async function storeItem(userId, profile, itemId, itemName) {
+async function storeItem(userId, profile, itemId, itemName, amount = 1) {
+  const safeAmount = Math.max(1, Math.min(99, Math.floor(Number(amount) || 1)));
   const stored = await addItemsAtomic(userId, {
     id: itemId,
     name: itemName,
-    amount: 1,
+    amount: safeAmount,
   });
   if (!stored.ok)
     throw new Error(`Penyimpanan barang gagal: ${stored.reason || "unknown"}`);

@@ -256,6 +256,53 @@ const UNICODE_TO_CUSTOM_KEY = Object.freeze({
   "\uD83C\uDF0C": "ui_galaxy", // 🌌
   "\uD83C\uDF82": "life_cake", // 🎂
   "\uD83D\uDCFB": "ui_radio", // 📻
+
+  // Unmapped survival, weather, gear & UI pure-object emojis
+  "\uD83C\uDF54": "rpg_hunger", // 🍔
+  "\uD83D\uDC5B": "rpg_wallet", // 👛
+  "\uD83D\uDC5D": "rpg_wallet", // 👝
+  "\uD83D\uDCB3": "rpg_wallet", // 💳
+  "\uD83D\uDCB8": "eco_cash", // 💸
+  "\uD83E\uDD64": "rpg_thirst", // 🥤
+  "\uD83C\uDF05": "weather_sun", // 🌅
+  "\uD83C\uDF07": "weather_sun", // 🌇
+  "\uD83C\uDF24\uFE0F": "weather_sun", // 🌤️
+  "\uD83C\uDF24": "weather_sun", // 🌤
+  "\uD83C\uDF26\uFE0F": "weather_rain", // 🌦️
+  "\uD83C\uDF26": "weather_rain", // 🌦
+  "\u2601\uFE0F": "weather_wind", // ☁️
+  "\u2601": "weather_wind", // ☁
+  "\uD83D\uDECF\uFE0F": "rpg_bed", // 🛏️
+  "\uD83D\uDECF": "rpg_bed", // 🛏
+  "\uD83C\uDF4E": "rpg_apple", // 🍎
+  "\uD83E\uDDE5": "rpg_coat", // 🧥
+  "\uD83D\uDCA5": "rpg_strike", // 💥
+  "\uD83D\uDCA8": "rpg_dodge", // 💨
+  "\u2620\uFE0F": "rpg_skull", // ☠️
+  "\u2620": "rpg_skull", // ☠
+  "\u2692\uFE0F": "shop_hoe", // ⚒️
+  "\u2692": "shop_hoe", // ⚒
+  "\uD83D\uDDDD\uFE0F": "shop_golden_key", // 🗝️
+  "\uD83D\uDDDD": "shop_golden_key", // 🗝
+  "\uD83E\uDD7E": "shop_boots", // 🥾
+  "\uD83E\uDDBA": "shop_armor", // 🦺
+  "\uD83E\uDE96": "shop_helmet", // 🪖
+  "\uD83E\uDDE4": "shop_gloves", // 🧤
+  "\uD83E\uDDF1": "mc_steve", // 🧱
+  "\uD83C\uDFC1": "ui_trophy", // 🏁
+  "\uD83C\uDFC5": "ui_medal_gold", // 🏅
+  "\uD83D\uDEA9": "edu_flag", // 🚩
+  "\u2716\uFE0F": "ui_cross", // ✖️
+  "\u2716": "ui_cross", // ✖
+  "\uD83C\uDFD8\uFE0F": "ui_home", // 🏘️
+  "\uD83C\uDFD8": "ui_home", // 🏘
+  "\uD83C\uDFD5\uFE0F": "life_habitat", // 🏕️
+  "\uD83C\uDFD5": "life_habitat", // 🏕
+  "\uD83C\uDFB0": "arcade_hub", // 🎰
+  "\uD83E\uDD69": "shop_roasted_meat", // 🥩
+  "\uD83C\uDF73": "life_meal", // 🍳
+  "\uD83D\uDC99": "ui_heart", // 💙
+  "\uD83C\uDFE2": "eco_bank", // 🏢
 });
 
 // Emoji ekspresi wajah Naura dilarang pada tombol / opsi select menu (RULES.md 1.4.2).
@@ -278,6 +325,15 @@ const COMPONENT_ONLY_FACE_EXCLUSIONS = new Set([
   "naura_hmph",
   "naura_impressed",
   "naura_read",
+  "akward",
+  "annoy",
+  "blowkiss",
+  "cry",
+  "cute",
+  "eat",
+  "hmph",
+  "read",
+  "shocked",
 ]);
 
 // Override khusus komponen interaktif agar tidak memakai key wajah Naura.

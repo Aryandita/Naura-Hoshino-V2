@@ -99,13 +99,15 @@ module.exports = {
 
     const progression = inspectPlayerProgression(survival, profile);
 
+    const eWallet = ui.getEmoji("wallet") || "👛";
+    const eNovice = ui.getEmoji("tier_uncommon") || "🔰";
     const buildWalletPayload = () => {
       const desc = [
-        `### 💳 Paspor & Dompet Terpadu: ${user.displayName || user.username}`,
+        `### ${eWallet} Paspor & Dompet Terpadu: ${user.displayName || user.username}`,
         progression.statusBannerLine,
         "",
         `**3 Mata Uang Ekonomi Survival Utama:**`,
-        `> ${eSc} **Sukamaju Koin (SC):** \`${n(currentSc)}\` *(Desa Adisha & Wilayah Alam)*`,
+        `> ${eSc} **Sukamaju Koin (SC):** \`${n(currentSc)}\` *(Desa Sukamaju & Wilayah Alam)*`,
         `> ${ePd} **Pratama Dollar (PD):** \`${n(pdBal)}\` | **Bank:** \`${n(bankBal)}\` *(Kota Pratama)*`,
         `> ${eVb} **Voucher Beasiswa (VB):** \`${n(vbBal)}\` *(Prestasi, Kios Gaston & Kampus Draken)*`,
         "",
@@ -115,7 +117,7 @@ module.exports = {
         `**Status Fasilitas Komunitas & Undian:**`,
         `> ${ui.getEmoji("rpg_ticket_vip")} **Tiket Astral Lottery Anda:** \`${n(tickets)}\` Tiket Aktif`,
         `> ${ui.getEmoji("ui_trophy")} **Jackpot Undian Mingguan:** \`${n(treasury.lotteryJackpot)}\` SC`,
-        `> 🔰 **Subsidi Petualang Pemula:** ${currentNoviceStatus}`,
+        `> ${eNovice} **Subsidi Petualang Pemula:** ${currentNoviceStatus}`,
         `> ${ui.getEmoji("ui_poll")} **Kurs Central Bank:** 1 PD = \`${n(quote.rate)}\` SC *(Pajak Admin: ${quote.feePercent * 100}%)*`,
         `> ${ui.getEmoji("ui_info")} *${progression.nextMilestoneHint}*`,
       ].join("\n");
@@ -143,7 +145,7 @@ module.exports = {
       return buildContainerV2({
         accentColorHex: survivalUI.getColor("amber"),
         authorName: "Naura Hoshino \u2022 Financial Identity",
-        title: "💳 Dompet Terpadu Petualang (Naura Wilds)",
+        title: `${eWallet} Dompet Terpadu Petualang (Naura Wilds)`,
         iconURL: user.displayAvatarURL(),
         description: desc,
         buttonsRow: [

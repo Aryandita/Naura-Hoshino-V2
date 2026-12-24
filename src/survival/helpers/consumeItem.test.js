@@ -46,3 +46,29 @@ test("rejected perks restore one item, ambiguous outcomes do not grant another",
   );
   assert.equal(restore.mock.callCount(), 1);
 });
+
+test("bulk consumeItem debits exact quantity and refunds exact quantity on domain rejection", async (t) => {
+  const item = { id: "roasted_meat", amount: 10, name: "Sate" };
+  const takeCalls = [];
+  t.mock.method(inventory, "takeItemsAtomic", async (_uid, unit) => {
+    takeCalls.push(unit);
+    return { ok: true };
+  });
+  const restore = t.mock.method(inventory, "addItemsAtomic", async () => ({
+    ok: true,
+  }));
+
+  const okRes = await consumeItem("u", item, async () => ({ ok: true }), 4);
+  assert.deepEqual(okRes, { ok: true });
+  assert.equal(takeCalls[0].amount, 4);
+  assert.equal(restore.mock.callCount(), 0);
+
+  const denied = { ok: false, reason: "already_owned" };
+  const failRes = await consumeItem("u", item, async () => denied, 3);
+  assert.equal(failRes, denied);
+  assert.equal(takeCalls[1].amount, 3);
+  assert.deepEqual(restore.mock.calls[0].arguments, [
+    "u",
+    { ...item, amount: 3 },
+  ]);
+});

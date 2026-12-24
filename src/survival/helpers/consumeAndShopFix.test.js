@@ -18,7 +18,10 @@ const {
   paginateCatalog,
   resolveTypedSelection,
   formatCatalogPageBody,
+  formatConsumeCatalogBody,
+  buildQuantityRow,
   buildPurchaseConfirmPayload,
+  buildConsumeConfirmPayload,
 } = require("./shopCatalogView");
 const { SHOPS } = require("../data/shopkeepers");
 const { COUPON_SHOP } = require("./shopCoupon");
@@ -204,5 +207,103 @@ describe("Survival Consumables, DB Attributes & Shop Overhaul", () => {
     assert.ok(serialized.includes("Sisa Saldo Setelah Beli"));
     assert.ok(serialized.includes(longDesc));
     assert.ok(serialized.includes("attachment://shopkeeper."));
+  });
+
+  it("mendukung input angka+jumlah (2 5 / 2x5), preset baris jumlah, dan konfirmasi massal shop & consume", () => {
+    const entries = [
+      {
+        id: "nasi_bungkus",
+        name: "Nasi Bungkus",
+        description: "Makanan desa.",
+        price: 18,
+        count: 7,
+        category: "consumable",
+        effects: { hunger: 40, stamina: 10 },
+      },
+      {
+        id: "roasted_meat",
+        name: "Daging Bakar",
+        description: "Makanan mantap.",
+        price: 35,
+        count: 5,
+        category: "consumable",
+        effects: { hunger: 45, stamina: 15 },
+      },
+    ];
+
+    assert.deepEqual(resolveTypedSelection("2 5", entries), {
+      ok: true,
+      index: 2,
+      item: entries[1],
+      quantity: 5,
+    });
+    assert.deepEqual(resolveTypedSelection("2x3", entries), {
+      ok: true,
+      index: 2,
+      item: entries[1],
+      quantity: 3,
+    });
+    assert.equal(resolveTypedSelection("2", entries).quantity, 1);
+
+    const shopQtyRow = buildQuantityRow({
+      prefix: "shop",
+      currentQty: 5,
+      presets: [1, 5, 10],
+      maxQty: 99,
+    });
+    assert.equal(shopQtyRow.components.length, 4);
+
+    const bulkConfirm = buildPurchaseConfirmPayload({
+      accentColorHex: "#10B981",
+      npc: npcs.pak_damar,
+      authorLabel: "Pak Damar",
+      shopName: "Warung Desa",
+      item: entries[0],
+      price: 18,
+      quantity: 5,
+      qtyRow: shopQtyRow,
+      currency: { name: "Sukamaju Koin", short: "SC" },
+      balance: 500,
+      confirmCustomId: "shop_confirm_buy",
+      backCustomId: "shop_confirm_back",
+      closeCustomId: "shop_close",
+    });
+    const bulkJson = JSON.stringify(bulkConfirm.components);
+    assert.ok(bulkJson.includes("5x"));
+    assert.ok(bulkJson.includes("90 Sukamaju Koin"));
+    assert.ok(bulkJson.includes("Atur Jumlah"));
+
+    const consumeBody = formatConsumeCatalogBody({
+      pageItems: entries,
+      page: 0,
+      totalPages: 1,
+    });
+    assert.ok(
+      consumeBody.includes("x7") && consumeBody.includes("Nasi Bungkus"),
+    );
+
+    const consumeQtyRow = buildQuantityRow({
+      prefix: "consume",
+      currentQty: 3,
+      presets: [1, 3],
+      maxQty: 7,
+      allowAll: true,
+    });
+    const consumeConfirm = buildConsumeConfirmPayload({
+      accentColorHex: "#22C55E",
+      iconURL: "https://cdn.discordapp.com/embed/avatars/0.png",
+      item: entries[0],
+      ownedCount: 7,
+      quantity: 3,
+      unitEffects: { hunger: 40, thirst: 0, stamina: 15, hp: 0 },
+      qtyRow: consumeQtyRow,
+      confirmCustomId: "consume_confirm_use",
+      backCustomId: "consume_confirm_back",
+      closeCustomId: "consume_close",
+    });
+    const consumeJson = JSON.stringify(consumeConfirm.components);
+    assert.ok(consumeJson.includes("Konfirmasi Pakai (3x)"));
+    assert.ok(consumeJson.includes("+120"));
+    assert.ok(consumeJson.includes("Semua (x7)"));
   });
 });

@@ -63,6 +63,8 @@ const {
   formatCatalogPageBody,
   buildCatalogPaginationRow,
   buildPickNumberModal,
+  buildQuantityModal,
+  buildQuantityRow,
   buildPurchaseConfirmPayload,
 } = require("../../../src/survival/helpers/shopCatalogView");
 
@@ -255,7 +257,12 @@ module.exports = {
       }
     }
 
-    async function executePurchase(responder, valueToBuy, isCoupon) {
+    async function executePurchase(
+      responder,
+      valueToBuy,
+      isCoupon,
+      quantity = 1,
+    ) {
       const ctx = contextOf(isCoupon);
       const verified = purchase.verifyChoice({
         value: valueToBuy,
@@ -282,6 +289,7 @@ module.exports = {
         value: verified.value,
         currency: ctx.currency,
         requestId: responder.id,
+        quantity,
       });
 
       if (!result.ok) {
@@ -351,7 +359,7 @@ module.exports = {
             description: [
               `> *"${line}"*`,
               "",
-              `Kamu membeli **${result.itemName}** seharga **${result.price.toLocaleString("id-ID")} ${ctx.currency.name}**.`,
+              `Kamu membeli **${result.quantity || 1}x ${result.itemName}** seharga **${result.price.toLocaleString("id-ID")} ${ctx.currency.name}**.`,
               `${currencyHelper.emojiOf(ctx.currency)} Sisa saldo: **${freshBalance.toLocaleString("id-ID")} ${ctx.currency.name}**`,
               result.effectNote ? `\n${result.effectNote}` : "",
               "",
@@ -525,7 +533,7 @@ module.exports = {
       );
     }
 
-    function renderConfirmView(entry) {
+    function renderConfirmView(entry, initialQty = 1) {
       viewMode = "confirm";
       const ctx = contextOf(activeIsCoupon);
       const finalPrice = activeIsCoupon
@@ -535,10 +543,19 @@ module.exports = {
       const inflationPct = activeIsCoupon
         ? 0
         : (shopPurchases[entry.id] || 0) * 10;
+      const canBulk =
+        !entry.id.startsWith("prop_") &&
+        !entry.id.startsWith("veh_") &&
+        !(activeIsCoupon && entry.effect);
+      const safeQty = canBulk
+        ? Math.max(1, Math.min(99, Math.floor(Number(initialQty) || 1)))
+        : 1;
 
       pendingConfirm = {
         item: entry,
         price: finalPrice,
+        quantity: safeQty,
+        canBulk,
         isCoupon: activeIsCoupon,
         encodedValue: purchase.encodeChoice(
           entry.id,
@@ -546,6 +563,15 @@ module.exports = {
           activeIsCoupon,
         ),
       };
+
+      const qtyRow = canBulk
+        ? buildQuantityRow({
+            prefix: "shop",
+            currentQty: safeQty,
+            presets: [1, 5, 10],
+            maxQty: 99,
+          })
+        : null;
 
       return buildPurchaseConfirmPayload({
         accentColorHex: ctx.active.accentColorHex,
@@ -557,6 +583,8 @@ module.exports = {
         currency: ctx.currency,
         balance,
         inflationPct,
+        quantity: safeQty,
+        qtyRow,
         confirmCustomId: "shop_confirm_buy",
         backCustomId: "shop_confirm_back",
         closeCustomId: "shop_close",
@@ -708,7 +736,9 @@ module.exports = {
           msg.author &&
           msg.author.id === user.id &&
           !msg.author.bot &&
-          /^\d{1,3}$/.test(String(msg.content || "").trim()),
+          /^\d{1,3}(?:[\sxX*]+\d{1,2})?$/.test(
+            String(msg.content || "").trim(),
+          ),
         time: COLLECTOR_MS,
       });
 
@@ -721,7 +751,7 @@ module.exports = {
         if (!picked.ok) {
           const warn = await interaction.channel
             .send({
-              content: `<@${user.id}> Angka harus antara **1** sampai **${Math.max(1, paged.items.length)}** sesuai daftar di halaman ini.`,
+              content: `<@${user.id}> Angka harus antara **1** sampai **${Math.max(1, paged.items.length)}** sesuai daftar di halaman ini (contoh: \`1\` atau \`1 5\`).`,
             })
             .catch(() => null);
           if (warn) {
@@ -731,7 +761,7 @@ module.exports = {
         }
 
         await refreshHolders();
-        activePayload = renderConfirmView(picked.item);
+        activePayload = renderConfirmView(picked.item, picked.quantity || 1);
         await interaction.editReply(activePayload).catch(() => {});
       });
     }
@@ -772,11 +802,76 @@ module.exports = {
           );
         }
         await refreshHolders();
-        activePayload = renderConfirmView(picked.item);
+        activePayload = renderConfirmView(picked.item, picked.quantity || 1);
+        return submitted.editReply(activePayload).catch(() => {});
+      }
+
+      if (i.customId === "shop_qty_modal") {
+        if (!pendingConfirm || !pendingConfirm.canBulk) {
+          return i.deferUpdate().catch(() => {});
+        }
+        const modal = buildQuantityModal({
+          customId: `shop_qty_submit_${i.id}`,
+          title: "Atur Jumlah Beli",
+          label: "Masukkan jumlah pembelian (1 - 99)",
+          placeholder: "Contoh: 5",
+          currentQty: pendingConfirm.quantity,
+          maxQty: 99,
+        });
+        await i.showModal(modal);
+        const submitted = await i
+          .awaitModalSubmit({
+            filter: (m) =>
+              m.customId === `shop_qty_submit_${i.id}` && m.user.id === user.id,
+            time: 45000,
+          })
+          .catch(() => null);
+        if (!submitted) return;
+
+        await submitted.deferUpdate().catch(() => {});
+        const rawQty = String(
+          submitted.fields.getTextInputValue("item_qty") || "",
+        ).trim();
+        const parsedQty = /^\d+$/.test(rawQty)
+          ? Number.parseInt(rawQty, 10)
+          : NaN;
+        if (
+          !Number.isSafeInteger(parsedQty) ||
+          parsedQty < 1 ||
+          parsedQty > 99
+        ) {
+          return submitted.followUp(
+            ephemeral(
+              buildErrorContainerV2({
+                title: "Jumlah Tidak Valid",
+                description:
+                  "Masukkan angka jumlah antara **1** sampai **99**.",
+                footerText: ui.getFooter("survival"),
+              }),
+            ),
+          );
+        }
+        await refreshHolders();
+        activePayload = renderConfirmView(pendingConfirm.item, parsedQty);
         return submitted.editReply(activePayload).catch(() => {});
       }
 
       await i.deferUpdate();
+
+      if (
+        i.customId === "shop_qty_1" ||
+        i.customId === "shop_qty_5" ||
+        i.customId === "shop_qty_10"
+      ) {
+        if (!pendingConfirm || !pendingConfirm.canBulk) {
+          activePayload = renderCatalogView();
+          return i.editReply(activePayload);
+        }
+        const nextQty = Number.parseInt(i.customId.split("_").pop(), 10) || 1;
+        await refreshHolders();
+        activePayload = renderConfirmView(pendingConfirm.item, nextQty);
+        return i.editReply(activePayload);
+      }
 
       if (i.customId === "shop_close") {
         stopChatCollector("closed");
@@ -841,7 +936,12 @@ module.exports = {
         }
         const chosen = pendingConfirm;
         pendingConfirm = null;
-        await executePurchase(i, chosen.encodedValue, chosen.isCoupon);
+        await executePurchase(
+          i,
+          chosen.encodedValue,
+          chosen.isCoupon,
+          chosen.quantity || 1,
+        );
         await refreshHolders();
         activePayload = renderCatalogView();
         return i.editReply(activePayload);

@@ -43,6 +43,10 @@ const {
   inspectPlayerProgression,
 } = require("../../../src/survival/helpers/playerProgression");
 
+const {
+  buildPickNumberModal,
+  resolveTypedSelection,
+} = require("../../../src/survival/helpers/shopCatalogView");
 const ITEM_NAME_BY_ID = new Map(
   itemsCatalog.filter((it) => it && it.id).map((it) => [it.id, it.name]),
 );
@@ -380,7 +384,9 @@ async function handleExplore(
               `${ui.getEmoji("ai_vip_fast")} Stamina +${ev.reward.stamina}`,
             );
           if (ev?.reward?.hunger)
-            rewardParts.push(`🍖 Lapar +${ev.reward.hunger}`);
+            rewardParts.push(
+              `${ui.getEmoji("hunger") || "🍖"} Lapar +${ev.reward.hunger}`,
+            );
 
           const eventPayload = buildContainerV2({
             accentColorHex: survivalUI.getColor("amber"),
@@ -409,27 +415,57 @@ async function handleExplore(
 
         const locData = areaData.locations[locationId];
         const actionButtons = [];
+        const shopCatalogLines = [];
+        const isRoamShop =
+          locData?.type === "shop" &&
+          Array.isArray(locData.shopItems) &&
+          locData.shopItems.length > 0;
 
-        if (locData?.type === "shop" && locData.shopItems) {
+        if (isRoamShop) {
           const currencyEmoji = currency.emojiOf(areaData.currency);
           const currencyCode = currency.nameOf(areaData.currency);
           const parsedCurrencyEmoji = ui.parseEmoji(currencyEmoji);
-          for (const shopItem of locData.shopItems.slice(0, 3)) {
+          const balNow = currency.balanceOf(areaData.currency, {
+            survival: updatedSurvival || survival,
+          });
+          shopCatalogLines.push(
+            "",
+            `**Etalase ${locData.name}** *(Saldo: ${currencyEmoji} \`${Number(balNow || 0).toLocaleString("id-ID")} ${currencyCode}\`)*`,
+          );
+          locData.shopItems.forEach((shopItem, idx) => {
             const itemName = resolveRoamItemName(shopItem);
-            const buyBtn = new ButtonBuilder()
-              .setCustomId(`roam_buy_${shopItem.itemId}`)
-              .setLabel(
-                `${itemName} (${shopItem.price} ${currencyCode})`.substring(
-                  0,
-                  80,
-                ),
-              )
-              .setStyle(ButtonStyle.Success);
-            if (parsedCurrencyEmoji) {
-              buyBtn.setEmoji(parsedCurrencyEmoji);
-            }
-            actionButtons.push(buyBtn);
+            const effectParts = [];
+            if (shopItem?.restores?.stamina)
+              effectParts.push(`+${shopItem.restores.stamina} Stamina`);
+            if (shopItem?.restores?.hunger)
+              effectParts.push(`+${shopItem.restores.hunger} Lapar`);
+            if (shopItem?.restores?.thirst)
+              effectParts.push(`+${shopItem.restores.thirst} Haus`);
+            const detail =
+              shopItem.description ||
+              (shopItem.isTicket
+                ? "Tiket kencan untuk mengajak NPC beraktivitas bersama."
+                : effectParts.length > 0
+                  ? `Memulihkan ${effectParts.join(", ")}.`
+                  : "Perbekalan lokal kawasan ini.");
+            shopCatalogLines.push(
+              `**\`[${idx + 1}]\`** **${itemName}** - **${shopItem.price} ${currencyCode}**`,
+              `> ${detail}`,
+            );
+          });
+          shopCatalogLines.push(
+            "",
+            `${ui.getEmoji("info") || "💡"} *Tekan **Pilih Barang (Nomor)** untuk melihat konfirmasi & membeli barang nomor \`1\` s.d. \`${locData.shopItems.length}\`.*`,
+          );
+
+          const pickBtn = new ButtonBuilder()
+            .setCustomId("roam_shop_pick")
+            .setLabel("Pilih Barang (Nomor)")
+            .setStyle(ButtonStyle.Success);
+          if (parsedCurrencyEmoji) {
+            pickBtn.setEmoji(parsedCurrencyEmoji);
           }
+          actionButtons.push(pickBtn);
         }
 
         if (locData?.workAvailable) {
@@ -474,6 +510,7 @@ async function handleExplore(
             "",
             `${ui.getEmoji("ui_stopwatch")} Waktu: **-${result.timeCost} menit** · ${ui.getEmoji("ai_vip_fast")} Stamina: **-${result.staminaCost}**`,
             `${newStamina.bar} **${Math.round(updatedSurvival?.stamina || 0)}/100**`,
+            ...shopCatalogLines,
           ].join("\n"),
           buttonsRow: buttonRows,
           footerText: ui.getFooter("survival"),
@@ -488,6 +525,89 @@ async function handleExplore(
           denyMessage: "Ini bukan sesi kamu.",
           onCollect: async (btnInteraction) => {
             const customId = btnInteraction.customId;
+
+            if (customId === "roam_shop_pick" && isRoamShop) {
+              const modal = buildPickNumberModal({
+                customId: `roam_modal_${btnInteraction.id}`,
+                maxNumber: locData.shopItems.length,
+              });
+              await btnInteraction.showModal(modal);
+              const submitted = await btnInteraction
+                .awaitModalSubmit({
+                  filter: (m) =>
+                    m.customId === `roam_modal_${btnInteraction.id}` &&
+                    m.user.id === userId,
+                  time: 45000,
+                })
+                .catch(() => null);
+              if (!submitted) return;
+              await submitted.deferUpdate().catch(() => {});
+              const rawNum = submitted.fields.getTextInputValue("item_number");
+              const picked = resolveTypedSelection(rawNum, locData.shopItems);
+              if (!picked.ok) {
+                return submitted.followUp({
+                  ...buildErrorContainerV2({
+                    authorName: "Naura Wilds",
+                    title: "Nomor Tidak Valid",
+                    description: `Masukkan angka antara **1** sampai **${locData.shopItems.length}** sesuai daftar etalase.`,
+                    footerText: ui.getFooter("survival"),
+                  }),
+                  flags: MessageFlags.Ephemeral,
+                });
+              }
+
+              const chosen = picked.item;
+              const chosenName = resolveRoamItemName(chosen);
+              const curEmoji = currency.emojiOf(areaData.currency);
+              const curCode = currency.nameOf(areaData.currency);
+              const freshSurv = await cacheManager.getUserSurvival(userId);
+              const curBal = currency.balanceOf(areaData.currency, {
+                survival: freshSurv || updatedSurvival || survival,
+              });
+              const restores = [];
+              if (chosen?.restores?.stamina)
+                restores.push(`+${chosen.restores.stamina} Stamina`);
+              if (chosen?.restores?.hunger)
+                restores.push(`+${chosen.restores.hunger} Lapar`);
+              if (chosen?.restores?.thirst)
+                restores.push(`+${chosen.restores.thirst} Haus`);
+              const descLine =
+                chosen.description ||
+                (chosen.isTicket
+                  ? "Tiket kencan untuk mengajak NPC beraktivitas bersama."
+                  : restores.length > 0
+                    ? `Memulihkan ${restores.join(", ")}.`
+                    : "Perbekalan lokal kawasan ini.");
+
+              const confirmRow = new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                  .setCustomId(`roam_buy_${chosen.itemId}`)
+                  .setLabel("Konfirmasi Beli")
+                  .setEmoji(ui.parseEmoji(ui.getEmoji("ui_check") || "✅"))
+                  .setStyle(ButtonStyle.Success),
+              );
+
+              return submitted.followUp({
+                ...buildContainerV2({
+                  accentColorHex: survivalUI.getColor("emerald"),
+                  authorName: `Naura Wilds • ${locData.name}`,
+                  title: `${ui.getEmoji("ui_cart") || "🛒"} Konfirmasi Pembelian`,
+                  description: [
+                    `**${chosenName}**`,
+                    `> ${descLine}`,
+                    "",
+                    `• **Harga:** **${chosen.price}** ${curEmoji} ${curCode}`,
+                    `• **Saldo Sekarang:** **${Number(curBal || 0).toLocaleString("id-ID")} ${curCode}**`,
+                    curBal >= chosen.price
+                      ? `• **Sisa Setelah Beli:** **${Number(curBal - chosen.price).toLocaleString("id-ID")} ${curCode}**`
+                      : `• **Kekurangan:** **${Number(chosen.price - curBal).toLocaleString("id-ID")} ${curCode}**`,
+                  ].join("\n"),
+                  buttonsRow: [confirmRow],
+                  footerText: ui.getFooter("survival"),
+                }),
+                flags: MessageFlags.Ephemeral,
+              });
+            }
 
             if (customId.startsWith("roam_buy_")) {
               const itemId = customId.replace("roam_buy_", "");
@@ -523,7 +643,9 @@ async function handleExplore(
                   `${ui.getEmoji("ai_vip_fast")} +${shopItem.restores.stamina}`,
                 );
               if (shopItem?.restores?.hunger)
-                restores.push(`🍖 +${shopItem.restores.hunger}`);
+                restores.push(
+                  `${ui.getEmoji("hunger") || "🍖"} +${shopItem.restores.hunger}`,
+                );
               if (shopItem?.restores?.thirst)
                 restores.push(
                   `${ui.getEmoji("rpg_droplet")} +${shopItem.restores.thirst}`,
@@ -744,7 +866,9 @@ async function handleShop(interaction, userId, areaId, itemId, survival, lang) {
         `${ui.getEmoji("ai_vip_fast")} Stamina +${shopItem.restores.stamina}`,
       );
     if (shopItem.restores.hunger)
-      restores.push(`🍖 Lapar +${shopItem.restores.hunger}`);
+      restores.push(
+        `${ui.getEmoji("hunger") || "🍖"} Lapar +${shopItem.restores.hunger}`,
+      );
     if (shopItem.restores.thirst)
       restores.push(
         `${ui.getEmoji("rpg_droplet")} Haus +${shopItem.restores.thirst}`,

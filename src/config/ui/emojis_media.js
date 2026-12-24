@@ -33,6 +33,7 @@ module.exports = {
   anime_status: getCustomEmoji("ui_info"),
   anime_genres: getCustomEmoji("media_movie"),
   anime_age_rating: getCustomEmoji("naura_lang"),
+  movie_genres: getCustomEmoji("media_movie"),
   movie_search: resolveSlot("ui_search", "🔍"),
   movie_director: getCustomEmoji("media_movie"),
   movie_actors: getCustomEmoji("media_movie"),
@@ -50,8 +51,11 @@ module.exports = {
   weather_overcast: getCustomEmoji("season_winter"),
   weather_fog: getCustomEmoji("weather_wind"),
   weather_rain: getCustomEmoji("weather_rain"),
+  weather_drizzle: getCustomEmoji("weather_rain"),
+  weather_heat: getCustomEmoji("ui_fire"),
   weather_snow: getCustomEmoji("weather_snow"),
   weather_thunder: getCustomEmoji("weather_thunder"),
+  weather_storm: getCustomEmoji("weather_thunder"),
 
   // --- Music Controls & Info ---
   nowplaying: getCustomEmoji("music_disc"),

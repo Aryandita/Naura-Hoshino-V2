@@ -49,7 +49,7 @@ function getSeason(day) {
   if (dayInCycle <= SEASON_LENGTH) {
     return {
       name: "Kemarau",
-      emoji: ui.getEmoji("weather_sunny") || "\u2600\uFE0F",
+      emoji: ui.getEmoji("summer") || "\u2600\uFE0F",
       multiplier: { water: 2.0, crop: 0.8, stamina: 1.2 },
     };
   }

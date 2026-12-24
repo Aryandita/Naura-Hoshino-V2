@@ -188,7 +188,7 @@ module.exports = {
           `Kamu membaca buku tebal selama **${STUDY_HOURS} jam** tanpa mengeluh. Rajin banget, Naura kagum!`,
           "",
           `> ${e("impressed", "\uD83D\uDCA1")} Kepintaran **+${intGain}** menjadi **${newInt}**`,
-          `> ${e("eat", "\uD83C\uDF56")} Lapar **-${drainHunger}** \u2022 ${e("chirping", "\uD83D\uDCA7")} Haus **-${drainThirst}**`,
+          `> ${e("hunger", "\uD83C\uDF56")} Lapar **-${drainHunger}** \u2022 ${e("thirst", "\uD83D\uDCA7")} Haus **-${drainThirst}**`,
           `> ${timeState.emoji} Sekarang hari ke-**${timeUpdate.day}**, jam ${String(timeUpdate.hour).padStart(2, "0")}:00 (${timeState.label})`,
         ];
         if (zeroVitalStamina.applied) {

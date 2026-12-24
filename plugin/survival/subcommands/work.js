@@ -296,13 +296,13 @@ module.exports = {
     const lines = [
       `Kerja bagus! Kamu menyelesaikan shift sebagai **${job.title}** selama **${job.time} jam**. Naura bawakan minum, ya?`,
       "",
-      `> ${e("cheers", "\uD83D\uDCB5")} Gaji diterima: ${currency.format(currency.COIN, salary)} *(termasuk bonus INT +${intBonus})*`,
-      `> ${e("read", "\uD83D\uDC5D")} Saldo dompetmu sekarang: **${walletAfter.toLocaleString("id-ID")}**`,
+      `> ${e("eco_work", "\uD83D\uDCBC")} Gaji diterima: ${currency.format(currency.COIN, salary)} *(termasuk bonus INT +${intBonus})*`,
+      `> ${e("wallet", "\uD83D\uDC5D")} Saldo dompetmu sekarang: **${walletAfter.toLocaleString("id-ID")}**`,
     ];
 
     if (wageBonusPercent > 0)
       lines.push(
-        `> ${e("impressed", "\uD83D\uDC8E")} Bonus VIP **+${Math.round(wageBonusPercent * 100)}%** ikut dihitung`,
+        `> ${e("vip", "\uD83D\uDC8E")} Bonus VIP **+${Math.round(wageBonusPercent * 100)}%** ikut dihitung`,
       );
     else if (tier === "none") {
       const trialHint = buildMissedBonusHint(profile, {
@@ -312,7 +312,7 @@ module.exports = {
     }
     if (activeBoosterName)
       lines.push(
-        `> ${e("happy", "\uD83D\uDE80")} Booster aktif: **${activeBoosterName}** (gaji x${bestMultiplier})`,
+        `> ${e("rocket", "\uD83D\uDE80")} Booster aktif: **${activeBoosterName}** (gaji x${bestMultiplier})`,
       );
     if (rewardCalc.wellFed && rewardCalc.wellFed.coinBonus > 0) {
       lines.push(
@@ -334,7 +334,7 @@ module.exports = {
     const fields = [
       {
         name: "Kondisi fisikmu",
-        value: `${e("eat", "\uD83C\uDF54")} Lapar ${Math.floor(newHunger)}% \u2022 ${e("chirping", "\uD83E\uDD64")} Haus ${Math.floor(newThirst)}%`,
+        value: `${e("hunger", "\uD83C\uDF56")} Lapar ${Math.floor(newHunger)}% \u2022 ${e("thirst", "\uD83D\uDCA7")} Haus ${Math.floor(newThirst)}%`,
       },
       {
         name: "Waktu & cuaca",

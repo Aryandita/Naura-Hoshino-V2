@@ -49,6 +49,15 @@ const FACE_EXPRESSION_KEYS = new Set([
   "impressed",
   "annoyed",
   "thinking",
+  "akward",
+  "annoy",
+  "blowkiss",
+  "cry",
+  "cute",
+  "eat",
+  "hmph",
+  "read",
+  "shocked",
 ]);
 
 const OBSOLETE_SAMPLE_IDS = [

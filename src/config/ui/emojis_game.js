@@ -225,4 +225,13 @@ module.exports = {
   voice_hide: resolveSlot("voice_hide", getCustomEmoji("mod_lock")),
   voice_unhide: resolveSlot("voice_unhide", getCustomEmoji("ui_unlock")),
   voice_stage: resolveSlot("voice_stage", getCustomEmoji("ai_voice")),
+
+  // --- Pure-object RPG/life aliases ---
+  cake: getCustomEmoji("life_cake"),
+  consumable: getCustomEmoji("rpg_hunger"),
+  drop: getCustomEmoji("rpg_droplet"),
+  flower: getCustomEmoji("rpg_flower"),
+  fortune: getCustomEmoji("rpg_orb"),
+  mosque: getCustomEmoji("rpg_castle"),
+  sakura: getCustomEmoji("life_sakura"),
 };

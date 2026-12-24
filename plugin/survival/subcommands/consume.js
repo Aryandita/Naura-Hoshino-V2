@@ -2,24 +2,15 @@
 
 /**
  * @module consume
- * @description Subcommand /survival consume - Konsumsi item makanan/minuman untuk memulihkan vitals.
- *
- * Fitur Utama:
- * - Item effect lookup (hunger, thirst, hp, stamina)
- * - Inventory consumption dengan atomic decrement
- * - Cooldown tracking per item type
- * - Buff application dari consumable spesial
+ * @description Subcommand /survival consume - Katalog berhalaman bekal ransel ala toko
+ * dengan pilihan kategori, ketik angka/jumlah, konfirmasi, dan pemakaian atomik massal.
  */
 
 const {
   ActionRowBuilder,
   StringSelectMenuBuilder,
-  StringSelectMenuOptionBuilder,
+  MessageFlags,
 } = require("discord.js");
-
-// ============================================================================
-// CONSTANTS
-// ============================================================================
 
 const cacheManager = require("../../../src/managers/cacheManager");
 const itemsConfig = require("../../../src/survival/data/items");
@@ -33,6 +24,7 @@ const leveling = require("../../../src/survival/engines/survivalLeveling");
 const {
   buildContainerV2,
   buildErrorContainerV2,
+  disableContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
 const survivalUI = require("../../../src/utils/survivalUIHelper");
 const {
@@ -43,31 +35,19 @@ const {
   hasConsumableVitalEffects,
 } = require("../../../src/survival/helpers/itemEffects");
 const {
-  resolveItemEmoji,
-} = require("../../../src/survival/helpers/itemEmojiResolver");
+  paginateCatalog,
+  resolveTypedSelection,
+  formatConsumeCatalogBody,
+  buildCatalogPaginationRow,
+  buildPickNumberModal,
+  buildQuantityModal,
+  buildQuantityRow,
+  buildConsumeConfirmPayload,
+} = require("../../../src/survival/helpers/shopCatalogView");
 
-const COLLECTOR_MS = 60000;
-const MAX_OPTIONS = 25;
+const COLLECTOR_MS = 120000;
+const ITEMS_PER_PAGE = 6;
 
-const ITEM_EMOJI = {
-  apple: "\uD83C\uDF4E",
-  mineral_water: ui.getEmoji("rpg_droplet"),
-  diamond_ring: ui.getEmoji("naura_shard"),
-  luck_crown: ui.getEmoji("ui_crown"),
-  midas_gloves: "\uD83E\uDDE4",
-  void_backpack: ui.getEmoji("rpg_backpack"),
-  star_compass: "\uD83E\uDDED",
-  memory_album: "\uD83D\uDCD4",
-  phoenix_charm: "\uD83E\uDEB6",
-  eternal_pet_egg: ui.getEmoji("rpg_pet_egg"),
-  trial_voucher_1d: ui.getEmoji("rpg_ticket_vip"),
-};
-
-function e(name, fallback) {
-  return ui.getEmoji(name) || fallback;
-}
-
-// Pesan penolakan khas Naura untuk setiap alasan kegagalan dari specialEffects.
 const EFFECT_FAIL = {
   no_bond:
     "Kamu belum punya kedekatan sama siapa pun, jadi cincinnya belum ada yang bisa dipakaikan. Coba akrab dulu lewat `/survival npc` ya, Naura bantu doakan!",
@@ -79,19 +59,39 @@ const EFFECT_FAIL = {
     "Hmm, Naura belum tahu cara memakai barang ini. Nanti Naura tanya Bagas dulu, ya!",
 };
 
-function optionEmoji(itOrId) {
-  const raw =
-    typeof itOrId === "string"
-      ? ITEM_EMOJI[itOrId] || resolveItemEmoji(itOrId)
-      : resolveItemEmoji(itOrId) || ITEM_EMOJI[itOrId?.id];
-  return (
-    ui.parseEmoji(raw || e("soup", "\uD83C\uDF72")) || { name: "\uD83C\uDF72" }
-  );
+function e(name, fallback) {
+  return ui.getEmoji(name) || fallback;
 }
 
-// ============================================================================
-// HANDLER
-// ============================================================================
+function ephemeral(payload) {
+  return {
+    ...payload,
+    flags:
+      (payload.flags || MessageFlags.IsComponentsV2) | MessageFlags.Ephemeral,
+  };
+}
+
+function collectUsableItems(inventory) {
+  const usable = new Map();
+  for (const entry of inventory) {
+    if (!entry || !entry.id) continue;
+    const conf = itemsConfig.find((it) => it.id === entry.id);
+    if (!conf) continue;
+    const edible =
+      conf.category === "consumable" ||
+      Boolean(conf.effect) ||
+      hasConsumableVitalEffects(conf);
+    if (!edible) continue;
+
+    const qty = Math.max(1, Number(entry.amount) || 1);
+    if (!usable.has(conf.id)) {
+      usable.set(conf.id, { ...conf, count: qty });
+    } else {
+      usable.get(conf.id).count += qty;
+    }
+  }
+  return [...usable.values()];
+}
 
 module.exports = {
   /**
@@ -107,130 +107,247 @@ module.exports = {
       }
     }
 
+    const user = interaction.user;
+
     try {
-      const user = interaction.user;
-      const profile = await cacheManager.getUserProfile(user.id);
+      let latestProfile = await cacheManager.getUserProfile(user.id);
+      let usableList = collectUsableItems(
+        safeParseInventory(latestProfile?.inventory),
+      );
 
-      const inventory = safeParseInventory(profile.inventory);
-      const usable = {};
-
-      // Selain perbekalan biasa, barang Voucher Beasiswa berkhasiat dan hasil
-      // buruan/tangkapan yang bisa dimakan juga dapat dipakai dari sini.
-      for (const entry of inventory) {
-        if (!entry || !entry.id) continue;
-        const conf = itemsConfig.find((it) => it.id === entry.id);
-        if (!conf) continue;
-        const edible =
-          conf.category === "consumable" ||
-          Boolean(conf.effect) ||
-          hasConsumableVitalEffects(conf);
-        if (!edible) continue;
-
-        const qty = Math.max(1, Number(entry.amount) || 1);
-        if (!usable[conf.id]) usable[conf.id] = { ...conf, count: qty };
-        else usable[conf.id].count += qty;
-      }
-
-      const keys = Object.keys(usable).slice(0, MAX_OPTIONS);
-
-      if (keys.length === 0) {
+      if (usableList.length === 0) {
         const empty = buildErrorContainerV2({
-          title: `${e("shy", "\uD83C\uDF92")} Tas kamu kosong`,
+          title: `${e("shy", "🎒")} Tas kamu kosong`,
           description:
             "Duh, nggak ada bekal sama sekali di tasmu. Yuk mancing, nambang, atau mampir ke warung Pak Damar dulu. Naura temani!",
+          buttonsRow: [survivalUI.buildSurvivalActionRow("vitals", user.id)],
           footerText: ui.getFooter("survival"),
         });
         return interaction.editReply({ ...empty, embeds: [] });
       }
 
-      const selectMenu = new StringSelectMenuBuilder()
-        .setCustomId("consume_item")
-        .setPlaceholder("Pilih bekal atau barang yang mau dipakai...")
-        .addOptions(
-          keys.map((id) => {
-            const it = usable[id];
-            return new StringSelectMenuOptionBuilder()
-              .setLabel(`${it.name} (x${it.count})`.substring(0, 100))
-              .setDescription(
-                (it.effect
-                  ? "Khasiat permanen"
-                  : it.description || "Perbekalan"
-                ).substring(0, 100),
-              )
-              .setEmoji(optionEmoji(it))
-              .setValue(id);
-          }),
+      let activeCategory = "all"; // all | vital | special
+      let activePage = 0;
+      let viewMode = "list"; // list | confirm
+      let pendingConfirm = null;
+
+      async function refreshInventory() {
+        const fresh = await cacheManager.getUserProfile(user.id);
+        if (fresh) latestProfile = fresh;
+        usableList = collectUsableItems(
+          safeParseInventory(latestProfile?.inventory),
         );
+      }
 
-      const selectRow = new ActionRowBuilder().addComponents(selectMenu);
+      function currentPoolState() {
+        const pool = usableList.filter((it) => {
+          if (activeCategory === "vital") return !it.effect;
+          if (activeCategory === "special") return Boolean(it.effect);
+          return true;
+        });
+        const paged = paginateCatalog(pool, activePage, ITEMS_PER_PAGE);
+        activePage = paged.page;
+        return { pool, paged };
+      }
 
-      const menuPayload = buildContainerV2({
-        accentColorHex: survivalUI.getColor("moss"),
-        authorName: "Naura Survival Kit",
-        title: `${e("happy", "\uD83C\uDF92")} Bekal survival kamu`,
-        iconURL: user.displayAvatarURL(),
-        expression: "info",
-        description:
-          "Ini isi tasmu yang Naura rapikan! Mau makan, minum, atau pakai barang spesial? Pilih saja di bawah, Naura siapkan.",
-        buttonsRow: selectRow,
-        footerText: ui.getFooter("survival"),
-      });
+      function buildCategoryRow() {
+        const hasVital = usableList.some((it) => !it.effect);
+        const hasSpecial = usableList.some((it) => Boolean(it.effect));
+        if (!hasVital || !hasSpecial) return null;
 
-      const response = await interaction.editReply({
-        ...menuPayload,
-        embeds: [],
-      });
+        return new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId("consume_category")
+            .setPlaceholder("Filter jenis bekal di ransel...")
+            .addOptions([
+              {
+                label: "Semua Bekal",
+                description: `${usableList.length} jenis item siap pakai`,
+                value: "all",
+                emoji: ui.parseEmoji(e("rpg_backpack", "🎒")),
+                default: activeCategory === "all",
+              },
+              {
+                label: "Makanan & Minuman",
+                description: "Memulihkan lapar, haus, stamina, atau HP",
+                value: "vital",
+                emoji: ui.parseEmoji(e("hunger", "🍖")),
+                default: activeCategory === "vital",
+              },
+              {
+                label: "Barang Spesial / Khasiat",
+                description: "Efek permanen & telur mitologi",
+                value: "special",
+                emoji: ui.parseEmoji(e("ai_sparkle", "✨")),
+                default: activeCategory === "special",
+              },
+            ]),
+        );
+      }
 
-      const collector = response.createMessageComponentCollector({
-        filter: (i) => i.user.id === user.id,
-        time: COLLECTOR_MS,
-        max: 1,
-      });
+      function renderCatalogView() {
+        viewMode = "list";
+        pendingConfirm = null;
+        const { paged } = currentPoolState();
+        const body = formatConsumeCatalogBody({
+          pageItems: paged.items,
+          page: paged.page,
+          totalPages: paged.totalPages,
+        });
 
-      async function onSelect(i) {
-        const selectedId = i.values[0];
+        const catRow = buildCategoryRow();
+        const pageRow = buildCatalogPaginationRow({
+          prefix: "consume",
+          page: paged.page,
+          totalPages: paged.totalPages,
+          itemCount: paged.items.length,
+        });
+        const rows = catRow ? [catRow, pageRow] : [pageRow];
+
+        return buildContainerV2({
+          accentColorHex: survivalUI.getColor("moss"),
+          authorName: "Naura Survival Kit",
+          title: `${e("happy", "🎒")} Bekal survival kamu`,
+          iconURL: user.displayAvatarURL(),
+          expression: "info",
+          description: [
+            "Ini isi tasmu yang Naura rapikan! Pilih barang untuk mengatur jumlah pemakaian sekaligus tanpa mengulang-ulang.",
+            "",
+            body,
+          ].join("\n"),
+          buttonsRow: rows,
+          footerText: ui.getFooter("survival"),
+        });
+      }
+
+      function computePerUnitEffects(conf) {
+        const parsedEffects = extractConsumableEffects(conf);
+        const isFoodOrDrink =
+          conf.iconType === "food" ||
+          conf.iconType === "drink" ||
+          conf.category === "consumable" ||
+          parsedEffects.hunger > 0 ||
+          parsedEffects.thirst > 0;
+        const survivalVitals = require("../../../src/survival/helpers/survivalVitals");
+        const tierEnergyBonus = isFoodOrDrink
+          ? Math.min(25, survivalVitals.calculateFoodEnergyBonus(conf))
+          : 0;
+        return {
+          hp: parsedEffects.hp,
+          hunger: parsedEffects.hunger,
+          thirst: parsedEffects.thirst,
+          stamina: parsedEffects.stamina + tierEnergyBonus,
+          tierEnergyBonus,
+        };
+      }
+
+      function renderConfirmView(entry, initialQty = 1) {
+        viewMode = "confirm";
+        const latestItem = usableList.find((it) => it.id === entry.id);
+        if (!latestItem) return renderCatalogView();
+
+        const ownedCount = Math.max(1, Number(latestItem.count) || 1);
+        const canBulk = !latestItem.effect && ownedCount > 1;
+        const safeQty = latestItem.effect
+          ? 1
+          : Math.max(
+              1,
+              Math.min(ownedCount, Math.floor(Number(initialQty) || 1)),
+            );
+        pendingConfirm = {
+          item: latestItem,
+          ownedCount,
+          quantity: safeQty,
+          canBulk,
+        };
+
+        const qtyRow = canBulk
+          ? buildQuantityRow({
+              prefix: "consume",
+              currentQty: safeQty,
+              presets: [1, 3],
+              maxQty: Math.min(99, ownedCount),
+              allowAll: true,
+            })
+          : null;
+
+        return buildConsumeConfirmPayload({
+          accentColorHex: survivalUI.getColor("moss"),
+          iconURL: user.displayAvatarURL(),
+          item: latestItem,
+          ownedCount,
+          quantity: safeQty,
+          unitEffects: latestItem.effect
+            ? null
+            : computePerUnitEffects(latestItem),
+          qtyRow,
+          confirmCustomId: "consume_confirm_use",
+          backCustomId: "consume_confirm_back",
+          closeCustomId: "consume_close",
+          footerText: ui.getFooter("survival"),
+        });
+      }
+
+      async function executeConsume(responder, selectedId, requestedQty = 1) {
         const conf = itemsConfig.find((it) => it.id === selectedId);
-        if (!conf || !keys.includes(selectedId)) return;
+        if (!conf) return null;
 
-        // Baca ulang data survival & profil terbaru saat user memilih item agar
-        // nilai vital tidak memakai snapshot basi sebelum klik.
         const latestSurvival = await cacheManager.getUserSurvival(user.id);
-        const latestProfile = await cacheManager.getUserProfile(user.id);
-        if (!latestSurvival || !latestProfile)
+        const freshProfile = await cacheManager.getUserProfile(user.id);
+        if (!latestSurvival || !freshProfile)
           throw new Error("Missing survival profile");
-        const unit = safeParseInventory(latestProfile.inventory).find(
-          (entry) => entry?.id === selectedId,
-        ) || { id: selectedId, name: conf.name };
+
+        const freshInv = safeParseInventory(freshProfile.inventory);
+        const ownedCount = freshInv
+          .filter((entry) => entry?.id === selectedId)
+          .reduce(
+            (sum, entry) => sum + Math.max(1, Number(entry.amount) || 1),
+            0,
+          );
+        const unit = freshInv.find((entry) => entry?.id === selectedId) || {
+          id: selectedId,
+          name: conf.name,
+        };
+
+        const qty = conf.effect
+          ? 1
+          : Math.max(1, Math.min(99, Math.floor(Number(requestedQty) || 1)));
+
         const unavailable = () =>
-          i.editReply(
+          responder.editReply(
             buildErrorContainerV2({
               interaction,
               errorMessage: "survival_item_unavailable",
             }),
           );
 
-        // Jalur barang berkhasiat: tidak menyentuh statistik lapar/haus.
+        if (ownedCount < qty) return unavailable();
+
+        // Jalur barang berkhasiat permanen (selalu 1x)
         if (conf.effect) {
-          const result = await consumeItem(user.id, unit, () =>
-            applyItemEffect(conf.effect, {
-              survival: latestSurvival,
-              userId: user.id,
-            }),
+          const result = await consumeItem(
+            user.id,
+            unit,
+            () =>
+              applyItemEffect(conf.effect, {
+                survival: latestSurvival,
+                userId: user.id,
+              }),
+            1,
           );
 
           if (!result.ok) {
             if (result.reason === "not_enough") return unavailable();
             const reject = buildErrorContainerV2({
-              title: `${e("akward", "\uD83D\uDE05")} Belum bisa dipakai`,
+              title: `${e("akward", "😅")} Belum bisa dipakai`,
               description:
                 EFFECT_FAIL[result.reason] || EFFECT_FAIL.unknown_effect,
+              buttonsRow: [
+                survivalUI.buildSurvivalActionRow("vitals", user.id),
+              ],
               footerText: ui.getFooter("survival"),
             });
-            return i.editReply({
-              ...reject,
-              embeds: [],
-              components: reject.components,
-            });
+            return responder.editReply({ ...reject, embeds: [] });
           }
 
           const lines = [
@@ -244,7 +361,7 @@ module.exports = {
               petName: "Kirin Surgawi",
               passiveSkill: "celestial_1",
               imgName: "kirin.png",
-              title: `${ui.getEmoji("sparkles") || `${ui.getEmoji("ai_sparkle") || "✨"}`} Kirin Surgawi Menetas!`,
+              title: `${e("ai_sparkle", "✨")} Kirin Surgawi Menetas!`,
               desc: "Makhluk sakral pelindung dimensi Hoshino ini kini setia menemanimu.",
               skillDesc: "+30 HP, +15 DMG, +8 Dodge, +8 Crit (All-Rounder)",
             },
@@ -253,7 +370,7 @@ module.exports = {
               petName: "Leviathan Samudra",
               passiveSkill: "tank_1",
               imgName: "leviathan.png",
-              title: `${ui.getEmoji("water") || "🌊"} Leviathan Laut Dalam Menetas!`,
+              title: `${e("water", "🌊")} Leviathan Laut Dalam Menetas!`,
               desc: "Raksasa samudra purba ini melindungimu dengan lapisan aura perisai air abadi.",
               skillDesc:
                 "+80 HP (Drastis!), +2 DMG, +1 Dodge, +1 Crit (Immortal Tanker)",
@@ -263,7 +380,7 @@ module.exports = {
               petName: "Bahamut Kehancuran",
               passiveSkill: "berserk_1",
               imgName: "bahamut.png",
-              title: `${ui.getEmoji("fire") || "🔥"} Bahamut Kehancuran Menetas!`,
+              title: `${e("fire", "🔥")} Bahamut Kehancuran Menetas!`,
               desc: "Naga api apokaliptik pembawa kehancuran mutlak siap membakar semua lawanmu.",
               skillDesc:
                 "+5 HP, +35 DMG (Drastis!), +1 Dodge, +2 Crit (Pure Berserker)",
@@ -273,7 +390,7 @@ module.exports = {
               petName: "Garuda Badai Surya",
               passiveSkill: "agility_1",
               imgName: "garuda.png",
-              title: `${ui.getEmoji("stamina") || "⚡"} Garuda Badai Surya Menetas!`,
+              title: `${e("stamina", "⚡")} Garuda Badai Surya Menetas!`,
               desc: "Dewa angin dan kilat suci ini memberimu kecepatan gerak secepat cahaya.",
               skillDesc:
                 "+10 HP, +5 DMG, +20 Dodge & +15 Crit (Drastis!) (Phantom God)",
@@ -287,13 +404,10 @@ module.exports = {
             const { AttachmentBuilder } = require("discord.js");
             const hatch = MYTHIC_HATCH_DATA[conf.effect];
 
-            // Nonaktifkan pet lama
             await UserPet.update(
               { isActive: false },
               { where: { userId: user.id } },
             );
-
-            // Buat Pet Mitologi Baru
             await UserPet.create({
               userId: user.id,
               petName: hatch.petName,
@@ -308,10 +422,10 @@ module.exports = {
             });
 
             lines.push(
-              `${ui.getEmoji("star") || "🌟"} **KEJAIBAN MITOLOGI!** Telur mitologi bergetar dahsyat dan menetaskan **${hatch.petName}**!`,
+              `${e("ui_glow_star", "🌟")} **KEJAIBAN MITOLOGI!** Telur mitologi bergetar dahsyat dan menetaskan **${hatch.petName}**!`,
               `${hatch.desc}`,
-              `> ${ui.getEmoji("battle") || "⚔️"} **Passive Skill Aktif:** \`${hatch.passiveSkill}\` (${hatch.skillDesc})`,
-              `> ${ui.getEmoji("cat_pet") || "🐾"} Ketik \`/survival rpg pet\` untuk merawat, melihat evolusi, dan bermain bersamanya!`,
+              `> ${e("battle", "⚔️")} **Passive Skill Aktif:** \`${hatch.passiveSkill}\` (${hatch.skillDesc})`,
+              `> ${e("cat_pet", "🐾")} Ketik \`/survival rpg pet\` untuk merawat, melihat evolusi, dan bermain bersamanya!`,
             );
 
             let petAttachment = null;
@@ -336,15 +450,16 @@ module.exports = {
               files: petAttachment ? [petAttachment] : [],
               footerText: ui.getFooter("survival"),
             });
+            return responder.editReply(done);
+          }
 
-            return i.editReply(done);
-          } else if (conf.effect === "max_romance") {
+          if (conf.effect === "max_romance") {
             lines.push(
-              `${e("blowkiss", "\uD83D\uDC8D")} Kamu resmi menikah dengan **${result.npcName}**! Naura ikut menangis bahagia, sungguh...`,
+              `${e("blowkiss", "💍")} Kamu resmi menikah dengan **${result.npcName}**! Naura ikut menangis bahagia, sungguh...`,
             );
           } else if (conf.effect === "luck_crown") {
             lines.push(
-              `${e("impressed", "\uD83D\uDC51")} LUCK kamu naik dari **${result.before}** jadi **${result.after}** (+${result.gained}) selamanya!`,
+              `${e("ui_crown", "👑")} LUCK kamu naik dari **${result.before}** jadi **${result.after}** (+${result.gained}) selamanya!`,
             );
           } else if (conf.effect === "trial_vip_1d") {
             const expiryTs = result.expiry
@@ -354,54 +469,37 @@ module.exports = {
               ? `<t:${expiryTs}:F> (<t:${expiryTs}:R>)`
               : "24 jam ke depan";
             lines.push(
-              `${e("cheers", "\u2728")} **Voucher VIP 1 Hari** berhasil diaktifkan!`,
-              `Status **🌱 Naura VIP Starter** kamu aktif hingga **${expiryStr}**.`,
+              `${e("ai_sparkle", "✨")} **Voucher VIP 1 Hari** berhasil diaktifkan!`,
+              `Status **Naura VIP Starter** kamu aktif hingga **${expiryStr}**.`,
               `Nikmati kuota obrolan AI tak terbatas, bonus XP obrolan, dan gaji survival bertambah!`,
             );
           } else {
             lines.push(
-              `${e("cheers", "\u2728")} **${result.label}** sudah aktif buat kamu, permanen tanpa kedaluwarsa.`,
+              `${e("ai_sparkle", "✨")} **${result.label}** sudah aktif buat kamu, permanen tanpa kedaluwarsa.`,
             );
           }
 
           const done = buildContainerV2({
-            accentColorHex: ui.getColor("success") || "#00FF00",
+            accentColorHex: ui.getColor("success") || "#22c55e",
             authorName: "Naura Survival Kit",
-            title: `${e("cheers", "\uD83C\uDF1F")} Khasiatnya aktif!`,
+            title: `${e("cheers", "🌟")} Khasiatnya aktif!`,
             iconURL: user.displayAvatarURL(),
             expression: "reward",
             description: lines.join("\n"),
+            buttonsRow: [survivalUI.buildSurvivalActionRow("vitals", user.id)],
             footerText: ui.getFooter("survival"),
           });
-
-          return i.editReply({ ...done, embeds: [] });
+          return responder.editReply({ ...done, embeds: [] });
         }
 
-        // Normalisasi seluruh format efek consumable (effects, flat, & Restore).
-        const parsedEffects = extractConsumableEffects(conf);
-        const hpGain = parsedEffects.hp;
-        const hungerGain = parsedEffects.hunger;
-        const thirstGain = parsedEffects.thirst;
-        let staminaGain = parsedEffects.stamina;
+        // Jalur consumable (mendukung pemakaian massal atomik 1..99)
+        const perUnit = computePerUnitEffects(conf);
+        const hpGain = perUnit.hp * qty;
+        const hungerGain = perUnit.hunger * qty;
+        const thirstGain = perUnit.thirst * qty;
+        const staminaGain = perUnit.stamina * qty;
+        const tierEnergyTotal = perUnit.tierEnergyBonus * qty;
 
-        const survivalVitals = require("../../../src/survival/helpers/survivalVitals");
-        const isFoodOrDrink =
-          conf.iconType === "food" ||
-          conf.iconType === "drink" ||
-          conf.category === "consumable" ||
-          hungerGain > 0 ||
-          thirstGain > 0;
-
-        let tierEnergyBonus = 0;
-        if (isFoodOrDrink) {
-          tierEnergyBonus = Math.min(
-            25,
-            survivalVitals.calculateFoodEnergyBonus(conf),
-          );
-          staminaGain = staminaGain + tierEnergyBonus;
-        }
-
-        // Hitung level cap HP memakai data survival terbaru
         const level = latestSurvival.survival_level || 1;
         const maxStat = leveling.getMaxStatCap(level);
         const activeStrength = Math.min(latestSurvival.strength || 1, maxStat);
@@ -414,13 +512,11 @@ module.exports = {
             getUserPremiumTier,
             getMaxEnergy,
           } = require("../../../src/premium/premiumHelper");
-          maxStamina = getMaxEnergy(getUserPremiumTier(latestProfile));
+          maxStamina = getMaxEnergy(getUserPremiumTier(freshProfile));
         } catch (_) {
           maxStamina = 100;
         }
 
-        // Hitung nilai baru dengan guard null/NaN serta pertahankan stamina ekstra
-        // agar stamina > maxStamina tidak turun mendadak saat makan.
         const rawHp = latestSurvival.hp;
         const currentHP =
           rawHp !== undefined &&
@@ -452,14 +548,22 @@ module.exports = {
         if (thirstGain !== 0) deltas.thirst = newThirst - currentThirst;
         if (staminaGain !== 0) deltas.stamina = newStamina - currentStamina;
         if (hpGain !== 0) deltas.hp = newHP - (Number(rawHp) || 0);
-        const result = await consumeItem(user.id, unit, async () => ({
-          ok:
-            !Object.keys(deltas).length ||
-            (await cacheManager.incrementUserSurvival(user.id, deltas)),
-        }));
+
+        const result = await consumeItem(
+          user.id,
+          unit,
+          async () => ({
+            ok:
+              !Object.keys(deltas).length ||
+              (await cacheManager.incrementUserSurvival(user.id, deltas)),
+          }),
+          qty,
+        );
         if (result.reason === "not_enough") return unavailable();
         if (!result.ok) throw new Error("Survival vitals update rejected");
-        await leveling.addPlayerXP(user.id, 1);
+
+        const xpGain = Math.min(qty, 25);
+        await leveling.addPlayerXP(user.id, xpGain);
         if (typeof cacheManager.flushUser === "function") {
           await cacheManager.flushUser(user.id).catch((flushErr) => {
             logger.warn(
@@ -471,7 +575,6 @@ module.exports = {
           cacheManager.smartInvalidateUserCanvas(user.id).catch(() => {});
         }
 
-        // Susun pesan kondisi setelah konsumsi
         const refreshed = await cacheManager.getUserSurvival(user.id);
         const displayHunger = refreshed.hunger ?? newHunger;
         const displayThirst = refreshed.thirst ?? newThirst;
@@ -479,57 +582,53 @@ module.exports = {
         const displayHP = refreshed.hp ?? newHP;
 
         const lines = [
-          `Nyam nyam~ kamu menghabiskan **${conf.name}**. Enak, kan? Naura senang lihat kamu makan.`,
+          `Nyam nyam~ kamu menghabiskan **${qty}x ${conf.name}**. Enak, kan? Naura senang lihat kamu makan.`,
           "",
-          `**${e("read", "\u2728")} Kondisimu sekarang**`,
+          `${e("stats", "📊")} **Kondisimu sekarang**`,
         ];
 
         if (hungerGain > 0) {
           const hunBar = survivalUI.buildVitalsBar({
             current: displayHunger,
             target: 100,
-            length: 8,
-            showPercentage: true,
+            length: 5,
           });
           lines.push(
-            `> ${e("eat", "\uD83C\uDF54")} Lapar: \`${hunBar.bar}\` *(+${hungerGain})*`,
+            `> ${e("hunger", "🍖")} Lapar ${hunBar.emojiBar} \`${Math.floor(displayHunger)}%\` *(+${hungerGain})*`,
           );
         }
         if (thirstGain > 0) {
           const thiBar = survivalUI.buildVitalsBar({
             current: displayThirst,
             target: 100,
-            length: 8,
-            showPercentage: true,
+            length: 5,
           });
           lines.push(
-            `> ${e("chirping", "\uD83E\uDD64")} Haus: \`${thiBar.bar}\` *(+${thirstGain})*`,
+            `> ${e("thirst", "💧")} Haus ${thiBar.emojiBar} \`${Math.floor(displayThirst)}%\` *(+${thirstGain})*`,
           );
         }
         if (staminaGain > 0) {
           const staBar = survivalUI.buildVitalsBar({
             current: displayStamina,
             target: maxStamina,
-            length: 8,
-            showPercentage: true,
+            length: 5,
           });
           const bonusTag =
-            tierEnergyBonus > 0
-              ? ` *(Tier ${conf.tier || 1} bonus +${tierEnergyBonus}${ui.getEmoji("ai_vip_fast")})*`
+            tierEnergyTotal > 0
+              ? ` | Tier ${conf.tier || 1} bonus +${tierEnergyTotal} ${e("stamina", "⚡")}`
               : "";
           lines.push(
-            `> ${e("happy", "\u26A1")} Stamina: \`${staBar.bar}\` *(+${staminaGain})${bonusTag}*`,
+            `> ${e("stamina", "⚡")} Stamina ${staBar.emojiBar} \`${Math.floor(displayStamina)}/${maxStamina}\` *(+${staminaGain}${bonusTag})*`,
           );
         }
         if (hpGain > 0) {
           const hpBar = survivalUI.buildVitalsBar({
             current: displayHP,
             target: maxPlayerHP || 100,
-            length: 8,
-            showPercentage: true,
+            length: 5,
           });
           lines.push(
-            `> ${e("cheers", "\u2764\uFE0F")} HP: \`${hpBar.bar}\` *(+${hpGain} dipulihkan)*`,
+            `> ${e("health", "💖")} HP ${hpBar.emojiBar} \`${Math.floor(displayHP)}/${maxPlayerHP}\` *(+${hpGain} dipulihkan)*`,
           );
         }
 
@@ -546,13 +645,13 @@ module.exports = {
 
         lines.push(
           "",
-          `${e("impressed", "\uD83C\uDF1F")} Naura kasih bonus **+1 XP**. Semangat terus, ya!`,
+          `${e("experience", "✨")} Naura kasih bonus **+${xpGain} XP**. Semangat terus, ya!`,
         );
 
         const success = buildContainerV2({
           accentColorHex: survivalUI.getColor("moss"),
           authorName: "Naura Survival Kit",
-          title: `${e("eat", "\uD83D\uDE0B")} Yummy, habis!`,
+          title: `${e("eat", "😋")} Yummy, habis!`,
           iconURL: user.displayAvatarURL(),
           expression: "success",
           description: lines.join("\n"),
@@ -560,20 +659,238 @@ module.exports = {
           footerText: ui.getFooter("survival"),
         });
 
-        await i.editReply({ ...success, embeds: [] });
+        return responder.editReply({ ...success, embeds: [] });
+      }
+
+      let activePayload = renderCatalogView();
+      const response = await interaction.editReply({
+        ...activePayload,
+        embeds: [],
+      });
+
+      const collector = response.createMessageComponentCollector({
+        filter: (i) => i.user.id === user.id,
+        time: COLLECTOR_MS,
+      });
+
+      let chatCollector = null;
+      const stopChatCollector = (reason = "stopped") => {
+        if (chatCollector && !chatCollector.ended) {
+          try {
+            chatCollector.stop(reason);
+          } catch (_) {
+            // Abaikan bila collector sudah berakhir
+          }
+        }
+        chatCollector = null;
+      };
+
+      if (
+        interaction.channel &&
+        typeof interaction.channel.createMessageCollector === "function"
+      ) {
+        chatCollector = interaction.channel.createMessageCollector({
+          filter: (msg) =>
+            msg.author &&
+            msg.author.id === user.id &&
+            !msg.author.bot &&
+            /^\d{1,3}(?:[\sxX*]+\d{1,2})?$/.test(
+              String(msg.content || "").trim(),
+            ),
+          time: COLLECTOR_MS,
+        });
+
+        chatCollector.on("collect", async (msg) => {
+          if (viewMode !== "list") return;
+          const { paged } = currentPoolState();
+          const picked = resolveTypedSelection(msg.content, paged.items);
+          msg.delete().catch(() => {});
+
+          if (!picked.ok) {
+            const warn = await interaction.channel
+              .send({
+                content: `<@${user.id}> Angka harus antara **1** sampai **${Math.max(1, paged.items.length)}** sesuai daftar di halaman ini (contoh: \`1\` atau \`1 3\`).`,
+              })
+              .catch(() => null);
+            if (warn) {
+              setTimeout(() => warn.delete().catch(() => {}), 4000);
+            }
+            return;
+          }
+
+          await refreshInventory();
+          activePayload = renderConfirmView(picked.item, picked.quantity || 1);
+          await interaction.editReply(activePayload).catch(() => {});
+        });
       }
 
       collector.on("collect", async (i) => {
         try {
+          if (i.customId === "consume_pick_modal") {
+            const { paged } = currentPoolState();
+            if (paged.items.length === 0) {
+              return i.deferUpdate().catch(() => {});
+            }
+            const modal = buildPickNumberModal({
+              customId: `consume_modal_${i.id}`,
+              maxNumber: paged.items.length,
+            });
+            await i.showModal(modal);
+            const submitted = await i
+              .awaitModalSubmit({
+                filter: (m) =>
+                  m.customId === `consume_modal_${i.id}` &&
+                  m.user.id === user.id,
+                time: 45000,
+              })
+              .catch(() => null);
+            if (!submitted) return;
+
+            await submitted.deferUpdate().catch(() => {});
+            const rawNumber = submitted.fields.getTextInputValue("item_number");
+            const { paged: freshPaged } = currentPoolState();
+            const picked = resolveTypedSelection(rawNumber, freshPaged.items);
+            if (!picked.ok) {
+              return submitted.followUp(
+                ephemeral(
+                  buildErrorContainerV2({
+                    title: "Nomor Tidak Valid",
+                    description: `Masukkan angka antara **1** sampai **${Math.max(1, freshPaged.items.length)}** sesuai daftar bekal di halaman aktif.`,
+                    footerText: ui.getFooter("survival"),
+                  }),
+                ),
+              );
+            }
+            await refreshInventory();
+            activePayload = renderConfirmView(
+              picked.item,
+              picked.quantity || 1,
+            );
+            return submitted.editReply(activePayload).catch(() => {});
+          }
+
+          if (i.customId === "consume_qty_modal") {
+            if (!pendingConfirm || !pendingConfirm.canBulk) {
+              return i.deferUpdate().catch(() => {});
+            }
+            const maxCap = Math.min(99, pendingConfirm.ownedCount);
+            const modal = buildQuantityModal({
+              customId: `consume_qty_submit_${i.id}`,
+              title: "Atur Jumlah Pakai",
+              label: `Masukkan jumlah pakai (1 - ${maxCap})`,
+              placeholder: `Contoh: ${Math.min(3, maxCap)}`,
+              currentQty: pendingConfirm.quantity,
+              maxQty: maxCap,
+            });
+            await i.showModal(modal);
+            const submitted = await i
+              .awaitModalSubmit({
+                filter: (m) =>
+                  m.customId === `consume_qty_submit_${i.id}` &&
+                  m.user.id === user.id,
+                time: 45000,
+              })
+              .catch(() => null);
+            if (!submitted) return;
+
+            await submitted.deferUpdate().catch(() => {});
+            const rawQty = String(
+              submitted.fields.getTextInputValue("item_qty") || "",
+            ).trim();
+            const parsedQty = /^\d+$/.test(rawQty)
+              ? Number.parseInt(rawQty, 10)
+              : NaN;
+            if (
+              !Number.isSafeInteger(parsedQty) ||
+              parsedQty < 1 ||
+              parsedQty > maxCap
+            ) {
+              return submitted.followUp(
+                ephemeral(
+                  buildErrorContainerV2({
+                    title: "Jumlah Tidak Valid",
+                    description: `Masukkan angka jumlah antara **1** sampai **${maxCap}** sesuai stok di ranselmu.`,
+                    footerText: ui.getFooter("survival"),
+                  }),
+                ),
+              );
+            }
+            await refreshInventory();
+            activePayload = renderConfirmView(pendingConfirm.item, parsedQty);
+            return submitted.editReply(activePayload).catch(() => {});
+          }
+
           await i.deferUpdate();
-          await cacheManager.withLock(
-            `survival:consume:${user.id}`,
-            30000,
-            () => onSelect(i),
-          );
+
+          if (i.customId === "consume_close") {
+            stopChatCollector("closed");
+            collector.stop("closed");
+            return i
+              .editReply(disableContainerV2(activePayload))
+              .catch(() => {});
+          }
+
+          if (i.customId === "consume_category") {
+            activeCategory = i.values?.[0] || "all";
+            activePage = 0;
+            activePayload = renderCatalogView();
+            return i.editReply(activePayload);
+          }
+
+          if (i.customId === "consume_page_prev") {
+            activePage = Math.max(0, activePage - 1);
+            activePayload = renderCatalogView();
+            return i.editReply(activePayload);
+          }
+
+          if (i.customId === "consume_page_next") {
+            activePage += 1;
+            activePayload = renderCatalogView();
+            return i.editReply(activePayload);
+          }
+
+          if (i.customId === "consume_confirm_back") {
+            await refreshInventory();
+            activePayload = renderCatalogView();
+            return i.editReply(activePayload);
+          }
+
+          if (
+            i.customId === "consume_qty_1" ||
+            i.customId === "consume_qty_3" ||
+            i.customId === "consume_qty_all"
+          ) {
+            if (!pendingConfirm || !pendingConfirm.canBulk) {
+              activePayload = renderCatalogView();
+              return i.editReply(activePayload);
+            }
+            const nextQty =
+              i.customId === "consume_qty_all"
+                ? Math.min(99, pendingConfirm.ownedCount)
+                : Number.parseInt(i.customId.split("_").pop(), 10) || 1;
+            await refreshInventory();
+            activePayload = renderConfirmView(pendingConfirm.item, nextQty);
+            return i.editReply(activePayload);
+          }
+
+          if (i.customId === "consume_confirm_use") {
+            if (!pendingConfirm) {
+              activePayload = renderCatalogView();
+              return i.editReply(activePayload);
+            }
+            const chosen = pendingConfirm;
+            pendingConfirm = null;
+            stopChatCollector("completed");
+            collector.stop("completed");
+            await cacheManager.withLock(
+              `survival:consume:${user.id}`,
+              30000,
+              () => executeConsume(i, chosen.item.id, chosen.quantity),
+            );
+          }
         } catch (err) {
           logger.error(
-            `[SURVIVAL CONSUME] user=${user.id} item=${i.values?.[0]} interaction=${i.id}`,
+            `[SURVIVAL CONSUME] user=${user.id} interaction=${i.id}`,
             err,
           );
           const failure = buildErrorContainerV2({
@@ -585,18 +902,20 @@ module.exports = {
         }
       });
 
-      collector.on("end", (collected) => {
-        if (collected.size > 0) return;
-
-        const timeout = buildErrorContainerV2({
-          title: `${e("sleepy", "\u231B")} Waktunya habis`,
-          description:
-            "Naura sudah tunggu satu menit, tapi belum ada yang dipilih. Nggak apa-apa, panggil Naura lagi kalau perut kamu sudah keroncongan!",
-          buttonsRow: [survivalUI.buildSurvivalActionRow("vitals", user.id)],
-          footerText: ui.getFooter("survival"),
-        });
-
-        interaction.editReply({ ...timeout, embeds: [] }).catch(() => {});
+      collector.on("end", async (_collected, reason) => {
+        stopChatCollector(reason || "ended");
+        if (
+          reason === "navigated" ||
+          reason === "closed" ||
+          reason === "completed"
+        ) {
+          return;
+        }
+        if (activePayload) {
+          await interaction
+            .editReply(disableContainerV2(activePayload))
+            .catch(() => {});
+        }
       });
     } catch (err) {
       logger.error("[SURVIVAL CONSUME ERROR]", err);

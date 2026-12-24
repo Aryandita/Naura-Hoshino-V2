@@ -30,24 +30,32 @@ const PROPERTIES = [
     name: "Kamar Kos AC Pratama (Properti)",
     price: 1500,
     category: "special",
+    description:
+      "Hunian kamar kos ber-AC strategis di pusat Kota Pratama untuk istirahat hemat dan pemulihan stamina lebih baik.",
   },
   {
     id: "veh_motor",
     name: "Skutik Harian Kota (Kendaraan)",
     price: 4500,
     category: "special",
+    description:
+      "Sepeda motor skutik lincah untuk mobilitas cepat di Kota Pratama dan memangkas biaya perjalanan antarwilayah.",
   },
   {
     id: "prop_rumah",
     name: "Rumah Klaster Pratama (Properti)",
     price: 22000,
     category: "special",
+    description:
+      "Rumah klaster modern yang luas untuk menempatkan dekorasi interior, beristirahat maksimal, dan membangun keluarga.",
   },
   {
     id: "prop_mansion",
     name: "Mansion Kebayoran Pratama (Properti)",
     price: 95000,
     category: "special",
+    description:
+      "Kediaman mewah eksklusif di distrik elite Pratama dengan kapasitas dekorasi dan prestise tertinggi di Benua Adisha.",
   },
 ];
 

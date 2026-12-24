@@ -2,8 +2,9 @@
 
 const inventory = require("../engines/inventoryHelper");
 
-async function consumeItem(userId, item, apply) {
-  const unit = { ...item, amount: 1 };
+async function consumeItem(userId, item, apply, quantity = 1) {
+  const qty = Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
+  const unit = { ...item, amount: qty };
   const taken = await inventory.takeItemsAtomic(userId, unit);
   if (!taken.ok) {
     if (taken.reason === "not_enough") return taken;

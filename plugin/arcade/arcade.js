@@ -144,6 +144,11 @@ module.exports = {
     )
     .addSubcommand((sub) =>
       sub.setName("profile").setDescription("Cek saldo MP dan status harian"),
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName("shop")
+        .setDescription("Tukar Medali Permainan (MP) dengan hadiah menarik"),
     ),
 
   async execute(interaction) {
@@ -165,6 +170,7 @@ module.exports = {
       await interaction.deferReply();
     if (subcommand === "profile")
       return this.showProfile(interaction, user, lang);
+    if (subcommand === "shop") return this.showShop(interaction, user, lang);
     if (subcommand === "daily") return this.claimDaily(interaction, user, lang);
     if (subcommand === "leaderboard")
       return this.showLeaderboard(interaction, user, lang);
@@ -210,6 +216,11 @@ module.exports = {
         .setLabel("Leaderboard")
         .setStyle(ButtonStyle.Secondary)
         .setEmoji(ui.parseEmoji(ui.getEmoji("badge_gold"))),
+      new ButtonBuilder()
+        .setCustomId("arcade_shop")
+        .setLabel("Tukar Hadiah MP")
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cart"))),
     );
     const desc = [
       "Halo **" +
@@ -302,6 +313,11 @@ module.exports = {
         .setLabel("Leaderboard")
         .setStyle(ButtonStyle.Secondary)
         .setEmoji(ui.parseEmoji(ui.getEmoji("badge_gold"))),
+      new ButtonBuilder()
+        .setCustomId("arcade_shop")
+        .setLabel("Tukar Hadiah MP")
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("ui_cart"))),
     );
     const payload = buildContainerV2({
       accentColorHex: ui.getColor("primary") || "#FFB6C1",
@@ -314,6 +330,11 @@ module.exports = {
       footerText: "Naura Hoshino Ecosystem - Arcade System",
     });
     return respond(interaction, payload);
+  },
+
+  async showShop(interaction, user) {
+    const arcadeShop = require("../../src/arcade/arcadeShop");
+    return arcadeShop.openArcadeShop(interaction, user);
   },
 
   async claimDaily(interaction, user, lang) {
