@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.12.0] - 2026-12-24
+
+### Added
+
+- **Real Active Cafe Buffs (`src/survival/helpers/cafeBuffHelper.js`)**:
+  - Persists active culinary buffs in `survival.rpg_state.cafeBuff` and hooks them directly into `survivalLeveling` (`PROFESSION_XP`), `currency` (`FRAGMENT_YIELD`), `dungeonRewards` (`DUNGEON_PASS_DROP`), `worldBossEngine` (`RAID_DAMAGE`), and `/survival profile info`.
+- **Database Migration `v59_retheme_user_cafes_nusantara` (`src/managers/dbMigrator.js`)**:
+  - Migrated live Supabase `public.user_cafes` column defaults and existing row data to canonical Nusantara/Adisha recipe and theme IDs, mirrored in `dbMigrator.js` (`sql` + `pgSql`).
+- **Regression Tests (`test/auctionAndCafeOverhaul.test.js`)**:
+  - Added tests verifying canonical cafe theme/recipe alignment, buff expiration/multiplier math, 100%/25% idle revenue cap, Auction DB currency enum mapping, `takeItemsAtomic().ok` anti-duplication, and atomic dual-settlement on claim.
+
+### Changed
+
+- **Kedai & Kopitiam Adisha (`/survival life cafe`, `cafeRecipes.js`, `cafeEngine.js`, `cafeCanvas.js`)**:
+  - Re-themed all 6 recipes (`kopi_gula_aren`, `soto_mie_pratama`, `es_dawet_rimba`, `nasi_bakar_adisha`, `es_campur_khulkhas`, `wedang_jahe_tambang`) and 3 unlockable interior themes (`KEDAI_SUKAMAJU`, `KOPITIAM_PRATAMA`, `SERAMBI_KHULKHAS`), updated Canvas card styling, added Daily Craving (`1.5x SC` & `2x REP`), daily 3-serve `+1 VB` milestone, 12-hour capped idle revenue (`100%` active showcase / `25%` resting), paginated Cook catalog, and P2P **Kunjungi Kedai Lain** directory.
+- **Bursa Lelang & Transfer SC P2P Hub (`/survival economy auction`)**:
+  - Rebuilt into a unified 4-tab paginated Components V2 hub (**Bursa Aktif**, **Pasang Lelang**, **Klaim & Lelangku**, **Transfer SC P2P**) with economy action-row shortcut in `src/utils/survivalUIHelper.js`.
+- **Help & Survival Guide Synchronization (`helpView.js`, `guide.js`, `commandRegistry.js`, `id.json`, `en.json`)**:
+  - Updated quick-start overview, all 5 Survival Academy chapters, and help dictionaries to accurately cover all 7 Benua Adisha regions, 5 currencies (`SC`, `PD`, `VB`, `BA`, `MP`), 30-day `/daily`, `/arcade shop`, Kedai Kopitiam, and Bursa Lelang P2P.
+
+### Fixed
+
+- **Auction Security & Schema Bugs (`plugin/survival/subcommands/auction.js`)**:
+  - Fixed DB currency enum mapping (`SC`/`nsf`, `PD`/`coin`), `takeItemsAtomic().ok` anti-duplication check, atomic dual-settlement so winner items and seller payouts always complete regardless of claim order, and `auc.id` autocomplete lookup.
+- **Legacy Cafe ID Removal (`STALE_CAFE_IDS=0`)**:
+  - Removed all legacy cyber/neon/maid recipe and theme IDs across `cafeRecipes.js`, `UserCafe.js`, `cafeEngine.js`, `cafe.js`, `search.js`, and `itemEmojiResolver.js`.
+
+---
+
 ## [2.11.0] - 2026-12-24
 
 ### Added

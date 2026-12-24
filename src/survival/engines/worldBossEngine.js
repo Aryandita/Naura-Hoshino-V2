@@ -145,11 +145,19 @@ class WorldBossEngine {
       // DPS Action
       const baseDmg = Math.floor(Math.random() * 80) + 100 + userLevel * 6;
       const petDmg = petBuffs.damage || 0;
+      let cafeDmg = 0;
+      try {
+        const survival = await cacheManager.getUserSurvival(userId);
+        const { getCafeBuffFlatBonus } = require("../helpers/cafeBuffHelper");
+        cafeDmg = getCafeBuffFlatBonus(survival, "RAID_DAMAGE");
+      } catch (_e) {
+        cafeDmg = 0;
+      }
       const critChance = 15 + (petBuffs.crit || 0);
       isCrit = Math.random() * 100 < critChance;
       const critMult = isCrit ? (currentPhase === 3 ? 2.0 : 1.75) : 1.0;
 
-      let effectiveDmg = Math.floor((baseDmg + petDmg) * critMult);
+      let effectiveDmg = Math.floor((baseDmg + petDmg + cafeDmg) * critMult);
 
       // Jika fase shield sedang aktif, kurangi shield dulu
       if (currentPhase === 2 && shieldHp > 0) {

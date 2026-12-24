@@ -81,6 +81,17 @@ async function addPlayerXP(userId, xpAmount) {
         // Intentional: Abaikan error jika ada
       }
     }
+
+    // Buff Kuliner Kedai Adisha (PROFESSION_XP)
+    try {
+      const { getCafeBuffMultiplier } = require("../helpers/cafeBuffHelper");
+      const cafeXpMult = getCafeBuffMultiplier(survival, "PROFESSION_XP");
+      if (cafeXpMult > 1) {
+        totalXpAdded = Math.floor(totalXpAdded * cafeXpMult);
+      }
+    } catch (_e) {
+      // Abaikan bila helper opsional tidak tersedia
+    }
   }
 
   currentXP += totalXpAdded;

@@ -13,7 +13,7 @@ const UserCafe = sequelize.define(
     cafeName: {
       type: DataTypes.STRING(64),
       allowNull: false,
-      defaultValue: "Cyber Maid Lounge",
+      defaultValue: "Kedai Kopitiam Sukamaju",
     },
     level: {
       type: DataTypes.INTEGER,
@@ -28,7 +28,7 @@ const UserCafe = sequelize.define(
     unlockedRecipes: {
       type: DataTypes.JSON,
       allowNull: false,
-      defaultValue: ["sakura_latte", "cyber_ramen"],
+      defaultValue: ["kopi_gula_aren", "soto_mie_pratama"],
     },
     activeDishes: {
       type: DataTypes.JSON,
@@ -38,7 +38,7 @@ const UserCafe = sequelize.define(
     theme: {
       type: DataTypes.STRING(32),
       allowNull: false,
-      defaultValue: "CYBER_NEON", // CYBER_NEON, MAID_CLASSIC, SAKURA_ZEN
+      defaultValue: "KEDAI_SUKAMAJU", // KEDAI_SUKAMAJU, KOPITIAM_PRATAMA, SERAMBI_KHULKHAS
     },
     customersServed: {
       type: DataTypes.INTEGER,

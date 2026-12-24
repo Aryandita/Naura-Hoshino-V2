@@ -387,6 +387,22 @@ async function reward(currency, holders = {}, amount) {
     }
   }
 
+  // Buff Kuliner Kedai Adisha (FRAGMENT_YIELD untuk Sukamaju Koin / SC)
+  if (c.kind === FRAGMENT && holders.survival) {
+    try {
+      const { getCafeBuffMultiplier } = require("../helpers/cafeBuffHelper");
+      const cafeYieldMult = getCafeBuffMultiplier(
+        holders.survival,
+        "FRAGMENT_YIELD",
+      );
+      if (cafeYieldMult > 1) {
+        gain = Math.floor(gain * cafeYieldMult);
+      }
+    } catch (_e) {
+      // Intentional: Abaikan bila helper opsional tidak tersedia
+    }
+  }
+
   if (c.owner === "profile") {
     await cacheManager.incrementUserProfile(userId, { [c.field]: gain });
   } else {

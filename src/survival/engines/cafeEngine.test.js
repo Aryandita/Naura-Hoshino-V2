@@ -23,8 +23,8 @@ test("Cafe Recipes Catalog - Data Integrity", () => {
     );
   }
 
-  const latte = getRecipeById("sakura_latte");
-  assert.ok(latte, "Resep sakura_latte harus ditemukan");
+  const latte = getRecipeById("kopi_gula_aren");
+  assert.ok(latte, "Resep kopi_gula_aren harus ditemukan");
   assert.equal(latte.category, "DRINK");
 });
 

@@ -1,10 +1,13 @@
 "use strict";
 
 const { createCanvas, runWithLimit } = require("./canvasRuntime");
-const { getRecipeById } = require("../survival/data/cafeRecipes");
+const {
+  getRecipeById,
+  resolveCafeTheme,
+} = require("../survival/data/cafeRecipes");
 
 /**
- * Render visual interior & etalase makanan Cozy Cyber-Cafe
+ * Render kartu visual etalase Kedai & Kopitiam Adisha (Naura Wilds).
  */
 async function drawCafeCard(cafeData) {
   return await runWithLimit(async () => {
@@ -13,103 +16,86 @@ async function drawCafeCard(cafeData) {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext("2d");
 
-    const themeColors = {
-      CYBER_NEON: {
-        primary: "#FFB6C1",
-        secondary: "#4C1D95",
-        accent: "#38BDF8",
-      },
-      MAID_CLASSIC: {
-        primary: "#F9A8D4",
-        secondary: "#831843",
-        accent: "#FDE047",
-      },
-      SAKURA_ZEN: {
-        primary: "#FDA4AF",
-        secondary: "#064E3B",
-        accent: "#86EFAC",
-      },
-    };
-
-    const theme = themeColors[cafeData.theme] || themeColors.CYBER_NEON;
+    const theme = resolveCafeTheme(cafeData.theme);
     const level = cafeData.level || 1;
     const rep = cafeData.reputation || 0;
     const uncollected = Number(cafeData.uncollectedRevenue || 0);
 
-    // 1. Background (Dark Glassmorphism)
-    ctx.fillStyle = "#0B0C10";
+    // 1. Warm Timber & Hearth Background
+    ctx.fillStyle = "#120D0A";
     ctx.beginPath();
     ctx.roundRect(10, 10, width - 20, height - 20, 20);
     ctx.fill();
 
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
     bgGrad.addColorStop(0, theme.secondary);
-    bgGrad.addColorStop(0.6, "#0E0E17");
-    bgGrad.addColorStop(1, "#050608");
+    bgGrad.addColorStop(0.65, "#1C1410");
+    bgGrad.addColorStop(1, "#0F0B08");
     ctx.fillStyle = bgGrad;
     ctx.beginPath();
     ctx.roundRect(15, 15, width - 30, height - 30, 16);
     ctx.fill();
 
-    // 2. Neon Border
+    // 2. Warm Brass Frame Border
     ctx.save();
     ctx.strokeStyle = theme.primary;
-    ctx.lineWidth = 2;
-    ctx.shadowColor = theme.primary;
-    ctx.shadowBlur = 15;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.roundRect(15, 15, width - 30, height - 30, 16);
     ctx.stroke();
     ctx.restore();
 
-    // 3. Header: Cafe Title & Badges
-    ctx.font = '13px "Orbitron", "EmojiFont"';
+    // 3. Header: Brand Label & Badges
+    ctx.font = 'bold 13px "Outfit", "EmojiFont"';
     ctx.fillStyle = theme.accent;
     ctx.textAlign = "left";
-    ctx.fillText("☕ COZY CYBER-CAFE & MAID LOUNGE", 40, 50);
+    ctx.fillText(
+      `KEDAI & KOPITIAM ADISHA  -  ${theme.name.toUpperCase()}`,
+      40,
+      50,
+    );
 
-    // Badges (Top Right)
-    ctx.font = 'bold 13px "Orbitron", "EmojiFont"';
-    ctx.fillStyle = "#FFD700";
+    ctx.font = 'bold 13px "Outfit", "EmojiFont"';
+    ctx.fillStyle = "#FDE68A";
     ctx.textAlign = "right";
-    ctx.fillText(`LEVEL ${level}  |  ⭐ ${rep} REP`, width - 40, 50);
+    ctx.fillText(`LEVEL ${level}  |  ${rep} REP`, width - 40, 50);
 
     // Cafe Name
     ctx.font = 'bold 28px "MontserratBold", "EmojiFont"';
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = "#FEF3C7";
     ctx.textAlign = "left";
-    ctx.fillText(cafeData.cafeName || "Cyber Maid Lounge", 40, 90);
+    ctx.fillText(cafeData.cafeName || "Kedai Kopitiam Sukamaju", 40, 90);
 
     // 4. Quick Overview Bar (Idle Revenue & Served Count)
-    ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+    ctx.fillStyle = "rgba(255, 248, 231, 0.06)";
     ctx.beginPath();
     ctx.roundRect(40, 115, width - 80, 50, 10);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.25)";
     ctx.stroke();
 
     ctx.font = '13px "Outfit", "EmojiFont"';
-    ctx.fillStyle = "#E2E8F0";
-    ctx.fillText(`💰 Pendapatan Pasif:`, 55, 146);
+    ctx.fillStyle = "#FDE68A";
+    ctx.fillText("Kas Pasif Kedai:", 55, 146);
 
-    ctx.font = 'bold 14px "Orbitron", "EmojiFont"';
-    ctx.fillStyle = uncollected > 0 ? "#86EFAC" : "#9CA3AF";
-    ctx.fillText(`${uncollected.toLocaleString("id-ID")} ⭐`, 200, 146);
+    ctx.font = 'bold 15px "Outfit", "EmojiFont"';
+    ctx.fillStyle = uncollected > 0 ? "#86EFAC" : "#A8A29E";
+    ctx.fillText(`${uncollected.toLocaleString("id-ID")} SC`, 185, 146);
 
     ctx.font = '13px "Outfit", "EmojiFont"';
-    ctx.fillStyle = "#E2E8F0";
+    ctx.fillStyle = "#FDE68A";
     ctx.textAlign = "right";
-    ctx.fillText(`👥 Tamu Dilayani:`, width - 180, 146);
+    ctx.fillText("Tamu Dilayani:", width - 150, 146);
 
-    ctx.font = 'bold 14px "Orbitron", "EmojiFont"';
-    ctx.fillStyle = "#38BDF8";
+    ctx.font = 'bold 15px "Outfit", "EmojiFont"';
+    ctx.fillStyle = theme.accent;
     ctx.fillText(`${cafeData.customersServed || 0}`, width - 55, 146);
     ctx.textAlign = "left";
 
     // 5. Active Dishes Showcase Grid (Bottom Area)
-    ctx.font = 'bold 15px "Orbitron", "EmojiFont"';
+    ctx.font = 'bold 15px "Outfit", "EmojiFont"';
     ctx.fillStyle = theme.primary;
-    ctx.fillText("🍽️ ETALASE MENU SIAP SAJI", 40, 200);
+    ctx.fillText("ETALASE HIDANGAN SIAP SAJI", 40, 200);
 
     const dishes = cafeData.activeDishes || {};
     const dishEntries = Object.entries(dishes).filter(
@@ -117,16 +103,16 @@ async function drawCafeCard(cafeData) {
     );
 
     if (dishEntries.length === 0) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+      ctx.fillStyle = "rgba(255, 248, 231, 0.04)";
       ctx.beginPath();
       ctx.roundRect(40, 220, width - 80, 230, 14);
       ctx.fill();
 
       ctx.font = '15px "Outfit", "EmojiFont"';
-      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.fillStyle = "rgba(254, 243, 199, 0.65)";
       ctx.textAlign = "center";
       ctx.fillText(
-        "Etalase masih kosong! Masak hidangan baru dengan /survival cafe cook",
+        "Etalase kosong! Tekan Masak Menu di /survival life cafe",
         width / 2,
         340,
       );
@@ -137,52 +123,50 @@ async function drawCafeCard(cafeData) {
       dishEntries.slice(0, 3).forEach(([recipeId, count], idx) => {
         const recipe = getRecipeById(recipeId) || {
           name: recipeId,
-          emoji: "🍱",
-          price: 200,
-          buff: { description: "Buff Khusus" },
+          emoji: "🍜",
+          price: 180,
+          buff: { description: "Khasiat Kedai" },
         };
         const cardX = 40 + idx * (cardW + 15);
         const cardY = 220;
 
-        ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+        ctx.fillStyle = "rgba(255, 248, 231, 0.05)";
         ctx.beginPath();
         ctx.roundRect(cardX, cardY, cardW, cardH, 12);
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.25)";
         ctx.stroke();
 
-        // Emoji & Title
         ctx.font = '36px "EmojiFont"';
         ctx.textAlign = "center";
-        ctx.fillText(recipe.emoji || "🍽️", cardX + cardW / 2, cardY + 50);
+        ctx.fillText(recipe.emoji || "🍜", cardX + cardW / 2, cardY + 52);
 
         ctx.font = 'bold 14px "Outfit", "EmojiFont"';
-        ctx.fillStyle = "#FFFFFF";
+        ctx.fillStyle = "#FEF3C7";
         ctx.fillText(
-          recipe.name.substring(0, 18),
+          recipe.name.substring(0, 24),
           cardX + cardW / 2,
-          cardY + 85,
+          cardY + 88,
         );
 
-        // Stock Badge
-        ctx.font = 'bold 12px "Orbitron", "EmojiFont"';
+        ctx.font = 'bold 12px "Outfit", "EmojiFont"';
         ctx.fillStyle = "#86EFAC";
-        ctx.fillText(`STOK: ${count} PORSI`, cardX + cardW / 2, cardY + 115);
+        ctx.fillText(`STOK: ${count} PORSI`, cardX + cardW / 2, cardY + 118);
 
-        // Price
-        ctx.font = '12px "Orbitron", "EmojiFont"';
-        ctx.fillStyle = "#FFD700";
+        ctx.font = 'bold 13px "Outfit", "EmojiFont"';
+        ctx.fillStyle = "#FDE68A";
         ctx.fillText(
-          `${recipe.price || 200} ⭐ / porsi`,
+          `${(recipe.price || 180).toLocaleString("id-ID")} SC / porsi`,
           cardX + cardW / 2,
-          cardY + 140,
+          cardY + 145,
         );
 
-        // Buff description
         ctx.font = '11px "Outfit", "EmojiFont"';
-        ctx.fillStyle = "#93C5FD";
-        const buffDesc = recipe.buff ? recipe.buff.description : "+Buff Khusus";
-        ctx.fillText(buffDesc.substring(0, 24), cardX + cardW / 2, cardY + 185);
+        ctx.fillStyle = "#D6D3D1";
+        const buffDesc = recipe.buff
+          ? recipe.buff.description
+          : "Khasiat Kedai";
+        ctx.fillText(buffDesc.substring(0, 28), cardX + cardW / 2, cardY + 188);
       });
     }
 

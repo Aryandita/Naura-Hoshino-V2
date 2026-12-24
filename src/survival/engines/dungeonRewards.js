@@ -179,9 +179,11 @@ async function grantVictory({
     // Intentional: Abaikan error SeasonEngine agar tidak membatalkan kemenangan dungeon
   }
 
+  const { getCafeBuffMultiplier } = require("../helpers/cafeBuffHelper");
+  const cafeDropMult = getCafeBuffMultiplier(survival, "DUNGEON_PASS_DROP");
   const coupon = await rollCouponDrop(
     isBoss ? "dungeon_boss" : "dungeon_clear",
-    { survival },
+    { survival, bonusMultiplier: cafeDropMult },
   );
 
   const lootText =

@@ -223,6 +223,14 @@ module.exports = {
           ? `\n> ${e("berlian_adisha", "💎")} **Endgame:** \`${endgame.adishaDiamonds} BA\` \u2022 Lisensi \`${endgame.licensesOwned}/${endgame.licensesTotal}\` \u2022 Pasar Raya \`${endgame.pekanPasarContributions}\` kontribusi`
           : "";
 
+      const {
+        formatActiveCafeBuffLine,
+      } = require("../../../src/survival/helpers/cafeBuffHelper");
+      const activeCafeBuff = formatActiveCafeBuffLine(survival);
+      const cafeBuffLine = activeCafeBuff
+        ? `\n> ${e("life_cafe", "☕")} **Buff Kedai Aktif:** ${activeCafeBuff}`
+        : "";
+
       const friendshipLines =
         stats.friendshipBuffs && stats.friendshipBuffs.length > 0
           ? `\n${ui.getEmoji("ui_heart")} **Buff Persahabatan Penduduk:**\n` +
@@ -382,7 +390,7 @@ module.exports = {
           },
           {
             name: `${e("favorite")} Orang-orang di sekitarmu`,
-            value: `> **Teman berbulu:** ${stats.pet.display}\n> **Pasangan:** ${partnerDisplay}${friendshipLines}`,
+            value: `> **Teman berbulu:** ${stats.pet.display}\n> **Pasangan:** ${partnerDisplay}${friendshipLines}${cafeBuffLine}`,
           },
         ],
         buttonsRow,

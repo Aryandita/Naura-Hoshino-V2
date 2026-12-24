@@ -159,17 +159,17 @@ function buildQuickStartContent(
       ? `• ${eMusic} **/music play <query>** : Stream music from YouTube, Spotify, or SoundCloud.`
       : `• ${eMusic} **/music play <query>** : Putar lagu dari YouTube, Spotify, atau SoundCloud.`,
     isEn
-      ? `• ${eRpg} **/rpg start** : Begin your Naura Wilds RPG journey and claim the starter kit.`
-      : `• ${eRpg} **/rpg start** : Mulai petualangan RPG Naura Wilds dan klaim starter pack.`,
+      ? `• ${eRpg} **/rpg start** / **/survival hub** : Begin Naura Wilds RPG across 7 Adisha regions (shops, Kopitiam Kedai, & P2P auction).`
+      : `• ${eRpg} **/rpg start** / **/survival hub** : Mulai Naura Wilds RPG di 7 wilayah Adisha (toko, Kedai Kopitiam, & Bursa Lelang P2P).`,
     isEn
       ? `• ${eAi} **/ai <message>** : Chat directly with Naura AI using conversation memory.`
       : `• ${eAi} **/ai <pesan>** : Ngobrol langsung dengan Naura AI dengan ingatan konteks.`,
     isEn
-      ? `• ${eRank} **/rank** : View your XP card, level progress, and server rank.`
-      : `• ${eRank} **/rank** : Cek kartu level, XP, dan peringkatmu di server.`,
+      ? `• ${eRank} **/rank** / **/daily** : View your XP card and claim the 30-day login calendar (SC/PD/VB/MP/BA).`
+      : `• ${eRank} **/rank** / **/daily** : Cek kartu level XP dan klaim kalender login 30 hari (SC/PD/VB/MP/BA).`,
     isEn
-      ? `• ${eArcade} **/arcade hub** : Open interactive arcade games (Blackjack, TicTacToe, Trivia, Minesweeper).`
-      : `• ${eArcade} **/arcade hub** : Buka pusat game arcade (Blackjack, TicTacToe, Trivia, Minesweeper).`,
+      ? `• ${eArcade} **/arcade hub** / **/arcade shop** : Play 15+ minigames and exchange Game Medals (MP) for rewards.`
+      : `• ${eArcade} **/arcade hub** / **/arcade shop** : Mainkan 15+ minigame dan tukar Medali Permainan (MP) dengan hadiah.`,
     "",
     isEn
       ? `${eCore} **Prefix Support:** You can also use \`${prefix}\` (e.g. \`${prefix}play\`, \`${prefix}help\`, \`${prefix}rank\`, \`${prefix}ping\`).`

@@ -53,7 +53,7 @@ const CATEGORY_METADATA = {
     emoji: "🏕️",
     label: "Naura Wilds RPG",
     description:
-      "Petualangan RPG (/rpg), survival crafting (/survival), dan ekonomi",
+      "Petualangan RPG (/rpg), survival crafting (/survival), Kedai Kopitiam & Bursa Lelang P2P",
   },
   economy: {
     id: "economy",
@@ -85,7 +85,7 @@ const CATEGORY_METADATA = {
     emoji: "🎮",
     label: "Naura Arcade",
     description:
-      "Pusat game interaktif, medali permainan (MP), hadiah harian, dan tantangan",
+      "Pusat game interaktif, medali permainan (MP), Kios Hadiah MP, dan tantangan",
   },
   fun: {
     id: "fun",

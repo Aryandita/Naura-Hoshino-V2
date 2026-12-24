@@ -5,7 +5,7 @@
  * @type: Command
  * @copyright 2026 Aryandita Praftian
  * @assistant Naura Hoshino
- * @version 2.11.0
+ * @version 2.12.0
  * @description Omni-Search & Interactive Command Palette (/search / /quick)
  */
 
@@ -325,7 +325,7 @@ module.exports = {
       // Rekomendasi awal yang bermanfaat
       const defaults = [
         choice("📦 Item: Pedang Besi Tempa", "iron_sword"),
-        choice("☕ Kafe: Sakura Blossom Latte", "sakura_latte"),
+        choice("☕ Kedai: Kopi Susu Gula Aren", "kopi_gula_aren"),
         choice("⚡ Command: /survival pass (Battle Pass)", "cmd_pass"),
         choice("🏰 Dungeon: The Neo-Abyss Raid", "abyss_floor_1"),
         choice("❓ FAQ: Apa itu SC (Sukamaju Koin)?", "faq_sc"),

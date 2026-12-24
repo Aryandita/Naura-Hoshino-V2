@@ -106,10 +106,30 @@ const ITEM_VISUAL_MAP = {
     fallbackKey: "life_cafe",
     unicode: "☕",
   },
-  sakura_latte: {
+  kopi_gula_aren: {
     custom: "shop_ginger_milk",
     fallbackKey: "life_cafe",
     unicode: "☕",
+  },
+  es_dawet_rimba: {
+    custom: "shop_boba_tea",
+    fallbackKey: "thirst",
+    unicode: "🧋",
+  },
+  nasi_bakar_adisha: {
+    custom: "shop_roasted_meat",
+    fallbackKey: "hunger",
+    unicode: "🍱",
+  },
+  es_campur_khulkhas: {
+    custom: "shop_ice",
+    fallbackKey: "season_winter",
+    unicode: "🍧",
+  },
+  wedang_jahe_tambang: {
+    custom: "shop_ginger_milk",
+    fallbackKey: "fire",
+    unicode: "🫖",
   },
   herbal_salve: {
     custom: "shop_herbal_salve",
@@ -159,7 +179,7 @@ const ITEM_VISUAL_MAP = {
     unicode: "🍜",
   },
   ramen_bowl: { custom: "shop_ramen", fallbackKey: "life_meal", unicode: "🍜" },
-  cyber_ramen: {
+  soto_mie_pratama: {
     custom: "shop_ramen",
     fallbackKey: "life_meal",
     unicode: "🍜",

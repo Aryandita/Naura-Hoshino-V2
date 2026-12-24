@@ -721,6 +721,12 @@ function buildSurvivalActionRow(
                 style: ButtonStyle.Secondary,
               },
               {
+                id: "auction",
+                label: "Bursa Lelang",
+                emoji: "🏛️",
+                style: ButtonStyle.Secondary,
+              },
+              {
                 id: "travel",
                 label: prog?.canTravelOutsideVillage
                   ? "Merantau"
