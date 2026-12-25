@@ -1,11 +1,12 @@
 "use strict";
+
 const cacheManager = require("../../../src/managers/cacheManager");
 const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
-const { wordleWords } = require("../helpers/minigameShared");
+const { wordleWords, buildArcadeEndRow } = require("../helpers/minigameShared");
 const {
   genGameId,
   setState,
@@ -15,8 +16,41 @@ const {
 } = require("../../../src/arcade/arcadeSession");
 const ArcadeEngine = require("../../../src/arcade/arcadeEngine");
 
+function evaluateWordleGuess(targetWord, guessWord) {
+  const targetArr = targetWord.split("");
+  const guessArr = guessWord.split("");
+  const states = ["miss", "miss", "miss", "miss", "miss"];
+
+  for (let i = 0; i < 5; i++) {
+    if (guessArr[i] === targetArr[i]) {
+      states[i] = "exact";
+      targetArr[i] = null;
+      guessArr[i] = null;
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    if (guessArr[i] !== null && targetArr.includes(guessArr[i])) {
+      states[i] = "present";
+      targetArr[targetArr.indexOf(guessArr[i])] = null;
+    }
+  }
+  return states;
+}
+
+function formatWordleRow(guessWord, states) {
+  const iconMap = {
+    exact: ui.getEmoji("greenping"),
+    present: ui.getEmoji("yellowping"),
+    miss: ui.getEmoji("offline"),
+  };
+  const dots = states.map((s) => iconMap[s]).join(" ");
+  const spaced = guessWord.split("").join(" ");
+  return `${dots}  \`${spaced}\``;
+}
+
 module.exports = {
   name: "wordle",
+  evaluateWordleGuess,
   async execute(interaction, context) {
     const { user, profile, coinEmoji, mpEmoji, sendError } = context;
     const taruhan =
@@ -24,84 +58,79 @@ module.exports = {
     const gameId = genGameId("wordle", user.id);
     setState(gameId, States.WAITING_INPUT);
     if (!interaction.channel) return sendError("Channel tidak tersedia.");
+
+    const mpIcon = mpEmoji || ui.getEmoji("medali_permainan");
     const curMp = await arcadeContract.getBalance(user.id);
     if (taruhan > 0) {
-      if (curMp < taruhan)
+      if (curMp < taruhan) {
         return sendError(
-          "Saldo Medali Permainan (MP) tidak cukup untuk taruhan **" +
-            taruhan.toLocaleString() +
-            "**! (Saldo: " +
-            curMp.toLocaleString() +
-            " " +
-            (mpEmoji || coinEmoji) +
-            ")",
+          `Saldo Medali Permainan (MP) tidak cukup untuk taruhan **${taruhan.toLocaleString("id-ID")}**! (Saldo: ${curMp.toLocaleString("id-ID")} ${mpIcon})`,
         );
+      }
       const debitRes = await cacheManager.debitUserProfile(
         user.id,
         "medaliPermainan",
         taruhan,
       );
-      if (!debitRes || !debitRes.ok)
+      if (!debitRes || !debitRes.ok) {
         return sendError("Gagal memotong taruhan MP di muka.");
+      }
     }
+
     const targetWord =
       wordleWords[Math.floor(Math.random() * wordleWords.length)];
     let attempts = 0;
     const maxAttempts = 6;
     const gridHistory = [];
-    const desc = [
-      "Aku telah memikirkan **Kata 5 Huruf** (Bahasa Indonesia).",
-      "Ketik tebakanmu di chat ini!",
-      "",
-      "**Kesempatan:** " + (maxAttempts - attempts),
-      taruhan > 0
-        ? "**Taruhan:** " +
-          taruhan.toLocaleString() +
-          " " +
-          coinEmoji +
-          " (Menang = 3x Lipat)"
-        : "**Mode:** Arcade Game (Hadiah +25 MP)",
-    ].join("\n");
-    const payload = buildContainerV2({
-      accentColorHex: "#2b2d31",
-      title: "Naura Wordle (ID)",
-      description: desc,
-      footerText: "Ketik 5 huruf sekarang...",
-    });
-    await interaction.editReply(payload);
-    const filter = (m) => m.author.id === user.id && m.content.length === 5;
+    const legend = `${ui.getEmoji("greenping")} Posisi tepat  |  ${ui.getEmoji("yellowping")} Salah posisi  |  ${ui.getEmoji("offline")} Tidak ada`;
+
+    await interaction.editReply(
+      buildContainerV2({
+        accentColorHex: "#38BDF8",
+        authorName: "Naura Arcade - Wordle",
+        title: `${ui.getEmoji("book")} Naura Wordle (ID)`,
+        description: [
+          "Aku memikirkan **kata baku 5 huruf** Bahasa Indonesia.",
+          "Ketik tebakan 5 huruf langsung di chat ini!",
+          "",
+          legend,
+          "",
+          `**Kesempatan:** \`${maxAttempts - attempts}/${maxAttempts}\``,
+          taruhan > 0
+            ? `**Taruhan:** **${taruhan.toLocaleString("id-ID")}** ${coinEmoji} *(Menang = ${profile?.isPremium ? "6x" : "3x"} Lipat)*`
+            : `**Mode:** Standar Arcade (Hadiah **+25 ${mpIcon} MP**)`,
+        ].join("\n"),
+        footerText: "Ketik 5 huruf alfabet sekarang...",
+      }),
+    );
+
+    const filter = (m) =>
+      m.author.id === user.id && /^[a-zA-Z]{5}$/.test(m.content.trim());
     const collector = interaction.channel.createMessageCollector({
       filter,
-      time: 60000,
+      time: 90000,
     });
-    let validAnswers = 0;
+
+    let finished = false;
     collector.on("collect", async (m) => {
-      const guess = m.content.toUpperCase();
+      if (finished) return;
+      const guess = m.content.trim().toUpperCase();
+      m.delete().catch(() => {});
       attempts++;
-      validAnswers = attempts;
-      const targetArr = targetWord.split("");
-      const guessArr = guess.split("");
-      const statusArr = ["PUTIH", "PUTIH", "PUTIH", "PUTIH", "PUTIH"];
-      for (let i = 0; i < 5; i++)
-        if (guessArr[i] === targetArr[i]) {
-          statusArr[i] = "HIJAU";
-          targetArr[i] = null;
-          guessArr[i] = null;
-        }
-      for (let i = 0; i < 5; i++)
-        if (guessArr[i] !== null && targetArr.includes(guessArr[i])) {
-          statusArr[i] = "KUNING";
-          targetArr[targetArr.indexOf(guessArr[i])] = null;
-        }
-      gridHistory.push("`" + guess + "` | " + statusArr.join(" "));
+
+      const states = evaluateWordleGuess(targetWord, guess);
+      gridHistory.push(formatWordleRow(guess, states));
+
       if (guess === targetWord) {
+        finished = true;
         setState(gameId, States.FINISHED);
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "wordle", "win"),
         );
-        let rewardDesc = "Hadiah Arcade: +25 MP";
-        if (profile)
+        let rewardDesc = `Hadiah Arcade: **+25 ${mpIcon} MP**`;
+        if (profile) {
           profile.minigame_wordleWin = (profile.minigame_wordleWin || 0) + 1;
+        }
         await cacheManager.incrementUserProfile(
           user.id,
           "minigame_wordleWin",
@@ -113,84 +142,98 @@ module.exports = {
           await cacheManager.incrementUserProfile(user.id, {
             medaliPermainan: winMp,
           });
-          rewardDesc +=
-            " | Menang taruhan **+" +
-            winMp.toLocaleString() +
-            "** " +
-            coinEmoji +
-            "!";
+          rewardDesc += ` | Menang taruhan **+${winMp.toLocaleString("id-ID")}** ${coinEmoji}!`;
         }
-        const winPayload = buildContainerV2({
-          accentColorHex: "#22c55e",
-          expression: "cheers",
-          title: "TEPAT SEKALI!",
-          description:
-            "Target Kata: **" +
-            targetWord +
-            "**\n\n" +
-            gridHistory.join("\n") +
-            "\n\n" +
-            rewardDesc,
-          footerText: ui.getFooter("core"),
-        });
-        await interaction.editReply(winPayload);
+        await interaction.editReply(
+          buildContainerV2({
+            accentColorHex: "#22C55E",
+            authorName: "Naura Arcade - Wordle",
+            expression: "cheers",
+            title: `${ui.getEmoji("ui_party")} TEPAT SEKALI! (${attempts}/${maxAttempts})`,
+            description: [
+              `Target Kata: **\`${targetWord}\`**`,
+              "",
+              gridHistory.join("\n"),
+              "",
+              rewardDesc,
+            ].join("\n"),
+            buttonsRow: [buildArcadeEndRow("wordle")],
+            footerText: ui.getFooter("core"),
+          }),
+        );
         collector.stop("win");
         return;
       }
+
       if (attempts >= maxAttempts) {
+        finished = true;
         setState(gameId, States.FINISHED);
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "wordle", "loss"),
         );
-        const losePayload = buildContainerV2({
-          accentColorHex: "#ef4444",
-          title: "KESEMPATAN HABIS!",
-          description:
-            "Target Kata yang benar adalah: **" +
-            targetWord +
-            "**\n\n" +
-            gridHistory.join("\n") +
-            "\n\n" +
-            (taruhan > 0
-              ? "Kamu kehilangan taruhanmu."
-              : "Coba lagi di ronde berikutnya!"),
-          footerText: ui.getFooter("core"),
-        });
-        await interaction.editReply(losePayload);
+        await interaction.editReply(
+          buildContainerV2({
+            accentColorHex: "#EF4444",
+            authorName: "Naura Arcade - Wordle",
+            expression: "sad",
+            title: `${ui.getEmoji("ui_cross")} KESEMPATAN HABIS!`,
+            description: [
+              `Target Kata yang benar adalah: **\`${targetWord}\`**`,
+              "",
+              gridHistory.join("\n"),
+              "",
+              taruhan > 0
+                ? "Kamu kehilangan taruhanmu."
+                : "Coba lagi di ronde berikutnya!",
+            ].join("\n"),
+            buttonsRow: [buildArcadeEndRow("wordle")],
+            footerText: ui.getFooter("core"),
+          }),
+        );
         collector.stop("lose");
         return;
       }
-      const updatePayload = buildContainerV2({
-        accentColorHex: "#2b2d31",
-        title: "Naura Wordle",
-        description:
-          "**Riwayat Tebakan:**\n" +
-          gridHistory.join("\n") +
-          "\n\nSisa kesempatan: **" +
-          (maxAttempts - attempts) +
-          "**",
-        footerText: ui.getFooter("core"),
-      });
-      await interaction.editReply(updatePayload);
-      if (validAnswers > 1) tryReset(collector, gameId);
+
+      await interaction.editReply(
+        buildContainerV2({
+          accentColorHex: "#38BDF8",
+          authorName: "Naura Arcade - Wordle",
+          title: `${ui.getEmoji("book")} Naura Wordle (ID)`,
+          description: [
+            legend,
+            "",
+            "**Riwayat Tebakan:**",
+            gridHistory.join("\n"),
+            "",
+            `Sisa kesempatan: **${maxAttempts - attempts}/${maxAttempts}**`,
+          ].join("\n"),
+          footerText: ui.getFooter("core"),
+        }),
+      );
+      if (attempts > 1) tryReset(collector, gameId);
     });
-    collector.on("end", async (collected, reason) => {
-      if (reason === "time") {
+
+    collector.on("end", async (_collected, reason) => {
+      if (reason === "time" && !finished) {
+        finished = true;
         setState(gameId, States.EXPIRED);
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "wordle", "loss"),
         );
-        const timePayload = buildContainerV2({
-          accentColorHex: "#f59e0b",
-          title: "WAKTU MENEBAK HABIS!",
-          description:
-            "Waktu bermain telah habis!\nTarget Kata yang benar adalah **" +
-            targetWord +
-            "**. " +
-            (taruhan > 0 ? "Taruhan hilang." : ""),
-          footerText: ui.getFooter("core"),
-        });
-        await interaction.editReply(timePayload).catch(() => {});
+        await interaction
+          .editReply(
+            buildContainerV2({
+              accentColorHex: "#F59E0B",
+              authorName: "Naura Arcade - Wordle",
+              title: `${ui.getEmoji("ui_alarm")} WAKTU MENEBAK HABIS!`,
+              description:
+                `Waktu bermain telah habis!\nTarget Kata yang benar adalah **\`${targetWord}\`**. ` +
+                (taruhan > 0 ? "Taruhan hilang." : ""),
+              buttonsRow: [buildArcadeEndRow("wordle")],
+              footerText: ui.getFooter("core"),
+            }),
+          )
+          .catch(() => {});
       }
     });
   },

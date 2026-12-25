@@ -40,7 +40,6 @@ module.exports = [
         );
       }
 
-      // Delete session so it cannot be submitted twice
       typeRaceEngine.deleteRaceSession(raceId);
 
       const typedText =
@@ -59,14 +58,19 @@ module.exports = [
       const netWPM = typeRaceEngine.calculateNetWPM(wpm, accuracy);
       const isWithinTime = typeRaceEngine.isWithinTimeLimit(elapsedSeconds, 90);
 
-      const mpEmoji = ui.getEmoji("medali_permainan") || "\uD83C\uDFC5";
+      const mpEmoji = ui.getEmoji("medali_permainan");
 
       const navRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setCustomId("arcade_hub")
+          .setCustomId("arcade_replay_typerace")
           .setLabel("Main Lagi")
           .setStyle(ButtonStyle.Primary)
           .setEmoji(ui.parseEmoji(ui.getEmoji("arcade"))),
+        new ButtonBuilder()
+          .setCustomId("arcade_hub")
+          .setLabel("Hub Arcade")
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji(ui.parseEmoji(ui.getEmoji("ui_home"))),
         new ButtonBuilder()
           .setCustomId("arcade_profile")
           .setLabel("Profil & Saldo")
@@ -74,26 +78,25 @@ module.exports = [
           .setEmoji(ui.parseEmoji(ui.getEmoji("users"))),
       );
 
-      // Case: Time exceeded
       if (!isWithinTime) {
-        const timeoutPayload = buildContainerV2({
-          accentColorHex: "#EF4444",
-          title: `${ui.getEmoji("ui_alarm")} Waktu Pengetikan Habis!`,
-          expression: "sad",
-          description: [
-            `Waktu pengetikanmu adalah **${elapsedSeconds} detik** (melebihi batas maksimal **90 detik**).`,
-            "",
-            session.bet > 0
-              ? `Taruhan sebesar **${session.bet.toLocaleString()} ${mpEmoji} MP** hangus.`
-              : "Coba lagi dan ketik lebih cepat pada putaran berikutnya!",
-          ].join("\n"),
-          buttonsRow: [navRow],
-          footerText: ui.getFooter("core"),
-        });
-        return interaction.editReply(timeoutPayload);
+        return interaction.editReply(
+          buildContainerV2({
+            accentColorHex: "#EF4444",
+            title: `${ui.getEmoji("ui_alarm")} Waktu Pengetikan Habis!`,
+            expression: "sad",
+            description: [
+              `Waktu pengetikanmu adalah **${elapsedSeconds} detik** (melebihi batas maksimal **90 detik**).`,
+              "",
+              session.bet > 0
+                ? `Taruhan sebesar **${session.bet.toLocaleString("id-ID")} ${mpEmoji} MP** hangus.`
+                : "Coba lagi dan ketik lebih cepat pada putaran berikutnya!",
+            ].join("\n"),
+            buttonsRow: [navRow],
+            footerText: ui.getFooter("core"),
+          }),
+        );
       }
 
-      // Calculate reward
       const reward = typeRaceEngine.calculateReward({
         wpm,
         accuracy,
@@ -115,7 +118,7 @@ module.exports = [
       const isPush =
         reward.success && session.bet > 0 && payoutReceived === session.bet;
 
-      let statusTitle = "🏁 Balapan Ketik Selesai!";
+      let statusTitle = `${ui.getEmoji("flag_flag")} Balapan Ketik Selesai!`;
       let accentColor = "#3B82F6";
       let expression = "cheers";
 
@@ -138,7 +141,7 @@ module.exports = [
       }
 
       const descriptionLines = [
-        `**Statistik Pengetikan:**`,
+        "**Statistik Pengetikan:**",
         `> ${ui.getEmoji("ai_vip_fast")} **Kecepatan (Gross):** \`${wpm}\` WPM`,
         `> ${ui.getEmoji("arcade_target")} **Akurasi:** \`${accuracy}%\``,
         `> ${ui.getEmoji("ui_rocket")} **Kecepatan Bersih (Net):** \`${netWPM}\` WPM`,
@@ -150,20 +153,20 @@ module.exports = [
         if (payoutReceived > session.bet) {
           const profit = payoutReceived - session.bet;
           descriptionLines.push(
-            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Menang! Mendapatkan **+${payoutReceived.toLocaleString()} ${mpEmoji} MP** (Profit: +${profit.toLocaleString()} MP)`,
+            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Menang! Mendapatkan **+${payoutReceived.toLocaleString("id-ID")} ${mpEmoji} MP** (Profit: +${profit.toLocaleString("id-ID")} MP)`,
           );
         } else if (payoutReceived === session.bet) {
           descriptionLines.push(
-            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Balik modal. Taruhan **${session.bet.toLocaleString()} ${mpEmoji} MP** dikembalikan.`,
+            `${ui.getEmoji("rpg_moneybag")} **Hasil Taruhan:** Balik modal. Taruhan **${session.bet.toLocaleString("id-ID")} ${mpEmoji} MP** dikembalikan.`,
           );
         } else {
           descriptionLines.push(
-            `💸 **Hasil Taruhan:** Kalah. Kehilangan taruhan **${session.bet.toLocaleString()} ${mpEmoji} MP**.`,
+            `${ui.getEmoji("ui_cross")} **Hasil Taruhan:** Kalah. Kehilangan taruhan **${session.bet.toLocaleString("id-ID")} ${mpEmoji} MP**.`,
           );
         }
       } else if (payoutReceived > 0) {
         descriptionLines.push(
-          `${ui.getEmoji("ui_gift")} **Hadiah MP:** Kamu mendapatkan **+${payoutReceived.toLocaleString()} ${mpEmoji} MP**!`,
+          `${ui.getEmoji("ui_gift")} **Hadiah MP:** Kamu mendapatkan **+${payoutReceived.toLocaleString("id-ID")} ${mpEmoji} MP**!`,
         );
       } else {
         descriptionLines.push(
@@ -171,16 +174,16 @@ module.exports = [
         );
       }
 
-      const payload = buildContainerV2({
-        accentColorHex: accentColor,
-        title: statusTitle,
-        expression,
-        description: descriptionLines.join("\n"),
-        buttonsRow: [navRow],
-        footerText: ui.getFooter("core"),
-      });
-
-      return interaction.editReply(payload);
+      return interaction.editReply(
+        buildContainerV2({
+          accentColorHex: accentColor,
+          title: statusTitle,
+          expression,
+          description: descriptionLines.join("\n"),
+          buttonsRow: [navRow],
+          footerText: ui.getFooter("core"),
+        }),
+      );
     },
   },
 ];

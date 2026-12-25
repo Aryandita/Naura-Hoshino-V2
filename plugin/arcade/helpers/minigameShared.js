@@ -76,7 +76,7 @@ const wordleWords = [
   "SURAT",
   "BULAN",
   "KASUR",
-  "LEMAR",
+  "KURSI",
   "HUTAN",
   "POHON",
   "PASIR",
@@ -89,6 +89,120 @@ const wordleWords = [
   "KAMAR",
   "KASIR",
   "PAGAR",
+  "DAPUR",
+  "GURUN",
+  "DANAU",
+  "PULAU",
+  "OMBAK",
+  "ANGIN",
+  "HUJAN",
+  "SENJA",
+  "FAJAR",
+  "MALAM",
+  "SIANG",
+  "SABUN",
+  "SIKAT",
+  "GARPU",
+  "GELAS",
+  "BAHAN",
+  "TANAH",
+  "TIMUR",
+  "BARAT",
+  "UTARA",
+  "MERAH",
+  "HIJAU",
+  "HITAM",
+  "PUTIH",
+  "WARNA",
+  "SUARA",
+  "MUSIK",
+  "RUMAH",
+  "PASAR",
+  "TAMAN",
+  "KEBUN",
+  "SAWAH",
+  "GARAM",
+  "CABAI",
+  "BUMBU",
+  "BERAS",
+  "KETAN",
+  "PISAU",
+  "EMBER",
+  "KASIH",
+  "RINDU",
+  "MIMPI",
+  "CERIA",
+  "DAMAI",
+  "TEGUH",
+  "BIJAK",
+  "RAJIN",
+  "SABAR",
+  "CEPAT",
+  "TEPAT",
+  "HEBAT",
+  "MULIA",
+  "BUKIT",
+  "GAJAH",
+  "PANDA",
+  "SEMUT",
+  "LEBAH",
+  "LALAT",
+  "SIPUT",
+  "UDANG",
+  "KEONG",
+  "PENYU",
+  "BALON",
+  "TIKET",
+  "KUNCI",
+  "JARUM",
+  "KAWAT",
+  "BALOK",
+  "PAPAN",
+  "KOLAM",
+  "KABUT",
+  "KILAT",
+  "PETIR",
+  "BADAI",
+  "PANAS",
+  "BASAH",
+  "MANIS",
+  "PAHIT",
+  "PEDAS",
+  "GURIH",
+  "SEGAR",
+  "HARUM",
+  "WANGI",
+  "INDAH",
+  "BAGUS",
+  "LURUS",
+  "TAJAM",
+  "BESAR",
+  "KECIL",
+  "DEKAT",
+  "LEMAH",
+  "SEHAT",
+  "LOMBA",
+  "JALAN",
+  "LAMAN",
+  "LAPIS",
+  "LIPAT",
+  "MASAK",
+  "MAKAN",
+  "MINUM",
+  "TIDUR",
+  "DUDUK",
+  "TARIK",
+  "AMBIL",
+  "BAYAR",
+  "KIRIM",
+  "LIHAT",
+  "TULIS",
+  "BAKAR",
+  "REBUS",
+  "TUMIS",
+  "SIRAM",
+  "TANAM",
+  "PANEN",
 ];
 
 const anagramDB = {
@@ -107,6 +221,20 @@ const anagramDB = {
     "AYAM",
     "SAPI",
     "KUDA",
+    "GAJAH",
+    "SINGA",
+    "KURSI",
+    "LAMPU",
+    "GELAS",
+    "GARPU",
+    "DANAU",
+    "PULAU",
+    "HUJAN",
+    "ANGIN",
+    "PASAR",
+    "TAMAN",
+    "KEBUN",
+    "RUMAH",
   ],
   sulit: [
     "ASTRONOT",
@@ -117,29 +245,146 @@ const anagramDB = {
     "METEOROLOGI",
     "KONSTITUSI",
     "UNIVERSITAS",
+    "PERPUSTAKAAN",
+    "LABORATORIUM",
+    "PELABUHAN",
+    "PEGUNUNGAN",
+    "PERSAHABATAN",
+    "NUSANTARA",
+    "PENDIDIKAN",
+    "PENGEMBARA",
+    "KESEMPATAN",
+    "KEBIJAKSANAAN",
+    "TRANSPORTASI",
+    "KESEIMBANGAN",
+    "PERDAGANGAN",
+    "ASTRONOMI",
+    "ARSITEKTUR",
+    "TELEKOMUNIKASI",
+    "KEBERSAMAAN",
   ],
 };
 
 const tebakGambarDB = [
   {
-    url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+    url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=640&q=75",
     clue: "Hewan peliharaan yang mengeong",
     answer: "kucing",
+    accept: ["kucing", "cat", "anak kucing"],
   },
   {
-    url: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
-    clue: "Kendaraan roda empat",
+    url: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=640&q=75",
+    clue: "Kendaraan roda empat di jalan raya",
     answer: "mobil",
+    accept: ["mobil", "car", "sedan"],
   },
   {
-    url: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
-    clue: "Perangkat elektronik lipat untuk bekerja",
+    url: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=640&q=75",
+    clue: "Perangkat elektronik lipat untuk bekerja dan belajar",
     answer: "laptop",
+    accept: ["laptop", "notebook", "komputer jinjing"],
   },
   {
-    url: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+    url: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&w=640&q=75",
     clue: "Mamalia darat dengan leher paling panjang",
     answer: "jerapah",
+    accept: ["jerapah", "giraffe"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=640&q=75",
+    clue: "Mamalia darat terbesar yang punya belalai",
+    answer: "gajah",
+    accept: ["gajah", "elephant"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=640&q=75",
+    clue: "Hewan setia sahabat manusia yang menggonggong",
+    answer: "anjing",
+    accept: ["anjing", "dog", "gukguk"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=640&q=75",
+    clue: "Dijuluki raja hutan dengan surai lebat",
+    answer: "singa",
+    accept: ["singa", "lion"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1551986782-d0169b3f8fa7?auto=format&fit=crop&w=640&q=75",
+    clue: "Burung hitam putih yang tidak bisa terbang tapi jago berenang",
+    answer: "penguin",
+    accept: ["penguin", "pinguin"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=640&q=75",
+    clue: "Beruang hitam putih yang gemar makan bambu",
+    answer: "panda",
+    accept: ["panda", "beruang panda"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=640&q=75",
+    clue: "Transportasi udara bersayap untuk perjalanan jauh",
+    answer: "pesawat",
+    accept: ["pesawat", "pesawat terbang", "kapal terbang"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=640&q=75",
+    clue: "Transportasi darat panjang yang berjalan di atas rel",
+    answer: "kereta",
+    accept: ["kereta", "kereta api", "train"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=640&q=75",
+    clue: "Alat berlensa untuk memotret momen berharga",
+    answer: "kamera",
+    accept: ["kamera", "camera", "dslr"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=640&q=75",
+    clue: "Alat musik petik berdawai enam",
+    answer: "gitar",
+    accept: ["gitar", "guitar"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=640&q=75",
+    clue: "Makanan bundar panggang asal Italia bertopping keju",
+    answer: "pizza",
+    accept: ["pizza", "piza"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=640&q=75",
+    clue: "Minuman hangat berwarna gelap dari biji sangrai",
+    answer: "kopi",
+    accept: ["kopi", "coffee", "cangkir kopi"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=640&q=75",
+    clue: "Kendaraan roda dua yang digerakkan dengan pedal",
+    answer: "sepeda",
+    accept: ["sepeda", "bicycle", "gowes"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=640&q=75",
+    clue: "Bagian tanaman berwarna indah yang sering mekar di taman",
+    answer: "bunga",
+    accept: ["bunga", "flower", "kembang"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=640&q=75",
+    clue: "Bentang alam menjulang tinggi dengan puncak sejuk",
+    answer: "gunung",
+    accept: ["gunung", "mountain", "pegunungan"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=640&q=75",
+    clue: "Tempat berpasir di tepi laut dengan ombak tenang",
+    answer: "pantai",
+    accept: ["pantai", "beach", "laut"],
+  },
+  {
+    url: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=640&q=75",
+    clue: "Penunjuk waktu yang dipakai di pergelangan",
+    answer: "jam tangan",
+    accept: ["jam tangan", "jam", "arloji", "watch"],
   },
 ];
 
@@ -158,6 +403,71 @@ const ttsDB = [
     clue: "**1 Mendatar:** Planet merah di tata surya kita\n**1 Menurun:** Makanan pokok orang Indonesia",
     answer: "mars nasi",
     id: 3,
+  },
+  {
+    clue: "**1 Mendatar:** Minuman pagi dari biji sangrai yang populer di Kopitiam\n**1 Menurun:** Alat makan untuk menyendok kuah",
+    answer: "kopi sendok",
+    id: 4,
+  },
+  {
+    clue: "**1 Mendatar:** Ibukota negara Indonesia saat ini\n**1 Menurun:** Hewan berkaki delapan yang membuat jaring",
+    answer: "jakarta labalaba",
+    id: 5,
+  },
+  {
+    clue: "**1 Mendatar:** Arah terbitnya matahari di pagi hari\n**1 Menurun:** Benda langit yang bersinar di malam hari",
+    answer: "timur bulan",
+    id: 6,
+  },
+  {
+    clue: "**1 Mendatar:** Alat musik tiup berlubang dari bambu\n**1 Menurun:** Wadah air hangat atau dingin untuk minum",
+    answer: "suling gelas",
+    id: 7,
+  },
+  {
+    clue: "**1 Mendatar:** Tempat kapal berlabuh dan bongkar muat\n**1 Menurun:** Cahaya besar yang muncul sebelum bunyi guntur",
+    answer: "pelabuhan kilat",
+    id: 8,
+  },
+  {
+    clue: "**1 Mendatar:** Buah berwarna kuning melengkung favorit monyet\n**1 Menurun:** Tempat menyimpan buku dalam jumlah sangat banyak",
+    answer: "pisang perpustakaan",
+    id: 9,
+  },
+  {
+    clue: "**1 Mendatar:** Satuan waktu berisi 60 detik\n**1 Menurun:** Warna langit saat cerah di siang hari",
+    answer: "menit biru",
+    id: 10,
+  },
+  {
+    clue: "**1 Mendatar:** Organ tubuh untuk memompa darah\n**1 Menurun:** Butiran halus putih di tepi pantai",
+    answer: "jantung pasir",
+    id: 11,
+  },
+  {
+    clue: "**1 Mendatar:** Pakaian tradisional Indonesia bercorak khas\n**1 Menurun:** Hewan melata panjang tanpa kaki",
+    answer: "batik ular",
+    id: 12,
+  },
+  {
+    clue: "**1 Mendatar:** Sumber panas alami dari dalam bumi berupa lelehan batu\n**1 Menurun:** Alat untuk melihat benda jauh di langit",
+    answer: "magma teleskop",
+    id: 13,
+  },
+  {
+    clue: "**1 Mendatar:** Nama benua terbesar di dunia\n**1 Menurun:** Hewan laut bertentakel yang menyemprotkan tinta",
+    answer: "asia cumi",
+    id: 14,
+  },
+  {
+    clue: "**1 Mendatar:** Rempah dapur yang membuat masakan terasa asin\n**1 Menurun:** Buah merah kecut atau manis yang sering dijadikan jus",
+    answer: "garam tomat",
+    id: 15,
+  },
+  {
+    clue: "**1 Mendatar:** Benda di rumah untuk duduk santai\n**1 Menurun:** Titik tertinggi dari sebuah gunung",
+    answer: "kursi puncak",
+    id: 16,
   },
 ];
 
@@ -408,6 +718,37 @@ async function showMinigameIntro(interaction, subcommand, onStart) {
   }
 }
 
+/**
+ * Baris navigasi akhir game standar Arcade (Main Lagi, Hub Arcade, Profil & Saldo).
+ * @param {string} gameKey
+ * @returns {ActionRowBuilder}
+ */
+function buildArcadeEndRow(gameKey) {
+  const row = new ActionRowBuilder();
+  if (gameKey && gameKey !== "duel") {
+    row.addComponents(
+      new ButtonBuilder()
+        .setCustomId(`arcade_replay_${gameKey}`)
+        .setLabel("Main Lagi")
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(ui.parseEmoji(ui.getEmoji("arcade"))),
+    );
+  }
+  row.addComponents(
+    new ButtonBuilder()
+      .setCustomId("arcade_hub")
+      .setLabel("Hub Arcade")
+      .setStyle(ButtonStyle.Secondary)
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_home"))),
+    new ButtonBuilder()
+      .setCustomId("arcade_profile")
+      .setLabel("Profil & Saldo")
+      .setStyle(ButtonStyle.Secondary)
+      .setEmoji(ui.parseEmoji(ui.getEmoji("users"))),
+  );
+  return row;
+}
+
 module.exports = {
   rewards,
   triviaDBFallback,
@@ -418,4 +759,5 @@ module.exports = {
   ttsDB,
   MINIGAME_INFOS,
   showMinigameIntro,
+  buildArcadeEndRow,
 };

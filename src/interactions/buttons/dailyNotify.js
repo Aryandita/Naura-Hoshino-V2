@@ -1,6 +1,8 @@
 "use strict";
 const { MessageFlags } = require("discord.js");
 const cacheManager = require("../../managers/cacheManager");
+const notificationCenter = require("../../services/notificationCenter");
+const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 const ui = require("../../config/ui");
 
 module.exports = [
@@ -13,17 +15,30 @@ module.exports = [
 
       if (interaction.user.id !== targetUserId) {
         return interaction.reply({
-          content: `${ui.getEmoji("ui_cross")} Tombol ini bukan untukmu.`,
-          flags: MessageFlags.Ephemeral,
+          ...buildContainerV2({
+            accentColorHex: "#EF4444",
+            title: `${ui.getEmoji("ui_cross")} Akses Ditolak`,
+            description: "Tombol ini bukan untukmu.",
+            footerText: ui.getFooter("utility"),
+          }),
+          flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
         });
       }
 
       await cacheManager.updateUserProfile(targetUserId, "dailyNotify", false);
+      await notificationCenter
+        .setUserPreference(targetUserId, "daily_streak", false)
+        .catch(() => null);
 
       return interaction.reply({
-        content:
-          "\ud83d\udd15 Notifikasi Daily Reminder telah dimatikan. Kamu tidak akan menerima pesan ini lagi.",
-        flags: MessageFlags.Ephemeral,
+        ...buildContainerV2({
+          accentColorHex: "#10B981",
+          title: `${ui.getEmoji("bell")} Notifikasi Daily Dimatikan`,
+          description:
+            "Pengingat Daily Reminder telah dinonaktifkan. Kamu bisa mengaktifkannya kembali kapan saja melalui `/notifications`.",
+          footerText: ui.getFooter("utility"),
+        }),
+        flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
       });
     },
   },

@@ -4,7 +4,11 @@ const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
-const { rewards, generateMath } = require("../helpers/minigameShared");
+const {
+  rewards,
+  generateMath,
+  buildArcadeEndRow,
+} = require("../helpers/minigameShared");
 const {
   genGameId,
   setState,
@@ -72,6 +76,7 @@ module.exports = {
               title: "ANTI-CHEAT",
               description:
                 "Terdeteksi Auto-Typer / Selfbot. Hadiah dibatalkan.",
+              buttonsRow: [buildArcadeEndRow("math")],
               footerText: ui.getFooter("core"),
             }),
           );
@@ -113,6 +118,7 @@ module.exports = {
               "\n> Skor: +" +
               conf.score +
               " Poin Math",
+            buttonsRow: [buildArcadeEndRow("math")],
             footerText: ui.getFooter("core"),
           }),
         );
@@ -150,6 +156,7 @@ module.exports = {
             "** adalah: **" +
             mathData.answer +
             "**",
+          buttonsRow: [buildArcadeEndRow("math")],
           footerText: ui.getFooter("core"),
         }),
       );
@@ -174,6 +181,7 @@ module.exports = {
                 ">!\nHasil yang benar adalah: **" +
                 mathData.answer +
                 "**.",
+              buttonsRow: [buildArcadeEndRow("math")],
               footerText: ui.getFooter("core"),
             }),
           )

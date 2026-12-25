@@ -13,6 +13,7 @@ const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
+const { buildArcadeEndRow } = require("../helpers/minigameShared");
 const {
   genGameId,
   cid,
@@ -146,6 +147,8 @@ module.exports = {
             .setDisabled(!canSplit),
         );
         payload.buttonsRow = row;
+      } else {
+        payload.buttonsRow = [buildArcadeEndRow("blackjack")];
       }
       return buildContainerV2(payload);
     }

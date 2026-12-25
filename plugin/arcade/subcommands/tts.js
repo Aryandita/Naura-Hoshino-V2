@@ -1,9 +1,10 @@
 "use strict";
+
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
-const { ttsDB } = require("../helpers/minigameShared");
+const { ttsDB, buildArcadeEndRow } = require("../helpers/minigameShared");
 const {
   genGameId,
   setState,
@@ -19,41 +20,44 @@ module.exports = {
     const gameId = genGameId("tts", user.id);
     setState(gameId, States.WAITING_INPUT);
     if (!interaction.channel) return sendError("Channel tidak tersedia.");
+
     const gameData = ttsDB[Math.floor(Math.random() * ttsDB.length)];
-    const rewardMp = 25;
+    const rewardMp = ArcadeEngine.getConfig("tts").win;
     let attemptsLeft = 3;
     let finished = false;
+
     await interaction.editReply(
       buildContainerV2({
-        accentColorHex: "#FF00FF",
+        accentColorHex: "#A855F7",
+        authorName: "Naura Arcade - TTS Mini",
         expression: "happy",
-        title: "Teka Teki Silang Mini",
+        title: `${ui.getEmoji("book")} Teka Teki Silang Mini`,
         description:
           "Jawablah kedua klu di bawah ini secara berurutan, pisahkan dengan **spasi**.\n(Contoh jawaban: `buku pensil`)\n\n" +
           gameData.clue +
-          "\n\nWaktu: **25 detik**, 3 kesempatan.\n> Hadiah: **" +
-          rewardMp +
-          "** " +
-          coinEmoji,
+          `\n\n> ${ui.getEmoji("ui_stopwatch")} **Waktu:** \`30 detik\` | **Kesempatan:** \`3x\`\n> ${ui.getEmoji("ui_gift")} **Hadiah:** **+${rewardMp}** ${coinEmoji}`,
         footerText: ui.getFooter("core"),
       }),
     );
+
     const gameStartTime = Date.now();
     const collector = interaction.channel.createMessageCollector({
-      filter: (m) => m.author.id === user.id,
-      time: 25000,
+      filter: (m) => m.author.id === user.id && m.content.trim().length > 0,
+      time: 30000,
     });
+
     collector.on("collect", async (m) => {
       if (finished) return;
       attemptsLeft--;
       const userAns = String(m.content)
-        .replace(/\s+/g, "")
+        .replace(/[\s-]+/g, "")
         .trim()
         .toLowerCase();
       const targetAns = String(gameData.answer)
-        .replace(/\s+/g, "")
+        .replace(/[\s-]+/g, "")
         .trim()
         .toLowerCase();
+
       if (userAns === targetAns) {
         finished = true;
         setState(gameId, States.FINISHED);
@@ -63,10 +67,11 @@ module.exports = {
           );
           await m.reply(
             buildContainerV2({
-              accentColorHex: "#ef4444",
-              title: "ANTI-CHEAT",
+              accentColorHex: "#EF4444",
+              title: `${ui.getEmoji("mod_warn")} ANTI-CHEAT`,
               description:
                 "Jawaban terlalu cepat (< 1 detik). Hadiah dibatalkan.",
+              buttonsRow: [buildArcadeEndRow("tts")],
               footerText: ui.getFooter("core"),
             }),
           );
@@ -77,36 +82,34 @@ module.exports = {
         );
         await m.reply(
           buildContainerV2({
-            accentColorHex: "#22c55e",
+            accentColorHex: "#22C55E",
             authorName: "Teka Teki Silang Mini",
             iconURL: user.displayAvatarURL(),
             expression: "cheers",
-            title: "JAWABAN TTS TEPAT!",
+            title: `${ui.getEmoji("ui_party")} JAWABAN TTS TEPAT!`,
             description:
-              "Luar biasa! Kamu berhasil memecahkan TTS ini dengan sempurna.\n\n> Kunci: `" +
-              gameData.answer +
-              "`\n> Hadiah: +" +
-              rewardMp +
-              " " +
-              coinEmoji,
+              "Luar biasa! Kamu berhasil memecahkan TTS ini dengan sempurna.\n\n" +
+              `> Kunci: \`${gameData.answer}\`\n> ${ui.getEmoji("ui_gift")} **Hadiah:** **+${rewardMp}** ${coinEmoji}`,
+            buttonsRow: [buildArcadeEndRow("tts")],
             footerText: ui.getFooter("core"),
           }),
         );
         collector.stop("win");
         return;
       }
+
       if (attemptsLeft > 0) {
         await m.reply(
           buildContainerV2({
-            accentColorHex: "#f59e0b",
-            title: "Jawaban Belum Tepat",
-            description:
-              "Sisa kesempatan: **" + attemptsLeft + "**. Coba lagi!",
+            accentColorHex: "#F59E0B",
+            title: `${ui.getEmoji("ui_cross")} Jawaban Belum Tepat`,
+            description: `Sisa kesempatan: **${attemptsLeft}**. Coba lagi!`,
             footerText: ui.getFooter("core"),
           }),
         );
         return;
       }
+
       finished = true;
       setState(gameId, States.FINISHED);
       await rewardOnce(gameId, () =>
@@ -114,22 +117,22 @@ module.exports = {
       );
       await m.reply(
         buildContainerV2({
-          accentColorHex: "#ef4444",
+          accentColorHex: "#EF4444",
           authorName: "Teka Teki Silang Mini",
           iconURL: user.displayAvatarURL(),
           expression: "sad",
-          title: "JAWABAN TTS SALAH",
-          description:
-            "Jawabanmu belum sesuai dengan kedua klu.\nJawaban yang tepat adalah: **" +
-            gameData.answer +
-            "**",
+          title: `${ui.getEmoji("ui_cross")} JAWABAN TTS SALAH`,
+          description: `Jawabanmu belum sesuai dengan kedua klu.\nJawaban yang tepat adalah: **${gameData.answer}**`,
+          buttonsRow: [buildArcadeEndRow("tts")],
           footerText: ui.getFooter("core"),
         }),
       );
       collector.stop("lose");
     });
-    collector.on("end", async (collected) => {
-      if (!finished && collected.size === 0) {
+
+    collector.on("end", async (_collected, reason) => {
+      if (reason === "time" && !finished) {
+        finished = true;
         setState(gameId, States.EXPIRED);
         await rewardOnce(gameId, () =>
           ArcadeEngine.postGame(user.id, "tts", "loss"),
@@ -137,14 +140,12 @@ module.exports = {
         await interaction
           .editReply(
             buildContainerV2({
-              accentColorHex: "#f59e0b",
+              accentColorHex: "#F59E0B",
               authorName: "Teka Teki Silang Mini",
               iconURL: user.displayAvatarURL(),
-              title: "WAKTU HABIS!",
-              description:
-                "Waktu menyelesaikan TTS telah habis!\nJawaban yang benar adalah **" +
-                gameData.answer +
-                "**.",
+              title: `${ui.getEmoji("ui_alarm")} WAKTU HABIS!`,
+              description: `Waktu menyelesaikan TTS telah habis!\nJawaban yang benar adalah **${gameData.answer}**.`,
+              buttonsRow: [buildArcadeEndRow("tts")],
               footerText: ui.getFooter("core"),
             }),
           )

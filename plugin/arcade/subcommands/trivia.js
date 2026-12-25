@@ -13,7 +13,11 @@ const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
-const { rewards, triviaDBFallback } = require("../helpers/minigameShared");
+const {
+  rewards,
+  triviaDBFallback,
+  buildArcadeEndRow,
+} = require("../helpers/minigameShared");
 const {
   genGameId,
   cid,
@@ -162,7 +166,7 @@ module.exports = {
             "\n> Skor: +" +
             conf.score +
             " Poin",
-          buttonsRow: newRow,
+          buttonsRow: [newRow, buildArcadeEndRow("trivia")],
           footerText: ui.getFooter("core"),
         });
         await interaction.editReply(winPayload);
@@ -181,7 +185,7 @@ module.exports = {
             "Sayang sekali! Jawaban yang benar adalah **" +
             qData.a +
             "**.\nTetap semangat dan coba lagi yaa!",
-          buttonsRow: newRow,
+          buttonsRow: [newRow, buildArcadeEndRow("trivia")],
           footerText: ui.getFooter("core"),
         });
         await interaction.editReply(losePayload);
@@ -216,7 +220,7 @@ module.exports = {
             "Waktu berpikirmu telah habis!\nJawaban yang benar adalah **" +
             qData.a +
             "**.",
-          buttonsRow: disabledRow,
+          buttonsRow: [disabledRow, buildArcadeEndRow("trivia")],
           footerText: ui.getFooter("core"),
         });
         interaction.editReply(timePayload).catch(() => {});

@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.13.0] - 2026-12-25
+
+### Added
+
+- **TypeRacer Canvas Anti Copy-Paste (`src/canvas/typeRaceCanvas.js`)**:
+  - Renders full target quotes as high-contrast dark slate Canvas cards registered in `src/canvas/canvasWorker.js` (`renderTypeRaceCard`) with anti-OCR diagonal grid pattern and chat-based input (`90s` timer).
+- **Real PvP Modes for Tic-Tac-Toe & Batu Gunting Kertas**:
+  - Added full PvP invitations (Terima/Tolak), safe escrow (opponent debited only upon acceptance), turn enforcement / secret picks, timeout WO/refund handling, and settlement across `tictactoe.js` and `rps.js`.
+- **Global Arcade Replay & Daily Calendar Handlers**:
+  - Added `buildArcadeEndRow(gameKey)` (`Main Lagi`, `Hub Arcade`, `Profil & Saldo`) across all 15 arcade minigames with global `arcade_replay_` handler in `src/interactions/buttons/arcade.js`.
+  - Added global `daily_btn_calendar_full` button handler in `src/interactions/buttons/dailyButtons.js`.
+- **Regression Tests (`test/dailyAndArcadeOverhaul.test.js`)**:
+  - Added 11 unit tests covering 30-day Daily SSOT, `dailyReminder.js`, `notificationCenter.js`, TypeRace Canvas PNG rendering, Minesweeper clamping/flood-fill, anagram shuffle, expanded content banks, Memory Match non-face keys, RPS/TTT PvP logic, and `buildArcadeEndRow`.
+
+### Changed
+
+- **DM Daily 30-Day SSOT & Notification Unification (`dailyButtonsHelpers.js`, `dailyButtons.js`, `daily.js`, `notificationCenter.js`, `dailyReminder.js`, `dailyNotify.js`)**:
+  - Removed stale 7-day duplicate reward table (`1.000-10.000 SC`, `Jackpot Kosmik`) and unified `/daily` plus DM claim buttons onto `src/domain/dailyClaim.js` (`CYCLE_DAYS = 30`).
+  - Updated `notificationCenter.js` to 30-day cycle, default `Kedai Kopi Sukamaju`, `SC` currency, `/survival life cafe`, and `/survival profile quest`.
+  - Replaced legacy `EmbedBuilder` hourly `work`/`mining` DM in `dailyReminder.js` with unified **Adventure Digest (Components V2)** and updated `dailyNotify.js` to Components V2 synced with `notification_prefs.daily_streak`.
+- **TypeRacer Calibrated Rewards & Adisha Lore (`src/services/typeRaceEngine.js`, `plugin/arcade/subcommands/typerace.js`)**:
+  - Replaced neon/cyberpunk quotes with Naura Wilds & Dunia Adisha quotes (ID & EN, 6 per tier), added `normalizeDifficulty()`, and calibrated MP rewards to `15-45 MP` (Easy 15-25, Medium 20-35, Hard 25-45, VIP +25%, bet 2x/2.2x).
+- **Expanded Arcade Content Banks & Visual Polish**:
+  - Expanded Wordle to 137 valid 5-letter KBBI words (removed typo `LEMAR`) with custom visual tiles (`greenping`, `yellowping`, `offline`), Tebak Gambar to 20 HTTP-200 verified Unsplash images with synonyms, TTS to 16 entries, Anagram to 53 words, Hangman to 34 words with categories, and Memory Match to 6 pure object custom emoji keys.
+
+### Fixed
+
+- **Minesweeper**: Clamped board size to Discord API limits (`3x3` to `5x5`, default `4x4` with 3 bombs and Gali/Bendera toggle + Menyerah row for size `<= 4`) and guarded `floodReveal` against bomb cells.
+- **Tebak Gambar**: Rendered `gameData.url` directly in container via `topBannerAttachmentName`.
+- **Duel PvP**: Fixed escrow so opponent MP is debited only after clicking **Terima**, with atomic challenger refund on decline/timeout/insufficient balance.
+- **Tebak Kata (Anagram)**: Fixed shuffle comparison without spaces and normalized Indonesian difficulty names.
+- **Legacy Cleanup**: Removed raw Unicode fallback emojis and outdated `NSF` comments in `src/arcade/arcadeEngine.js`, `src/arcade/arcadeShop.js`, `src/interactions/buttons/arcade.js`, `typeRaceButton.js`, and `typeRaceModal.js`.
+
+---
+
 ## [2.12.0] - 2026-12-24
 
 ### Added

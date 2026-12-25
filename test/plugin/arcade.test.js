@@ -52,7 +52,8 @@ test("hub arcade mengirim emoji aplikasi dalam menu dan tombol Discord", async (
   const buttons = rows
     .flatMap((row) => row.components)
     .filter((item) => item.type === 2);
-  assert.equal(buttons.length, 3);
+  assert.equal(buttons.length, 4);
+  assert.ok(buttons.some((button) => button.custom_id === "arcade_shop"));
   assert.ok(
     buttons.every((button) => /^\d{17,20}$/.test(button.emoji?.id || "")),
   );
@@ -89,7 +90,8 @@ test("profil arcade menampilkan ikon game dan tombol tanpa nilai undefined", asy
   const buttons = rows.flatMap((row) =>
     typeof row.toJSON === "function" ? row.toJSON().components : row.components,
   );
-  assert.equal(buttons.length, 3);
+  assert.equal(buttons.length, 4);
+  assert.ok(buttons.some((button) => button.custom_id === "arcade_shop"));
   assert.ok(
     buttons.every((button) => /^\d{17,20}$/.test(button.emoji?.id || "")),
   );

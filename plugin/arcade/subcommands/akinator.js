@@ -1,10 +1,11 @@
-﻿"use strict";
+"use strict";
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const ui = require("../../../src/config/ui");
 const {
   buildContainerV2,
   buildErrorContainerV2,
 } = require("../../../src/utils/NauraContainerBuilder");
+const { buildArcadeEndRow } = require("../helpers/minigameShared");
 const {
   genGameId,
   cid,
@@ -182,6 +183,7 @@ module.exports = {
                 "*",
               footerText:
                 "Akinator menebak pada percobaan ke-" + aki.currentStep,
+              buttonsRow: [buildArcadeEndRow("akinator")],
             }),
           );
         }
@@ -214,6 +216,7 @@ module.exports = {
               title: "Waktu Habis",
               description:
                 "Akinator bosan menunggu jawabanmu. Permainan dibatalkan.",
+              buttonsRow: [buildArcadeEndRow("akinator")],
               footerText: ui.getFooter("core"),
             }),
           )

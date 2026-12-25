@@ -351,19 +351,19 @@ async function openArcadeShop(interaction, user) {
       new ButtonBuilder()
         .setCustomId("arcade_hub")
         .setLabel("Kembali ke Arcade Hub")
-        .setEmoji(safeButtonEmoji("arcade", "🎮"))
+        .setEmoji(safeButtonEmoji("arcade", ""))
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId("arcade_profile")
         .setLabel("Profil & Saldo MP")
-        .setEmoji(safeButtonEmoji("users", "👤"))
+        .setEmoji(safeButtonEmoji("users", ""))
         .setStyle(ButtonStyle.Secondary),
     );
 
     return buildContainerV2({
       accentColorHex: "#9B59B6",
       authorName: "Naura Arcade - Kios Hadiah MP",
-      title: `${e("ui_cart", "🛒")} Kios Hadiah Arcade`,
+      title: `${e("ui_cart", "")} Kios Hadiah Arcade`,
       iconURL: user.displayAvatarURL?.(),
       description: [
         `Tukarkan **Medali Permainan (MP)** hasil bermain minigame dengan item, voucher, atau banner koleksi!`,
@@ -406,7 +406,7 @@ async function openArcadeShop(interaction, user) {
         .setLabel(
           safeQty > 1 ? `Konfirmasi Tukar (${safeQty}x)` : "Konfirmasi Tukar",
         )
-        .setEmoji(safeButtonEmoji("ui_check", "✅"))
+        .setEmoji(safeButtonEmoji("ui_check", ""))
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId("arcshop_back")
@@ -416,7 +416,7 @@ async function openArcadeShop(interaction, user) {
       new ButtonBuilder()
         .setCustomId("arcshop_close")
         .setLabel("Tutup")
-        .setEmoji(safeButtonEmoji("ui_cross", "✖️"))
+        .setEmoji(safeButtonEmoji("ui_cross", ""))
         .setStyle(ButtonStyle.Danger),
     );
 
@@ -425,7 +425,7 @@ async function openArcadeShop(interaction, user) {
       "",
       `${itemEmoji} **${prize.name}**`,
       `> ${prize.description}`,
-      stats ? `> *${e("stats", "📊")} ${stats}*` : null,
+      stats ? `> *${e("stats", "")} ${stats}*` : null,
       "",
       safeQty > 1 ? `• **Jumlah:** **${safeQty}x**` : null,
       `• **Harga Satuan:** **${n(prize.price)} MP**`,
@@ -439,7 +439,7 @@ async function openArcadeShop(interaction, user) {
     return buildContainerV2({
       accentColorHex: "#9B59B6",
       authorName: "Naura Arcade - Kios Hadiah MP",
-      title: `${e("ui_cart", "🛒")} Konfirmasi Penukaran MP`,
+      title: `${e("ui_cart", "")} Konfirmasi Penukaran MP`,
       iconURL: user.displayAvatarURL?.(),
       description: lines.join("\n"),
       buttonsRow: qtyRow ? [qtyRow, confirmRow] : [confirmRow],
@@ -672,7 +672,7 @@ async function openArcadeShop(interaction, user) {
           buildContainerV2({
             accentColorHex: ui.getColor("success") || "#22c55e",
             authorName: "Naura Arcade - Kios Hadiah MP",
-            title: `${e("ui_check", "✅")} Penukaran Berhasil!`,
+            title: `${e("ui_check", "")} Penukaran Berhasil!`,
             description: [
               `Kamu menukar **${n(res.totalCost)} MP** dengan **${label}**!`,
               `${currencyHelper.emojiOf(MEDAL)} Sisa saldo MP: \`${n(res.balanceAfter)}\` MP`,

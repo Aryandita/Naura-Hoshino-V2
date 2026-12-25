@@ -80,6 +80,41 @@ module.exports = [
       return arcade.showShop(interaction, interaction.user, lang);
     },
   },
+  {
+    prefix: "arcade_replay_",
+    label: "arcade-replay-game",
+    defer: "reply",
+    async handler(interaction) {
+      const arcade = require("../../../plugin/arcade/arcade");
+      const ArcadeEngine = require("../../arcade/arcadeEngine");
+      const gameKey = interaction.customId.slice("arcade_replay_".length);
+      if (!ArcadeEngine.ALL_GAMES[gameKey] || gameKey === "leaderboard") {
+        return arcade.showHub(
+          interaction,
+          interaction.user,
+          interaction.localeLang || "id",
+        );
+      }
+      if (gameKey === "duel") {
+        return interaction.editReply(
+          buildContainerV2({
+            accentColorHex: "#F59E0B",
+            authorName: "Naura Arcade",
+            title: `${ui.getEmoji("sword")} Pilih Lawan Duel`,
+            description:
+              "Gunakan `/arcade play game:duel lawan:@user` untuk menantang pemain lain!",
+            footerText: ui.getFooter("core"),
+          }),
+        );
+      }
+      return arcade.playGame(
+        interaction,
+        interaction.user,
+        interaction.localeLang || "id",
+        gameKey,
+      );
+    },
+  },
 
   {
     prefix: "arcade_trivia_",
@@ -135,9 +170,9 @@ module.exports = [
               ? `${ui.getEmoji("ui_party")} Jawaban Benar!`
               : `${ui.getEmoji("ui_cross")} Jawaban Salah!`,
             description: isCorrect
-              ? `Luar biasa! Jawaban Anda tepat.\n🏅 Hadiah: **+${rewardFrags} MP**`
+              ? `Luar biasa! Jawaban Anda tepat.\n${ui.getEmoji("medali_permainan")} Hadiah: **+${rewardFrags} MP**`
               : `Sayang sekali jawabanmu kurang tepat.\n${session.bet > 0 ? `Kehilangan **-${session.bet} MP**.` : "Coba lagi di pertanyaan lain!"}`,
-            footerText: "Holo-Arcade Trivia Royale",
+            footerText: "Naura Arcade Trivia Royale",
           });
 
           return interaction.editReply(resultPayload);
@@ -208,8 +243,8 @@ module.exports = [
             const winPayload = buildContainerV2({
               accentColorHex: "#FFD700",
               title: `${ui.getEmoji("ui_fire")} PERFECT COMBO!`,
-              description: `Semua 4 urutan nada berhasil ditekan dengan sempurna!\n🏅 Payout: **+${rewardFrags} MP**`,
-              footerText: "Holo-Arcade Rhythm Tap Master",
+              description: `Semua 4 urutan nada berhasil ditekan dengan sempurna!\n${ui.getEmoji("medali_permainan")} Payout: **+${rewardFrags} MP**`,
+              footerText: "Naura Arcade Rhythm Tap Master",
             });
 
             return interaction.editReply(winPayload);

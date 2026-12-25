@@ -755,6 +755,19 @@ if (parentPort) {
           result = rendered.value;
           break;
         }
+        case "renderTypeRaceCard": {
+          const { renderTypeRaceCard } = require("./typeRaceCanvas");
+          const rendered = await safeRender("renderTypeRaceCard", function () {
+            return renderTypeRaceCard(payload);
+          });
+          if (!rendered.ok) {
+            failed = true;
+            errorMessage = rendered.error;
+            break;
+          }
+          result = rendered.value;
+          break;
+        }
         default:
           throw new SystemError("Unknown canvas worker task: " + task);
       }

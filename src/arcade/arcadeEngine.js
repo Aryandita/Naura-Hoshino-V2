@@ -1,6 +1,6 @@
 "use strict";
 
-// src/arcade/arcadeEngine.js - Single unified engine (MP primary, NSF escrow only)
+// src/arcade/arcadeEngine.js - Single unified engine (MP primary)
 // Legacy root/trivia/roulette helpers retained for backward compat.
 
 const arcadeContract = require("../domain/contracts/arcadeContract");

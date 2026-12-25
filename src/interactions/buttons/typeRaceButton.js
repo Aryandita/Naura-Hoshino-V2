@@ -1,14 +1,9 @@
 "use strict";
 
-const {
-  ModalBuilder,
-  TextInputBuilder,
-  TextInputStyle,
-  ActionRowBuilder,
-  MessageFlags,
-} = require("discord.js");
+const { MessageFlags } = require("discord.js");
 const typeRaceEngine = require("../../services/typeRaceEngine");
-const { buildErrorContainerV2 } = require("../../utils/NauraContainerBuilder");
+const ui = require("../../config/ui");
+const { buildContainerV2 } = require("../../utils/NauraContainerBuilder");
 
 module.exports = [
   {
@@ -17,50 +12,19 @@ module.exports = [
     defer: false,
     async handler(interaction) {
       const raceId = interaction.customId.replace("typerace_start_", "");
-      const session = typeRaceEngine.getRaceSession(raceId);
+      typeRaceEngine.deleteRaceSession(raceId);
 
-      if (!session) {
-        return interaction.reply({
-          ...buildErrorContainerV2({
-            title: "Sesi Tidak Ditemukan",
-            errorMessage:
-              "Sesi balapan ketik ini telah kedaluwarsa atau sudah selesai.",
-            expression: "warning",
-          }),
-          flags: MessageFlags.Ephemeral,
-        });
-      }
-
-      if (interaction.user.id !== session.userId) {
-        return interaction.reply({
-          ...buildErrorContainerV2({
-            title: "Akses Ditolak",
-            errorMessage:
-              "Hanya pemain yang memulai sesi yang dapat mengikuti balapan ini.",
-            expression: "sad",
-          }),
-          flags: MessageFlags.Ephemeral,
-        });
-      }
-
-      // Record start timestamp upon opening modal
-      typeRaceEngine.startRaceSession(raceId);
-
-      const modal = new ModalBuilder()
-        .setCustomId(`typerace_modal_${raceId}`)
-        .setTitle("⌨️ TypeRacer Speed Arena");
-
-      const textInput = new TextInputBuilder()
-        .setCustomId("typed_text")
-        .setLabel("Ketik Teks Target Seakurat Mungkin:")
-        .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder(session.quote.slice(0, 80) + "...")
-        .setRequired(true)
-        .setMinLength(1)
-        .setMaxLength(4000);
-
-      modal.addComponents(new ActionRowBuilder().addComponents(textInput));
-      await interaction.showModal(modal);
+      return interaction.reply({
+        ...buildContainerV2({
+          accentColorHex: "#F59E0B",
+          authorName: "TypeRacer Speed Arena",
+          title: `${ui.getEmoji("ui_info")} Format TypeRacer Diperbarui`,
+          description:
+            "TypeRacer kini memakai **gambar Canvas anti copy-paste** dan pengetikan langsung di chat agar teks selalu terbaca utuh di HP maupun PC.\n\nSilakan mulai ronde baru melalui `/arcade play game:typerace`!",
+          footerText: ui.getFooter("core"),
+        }),
+        flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
+      });
     },
   },
 ];

@@ -7,6 +7,7 @@ const { buildContainerV2 } = require("../utils/NauraContainerBuilder");
 const ui = require("../config/ui");
 const { ValidationError } = require("../errors/DomainError");
 const UserCafe = require("../models/UserCafe");
+const { CYCLE_DAYS } = require("../domain/dailyClaim");
 
 const SNOWFLAKE_REGEX = /^\d{17,20}$/;
 const e = (name, fallback = "") => ui.getEmoji(name) || fallback;
@@ -38,21 +39,21 @@ const NOTIFICATION_TEMPLATES = {
     accentColor: "#F59E0B",
     expression: "wink",
     renderMessage: (data, displayName) =>
-      `Halo Kak **${displayName}**! Jangan lupa untuk mengklaim hadiah harianmu hari ini dengan command \`/daily\` agar streak keberuntunganmu tetap terjaga!`,
+      `Halo Kak **${displayName}**! Jangan lupa untuk mengklaim hadiah harian di **Kalender Login 30 Hari** hari ini dengan command \`/daily\` agar streak keberuntunganmu tetap terjaga!`,
   },
   stock_alert: {
     title: `${ui.getEmoji("chart") || "📈"} Peringatan Pasar Saham $NRA`,
     accentColor: "#10B981",
     expression: "happy",
     renderMessage: (data, displayName) =>
-      `Halo Kak **${displayName}**! Terjadi pergerakan harga signifikan pada pasar saham **${data.symbol || "$NRA"}** (Harga saat ini: **${data.price || "0"} NC**). Cek portofoliomu dengan \`/stock portfolio\`!`,
+      `Halo Kak **${displayName}**! Terjadi pergerakan harga signifikan pada pasar saham **${data.symbol || "$NRA"}** (Harga saat ini: **${data.price || "0"} SC**). Cek portofoliomu dengan \`/stock portfolio\`!`,
   },
   idle_revenue: {
-    title: `${ui.getEmoji("cafe") || "🎪"} Pendapatan Pasif Siap Diklaim!`,
+    title: `${ui.getEmoji("cafe") || "☕"} Pendapatan Pasif Siap Diklaim!`,
     accentColor: "#EC4899",
     expression: "love",
     renderMessage: (data, displayName) =>
-      `Halo Kak **${displayName}**! Vivarium Akuarium dan Kafemu telah menghasilkan pendapatan pasif sebesar **+${data.amount || "0"} Naura Coins**. Gunakan \`/survival cafe claim\` untuk mencairkannya!`,
+      `Halo Kak **${displayName}**! Kedai & Vivarium Akuarium milikmu telah menghasilkan pendapatan pasif sebesar **+${data.amount || "0"} Sukamaju Koin (SC)**. Gunakan \`/survival life cafe\` untuk mencairkannya!`,
   },
   vote_reminder: {
     title: `${ui.getEmoji("topgg") || "🗳️"} Waktunya Vote & Klaim VIP Trial!`,
@@ -66,7 +67,7 @@ const NOTIFICATION_TEMPLATES = {
     accentColor: "#38BDF8",
     expression: "happy",
     renderMessage: (data, displayName) =>
-      `Halo Kak **${displayName}**! Misi Harian (Daily Quest) RPG kamu sudah diperbarui. Yuk cek \`/survival rpg quest\` dan kumpulkan hadiahnya hari ini!`,
+      `Halo Kak **${displayName}**! Misi Harian (Daily Quest) RPG kamu sudah diperbarui. Yuk cek \`/survival profile quest\` dan kumpulkan hadiahnya hari ini!`,
   },
   event_news: {
     title: `${ui.getEmoji("star") || "🌟"} Berita Event Spesial Naura`,
@@ -303,11 +304,11 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
     }
   }
 
-  // 3. Evaluasi Pendapatan Kafe
+  // 3. Evaluasi Pendapatan Kedai & Kopitiam Adisha
   let cafeReady = false;
   let cafeRevenue = 0;
   const cafeDetails = {
-    cafeName: "Cyber Maid Lounge",
+    cafeName: "Kedai Kopi Sukamaju",
     level: 1,
     reputation: 0,
     uncollectedRevenue: 0,
@@ -319,7 +320,7 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
       cafe = await UserCafe.findByPk(userId).catch(() => null);
     }
     if (cafe) {
-      cafeDetails.cafeName = cafe.cafeName || "Cyber Maid Lounge";
+      cafeDetails.cafeName = cafe.cafeName || "Kedai Kopi Sukamaju";
       cafeDetails.level = Number(cafe.level || 1);
       cafeDetails.reputation = Number(cafe.reputation || 0);
 
@@ -368,7 +369,7 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
     0,
     Math.floor((GRACE_PERIOD_MS - timeDiff) / (1000 * 60 * 60)),
   );
-  const nextRewardDay = (currentStreak % 7) + 1;
+  const nextRewardDay = (currentStreak % CYCLE_DAYS) + 1;
 
   // Rekonsiliasi kesiapan berdasarkan preferensi user
   const readyItems = [];
@@ -531,12 +532,12 @@ function buildAdventureDigestContainer({
     cafeDesc = `• Akumulasi: **${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} SC** ${eCash}\n• Status: Pengunjung kafe sedang berdatangan`;
   }
   fields.push({
-    name: `${eCafe} Pendapatan Kafe & Vivarium`,
+    name: `${eCafe} Pendapatan Kedai & Vivarium`,
     value: cafeDesc,
   });
 
-  // Field 4: Daily Login Streak
-  let streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari Berturut-turut** ${eFire}\n• Klaim Hari Ini: ${eGift} Siap Diklaim! (Hari ke-${readiness.streak?.nextRewardDay || 1})`;
+  // Field 4: Daily Login Streak (30-Day Cycle)
+  let streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari Berturut-turut** ${eFire}\n• Klaim Hari Ini: ${eGift} Siap Diklaim! (Hari ke-${readiness.streak?.nextRewardDay || 1}/${CYCLE_DAYS})`;
   if (readiness.streak?.isExpiring) {
     streakDesc = `• Rantai Streak: **${readiness.streak?.currentStreak || 0} Hari** ${eWarn} (Sisa Waktu: ${readiness.streak?.hoursLeftBeforeReset} Jam!)\n• Segera klaim sebelum streak terputus!`;
   } else if (!readiness.streak?.canClaim) {
