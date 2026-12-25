@@ -403,6 +403,19 @@ async function reward(currency, holders = {}, amount) {
     }
   }
 
+  // Buff Kuliner Kopitiam Pratama (PD_YIELD untuk Pratama Dollar / PD)
+  if (c.kind === COIN && holders.survival) {
+    try {
+      const { getCafeBuffMultiplier } = require("../helpers/cafeBuffHelper");
+      const pdYieldMult = getCafeBuffMultiplier(holders.survival, "PD_YIELD");
+      if (pdYieldMult > 1) {
+        gain = Math.floor(gain * pdYieldMult);
+      }
+    } catch (_e) {
+      // Intentional: Abaikan bila helper opsional tidak tersedia
+    }
+  }
+
   if (c.owner === "profile") {
     await cacheManager.incrementUserProfile(userId, { [c.field]: gain });
   } else {

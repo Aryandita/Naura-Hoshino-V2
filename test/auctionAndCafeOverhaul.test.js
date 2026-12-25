@@ -156,11 +156,32 @@ test("cafeRecipes selaras tema Naura Wilds (bebas cyber/neon/astronomik/maid/gli
     "nasi_bakar_adisha",
     "es_campur_khulkhas",
     "wedang_jahe_tambang",
+    "kopi_arabika_pratama",
+    "rawon_iga_pratama",
+    "nasi_liwet_salmon_pratama",
+    "es_naga_draken_pratama",
   ];
   assert.deepEqual(
     CAFE_RECIPES.map((r) => r.id),
     expectedIds,
   );
+  // Verifikasi seluruh bahan resep tersedia di items.js
+  const items = require("../src/survival/data/items");
+  const validItemIds = new Set(
+    Object.values(items || {})
+      .filter((x) => x && x.id)
+      .map((x) => x.id),
+  );
+  for (const r of CAFE_RECIPES) {
+    assert.ok(Number(r.pdPrice) > 0, `pdPrice belum ada: ${r.id}`);
+    for (const ing of r.ingredients) {
+      if (ing.id === "freshwater_carp") continue; // legacy base recipe ingredient
+      assert.ok(
+        validItemIds.has(ing.id),
+        `Bahan ${ing.id} pada ${r.id} tidak ditemukan di items.js`,
+      );
+    }
+  }
   for (const oldId of legacyIds) {
     assert.equal(getRecipeById(oldId), undefined);
   }
@@ -172,6 +193,151 @@ test("cafeRecipes selaras tema Naura Wilds (bebas cyber/neon/astronomik/maid/gli
   const t0 = Date.UTC(2026, 11, 24, 1, 0, 0);
   const t1 = Date.UTC(2026, 11, 24, 22, 0, 0);
   assert.equal(getDailyCraving(t0).id, getDailyCraving(t1).id);
+});
+
+test("cafe 2-branch progression: Pratama idle PD anti-inflation, recipe gating, and 3D map sync", async () => {
+  const {
+    CAFE_BRANCHES,
+    checkRecipeAccess,
+  } = require("../src/survival/data/cafeRecipes");
+  const { REGIONS } = require("../src/survival/data/worldMapData");
+  const notificationCenter = require("../src/services/notificationCenter");
+
+  assert.equal(CAFE_BRANCHES.kota_pratama.requiredLevel, 3);
+  assert.equal(CAFE_BRANCHES.kota_pratama.requiredReputation, 100);
+  assert.equal(CAFE_BRANCHES.kota_pratama.unlockCostSc, 3000);
+  assert.equal(CAFE_BRANCHES.kota_pratama.unlockCostPd, 250);
+
+  const now = Date.UTC(2026, 11, 25, 12, 0, 0);
+  const fourHoursAgo = new Date(now - 4 * 3600_000);
+
+  // Kota Pratama kosong -> 0 PD/jam
+  const emptyPratama = CafeEngine.computeIdleGain(
+    {
+      level: 4,
+      reputation: 240,
+      branch: "kota_pratama",
+      pratamaUnlocked: true,
+      activeDishes: {},
+      lastCollectedAt: fourHoursAgo,
+    },
+    now,
+  );
+  assert.equal(emptyPratama.currency, "PD");
+  assert.equal(emptyPratama.hourlyRate, 0);
+  assert.equal(emptyPratama.added, 0);
+
+  // Kota Pratama aktif -> clamp 8..25 PD/jam, cap 12 jam
+  const activePratama = CafeEngine.computeIdleGain(
+    {
+      level: 4,
+      reputation: 240,
+      branch: "kota_pratama",
+      pratamaUnlocked: true,
+      activeDishes: { kopi_arabika_pratama: 2 },
+      lastCollectedAt: new Date(now - 20 * 3600_000),
+    },
+    now,
+  );
+  assert.equal(activePratama.currency, "PD");
+  assert.ok(activePratama.hourlyRate >= 8 && activePratama.hourlyRate <= 25);
+  assert.equal(activePratama.hoursPassed, 12);
+  assert.equal(activePratama.added, activePratama.hourlyRate * 12);
+
+  // Recipe access gating
+  const kopiPratama = getRecipeById("kopi_arabika_pratama");
+  const rawonPratama = getRecipeById("rawon_iga_pratama");
+  const nasiLiwet = getRecipeById("nasi_liwet_salmon_pratama");
+  const esNaga = getRecipeById("es_naga_draken_pratama");
+  assert.equal(kopiPratama.unlockCostPd, 0);
+  assert.equal(rawonPratama.unlockCostPd, 80);
+  assert.equal(nasiLiwet.unlockCostPd, 120);
+  assert.equal(esNaga.unlockCostPd, 160);
+
+  assert.equal(
+    checkRecipeAccess({ level: 4, pratamaUnlocked: false }, kopiPratama).reason,
+    "PRATAMA_LOCKED",
+  );
+  assert.equal(
+    checkRecipeAccess(
+      { level: 4, pratamaUnlocked: true, branch: "desa_sukamaju" },
+      kopiPratama,
+    ).reason,
+    "WRONG_BRANCH",
+  );
+  assert.equal(
+    checkRecipeAccess(
+      {
+        level: 4,
+        pratamaUnlocked: true,
+        branch: "kota_pratama",
+        unlockedRecipes: ["kopi_arabika_pratama"],
+      },
+      kopiPratama,
+    ).allowed,
+    true,
+  );
+  assert.equal(
+    checkRecipeAccess(
+      {
+        level: 4,
+        pratamaUnlocked: true,
+        branch: "kota_pratama",
+        unlockedRecipes: ["kopi_arabika_pratama"],
+      },
+      rawonPratama,
+    ).reason,
+    "RECIPE_PURCHASE_REQUIRED",
+  );
+  assert.equal(
+    checkRecipeAccess(
+      {
+        level: 4,
+        pratamaUnlocked: true,
+        branch: "kota_pratama",
+        unlockedRecipes: ["kopi_arabika_pratama", "rawon_iga_pratama"],
+      },
+      rawonPratama,
+    ).allowed,
+    true,
+  );
+
+  // 3D Map POI sync check
+  const sukamajuCafe = REGIONS.desa_sukamaju.pois.find(
+    (p) => p.id === "kedai_sukamaju",
+  );
+  assert.ok(sukamajuCafe, "POI kedai_sukamaju harus ada di desa_sukamaju");
+  const pratamaCafe = REGIONS.kota_pratama.pois.find(
+    (p) => p.id === "kafe_laras",
+  );
+  assert.ok(pratamaCafe, "POI kafe_laras harus ada di kota_pratama");
+  assert.equal(pratamaCafe.name, "Kopitiam & Kafe Laras Pratama");
+  assert.equal(/neo-cyber|neon/i.test(pratamaCafe.atmosphere), false);
+
+  // NotificationCenter PD idle check
+  const readiness = await notificationCenter.aggregateUserReadiness(
+    "123456789012345678",
+    null,
+    {
+      profile: { cooldowns: { daily_streak: 1, daily: Date.now() } },
+      survivalData: { stamina: 50 },
+      prefs: { ...notificationCenter.DEFAULT_PREFS },
+      questData: null,
+      cafeData: {
+        cafeName: "Kedai Ryaa",
+        level: 4,
+        reputation: 240,
+        branch: "kota_pratama",
+        pratamaUnlocked: true,
+        activeDishes: { kopi_arabika_pratama: 3 },
+        uncollectedPd: 25,
+        lastCollectedAt: new Date(),
+      },
+    },
+  );
+  assert.equal(readiness.cafe.currency, "PD");
+  assert.equal(readiness.cafe.ready, true);
+  assert.ok(readiness.cafe.totalRevenue >= 25);
 });
 
 test("cafeBuffHelper menghitung multiplier, flat bonus, dan kedaluwarsa dengan benar", () => {

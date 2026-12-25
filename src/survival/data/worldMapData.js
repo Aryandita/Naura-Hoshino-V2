@@ -211,6 +211,23 @@ const REGIONS = {
         facilities: ["masuk_dungeon_pemula", "uji_ketahanan", "asah_pedang"],
       },
       {
+        id: "kedai_sukamaju",
+        name: "Kedai Kopi & Warung Sukamaju",
+        category: "beverage",
+        residentNpcIds: ["ningsih"],
+        operatingHours: { start: 6, end: 22 },
+        coordinates: { x: 47, y: 48 },
+        icon: "fa-solid fa-mug-hot",
+        emoji: "\u2615",
+        atmosphere:
+          "Pendopo kayu hangat beraroma kopi gula aren, gorengan sore, dan soto mie rempah tempat warga Sukamaju berkumpul.",
+        facilities: [
+          "seduh_kopi_gula_aren",
+          "etalase_kedai_warga",
+          "kunjungi_kedai_pemain",
+        ],
+      },
+      {
         id: "warung_jamu",
         name: "Lapak Jamu Gendong Mbak Siti",
         category: "beverage",
@@ -329,18 +346,19 @@ const REGIONS = {
       },
       {
         id: "kafe_laras",
-        name: "Neo-Cyber Kafe Laras",
+        name: "Kopitiam & Kafe Laras Pratama",
         category: "beverage",
         residentNpcIds: ["laras"],
         operatingHours: { start: 7, end: 23 },
         coordinates: { x: 36, y: 64 },
         icon: "fa-solid fa-mug-hot",
-        emoji: "☕",
+        emoji: "\u2615",
         atmosphere:
-          "Suasana santai dengan pencahayaan neon temaram, alunan musik lofi, dan aroma kopi seduh murni yang menenangkan.",
+          "Kopitiam klasik Kota Pratama bernuansa kayu mahoni hangat, alunan musik santai, dan aroma kopi Arabika sangrai murni.",
         facilities: [
           "kopi_hemat_stamina",
-          "menu_sarapan_kafe",
+          "menu_spesial_pratama",
+          "etalase_cabang_pratama",
           "tukar_rumor_kota",
         ],
       },
@@ -436,7 +454,11 @@ const REGIONS = {
       },
     ],
     items: [
-      { name: "Kopi Espresso Neon Laras", emoji: "☕", rarity: "Tidak Biasa" },
+      {
+        name: "Kopi Espresso Arabika Laras",
+        emoji: "\u2615",
+        rarity: "Tidak Biasa",
+      },
       { name: "Microchip Aether Modern", emoji: "💾", rarity: "Langka" },
       { name: "Buku Teori Astral Wulan", emoji: "📚", rarity: "Langka" },
       { name: "Vaksin Imunitas Dokter Wira", emoji: "💉", rarity: "Epik" },

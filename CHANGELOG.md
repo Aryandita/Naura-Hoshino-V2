@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.13.1] - 2026-12-25
+
+### Added
+
+- **Cafe 2-Branch Progression (`desa_sukamaju` SC <-> `kota_pratama` PD)**:
+  - Added `branch`, `pratamaUnlocked`, and `uncollectedPd` columns to `src/models/UserCafe.js`, migration `v60_cafe_branches_pratama` in `src/managers/dbMigrator.js` (`sql` + `pgSql`), and applied directly to live Supabase (`public.user_cafes`).
+  - Added `unlockPratamaBranch` (Lv. 3+, 100 REP, atomic `3.000 SC` + `250 PD` with compensation rollback and SC auto-cashout), `switchCafeBranch` (with auto-cashout before switching), and `unlockPratamaRecipe` in `src/survival/engines/cafeEngine.js`.
+- **4 Kota Pratama Specialty Recipes & `PD_YIELD` Buff (`cafeRecipes.js`, `currency.js`)**:
+  - Added `kopi_arabika_pratama` (free on Pratama license unlock, `+12% PD` buff), `rawon_iga_pratama` (`80 PD` unlock, `+40 World Boss ATK`), `nasi_liwet_salmon_pratama` (`120 PD` unlock, `+25% Profession XP`), and `es_naga_draken_pratama` (`160 PD` unlock, `+20% Dungeon Key Drop`), plus calibrated `pdPrice` on all 6 base recipes.
+  - Hooked `PD_YIELD` buff multiplier into `src/survival/engines/currency.js`.
+
+### Changed
+
+- **Anti-Inflation PD Idle & UI (`cafeEngine.js`, `cafe.js`, `cafeCanvas.js`, `notificationCenter.js`)**:
+  - Enforced `8-25 PD/jam` (12h cap) requiring active showcase stock (`0 PD/jam` when empty) when operating in Kota Pratama.
+  - Updated `/survival life cafe` with **Cabang & Tema** menu, license checklist, branch switcher, `[Pratama]` tags, **Buka Resep (X PD)** action, and `SC`/`PD` displays across cook/serve/collect/visit/order.
+  - Updated `src/canvas/cafeCanvas.js` branch badge/currency and `src/services/notificationCenter.js` Adventure Digest PD readiness (`>= 20 PD`).
+- **3D Map POI Synchronization (`src/survival/data/worldMapData.js`)**:
+  - Added `kedai_sukamaju` (**Kedai Kopi & Warung Sukamaju**) POI to `desa_sukamaju` and updated `kafe_laras` in `kota_pratama` to **Kopitiam & Kafe Laras Pratama** (removing legacy `Neo-Cyber`/`neon` phrasing).
+
+### Tests
+
+- Expanded `test/auctionAndCafeOverhaul.test.js` covering 10 recipes + `items.js` ingredient verification, Pratama anti-inflation PD idle math, recipe gating, 3D map POI sync, and PD Adventure Digest readiness.
+
+---
+
 ## [2.13.0] - 2026-12-25
 
 ### Added

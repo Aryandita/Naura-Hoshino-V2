@@ -16,7 +16,7 @@
  * @type: Subcommand
  * @copyright 2026 Aryandita Praftian
  * @assistant Naura Hoshino
- * @version 2.13.0
+ * @version 2.13.1
  * @description Bengkel Pandai Besi & Fasilitas Daur Ulang Alat (/survival forge)
  */
 

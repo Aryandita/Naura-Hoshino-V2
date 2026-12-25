@@ -40,12 +40,27 @@ const UserCafe = sequelize.define(
       allowNull: false,
       defaultValue: "KEDAI_SUKAMAJU", // KEDAI_SUKAMAJU, KOPITIAM_PRATAMA, SERAMBI_KHULKHAS
     },
+    branch: {
+      type: DataTypes.STRING(32),
+      allowNull: false,
+      defaultValue: "desa_sukamaju", // desa_sukamaju | kota_pratama
+    },
+    pratamaUnlocked: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     customersServed: {
       type: DataTypes.INTEGER,
       allowNull: false,
       defaultValue: 0,
     },
     uncollectedRevenue: {
+      type: DataTypes.BIGINT,
+      allowNull: false,
+      defaultValue: 0,
+    },
+    uncollectedPd: {
       type: DataTypes.BIGINT,
       allowNull: false,
       defaultValue: 0,

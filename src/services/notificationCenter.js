@@ -304,14 +304,17 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
     }
   }
 
-  // 3. Evaluasi Pendapatan Kedai & Kopitiam Adisha
+  // 3. Evaluasi Pendapatan Kedai & Kopitiam Adisha (SC di Sukamaju, PD di Pratama)
   let cafeReady = false;
   let cafeRevenue = 0;
+  let cafeCurrency = "SC";
   const cafeDetails = {
     cafeName: "Kedai Kopi Sukamaju",
     level: 1,
     reputation: 0,
     uncollectedRevenue: 0,
+    currency: "SC",
+    branch: "desa_sukamaju",
   };
 
   try {
@@ -320,23 +323,52 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
       cafe = await UserCafe.findByPk(userId).catch(() => null);
     }
     if (cafe) {
+      const isPratama =
+        cafe.branch === "kota_pratama" && Boolean(cafe.pratamaUnlocked);
+      cafeCurrency = isPratama ? "PD" : "SC";
       cafeDetails.cafeName = cafe.cafeName || "Kedai Kopi Sukamaju";
       cafeDetails.level = Number(cafe.level || 1);
       cafeDetails.reputation = Number(cafe.reputation || 0);
+      cafeDetails.currency = cafeCurrency;
+      cafeDetails.branch = isPratama ? "kota_pratama" : "desa_sukamaju";
 
+      const hasStock = Object.values(cafe.activeDishes || {}).some(
+        (cnt) => Number(cnt) > 0,
+      );
       const lastTime = cafe.lastCollectedAt
         ? new Date(cafe.lastCollectedAt).getTime()
         : now;
       const hoursPassed = Math.min(
-        24,
+        12,
         Math.max(0, (now - lastTime) / (1000 * 60 * 60)),
       );
-      const hourlyRate =
-        cafeDetails.level * 35 + Math.floor(cafeDetails.reputation * 0.5);
-      const addedRevenue = Math.floor(hoursPassed * hourlyRate);
-      cafeRevenue = Number(cafe.uncollectedRevenue || 0) + addedRevenue;
-      cafeDetails.uncollectedRevenue = cafeRevenue;
-      cafeReady = cafeRevenue >= 500;
+      if (isPratama) {
+        const pdRate = hasStock
+          ? Math.max(
+              8,
+              Math.min(
+                25,
+                6 +
+                  cafeDetails.level * 2 +
+                  Math.floor(cafeDetails.reputation / 80),
+              ),
+            )
+          : 0;
+        const addedPd = Math.floor(hoursPassed * pdRate);
+        cafeRevenue = Number(cafe.uncollectedPd || 0) + addedPd;
+        cafeDetails.uncollectedRevenue = cafeRevenue;
+        cafeReady = cafeRevenue >= 20;
+      } else {
+        const baseHourly =
+          cafeDetails.level * 35 + Math.floor(cafeDetails.reputation * 0.5);
+        const hourlyRate = hasStock
+          ? baseHourly
+          : Math.floor(baseHourly * 0.25);
+        const addedRevenue = Math.floor(hoursPassed * hourlyRate);
+        cafeRevenue = Number(cafe.uncollectedRevenue || 0) + addedRevenue;
+        cafeDetails.uncollectedRevenue = cafeRevenue;
+        cafeReady = cafeRevenue >= 500;
+      }
     }
   } catch (err) {
     logger.debug(
@@ -418,6 +450,8 @@ async function aggregateUserReadiness(userId, client = null, options = {}) {
     cafe: {
       ready: cafeReady,
       totalRevenue: cafeRevenue,
+      currency: cafeCurrency,
+      branch: cafeDetails.branch,
       cafeName: cafeDetails.cafeName,
       level: cafeDetails.level,
     },
@@ -527,9 +561,12 @@ function buildAdventureDigestContainer({
   });
 
   // Field 3: Cafe & Vivarium
-  let cafeDesc = `• Akumulasi: **+${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} Sukamaju Koin (SC)** ${eCash}\n• Status: ${eShop} Siap Dicairkan ke Saldo Utama`;
+  const cafeCur = readiness.cafe?.currency === "PD" ? "PD" : "SC";
+  const cafeCurLabel =
+    cafeCur === "PD" ? "Pratama Dollar (PD)" : "Sukamaju Koin (SC)";
+  let cafeDesc = `• Akumulasi: **+${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} ${cafeCurLabel}** ${eCash}\n• Status: ${eShop} Siap Dicairkan ke Saldo Utama`;
   if (!readiness.cafe?.ready) {
-    cafeDesc = `• Akumulasi: **${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} SC** ${eCash}\n• Status: Pengunjung kafe sedang berdatangan`;
+    cafeDesc = `• Akumulasi: **${Number(readiness.cafe?.totalRevenue || 0).toLocaleString("id-ID")} ${cafeCur}** ${eCash}\n• Status: Pengunjung kedai sedang berdatangan`;
   }
   fields.push({
     name: `${eCafe} Pendapatan Kedai & Vivarium`,

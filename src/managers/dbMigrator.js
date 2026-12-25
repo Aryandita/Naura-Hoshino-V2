@@ -416,6 +416,14 @@ const MIGRATIONS = [
     pgSql:
       "DO $$ BEGIN IF to_regclass('public.user_cafes') IS NOT NULL THEN ALTER TABLE public.user_cafes ALTER COLUMN \"cafeName\" SET DEFAULT 'Kedai Kopitiam Sukamaju', ALTER COLUMN \"theme\" SET DEFAULT 'KEDAI_SUKAMAJU', ALTER COLUMN \"unlockedRecipes\" SET DEFAULT '[\"kopi_gula_aren\",\"soto_mie_pratama\"]'::json; UPDATE public.user_cafes SET \"cafeName\" = CASE WHEN \"cafeName\" = 'Cyber Maid Lounge' THEN 'Kedai Kopitiam Sukamaju' WHEN \"cafeName\" LIKE 'Kafe %' THEN 'Kedai ' || substring(\"cafeName\" from 6) ELSE \"cafeName\" END, \"theme\" = CASE \"theme\" WHEN 'CYBER_NEON' THEN 'KEDAI_SUKAMAJU' WHEN 'MAID_CLASSIC' THEN 'KOPITIAM_PRATAMA' WHEN 'SAKURA_ZEN' THEN 'SERAMBI_KHULKHAS' ELSE \"theme\" END, \"unlockedRecipes\" = replace(replace(replace(replace(replace(replace(\"unlockedRecipes\"::text, 'sakura_latte', 'kopi_gula_aren'), 'cyber_ramen', 'soto_mie_pratama'), 'neon_boba', 'es_dawet_rimba'), 'glitch_bento', 'nasi_bakar_adisha'), 'star_parfait', 'es_campur_khulkhas'), 'void_espresso', 'wedang_jahe_tambang')::json, \"activeDishes\" = replace(replace(replace(replace(replace(replace(\"activeDishes\"::text, 'sakura_latte', 'kopi_gula_aren'), 'cyber_ramen', 'soto_mie_pratama'), 'neon_boba', 'es_dawet_rimba'), 'glitch_bento', 'nasi_bakar_adisha'), 'star_parfait', 'es_campur_khulkhas'), 'void_espresso', 'wedang_jahe_tambang')::json; END IF; END $$;",
   },
+  {
+    id: "v60_cafe_branches_pratama",
+    description:
+      "Tambah kolom cabang operasional, lisensi Kota Pratama, dan kas pasif PD pada user_cafes",
+    sql: "ALTER TABLE user_cafes ADD COLUMN branch VARCHAR(32) NOT NULL DEFAULT 'desa_sukamaju'; ALTER TABLE user_cafes ADD COLUMN pratamaUnlocked TINYINT(1) NOT NULL DEFAULT 0; ALTER TABLE user_cafes ADD COLUMN uncollectedPd BIGINT NOT NULL DEFAULT 0;",
+    pgSql:
+      'ALTER TABLE public.user_cafes ADD COLUMN IF NOT EXISTS "branch" VARCHAR(32) NOT NULL DEFAULT \'desa_sukamaju\'; ALTER TABLE public.user_cafes ADD COLUMN IF NOT EXISTS "pratamaUnlocked" BOOLEAN NOT NULL DEFAULT FALSE; ALTER TABLE public.user_cafes ADD COLUMN IF NOT EXISTS "uncollectedPd" BIGINT NOT NULL DEFAULT 0;',
+  },
 ];
 
 /**

@@ -19,7 +19,13 @@ async function drawCafeCard(cafeData) {
     const theme = resolveCafeTheme(cafeData.theme);
     const level = cafeData.level || 1;
     const rep = cafeData.reputation || 0;
-    const uncollected = Number(cafeData.uncollectedRevenue || 0);
+    const isPratama =
+      cafeData.branch === "kota_pratama" && Boolean(cafeData.pratamaUnlocked);
+    const currencyCode = isPratama ? "PD" : "SC";
+    const branchLabel = isPratama ? "KOTA PRATAMA (PD)" : "DESA SUKAMAJU (SC)";
+    const uncollected = isPratama
+      ? Number(cafeData.uncollectedPd || 0)
+      : Number(cafeData.uncollectedRevenue || 0);
 
     // 1. Warm Timber & Hearth Background
     ctx.fillStyle = "#120D0A";
@@ -49,11 +55,7 @@ async function drawCafeCard(cafeData) {
     ctx.font = 'bold 13px "Outfit", "EmojiFont"';
     ctx.fillStyle = theme.accent;
     ctx.textAlign = "left";
-    ctx.fillText(
-      `KEDAI & KOPITIAM ADISHA  -  ${theme.name.toUpperCase()}`,
-      40,
-      50,
-    );
+    ctx.fillText(`KEDAI & KOPITIAM ADISHA  -  ${branchLabel}`, 40, 50);
 
     ctx.font = 'bold 13px "Outfit", "EmojiFont"';
     ctx.fillStyle = "#FDE68A";
@@ -80,7 +82,11 @@ async function drawCafeCard(cafeData) {
 
     ctx.font = 'bold 15px "Outfit", "EmojiFont"';
     ctx.fillStyle = uncollected > 0 ? "#86EFAC" : "#A8A29E";
-    ctx.fillText(`${uncollected.toLocaleString("id-ID")} SC`, 185, 146);
+    ctx.fillText(
+      `${uncollected.toLocaleString("id-ID")} ${currencyCode}`,
+      185,
+      146,
+    );
 
     ctx.font = '13px "Outfit", "EmojiFont"';
     ctx.fillStyle = "#FDE68A";
