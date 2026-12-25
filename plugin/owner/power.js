@@ -11,6 +11,9 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
   MessageFlags,
 } = require("discord.js");
 const env = require("../../src/config/env");
@@ -62,19 +65,13 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
     `-# ${ui.getEmoji("mod_lock")} *Panel ini dilindungi oleh otentikasi level sistem dan hanya dapat diakses oleh Developer terdaftar.*`,
   ].join("\n");
 
-  const row = new ActionRowBuilder().addComponents(
+  const rowOps = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("pwr_restart")
       .setLabel("Restart Bot")
       .setStyle(ButtonStyle.Primary)
       .setDisabled(disabled)
       .setEmoji(ui.parseEmoji(ui.getEmoji("ui_refresh")) || { name: "🔄" }),
-    new ButtonBuilder()
-      .setCustomId("pwr_shutdown")
-      .setLabel("Matikan Bot")
-      .setStyle(ButtonStyle.Danger)
-      .setDisabled(disabled)
-      .setEmoji(ui.parseEmoji("🛑") || { name: "🛑" }),
     new ButtonBuilder()
       .setCustomId("pwr_maintenance")
       .setLabel(health.isMaintenance ? "Buka Akses Publik" : "Mode Maintenance")
@@ -89,12 +86,27 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
       .setEmoji(ui.parseEmoji(ui.getEmoji("naura_ram")) || { name: "💾" }),
   );
 
+  const rowDanger = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId("pwr_shutdown")
+      .setLabel("Matikan Bot")
+      .setStyle(ButtonStyle.Danger)
+      .setDisabled(disabled)
+      .setEmoji(ui.parseEmoji("🛑") || { name: "🛑" }),
+    new ButtonBuilder()
+      .setCustomId("pwr_destructive")
+      .setLabel("Destruktif Mode")
+      .setStyle(ButtonStyle.Danger)
+      .setDisabled(disabled)
+      .setEmoji(ui.parseEmoji(ui.getEmoji("ui_trash")) || { name: "💣" }),
+  );
+
   return buildContainerV2({
     accentColorHex: health.isMaintenance ? "#F59E0B" : "#6366F1",
     authorName: "Naura Hoshino • Power & Lifecycle Engine",
     title: `${ui.getEmoji("ai_vip_fast")} Panel Kontrol Daya & Pemeliharaan Sistem`,
     description,
-    buttonsRow: row,
+    buttonsRow: [rowOps, rowDanger],
     footerText: ui.getFooter("core"),
   });
 }
@@ -146,6 +158,73 @@ function buildConfirmationPayload(action) {
   });
 }
 
+function buildDestructiveModal(modalCustomId) {
+  const phraseInput = new TextInputBuilder()
+    .setCustomId("confirm_phrase")
+    .setLabel(`Ketik ${lifecycleManager.DESTRUCTIVE_CONFIRM_PHRASE}`)
+    .setStyle(TextInputStyle.Short)
+    .setPlaceholder(lifecycleManager.DESTRUCTIVE_CONFIRM_PHRASE)
+    .setRequired(true);
+
+  return new ModalBuilder()
+    .setCustomId(modalCustomId)
+    .setTitle("Konfirmasi Destruktif Mode")
+    .addComponents(new ActionRowBuilder().addComponents(phraseInput));
+}
+
+async function handleDestructiveModalFlow(interaction, client) {
+  const modalId = `pwr_destructive_modal_${interaction.id}`;
+  const modal = buildDestructiveModal(modalId);
+  await interaction.showModal(modal);
+
+  let submitted;
+  try {
+    submitted = await interaction.awaitModalSubmit({
+      time: 60000,
+      filter: (i) =>
+        i.customId === modalId && i.user.id === interaction.user.id,
+    });
+  } catch {
+    return;
+  }
+
+  const phrase = String(
+    submitted.fields.getTextInputValue("confirm_phrase") || "",
+  ).trim();
+
+  if (phrase !== lifecycleManager.DESTRUCTIVE_CONFIRM_PHRASE) {
+    await submitted.reply({
+      ...buildErrorContainerV2({
+        title: "Konfirmasi Ditolak",
+        description: `Frasa tidak cocok. Ketik persis \`${lifecycleManager.DESTRUCTIVE_CONFIRM_PHRASE}\` untuk menjalankan Destruktif Mode.`,
+        footerText: ui.getFooter("core"),
+      }),
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
+  const destructivePayload = buildContainerV2({
+    accentColorHex: "#DC2626",
+    authorName: "Naura Lifecycle Manager",
+    title: "💣 Destruktif Mode Dimulai",
+    description:
+      "Graceful shutdown dijalankan lebih dulu untuk menyimpan seluruh data ke database, lalu file di direktori kerja node ini akan dihapus secara best-effort (dimulai dari `.env*` dan file sensitif) sebelum proses berhenti.",
+    footerText: ui.getFooter("core"),
+  });
+  await submitted.reply({
+    ...destructivePayload,
+    flags: MessageFlags.Ephemeral,
+  });
+
+  setTimeout(() => {
+    lifecycleManager.executeDestructiveShutdown(client, {
+      user: interaction.user.tag,
+      reason: "Destruktif Mode via Discord Power Panel",
+    });
+  }, 800).unref?.();
+}
+
 async function attachPowerCollector(replyMessage, authorUser, client) {
   createManagedCollector(replyMessage, authorUser, {
     time: 120000,
@@ -176,6 +255,11 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
       if (customId === "pwr_shutdown") {
         const confirmPayload = buildConfirmationPayload("shutdown");
         await interaction.update(confirmPayload);
+        return;
+      }
+
+      if (customId === "pwr_destructive") {
+        await handleDestructiveModalFlow(interaction, client);
         return;
       }
 
@@ -290,6 +374,13 @@ module.exports = {
     )
     .addSubcommand((sub) =>
       sub
+        .setName("destructive")
+        .setDescription(
+          "💣 Jalankan Destruktif Mode (Graceful Shutdown + Wipe file node).",
+        ),
+    )
+    .addSubcommand((sub) =>
+      sub
         .setName("flush")
         .setDescription(
           "💾 Simpan seluruh data penyangga dan cache ke database tanpa restart.",
@@ -330,6 +421,11 @@ module.exports = {
         fetchReply: true,
       });
       attachPowerCollector(replyMsg, interaction.user, interaction.client);
+      return;
+    }
+
+    if (sub === "destructive") {
+      await handleDestructiveModalFlow(interaction, interaction.client);
       return;
     }
 

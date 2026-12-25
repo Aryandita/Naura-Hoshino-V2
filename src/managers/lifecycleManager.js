@@ -7,15 +7,40 @@
  * dengan koordinasi multi-database, audio cluster, dan IPC ShardingManager.
  */
 
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const { spawn } = require("child_process");
 const { logger } = require("./logger");
 const container = require("../core/container");
+
+const DESTRUCTIVE_CONFIRM_PHRASE = "DESTROY NAURA";
+const SENSITIVE_EXACT_ENTRIES = new Set([
+  ".env",
+  "cookies.txt",
+  "data.db",
+  ".cache",
+  "logs",
+  "message.txt",
+]);
+const SENSITIVE_EXTENSIONS = [
+  ".sqlite",
+  ".sqlite3",
+  ".sqlite.synced",
+  ".db",
+  ".crt",
+  ".pem",
+  ".key",
+  ".p12",
+  ".pfx",
+];
 
 let isShuttingDown = false;
 let isMaintenance = false;
 let maintenanceReason = "Pemeliharaan sistem berkala";
 let teardownPromise = null;
 let shutdownPromise = null;
+let destructiveShutdownPromise = null;
 let restartPromise = null;
 
 let parentPort = null;
@@ -664,6 +689,162 @@ function gracefulTeardown(
   return teardownPromise;
 }
 
+function isSensitiveWorkspaceEntry(entryName) {
+  const lower = String(entryName || "").toLowerCase();
+  if (!lower) return false;
+  if (SENSITIVE_EXACT_ENTRIES.has(lower)) return true;
+  if (lower.startsWith(".env")) return true;
+  return SENSITIVE_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
+/**
+ * Menghapus isi direktori kerja secara best-effort.
+ * File sensitif dihapus terlebih dahulu agar kredensial tetap terhapus meski
+ * OS mengunci file lain di tahap berikutnya.
+ * @param {string} [targetDir=process.cwd()]
+ * @param {object} [options]
+ * @param {typeof fs} [options.fsModule=fs]
+ */
+function wipeWorkspaceBestEffort(
+  targetDir = process.cwd(),
+  { fsModule = fs } = {},
+) {
+  if (!targetDir || typeof targetDir !== "string") {
+    throw new Error("Target direktori wipe tidak valid.");
+  }
+
+  const resolvedDir = path.resolve(targetDir);
+  const rootDir = path.parse(resolvedDir).root;
+  const homeDir = path.resolve(os.homedir());
+
+  if (resolvedDir === rootDir) {
+    throw new Error("Menolak wipe direktori root sistem.");
+  }
+  if (resolvedDir === homeDir) {
+    throw new Error("Menolak wipe direktori home pengguna.");
+  }
+  if (!fsModule.existsSync(resolvedDir)) {
+    throw new Error(`Direktori target tidak ditemukan: ${resolvedDir}`);
+  }
+
+  const entries = fsModule.readdirSync(resolvedDir);
+  const sensitiveEntries = [];
+  const otherEntries = [];
+
+  for (const entry of entries) {
+    if (isSensitiveWorkspaceEntry(entry)) {
+      sensitiveEntries.push(entry);
+    } else {
+      otherEntries.push(entry);
+    }
+  }
+
+  const sensitiveRemoved = [];
+  const sensitiveFailed = [];
+  const removed = [];
+  const failed = [];
+
+  for (const entry of sensitiveEntries) {
+    const fullPath = path.join(resolvedDir, entry);
+    try {
+      fsModule.rmSync(fullPath, { recursive: true, force: true });
+      sensitiveRemoved.push(entry);
+    } catch (err) {
+      sensitiveFailed.push({ entry, error: err?.message || String(err) });
+    }
+  }
+
+  for (const entry of otherEntries) {
+    const fullPath = path.join(resolvedDir, entry);
+    try {
+      fsModule.rmSync(fullPath, { recursive: true, force: true });
+      removed.push(entry);
+    } catch (err) {
+      failed.push({ entry, error: err?.message || String(err) });
+    }
+  }
+
+  return {
+    targetDir: resolvedDir,
+    sensitiveRemoved,
+    sensitiveFailed,
+    removed,
+    failed,
+  };
+}
+
+/**
+ * Menjalankan Graceful Shutdown penuh, lalu menghapus seluruh file workspace
+ * secara best-effort (prioritas file sensitif lebih dulu).
+ * @param {object} client - Discord Client
+ * @param {object} [params]
+ */
+function executeDestructiveShutdown(
+  client,
+  {
+    user = "Owner",
+    reason = "Destruktif Mode",
+    targetDir = process.cwd(),
+    skipExit = false,
+    fsModule = fs,
+  } = {},
+) {
+  if (destructiveShutdownPromise) return destructiveShutdownPromise;
+
+  destructiveShutdownPromise = (async () => {
+    const teardownResult = await gracefulTeardown(client, {
+      mode: "destructive-shutdown",
+      reason,
+      user,
+    });
+    const flushFailed = Boolean(teardownResult?.flushFailed);
+
+    const sent = sendToParent({ type: "MANAGER_SHUTDOWN" }, client);
+    const isManaged = Boolean(
+      client?.cluster ||
+      client?.shard ||
+      typeof process.send === "function" ||
+      !isMainThread,
+    );
+    if (!sent && isManaged) {
+      logger.warn(
+        "[Lifecycle] Gagal mengirim sinyal shutdown ke cluster/shard manager.",
+      );
+    }
+
+    let wipeSummary = null;
+    try {
+      wipeSummary = wipeWorkspaceBestEffort(targetDir, { fsModule });
+      logger.warn(
+        `[Lifecycle] Destruktif wipe selesai (sensitif: ${wipeSummary.sensitiveRemoved.length} hapus / ${wipeSummary.sensitiveFailed.length} gagal, lainnya: ${wipeSummary.removed.length} hapus / ${wipeSummary.failed.length} gagal).`,
+      );
+    } catch (err) {
+      logger.error(
+        `[Lifecycle] Destruktif wipe gagal dijalankan: ${err?.message || String(err)}`,
+      );
+      wipeSummary = {
+        targetDir: targetDir ? path.resolve(targetDir) : null,
+        sensitiveRemoved: [],
+        sensitiveFailed: [],
+        removed: [],
+        failed: [
+          { entry: targetDir || ".", error: err?.message || String(err) },
+        ],
+      };
+    }
+
+    if (!skipExit) {
+      setTimeout(() => {
+        process.exit(flushFailed ? 1 : 0);
+      }, 500);
+    }
+
+    return { flushFailed, wipeSummary };
+  })();
+
+  return destructiveShutdownPromise;
+}
+
 /**
  * Menjalankan Graceful Shutdown penuh.
  * @param {object} client - Discord Client
@@ -765,13 +946,17 @@ function executeRestart(
 }
 
 module.exports = {
+  DESTRUCTIVE_CONFIRM_PHRASE,
   getSystemHealth,
   flushAllData,
   setMaintenanceMode,
   applyMaintenanceLocally,
   gracefulTeardown,
   executeShutdown,
+  executeDestructiveShutdown,
   executeRestart,
+  wipeWorkspaceBestEffort,
+  isSensitiveWorkspaceEntry,
   isMaintenanceMode: () => isMaintenance,
   isShuttingDown: () => isShuttingDown,
 };

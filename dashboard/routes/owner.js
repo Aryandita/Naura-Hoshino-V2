@@ -730,6 +730,53 @@ module.exports = (client) => {
     setTimeout(() => process.exit(0), 2000);
   });
 
+  // --- Graceful Shutdown ---
+  router.post("/api/owner/shutdown", (req, res) => {
+    const lifecycleManager = require("../../src/managers/lifecycleManager");
+    const reason =
+      String(req.body?.reason || "").trim() ||
+      "Shutdown manual via Web Dashboard";
+    const user = req.user?.username || req.user?.id || "Owner";
+
+    res.json({
+      success: true,
+      message:
+        "Graceful shutdown dimulai. Seluruh data sedang disimpan aman sebelum Naura dimatikan.",
+    });
+
+    setTimeout(() => {
+      lifecycleManager.executeShutdown(client, { user, reason });
+    }, 800).unref?.();
+  });
+
+  // --- Destruktif Mode (Graceful Shutdown + Best-Effort Wipe) ---
+  router.post("/api/owner/destructive-shutdown", (req, res) => {
+    const lifecycleManager = require("../../src/managers/lifecycleManager");
+    const phrase = String(req.body?.confirmPhrase || "").trim();
+
+    if (phrase !== lifecycleManager.DESTRUCTIVE_CONFIRM_PHRASE) {
+      return res.status(400).json({
+        success: false,
+        error: `Frasa konfirmasi tidak cocok. Ketik persis "${lifecycleManager.DESTRUCTIVE_CONFIRM_PHRASE}" untuk melanjutkan.`,
+      });
+    }
+
+    const reason =
+      String(req.body?.reason || "").trim() ||
+      "Destruktif Mode via Web Dashboard";
+    const user = req.user?.username || req.user?.id || "Owner";
+
+    res.json({
+      success: true,
+      message:
+        "Destruktif Mode dimulai. Graceful shutdown berjalan, lalu file node akan dihapus best-effort sebelum proses berhenti.",
+    });
+
+    setTimeout(() => {
+      lifecycleManager.executeDestructiveShutdown(client, { user, reason });
+    }, 800).unref?.();
+  });
+
   return router;
 };
 

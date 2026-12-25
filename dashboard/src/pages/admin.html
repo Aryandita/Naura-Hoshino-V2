@@ -81,6 +81,27 @@
         border-color: var(--border-primary);
         color: var(--primary);
       }
+      .quick-action-btn--warning {
+        border-color: rgba(245, 158, 11, 0.5);
+        color: #fbbf24;
+      }
+      .quick-action-btn--warning:hover {
+        background: rgba(245, 158, 11, 0.14);
+        border-color: #f59e0b;
+        color: #fcd34d;
+      }
+      .quick-action-btn--danger {
+        border-color: rgba(239, 68, 68, 0.6);
+        color: #f87171;
+      }
+      .quick-action-btn--danger:hover {
+        background: rgba(239, 68, 68, 0.18);
+        border-color: #ef4444;
+        color: #fecaca;
+      }
+      .danger-zone-card {
+        border-color: rgba(239, 68, 68, 0.45);
+      }
     </style>
   </head>
   <body>
@@ -351,6 +372,59 @@
           </button>
         </div>
       </section>
+
+      <!-- Danger Zone & Power Control -->
+      <section class="admin-card danger-zone-card" style="margin-bottom: 28px">
+        <h3
+          style="
+            margin-top: 0;
+            font-size: 18px;
+            font-family: var(--font-heading);
+            color: #ef4444;
+          "
+        >
+          <i class="fa-solid fa-triangle-exclamation"></i> Zona Berbahaya &amp;
+          Kontrol Daya
+        </h3>
+        <p
+          style="margin: 6px 0 0; color: var(--text-secondary); font-size: 13px"
+        >
+          <strong>Matikan Bot</strong> menjalankan graceful shutdown agar cache
+          dan XP tersimpan aman ke database sebelum proses berhenti.
+          <strong>Destruktif Mode</strong> menjalankan graceful shutdown lalu
+          menghapus file di node ini secara best-effort (prioritas
+          <code>.env*</code> dan data sensitif terlebih dahulu) untuk migrasi
+          node baru.
+        </p>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(
+              auto-fit,
+              minmax(min(100%, 260px), 1fr)
+            );
+            gap: 12px;
+            margin-top: 16px;
+          "
+        >
+          <button
+            type="button"
+            class="quick-action-btn quick-action-btn--warning"
+            id="btn-shutdown"
+          >
+            <i class="fa-solid fa-power-off"></i> Matikan Bot (Graceful
+            Shutdown)
+          </button>
+          <button
+            type="button"
+            class="quick-action-btn quick-action-btn--danger"
+            id="btn-destructive"
+          >
+            <i class="fa-solid fa-bomb"></i> Destruktif Mode (Wipe &amp;
+            Matikan)
+          </button>
+        </div>
+      </section>
     </main>
 
     <script>
@@ -519,6 +593,92 @@
         }
       }
 
+      async function triggerGracefulShutdown() {
+        const confirmed = window.confirm(
+          "Matikan Naura sepenuhnya dengan Graceful Shutdown?\n\nCache dan XP akan disetor aman ke database sebelum proses berhenti. Bot harus dinyalakan kembali secara manual di server hosting.",
+        );
+        if (!confirmed) return;
+
+        const btnShutdown = document.getElementById("btn-shutdown");
+        const btnDestructive = document.getElementById("btn-destructive");
+        if (btnShutdown) btnShutdown.disabled = true;
+        if (btnDestructive) btnDestructive.disabled = true;
+
+        try {
+          const res = await fetch("/api/owner/shutdown", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              reason: "Shutdown manual via Admin Dashboard",
+            }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            alert(
+              data.message ||
+                "Graceful shutdown dimulai. Naura akan berhenti dalam beberapa detik.",
+            );
+          } else {
+            alert("Gagal mematikan bot: " + (data.error || "Server error"));
+            if (btnShutdown) btnShutdown.disabled = false;
+            if (btnDestructive) btnDestructive.disabled = false;
+          }
+        } catch (err) {
+          alert("Koneksi gagal saat graceful shutdown: " + err.message);
+          if (btnShutdown) btnShutdown.disabled = false;
+          if (btnDestructive) btnDestructive.disabled = false;
+        }
+      }
+
+      async function triggerDestructiveMode() {
+        const confirmed = window.confirm(
+          "PERINGATAN KRITIS: Destruktif Mode akan:\n1. Menjalankan graceful shutdown agar cache dan XP tersimpan aman.\n2. Menghapus seluruh file di direktori kerja node ini secara best-effort (dimulai dari .env* dan data sensitif).\n3. Menghentikan proses Naura.\n\nLanjutkan ke langkah konfirmasi akhir?",
+        );
+        if (!confirmed) return;
+
+        const phrase = window.prompt(
+          'Ketik persis "DESTROY NAURA" untuk mengonfirmasi Destruktif Mode:',
+        );
+        if (phrase === null || phrase.trim() !== "DESTROY NAURA") {
+          alert("Destruktif Mode dibatalkan. Frasa konfirmasi tidak cocok.");
+          return;
+        }
+
+        const btnShutdown = document.getElementById("btn-shutdown");
+        const btnDestructive = document.getElementById("btn-destructive");
+        if (btnShutdown) btnShutdown.disabled = true;
+        if (btnDestructive) btnDestructive.disabled = true;
+
+        try {
+          const res = await fetch("/api/owner/destructive-shutdown", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              confirmPhrase: phrase.trim(),
+              reason: "Destruktif Mode via Admin Dashboard",
+            }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            alert(
+              data.message ||
+                "Destruktif Mode dimulai. Graceful shutdown dan wipe node sedang berjalan.",
+            );
+          } else {
+            alert(
+              "Gagal menjalankan Destruktif Mode: " +
+                (data.error || "Server error"),
+            );
+            if (btnShutdown) btnShutdown.disabled = false;
+            if (btnDestructive) btnDestructive.disabled = false;
+          }
+        } catch (err) {
+          alert("Koneksi gagal saat Destruktif Mode: " + err.message);
+          if (btnShutdown) btnShutdown.disabled = false;
+          if (btnDestructive) btnDestructive.disabled = false;
+        }
+      }
+
       window.addEventListener("DOMContentLoaded", () => {
         document
           .getElementById("btn-refresh-telemetry")
@@ -540,6 +700,12 @@
           ?.addEventListener("click", () => {
             window.location.href = "/topology";
           });
+        document
+          .getElementById("btn-shutdown")
+          ?.addEventListener("click", triggerGracefulShutdown);
+        document
+          .getElementById("btn-destructive")
+          ?.addEventListener("click", triggerDestructiveMode);
         refreshAdminTelemetry();
       });
     </script>
