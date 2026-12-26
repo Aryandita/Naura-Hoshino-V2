@@ -630,14 +630,18 @@ describe("M4: Cron Lifecycle, Shutdown Guard, Batching, Caching & Schema v58", (
   });
 
   it("dbMigrator appends v58_cron_query_indexes with valid MySQL and guarded PostgreSQL SQL", () => {
-    const last = dbMigrator.MIGRATIONS[dbMigrator.MIGRATIONS.length - 1];
-    assert.equal(last.id, "v58_cron_query_indexes");
-    assert.ok(!last.sql.includes("IF NOT EXISTS"));
-    assert.ok(last.sql.includes("idx_user_reminders_due"));
-    assert.ok(last.sql.includes("idx_user_survivals_updated_at"));
-    assert.ok(last.sql.includes("idx_user_survivals_stamina"));
-    assert.ok(last.pgSql.includes("to_regclass('public.user_reminders')"));
-    assert.ok(last.pgSql.includes("to_regclass('public.\"UserSurvivals\"')"));
-    assert.equal(dbMigrator.splitStatements(last.pgSql).length, 1);
+    const migration = dbMigrator.MIGRATIONS.find(
+      (entry) => entry.id === "v58_cron_query_indexes",
+    );
+    assert.ok(migration, "v58_cron_query_indexes must exist in MIGRATIONS");
+    assert.ok(!migration.sql.includes("IF NOT EXISTS"));
+    assert.ok(migration.sql.includes("idx_user_reminders_due"));
+    assert.ok(migration.sql.includes("idx_user_survivals_updated_at"));
+    assert.ok(migration.sql.includes("idx_user_survivals_stamina"));
+    assert.ok(migration.pgSql.includes("to_regclass('public.user_reminders')"));
+    assert.ok(
+      migration.pgSql.includes("to_regclass('public.\"UserSurvivals\"')"),
+    );
+    assert.equal(dbMigrator.splitStatements(migration.pgSql).length, 1);
   });
 });

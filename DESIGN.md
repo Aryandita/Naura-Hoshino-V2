@@ -1,7 +1,7 @@
 ---
-version: 2.5.0-naura-os
+version: 2.13.1-naura-os
 name: Naura Hoshino OS
-description: Antarmuka sistem kontrol Naura OS v2.5.0 dengan arsitektur Bot Console Dual-Theme (Mode Terang & Mode Malam dari referensi /overview) serta dukungan sub-tema 3-Pillar (Ekskul, Dunia Adisha, Studio Kontrol OSIS) dan Components V2.
+description: Antarmuka sistem kontrol Naura OS v2.13.1 dengan arsitektur Bot Console Dual-Theme (Mode Terang & Mode Malam dari referensi /overview dan bot-console.css), 34 halaman MPA (termasuk Diorama 3D Benua Adisha & Admin Power/Danger Zone Modal), serta dukungan sub-tema 3-Pillar dan Components V2.
 brand:
   identity-color: "#FFC0CB"
   ui-color: "#E8368F"
@@ -335,4 +335,30 @@ components:
     rounded: "{rounded.lg}"
     padding: 12px
     material: "matte"
+  admin-power-danger-zone:
+    surface: "var(--color-surface)"
+    surfaceSoft: "var(--color-surface-soft)"
+    border: "color-mix(in srgb, var(--color-danger) 35%, var(--color-border))"
+    eyebrowBg: "var(--color-danger-soft)"
+    eyebrowColor: "var(--color-danger)"
+    warningAccent: "var(--color-warning)"
+    warningSoft: "var(--color-warning-soft)"
+    dangerAccent: "var(--color-danger)"
+    dangerSoft: "var(--color-danger-soft)"
+    successSoft: "var(--color-success-soft)"
+    rounded: "var(--radius-card)"
+    modalId: "#power-confirm-modal"
+    statusBannerId: "#power-action-status"
 ---
+
+## Sinkronisasi Web Dashboard Aktual (v2.13.1)
+
+Bagian ini merangkum kondisi nyata Web Dashboard yang menjadi patokan visual saat ini (`dashboard/src/`):
+
+- **Sumber Token Aktif (CSS Dual-Theme):** `dashboard/src/css/bot-console.css` (utama) dan `dashboard/src/css/naura-os.css` (konsolidasi dari `src/config/tokens/designTokens.js` via `npm run tokens:generate`).
+  - **Mode Terang (Editorial Rose-Tinted):** canvas `#f7f4f8`, surface `#ffffff`, surface-soft `#fbf8fc`, border `#ece4ef`, border-strong `#dbd0e0`, ink `#1c1620`, primary `#e8368f`, danger `#d93a5c`, success `#0f9d76`, warning `#b7791f`, soft badges `--color-danger-soft` (`#fdeaee`), `--color-warning-soft` (`#fdf3dc`), `--color-success-soft` (`#e3f7ef`).
+  - **Mode Malam (Midnight Plum):** canvas `#110d14`, surface `#1a1420`, surface-soft `#221a2a`, border `#31253c`, border-strong `#463655`, ink `#f7f3fa`, primary `#f0489c`, danger `#fb7185`, success `#34d399`, warning `#fbbf24`.
+- **Tipografi Aktif:** `Plus Jakarta Sans` (display dan body) serta `JetBrains Mono` (telemetri, kode, input frasa konfirmasi).
+- **Arsitektur Motion:** GSAP + Motion + Lenis terpadu melalui `dashboard/src/js/motionConfig.js`, `dashboard/src/js/motionEngine.js`, dan `dashboard/public/vendor/naura-motion.bundle.js`, dengan bypass penuh `prefers-reduced-motion` dan opt-out otomatis Lenis pada kanvas 3D, peta, dan chat.
+- **Cakupan Halaman (34 Halaman MPA):** Seluruh halaman berada di `dashboard/src/pages/*.html`, termasuk `overview.html` (patokan konsol dual-theme), `adisha-map.html` (diorama 3D interaktif Benua Adisha), dan `admin.html` (telemetri owner plus kartu **Zona Berbahaya & Kontrol Daya** dengan eyebrow pill, tombol kartu taktil, banner status inline `#power-action-status`, serta modal aksesibel `#power-confirm-modal` dengan guard frasa `DESTROY NAURA`).
+- **Mata Uang Ekonomi (5 Token):** `SC` (Sukamaju Koin), `PD` (Pratama Dollar), `VB` (Voucher Beasiswa), `MP` (Mini-game Points / Arcade), dan `BA` (Berlian Adisha).

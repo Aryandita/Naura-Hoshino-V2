@@ -265,11 +265,12 @@ module.exports = {
       }
 
       let activeCard = await renderList();
-      const response = await interaction.reply({
+      const rawResponse = await interaction.reply({
         ...activeCard,
         flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
-        fetchReply: true,
+        withResponse: true,
       });
+      const response = rawResponse?.resource?.message ?? rawResponse;
 
       if (
         !response ||

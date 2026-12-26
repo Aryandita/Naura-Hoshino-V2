@@ -62,7 +62,17 @@ test("telemetri beranda mempertahankan nol dan menampilkan tanda kosong untuk da
     module,
     exports: module.exports,
     window: {},
-    require: () => ({ iconSvg: () => "<svg></svg>" }),
+    require: () => ({
+      iconSvg: () => "<svg></svg>",
+      animateStatNumber: (el, val, formatter) => {
+        if (el) {
+          el.textContent =
+            typeof formatter === "function" ? formatter(val) : String(val);
+        }
+      },
+      animateProgressBar: () => {},
+      initMotionEngine: () => {},
+    }),
     document: {
       readyState: "loading",
       documentElement: { setAttribute() {} },
@@ -88,7 +98,7 @@ test("telemetri beranda mempertahankan nol dan menampilkan tanda kosong untuk da
   page.updateTelemetry({ ping: 0, uptime: 0, users: 0, guilds: 0 });
   assert.equal(nodes.statPing.textContent, 0);
   assert.equal(nodes.statUsers.textContent, "0");
-  assert.equal(nodes.statServers.textContent, 0);
+  assert.equal(nodes.statServers.textContent, "0");
   assert.equal(nodes.statUptime.textContent, "0m");
 
   page.updateTelemetry({});

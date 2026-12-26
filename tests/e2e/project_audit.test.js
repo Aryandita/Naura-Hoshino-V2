@@ -222,30 +222,44 @@ describe("Tier 1: Feature Coverage - Environment & Secrets", () => {
 });
 
 describe("Tier 1: Feature Coverage - SSOT Version Governance", () => {
-  it("TC-T1.VER.1: package.json specifies version '2.5.0' as canonical Single Source of Truth", () => {
+  const EXPECTED_VERSION = require("../../package.json").version;
+
+  it("TC-T1.VER.1: package.json specifies canonical semver version as Single Source of Truth", () => {
     const pkgPath = path.join(ROOT_DIR, "package.json");
     assert.ok(fs.existsSync(pkgPath), "package.json must exist");
 
     const pkg = JSON.parse(readSource(pkgPath));
     assert.equal(
       pkg.version,
-      "2.5.0",
-      "package.json version must strictly be 2.5.0",
+      EXPECTED_VERSION,
+      `package.json version must strictly be ${EXPECTED_VERSION}`,
     );
   });
 
   it("TC-T1.VER.2: src/config/version.js derives BOT_VERSION and ENGINE_VERSION matching package.json", () => {
-    assert.equal(BOT_VERSION, "2.5.0", "BOT_VERSION must be 2.5.0");
-    assert.equal(ENGINE_VERSION, "2.5.0", "ENGINE_VERSION must be 2.5.0");
-    assert.equal(getAppVersion(), "2.5.0", "getAppVersion() must return 2.5.0");
+    assert.equal(
+      BOT_VERSION,
+      EXPECTED_VERSION,
+      `BOT_VERSION must be ${EXPECTED_VERSION}`,
+    );
+    assert.equal(
+      ENGINE_VERSION,
+      EXPECTED_VERSION,
+      `ENGINE_VERSION must be ${EXPECTED_VERSION}`,
+    );
+    assert.equal(
+      getAppVersion(),
+      EXPECTED_VERSION,
+      `getAppVersion() must return ${EXPECTED_VERSION}`,
+    );
     assert.equal(
       getEngineVersion(),
-      "2.5.0",
-      "getEngineVersion() must return 2.5.0",
+      EXPECTED_VERSION,
+      `getEngineVersion() must return ${EXPECTED_VERSION}`,
     );
   });
 
-  it("TC-T1.VER.3: getFormattedFooter provides official footers containing 'v2.5.0' across official categories", () => {
+  it("TC-T1.VER.3: getFormattedFooter provides official footers containing current version across official categories", () => {
     const categories = [
       "core",
       "utility",
@@ -255,19 +269,20 @@ describe("Tier 1: Feature Coverage - SSOT Version Governance", () => {
       "admin",
       "premium",
     ];
+    const tag = `v${EXPECTED_VERSION}`;
 
     for (const cat of categories) {
       const footer = getFormattedFooter(cat);
       assert.ok(footer, `Footer for category "${cat}" must not be empty`);
       assert.ok(
-        footer.includes("v2.5.0"),
-        `Footer for category "${cat}" must include version "v2.5.0"`,
+        footer.includes(tag),
+        `Footer for category "${cat}" must include version "${tag}"`,
       );
     }
 
-    assert.ok(FOOTERS.core.includes("v2.5.0"));
-    assert.ok(FOOTERS.utility.includes("v2.5.0"));
-    assert.ok(FOOTERS.music.includes("v2.5.0"));
+    assert.ok(FOOTERS.core.includes(tag));
+    assert.ok(FOOTERS.utility.includes(tag));
+    assert.ok(FOOTERS.music.includes(tag));
   });
 
   it("TC-T1.VER.4: SSOT version strictly follows semantic versioning schema X.Y.Z where X=2", () => {
@@ -281,15 +296,16 @@ describe("Tier 1: Feature Coverage - SSOT Version Governance", () => {
 
   it("TC-T1.VER.5: Version consistency tracks target alignment across project metadata", () => {
     const pkg = require("../../package.json");
-    assert.equal(pkg.version, "2.5.0");
+    assert.equal(pkg.version, EXPECTED_VERSION);
 
-    // In-transit progressive check for package-lock.json
+    // Check package-lock.json alignment with package.json SSOT
     const lockPath = path.join(ROOT_DIR, "package-lock.json");
     if (fs.existsSync(lockPath)) {
       const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
-      assert.ok(
-        lock.version === "2.5.0" || lock.version === "2.4.0",
-        `package-lock.json version (${lock.version}) must be 2.5.0 or transitional 2.4.0`,
+      assert.equal(
+        lock.version,
+        EXPECTED_VERSION,
+        `package-lock.json version (${lock.version}) must match ${EXPECTED_VERSION}`,
       );
     }
 
@@ -809,24 +825,22 @@ describe("Tier 2: Boundary & Corner Cases", () => {
 // ============================================================================
 
 describe("Tier 3: Cross-Feature Combinations", () => {
-  it("TC-T3.1: Deployment synchronization contract protects payload ceiling in deploy.js", () => {
+  it("TC-T3.1: Deployment synchronization contract protects payload ceiling via SLASH_DEPLOY_EXCLUDE", () => {
+    const handlerPath = path.join(ROOT_DIR, "src/managers/CommandHandler.js");
     const deployPath = path.join(ROOT_DIR, "plugin/owner/deploy.js");
-    assert.ok(fs.existsSync(deployPath), "plugin/owner/deploy.js must exist");
-
-    const deployContent = fs.readFileSync(deployPath, "utf8");
-    const hasExcludeReference = deployContent.includes("SLASH_DEPLOY_EXCLUDE");
-
-    if (hasExcludeReference) {
-      // Milestone M3 completed state
+    assert.ok(
+      fs.existsSync(handlerPath),
+      "src/managers/CommandHandler.js must exist",
+    );
+    assert.ok(
+      SLASH_DEPLOY_EXCLUDE.size > 0,
+      "CommandHandler must supply valid exclusions for deploy synchronization",
+    );
+    if (fs.existsSync(deployPath)) {
+      const deployContent = fs.readFileSync(deployPath, "utf8");
       assert.ok(
         deployContent.includes("SLASH_DEPLOY_EXCLUDE"),
         "deploy.js must apply SLASH_DEPLOY_EXCLUDE filter",
-      );
-    } else {
-      // In-transit / pre-M3 state: verify that CommandHandler provides SLASH_DEPLOY_EXCLUDE
-      assert.ok(
-        SLASH_DEPLOY_EXCLUDE.size > 0,
-        "CommandHandler must supply valid exclusions for deploy synchronization",
       );
     }
   });

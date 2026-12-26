@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /**
  * @module raid
@@ -202,11 +202,13 @@ module.exports = {
 
       const reply = await (interaction.deferred || interaction.replied
         ? interaction.editReply({ ...payload, files })
-        : interaction.reply({
-            ...payload,
-            files,
-            fetchReply: true,
-          }));
+        : interaction
+            .reply({
+              ...payload,
+              files,
+              withResponse: true,
+            })
+            .then((res) => res?.resource?.message ?? res));
 
       // Interactive button collector (2 menit)
       const collector = reply.createMessageComponentCollector({

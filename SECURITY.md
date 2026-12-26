@@ -1,6 +1,6 @@
 # 🛡️ Security Policy & Vulnerability Reporting, Naura Hoshino V2
 
-> **Ekosistem:** Naura Hoshino V2 · **Versi Aktif:** 2.4.0 · **Framework:** discord.js v14 & Node.js ≥ 24  
+> **Ekosistem:** Naura Hoshino V2 · **Versi Aktif:** 2.13.1 · **Framework:** discord.js v14 & Node.js ≥ 24  
 > **Dokumentasi Terkait:** [`README.md`](README.md) (Portal) · [`PRD.md`](PRD.md) (Produk) · [`RULES.md`](RULES.md) (Aturan Teknis) · [`AGENTS.md`](AGENTS.md) (SOP Agen)
 
 Kami menganggap keamanan ekosistem **Naura Hoshino V2**, integritas data pengguna, dan perlindungan aset virtual sebagai prioritas utama. Dokumen ini menjelaskan kebijakan dukungan versi, cara melaporkan kerentanan keamanan secara bertanggung jawab (_responsible disclosure_), serta cakupan arsitektur defensif yang diterapkan dalam repositori ini.
@@ -11,12 +11,12 @@ Kami menganggap keamanan ekosistem **Naura Hoshino V2**, integritas data penggun
 
 Hanya versi rilis terbaru yang mendapatkan pembaruan keamanan, patch kerentanan, dan perbaikan stabilitas:
 
-|    Versi    |      Didukung      | Status Siklus Hidup      | Catatan Pemeliharaan                                     |
-| :---------: | :----------------: | :----------------------- | :------------------------------------------------------- |
-| **`2.4.x`** | :white_check_mark: | **Aktif (Production)**   | Menerima patch keamanan reguler dan pembaruan arsitektur |
-| **`2.3.x`** | :white_check_mark: | **Extended Maintenance** | Menerima security patches berkala                        |
-| **`2.2.x`** |        :x:         | **End of Life (EOL)**    | Dukungan telah berakhir; disarankan migrasi ke v2.4.0    |
-| **`< 2.2`** |        :x:         | **Tidak Didukung**       | Versi warisan lama tanpa dukungan keamanan               |
+|     Versi     |      Didukung      | Status Siklus Hidup      | Catatan Pemeliharaan                                     |
+| :-----------: | :----------------: | :----------------------- | :------------------------------------------------------- |
+| **`2.13.x`**  | :white_check_mark: | **Aktif (Production)**   | Menerima patch keamanan reguler dan pembaruan arsitektur |
+| **`2.12.x`**  | :white_check_mark: | **Extended Maintenance** | Menerima security patches berkala                        |
+| **`2.11.x`**  |        :x:         | **End of Life (EOL)**    | Dukungan telah berakhir; disarankan migrasi ke v2.13.1   |
+| **`< 2.11`**  |        :x:         | **Tidak Didukung**       | Versi warisan lama tanpa dukungan keamanan               |
 
 ---
 
@@ -88,6 +88,7 @@ Area arsitektur utama yang berada dalam cakupan pengawasan keamanan:
 - Endpoint tiket dukungan dan data profil pengguna dilindungi dari celah BOLA/IDOR melalui middleware verifikasi kepemilikan data (`canAccessTicket`).
 - Endpoint pengiriman URL luar (seperti webhook farm) divalidasi dengan `isSafeWebhookUrl()` untuk memitigasi risiko _Server-Side Request Forgery_ (SSRF).
 - Endpoint hadiah mini-game arcade (`POST /api/arcade/claim`) dilindungi _rate limiter_ server-side dan batas perolehan harian (_daily hard cap_).
+- Endpoint kontrol daya Owner (`POST /api/owner/shutdown`, `POST /api/owner/destructive-shutdown`) dilindungi `requireOwner`, penjaga CSRF Origin/Fetch Metadata (`csrfProtection`), serta validasi frasa konfirmasi persis `DESTROY NAURA` untuk Destruktif Mode. Fungsi wipe menolak penghapusan direktori root sistem maupun home directory, dan menjalankan graceful shutdown penuh sebelum penghapusan file sensitif secara prioritas.
 
 ### D. Konsistensi Polyglot Database & Anti-Race Condition
 

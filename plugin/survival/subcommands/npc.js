@@ -130,8 +130,10 @@ module.exports = {
 
     const response =
       interaction.deferred || interaction.replied
-        ? await interaction.followUp({ ...listPayload, fetchReply: true })
-        : await interaction.reply({ ...listPayload, fetchReply: true });
+        ? await interaction.followUp(listPayload)
+        : await interaction
+            .reply({ ...listPayload, withResponse: true })
+            .then((res) => res?.resource?.message ?? res);
 
     const collector = response.createMessageComponentCollector({
       filter: (i) => i.user.id === user.id,

@@ -271,7 +271,7 @@ module.exports = {
     };
 
     const initialPayload = renderQueuePage(currentPage);
-    const qMsg = await sendReply({ ...initialPayload, fetchReply: true });
+    const qMsg = await sendReply(initialPayload);
 
     if (totalPages <= 1 || !qMsg || !qMsg.createMessageComponentCollector) {
       return;

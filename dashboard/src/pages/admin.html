@@ -81,26 +81,295 @@
         border-color: var(--border-primary);
         color: var(--primary);
       }
-      .quick-action-btn--warning {
-        border-color: rgba(245, 158, 11, 0.5);
-        color: #fbbf24;
-      }
-      .quick-action-btn--warning:hover {
-        background: rgba(245, 158, 11, 0.14);
-        border-color: #f59e0b;
-        color: #fcd34d;
-      }
-      .quick-action-btn--danger {
-        border-color: rgba(239, 68, 68, 0.6);
-        color: #f87171;
-      }
-      .quick-action-btn--danger:hover {
-        background: rgba(239, 68, 68, 0.18);
-        border-color: #ef4444;
-        color: #fecaca;
-      }
       .danger-zone-card {
-        border-color: rgba(239, 68, 68, 0.45);
+        background: var(--color-surface);
+        border: 1px solid
+          color-mix(in srgb, var(--color-danger) 35%, var(--color-border));
+        border-radius: var(--radius-card);
+        padding: 24px;
+      }
+      .power-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--color-danger-soft);
+        color: var(--color-danger);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        margin-bottom: 10px;
+      }
+      .danger-zone-title {
+        margin: 0;
+        font-size: 18px;
+        font-family: var(--font-display);
+        color: var(--color-ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .danger-zone-title i {
+        color: var(--color-danger);
+      }
+      .danger-zone-desc {
+        margin: 6px 0 0;
+        color: var(--color-ink-soft);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .danger-zone-desc code {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        padding: 1px 6px;
+        border-radius: var(--radius-sm);
+        background: var(--color-surface-soft);
+        border: 1px solid var(--color-border);
+        color: var(--color-ink);
+      }
+      .power-action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .power-action-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface-soft);
+        color: var(--color-ink);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.15s ease;
+      }
+      .power-action-card:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .power-action-card__icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 15px;
+      }
+      .power-action-card__body {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .power-action-card__title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--color-ink);
+      }
+      .power-action-card__sub {
+        font-size: 12px;
+        color: var(--color-ink-soft);
+        line-height: 1.45;
+      }
+      .power-action-card--warning {
+        border-color: color-mix(
+          in srgb,
+          var(--color-warning) 45%,
+          var(--color-border)
+        );
+      }
+      .power-action-card--warning .power-action-card__icon {
+        background: var(--color-warning-soft);
+        color: var(--color-warning);
+      }
+      .power-action-card--warning:hover:not(:disabled) {
+        background: var(--color-warning-soft);
+        border-color: var(--color-warning);
+        transform: translateY(-1px);
+      }
+      .power-action-card--danger {
+        border-color: color-mix(
+          in srgb,
+          var(--color-danger) 45%,
+          var(--color-border)
+        );
+      }
+      .power-action-card--danger .power-action-card__icon {
+        background: var(--color-danger-soft);
+        color: var(--color-danger);
+      }
+      .power-action-card--danger:hover:not(:disabled) {
+        background: var(--color-danger-soft);
+        border-color: var(--color-danger);
+        transform: translateY(-1px);
+      }
+      .power-status-banner {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface-soft);
+        color: var(--color-ink);
+        font-size: 13px;
+        line-height: 1.5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .power-status-banner[hidden] {
+        display: none;
+      }
+      .power-status-banner--success {
+        background: var(--color-success-soft);
+        border-color: color-mix(
+          in srgb,
+          var(--color-success) 45%,
+          var(--color-border)
+        );
+        color: var(--color-ink);
+      }
+      .power-status-banner--warning {
+        background: var(--color-warning-soft);
+        border-color: color-mix(
+          in srgb,
+          var(--color-warning) 45%,
+          var(--color-border)
+        );
+        color: var(--color-ink);
+      }
+      .power-status-banner--danger {
+        background: var(--color-danger-soft);
+        border-color: color-mix(
+          in srgb,
+          var(--color-danger) 45%,
+          var(--color-border)
+        );
+        color: var(--color-ink);
+      }
+      .power-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(17, 13, 20, 0.62);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .power-modal-backdrop[hidden] {
+        display: none;
+      }
+      .power-modal-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-card);
+        padding: 24px;
+        color: var(--color-ink);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+      .power-modal-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 18px;
+        color: var(--color-ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .power-modal-desc {
+        margin: 8px 0 0;
+        font-size: 13px;
+        color: var(--color-ink-soft);
+        line-height: 1.55;
+      }
+      .power-modal-steps {
+        margin: 14px 0 0;
+        padding: 12px 14px 12px 28px;
+        border-radius: var(--radius-md);
+        background: var(--color-surface-soft);
+        border: 1px solid var(--color-border);
+        color: var(--color-ink-soft);
+        font-size: 12.5px;
+        line-height: 1.6;
+      }
+      .power-modal-phrase {
+        margin-top: 14px;
+      }
+      .power-modal-phrase[hidden] {
+        display: none;
+      }
+      .power-modal-phrase label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-ink);
+        margin-bottom: 6px;
+      }
+      .power-modal-phrase input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-surface-soft);
+        color: var(--color-ink);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        outline: none;
+      }
+      .power-modal-phrase input:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px
+          color-mix(in srgb, var(--color-primary) 22%, transparent);
+      }
+      .power-modal-actions {
+        margin-top: 18px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+      .power-modal-btn {
+        padding: 9px 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-surface-soft);
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          opacity 0.15s ease,
+          background 0.15s ease;
+      }
+      .power-modal-btn:hover:not(:disabled) {
+        opacity: 0.92;
+      }
+      .power-modal-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .power-modal-btn--warning {
+        background: var(--color-warning);
+        border-color: var(--color-warning);
+        color: #1c1620;
+      }
+      .power-modal-btn--danger {
+        background: var(--color-danger);
+        border-color: var(--color-danger);
+        color: #ffffff;
       }
     </style>
   </head>
@@ -375,20 +644,14 @@
 
       <!-- Danger Zone & Power Control -->
       <section class="admin-card danger-zone-card" style="margin-bottom: 28px">
-        <h3
-          style="
-            margin-top: 0;
-            font-size: 18px;
-            font-family: var(--font-heading);
-            color: #ef4444;
-          "
-        >
+        <span class="power-eyebrow">
+          <i class="fa-solid fa-shield-halved"></i> KONTROL DAYA • OWNER ONLY
+        </span>
+        <h3 class="danger-zone-title">
           <i class="fa-solid fa-triangle-exclamation"></i> Zona Berbahaya &amp;
           Kontrol Daya
         </h3>
-        <p
-          style="margin: 6px 0 0; color: var(--text-secondary); font-size: 13px"
-        >
+        <p class="danger-zone-desc">
           <strong>Matikan Bot</strong> menjalankan graceful shutdown agar cache
           dan XP tersimpan aman ke database sebelum proses berhenti.
           <strong>Destruktif Mode</strong> menjalankan graceful shutdown lalu
@@ -396,35 +659,95 @@
           <code>.env*</code> dan data sensitif terlebih dahulu) untuk migrasi
           node baru.
         </p>
-        <div
-          style="
-            display: grid;
-            grid-template-columns: repeat(
-              auto-fit,
-              minmax(min(100%, 260px), 1fr)
-            );
-            gap: 12px;
-            margin-top: 16px;
-          "
-        >
+        <div class="power-action-grid">
           <button
             type="button"
-            class="quick-action-btn quick-action-btn--warning"
+            class="power-action-card power-action-card--warning"
             id="btn-shutdown"
           >
-            <i class="fa-solid fa-power-off"></i> Matikan Bot (Graceful
-            Shutdown)
+            <span class="power-action-card__icon">
+              <i class="fa-solid fa-power-off"></i>
+            </span>
+            <span class="power-action-card__body">
+              <span class="power-action-card__title">
+                Matikan Bot (Graceful Shutdown)
+              </span>
+              <span class="power-action-card__sub">
+                Flush seluruh antrean cache &amp; XP ke database, lalu tutup
+                koneksi dengan aman.
+              </span>
+            </span>
           </button>
           <button
             type="button"
-            class="quick-action-btn quick-action-btn--danger"
+            class="power-action-card power-action-card--danger"
             id="btn-destructive"
           >
-            <i class="fa-solid fa-bomb"></i> Destruktif Mode (Wipe &amp;
-            Matikan)
+            <span class="power-action-card__icon">
+              <i class="fa-solid fa-bomb"></i>
+            </span>
+            <span class="power-action-card__body">
+              <span class="power-action-card__title">
+                Destruktif Mode (Wipe &amp; Matikan)
+              </span>
+              <span class="power-action-card__sub">
+                Graceful shutdown terlebih dahulu, lalu hapus file sensitif dan
+                workspace secara best-effort.
+              </span>
+            </span>
           </button>
         </div>
+        <div
+          id="power-action-status"
+          class="power-status-banner"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
       </section>
+
+      <div
+        id="power-confirm-modal"
+        class="power-modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="power-modal-title"
+        hidden
+      >
+        <div class="power-modal-card">
+          <h4 id="power-modal-title" class="power-modal-title"></h4>
+          <p id="power-modal-desc" class="power-modal-desc"></p>
+          <ul id="power-modal-steps" class="power-modal-steps"></ul>
+          <div id="power-modal-phrase-wrap" class="power-modal-phrase" hidden>
+            <label for="power-modal-phrase-input">
+              Ketik persis <code>DESTROY NAURA</code> untuk melanjutkan:
+            </label>
+            <input
+              id="power-modal-phrase-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="DESTROY NAURA"
+            />
+          </div>
+          <div class="power-modal-actions">
+            <button
+              type="button"
+              id="power-modal-cancel"
+              class="power-modal-btn"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              id="power-modal-confirm"
+              class="power-modal-btn power-modal-btn--danger"
+            >
+              Konfirmasi
+            </button>
+          </div>
+        </div>
+      </div>
     </main>
 
     <script>
@@ -593,90 +916,157 @@
         }
       }
 
-      async function triggerGracefulShutdown() {
-        const confirmed = window.confirm(
-          "Matikan Naura sepenuhnya dengan Graceful Shutdown?\n\nCache dan XP akan disetor aman ke database sebelum proses berhenti. Bot harus dinyalakan kembali secara manual di server hosting.",
-        );
-        if (!confirmed) return;
+      const DESTRUCTIVE_PHRASE = "DESTROY NAURA";
+      let activePowerMode = null;
 
+      function setPowerStatus(message, variant = "warning") {
+        const banner = document.getElementById("power-action-status");
+        if (!banner) return;
+        banner.className = `power-status-banner power-status-banner--${variant}`;
+        banner.textContent = message;
+        banner.hidden = false;
+      }
+
+      function setPowerButtonsDisabled(disabled) {
         const btnShutdown = document.getElementById("btn-shutdown");
         const btnDestructive = document.getElementById("btn-destructive");
-        if (btnShutdown) btnShutdown.disabled = true;
-        if (btnDestructive) btnDestructive.disabled = true;
+        if (btnShutdown) btnShutdown.disabled = disabled;
+        if (btnDestructive) btnDestructive.disabled = disabled;
+      }
 
-        try {
-          const res = await fetch("/api/owner/shutdown", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              reason: "Shutdown manual via Admin Dashboard",
-            }),
-          });
-          const data = await res.json();
-          if (res.ok && data.success) {
-            alert(
-              data.message ||
-                "Graceful shutdown dimulai. Naura akan berhenti dalam beberapa detik.",
-            );
-          } else {
-            alert("Gagal mematikan bot: " + (data.error || "Server error"));
-            if (btnShutdown) btnShutdown.disabled = false;
-            if (btnDestructive) btnDestructive.disabled = false;
-          }
-        } catch (err) {
-          alert("Koneksi gagal saat graceful shutdown: " + err.message);
-          if (btnShutdown) btnShutdown.disabled = false;
-          if (btnDestructive) btnDestructive.disabled = false;
+      function closePowerModal() {
+        const modal = document.getElementById("power-confirm-modal");
+        const input = document.getElementById("power-modal-phrase-input");
+        if (modal) modal.hidden = true;
+        if (input) input.value = "";
+        activePowerMode = null;
+      }
+
+      function openPowerModal(mode) {
+        const modal = document.getElementById("power-confirm-modal");
+        const titleEl = document.getElementById("power-modal-title");
+        const descEl = document.getElementById("power-modal-desc");
+        const stepsEl = document.getElementById("power-modal-steps");
+        const phraseWrap = document.getElementById("power-modal-phrase-wrap");
+        const phraseInput = document.getElementById("power-modal-phrase-input");
+        const confirmBtn = document.getElementById("power-modal-confirm");
+        if (!modal || !titleEl || !descEl || !stepsEl || !confirmBtn) return;
+
+        activePowerMode = mode;
+        const isDestructive = mode === "destructive";
+
+        titleEl.textContent = isDestructive
+          ? "Konfirmasi Destruktif Mode"
+          : "Konfirmasi Graceful Shutdown";
+        descEl.textContent = isDestructive
+          ? "Tindakan ini akan menyimpan seluruh data, lalu menghapus isi direktori kerja node ini secara best-effort sebelum proses berhenti."
+          : "Naura akan menyelesaikan penyimpanan data tertunda lalu berhenti sampai dinyalakan kembali secara manual di server hosting.";
+
+        const steps = isDestructive
+          ? [
+              "Penyangga XP dan antrean tulis cache disetor penuh ke database.",
+              "Koneksi audio, worker canvas, dashboard, dan database ditutup rapi.",
+              "File sensitif (.env*, cookies.txt, cert/key, DB lokal) dihapus lebih dulu.",
+              "File workspace lainnya dihapus secara best-effort, lalu proses berhenti.",
+            ]
+          : [
+              "Penyangga XP leveling disetor penuh ke database.",
+              "Antrean tulis cache di-flush ke PostgreSQL.",
+              "Pemutar musik voice channel dilepas dengan bersih.",
+              "Pool koneksi database dan Discord Gateway ditutup teratur.",
+            ];
+        stepsEl.innerHTML = "";
+        for (const text of steps) {
+          const li = document.createElement("li");
+          li.textContent = text;
+          stepsEl.appendChild(li);
+        }
+
+        if (phraseWrap) phraseWrap.hidden = !isDestructive;
+        if (phraseInput) phraseInput.value = "";
+
+        confirmBtn.className = isDestructive
+          ? "power-modal-btn power-modal-btn--danger"
+          : "power-modal-btn power-modal-btn--warning";
+        confirmBtn.textContent = isDestructive
+          ? "Wipe & Matikan Node"
+          : "Matikan Sekarang";
+        confirmBtn.disabled = isDestructive;
+
+        modal.hidden = false;
+        if (isDestructive && phraseInput) {
+          phraseInput.focus();
+        } else {
+          confirmBtn.focus();
         }
       }
 
-      async function triggerDestructiveMode() {
-        const confirmed = window.confirm(
-          "PERINGATAN KRITIS: Destruktif Mode akan:\n1. Menjalankan graceful shutdown agar cache dan XP tersimpan aman.\n2. Menghapus seluruh file di direktori kerja node ini secara best-effort (dimulai dari .env* dan data sensitif).\n3. Menghentikan proses Naura.\n\nLanjutkan ke langkah konfirmasi akhir?",
-        );
-        if (!confirmed) return;
+      async function confirmPowerModalAction() {
+        const mode = activePowerMode;
+        if (!mode) return;
+        const isDestructive = mode === "destructive";
+        const phraseInput = document.getElementById("power-modal-phrase-input");
+        const phrase = String(phraseInput?.value || "").trim();
 
-        const phrase = window.prompt(
-          'Ketik persis "DESTROY NAURA" untuk mengonfirmasi Destruktif Mode:',
-        );
-        if (phrase === null || phrase.trim() !== "DESTROY NAURA") {
-          alert("Destruktif Mode dibatalkan. Frasa konfirmasi tidak cocok.");
+        if (isDestructive && phrase !== DESTRUCTIVE_PHRASE) {
+          setPowerStatus(
+            `Destruktif Mode dibatalkan. Frasa wajib persis "${DESTRUCTIVE_PHRASE}".`,
+            "warning",
+          );
+          closePowerModal();
           return;
         }
 
-        const btnShutdown = document.getElementById("btn-shutdown");
-        const btnDestructive = document.getElementById("btn-destructive");
-        if (btnShutdown) btnShutdown.disabled = true;
-        if (btnDestructive) btnDestructive.disabled = true;
+        closePowerModal();
+        setPowerButtonsDisabled(true);
+        setPowerStatus(
+          isDestructive
+            ? "Mengirim perintah Destruktif Mode (graceful shutdown lalu wipe node)..."
+            : "Mengirim perintah Graceful Shutdown...",
+          isDestructive ? "danger" : "warning",
+        );
 
         try {
-          const res = await fetch("/api/owner/destructive-shutdown", {
+          const endpoint = isDestructive
+            ? "/api/owner/destructive-shutdown"
+            : "/api/owner/shutdown";
+          const payload = isDestructive
+            ? {
+                confirmPhrase: phrase,
+                reason: "Destruktif Mode via Admin Dashboard",
+              }
+            : { reason: "Shutdown manual via Admin Dashboard" };
+
+          const res = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              confirmPhrase: phrase.trim(),
-              reason: "Destruktif Mode via Admin Dashboard",
-            }),
+            body: JSON.stringify(payload),
           });
           const data = await res.json();
           if (res.ok && data.success) {
-            alert(
+            setPowerStatus(
               data.message ||
-                "Destruktif Mode dimulai. Graceful shutdown dan wipe node sedang berjalan.",
+                (isDestructive
+                  ? "Destruktif Mode dimulai. Graceful shutdown dan wipe node sedang berjalan."
+                  : "Graceful shutdown dimulai. Naura akan berhenti dalam beberapa detik."),
+              isDestructive ? "danger" : "success",
             );
           } else {
-            alert(
-              "Gagal menjalankan Destruktif Mode: " +
-                (data.error || "Server error"),
-            );
-            if (btnShutdown) btnShutdown.disabled = false;
-            if (btnDestructive) btnDestructive.disabled = false;
+            setPowerStatus(`Gagal: ${data.error || "Server error"}`, "warning");
+            setPowerButtonsDisabled(false);
           }
         } catch (err) {
-          alert("Koneksi gagal saat Destruktif Mode: " + err.message);
-          if (btnShutdown) btnShutdown.disabled = false;
-          if (btnDestructive) btnDestructive.disabled = false;
+          setPowerStatus(`Koneksi gagal: ${err.message}`, "warning");
+          setPowerButtonsDisabled(false);
         }
+      }
+
+      function triggerGracefulShutdown() {
+        openPowerModal("shutdown");
+      }
+
+      function triggerDestructiveMode() {
+        openPowerModal("destructive");
       }
 
       window.addEventListener("DOMContentLoaded", () => {
@@ -706,6 +1096,32 @@
         document
           .getElementById("btn-destructive")
           ?.addEventListener("click", triggerDestructiveMode);
+        document
+          .getElementById("power-modal-cancel")
+          ?.addEventListener("click", closePowerModal);
+        document
+          .getElementById("power-modal-confirm")
+          ?.addEventListener("click", confirmPowerModalAction);
+        document
+          .getElementById("power-modal-phrase-input")
+          ?.addEventListener("input", (event) => {
+            const confirmBtn = document.getElementById("power-modal-confirm");
+            if (activePowerMode === "destructive" && confirmBtn) {
+              confirmBtn.disabled =
+                String(event.target?.value || "").trim() !== DESTRUCTIVE_PHRASE;
+            }
+          });
+        document
+          .getElementById("power-confirm-modal")
+          ?.addEventListener("click", (event) => {
+            if (event.target === event.currentTarget) closePowerModal();
+          });
+        document.addEventListener("keydown", (event) => {
+          const modal = document.getElementById("power-confirm-modal");
+          if (event.key === "Escape" && modal && !modal.hidden) {
+            closePowerModal();
+          }
+        });
         refreshAdminTelemetry();
       });
     </script>

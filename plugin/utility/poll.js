@@ -269,11 +269,12 @@ module.exports = {
 
     // Kirim pesan awal untuk mendapatkan message ID Discord
     const initialRows = buildPollActionRows(options, "pending");
-    const pollMessage = await interaction.reply({
+    const rawPoll = await interaction.reply({
       ...initialPayload,
       components: initialRows,
-      fetchReply: true,
+      withResponse: true,
     });
+    const pollMessage = rawPoll?.resource?.message ?? rawPoll;
 
     const messageId = pollMessage.id;
     const ttlSeconds = durationMin * 60 + 86400; // TTL polling + 24 jam setelah selesai

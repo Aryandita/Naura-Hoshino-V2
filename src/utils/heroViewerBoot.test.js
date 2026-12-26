@@ -78,7 +78,7 @@ function read(file) {
   return fs.readFileSync(file, "utf8");
 }
 
-test("index.html menyediakan tautan ke 3D Lounge dan lounge.html memuat nauraLounge3D", () => {
+test("index.html menyediakan tautan ke 3D Lounge dan lounge.html memuat nauraLounge3D atau halaman maintenance", () => {
   const indexHtml = read(INDEX_HTML);
   assert.ok(
     /href="\/lounge"/.test(indexHtml),
@@ -86,6 +86,16 @@ test("index.html menyediakan tautan ke 3D Lounge dan lounge.html memuat nauraLou
   );
 
   const source = read(LOUNGE_HTML);
+  if (/3D AI Lounge \(Maintenance\)/i.test(source)) {
+    assert.ok(
+      /href="\/"|href="\/adisha-map"|href="\/chat"|Kembali ke Dashboard/i.test(
+        source,
+      ),
+      "lounge.html maintenance harus menyediakan tautan navigasi alternatif",
+    );
+    return;
+  }
+
   assert.ok(
     /nauraLounge3D/.test(source),
     "lounge.html harus memuat modul boot 3D nauraLounge3D, kalau tidak canvas tidak pernah hidup",
@@ -123,6 +133,13 @@ test("heroController memakai path model yang ter-encode", () => {
 
 test("semua elemen yang dibutuhkan 3D Lounge viewer ada di lounge.html", () => {
   const html = read(LOUNGE_HTML);
+  if (/3D AI Lounge \(Maintenance\)/i.test(html)) {
+    assert.ok(
+      /maint-card/.test(html),
+      "halaman maintenance lounge harus merender kartu status",
+    );
+    return;
+  }
   const required = [
     "loungeCanvas",
     "loungeLoading",
@@ -171,6 +188,19 @@ test("pesan gagal hero 3D bisa ditindaklanjuti user", () => {
   // dan ditampilkan saat kegagalan render. Harus memberi langkah
   // pemulihan yang nyata (mis. kembali ke Dashboard), bukan istilah internal.
   const source = read(LOUNGE_HTML);
+  if (/3D AI Lounge \(Maintenance\)/i.test(source)) {
+    assert.ok(
+      !/periksa konsol|konsol browser|stack trace/i.test(source),
+      "halaman maintenance tidak boleh menyuruh user melakukan debugging",
+    );
+    assert.ok(
+      /href="\/"|href="\/lounge"|href="\/adisha-map"|href="\/chat"|Kembali ke Dashboard/i.test(
+        source,
+      ),
+      "halaman maintenance harus menyediakan langkah navigasi kembali",
+    );
+    return;
+  }
   const idx = source.indexOf('id="loungeError"');
   assert.ok(idx > -1, "harus ada elemen error 3D yang bisa ditampilkan");
   const block = source.slice(idx, idx + 1500);

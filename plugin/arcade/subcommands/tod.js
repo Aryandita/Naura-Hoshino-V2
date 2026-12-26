@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -63,7 +63,6 @@ module.exports = {
     });
     const msg = await interaction.editReply({
       ...todPayload,
-      fetchReply: true,
     });
     const collector = msg.createMessageComponentCollector({ time: 180000 });
     let validAnswers = 0;

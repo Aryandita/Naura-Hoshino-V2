@@ -158,8 +158,8 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
       assert.ok(Array.isArray(fallbacks), "Fallbacks must be an array");
       assert.equal(
         fallbacks.length,
-        2,
-        "Must contain exactly 2 verified alive fallbacks",
+        4,
+        "Must contain exactly 4 verified alive fallbacks",
       );
 
       const deadHosts = [
@@ -227,11 +227,11 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
 
       // Millohost exists in both the synthetic list and lavalink-fallbacks.json.
       // NodeSelector must deduplicate it so it appears only once.
-      // Total nodes = 4 Private + 1 Public Fallback (Serenetia) = 5 nodes.
+      // Total nodes = 4 Private + 3 remaining Public Fallbacks = 7 nodes.
       assert.equal(
         tieredList.length,
-        5,
-        "Total tiered list must contain exactly 5 nodes after deduplication",
+        7,
+        "Total tiered list must contain exactly 7 nodes after deduplication",
       );
 
       const millohostInstances = tieredList.filter(
@@ -248,18 +248,18 @@ describe("Milestone M1 Empirical Challenge: Lavalink Cluster & Reconnection Spam
         "Overlapping node remains Private",
       );
 
-      const serenetiaInstances = tieredList.filter(
-        (n) => n.host === "lavalinkv4.serenetia.com",
+      const triniumInstances = tieredList.filter(
+        (n) => n.host === "lavalink-v4.triniumhost.com",
       );
       assert.equal(
-        serenetiaInstances.length,
+        triniumInstances.length,
         1,
-        "Serenetia must be loaded as Public Fallback",
+        "TriniumHost must be loaded as Public Fallback",
       );
       assert.equal(
-        serenetiaInstances[0].isFallback,
+        triniumInstances[0].isFallback,
         true,
-        "Serenetia must be marked isFallback: true",
+        "TriniumHost must be marked isFallback: true",
       );
     });
   });

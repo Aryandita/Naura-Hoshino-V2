@@ -7,7 +7,7 @@ Menghadirkan UI Discord Components V2, Web Dashboard Interaktif dengan Avatar 3D
 
 <br />
 
-[![Versi](https://img.shields.io/badge/Versi-2.5.0-FFB6C1?style=for-the-badge)](package.json)
+[![Versi](https://img.shields.io/badge/Versi-2.13.1-FFB6C1?style=for-the-badge)](package.json)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2024.0.0-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.js.org)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
@@ -26,13 +26,13 @@ Menghadirkan UI Discord Components V2, Web Dashboard Interaktif dengan Avatar 3D
 <br />
 
 > [!NOTE]
-> Proyek ini beroperasi di atas arsitektur **Polyglot Database** (Supabase PostgreSQL dengan 50 migrasi bernomor, MongoDB Atlas, Redis Distributed Mutex, dan fallback SQLite darurat). Seluruh milestone pengembangan hingga **v2.5.0 Milestone** telah rampung, mencakup arsitektur 3-Pillar Theme Ecosystem (Senja Ruang Ekskul, Jurnal Ekspedisi Dunia Adisha, Studio Kontrol OSIS), 3-Pillar Dock Switcher dengan 3D Tactile Micro-Tilt Anti-Slop, koneksi database real-time & Strix security hardening, WebRTC Full-Duplex Voice dengan AI Barge-In, Social SDK Activities & Matchmaking, Autonomous Agentic Action Dispatcher, Geo-Federated Lavalink Ping Routing, 2K Canvas, Spatial Audio Proximity, 3D Mascot Lip-Sync, dan Caravan Ambush Web Push Alerts.
+> Proyek ini beroperasi di atas arsitektur **Polyglot Database** (Supabase PostgreSQL dengan 57 migrasi bernomor, MongoDB Atlas, Redis Distributed Mutex, dan fallback SQLite darurat). Rilis aktif **v2.13.1** mencakup arsitektur 3-Pillar Theme Ecosystem, Bot Console Dual-Theme (34 halaman MPA di `https://naurahoshino.cv`), Diorama 3D Interaktif Benua Adisha, ekonomi 5 mata uang (`SC`/`PD`/`VB`/`MP`/`BA`), Achievement System V2, sistem kafe 2-cabang Sukamaju-Pratama, Arcade PvP & kalender daily 30 hari, serta kontrol Owner **Graceful Shutdown** dan **Destruktif Mode**.
 
 ### 📌 Referensi Dokumen & Sumber Kebenaran (Pentalogi Dokumentasi)
 
 | Item                    |        Nilai / Berkas        | Keterangan                                                     |
 | ----------------------- | :--------------------------: | -------------------------------------------------------------- |
-| **Versi Ekosistem**     |           `2.5.0`            | Standar X.Y.Z terpusat di [`package.json`](package.json)       |
+| **Versi Ekosistem**     |           `2.13.1`           | Standar X.Y.Z terpusat di [`package.json`](package.json)       |
 | **Format Penomoran**    |           `X.Y.Z`            | X = Generasi Era (2), Y = Major Update, Z = Minor/Bugfix       |
 | **Runtime Minimum**     |     Node.js `>= 24.0.0`      | `engines` di [`package.json`](package.json)                    |
 | **Kebutuhan & Produk**  |      [`PRD.md`](PRD.md)      | Spesifikasi produk, persona pengguna, dan batasan 6 pilar      |

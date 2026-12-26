@@ -28,7 +28,11 @@ async function handleHelp(interaction, client, lang) {
 
   let response;
   if (interaction.reply && !interaction.deferred) {
-    response = await interaction.reply({ ...payload, fetchReply: true });
+    const rawResponse = await interaction.reply({
+      ...payload,
+      withResponse: true,
+    });
+    response = rawResponse?.resource?.message ?? rawResponse;
   } else {
     response = await interaction.editReply(payload);
   }

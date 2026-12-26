@@ -18,17 +18,23 @@ test("30 koneksi HTTP SSE menerima snapshot dari SQLite yang digunakan bersama",
   });
   t.after(() => database.close());
   const Profile = database.define("Profile", {
+    userId: DataTypes.STRING,
     economy_bank: DataTypes.INTEGER,
   });
-  const Survival = database.define("Survival", {});
+  const Survival = database.define("Survival", {
+    userId: DataTypes.STRING,
+  });
   const Treasury = database.define("Treasury", {
     lotteryJackpot: DataTypes.INTEGER,
     noviceAidPool: DataTypes.INTEGER,
     wanderingMerchantPool: DataTypes.INTEGER,
   });
   await database.sync();
-  await Profile.bulkCreate([{ economy_bank: 50 }, { economy_bank: 75 }]);
-  await Survival.create({});
+  await Profile.bulkCreate([
+    { userId: "100000000000000001", economy_bank: 50 },
+    { userId: "100000000000000002", economy_bank: 75 },
+  ]);
+  await Survival.create({ userId: "100000000000000001" });
   await Treasury.create({
     lotteryJackpot: 3,
     noviceAidPool: 2,

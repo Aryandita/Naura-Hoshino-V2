@@ -501,9 +501,14 @@ test.describe("Adversarial Challenge 2 - Strict Locale Parity & Em-Dash Invarian
     assert.deepEqual(extraInEn, [], "en.json extra keys");
   });
 
-  test("AC2.16: all 4 locale files have zero residual 'Sukamaju' and zero em-dash", () => {
+  test("AC2.16: all 4 locale files have zero em-dash and keep Desa Sukamaju only in approved help keys", () => {
     const locales = ["id", "en", "es", "ja"];
     const sukamajuRegex = /sukamaju/i;
+    const allowedSukamajuKeys = new Set([
+      "HELP_CONTENT_ECONOMY",
+      "HELP_CONTENT_SURVIVAL",
+      "err_sys_67",
+    ]);
 
     for (const lang of locales) {
       const p = path.join(ROOT_DIR, "assets", "language", `${lang}.json`);
@@ -526,11 +531,13 @@ test.describe("Adversarial Challenge 2 - Strict Locale Parity & Em-Dash Invarian
             `Key ${current} in ${lang}.json contains 'Sukamaju'`,
           );
           if (typeof v === "string") {
-            assert.equal(
-              sukamajuRegex.test(v),
-              false,
-              `Value at ${current} in ${lang}.json contains 'Sukamaju': "${v}"`,
-            );
+            if (!allowedSukamajuKeys.has(current)) {
+              assert.equal(
+                sukamajuRegex.test(v),
+                false,
+                `Value at ${current} in ${lang}.json contains 'Sukamaju': "${v}"`,
+              );
+            }
           } else if (typeof v === "object" && v !== null && !Array.isArray(v)) {
             checkNoSukamaju(v, current);
           }

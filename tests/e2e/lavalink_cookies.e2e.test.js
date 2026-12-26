@@ -534,8 +534,8 @@ describe("Lavalink & YouTube Cookies E2E Suite - Tier 4: Real-World Scenarios & 
     // Verify fallback count is clean (only verified alive nodes)
     assert.equal(
       fallbacks.length,
-      2,
-      "lavalink-fallbacks.json must contain exactly 2 verified alive fallbacks",
+      4,
+      "lavalink-fallbacks.json must contain exactly 4 verified alive fallbacks",
     );
   });
 

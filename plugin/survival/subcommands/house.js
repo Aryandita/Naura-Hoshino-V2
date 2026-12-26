@@ -155,7 +155,9 @@ module.exports = {
 
     const message = await (interaction.deferred || interaction.replied
       ? interaction.editReply(housePayload)
-      : interaction.reply({ ...housePayload, fetchReply: true }));
+      : interaction
+          .reply({ ...housePayload, withResponse: true })
+          .then((res) => res?.resource?.message ?? res));
 
     const collector = message.createMessageComponentCollector({
       filter: (i) => i.user.id === user.id,

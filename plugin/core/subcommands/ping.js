@@ -112,40 +112,40 @@ function formatPingStatus(online, latencyMs, onlineEmoji, offlineEmoji) {
 }
 
 /**
- * Build Lavalink node status list.
+ * Build compact Lavalink cluster active node count without provider names.
  * @param {object} musicManager - Music manager instance
  * @param {string} dot - Dot emoji
  * @param {string} online - Online emoji
  * @param {string} offline - Offline emoji
- * @returns {string} Formatted node list
+ * @returns {string} Formatted node count summary
  */
 function buildLavalinkStatus(musicManager, dot, online, offline) {
   try {
-    if (!musicManager?.poru) return `${offline} Offline`;
-
-    const nodes = musicManager.poru.nodes;
-    if (nodes.size === 0) {
-      return `\n${dot} ${face("warning", "⚠️")} Standby (No active nodes)`;
+    if (!musicManager?.poru) {
+      return `${dot} **Lavalink Cluster:** ${offline} Offline`;
     }
 
-    const nodeLines = [];
-    let index = 1;
-    nodes.forEach((node) => {
-      const status = node.isConnected
-        ? `${online} Online (Active)`
-        : `${offline} Offline (Inactive)`;
-      nodeLines.push(
-        `${dot} **${node.name || `Naura Node ${index}`}:** ${status}`,
-      );
-      index++;
-    });
+    const nodes = musicManager.poru.nodes;
+    if (!nodes || nodes.size === 0) {
+      return `${dot} **Lavalink Cluster:** ${face("warning", "⚠️")} Standby (\`0\` node aktif)`;
+    }
 
-    return "\n" + nodeLines.join("\n");
+    let activeCount = 0;
+    nodes.forEach((node) => {
+      if (node?.isConnected) activeCount += 1;
+    });
+    const totalCount = nodes.size;
+
+    if (activeCount === 0) {
+      return `${dot} **Lavalink Cluster:** ${offline} Offline (\`0/${totalCount}\` node aktif)`;
+    }
+
+    return `${dot} **Lavalink Cluster:** ${online} \`${activeCount}/${totalCount}\` node aktif`;
   } catch (err) {
     logger.debug(
       `[core:handlePing] Audio operation failed: ${err?.message || err}`,
     );
-    return `${offline} Error`;
+    return `${dot} **Lavalink Cluster:** ${offline} Error`;
   }
 }
 

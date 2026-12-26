@@ -127,7 +127,9 @@ module.exports = {
 
     const response = await (interaction.deferred || interaction.replied
       ? interaction.editReply(introPayload)
-      : interaction.reply({ ...introPayload, fetchReply: true }));
+      : interaction
+          .reply({ ...introPayload, withResponse: true })
+          .then((res) => res?.resource?.message ?? res));
 
     const collector = response.createMessageComponentCollector({
       filter: (i) => i.user.id === user.id,

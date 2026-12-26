@@ -105,7 +105,6 @@ module.exports = {
 
     const response = await interaction.editReply({
       ...invitePayload,
-      fetchReply: true,
     });
 
     const collectorInvite = response.createMessageComponentCollector({

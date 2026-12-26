@@ -291,10 +291,11 @@ module.exports = {
 
     const container = renderLfgDisplay(state, preset);
 
-    const responseMsg = await interaction.reply({
+    const rawResponse = await interaction.reply({
       ...container,
-      fetchReply: true,
+      withResponse: true,
     });
+    const responseMsg = rawResponse?.resource?.message ?? rawResponse;
 
     const collector = responseMsg.createMessageComponentCollector({
       componentType: ComponentType.Button,

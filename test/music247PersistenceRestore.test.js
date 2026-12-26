@@ -606,7 +606,10 @@ describe("24/7 Restart Auto-Rejoin Restore (nodeConnect)", () => {
     client.emit("ready", client);
     client.emit("clientReady", client);
 
-    await new Promise((resolve) => setTimeout(resolve, 40));
+    const deadline = Date.now() + 500;
+    while (created.length === 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
 
     assert.equal(
       created.length,

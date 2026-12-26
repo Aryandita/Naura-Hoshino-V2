@@ -102,7 +102,9 @@ function buildMainPanelPayload(client, noticeText = null, disabled = false) {
   );
 
   return buildContainerV2({
-    accentColorHex: health.isMaintenance ? "#F59E0B" : "#6366F1",
+    accentColorHex: health.isMaintenance
+      ? ui.getColor("warning")
+      : ui.getColor("primary"),
     authorName: "Naura Hoshino • Power & Lifecycle Engine",
     title: `${ui.getEmoji("ai_vip_fast")} Panel Kontrol Daya & Pemeliharaan Sistem`,
     description,
@@ -116,7 +118,7 @@ function buildConfirmationPayload(action) {
   const title = isRestart
     ? `${ui.getEmoji("ui_refresh")} Konfirmasi Restart Bot`
     : "🛑 Konfirmasi Shutdown Bot";
-  const color = isRestart ? "#3B82F6" : "#EF4444";
+  const color = isRestart ? ui.getColor("info") : ui.getColor("error");
 
   const description = [
     `Apakah kamu yakin ingin melakukan **${isRestart ? "Graceful Restart" : "Full Shutdown"}** pada Naura Hoshino?`,
@@ -205,11 +207,17 @@ async function handleDestructiveModalFlow(interaction, client) {
   }
 
   const destructivePayload = buildContainerV2({
-    accentColorHex: "#DC2626",
-    authorName: "Naura Lifecycle Manager",
-    title: "💣 Destruktif Mode Dimulai",
-    description:
-      "Graceful shutdown dijalankan lebih dulu untuk menyimpan seluruh data ke database, lalu file di direktori kerja node ini akan dihapus secara best-effort (dimulai dari `.env*` dan file sensitif) sebelum proses berhenti.",
+    accentColorHex: ui.getColor("error"),
+    authorName: "Naura Hoshino • Power & Lifecycle Engine",
+    title: `${ui.getEmoji("mod_warn")} Destruktif Mode Dimulai`,
+    description: [
+      "Proses pengamanan dan pembersihan node sedang berjalan secara berurutan:",
+      "1. Penyangga XP dan antrean tulis cache disetor aman ke database.",
+      "2. Koneksi audio, worker, dashboard, dan database ditutup rapi.",
+      "3. File sensitif (`.env*`, `cookies.txt`, cert/key, DB lokal) lalu workspace dihapus secara best-effort.",
+      "",
+      "-# *Proses akan berhenti otomatis setelah seluruh tahap selesai.*",
+    ].join("\n"),
     footerText: ui.getFooter("core"),
   });
   await submitted.reply({
@@ -319,8 +327,8 @@ async function attachPowerCollector(replyMessage, authorUser, client) {
 
       if (customId === "pwr_do_shutdown") {
         const shutdownSuccessPayload = buildContainerV2({
-          accentColorHex: "#EF4444",
-          authorName: "Naura Lifecycle Manager",
+          accentColorHex: ui.getColor("error"),
+          authorName: "Naura Hoshino • Power & Lifecycle Engine",
           title: "🛑 Bot Dinonaktifkan",
           description:
             "Seluruh data telah disimpan ke database dan koneksi ditutup secara bersih. Naura Hoshino kini telah nonaktif.",
@@ -406,20 +414,22 @@ module.exports = {
 
     if (sub === "restart") {
       const confirmPayload = buildConfirmationPayload("restart");
-      const replyMsg = await interaction.reply({
+      const rawReply = await interaction.reply({
         ...confirmPayload,
-        fetchReply: true,
+        withResponse: true,
       });
+      const replyMsg = rawReply?.resource?.message ?? rawReply;
       attachPowerCollector(replyMsg, interaction.user, interaction.client);
       return;
     }
 
     if (sub === "shutdown") {
       const confirmPayload = buildConfirmationPayload("shutdown");
-      const replyMsg = await interaction.reply({
+      const rawReply = await interaction.reply({
         ...confirmPayload,
-        fetchReply: true,
+        withResponse: true,
       });
+      const replyMsg = rawReply?.resource?.message ?? rawReply;
       attachPowerCollector(replyMsg, interaction.user, interaction.client);
       return;
     }
@@ -455,10 +465,11 @@ module.exports = {
 
     // Default: Buka panel kontrol lengkap
     const mainPayload = buildMainPanelPayload(interaction.client);
-    const replyMsg = await interaction.reply({
+    const rawReply = await interaction.reply({
       ...mainPayload,
-      fetchReply: true,
+      withResponse: true,
     });
+    const replyMsg = rawReply?.resource?.message ?? rawReply;
     attachPowerCollector(replyMsg, interaction.user, interaction.client);
   },
 

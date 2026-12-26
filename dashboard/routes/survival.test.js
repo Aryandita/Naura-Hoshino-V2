@@ -125,6 +125,7 @@ function installCacheFakes(t, initialState) {
     incrementUserProfile: cacheManager.incrementUserProfile,
     debitUserSurvival: cacheManager.debitUserSurvival,
     debitUserProfile: cacheManager.debitUserProfile,
+    mutateUserSurvivalJson: cacheManager.mutateUserSurvivalJson,
     withLock: cacheManager.withLock,
   };
 
@@ -212,6 +213,14 @@ function installCacheFakes(t, initialState) {
     }
     state.profile[field] -= amount;
     return { ok: true, amount };
+  };
+  cacheManager.mutateUserSurvivalJson = async (_userId, field, mutator) => {
+    const nextValue = await mutator(state.survival[field]);
+    if (nextValue === null || nextValue === undefined) {
+      return { ok: false };
+    }
+    state.survival[field] = nextValue;
+    return { ok: true, value: nextValue };
   };
 
   t.after(() => {
@@ -457,6 +466,6 @@ test("pengguna biasa dapat menjelajah Adisha dari API web dengan akun sesi sendi
   await invokeRoute(route, request.req, request.res);
   assert.equal(request.getStatus(), 200);
   assert.equal(request.getJson().success, true);
-  assert.equal(state.survival.currentSubLocation, "balai_desa");
+  assert.equal(state.survival.rpg_state.currentSubLocation, "balai_desa");
   assert.ok(state.survival.stamina < 50);
 });

@@ -1,6 +1,6 @@
 # 📜 NAURA HOSHINO, Repository Governance & Architecture Rules
 
-> **Versi:** 2.5.0 · **Engine:** 2.5.0 · **Runtime:** Node.js ≥ 24 · **Framework:** discord.js v14  
+> **Versi:** 2.13.1 · **Engine:** 2.13.1 · **Runtime:** Node.js ≥ 24 · **Framework:** discord.js v14  
 > **Pentalogi Dokumentasi:** [`README.md`](README.md) (Portal) · [`PRD.md`](PRD.md) (Produk) · [`DESIGN.md`](DESIGN.md) (Desain) · [`RULES.md`](RULES.md) (Teknis) · [`AGENTS.md`](AGENTS.md) (SOP Agen AI)
 
 > [!IMPORTANT]
@@ -11,7 +11,7 @@
 > - [`RULES.md`](RULES.md) (Dokumen ini): Sumber kebenaran untuk arsitektur teknis, hukum rekayasa kode, dan standar keamanan (_How & Governance_).
 > - [`AGENTS.md`](AGENTS.md): Sumber kebenaran untuk navigasi repositori, alur eksekusi, dan SOP agen AI (_Workflow & Navigation_).
 > - [`README.md`](README.md): Sumber kebenaran untuk gambaran umum publik dan panduan instalasi (_Portal & Quickstart_).
-> - `package.json`: Sumber kebenaran mutlak versi ekosistem (`version: 2.5.0`) dan dependensi. `src/config/env.js`: Sumber kebenaran variabel environment. `TODO.md`: Sumber kebenaran prioritas sprint. [`SECURITY.md`](SECURITY.md): Kebijakan pelaporan kerentanan dan standar keamanan GitHub.
+> - `package.json`: Sumber kebenaran mutlak versi ekosistem (`version: 2.13.1`) dan dependensi. `src/config/env.js`: Sumber kebenaran variabel environment. `TODO.md`: Sumber kebenaran prioritas sprint. [`SECURITY.md`](SECURITY.md): Kebijakan pelaporan kerentanan dan standar keamanan GitHub.
 
 ---
 
@@ -52,7 +52,7 @@
 | Aturan                   | Penjelasan                                                                                                                                                                                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Standar Versi X.Y.Z**  | X = Generasi Platform (2), Y = Major Architecture Update, Z = Minor Update/Patch. Seragam di seluruh repo dan dokumen.                                                                                                                                    |
-| **Pemusatan Versi SSOT** | `package.json` adalah Single Source of Truth mutlak untuk nomor versi rilis (`2.5.0`). Modul `src/config/version.js` dan `src/config/env.js` membaca versi secara dinamis dari `package.json`. Update versi berikutnya cukup dilakukan di `package.json`. |
+| **Pemusatan Versi SSOT** | `package.json` adalah Single Source of Truth mutlak untuk nomor versi rilis (`2.13.1`). Modul `src/config/version.js` dan `src/config/env.js` membaca versi secara dinamis dari `package.json`. Update versi berikutnya cukup dilakukan di `package.json`. |
 | **Bahasa Kode**          | JavaScript (CommonJS `require` / `module.exports`). Tidak menggunakan TypeScript atau ESM pada bot runtime.                                                                                                                                               |
 | **Dynamic Import**       | `await import()` diizinkan dan dianjurkan untuk lazy-load dependensi berat atau library ESM-only (seperti Three.js addons).                                                                                                                               |
 | **Bahasa Komentar**      | Bahasa Indonesia untuk komentar inline, docstring, dan pesan log. Bahasa Inggris untuk nama variabel, fungsi, dan kelas.                                                                                                                                  |

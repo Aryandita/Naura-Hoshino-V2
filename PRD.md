@@ -1,8 +1,9 @@
 # 📦 PRODUCT REQUIREMENTS DOCUMENT (PRD), NAURA HOSHINO V2
 
-> **Versi Dokumen:** 2.5.0  
+> **Versi Dokumen:** 2.13.1  
 > **Status:** Active / Production-Ready  
 > **Target Rilis:** Ekosistem Naura Hoshino 2026-2027  
+> **Catatan Sinkronisasi (v2.13.1):** Ekosistem saat ini mencakup 34 halaman Web Dashboard MPA dual-theme (`https://naurahoshino.cv`), diorama 3D Benua Adisha (`adisha-map.html`), sistem ekonomi 5 mata uang (`SC`, `PD`, `VB`, `MP`, `BA`), Achievement System V2 (32 tier), kafe 2-cabang Sukamaju-Pratama, minigame Arcade PvP & daily 30 hari, serta kontrol daya Owner **Graceful Shutdown** dan **Destruktif Mode** (`/power` & `/admin`).
 > **Pentalogi Dokumentasi:** [`README.md`](README.md) (Portal) · [`PRD.md`](PRD.md) (Produk) · [`DESIGN.md`](DESIGN.md) (Desain) · [`RULES.md`](RULES.md) (Teknis) · [`AGENTS.md`](AGENTS.md) (SOP Agen AI)
 
 ---

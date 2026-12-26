@@ -223,7 +223,6 @@ module.exports = {
 
       const reply = await interaction.editReply({
         ...container,
-        fetchReply: true,
       });
 
       setupDailyCollector(
@@ -271,7 +270,6 @@ module.exports = {
     } = claimExecution;
     const reply = await interaction.editReply({
       ...claimPayload,
-      fetchReply: true,
     });
 
     setupDailyCollector(

@@ -50,21 +50,30 @@ test("klaim arcade bersamaan hanya memberikan satu hadiah dan menerapkan cooldow
 });
 
 test("leaderboard arcade tidak menyajikan XP survival sebagai skor", async () => {
-  const route = createRouter({}).stack.find(
-    (layer) => layer.route?.path === "/arcade/leaderboard",
-  ).route.stack[0].handle;
-  const response = {
-    statusCode: 200,
-    status(code) {
-      this.statusCode = code;
-      return this;
-    },
-    json(value) {
-      this.body = value;
-      return this;
-    },
+  const arcadeContract = require("../../../src/domain/contracts/arcadeContract");
+  const orig = arcadeContract.getGlobalLeaderboard;
+  arcadeContract.getGlobalLeaderboard = async () => {
+    throw new Error("unavailable");
   };
-  await route({}, response);
-  assert.equal(response.statusCode, 503);
-  assert.equal(response.body.success, false);
+  try {
+    const route = createRouter({}).stack.find(
+      (layer) => layer.route?.path === "/arcade/leaderboard",
+    ).route.stack[0].handle;
+    const response = {
+      statusCode: 200,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(value) {
+        this.body = value;
+        return this;
+      },
+    };
+    await route({}, response);
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.body.success, false);
+  } finally {
+    arcadeContract.getGlobalLeaderboard = orig;
+  }
 });

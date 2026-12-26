@@ -2,7 +2,7 @@
 
 > **Panduan Lengkap untuk AI Agent** - Dokumen ini menjelaskan arsitektur, organisasi kode, dan alur data ekosistem Naura Hoshino V2 secara detail agar AI agent dapat memahami dan menavigasi repositori dengan efektif.
 
-**Versi:** 2.5.0  
+**Versi:** 2.13.1  
 **Runtime:** Node.js ≥ 24.0.0  
 **Framework:** discord.js v14
 
@@ -808,4 +808,4 @@ npm run verify:drift         # Check architectural drift
 **Dokumen ini dibuat untuk membantu AI agent memahami struktur dan arsitektur repositori Naura Hoshino V2 secara komprehensif.**
 
 _Last Updated: 2026-12-03_  
-_Version: 2.5.0_
+_Version: 2.13.1_

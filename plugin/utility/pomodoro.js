@@ -259,10 +259,11 @@ module.exports = {
 
       let replyMsg;
       try {
-        replyMsg = await interaction.reply({
+        const rawReply = await interaction.reply({
           ...container,
-          fetchReply: true,
+          withResponse: true,
         });
+        replyMsg = rawReply?.resource?.message ?? rawReply;
       } catch (err) {
         if (activePomodoros.get(userId) === session)
           activePomodoros.delete(userId);

@@ -659,7 +659,9 @@ module.exports = {
     } else {
       message = await (interaction.deferred || interaction.replied
         ? interaction.editReply(basePayload)
-        : interaction.reply({ ...basePayload, fetchReply: true }));
+        : interaction
+            .reply({ ...basePayload, withResponse: true })
+            .then((res) => res?.resource?.message ?? res));
     }
 
     if (!message) {

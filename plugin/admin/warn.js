@@ -497,11 +497,12 @@ module.exports = {
       footerText: ui.getFooter("core"),
     });
 
-    const reply = await interaction.reply({
+    const rawReply = await interaction.reply({
       ...confirmPayload,
       flags: MessageFlags.Ephemeral,
-      fetchReply: true,
+      withResponse: true,
     });
+    const reply = rawReply?.resource?.message ?? rawReply;
 
     const collector = reply.createMessageComponentCollector({
       componentType: ComponentType.Button,

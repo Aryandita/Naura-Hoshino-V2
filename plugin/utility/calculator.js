@@ -264,10 +264,11 @@ module.exports = {
       ),
     ];
 
-    const message = await interaction.reply({
+    const rawMessage = await interaction.reply({
       ...createCalcPayload(expression, rows),
-      fetchReply: true,
+      withResponse: true,
     });
+    const message = rawMessage?.resource?.message ?? rawMessage;
 
     const collector = message.createMessageComponentCollector({
       componentType: ComponentType.Button,
