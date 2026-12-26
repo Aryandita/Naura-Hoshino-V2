@@ -130,3 +130,7 @@ assets/3D Model Naura/
 dashboard/public/models/*.glb
 dashboard/public/models/*.vrm
 assets/maps/adisha_3d/source/
+
+# Audit, stress, dan adversarial test lokal (dipertahankan lokal, tidak dipublikasikan ke GitHub)
+tests/adversarial/
+tests/e2e/

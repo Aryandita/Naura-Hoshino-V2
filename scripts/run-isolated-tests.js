@@ -1,17 +1,16 @@
 "use strict";
 
 const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
+const rootDir = path.resolve(__dirname, "..");
 const systemVariable =
   /^(path|pathext|systemroot|windir|comspec|tmp|temp|tmpdir|lang|lc_all|tz|ci)$/i;
-const testFiles = [
-  "src/**/*.test.js",
-  "dashboard/**/*.test.js",
-  "test/**/*.test.js",
-  "tests/**/*.test.js",
-];
+const testFiles = ["src", "dashboard", "test", "tests"]
+  .filter((dir) => fs.existsSync(path.join(rootDir, dir)))
+  .map((dir) => `${dir}/**/*.test.js`);
 
 function createTestEnvironment(parent = process.env) {
   return {
